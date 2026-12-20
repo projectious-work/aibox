@@ -28,7 +28,7 @@ MUTATING = {"build_environment", "start_environment", "stop_environment", "remov
 # refusals decided before any probe: no child call at all (OI-042, OI-013)
 NO_CALL_CODES = {"not_authorized", "invalid_input", "approval_expired", "unknown_operation", "source_unavailable"}
 # schemaInForce of inspect_workspace: "credential-transfer@v2 (harness-state@v2 once V1-10 is implemented)"
-CT_SCHEMA = C.REPO / "spec" / "harness-state" / "v2" / "schemas" / "operation-result.schema.json"
+CT_SCHEMA = C.REPO / "docs" / "specs" / "harness-state" / "v2" / "schemas" / "operation-result.schema.json"
 
 
 def cases_by_id() -> dict[str, dict]:

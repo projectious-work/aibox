@@ -3,7 +3,7 @@
 The frozen merge fixtures `.mcp.json` of the claude cases are not in the
 repository (the ignore rule `.mcp.json` hides them, a defect of the freeze that
 READINGS.md records). The overlay symlinks the repository and adds a copy of
-spec/harness-state/v2 in which those files are regenerated from the reference
+docs/specs/harness-state/v2 in which those files are regenerated from the reference
 model, so that the fake product can be exercised end to end.
 """
 import json
@@ -34,8 +34,8 @@ def build(dst: Path) -> Path:
     for e in (REPO / "spec").iterdir():
         if e.name != "harness-state":
             (dst / "spec" / e.name).symlink_to(e)
-    shutil.copytree(REPO / "spec/harness-state", dst / "spec/harness-state", symlinks=True)
-    fx = dst / "spec/harness-state/v2/fixtures/merge"
+    shutil.copytree(REPO / "docs/specs/harness-state", dst / "docs/specs/harness-state", symlinks=True)
+    fx = dst / "docs/specs/harness-state/v2/fixtures/merge"
 
     def src(n):
         return json.loads((fx / n).read_text())

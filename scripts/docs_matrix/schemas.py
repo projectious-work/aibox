@@ -1,5 +1,5 @@
 """The schemas the checker validates against: byte-identical copies of the frozen contract's schemas
-(spec/docs-matrix/v1/schemas/), kept next to the code so that a source tree without spec/ (lts/v0) can run it."""
+(docs/specs/docs-matrix/v1/schemas/), kept next to the code so that a source tree without docs/specs/ (lts/v0) can run it."""
 from __future__ import annotations
 
 import functools

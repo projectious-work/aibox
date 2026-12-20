@@ -39,15 +39,15 @@ started_at="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
 # superseded but stays frozen, and it must not change either.
 contract_commit="none (tag missing in this checkout)"
 for version in v1 v2; do
-  (cd "spec/workspace-review/$version" && sha256sum --quiet -c FREEZE.sha256)
-  if [[ -n "$(git diff --name-only "spec/workspace-review/$version" HEAD -- "spec/workspace-review/$version")" ]]; then
-    printf 'spec/workspace-review/%s differs from its tag.\n' "$version" >&2
+  (cd "docs/specs/workspace-review/$version" && sha256sum --quiet -c FREEZE.sha256)
+  if [[ -n "$(git diff --name-only "docs/specs/workspace-review/$version" HEAD -- "docs/specs/workspace-review/$version")" ]]; then
+    printf 'docs/specs/workspace-review/%s differs from its tag.\n' "$version" >&2
     exit 1
   fi
-  if git rev-parse -q --verify "spec/workspace-review/$version^{commit}" > /dev/null; then
-    tag_commit="$(git rev-parse "spec/workspace-review/$version^{commit}")"
-    if [[ -n "$(git diff --name-only "$tag_commit" HEAD -- "spec/workspace-review/$version")" ]]; then
-      printf 'spec/workspace-review/%s changed since its tag.\n' "$version" >&2
+  if git rev-parse -q --verify "docs/specs/workspace-review/$version^{commit}" > /dev/null; then
+    tag_commit="$(git rev-parse "docs/specs/workspace-review/$version^{commit}")"
+    if [[ -n "$(git diff --name-only "$tag_commit" HEAD -- "docs/specs/workspace-review/$version")" ]]; then
+      printf 'docs/specs/workspace-review/%s changed since its tag.\n' "$version" >&2
       exit 1
     fi
     [[ "$version" == v2 ]] && contract_commit="$tag_commit"
@@ -228,7 +228,7 @@ const evidence = {
   documentation: {command: './scripts/build-docs.sh', pages, result: 'passed', check: 'scripts/spec/check-review-docs.py'},
   acceptance: {runner: 'tests/acceptance/v1-18/run.sh', status: acceptanceStatus},
   chain: {gate: 'scripts/verify-v1-12.sh', status: chainStatus, exit: Number(chainExit)},
-  checks: ['FREEZE.sha256 and no change to spec/workspace-review/v1 and v2 since their tags', 'gofmt -l', 'go vet ./... and with the tag rvtest', 'go test ./... and with the tag rvtest',
+  checks: ['FREEZE.sha256 and no change to docs/specs/workspace-review/v1 and v2 since their tags', 'gofmt -l', 'go vet ./... and with the tag rvtest', 'go test ./... and with the tag rvtest',
     'go test -race of aibox-review and internal/review', 'go mod verify', 'dependency families of aibox-review and no network package',
     'reproducible builds of aibox-review for amd64 and arm64', 'no test seam in the shipped helper', 'specification, example and contract checks',
     'Feature sources, component tests with a test pins file, SHA256SUMS of workspace/review', 'embedded knowledge store is current',

@@ -14,7 +14,7 @@ import (
 	"github.com/projectious-work/aibox/internal/theme"
 )
 
-const specDir = "../../spec/workspace-theme/v1/"
+const specDir = "../../docs/specs/workspace-theme/v1/"
 
 type call struct {
 	argv  []string

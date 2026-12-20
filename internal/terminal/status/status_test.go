@@ -139,7 +139,7 @@ func TestProviderPollsOncePerTTLAndFailureIsUnknown(t *testing.T) {
 }
 
 func TestDefaultsEqualTheFixtureURLs(t *testing.T) {
-	raw, err := os.ReadFile("../../../spec/terminal-workspace/v3/fixtures/status/provider-urls.json")
+	raw, err := os.ReadFile("../../../docs/specs/terminal-workspace/v3/fixtures/status/provider-urls.json")
 	if err != nil {
 		t.Fatal(err)
 	}

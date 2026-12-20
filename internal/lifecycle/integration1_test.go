@@ -17,7 +17,7 @@ import (
 )
 
 // Tests of the integration-run-1 fixes (P1 to P11 and D1 to D8 of the
-// triage; see dev-notes/V1-08-environment-lifecycle.md).
+// triage; see docs/dev-notes/V1-08-environment-lifecycle.md).
 
 func TestPausedContainerIsUnsupportedState(t *testing.T) { // P1, LC-049
 	for name, op := range map[string]contract.Operation{"stop": contract.StopEnvironment, "remove": contract.RemoveEnvironment, "rebuild": contract.RebuildEnvironment} {
@@ -646,7 +646,7 @@ func TestPolicyRefusesLoneSurrogatesAndInexactNames(t *testing.T) { // R2-B2, P-
 	}
 }
 
-const specPolicy = "../../spec/environment-lifecycle/v2/fixtures/policy"
+const specPolicy = "../../docs/specs/environment-lifecycle/v2/fixtures/policy"
 
 // The vector of the spec: the binding digest of a policy with U+2028, U+0001
 // and a tab in a path (EL-1).

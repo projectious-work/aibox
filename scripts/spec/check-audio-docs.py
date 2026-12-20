@@ -18,7 +18,7 @@ import sys
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
-SPEC = REPO / "spec/audio-bridge/v1"
+SPEC = REPO / "docs/specs/audio-bridge/v1"
 spec = json.loads((SPEC / "interfaces.json").read_text())
 docs = spec["docs"]
 site = Path(sys.argv[1])

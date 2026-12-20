@@ -39,7 +39,7 @@ def j01(t: T) -> None:
                 # READINGS TH-R17: overview.md names 91 upstream errors of environment-lifecycle@v2 and harness-state@v2 that are not under
                 # the contracts of this phase. Exit 0, or only error lines of those two specs (and the count line), passes; any other error fails.
                 other = [ln for ln in (r.out + r.err).splitlines() if ln.startswith("error:")
-                         and not re.match(r"error: spec/(environment-lifecycle|harness-state)/v2/", ln)]
+                         and not re.match(r"error: docs/specs/(environment-lifecycle|harness-state)/v2/", ln)]
                 t.check(r.exit == 0 or (not other and "specifications:" in r.out + r.err), f"{name} reports no error outside environment-lifecycle@v2 and harness-state@v2", reqs=["TH-003", "TH-106"], result=r, actual=other[:5])
                 continue
             t.check(r.exit == 0, f"{name} exits 0", reqs=["TH-003", "TH-106"], result=r)
@@ -67,7 +67,7 @@ def j01(t: T) -> None:
                 t.check(bool((c.tw_validate if ext else c.validate)(sname, doc)), f"{rel} is rejected by {name}", reqs="TH-003")
         on_disk = {p.relative_to(c.spec / "fixtures").as_posix() for p in (c.spec / "fixtures").rglob("*") if p.is_file()}
         t.eq(sorted(on_disk ^ (files | {"INDEX.json"})), [], "the files under fixtures/ equal INDEX.json", reqs="TH-003")
-        tracked = run(["git", "ls-files", "spec/workspace-theme/v1/fixtures"], env={"PATH": "/usr/bin:/bin"}, cwd=t.tools.repo)
+        tracked = run(["git", "ls-files", "docs/specs/workspace-theme/v1/fixtures"], env={"PATH": "/usr/bin:/bin"}, cwd=t.tools.repo)
         t.check(tracked.exit == 0 and {x.split("fixtures/", 1)[1] for x in tracked.out.split()} >= files, "every fixture is tracked by git", reqs="TH-003", result=tracked)
     with t.case("goldens equal the reference model"):
         ok = sh(t, ["python3", "scripts/spec/build-theme-goldens.py", "--check"]) if (repo / "scripts/spec/build-theme-goldens.py").is_file() else None
@@ -98,7 +98,7 @@ def j01(t: T) -> None:
         ws = (((doc.get("customizations") or {}).get("aibox") or {}).get("workspace")) or {}
         t.eq({k: ws.get(k) for k in ("theme", "mode", "variant", "prompt")}, {"theme": "projectious", "mode": "dark", "variant": "deep", "prompt": "powerline-pastel"}, "the example holds the documented choice", reqs="TH-110")
         aibox = (doc.get("customizations") or {}).get("aibox")
-        cz = repo / "spec/workspace-customization/v1/schemas/customization.schema.json"
+        cz = repo / "docs/specs/workspace-customization/v1/schemas/customization.schema.json"
         t.check(cz.is_file(), "the customization schema exists", reqs="TH-110")
         if cz.is_file():
             from tw11 import schema as jschema
@@ -164,9 +164,9 @@ def j03(t: T) -> None:
         t.eq(len({v["id"] for v in vs}), 82, "variant ids are unique", reqs="TH-011")
     with t.case("enumerations"):
         ids = sorted(f["id"] for f in frows)
-        cz = json.loads((t.tools.repo / "spec/workspace-customization/v1/schemas/customization.schema.json").read_text()) if (t.tools.repo / "spec/workspace-customization/v1/schemas/customization.schema.json").is_file() else None
+        cz = json.loads((t.tools.repo / "docs/specs/workspace-customization/v1/schemas/customization.schema.json").read_text()) if (t.tools.repo / "docs/specs/workspace-customization/v1/schemas/customization.schema.json").is_file() else None
         if cz is None:
-            t.missing("spec/workspace-customization/v1/schemas/customization.schema.json", reqs="TH-010")
+            t.missing("docs/specs/workspace-customization/v1/schemas/customization.schema.json", reqs="TH-010")
         else:
             enum = cz["properties"]["workspace"]["properties"]["theme"]["enum"]
             fam_enum = sorted(e for e in enum if e in ids) if len(enum) > len(ids) else sorted(enum)

@@ -169,7 +169,7 @@ and produced artifact checksums still match.
 | `docs-site/` | Hugo documentation site (brand theme) |
 | `scripts/` | Release and maintenance tooling |
 | `archive/processkit/` | Read-only records of the former processkit setup (work items, decisions, notes, …) |
-| `docs/adr/` | Architecture decision records |
+| `docs/adrs/` | Architecture decision records |
 
 **Key Rust modules:**
 

@@ -95,7 +95,7 @@ def j17(t: T) -> None:
         t.check(re.search(r"auto", pages.get("themes", "")) and re.search(r"aibox-tmux session", pages.get("themes", "")) and re.search(r"next .{0,12}aibox refresh|at the next", pages.get("themes", "")), "the theme page says auto follows the signals recorded by aibox-tmux session, at the next refresh, not at once", reqs="TH-110")
     with t.case("response examples equal the fixtures"):
         for anchor, fx in c.interfaces["docs"]["responseExamples"].items():
-            rel = fx if not fx.startswith("spec/") else fx
+            rel = "docs/specs/" + fx[len("spec/"):] if fx.startswith("spec/") else fx   # frozen text names the former location
             doc = json.loads((repo / rel).read_text()) if fx.startswith("spec/") else c.fixture(fx.removeprefix("fixtures/"))
             page, _, _ = anchor.partition("#")
             body = pages.get(page.replace(".md", ""), "")

@@ -79,7 +79,7 @@ class Pure(unittest.TestCase):
 
 
 class Evidence(unittest.TestCase):
-    schema = json.loads((REPO / "spec/processkit-integration/v1/schemas/host-evidence.schema.json").read_text())
+    schema = json.loads((REPO / "docs/specs/processkit-integration/v1/schemas/host-evidence.schema.json").read_text())
     runinfo = {"commit": "a" * 40, "target": "linux/amd64+docker", "engineKind": "docker", "devcontainerCliVersion": "0.89.0", "engineVersion": "27.3"}
 
     def doc(self, forbidden=0, check="project_builds"):

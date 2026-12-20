@@ -111,7 +111,7 @@ func TestCheckWithoutAnyEnvironmentIsClientProblem(t *testing.T) {
 
 // AU-080: the plan runs no child and equals the fixture.
 func TestHostPlanPrintsTheFixture(t *testing.T) {
-	want, err := os.ReadFile("../../spec/audio-bridge/v1/fixtures/host-plan/T04-pulseaudio-tcp-4800.json")
+	want, err := os.ReadFile("../../docs/specs/audio-bridge/v1/fixtures/host-plan/T04-pulseaudio-tcp-4800.json")
 	if err != nil {
 		t.Fatal(err)
 	}

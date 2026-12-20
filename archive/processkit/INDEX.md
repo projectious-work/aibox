@@ -2,7 +2,7 @@
 
 Read-only records of the processkit setup that this repository used for its
 own development until 2026-11-11. See
-[ADR 0001](../../docs/adr/0001-remove-processkit-from-the-development-setup.md).
+[ADR 0001](../../docs/adrs/0001-remove-processkit-from-the-development-setup.md).
 
 - Do not edit or extend these files. They are history.
 - Search them with ordinary tools, for example `rg CuriousBeacon archive/processkit`.

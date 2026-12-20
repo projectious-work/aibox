@@ -15,7 +15,7 @@ import sys
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
-SPEC = REPO / "spec/workspace-theme/v1"
+SPEC = REPO / "docs/specs/workspace-theme/v1"
 PAGES = REPO / "docs-site/content/docs/workspace"
 themes = json.loads((SPEC / "catalog/themes.json").read_text())
 families = json.loads((SPEC / "catalog/families.json").read_text())["families"]

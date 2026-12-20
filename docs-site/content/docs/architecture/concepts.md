@@ -28,7 +28,7 @@ consulted, so inspection reports `state: unknown`.
 
 Every operation returns one envelope, `aibox.operation-result/v1`, defined in
 [`internal/contract`](https://github.com/projectious-work/aibox/blob/main/internal/contract/result.go)
-and `spec/operation-core/v1/schemas/operation-result.schema.json`. It carries the request ID,
+and `docs/specs/operation-core/v1/schemas/operation-result.schema.json`. It carries the request ID,
 attributed actors, target, input digest, outcome, changed resources,
 warnings, evidence, and either data or a structured error with a closed
 `nextAction`. Adapters validate the envelope before they emit it.
@@ -47,7 +47,7 @@ The CLI writes the envelope to stdout in the format of `output.format`:
 `human` (the CLI default since V1-06; wording is not a contract), `json`
 (one document and a newline) or `yaml`. The YAML form is block YAML whose
 scalars are JSON scalars, written without a YAML library
-([ADR 0003](https://github.com/projectious-work/aibox/blob/main/docs/adr/0003-hand-written-yaml-encoder.md)).
+([ADR 0003](https://github.com/projectious-work/aibox/blob/main/docs/adrs/0003-hand-written-yaml-encoder.md)).
 Nothing else is written to stdout: events, progress and diagnostics go to
 stderr. A failure before the operation starts uses operation
 `invalid_request`, error `invalid_input` and exit 2.
@@ -63,7 +63,7 @@ or weaken an administrator's choices. The project layer is limited to three
 workspace preferences in `customizations.aibox.workspace`.
 
 [`internal/settings`](https://github.com/projectious-work/aibox/tree/main/internal/settings)
-keeps the catalog as Go data. Because `go:embed` cannot reach `spec/`, drift
+keeps the catalog as Go data. Because `go:embed` cannot reach `docs/specs/`, drift
 tests compare it with `interfaces.json`, the process-settings schema and the
 registered-environment fixture whenever the tests run. Loading is separated
 from resolution: `mcp serve` loads once at start and adds only the project
@@ -214,5 +214,5 @@ Container CLI. Test style is defined in
 Each phase freezes a reviewed contract, then runs acceptance tests and
 implementation on separate tracks. A defect found later is fixed by a
 contract amendment with an owner decision (R-CYCLE). The phase's dev note
-under `dev-notes/` records choices, evidence and gaps. `done` in the roadmap
+under `docs/dev-notes/` records choices, evidence and gaps. `done` in the roadmap
 means verified locally; `released` needs published release evidence.

@@ -1,7 +1,7 @@
 # Contract readings (V1-07 acceptance tests)
 
 Each entry is a place where the frozen contract leaves room. The reading is what the tests
-enforce. Nothing under `spec/` was changed. If a reading is wrong, the test is wrong, not the spec.
+enforce. Nothing under `docs/specs/` was changed. If a reading is wrong, the test is wrong, not the spec.
 
 | ID | Requirement | Reading |
 |---|---|---|

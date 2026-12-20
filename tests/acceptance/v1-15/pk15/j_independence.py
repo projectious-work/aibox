@@ -100,7 +100,7 @@ def removed_items(repo: Path) -> list[str]:
             if name in ("integration.json", "pin.json", "processkit.lock.json") or name.startswith("aibox-processkit"):
                 found.append(f"{rel} exists")
     for p, rel in walk(repo / "spec", repo):
-        if rel.startswith("spec/processkit-integration/") or rel.endswith("/"):
+        if rel.startswith("docs/specs/processkit-integration/") or rel.endswith("/"):
             continue
         name = Path(rel).name
         if name.endswith(".schema.json") and (re.search(r"processkit", name, re.I) or name in ("pin.schema.json", "integration.schema.json", "lock.schema.json")):
@@ -114,7 +114,7 @@ def inspect_schema_has_processkit(repo: Path) -> list[str]:
     out = []
     for p in (repo / "spec").rglob("*.schema.json"):
         rel = str(p.relative_to(repo))
-        if rel.startswith("spec/processkit-integration/"):
+        if rel.startswith("docs/specs/processkit-integration/"):
             continue
         try:
             doc = json.loads(p.read_text())
@@ -153,11 +153,11 @@ def j_pk_02(t: T) -> None:
             hits += hits_in(p, rel, allow_internal_knowledge=True)
     t.eq(hits, [], "(a) only internal/knowledge/ and the identifier processkit_mcp_python_warn name processkit in cmd/, internal/ and features/", reqs=["PK-150", "PK-151"])
     # ---- (b) tool-catalog, examples
-    tc = repo / "spec/tool-catalog/v1/interfaces.json"
+    tc = repo / "docs/specs/tool-catalog/v1/interfaces.json"
     if not tc.is_file():
-        t.missing("spec/tool-catalog/v1/interfaces.json", reqs="PK-150")
+        t.missing("docs/specs/tool-catalog/v1/interfaces.json", reqs="PK-150")
     else:
-        t.eq(hits_in(tc, "spec/tool-catalog/v1/interfaces.json", allow_internal_knowledge=False), [], "(b) tool-catalog@v1 holds no processkit Feature", reqs="PK-150")
+        t.eq(hits_in(tc, "docs/specs/tool-catalog/v1/interfaces.json", allow_internal_knowledge=False), [], "(b) tool-catalog@v1 holds no processkit Feature", reqs="PK-150")
     if not (repo / "examples").is_dir():
         t.missing("examples", reqs="PK-150")
     else:
@@ -232,7 +232,7 @@ def j_pk_02(t: T) -> None:
         else:
             t.missing("examples/harnesses", "the baseline of the inspect member set", reqs="PK-152")
     # frozen contracts that define the inspect members, operations and error codes are unchanged
-    for rel in ("spec/workspace-customization/v1", "spec/operation-core/v1", "spec/harness-state/v2"):
+    for rel in ("docs/specs/workspace-customization/v1", "docs/specs/operation-core/v1", "docs/specs/harness-state/v2"):
         fp = c.freeze_problems(rel)
         t.eq(fp["changed"] + fp["missing"], [], f"{rel} is unchanged (no operation, error code, inspect member or customizations.aibox member added)", reqs="PK-152")
     # ---- (d) commands and options of the real binaries

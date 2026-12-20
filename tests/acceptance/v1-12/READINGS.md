@@ -1,6 +1,6 @@
 # Readings of the V1-12 acceptance suite
 
-Written from `spec/workspace-theme/v1`, `spec/terminal-workspace/v3` and `spec/operator-interface/v3` alone. Where the text leaves room the
+Written from `docs/specs/workspace-theme/v1`, `docs/specs/terminal-workspace/v3` and `docs/specs/operator-interface/v3` alone. Where the text leaves room the
 suite makes one reading and names it here. Where a requirement and a fixture or journey disagree, the requirement wins. A SPEC DEFECT is
 for the owner of the spec to close; the suite follows the reading until then.
 
@@ -46,7 +46,7 @@ for the owner of the spec to close; the suite follows the reading until then.
 | TH-R21 | TH-D4 is closed by running the installer: the block of `/etc/bash.bashrc` is read from the file that `install.sh` writes into a fake root (fakes of `dpkg` and `curl` from `features/test/fakes`, a generated archive, a test pins file through the seam of `install.sh`), as the first line `# >>> ...aibox...theme... >>>` to the matching `# <<< ... <<<`; no marker text is prescribed. J-TH-13 and J-TH-14 stage the package with `scripts/v1-05-features.mjs stage` (node) with stand-in executables; a missing node is a missing input. |
 | TH-R22 | J-TH-14 runs bash on a pty with `--login --noprofile --norc -i` (a login shell that reads no `/etc/profile`, which would reset `PATH` and hide the fake `starship`) and sources the installed `profile.d` script itself; the recovery shell and the pane shell are `-i --rcfile` of the block the installer wrote. Bash takes its long options before the short ones. |
 | TH-R23 | J-TH-10 "two machines": TW-012 hashes the validated intent, which holds the project name and the pane paths of the session plans, so two runs give equal generation IDs only for the same project path. The second machine is a second sandbox (fresh home, state and markers) whose project is the first one's path. The theme part alone (the files of `generation.themePart.files`) is equal for any project path and is compared in J-TH-15 and J-TH-12. |
-| TH-R24 | J-TH-17 counts accessible names as the `aria-label` attributes of the specimens (TH-111: "exactly once"); the gallery page also prints each name as a visible line, which is not a second accessible name. The response examples of `interfaces.json docs.responseExamples` that point to `spec/terminal-workspace/v2/fixtures/results/` are read from there (byte-equal to the v3 files); `fixtures/status/live.json` is read from this spec's `fixtures/`. |
+| TH-R24 | J-TH-17 counts accessible names as the `aria-label` attributes of the specimens (TH-111: "exactly once"); the gallery page also prints each name as a visible line, which is not a second accessible name. The response examples of `interfaces.json docs.responseExamples` that point to `docs/specs/terminal-workspace/v2/fixtures/results/` are read from there (byte-equal to the v3 files); `fixtures/status/live.json` is read from this spec's `fixtures/`. |
 | TH-R25 | The offline-tmux journeys start the server with the session name of the generation's plan (TW-035), so that `sessionRestartRequired` (TW-194) compares the plan with the session it names; press the configured prefix (TW-070, default `C-g`, `C-b` is unbound); and compare `@powerkit_custom_theme_path` after resolving the `current` link. `AIBOX_THEME_ID` of the default variant of a family is the catalog id (`dracula`, not `dracula-dark`). |
 | TH-R26 | J-TH-08 "read `starship config`": in Starship 1.28.0 (the pin) `starship config` without arguments opens an editor and fails without one ("Unable to find editor"); the command that reads the effective configuration and logs unknown keys is `starship print-config`, so the journey runs that command on `STARSHIP_CONFIG`, then `starship explain`; the check (no unknown key, no warning, exit 0) is unchanged. |
 
@@ -54,7 +54,7 @@ for the owner of the spec to close; the suite follows the reading until then.
 
 State at the integration (V1-12): every offline and offline-tmux journey of workspace-theme@v1 (J-TH-01 to J-TH-19, J-TH-21 to J-TH-23) and of
 terminal-workspace@v3 (J-TW-01 to J-TW-23, J-TW-27 to J-TW-29) runs against the product; the harness and the product defects found are in
-`dev-notes/V1-12-themes-prompts.md` and `reviews/v112-int1-triage.md`. What is left:
+`docs/dev-notes/V1-12-themes-prompts.md` and `reviews/v112-int1-triage.md`. What is left:
 
 1. **J-TH-17:** the v0 site build comparison is left to the V1-02 suite (a note is recorded).
 2. **J-TH-21:** premise U5 needs `--powerkit` (a note otherwise); the pinned PowerKit is not in the gate image.

@@ -17,6 +17,7 @@
 # The V1-11 acceptance suite (tests/acceptance/v1-11) runs when it exists; the host journeys
 # J-TW-24 to J-TW-26 (scripts/verify-v1-11-host.py) run separately on a disposable host.
 set -euo pipefail
+source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/lib/frozen-spec.sh"
 
 acceptance_summary=""
 require_verified_pins=0
@@ -44,14 +45,11 @@ started_at="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
 
 # The frozen contracts are unchanged: their checksum lists and their freeze tags.
 for contract in terminal-workspace/v3 operator-interface/v3; do
-  (cd "spec/$contract" && sha256sum --quiet -c FREEZE.sha256)
-  if [[ -n "$(git diff --name-only "spec/$contract" HEAD -- "spec/$contract")" ]]; then
-    printf 'spec/%s differs from its tag.\n' "$contract" >&2
-    exit 1
-  fi
+  (cd "docs/specs/$contract" && sha256sum --quiet -c FREEZE.sha256)
+  frozen_spec_unchanged "spec/$contract" "$contract" || exit 1
 done
-contract_commit="$(git rev-parse "spec/terminal-workspace/v3^{commit}")"
-oi_commit="$(git rev-parse "spec/operator-interface/v3^{commit}")"
+contract_commit="$(git rev-parse "spec/terminal-workspace/v3^{commit}")"  # standards-v3-paths: keep (git tag)
+oi_commit="$(git rev-parse "spec/operator-interface/v3^{commit}")"  # standards-v3-paths: keep (git tag)
 
 unformatted="$(gofmt -l cmd internal)"
 if [[ -n "$unformatted" ]]; then
@@ -250,7 +248,7 @@ const evidence = {
   tmux: {required: '3.5a', status: tmuxBlocked === '1' ? 'blocked' : 'present'},
   documentation: {command: './scripts/build-docs.sh', pages, result: 'passed', check: 'scripts/spec/check-terminal-docs.py'},
   acceptance: {runner: 'scripts/run-acceptance-parallel.py (tests/acceptance/v1-11/run.sh)', status: acceptanceStatus, summary: acceptancePath || null},
-  checks: ['FREEZE.sha256 and no change to spec/terminal-workspace/v3 and spec/operator-interface/v3 since their tags', 'gofmt -l', 'go vet ./...',
+  checks: ['FREEZE.sha256 and no change to docs/specs/terminal-workspace/v3 and docs/specs/operator-interface/v3 since their tags', 'gofmt -l', 'go vet ./...',
     'go test ./...', 'go test -race ./...', 'go mod verify', 'dependency families of the helpers', 'static Linux build and macOS arm64 cross build',
     'reproducible builds of the four executables for amd64 and arm64', 'no test seam in the shipped helpers',
     'specification, example and contract checks', 'Feature sources, component tests with a test pins file, SHA256SUMS of workspace/terminal',
