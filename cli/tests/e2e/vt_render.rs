@@ -26,10 +26,16 @@
 use std::path::Path;
 use vt100::{Color, Parser, Screen};
 
+/// vt100 0.18 takes a grid size that cannot be zero.
+fn new_parser(rows: u16, cols: u16) -> Parser {
+    let side = |n| std::num::NonZeroU16::new(n).expect("a terminal grid has at least one cell");
+    Parser::new(side(rows), side(cols), 0)
+}
+
 /// Build a parser sized for typical terminal captures. 200×80 leaves
 /// headroom for status-bar rows + a few panes without truncation.
 pub fn make_parser() -> Parser {
-    Parser::new(80, 200, 0)
+    new_parser(80, 200)
 }
 
 /// Build a parser sized to match an asciinema recording's declared geometry.
@@ -37,7 +43,7 @@ pub fn make_parser() -> Parser {
 pub fn make_parser_for_cast(cast: &str) -> Parser {
     let header = cast.lines().next().unwrap_or("");
     let (rows, cols) = parse_cast_geometry(header).unwrap_or((80, 200));
-    Parser::new(rows, cols, 0)
+    new_parser(rows, cols)
 }
 
 fn parse_cast_geometry(header: &str) -> Option<(u16, u16)> {
@@ -128,9 +134,15 @@ pub fn count_cells_with_bg(screen: &Screen, hex: &str) -> usize {
         .count()
 }
 
+/// The grid as plain `(rows, cols)`: vt100 0.18 returns them as `NonZeroU16`.
+fn grid_size(screen: &Screen) -> (u16, u16) {
+    let (rows, cols) = screen.size();
+    (rows.into(), cols.into())
+}
+
 /// Yield every cell on the screen as `(row, col, cell)`.
 pub fn iter_cells(screen: &Screen) -> impl Iterator<Item = (u16, u16, &vt100::Cell)> {
-    let (rows, cols) = screen.size();
+    let (rows, cols) = grid_size(screen);
     (0..rows).flat_map(move |r| {
         (0..cols).filter_map(move |c| screen.cell(r, c).map(|cell| (r, c, cell)))
     })
@@ -156,7 +168,7 @@ pub fn cell_is_rendered(cell: &vt100::Cell) -> bool {
 ///
 /// Returns `None` if the screen is entirely empty.
 pub fn last_content_row(screen: &Screen) -> Option<u16> {
-    let (rows, cols) = screen.size();
+    let (rows, cols) = grid_size(screen);
     (0..rows).rev().find(|&r| {
         (0..cols)
             .filter_map(|c| screen.cell(r, c))
@@ -178,7 +190,7 @@ pub fn bottom_content_rows(screen: &Screen, n: u16) -> (u16, u16) {
 /// that must distinguish "row 22 fully painted with surface" from "row 23
 /// fully painted, row 22 empty".
 pub fn count_bg_in_row(screen: &Screen, row: u16, hex: &str) -> usize {
-    let (_rows, cols) = screen.size();
+    let (_rows, cols) = grid_size(screen);
     (0..cols)
         .filter_map(|c| screen.cell(row, c))
         .filter(|cell| color_eq_hex(cell.bgcolor(), hex))
@@ -189,7 +201,7 @@ pub fn count_bg_in_row(screen: &Screen, row: u16, hex: &str) -> usize {
 /// the renderer never touched. A two-line status bar where line 1 is empty
 /// leaves an entire row of `Color::Default` bgs above the painted line 2.
 pub fn count_default_bg_in_row(screen: &Screen, row: u16) -> usize {
-    let (_rows, cols) = screen.size();
+    let (_rows, cols) = grid_size(screen);
     (0..cols)
         .filter_map(|c| screen.cell(row, c))
         .filter(|cell| matches!(cell.bgcolor(), Color::Default))
@@ -201,7 +213,7 @@ pub fn count_default_bg_in_row(screen: &Screen, row: u16) -> usize {
 /// .status.labels.aibox_log`) appear on the expected status line. Trailing
 /// whitespace is trimmed.
 pub fn row_text(screen: &Screen, row: u16) -> String {
-    let (_rows, cols) = screen.size();
+    let (_rows, cols) = grid_size(screen);
     let mut s = String::with_capacity(cols as usize);
     for c in 0..cols {
         if let Some(cell) = screen.cell(row, c) {
