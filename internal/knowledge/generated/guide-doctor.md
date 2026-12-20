@@ -33,6 +33,7 @@ This guide applies to aibox 1.x. Doctor checks one project and, in the operator 
 - The exit code is derived from the findings, never from the outcome: 0 when no finding of severity `error` or `warning` failed; otherwise the first class that applies in the order 3, 2, 4, 5, 6 (3 for a failed error of class 3 such as `unauthorized_source` or a changed engine endpoint, 2 for any other failed error of the project, 4 for a missing runtime, 6 for a failed warning or an incomplete explicit selection); 124 on a timeout and 130 on an interrupt. Failed information findings, skipped findings and, without `--check`, unavailable findings never change the exit code. See [Findings and remediation reference](../doctor/findings.md).
 - After the fix, the finding that you fixed has the status `passed`.
 - The layer that set a value is in `source` (`layer:project`, `layer:user`, `layer:environment` and so on); [Effective configuration provenance](../doctor/provenance.md) explains the layers.
+- Activation: none. Doctor changes nothing, so there is nothing to refresh, restart or rebuild; the fix that you make has its own activation in its guide.
 
 ## undo
 

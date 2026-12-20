@@ -8,7 +8,7 @@ weight: 120
 
 ## applies-to
 
-This guide applies to aibox 1.x. Audio is optional and is enabled only by native declarations in `.devcontainer/devcontainer.json`: the audio Features and the members `containerEnv`, `runArgs`, `mounts` and `portsAttributes`. aibox has no audio setting, option or tool. Doctor never reads an audio device; its finding `audio.delegated` only points you to the audio helper that runs inside the workspace.
+This guide applies to aibox 1.x. Audio is optional and is enabled only by native declarations in `.devcontainer/devcontainer.json`: the audio Features and the members `containerEnv`, `runArgs`, `mounts` and `portsAttributes`. aibox has no audio setting, option or tool. Doctor never reads an audio device; its finding `audio.delegated` only points you to the audio helper that runs inside the workspace. Actor: the user edits the files named in this guide.
 
 ## prerequisites
 
@@ -41,6 +41,7 @@ This guide applies to aibox 1.x. Audio is optional and is enabled only by native
 - `aibox-audio check` passes its required checks: client binaries, the bridge environment, a reachable server and a sink.
 - Doctor reports `audio.delegated` with the status `passed` or `failed` of severity `info` and never changes the exit code.
 - The change needs a rebuild of the container; it is not live.
+- Expected result: `aibox-audio check` passes its required checks after the rebuild and doctor shows `audio.delegated` without any change of the exit code.
 
 ## undo
 

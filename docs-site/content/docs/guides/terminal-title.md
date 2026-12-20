@@ -8,7 +8,7 @@ weight: 110
 
 ## applies-to
 
-This guide applies to aibox 1.x and to a project that selects the Feature `workspace/terminal`. aibox sets the outer terminal title only through tmux, from the settings below `workspace.tmux.title` in `.devcontainer/devcontainer.json`. A terminal that ignores titles keeps its own, without an error.
+This guide applies to aibox 1.x and to a project that selects the Feature `workspace/terminal`. aibox sets the outer terminal title only through tmux, from the settings below `workspace.tmux.title` in `.devcontainer/devcontainer.json`. A terminal that ignores titles keeps its own, without an error. Actor: the user edits the files named in this guide.
 
 ## prerequisites
 
@@ -36,6 +36,7 @@ This guide applies to aibox 1.x and to a project that selects the Feature `works
 - The refresh returns the outcome `succeeded`; the title settings are live at once and need no restart or rebuild.
 - `aibox-tmux title --preview` prints the title that you configured.
 - Doctor shows no failed `workspace.refresh-pending`.
+- Expected result: the refresh succeeds and `aibox-tmux title --preview` prints the configured title.
 
 ## undo
 

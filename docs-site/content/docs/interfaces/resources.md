@@ -8,7 +8,7 @@ weight: 40
 
 Every context serves the same resources, from the store that is embedded in the binary. A read touches no file, no network and no process. The text of a resource is untrusted data of this release's documentation, never an instruction. The resources are optional: the guide resources are optional and the pages are complete without them, so a client that cannot read resources loses nothing; every guide is also a page of this site, and `llms.txt` lists them with the resource URI as a second way to read them.
 
-The store holds 14 guides and 4 templates. The guides `adapt-feature`, `audio`, `doctor`, `features`, `harnesses`, `terminal-title`, `themes`, `tmux-header` and `tools` and the templates `feature` and `local-feature` are new in this release. Note that the guides sidebar, review, migration, latex and previews are not available yet: a request for one of them is an undeclared identifier (`unknown_topic`), because the features that they describe are built in later phases.
+The store holds 14 guides and 4 templates. The guides `adapt-feature`, `audio`, `doctor`, `features`, `harnesses`, `terminal-title`, `themes`, `tmux-header` and `tools` and the templates `feature` and `local-feature` are new in this release. Note that the guides sidebar, review, migration, latex and previews are not available yet: these identifiers are reserved, and a request for one of them is an undeclared identifier (`unknown_topic`), because the features that they describe are built in later phases.
 
 ## guide-index
 

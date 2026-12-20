@@ -8,7 +8,7 @@ weight: 60
 
 ## applies-to
 
-This guide applies to aibox 1.x. It creates a project-local Dev Container Feature for a tool that you own: a directory below `.devcontainer/features/`, selected from `.devcontainer/devcontainer.json` as `./features/<id>`. To copy an existing aibox Feature and add a version instead, read [Adapt a Feature](adapt-feature.md).
+This guide applies to aibox 1.x. It creates a project-local Dev Container Feature for a tool that you own: a directory below `.devcontainer/features/`, selected from `.devcontainer/devcontainer.json` as `./features/<id>`. To copy an existing aibox Feature and add a version instead, read [Adapt a Feature](adapt-feature.md). Actor: the user or the project agent edits the files named in this guide.
 
 ## prerequisites
 
@@ -46,6 +46,7 @@ This guide applies to aibox 1.x. It creates a project-local Dev Container Featur
 - `aibox inspect --context local --project . --format json` lists `./features/<id>` as a Feature reference with its option.
 - After the rebuild the tool runs in the container and the install marker of `local/<id>` names the version.
 - The change is live only after the rebuild; a running container keeps its old image.
+- Expected result: doctor shows no failed Feature finding and the tool runs in the rebuilt container.
 
 ## undo
 

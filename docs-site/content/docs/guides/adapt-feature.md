@@ -10,7 +10,7 @@ weight: 70
 
 This guide applies to aibox 1.x and to every Feature that follows the Tool Feature interface: a directory with `devcontainer-feature.json`, `install.sh` and `lib/` that holds `catalog.sh` and `aibox-feature.sh`. The Feature `kubernetes/k9s` is only the worked example.
 
-Three things to know first. First, a copy of a Feature belongs to the project, which maintains its pins and its security updates; the copy does not follow the aibox Feature. Second, a header that says do not edit describes the generated source of aibox, not the copy, and the recipe replaces it. Third, the recipe works because the recipe needs no aibox executable to build: the Dev Container CLI builds the copy alone.
+Three things to know first. First, a copy of a Feature belongs to the project, which maintains its pins and its security updates; the copy does not follow the aibox Feature. Second, a header that says do not edit describes the generated source of aibox, not the copy, and the recipe replaces it. Third, the recipe works because the recipe needs no aibox executable to build: the Dev Container CLI builds the copy alone. Actor: the user or the project agent edits the files named in this guide.
 
 ## prerequisites
 
@@ -36,6 +36,7 @@ Three things to know first. First, a copy of a Feature belongs to the project, w
 - The build succeeds and the tool in the image reports the added version. An unlisted version fails the install with `AIBOX_FEATURE_UNSUPPORTED_VERSION` before any change; a wrong digest fails it with `AIBOX_FEATURE_VERIFICATION_FAILED`.
 - The change is live only after a rebuild.
 - Whether the pinned Dev Container CLI resolves a `./` key in `dependsOn` is recorded by the host evidence of the release; until it is recorded, keep the dependency on a registry reference.
+- Expected result: the copy passes doctor, the build installs the added version of the tool and an unlisted version is refused before any change.
 
 ## undo
 

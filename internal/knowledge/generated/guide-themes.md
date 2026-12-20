@@ -2,7 +2,7 @@
 
 ## applies-to
 
-This guide applies to aibox 1.x and to a project that selects the Features `workspace/terminal` and `workspace/theme`. There are two places to choose, and they differ. The project default is written in `.devcontainer/devcontainer.json`, is checked in and is shared by everyone who opens the project. A personal override is your own choice for this machine, written by the theme helper into your state directory; it is never checked in. The personal override wins over the project default because it is the more personal and later source: the project states a default for all, and you may differ. The settings layers `env_file` and `environment` still win over your override.
+This guide applies to aibox 1.x and to a project that selects the Features `workspace/terminal` and `workspace/theme`. There are two places to choose, and they differ. The project default is written in `.devcontainer/devcontainer.json`, is checked in and is shared by everyone who opens the project. A personal override is your own choice for this machine, written by the theme helper into your state directory; it is never checked in. The personal override wins over the project default because it is the more personal and later source: the project states a default for all, and you may differ. The settings layers `env_file` and `environment` still win over your override. Actor: the user edits the files named in this guide.
 
 ## prerequisites
 

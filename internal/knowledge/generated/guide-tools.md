@@ -2,7 +2,7 @@
 
 ## applies-to
 
-This guide applies to aibox 1.x. Optional tools are standard Dev Container Features that the project selects in `.devcontainer/devcontainer.json`; aibox installs nothing by itself, and `customizations.aibox` never installs a tool. The full list is the [Tool catalog](../tool-catalog.md).
+This guide applies to aibox 1.x. Optional tools are standard Dev Container Features that the project selects in `.devcontainer/devcontainer.json`; aibox installs nothing by itself, and `customizations.aibox` never installs a tool. The full list is the [Tool catalog](../tool-catalog.md). Actor: the user or the project agent edits the files named in this guide.
 
 ## prerequisites
 
@@ -31,6 +31,7 @@ This guide applies to aibox 1.x. Optional tools are standard Dev Container Featu
 - `aibox inspect --context local --project . --format json` lists each selected Feature reference with its options.
 - Doctor reports no failed `feature.options`; a failed `feature.installed` with the reason `not_installed` means the container was not rebuilt after the edit.
 - The change is live only after a rebuild; a running container keeps its old image.
+- Expected result: doctor shows no failed `feature.options` and the selected tool is installed after the rebuild.
 
 ## undo
 

@@ -2,7 +2,7 @@
 
 ## applies-to
 
-This guide applies to aibox 1.x and to a project that selects the Feature `workspace/terminal`. The layout, the header and the status segments are settings in `.devcontainer/devcontainer.json` below `customizations.aibox.workspace.tmux`. They are rendered by `aibox refresh` inside the workspace container; outside the container refresh is refused and changes nothing.
+This guide applies to aibox 1.x and to a project that selects the Feature `workspace/terminal`. The layout, the header and the status segments are settings in `.devcontainer/devcontainer.json` below `customizations.aibox.workspace.tmux`. They are rendered by `aibox refresh` inside the workspace container; outside the container refresh is refused and changes nothing. Actor: the user edits the files named in this guide.
 
 ## prerequisites
 
