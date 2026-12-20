@@ -450,7 +450,7 @@ return {
 
 /// dir-preview.yazi plugin — columnar directory preview with git status.
 /// Columns: git | icon+name | size | date | owner | permissions
-/// Uses yazi's Lua fs API for metadata (no shell), one git command for status.
+/// Uses yazi's Lua fs API for metadata (no shell), one aibox-git-safe command for status.
 const DEFAULT_YAZI_PLUGIN_DIR_PREVIEW: &str = r##"--- @since 26.1.22
 -- dir-preview.yazi — columnar directory preview with git status
 -- Columns: git | icon+name | size | date | owner | permissions
@@ -486,11 +486,15 @@ local function git_status(dir)
 	local prefix_out = Command("git"):cwd(tostring(dir))
 		:arg({ "rev-parse", "--show-prefix" }):output()
 	local prefix = prefix_out and prefix_out.stdout:gsub("%s+$", "") or ""
-	local out = Command("git"):cwd(tostring(dir))
-		:arg({ "--no-optional-locks", "-c", "core.quotePath=",
+	-- aibox-git-safe runs nothing that the directory's own git configuration
+	-- names (filters, fsmonitor, hooks, submodules); it exits 3 and runs
+	-- nothing where the configuration does. Never fall back to plain git.
+	local out = Command("aibox-git-safe"):cwd(tostring(dir))
+		:arg({ "-c", "core.quotePath=",
 		       "status", "--porcelain", "-unormal", "--no-renames", "--ignored=matching", "--", "." })
 		:output()
 	if not out then return map end
+	if out.status and out.status.code == 3 then return map, true end
 	for line in out.stdout:gmatch("[^\r\n]+") do
 		local signs, path = line:sub(1, 2), line:sub(4):gsub('"', ""):gsub("/$", "")
 		-- Strip the repo-relative prefix to get paths relative to this directory
@@ -564,7 +568,7 @@ function M:peek(job)
 		return a.name:lower() < b.name:lower()
 	end)
 
-	local git = git_status(job.file.url)
+	local git, git_off = git_status(job.file.url)
 	local owners = uid_map()
 	local total, limit = #files, job.area.h
 	-- fixed: git(2) + spc(1) + icon(2) + spc(1) + size(6) + spc(1) + date(13) + spc(1) + owner(9) + spc(1) + perm(10) = 47
@@ -605,6 +609,10 @@ function M:peek(job)
 			ui.Span(" " .. owner):style(ign or ui.Style():fg("yellow")),
 			ui.Span(" " .. perm):dim(),
 		}
+	end
+
+	if git_off and job.skip == 0 then
+		table.insert(lines, 1, ui.Line { ui.Span("git status off: repository config names a program"):dim() })
 	end
 
 	if job.skip > 0 and total <= job.skip then
@@ -714,6 +722,9 @@ const DEFAULT_YAZI_PLUGIN_TABULAR_PREVIEW: &str =
 
 /// pdf-watch helper — re-render a PDF preview whenever the file changes.
 const DEFAULT_PDF_WATCH_SH: &str = include_str!("../../images/base-debian/config/bin/pdf-watch.sh");
+/// aibox-git-safe helper — git for display in directories that are not trusted.
+const DEFAULT_AIBOX_GIT_SAFE_SH: &str =
+    include_str!("../../images/base-debian/config/bin/aibox-git-safe.sh");
 /// open-in-editor helper — open the hovered Yazi file in the Vim pane/tab.
 const DEFAULT_OPEN_IN_EDITOR_SH: &str =
     include_str!("../../images/base-debian/config/bin/open-in-editor.sh");
@@ -812,8 +823,8 @@ prepend_keymap = [
     { on = [ "c", "f" ], run = "shell 'for path in %s; do basename \"$path\"; done | aibox-copy'", desc = "Copy selected filenames" },
     { on = [ "c", "n" ], run = "shell 'for path in %s; do name=${path##*/}; printf \"%s\\n\" \"${name%.*}\"; done | aibox-copy'", desc = "Copy names without extension" },
     { on = [ "c", "c" ], run = "shell 'aibox-copy < %h'", desc = "Copy file contents to host clipboard" },
-    { on = [ "g", "s" ], run = "shell 'git -c color.status=always status --short --branch --ignored=matching --untracked-files=all | ${PAGER:-less} -R' --block", desc = "Git summary" },
-    { on = [ "g", "c" ], run = "shell 'git -c color.status=always status --short --ignored=matching --untracked-files=all | ${PAGER:-less} -R' --block", desc = "Show git changes" },
+    { on = [ "g", "s" ], run = "shell 'aibox-git-safe -c color.status=always status --short --branch --ignored=matching --untracked-files=all 2>&1 | ${PAGER:-less} -R' --block", desc = "Git summary" },
+    { on = [ "g", "c" ], run = "shell 'aibox-git-safe -c color.status=always status --short --ignored=matching --untracked-files=all 2>&1 | ${PAGER:-less} -R' --block", desc = "Show git changes" },
     { on = [ "g", "r" ], run = "cd .", desc = "Refresh directory" },
 ]
 "#;
@@ -1284,6 +1295,10 @@ pub fn managed_runtime_files(config: &AiboxConfig) -> Vec<(std::path::PathBuf, S
         (
             std::path::PathBuf::from(".local/bin/open-in-editor"),
             DEFAULT_OPEN_IN_EDITOR_SH.to_string(),
+        ),
+        (
+            std::path::PathBuf::from(".local/bin/aibox-git-safe"),
+            DEFAULT_AIBOX_GIT_SAFE_SH.to_string(),
         ),
         (
             std::path::PathBuf::from(".local/bin/aibox-preview"),
@@ -2168,6 +2183,7 @@ pub(crate) fn is_bind_mount_stub_file(rel_path: &Path) -> bool {
 fn is_executable_managed_runtime_file(rel_path: &Path) -> bool {
     rel_path == Path::new(".local/bin/pdf-watch")
         || rel_path == Path::new(".local/bin/open-in-editor")
+        || rel_path == Path::new(".local/bin/aibox-git-safe")
         || rel_path == Path::new(".local/bin/aibox-preview")
         || rel_path == Path::new(".local/bin/aibox-size-tree")
         || rel_path == Path::new(".local/bin/aibox-status-toggle")
@@ -3635,6 +3651,112 @@ rules = [
             "refreshed git.yazi plugin should include visible git sign support:\n{body}"
         );
         clear_test_host_root();
+    }
+
+    /// The managed files that ran plain `git status` or passed a directory name
+    /// to a format-expanded tmux argument are replaced on `aibox up` / `apply`,
+    /// also where the user changed them, and the helper they now call is
+    /// delivered next to them.
+    #[test]
+    #[serial]
+    fn sync_theme_files_delivers_untrusted_directory_fix_over_old_and_edited_files() {
+        let dir = tempfile::tempdir().unwrap();
+        let root = dir.path().join("root");
+        let config = make_config(false, root.clone());
+        seed_root_dir(&config).unwrap();
+
+        let stale: &[(&str, &str)] = &[
+            (
+                ".config/yazi/keymap.toml",
+                "[mgr]\n# v0.35.6\n    { on = [ \"g\", \"s\" ], run = \"shell 'git -c color.status=always status --short' --block\" },\n",
+            ),
+            (
+                ".config/yazi/plugins/git.yazi/main.lua",
+                "Command(\"git\") -- status signs ignored\n",
+            ),
+            (
+                ".config/yazi/plugins/status-git.yazi/main.lua",
+                "Command(\"git\") status\n",
+            ),
+            (
+                ".config/yazi/plugins/dir-preview.yazi/main.lua",
+                "Command(\"git\") status -- edited by the user\n",
+            ),
+            (
+                ".local/bin/open-in-editor",
+                "tmux display-popup -d \"$src_dir\"\n",
+            ),
+        ];
+        for (rel, body) in stale {
+            fs::write(root.join(rel), body).unwrap();
+        }
+        fs::remove_file(root.join(".local/bin/aibox-git-safe")).unwrap();
+
+        let updated = sync_theme_files(&config).unwrap();
+
+        for (rel, _) in stale {
+            assert!(
+                updated.contains(&rel.to_string()),
+                "{rel} must be refreshed: {updated:?}"
+            );
+            let body = fs::read_to_string(root.join(rel)).unwrap();
+            assert!(!body.contains("v0.35.6") && !body.contains("edited by the user"));
+        }
+        assert!(updated.contains(&".local/bin/aibox-git-safe".to_string()));
+        let helper = root.join(".local/bin/aibox-git-safe");
+        assert_eq!(
+            fs::read_to_string(&helper).unwrap(),
+            DEFAULT_AIBOX_GIT_SAFE_SH
+        );
+        #[cfg(unix)]
+        assert_ne!(
+            fs::metadata(&helper).unwrap().permissions().mode() & 0o111,
+            0,
+            "helper must be executable"
+        );
+        clear_test_host_root();
+    }
+
+    /// No managed Yazi file runs `git status` on its own any more, and no tmux
+    /// argument gets a directory name unescaped.
+    #[test]
+    fn managed_files_use_the_git_helper_and_escape_tmux_directory_arguments() {
+        assert!(
+            !DEFAULT_YAZI_KEYMAP.contains("shell 'git "),
+            "keys must not run plain git"
+        );
+        for (name, body) in [
+            ("dir-preview", DEFAULT_YAZI_PLUGIN_DIR_PREVIEW),
+            ("git.yazi", DEFAULT_YAZI_PLUGIN_GIT_MAIN),
+            ("status-git.yazi", DEFAULT_YAZI_PLUGIN_STATUS_GIT),
+        ] {
+            // `git rev-parse` (reads only) may stay; `status` may not run through plain git.
+            let plain_status = body
+                .lines()
+                .any(|l| l.contains("\"status\"") && l.contains("Command(\"git\")"))
+                || body.contains(
+                    "Command(\"git\")\n\t\t:cwd(tostring(cwd))\n\t\t:arg({ \"--no-optional-locks\"",
+                );
+            assert!(
+                !plain_status,
+                "{name}: git status must go through aibox-git-safe"
+            );
+        }
+        assert!(DEFAULT_YAZI_KEYMAP.contains("aibox-git-safe"));
+        assert!(DEFAULT_YAZI_PLUGIN_DIR_PREVIEW.contains("Command(\"aibox-git-safe\")"));
+        assert!(DEFAULT_YAZI_PLUGIN_GIT_MAIN.contains("Command(\"aibox-git-safe\")"));
+        assert!(DEFAULT_YAZI_PLUGIN_STATUS_GIT.contains("Command(\"aibox-git-safe\")"));
+        assert!(
+            DEFAULT_OPEN_IN_EDITOR_SH.contains("popup_dir=\"${src_dir//#/##}\"")
+                && DEFAULT_OPEN_IN_EDITOR_SH.contains("-d \"$popup_dir\""),
+            "open-in-editor must escape '#' in the popup directory"
+        );
+        let dockerfile = include_str!("../../images/base-debian/Dockerfile");
+        assert!(dockerfile.contains("config/bin/aibox-git-safe.sh /usr/local/bin/aibox-git-safe"));
+        assert!(dockerfile.contains("aibox-git-safe -C \"$path\" status"));
+        assert!(is_executable_managed_runtime_file(Path::new(
+            ".local/bin/aibox-git-safe"
+        )));
     }
 
     #[test]

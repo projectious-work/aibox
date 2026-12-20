@@ -257,13 +257,20 @@ local function fetch(_, job)
 	end
 
 	-- stylua: ignore
-	local output, err = Command("git")
+	-- aibox-git-safe never runs a program that the directory's own git
+	-- configuration names (filters, fsmonitor, hooks, submodules); it exits 3
+	-- and runs nothing where the configuration does. Never fall back to plain git.
+	local output, err = Command("aibox-git-safe")
 		:cwd(tostring(cwd))
-		:arg({ "--no-optional-locks", "-c", "core.quotePath=", "status", "--porcelain", "-unormal", "--no-renames", "--ignored=matching" })
+		:arg({ "-c", "core.quotePath=", "status", "--porcelain", "-unormal", "--no-renames", "--ignored=matching", "--" })
 		:arg(paths)
 		:output()
 	if not output then
-		return true, Err("Cannot spawn `git` command, error: %s", err)
+		return true, Err("Cannot spawn `aibox-git-safe` command, error: %s", err)
+	end
+	if output.status and output.status.code == 3 then
+		remove(tostring(cwd))
+		return true
 	end
 
 	local changed, excluded = {}, {}

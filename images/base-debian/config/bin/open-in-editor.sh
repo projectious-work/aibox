@@ -21,4 +21,8 @@ fi
 
 src_dir="$(dirname "$file")"
 esc_file="$(printf '%q' "$file")"
-exec tmux display-popup -E -w 100% -h 100% -d "$src_dir" "${EDITOR:-vim} $esc_file"
+# tmux expands #(command) and #{variable} in the -d argument. A directory name
+# is data: double every '#' ('##' is a literal '#' in a tmux format) so that
+# no name can start a command. The shell command is not format-expanded.
+popup_dir="${src_dir//#/##}"
+exec tmux display-popup -E -w 100% -h 100% -d "$popup_dir" "${EDITOR:-vim} $esc_file"
