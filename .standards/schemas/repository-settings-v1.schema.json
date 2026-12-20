@@ -1,0 +1,384 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/projectious-work/standards/standards/schemas/repository-settings-v1.schema.json",
+  "title": "projectious.work repository settings (standards.toml)",
+  "description": "Repository-specific choices the company standards leave open. Stored as standards.toml in the repository root.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "repository"
+  ],
+  "properties": {
+    "schema": {
+      "const": 1
+    },
+    "repository": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "profiles"
+      ],
+      "properties": {
+        "profiles": {
+          "description": "Application profiles from application-profiles.md.",
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "cli",
+              "service",
+              "ui",
+              "mcp-server",
+              "agent",
+              "library",
+              "schema-package",
+              "infrastructure",
+              "documentation"
+            ]
+          }
+        },
+        "classification": {
+          "description": "Information class of the repository (secrets-data-and-cryptography.md, SDC-010). Absent: public for a repository published under an open-source licence, otherwise confidential.",
+          "enum": [
+            "public",
+            "internal",
+            "confidential",
+            "restricted"
+          ]
+        },
+        "overlays": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "host-gated-release",
+              "realtime"
+            ]
+          }
+        },
+        "languages": {
+          "description": "Language guides from languages/ that apply.",
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "python",
+              "typescript",
+              "go",
+              "rust",
+              "zig",
+              "c",
+              "shell",
+              "sql",
+              "dockerfile",
+              "terraform",
+              "ansible"
+            ]
+          }
+        },
+        "exceptions": {
+          "description": "Reviewed exceptions to individual rules.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "rule",
+              "reason",
+              "approved_by",
+              "expires"
+            ],
+            "properties": {
+              "rule": {
+                "type": "string",
+                "pattern": "^[A-Z]{2,4}(-[A-Z]{1,4})?-[0-9]{3}$"
+              },
+              "reason": {
+                "type": "string",
+                "minLength": 1
+              },
+              "approved_by": {
+                "type": "string",
+                "minLength": 1
+              },
+              "expires": {
+                "type": "string",
+                "format": "date"
+              }
+            }
+          }
+        }
+      }
+    },
+    "writing": {
+      "description": "Natural language of human-facing text. Code identifiers are always English.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "language": {
+          "type": "string",
+          "pattern": "^[a-z]{2,3}(-[A-Z][a-z]{3})?(-([A-Z]{2}|[0-9]{3}))?$",
+          "default": "en"
+        },
+        "surfaces": {
+          "description": "Per-surface overrides of writing.language.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "docs": {
+              "$ref": "#/$defs/lang"
+            },
+            "ui": {
+              "$ref": "#/$defs/lang"
+            },
+            "comments": {
+              "$ref": "#/$defs/lang"
+            },
+            "commits": {
+              "$ref": "#/$defs/lang"
+            },
+            "pull_requests": {
+              "$ref": "#/$defs/lang"
+            }
+          }
+        }
+      }
+    },
+    "approval": {
+      "description": "Who approves merges (git-branching-and-releases.md). Without this table the mode is owner. Risky changes and failing checks always need a person.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "mode": {
+          "enum": [
+            "owner",
+            "second-person",
+            "pre-approved"
+          ],
+          "default": "owner"
+        },
+        "approvers": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true,
+          "minItems": 1
+        },
+        "pre_approved": {
+          "description": "Change classes an agent may merge without per-change approval; only with mode pre-approved.",
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "docs-only",
+              "dependency-patch",
+              "test-only",
+              "formatting"
+            ]
+          },
+          "minItems": 1
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "mode": {
+                "const": "pre-approved"
+              }
+            },
+            "required": [
+              "mode"
+            ]
+          },
+          "then": {
+            "required": [
+              "pre_approved"
+            ]
+          },
+          "else": {
+            "not": {
+              "required": [
+                "pre_approved"
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "mode": {
+                "const": "second-person"
+              }
+            },
+            "required": [
+              "mode"
+            ]
+          },
+          "then": {
+            "required": [
+              "approvers"
+            ]
+          }
+        }
+      ]
+    },
+    "tickets": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "system": {
+          "type": "string",
+          "default": "github-issues"
+        },
+        "url": {
+          "type": "string"
+        }
+      }
+    },
+    "architecture": {
+      "description": "How the code is modularized (software-architecture-and-code-design.md, ARC-072). Without this table the level is minimal.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "modularization": {
+          "description": "none: no modularization rules. minimal: Hexagonal Architecture and Domain-Driven Design. advanced: minimal plus the module tree declared in modules.toml.",
+          "enum": [
+            "none",
+            "minimal",
+            "advanced"
+          ],
+          "default": "minimal"
+        }
+      }
+    },
+    "design": {
+      "description": "Product design file (user-interface-design.md, UID-010, UID-011). Optional; without it the file is DESIGN.md in the repository root.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "file": {
+          "description": "Path of the product design file, relative to the repository root.",
+          "type": "string",
+          "pattern": "^(?!/)(?![A-Za-z]:)(?!(.*/)?\\.\\.(/|$))[^\\\\]+\\.md$",
+          "default": "DESIGN.md"
+        },
+        "brand": {
+          "description": "Brand release the design file follows, for example v2.1.1.",
+          "type": "string",
+          "pattern": "^v[0-9]+\\.[0-9]+\\.[0-9]+(-[0-9A-Za-z.-]+)?$"
+        }
+      }
+    },
+    "agents": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "models": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "Role name to model identifier: default (the primary agent and every role without its own entry), review (independent review gates), or a role the repository defines (agent-building.md, ABL-015)."
+        },
+        "ai_services": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string"
+          },
+          "description": "Every external AI service that receives repository content, including the one behind the agent harness."
+        },
+        "review_rounds": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2,
+          "default": 2,
+          "description": "Review-gate rounds; may lower the limit of agent-execution-budget.md BUD-008 to 1."
+        }
+      },
+      "description": "AI models and services; required when the repository uses AI agents (agent-building.md, ABL-015)."
+    }
+  },
+  "$defs": {
+    "lang": {
+      "type": "string",
+      "pattern": "^[a-z]{2,3}(-[A-Z][a-z]{3})?(-([A-Z]{2}|[0-9]{3}))?$"
+    },
+    "module_map": {
+      "description": "Content of modules.toml, the module map of a repository with architecture.modularization = advanced (ARC-077).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema",
+        "boundary_check",
+        "module"
+      ],
+      "properties": {
+        "schema": {
+          "const": 1
+        },
+        "boundary_check": {
+          "description": "Command of the repository's own check that the code keeps to the tree. Run in the local fast gate, never by standards.py.",
+          "type": "string",
+          "minLength": 1
+        },
+        "module": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "path",
+              "owns",
+              "api"
+            ],
+            "properties": {
+              "id": {
+                "description": "Position in the tree: the parent's id, a slash, and a name.",
+                "type": "string",
+                "pattern": "^[A-Za-z0-9._-]+(/[A-Za-z0-9._-]+)*$"
+              },
+              "path": {
+                "$ref": "#/$defs/relative_path"
+              },
+              "owns": {
+                "description": "The one decision the module hides.",
+                "type": "string",
+                "minLength": 1
+              },
+              "api": {
+                "description": "Files that define the public API.",
+                "type": "array",
+                "minItems": 1,
+                "uniqueItems": true,
+                "items": {
+                  "$ref": "#/$defs/relative_path"
+                }
+              },
+              "uses": {
+                "description": "Modules whose public API it uses.",
+                "type": "array",
+                "uniqueItems": true,
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "relative_path": {
+      "type": "string",
+      "pattern": "^(?!/)(?![A-Za-z]:)(?!(.*/)?\\.\\.(/|$))[^\\\\]+$"
+    }
+  }
+}
