@@ -15,13 +15,13 @@ tools:
   - name: vega-cli
     description: "Vega SVG, PNG, and PDF command-line renderers"
     default_enabled: true
-    default_version: "6.4.0"
-    supported_versions: ["6.4.0"]
+    default_version: "6.4.3"
+    supported_versions: ["6.4.0", "6.4.3"]
   - name: vega-lite
     description: "Vega-Lite compiler and SVG, PNG, and PDF command-line renderers"
     default_enabled: true
-    default_version: "6.4.3"
-    supported_versions: ["6.4.3"]
+    default_version: "6.5.0"
+    supported_versions: ["6.4.3", "6.5.0"]
 
 builder: null
 

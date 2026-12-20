@@ -879,16 +879,19 @@ runtime: |
             .iter()
             .find(|tool| tool.name == "playwright")
             .expect("browser-testing should define the Playwright tool");
-        assert_eq!(playwright.default_version, "1.63.0");
-        assert_eq!(playwright.supported_versions, vec!["1.62.1", "1.63.0"]);
+        assert_eq!(playwright.default_version, "1.66.1");
+        assert_eq!(
+            playwright.supported_versions,
+            vec!["1.62.1", "1.63.0", "1.66.1"]
+        );
 
         let axe = addon
             .tools
             .iter()
             .find(|tool| tool.name == "axe-playwright")
             .expect("browser-testing should define the axe adapter tool");
-        assert_eq!(axe.default_version, "4.13.0");
-        assert_eq!(axe.supported_versions, vec!["4.13.0"]);
+        assert_eq!(axe.default_version, "4.14.1");
+        assert_eq!(axe.supported_versions, vec!["4.13.0", "4.14.1"]);
 
         let chromium = addon
             .tools
@@ -914,9 +917,9 @@ runtime: |
         );
 
         let rendered = render_runtime(&addon, &all_enabled_tools(&addon)).unwrap();
-        assert!(rendered.contains("@playwright/test@1.63.0"));
-        assert!(rendered.contains("@axe-core/playwright@4.13.0"));
-        assert!(rendered.contains("axe-core@4.13.0"));
+        assert!(rendered.contains("@playwright/test@1.66.1"));
+        assert!(rendered.contains("@axe-core/playwright@4.14.1"));
+        assert!(rendered.contains("axe-core@4.14.1"));
         assert!(rendered.contains("--no-shell"));
         assert!(
             rendered.contains("PLAYWRIGHT_BROWSERS_PATH=/ms-playwright"),
@@ -963,10 +966,10 @@ runtime: |
             .iter()
             .find(|tool| tool.name == "d2")
             .expect("diagramming should define D2");
-        assert_eq!(d2.default_version, "0.9.0");
-        assert_eq!(d2.supported_versions, ["0.7.1", "0.9.0"]);
+        assert_eq!(d2.default_version, "0.12.0");
+        assert_eq!(d2.supported_versions, ["0.7.1", "0.9.0", "0.12.0"]);
         let rendered = render_runtime(&diagramming, &all_enabled_tools(&diagramming)).unwrap();
-        assert!(rendered.contains("D2_VERSION=\"v0.9.0\""));
+        assert!(rendered.contains("D2_VERSION=\"v0.12.0\""));
         assert!(rendered.contains("D2_ASSET=\"d2-${D2_VERSION}-linux-${D2_ARCH}.tar.gz\""));
         assert!(
             rendered.contains("5669ddc46b99e942cc96078f4a4e36d5e62103348f4c05179ede27802fdd87a9")
@@ -982,8 +985,8 @@ runtime: |
         let visualization = load_repo_addon("data-visualization");
         assert_eq!(visualization.requires, ["node"]);
         let rendered = render_runtime(&visualization, &all_enabled_tools(&visualization)).unwrap();
-        assert!(rendered.contains("vega-cli@6.4.0"));
-        assert!(rendered.contains("vega-lite@6.4.3"));
+        assert!(rendered.contains("vega-cli@6.4.3"));
+        assert!(rendered.contains("vega-lite@6.5.0"));
         let disabled = render_runtime(&visualization, &all_disabled_tools(&visualization)).unwrap();
         assert!(disabled.contains("npm uninstall -g vega-cli"));
         assert!(disabled.contains("npm uninstall -g vega-lite"));
@@ -991,8 +994,8 @@ runtime: |
         let mermaid = load_repo_addon("mermaid");
         assert_eq!(mermaid.requires, ["node"]);
         let rendered = render_runtime(&mermaid, &all_enabled_tools(&mermaid)).unwrap();
-        assert!(rendered.contains("@mermaid-js/mermaid-cli@12.0.0"));
-        assert!(rendered.contains("puppeteer@25.12.0"));
+        assert!(rendered.contains("@mermaid-js/mermaid-cli@12.2.0"));
+        assert!(rendered.contains("puppeteer@25.19.0"));
         assert!(
             rendered.contains("puppeteer browsers install chrome-headless-shell --install-deps")
         );
@@ -1953,6 +1956,12 @@ runtime: |
         assert!(rendered.contains(
             r#"1.27.1:arm64) GO_SHA256="3450b45a3f9ee8568792736a5c5e70a1f2e9b36c35a8f74958c03e51d7d92bec""#
         ));
+        assert!(rendered.contains(
+            r#"1.27.5:amd64) GO_SHA256="174b28eaedab04ef98bf14ee72d24122d14f66fcde618c76028b61d9f88fff91""#
+        ));
+        assert!(rendered.contains(
+            r#"1.27.5:arm64) GO_SHA256="6646f0fca41f88090aef3ebbfc2b93a80b33c329f16f8a140302809eea0ebbdb""#
+        ));
         assert!(rendered.contains(r#"echo "${GO_SHA256}  /tmp/go.tar.gz" | sha256sum -c -"#));
         assert!(
             !rendered.contains(".tar.gz.sha256"),
@@ -1961,7 +1970,8 @@ runtime: |
         assert_eq!(
             addon.tools[0].supported_versions,
             [
-                "1.25.12", "1.26.3", "1.26.4", "1.26.5", "1.26.6", "1.27.0", "1.27.1", "1.27.3"
+                "1.25.12", "1.26.3", "1.26.4", "1.26.5", "1.26.6", "1.27.0", "1.27.1", "1.27.3",
+                "1.27.5"
             ]
         );
     }

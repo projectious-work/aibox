@@ -15,13 +15,13 @@ tools:
   - name: kubectl
     description: "Kubernetes command-line client"
     default_enabled: true
-    default_version: "1.37.1"
-    supported_versions: ["1.36.1", "1.36.2", "1.36.3", "1.36.4", "1.37.1"]
+    default_version: "1.38.0"
+    supported_versions: ["1.36.1", "1.36.2", "1.36.3", "1.36.4", "1.37.1", "1.38.0"]
   - name: helm
     description: "Kubernetes package manager for charts"
     default_enabled: true
-    default_version: "4.3.1"
-    supported_versions: ["3.17.2", "4.2.0", "4.2.2", "4.2.3", "4.2.4", "4.3.0", "4.3.1"]
+    default_version: "4.3.3"
+    supported_versions: ["3.17.2", "4.2.0", "4.2.2", "4.2.3", "4.2.4", "4.3.0", "4.3.1", "4.3.3"]
   - name: kustomize
     description: "Kubernetes manifest overlay and patching tool"
     default_enabled: true
@@ -30,8 +30,8 @@ tools:
   - name: k9s
     description: "Interactive terminal UI for Kubernetes clusters"
     default_enabled: false
-    default_version: "0.51.0"
-    supported_versions: ["0.50.18", "0.51.0"]
+    default_version: "0.60.0"
+    supported_versions: ["0.50.18", "0.51.0", "0.60.0"]
 
 builder: |
   # ── Kubernetes builder ────────────────────────────────────────────────

@@ -16,8 +16,8 @@ Documentation addons install static site generators and documentation tools.
 | `docs-mdbook` | mdBook | Binary download |
 | `docs-hugo` | Hugo Extended | Binary download |
 
-Current curated pins are Docusaurus 3.10.2, Hugo 0.168.0, mdBook 0.5.4,
-MkDocs 1.6.1 with Material 9.8.0, and Zensical 0.0.72. Starlight remains
+Current curated pins are Docusaurus 3.10.2, Hugo 0.172.4, mdBook 0.5.4,
+MkDocs 1.6.1 with Material 9.8.3, and Zensical 0.1.7. Starlight remains
 scaffolded through the upstream `create-starlight` package.
 
 ## Example
