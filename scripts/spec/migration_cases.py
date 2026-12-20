@@ -140,7 +140,7 @@ full_cfg = {
     "customization": {"theme": "gruvbox-dark", "prompt": "pastel-powerline", "layout": "dev", "emphasis": "standard",
                       "tmux": {"status": {"mode": "powerline"}, "prefix": "C-a"}},
     "addons": {"python": {"tools": {"python": {"version": "3.13"}, "uv": {"enabled": True}}}, "go": {"tools": {"go": {"version": "1.26"}}, "quality": {"tools": {"staticcheck": {"enabled": True}}}}, "node": {"tools": {"node": {"version": "22"}}}, "rust": {"tools": {"rustc": {}}}},
-    "latex": {"engine": "lualatex", "documents": [{"name": "main", "source": "docs/main.tex", "output_dir": "docs/out"}], "cache_dir": ".cache/latex", "preview": {"document": "docs/main.tex"}},
+    "latex": {"engine": "lualatex", "documents": [{"name": "main", "source": "docs/main.tex", "output_dir": "docs/out"}], "cache_dir": ".cache/latex", "preview": {"document": "main"}},
     "mcp": {"servers": [{"name": "notes", "command": "npx", "args": ["-y", "@example/notes-mcp"], "env": {"NOTES_API_KEY": "${NOTES_API_KEY}"}}]},
 }
 f = base_files("atlas", full_cfg, lock("0.35.6", tools={"python": "3.13.1"}))
@@ -186,7 +186,7 @@ f[".aibox-env/shared/context.md"] = "shared across environments\n"
 case("c07-named-environments", f, ["J-MG-08"], {"outcome": "succeeded"}, note="two snapshots (one with an underscore), the current one equals the live files, shared is untouched")
 
 f = base_files("voice", {"audio": {"enabled": True, "pulse_server": "tcp:host.docker.internal:4714"}, "latex": {"engine": "xelatex", "documents": [{"name": "main", "source": "thesis/main.tex", "output_dir": "thesis/out"}, {"name": "appendix", "source": "thesis/appendix.tex", "output_dir": "thesis/out"}], "options": ["-shell-escape"],
-                                                                                                           "preview": {"enabled": True, "port": 8085, "document": "thesis/main.tex"}}})
+                                                                                                           "preview": {"enabled": True, "port": 8085, "document": "main"}}})
 case("c08-audio-latex", f, ["J-MG-09"], {"outcome": "succeeded"}, note="audio recipe tcp-host-docker and a multi-document latex section with a preview service")
 
 f = base_files("legacy", {"metadata": {"name": "legacy"}, "container": {"keepalive": True}, "appearance": {"theme": "vscode", "prompt": "pastel-powerline"},

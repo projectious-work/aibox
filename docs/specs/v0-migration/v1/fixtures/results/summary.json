@@ -29,8 +29,8 @@
   "c02-full": {
     "outcome": "succeeded",
     "exit": 0,
-    "planId": "mg-9ce795d8dfadc359b7e7",
-    "digest": "sha256:9ce795d8dfadc359b7e73ca76f62f0e8d2a1bfea1e72b70f6f69d1f545e1f8bf",
+    "planId": "mg-f0b6dfcc77f68fc09f8b",
+    "digest": "sha256:f0b6dfcc77f68fc09f8b44f3e1c879d77da51a6718c9b5c52244a93904cf321f",
     "counts": {
       "blockers": 0,
       "acknowledgements": 3,
@@ -229,8 +229,8 @@
   "c08-audio-latex": {
     "outcome": "succeeded",
     "exit": 0,
-    "planId": "mg-75865465a5dd815dd73d",
-    "digest": "sha256:75865465a5dd815dd73d4c3306b6b28cdc4caeb927f184c4811a3951e1363e01",
+    "planId": "mg-0794bc42edea792cbaa6",
+    "digest": "sha256:0794bc42edea792cbaa613b675d5c993a95a7e33e4da916ad29d069855c8f08e",
     "counts": {
       "blockers": 0,
       "acknowledgements": 4,

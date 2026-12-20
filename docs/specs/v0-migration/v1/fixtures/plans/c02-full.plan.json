@@ -34,8 +34,8 @@
       {
         "path": "aibox.toml",
         "kind": "file",
-        "size": 1418,
-        "sha256": "sha256:fc75bd056c4fae66c993598900ec73acb4de3898b37c6d78105b437a1321b94f"
+        "size": 1409,
+        "sha256": "sha256:d8e27589ff36de6710b20ca581d4cf1a1f1830c78f24a34ddad8fb4c30aa26ac"
       }
     ]
   },
@@ -117,7 +117,7 @@
       "rows": [
         "GEN:.devcontainer/devcontainer.json"
       ],
-      "sha256": "sha256:487964918fd4828f682a62fe29eea8f45db41dde4ea43df81952c121bbbf21d3",
+      "sha256": "sha256:988f7911993ef458d70a6bbe3792d31c2fd2ee6828db512ed94304cf2ed742e8",
       "mode": "0644",
       "before": "sha256:01d121262d027b71137e5cddd489f4236a14f22ab0ecd1b663358ca427612e35",
       "action": "replace"
@@ -478,7 +478,7 @@
       "gitignore_changed",
       "home_credentials_retained"
     ],
-    "digest": "sha256:9ce795d8dfadc359b7e73ca76f62f0e8d2a1bfea1e72b70f6f69d1f545e1f8bf"
+    "digest": "sha256:f0b6dfcc77f68fc09f8b44f3e1c879d77da51a6718c9b5c52244a93904cf321f"
   },
-  "planId": "mg-9ce795d8dfadc359b7e7"
+  "planId": "mg-f0b6dfcc77f68fc09f8b"
 }

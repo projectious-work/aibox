@@ -31,7 +31,7 @@
     "treeAfterApply": "66d7cf50d29a4df11915a69905ef205e4e1e2176dc3cb55982525fd5a9cd2184"
   },
   "sequence/c02-full": {
-    "planId": "mg-9ce795d8dfadc359b7e7",
+    "planId": "mg-f0b6dfcc77f68fc09f8b",
     "wrongDigest": [
       "failed",
       "input_changed",
@@ -59,7 +59,7 @@
       "succeeded",
       true
     ],
-    "treeAfterApply": "2a422fb02d64debd1f1f855b83fb98d74a5ed77f6d11eab01eb80ee49212037e"
+    "treeAfterApply": "e9118aa3b13e7c809dbf7724111e99baa08f42a206378de1af7e840a56cddf35"
   },
   "sequence/c05-local-overrides": {
     "planId": "mg-81853a54297016eee981",
@@ -155,7 +155,7 @@
     "treeAfterApply": "7219011b5e6ee496c00e0893635f79c54add993ba8ed0b6f4c6e0384dc1d60eb"
   },
   "sequence/c08-audio-latex": {
-    "planId": "mg-75865465a5dd815dd73d",
+    "planId": "mg-0794bc42edea792cbaa6",
     "wrongDigest": [
       "failed",
       "input_changed",
@@ -183,7 +183,7 @@
       "succeeded",
       true
     ],
-    "treeAfterApply": "f9476b89e74c485eef6a1cae22aa02bfcb1f7eb68148442b6bc0b3a9e8e00168"
+    "treeAfterApply": "66ed66988d0745caf7e752d436ebbc3e219d08d9c26ce37b43fb71a69db42234"
   },
   "sequence/c22-personal-override-wins": {
     "planId": "mg-07d8fc489151697d103a",
