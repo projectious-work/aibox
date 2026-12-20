@@ -649,6 +649,7 @@ import operator_interface_checks; operator_interface_checks.run()
 from spec_paths import OPERATOR_INTERFACE_V2 as _oi2; operator_interface_checks.run(_oi2, True)
 from spec_paths import OPERATOR_INTERFACE_V3 as _oi3; operator_interface_checks.run(_oi3, True)
 from spec_paths import OPERATOR_INTERFACE_V4 as _oi4; operator_interface_checks.run(_oi4, True)
+from spec_paths import OPERATOR_INTERFACE_V5 as _oi5; operator_interface_checks.run(_oi5, True)
 from spec_paths import SETTINGS_AND_LOGGING_V2 as _sl2  # v2 is v1 with two registered names (its CHANGES.md)
 _r1, _r2 = (json.loads((r / "fixtures/registered-environment.json").read_text())["names"] for r in (SETTINGS_AND_LOGGING, _sl2))
 assert _r2 == sorted(_r2) and set(_r2) - set(_r1) == {"AIBOX_FZF_BASE", "AIBOX_THEME_"} and set(_r1) < set(_r2), "registered names of settings-and-logging@v2"

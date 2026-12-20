@@ -1,9 +1,10 @@
-"""Reference model of guidance@v2 (roadmap V1-16).
+"""Reference model of guidance@v2 and guidance@v3 (roadmap V1-16 and V1-20).
 
 Pure functions for: the guide and template catalog, the guide lint (structure, size, injection, stale claims,
 commands, URIs), the task retrieval ranking over the guide index, the Feature skeleton templates, the adaptation
 recipe, and the deterministic fixture archives. It reads no network and holds no product-specific name. The goldens
-of docs/specs/guidance/v2/fixtures are produced by this module (scripts/spec/check-guidance-fixtures.py goldens).
+of docs/specs/guidance/v2/fixtures and docs/specs/guidance/v3/fixtures are produced by this module (scripts/spec/check-guidance-fixtures.py goldens);
+set_version(2 or 3) selects the catalog: version 3 adds the guide `migration` and removes it from the reserved topics.
 """
 from pathlib import Path as _Path
 import gzip
@@ -63,7 +64,28 @@ import doctor_reference as _D
 for _g in NEW:
     if _g["id"] == "harnesses":
         _g["doctor"] = [c for c in _D.CODES if c.startswith("harness.")]
-RESERVED = {"sidebar": "V1-17", "review": "V1-18", "migration": "V1-20", "latex": "V1-13", "previews": "V1-13"}
+VERSION = 3
+MIGRATION = dict(id="migration", title="Migrate a v0 project to v1",
+                 summary="Preview, apply and roll back the in-place conversion of a v0 project, then switch a named environment, export a snapshot, copy the old home into a new volume, back up and remove old files, and recover after a conflict.",
+                 related=["authority", "doctor", "lifecycle"], files=[".devcontainer/devcontainer.json", ".devcontainer/environments/<name>/devcontainer.json"], actor="user", activation="rebuild",
+                 validate=["aibox migrate preview --project . --format json"], doctor=["project.legacy-v0"], source="v0-migration@v1",
+                 publicPath="/docs/guides/migration/", page="docs-site/content/docs/guides/migration.md")
+
+
+def set_version(v):
+    global VERSION, RESERVED
+    assert v in (2, 3), v
+    VERSION = v
+    RESERVED = dict(_RESERVED_V2) if v == 2 else {k: x for k, x in _RESERVED_V2.items() if k != "migration"}
+
+
+def new():
+    """The guides that the specification adds to the retained ones: nine in version 2, ten in version 3."""
+    return NEW + ([MIGRATION] if VERSION >= 3 else [])
+
+
+_RESERVED_V2 = {"sidebar": "V1-17", "review": "V1-18", "migration": "V1-20", "latex": "V1-13", "previews": "V1-13"}
+RESERVED = dict(_RESERVED_V2) if VERSION == 2 else {k: x for k, x in _RESERVED_V2.items() if k != "migration"}
 TEMPLATES_NEW = [
     dict(id="feature", title="Dev Container Feature skeleton", summary="A project-local Dev Container Feature skeleton with a version option, a catalog file and a pinned-digest installer.", source="templates/knowledge/feature", relatedGuide="features"),
     dict(id="local-feature", title="Project with a local Feature", summary="A Dev Container definition that selects one project-local Feature that you copy from the feature template.", source="templates/knowledge/local-feature", relatedGuide="features"),
@@ -76,7 +98,7 @@ def guides():
     out = []
     for gid, title, summary, rel in RETAINED:
         out.append({"id": gid, "title": title, "summary": summary, "appliesTo": APPLIES, "source": "docs-site/content/docs/guides/%s.md" % gid, "publicPath": "/docs/guides/%s/" % gid, "related": sorted(rel)})
-    for t in NEW:
+    for t in new():
         out.append({"id": t["id"], "title": t["title"], "summary": t["summary"], "appliesTo": APPLIES, "source": t["page"], "publicPath": t["publicPath"], "related": sorted(t["related"])})
     return sorted(out, key=lambda g: g["id"])
 

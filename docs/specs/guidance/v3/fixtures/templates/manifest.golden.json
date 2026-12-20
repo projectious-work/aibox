@@ -1,0 +1,31 @@
+{
+  "feature": [
+    {
+      "path": "devcontainer-feature.json",
+      "bytes": 393,
+      "sha256": "sha256:fd7b82401441b513af2311c49e2012bc2062d99dbd0671f4a948ea62cf689a6e"
+    },
+    {
+      "path": "install.sh",
+      "bytes": 892,
+      "sha256": "sha256:0f0e0a64c5eedd6da030c7c4f989f8b9aedd6820f5f8925963b830b00435f592"
+    },
+    {
+      "path": "lib/catalog.sh",
+      "bytes": 433,
+      "sha256": "sha256:917cafa9d529ab167f5901717168bffd4893440efa183f70f50b2cfa67b92c79"
+    }
+  ],
+  "local-feature": [
+    {
+      "path": ".devcontainer/devcontainer.json",
+      "bytes": 374,
+      "sha256": "sha256:446ec545d0a6893930a4ab1d438de6c29e2b43b46b70688dcfa4da282b7fec8c"
+    }
+  ],
+  "copiedFromSource": {
+    "feature": {
+      "lib/aibox-feature.sh": "features/lib/aibox-feature.sh"
+    }
+  }
+}
