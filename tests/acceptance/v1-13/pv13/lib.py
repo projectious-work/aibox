@@ -26,8 +26,8 @@ from tw11.core import (ABSENT, InfrastructureError, Journey, MissingInput, Resul
                        sha256_bytes, sha256_file, subst, write)
 from . import fakeprog  # noqa: E402
 
-SPEC_REL = "spec/workspace-preview/v1"
-SPEC_ID = "workspace-preview@v1"
+SPEC_REL = "spec/workspace-preview/v2"
+SPEC_ID = "workspace-preview@v2"
 TW_SPEC = "spec/terminal-workspace/v3"   # READINGS PV-R1: the spec was frozen against terminal-workspace@v2; v3 keeps TW-290..292 unchanged
 BUILD_TAG = "pvtest"
 
@@ -66,7 +66,7 @@ class _PrefixValidator(jschema.Validator):
 
 
 class PreviewContract:
-    """Read access to spec/workspace-preview/v1 (and, by name, to the files of terminal-workspace@v3)."""
+    """Read access to spec/workspace-preview/v2 (and, by name, to the files of terminal-workspace@v3)."""
 
     def __init__(self, repo: Path):
         self.repo = Path(repo)
@@ -395,7 +395,7 @@ def tex_project(box: Box, cfg: dict, *, sources: bool = True, extra_def: dict | 
     root = project or box.ws
     d = {"name": "pv-fixture", "image": "debian:13", "customizations": {"aibox": {"schemaVersion": "1", "latex": cfg}}}
     d.update(extra_def or {})
-    write(root / ".devcontainer" / "devcontainer.json", "// workspace-preview@v1 test project: standard JSON with Comments\n" + json.dumps(d, indent=2) + "\n")
+    write(root / ".devcontainer" / "devcontainer.json", "// workspace-preview@v2 test project: standard JSON with Comments\n" + json.dumps(d, indent=2) + "\n")
     if sources:
         for doc in cfg.get("documents", []) if isinstance(cfg, dict) else []:
             if isinstance(doc, dict) and isinstance(doc.get("source"), str) and ".." not in doc["source"] and not doc["source"].startswith("/"):

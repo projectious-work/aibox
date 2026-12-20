@@ -139,7 +139,7 @@
   ],
   "pixel_limit": [
    "notice",
-   "the image has more pixels than the bound"
+   "the image has more pixels than the bound, or its pixel size could not be read from the header (an unknown size is treated as over the bound; the arithmetic is overflow-safe: a width times height that overflows 64-bit signed integers is over the bound)"
   ],
   "preview_cache_dir_missing": [
    "notice",
@@ -1208,6 +1208,147 @@
    "textLike": false
   }
  ],
+ "gitSafety": {
+  "argvPrefix": [
+   "git",
+   "--no-pager",
+   "--no-optional-locks",
+   "-c",
+   "core.fsmonitor=false",
+   "-c",
+   "core.hooksPath=/dev/null",
+   "-c",
+   "diff.external=",
+   "-c",
+   "core.pager=cat",
+   "-c",
+   "core.quotepath=off",
+   "-c",
+   "protocol.ext.allow=never",
+   "-c",
+   "core.splitIndex=false",
+   "-c",
+   "core.untrackedCache=false",
+   "-c",
+   "status.submoduleSummary=false"
+  ],
+  "bounds": "One git child at a time; SIGTERM after 5 seconds, SIGKILL one second later, to its whole process group (PV-234); standard output at most 4194304 bytes (then the child is stopped and the helper exits 1).",
+  "branchName": "`--branch-name` and `--prefix` start no git: the branch is read from `HEAD` of the `.git` directory (`ref: refs/heads/<name>`, else `HEAD` for a detached head) and the prefix is the path of DIR below the work tree with a trailing `/` (empty at the root); both are printed sanitized as data.",
+  "configAllowlist": {
+   "keys": [
+    "core.repositoryformatversion",
+    "core.filemode",
+    "core.bare",
+    "core.logallrefupdates",
+    "core.symlinks",
+    "core.ignorecase",
+    "core.precomposeunicode",
+    "core.autocrlf",
+    "core.safecrlf",
+    "core.eol",
+    "core.quotepath",
+    "core.trustctime",
+    "core.checkstat",
+    "core.sparsecheckout",
+    "core.sparsecheckoutcone",
+    "remote.<name>.url",
+    "remote.<name>.pushurl",
+    "remote.<name>.fetch",
+    "remote.<name>.push",
+    "remote.<name>.tagopt",
+    "remote.<name>.mirror",
+    "remote.<name>.promisor",
+    "remote.<name>.partialclonefilter",
+    "branch.<name>.remote",
+    "branch.<name>.merge",
+    "branch.<name>.rebase",
+    "branch.<name>.description",
+    "branch.<name>.pushremote",
+    "submodule.<name>.url",
+    "submodule.<name>.path",
+    "submodule.<name>.active",
+    "submodule.<name>.branch",
+    "submodule.<name>.update",
+    "submodule.<name>.ignore",
+    "user.name",
+    "user.email",
+    "init.defaultbranch",
+    "extensions.objectformat",
+    "extensions.partialclone"
+   ],
+   "rule": "The `.git/config` is parsed by aibox (sections, subsections, keys, no evaluation). Section and key names are compared case-insensitively, subsections exactly. Every key must be in this list; the first key that is not (in file order) gives `repository_config_unsafe` with the key name, sanitized as data and cut at 64 characters. Every `include.*`, `includeIf.*`, `filter.*`, `diff.*`, `core.fsmonitor`, `core.hooksPath`, `core.sshCommand`, `core.worktree`, `core.attributesFile`, `credential.*`, `extensions.worktreeConfig`, `url.*` and every key not listed is therefore refused, with no further list to keep complete. The reported key is `section[.subsection].name` with section and name in lower case and the subsection as written. `core.bare` must be `false` (`bare_repository` otherwise). An unparsable file is `config_unreadable`."
+  },
+  "decision": "Decision of the integration owner under the owner's delegated approval, 2026-12-20, not an answer of the owner (verification round 1, B1): no preview, status bar, linemode or key of the Yazi configuration may run a program that a repository's own configuration names. The risk is not accepted, and not because v0 has it. `-c core.fsmonitor=false` alone does not suffice (a `filter.<name>.clean` of the same file still runs during `git status`).",
+  "discovery": "From DIR upward, the nearest entry named `.git`. It is read with lstat and never followed. A directory is a repository; a regular file (`gitdir:` link of a worktree or submodule), a symbolic link or any other type gives `gitdir_link` (nothing is read through it). A directory that holds `HEAD`, `objects` and `refs` and has no `.git` below it is a bare repository: `bare_repository`. No entry up to `/` is `not_repository` (exit 1, silent). The search stops at the first `.git`; a repository nested in a refused one is never reached by passing it. The work tree is the parent of the `.git` directory.",
+  "environment": {
+   "cwd": "DIR",
+   "rule": "allowlist; every other variable is dropped, in particular every GIT_* variable of the caller",
+   "stdin": "/dev/null",
+   "variables": {
+    "GIT_CEILING_DIRECTORIES": "the parent of the work tree",
+    "GIT_DIR": "the `.git` directory found by discovery",
+    "GIT_NO_LAZY_FETCH": "1 (a partial clone connects to no remote)",
+    "GIT_NO_REPLACE_OBJECTS": "1 (a replace ref changes nothing)",
+    "GIT_OPTIONAL_LOCKS": "0",
+    "GIT_TERMINAL_PROMPT": "0",
+    "GIT_WORK_TREE": "its parent",
+    "HOME": "unchanged",
+    "LANG": "unchanged",
+    "LC_ALL": "unchanged",
+    "NO_COLOR": "unchanged where set",
+    "PATH": "/usr/local/bin:/usr/bin:/bin",
+    "TERM": "unchanged",
+    "XDG_CONFIG_HOME": "unchanged where set"
+   }
+  },
+  "fixtures": "fixtures/git/cases.json, goldens fixtures/git/cases.golden.json (reference: scripts/spec/workspace_preview_reference.py `git_decide`)",
+  "helper": "`aibox-preview git-status`. It is the only way the plugins `git`, `status-git` and `dir-preview` and the keys `g s` and `g c` read a repository; none of them starts `git` itself. aibox-preview tree reads git through the same function.",
+  "knownLimits": [
+   "A filter driver, textconv or hook that the user's own global or system git configuration defines, and that the repository's `.gitattributes` selects, runs as the user configured it: that program is the user's own, not the repository's. The documentation says so.",
+   "The configuration of a submodule is never read; the dirty mark of a submodule work tree is not shown.",
+   "A repository whose `.git/config` holds any key outside the allowlist shows no git status at all."
+  ],
+  "ownership": "The `.git` directory, its `config` and the work tree must be owned by the effective user of the process and the `config` must be a regular file of at most 1048576 bytes that is not a symbolic link; otherwise `foreign_owner` or `config_unreadable`. Neither `config.worktree` nor `commondir` may exist in the `.git` directory (`config_worktree`, `gitdir_link`). `objects/info/alternates` is data and stays allowed.",
+  "principle": "Git is started only after aibox has read the repository's own files without git and found nothing that can name a program. The repository configuration is read by an allowlist: a key that is not listed makes the helper refuse. Where git status cannot be run safely the helper prints no status and one line that says why; the plugins show that line (the status bar shows `git: not shown (<reason id>)`, the directory preview ends with the same one line, the keys print the helper's line).",
+  "refusals": [
+   {
+    "id": "repository_config_unsafe",
+    "message": "git status not shown: repository configuration key `<key>` is not trusted",
+    "when": "a key of `.git/config` is not in configAllowlist.keys"
+   },
+   {
+    "id": "gitdir_link",
+    "message": "git status not shown: `.git` is a link to another directory",
+    "when": "`.git` is a file or a link, or `commondir` exists"
+   },
+   {
+    "id": "bare_repository",
+    "message": "git status not shown: bare repository",
+    "when": "core.bare is true or DIR is inside a bare repository"
+   },
+   {
+    "id": "config_worktree",
+    "message": "git status not shown: per-worktree configuration present",
+    "when": "`config.worktree` exists"
+   },
+   {
+    "id": "foreign_owner",
+    "message": "git status not shown: repository owned by another user",
+    "when": "the `.git` directory, its config or the work tree is owned by another user"
+   },
+   {
+    "id": "config_unreadable",
+    "message": "git status not shown: repository configuration unreadable",
+    "when": "`config` is not a regular file, too large, a link or cannot be parsed"
+   },
+   {
+    "id": "git_missing",
+    "message": "git status not shown: git is not installed",
+    "when": "git is not found on the PATH of the environment"
+   }
+  ],
+  "statusArgv": "`status --ignore-submodules=all` followed by the flags of the mode (`--short`, `--porcelain`, `--branch`, `--ignored=matching`, `--untracked-files=normal|all`, `--no-renames`, `--color`/`-c color.status=always`) and, after `--`, the paths; git opens no submodule, so no configuration, filter or program of a submodule runs; a dirty submodule work tree is not shown."
+ },
  "latex": {
   "build": {
    "documentStatus": [
@@ -1219,7 +1360,7 @@
    ],
    "exit": "priority 4, 3, 1, 0: 4 if the configuration is invalid, there are no documents, a name is unknown or the project is not found; else 3 if the toolchain check failed; else 1 if any selected document is failed, timeout or missing_source; else 0",
    "missingSource": "a document whose source file does not exist gets status missing_source and no build; it counts as a failure (exit 1, not 4) and does not stop the others; there is no error id for it",
-   "order": "named documents in the order given, or all documents in definition order; sequential; a failure does not stop the others",
+   "order": "named documents in the order given on the command line (`build b a` builds b, then a; a name given twice builds once, at its first place), or all documents in definition order; sequential; a failure does not stop the others",
    "timeoutSeconds": {
     "default": 600,
     "max": 3600,
@@ -1391,33 +1532,90 @@
   },
   "stateSchema": "schemas/tex-state.schema.json",
   "validation": {
+   "allowedOptions": {
+    "decision": "decision of the integration owner under the owner's delegated approval, 2026-12-20, not an answer of the owner (verification round 1, M9): an allowlist is the rule; every option that is not allowed is refused with `option_forbidden`, in every spelling.",
+    "latexmk": [
+     "-shell-escape",
+     "-shell-restricted",
+     "-no-shell-escape",
+     "-bibtex",
+     "-bibtex-",
+     "-bibtex-cond",
+     "-bibtex-cond1",
+     "-bibfudge",
+     "-bibfudge-",
+     "-rules",
+     "-norules",
+     "-emulate-aux-dir",
+     "-recorder",
+     "-silent",
+     "-quiet",
+     "-verbose",
+     "-time",
+     "-time-",
+     "-f",
+     "-f-",
+     "-g",
+     "-gg",
+     "-draftmode",
+     "-halt-on-error",
+     "-file-line-error"
+    ],
+    "match": "after turning a leading `--` into `-` (for the latexmk names; the tectonic names are compared as written), the option string equals one of the names exactly: no `=`, no other space, no prefix or abbreviation (latexmk accepts unique prefixes of its options and the equivalent spellings `-pdflualatex=` and `-pdfxelatex=`; none of those is allowed), no case folding. For tectonic the two-element form (`-Z`, then `shell-escape` or `shell-escape-cwd` as the next option) is read as the one option `-Z <value>`; a `-Z` whose next option does not complete a listed name is refused. A name is allowed for the engine whose list holds it; a tectonic option under latexmk or the reverse is refused.",
+    "refusedFamilies": "for the record, not as the rule: engines and engine command lines (`-pdf`, `-pdflatex=`, `-pdflualatex=`, `-pdfxelatex=`, `-lualatex=`, `-xelatex=`, `-latex=`, `-dvilualatex=`, `-dvipdf=`, `-ps2pdf=`, `-xdvipdfmx=`, `-dvips=`), Perl code and rc files (`-e`, `-r`, `-rc`, `-norc`), TeX injection (`-usepretex`, `-pretex=`, `-latexoption=`), directories and output names (`-outdir`, `-output-directory`, `-auxdir`, `-aux-directory`, `-out2dir=`, `-aux2dir=`, `-deps-out=`, `-jobname`, `-cd`), previewers and printing (`-pv`, `-pvc`, `-view`, `-lpr=`, `-lpr_dvi=`, `-lpr_pdf=`, `-print`), make and dependency programs (`-makeindex=`, `-bibtex=`, `-biber=`, `-M`, `-MF`, `-MP`, `-use-make`), and tectonic bundles and web (`--web-bundle`, `--bundle`).",
+    "tectonic": [
+     "-Z shell-escape",
+     "-Z shell-escape-cwd",
+     "--untrusted",
+     "--keep-logs",
+     "--keep-intermediates"
+    ]
+   },
    "forbiddenOptions": [
-    "-outdir",
-    "-output-directory",
-    "-auxdir",
+    "-M",
+    "-MF",
+    "-MP",
     "-aux-directory",
-    "-jobname",
-    "-pvc",
-    "-pvctimeout",
-    "-pv",
-    "-view",
+    "-aux2dir",
+    "-auxdir",
+    "-biber",
+    "-bundle",
     "-cd",
-    "-lualatex",
-    "-xelatex",
-    "-pdf",
-    "-pdflatex",
+    "-deps-out",
+    "-dvilualatex",
+    "-dvipdf",
+    "-dvips",
+    "-e",
+    "-jobname",
     "-latex",
     "-latexoption",
-    "-e",
+    "-lpr",
+    "-lualatex",
+    "-makeindex",
+    "-norc",
+    "-out2dir",
+    "-outdir",
+    "-outfmt",
+    "-output-directory",
+    "-pdf",
+    "-pdflatex",
+    "-pdflualatex",
+    "-pdfxelatex",
+    "-pretex",
+    "-print",
+    "-ps2pdf",
+    "-pv",
+    "-pvc",
+    "-pvctimeout",
     "-r",
     "-rc",
-    "-norc",
+    "-use-make",
     "-usepretex",
-    "-pretex",
-    "-outfmt",
+    "-view",
+    "-w",
     "-web-bundle",
-    "-bundle",
-    "-w"
+    "-xdvipdfmx",
+    "-xelatex"
    ],
    "forbiddenWithValue": [
     "-dvilualatex",
@@ -1438,7 +1636,7 @@
     "options": 32
    },
    "nameRegex": "^[A-Za-z0-9_-]{1,64}$",
-   "optionNormalization": "a leading `--` is read as `-` (latexmk accepts both); the option name is the text up to the first `=` or space; a name of forbiddenOptions is refused with or without a value, a name of forbiddenWithValue only where a value follows (`-bibtex` as a switch stays valid, `-bibtex=cmd` sets a command); matching is exact, never by prefix, so `-emulate-aux-dir` and `-rules` are valid",
+   "optionNormalization": "a leading `--` is read as `-` (latexmk accepts both); the option name is the text up to the first `=` or space; an option is valid if and only if it is in `allowedOptions` for the engine (exact match, `allowedOptions.match`); `forbiddenOptions` and `forbiddenWithValue` name refused families for the record and add no further condition (an option in them is not in the allowlist either); `-bibtex` as a switch stays valid, `-bibtex=cmd` is refused, `-emulate-aux-dir` and `-rules` are valid, `-emulate-aux` and `-rule` (prefixes) are refused",
    "order": "the findings of one validation are the sorted distinct rule ids; latex_config_invalid is the single error of the result",
    "pathRule": "a project-relative path: non-empty, at most 256 characters, no NUL, no backslash, not absolute, not starting with ~, no component equal to .. ; normalized by dropping `.` components, repeated slashes and a trailing slash",
    "rules": [
@@ -1521,7 +1719,8 @@
  },
  "limits": {
   "maxPage": 100000,
-  "maxPixels": 100000000
+  "maxPixels": 100000000,
+  "unknownPixels": "decision of the integration owner under the owner's delegated approval, 2026-12-20, not an answer of the owner (M10): for the formats with the step `image-native`, an unknown pixel size (a header that is not parsed within the first 262144 bytes, or a format without a size reader such as TIFF) gives `pixel_limit` and the next step of the chain, never the native render; `pixels: null` in `fixtures/matrix/render-cases.json` means unknown"
  },
  "previewSite": {
   "component": "aibox-pdf-server",
@@ -1920,7 +2119,20 @@
    "lines": "format bound maxLines",
    "stdoutBytes": 262144
   },
+  "placeholders": {
+   "publish": "after a step that wrote a PNG succeeded and the file passed the size, magic and pixel checks, aibox renames it to `<cacheRoot>/e/<key>.png` (rename within one filesystem is atomic; the last of several parallel renders wins and every winner is a complete file); a reader never sees a partial entry",
+   "{emptyDir}": "<cacheRoot>/tmp/<renderId>/empty",
+   "{outBase}": "<cacheRoot>/tmp/<renderId>/out",
+   "{out}": "<cacheRoot>/tmp/<renderId>/out.png"
+  },
   "processGroup": "own session and process group",
+  "processes": {
+   "decision": "decision of the integration owner under the owner's delegated approval, 2026-12-20, not an answer of the owner (verification round 1, B3 and M4)",
+   "descendants": "Where the kernel allows it, no descendant of a child outlives the limit: aibox-preview and aibox-tex mark themselves as child subreaper (`prctl PR_SET_CHILD_SUBREAPER`) at start, so an orphaned descendant is reparented to them, and at the end of every step and every build they kill every process whose parent chain leads to the child (a scan of `/proc` limited to their own descendants, by parent id, never by name) and reap them. What cannot be guaranteed: a descendant that forks faster than one scan (the scan repeats until none is left or one second passed); a kernel without `PR_SET_CHILD_SUBREAPER` or without `/proc`, where the guarantee falls back to the process group (the documentation says so); a descendant of another user, which is never signalled.",
+   "limitRule": "A time limit of this contract (renderer timeout, `latex.build.timeoutSeconds`, the `git-status` bound, the bounds of viewers and watch) ends the run at the limit: SIGTERM, then SIGKILL one second later (five for builds) to the process group; aibox stops waiting for the child's output at the limit even where a descendant still holds the pipe (it closes its end of each pipe and the read ends, with a `WaitDelay` of at most one second after the kill), reports the status or finding of the limit and returns. A descendant that left the process group or the session (`setsid`, `setpgid`, double fork) must not extend the limit by one second.",
+   "parentDeath": "Every child of aibox-preview, aibox-tex, aibox-pdf-server and `git-status` is started with `Pdeathsig` SIGKILL (the starting thread locked to its OS thread), and aibox-preview and aibox-tex handle SIGTERM, SIGHUP and SIGINT by stopping the tree of the current child as the limit rule does, removing `tmp/<renderId>` and the stage, and exiting with 143, 129 and 130 (`aibox-tex watch` keeps exit 0 on a signal); a render that is killed with SIGKILL leaves no running child and only a `tmp/<renderId>` directory that the next render prunes."
+  },
+  "renderId": "decision of the integration owner under the owner's delegated approval, 2026-12-20, not an answer of the owner (verification round 1, M3): `<renderId>` is 32 lowercase hexadecimal characters from the system random source, chosen once per `aibox-preview render` invocation and never derived from the cache key or the file; `tmp/<renderId>` is created with mode 0700, exclusively (an existing one is an error), and holds everything that one render writes: `empty`, `out.png` and `out`. Parallel renders of one file therefore share nothing but the final cache entry. In the argument vectors of `fixtures/matrix/render-cases.golden.json` the value appears as the literal text `<renderId>`.",
   "rlimits": {
    "RLIMIT_AS": 2147483648,
    "RLIMIT_CORE": 0,
@@ -1935,7 +2147,8 @@
     "none": "image output is not text and is not sanitized",
     "sgr": "text from a styling tool (glow, bat, chafa): the only escape sequences kept are SGR sequences ESC [ <digits and semicolons and colons> m; ESC followed by anything else, every other CSI, OSC, DCS, APC, PM, SOS and every C1 control is dropped; remaining controls as in data"
    },
-   "linesAndColumns": "after sanitizing, at most maxLines lines of at most 1000 columns (counted in code points); longer lines are cut and the finding output_truncated is set"
+   "linesAndColumns": "after sanitizing, at most maxLines lines of at most 1000 columns (counted in code points); longer lines are cut and the finding output_truncated is set",
+   "paths": "decision of the integration owner under the owner's delegated approval, 2026-12-20, not an answer of the owner (verification round 1, M11; PV-035 against PV-059): every path, file name, method, header value or other text that a file system or a client controls and that an executable of this phase writes in a text form (standard output, standard error, a log line, a message, `tree`, `render` without `--format json`, the logs of `aibox-pdf-server`) first passes the class `data` (C0 other than LF and TAB, 0x7f and every code point 0x80 to 0x9f, also a 0x9b byte that is not part of valid UTF-8, become U+FFFD) and is cut at 1024 bytes; in a JSON form the same value is the exact path as a JSON string with every control character, 0x7f and U+0080 to U+009F escaped as `\\u00XX` and invalid UTF-8 replaced by U+FFFD, so the JSON member is exact where the text is sanitized. `output.path` of an image result is a path below the cache root and needs neither."
   },
   "stdin": "/dev/null",
   "timeout": {
@@ -2413,7 +2626,7 @@
      "g",
      "s"
     ],
-    "run": "shell 'GIT_OPTIONAL_LOCKS=0 git -c color.status=always status --short --branch --ignored=matching --untracked-files=all | ${PAGER:-less} -R' --block"
+    "run": "shell 'aibox-preview git-status --short --with-branch --color --ignored --all-untracked . 2>&1 | ${PAGER:-less} -R' --block"
    },
    {
     "desc": "Show git changes",
@@ -2421,7 +2634,7 @@
      "g",
      "c"
     ],
-    "run": "shell 'GIT_OPTIONAL_LOCKS=0 git -c color.status=always status --short --ignored=matching --untracked-files=all | ${PAGER:-less} -R' --block"
+    "run": "shell 'aibox-preview git-status --short --color --ignored --all-untracked . 2>&1 | ${PAGER:-less} -R' --block"
    },
    {
     "desc": "Refresh directory",
@@ -2450,10 +2663,11 @@
   },
   "plugins": {
    "aibox-preview": "peek calls `aibox-preview render FILE --width <cols> --height <rows> --page <skip+1 for pdf> --format json` as an argument vector (no shell, no string composition), then shows the text with ui.Text.parse or the image with Image; a non-zero exit, unparseable output or a crash of the helper shows a one-line card `preview failed` and never an error in the Yazi UI",
-   "dir-preview": "directory listing rows: git status sign, icon, name, size or child count, mtime, owner, permissions; read-only",
-   "git": "git status signs in the file list; runs `git status` read-only with GIT_OPTIONAL_LOCKS=0",
+   "dir-preview": "directory listing rows: git status sign, icon, name, size or child count, mtime, owner, permissions; read-only; the signs come from `aibox-preview git-status --prefix DIR` and `--porcelain --no-renames --ignored DIR -- .`; on exit 5 the signs are blank and the last line of the preview is the one line of the helper",
+   "git": "git status signs in the file list; reads the repository only through `aibox-preview git-status --porcelain --no-renames --ignored DIR -- PATH...` (argument vector; gitSafety); on exit 5 it shows no signs",
+   "gitRule": "no plugin, status bar, linemode or key of the Yazi files starts `git` itself: the static check of J-PV-09 finds no `Command(\"git\")` and no `git ` in a `shell` key outside `aibox-preview git-status`",
    "preview-options": "text previews through bat with --theme=ansi and --style=numbers or plain and --wrap=never (wrapping applied by Yazi when the wrap flag is on), falling back to Yazi's code previewer",
-   "status-git": "branch and summary on the left of the status bar and free disk space on the right",
+   "status-git": "branch and summary on the left of the status bar and free disk space on the right; the branch is `aibox-preview git-status --branch-name DIR` and the counts are those of `--porcelain DIR`; on exit 5 the left part reads `git: not shown (<reason id>)`",
    "toggle-pane": "min-<pane> and max-<pane> toggles that preserve the base ratio of settings.mgr.ratio"
   },
   "previewerRows": {
@@ -2531,5 +2745,10 @@
    "yaziPin": "feature.marker.members.yaziPin"
   },
   "treeFormat": "aibox-preview tree PATH...: for each PATH a table with the header `TREE  MODE  LINKS  OWNER  GROUP  MODIFIED  SIZE`, one row per entry (directories first, then names case-folded, branch glyphs ├── └── │), SIZE as disk usage in K/M/G with directory totals including children; symbolic links are not followed; at most 20000 rows, then a final line `... truncated`; unreadable entries print `aibox-preview: PATH: ERROR` on standard error and are skipped"
+ },
+ "yaziVersion": {
+  "decision": "decision of the integration owner under the owner's delegated approval, 2026-12-20, not an answer of the owner (verification round 1, M13). This contract states the rule for the one place where it matters in this phase, the comparison of `yaziPin` (PV-074, PV-237); terminal-workspace@v2 and v3 are not edited.",
+  "fixtures": "fixtures/yazi/version-cases.json with goldens in fixtures/yazi/version-cases.golden.json (reference `yazi_version`)",
+  "rule": "The observed version of Yazi is read from the output of `yazi --version` line by line, in order: the first line that, after removing leading and trailing white space, equals `Version: <x.y.z>` or begins with `Version: <x.y.z> ` or equals `Yazi <x.y.z>` or begins with `Yazi <x.y.z> ` gives the version `<x.y.z>` (three non-negative decimal numbers without sign, separated by single dots, followed by the end of the line or one space). A line of another shape (`26.9.1-nightly`, `Version: nightly`, `error 26.9.1`, a version followed by another digit, dot or letter) gives nothing and is skipped, and `Version: nightly` does not make a later `Ya` line count; where no line gives a version the version is unknown and equals no pin. No token elsewhere in the output is read. Real Yazi 26.9.1 prints `Yazi` and, indented, `Version: 26.9.1 (8dd895c 2026-09-01)`."
  }
 }

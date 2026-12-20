@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Hostile proofs of the security checks of the V1-13 suite (workspace-preview@v1).
+"""Hostile proofs of the security checks of the V1-13 suite (workspace-preview@v2).
 
 A security check proves nothing until it is seen to fail against a product that lacks the protection. This script builds the unmodified
 sources (the control: every selected journey must pass) and then, per mutant, a copy of the sources with ONE protection removed on purpose,

@@ -1,4 +1,4 @@
-# The preview sidecar image of workspace/preview (workspace-preview@v1 previewSite.image, PV-170 to PV-189).
+# The preview sidecar image of workspace/preview (workspace-preview@v2 previewSite.image, PV-170 to PV-189).
 # It holds one static executable and nothing else: no shell, no package manager, no TeX and no certificate bundle.
 # Build (reproducible; the gate builds it twice with SOURCE_DATE_EPOCH=0):
 #   CGO_ENABLED=0 GOOS=linux GOARCH=<arch> go build -trimpath -buildvcs=false -ldflags "-s -w -buildid=" -o aibox-pdf-server ./cmd/aibox-pdf-server

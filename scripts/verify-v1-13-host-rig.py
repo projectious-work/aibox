@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Real-product rig for the host script of V1-13 (workspace-preview@v1): the journey methods of scripts/verify-v1-13-host.py against
+"""Real-product rig for the host script of V1-13 (workspace-preview@v2): the journey methods of scripts/verify-v1-13-host.py against
 the real products in rootless Podman containers (precedent: scripts/verify-v1-12-host-rig.py).
 
 `scripts/verify-v1-13-host.py --selftest` proves the script against a stand-in that its author wrote. This rig runs the script's own

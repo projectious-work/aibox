@@ -36,7 +36,7 @@ const terminalTool = {name: 'aibox-tmux', docsUrl: 'docs-site/content/docs/works
 // The tool of workspace/theme (workspace-theme@v1 delivery.feature): the helper aibox-theme; the Feature also installs
 // Starship, the shell init and a marker.
 const themeTool = {name: 'aibox-theme', docsUrl: 'docs-site/content/docs/workspace/themes.md'};
-// The tool of workspace/preview (workspace-preview@v1 feature): the executable aibox-preview; the Feature also installs
+// The tool of workspace/preview (workspace-preview@v2 feature): the executable aibox-preview; the Feature also installs
 // aibox-tex, aibox-copy, aibox-pdf-server, the Yazi assets and the Vim defaults.
 const previewTool = {name: 'aibox-preview', docsUrl: 'docs-site/content/docs/workspace/preview.md'};
 // The tool of workspace/review (workspace-review@v2 delivery.feature): the helper aibox-review; the Feature also installs
@@ -51,7 +51,7 @@ const ownedFeatureSources = [
     rows: (json) => [{...json.delivery.feature, tool: terminalTool, optionalAfter: json.delivery.feature.installsAfter}]},
   {path: join(repoRoot, 'spec/workspace-theme/v1/interfaces.json'), extension: 'workspace-theme@v1',
     rows: (json) => [{...json.delivery.feature, tool: themeTool, requires: [], optionalAfter: json.delivery.feature.installsAfter}]},
-  {path: join(repoRoot, 'spec/workspace-preview/v1/interfaces.json'), extension: 'workspace-preview@v1',
+  {path: join(repoRoot, 'spec/workspace-preview/v2/interfaces.json'), extension: 'workspace-preview@v2',
     rows: (json) => [{...json.feature, tool: previewTool, requires: [], optionalAfter: json.feature.installsAfter}]},
   {path: join(repoRoot, 'spec/workspace-review/v2/interfaces.json'), extension: 'workspace-review@v2',
     rows: (json) => [{...json.delivery.feature, tool: reviewTool, requires: [], optionalAfter: json.delivery.feature.installsAfter}]},

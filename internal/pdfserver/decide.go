@@ -1,4 +1,4 @@
-// Package pdfserver implements aibox-pdf-server (workspace-preview@v1 PV-175 to PV-186): a read-only,
+// Package pdfserver implements aibox-pdf-server (workspace-preview@v2 PV-175 to PV-186): a read-only,
 // PDF-only HTTP server for the manifest written by aibox-tex.
 package pdfserver
 

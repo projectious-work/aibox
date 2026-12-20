@@ -11,7 +11,7 @@ FROM docker.io/library/golang:1.27.0-trixie
 ARG NODE_VERSION=26.13.0
 ARG HUGO_VERSION=0.167.0
 ARG UV_VERSION=0.9.5
-# Yazi at the pin of workspace-preview@v1 (yaziPin): the plugin of the Feature runs against the real program in the V1-13 journeys.
+# Yazi at the pin of workspace-preview@v2 (yaziPin): the plugin of the Feature runs against the real program in the V1-13 journeys.
 # The digests are the SHA-256 that the producer's release API lists for the archives (checked 2026-12-19, equal to the downloaded files).
 ARG YAZI_VERSION=26.9.1
 ARG YAZI_SHA256_AMD64=a02fe91d3304294048c681f010f1100856872a4e98ecf6927328e888d40a6ad2

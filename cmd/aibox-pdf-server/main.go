@@ -1,4 +1,4 @@
-// Command aibox-pdf-server serves the PDFs that aibox-tex lists, read-only, over HTTP (workspace-preview@v1).
+// Command aibox-pdf-server serves the PDFs that aibox-tex lists, read-only, over HTTP (workspace-preview@v2).
 package main
 
 import (

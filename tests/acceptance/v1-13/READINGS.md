@@ -11,7 +11,7 @@ Nothing here weakens a check: an open name is one constant in `pv13/lib.py` and 
 | D2 | `interfaces.json` `testSeams` | the seams are named (`PV_TEST_PATH`, `PV_TEST_CLOCK`, `PV_TEST_TTY`, `PV_TEST_CACHE_ROOT`, `PV_TEST_SECCOMP`, `PV_TEST_CONNECT_LOG`) but no value format is given (PV-R2). |
 | D3 | J-PV-18 "a seam that logs `open` flags" | the seam has no name in the specification; `PV_TEST_OPEN_LOG` is a guess and the suite uses strace and `/proc/<pid>/fdinfo` instead (PV-R7). |
 | D4 | `journeys.md` J-PV-01 against a clone | `check-specs --base origin/main` and the v0 sources of the fixtures checker need the remote refs `origin/main` and `origin/lts/v0`; a clone has neither (PV-R12). |
-| D5 | `spec/workspace-preview/v1` header | frozen against terminal-workspace@v2, which the repository now holds as @v3 with unchanged requirements (PV-R1). |
+| D5 | `spec/workspace-preview/v2` header | frozen against terminal-workspace@v2, which the repository now holds as @v3 with unchanged requirements (PV-R1). |
 
 ## Readings
 

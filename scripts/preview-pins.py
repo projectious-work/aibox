@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Write features/src/workspace/preview/pins.json (workspace-preview@v1 PV-007, PV-073).
+"""Write features/src/workspace/preview/pins.json (workspace-preview@v2 PV-007, PV-073).
 
 Starts from the draft of fixtures/delivery/pins.draft.json and fills what is decided by the repository itself or was
 checked against the publisher: the yazi-assets digest (from the files of share/yazi), the Yazi pin that the assets were
@@ -20,7 +20,7 @@ import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 FEATURE = ROOT / "features/src/workspace/preview"
-DRAFT = ROOT / "spec/workspace-preview/v1/fixtures/delivery/pins.draft.json"
+DRAFT = ROOT / "spec/workspace-preview/v2/fixtures/delivery/pins.draft.json"
 YAZI_PIN = "26.9.1"
 VIM_VERSION = "2:9.1.1230-2+deb13u2"
 VIM_CHECK = (

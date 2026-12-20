@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Verify V1-13's offline gate (workspace-preview@v1): the frozen contract is unchanged, Go format/vet/tests (also -race
+# Verify V1-13's offline gate (workspace-preview@v2): the frozen contract is unchanged, Go format/vet/tests (also -race
 # and the pvtest seam tests), the dependency families of the four executables (no network package in aibox-preview,
 # aibox-tex and aibox-copy), the reproducible static builds for amd64 and arm64, no test seam in the shipped
 # executables, the specification and fixture checks, the Feature workspace/preview (static checks, component tests with a
@@ -38,12 +38,12 @@ candidate_sha="$(git rev-parse HEAD)"
 started_at="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
 
 # The frozen contract is unchanged: its checksum list and its freeze tag.
-(cd spec/workspace-preview/v1 && sha256sum --quiet -c FREEZE.sha256)
-if [[ -n "$(git diff --name-only spec/workspace-preview/v1 HEAD -- spec/workspace-preview/v1)" ]]; then
-  printf 'spec/workspace-preview/v1 differs from its tag.\n' >&2
+(cd spec/workspace-preview/v2 && sha256sum --quiet -c FREEZE.sha256)
+if [[ -n "$(git diff --name-only spec/workspace-preview/v2 HEAD -- spec/workspace-preview/v2)" ]]; then
+  printf 'spec/workspace-preview/v2 differs from its tag.\n' >&2
   exit 1
 fi
-contract_commit="$(git rev-parse "spec/workspace-preview/v1^{commit}")"
+contract_commit="$(git rev-parse "spec/workspace-preview/v2^{commit}")"
 
 unformatted="$(gofmt -l cmd internal)"
 if [[ -n "$unformatted" ]]; then
@@ -229,7 +229,7 @@ const pages = Number((text('hugo-build.txt').match(/Pages\s*\│?\s*(\d+)/) || [
 const demo = JSON.parse(text('refresh-preview.json'));
 const names = ['aibox-preview', 'aibox-tex', 'aibox-copy', 'aibox-pdf-server'];
 const evidence = {
-  phase: 'V1-13', verification: 'offline', specs: ['workspace-preview@v1'], contractCommit,
+  phase: 'V1-13', verification: 'offline', specs: ['workspace-preview@v2'], contractCommit,
   sourceCommit, startedAt, finishedAt, actor: process.env.AIBOX_VERIFY_ACTOR || 'local-verifier',
   host: {platform: process.platform, arch: process.arch, kernel: os.release()},
   executables: Object.fromEntries(names.map(name => [name, {reproducible: true, builds: 2, amd64Digest: digest(`${name}-linux-amd64`), arm64Digest: digest(`${name}-linux-arm64`)}])),
@@ -239,7 +239,7 @@ const evidence = {
   demo: {command: 'aibox refresh --project examples/preview --format json', outsideContainer: true, outcome: demo.outcome, error: demo.error.code, result: 'refresh-preview.json', resultDigest: digest('refresh-preview.json')},
   documentation: {command: './scripts/build-docs.sh', pages, result: 'passed', check: 'scripts/spec/check-preview-docs.py'},
   acceptance: {runner: 'tests/acceptance/v1-13/run.sh', status: acceptanceStatus, summary: acceptancePath || null},
-  checks: ['FREEZE.sha256 and no change to spec/workspace-preview/v1 since its tag', 'gofmt -l', 'go vet ./...', 'go test ./...', 'go test -race ./...', 'go test -tags pvtest', 'go mod verify',
+  checks: ['FREEZE.sha256 and no change to spec/workspace-preview/v2 since its tag', 'gofmt -l', 'go vet ./...', 'go test ./...', 'go test -race ./...', 'go test -tags pvtest', 'go mod verify',
     'dependency families and network packages of the four executables', 'reproducible builds for amd64 and arm64', 'no test seam in the shipped executables',
     'specification, fixture, generated-data and documentation checks', 'Feature sources, component tests with a test pins file, SHA256SUMS of workspace/preview', 'sidecar image built twice (SOURCE_DATE_EPOCH=0), pushed to a loopback registry, committed pins.json equals the run digests',
     'roadmap demo outside a container', 'v1 Hugo build and preview documentation check', 'V1-12 gate (with V1-10, V1-06 and V1-07)', 'git diff --check', 'no v0 source change'],

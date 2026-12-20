@@ -1,5 +1,5 @@
 // Command aibox-copy copies standard input to the clipboard of the machine that holds the terminal: the tmux buffer
-// first (tmux load-buffer -w -), otherwise one OSC 52 write to /dev/tty (workspace-preview@v1 PV-092 to PV-094). It
+// first (tmux load-buffer -w -), otherwise one OSC 52 write to /dev/tty (workspace-preview@v2 PV-092 to PV-094). It
 // starts no desktop clipboard program, reads no display variable, never sends the OSC 52 query and opens no network
 // connection. It writes nothing to standard output or standard error on success.
 package main

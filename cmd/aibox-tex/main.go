@@ -1,4 +1,4 @@
-// Command aibox-tex builds, watches and previews the LaTeX documents of a project (workspace-preview@v1).
+// Command aibox-tex builds, watches and previews the LaTeX documents of a project (workspace-preview@v2).
 package main
 
 import (

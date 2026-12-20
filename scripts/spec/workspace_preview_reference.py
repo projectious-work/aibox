@@ -1,6 +1,6 @@
-"""Reference model of workspace-preview@v1 (roadmap V1-13).
+"""Reference model of workspace-preview@v2 (roadmap V1-13).
 
-Computes, from spec/workspace-preview/v1/interfaces.json alone, every golden of the fixtures:
+Computes, from spec/workspace-preview/v2/interfaces.json alone, every golden of the fixtures:
 classification and render plans of the format matrix, the sanitizer, the Yazi previewer rows and keymap,
 the clipboard plan, the LaTeX configuration rules, command lines, build results and watch schedules,
 the preview server's request decisions, the Compose exposure findings and the YAML of the recipes.

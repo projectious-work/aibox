@@ -1,6 +1,6 @@
-# V1-13 acceptance suite (workspace-preview@v1)
+# V1-13 acceptance suite (workspace-preview@v2)
 
-Black-box tests written from the frozen specification `spec/workspace-preview/v1` (and TW-290 to TW-292 of
+Black-box tests written from the frozen specification `spec/workspace-preview/v2` (and TW-290 to TW-292 of
 `spec/terminal-workspace/v3`) only. No product code was read when writing them.
 
 | Part | What |

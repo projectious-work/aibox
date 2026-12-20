@@ -9,7 +9,7 @@ import (
 	"testing"
 )
 
-const specRoot = "../../spec/workspace-preview/v1/"
+const specRoot = "../../spec/workspace-preview/v2/"
 
 func readJSON(t *testing.T, rel string, v any) {
 	t.Helper()

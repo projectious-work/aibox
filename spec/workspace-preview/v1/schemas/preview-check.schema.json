@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://github.com/projectious-work/aibox/blob/main/spec/workspace-preview/v1/schemas/preview-check.schema.json",
-  "title": "aibox-preview check result (workspace-preview@v1)",
+  "$id": "https://github.com/projectious-work/aibox/blob/main/spec/workspace-preview/v2/schemas/preview-check.schema.json",
+  "title": "aibox-preview check result (workspace-preview@v2)",
   "type": "object",
   "additionalProperties": false,
   "required": [

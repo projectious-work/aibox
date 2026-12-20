@@ -12,7 +12,7 @@
       "processkit-integration@v1",
       "terminal-workspace@v2",
       "workspace-theme@v1",
-      "workspace-preview@v1",
+      "workspace-preview@v2",
       "audio-bridge@v1",
       "harness-state@v2",
       "doctor@v1"

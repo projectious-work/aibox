@@ -1,4 +1,4 @@
--- workspace-preview@v1: stub of the Yazi API used by the plugins of yazi.plugins.
+-- workspace-preview@v2: stub of the Yazi API used by the plugins of yazi.plugins.
 -- It defines exactly these names; any other global access fails the case. Stub of the API at the pin (premise U3).
 local calls = {}
 local function rec(name, ...) calls[#calls + 1] = { name = name, args = { ... } } end

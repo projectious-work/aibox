@@ -1,5 +1,5 @@
 -- preview-options.yazi: flag files for line numbers and wrapping (v0, unchanged) and the text previewer for text/*
--- (workspace-preview@v1 PV-075, PV-098). A flag is on when its file exists; both are off by default.
+-- (workspace-preview@v2 PV-075, PV-098). A flag is on when its file exists; both are off by default.
 local M = {}
 
 local cache_home = os.getenv("XDG_CACHE_HOME") or ((os.getenv("HOME") or "") .. "/.cache")

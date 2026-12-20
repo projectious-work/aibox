@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""V1-13 host gate: journeys J-PV-30 to J-PV-38 of workspace-preview@v1 (linux/amd64 + Docker).
+"""V1-13 host gate: journeys J-PV-30 to J-PV-38 of workspace-preview@v2 (linux/amd64 + Docker).
 
 Run it only on a disposable Docker host (a throwaway VM or a CI runner):
 
@@ -10,7 +10,7 @@ Run it only on a disposable Docker host (a throwaway VM or a CI runner):
 It reuses the plumbing of scripts/verify-v1-11-host.py (recorded docker calls, ledger and ownership-proved cleanup, the test
 registry, the Dev Container CLI, the driver tmux server), as scripts/verify-v1-12-host.py does. Rules that carry over:
   * everything it creates is in a ledger; cleanup removes only what the ledger names and proves it owns; no forced or pruning call;
-  * OUT/host-evidence.json is ONE evidence document (spec/workspace-preview/v1/schemas/host-evidence.schema.json: booleans, counts,
+  * OUT/host-evidence.json is ONE evidence document (spec/workspace-preview/v2/schemas/host-evidence.schema.json: booleans, counts,
     digests, versions and fixed identifiers only, PV-228), validated and scanned for canaries before it is written;
     OUT/host-run.json lists every journey with its named checks;
   * a check that did not run is a failed check, never a pass; a journey without a single check is a failure ("noCheckRan"); a count
@@ -50,7 +50,7 @@ sys.modules["verify_v1_11_host"] = v11
 _spec.loader.exec_module(v11)
 
 REPO = v11.REPO
-SPEC = REPO / "spec/workspace-preview/v1"
+SPEC = REPO / "spec/workspace-preview/v2"
 ALL_JOURNEYS = [f"J-PV-{n}" for n in range(30, 39)]
 FEATURE_IDS = ["workspace/runtime", "workspace/terminal", "workspace/preview", "preview/archive/all", "preview/enhanced/all", "data/preview/all", "latex/recommended", "latex/fonts"]
 TOOLS = {"preview/archive/all": {}, "preview/enhanced/all": {}, "data/preview/all": {}}

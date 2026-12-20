@@ -1,5 +1,5 @@
 // Package preview implements the safe renderer, the classifier, the sanitizer and the cache of the Feature
-// workspace/preview (workspace-preview@v1, PV-030 to PV-062). It runs no shell and opens no network connection.
+// workspace/preview (workspace-preview@v2, PV-030 to PV-062). It runs no shell and opens no network connection.
 package preview
 
 import (

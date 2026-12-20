@@ -3,7 +3,7 @@
 # requires-python = ">=3.11"
 # dependencies = ["jsonschema[format]==4.23.0", "referencing==0.35.1"]
 # ///
-"""Check the contract of workspace-preview@v1 (roadmap V1-13): schemas, fixtures, goldens and traceability.
+"""Check the contract of workspace-preview@v2 (roadmap V1-13): schemas, fixtures, goldens and traceability.
 
 Usage: check-preview-fixtures.py [check|goldens]
 

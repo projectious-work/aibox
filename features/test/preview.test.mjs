@@ -1,4 +1,4 @@
-// Component tests for the Feature workspace/preview (workspace-preview@v1 PV-002 to PV-012, PV-073, PV-090).
+// Component tests for the Feature workspace/preview (workspace-preview@v2 PV-002 to PV-012, PV-073, PV-090).
 // Ports replaced with Test Doubles as in theme.test.mjs: the filesystem root, apt and dpkg (features/test/fakes).
 // The pins file of the scenarios is a test pins file (the seam of install.sh); the packaged pins.json is checked
 // as a document.

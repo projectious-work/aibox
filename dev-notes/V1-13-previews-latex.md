@@ -1,6 +1,6 @@
 # V1-13 restore previews and LaTeX
 
-V1-13 implements the frozen specification `workspace-preview@v1` (`spec/workspace-preview/v1`, tag `spec/workspace-preview/v1`).
+V1-13 implements the frozen specification `workspace-preview@v2` (`spec/workspace-preview/v2`, tag `spec/workspace-preview/v2`).
 The specification was frozen against `terminal-workspace@v2`; version 3 (the base of this branch, implemented by V1-12) keeps
 TW-290 to TW-292 unchanged and adds only background-work attention, so every "terminal-workspace@v2" of the specification is
 read as `terminal-workspace@v3` (reading R-1). Implementation commits never change `spec/`. Branch: `feat/v1-13-impl`, based on

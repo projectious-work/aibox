@@ -10,7 +10,7 @@ import (
 	"testing"
 )
 
-const specRoot = "../../spec/workspace-preview/v1/"
+const specRoot = "../../spec/workspace-preview/v2/"
 
 type fake struct{ tmuxOK, ttyOK bool }
 

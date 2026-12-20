@@ -1,5 +1,5 @@
 {
-  "catalogVersion": "workspace-preview@v1",
+  "catalogVersion": "workspace-preview@v2",
   "status": "draft",
   "precedence": "The schemas under schemas/ prevail over this file; this file prevails over requirements.md, journeys.md and the fixtures; overview.md is not normative; the chapters of the v1 product description and the v0 sources are provenance. A difference is a specification defect fixed in workspace-preview@v2.",
   "baseline": {
@@ -2922,7 +2922,7 @@
       "equivalence": "terminal-workspace@v2 TW-200 (operator-interface@v3)"
     },
     "roadmapBefore": "aibox refresh --project examples/customized --format json",
-    "roadmapEdit": "the run path of V1-13 changes to examples/preview and `specs` gains workspace-preview@v1 (Q10); no other roadmap field changes",
+    "roadmapEdit": "the run path of V1-13 changes to examples/preview and `specs` gains workspace-preview@v2 (Q10); no other roadmap field changes",
     "refreshUnchanged": "V1-13 adds no refresh scope, tool or operator-interface member. The refresh result gains only what terminal-workspace@v2 defines for its preview part: the part is rendered into the generation yazi/ directory (generationId then covers it) and preview_part_skipped appears only where the part is skipped for a reason other than feature_absent (PV-221)",
     "workspaceSteps": [
       "aibox-preview render docs/diagram.svg --format json",

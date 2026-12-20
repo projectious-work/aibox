@@ -1,5 +1,5 @@
 // Command aibox-preview is the safe renderer, the standalone viewer and the helper of the Yazi preview plugin of
-// the Feature workspace/preview (workspace-preview@v1 PV-030 to PV-079, PV-110 to PV-113). It starts every
+// the Feature workspace/preview (workspace-preview@v2 PV-030 to PV-079, PV-110 to PV-113). It starts every
 // renderer by execve with an argument vector under a scrubbed environment, resource limits and a socket filter,
 // writes only below its cache root and opens no network connection.
 package main

@@ -1,4 +1,4 @@
-// Package tex implements aibox-tex (workspace-preview@v1 PV-120 to PV-135, PV-187): validation of
+// Package tex implements aibox-tex (workspace-preview@v2 PV-120 to PV-135, PV-187): validation of
 // customizations.aibox.latex, command lines, multi-document build, watch, clean, check and the preview manifest.
 package tex
 

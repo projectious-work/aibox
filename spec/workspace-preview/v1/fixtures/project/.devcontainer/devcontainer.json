@@ -1,4 +1,4 @@
-// workspace-preview@v1 fixture project: standard JSON with Comments; aibox reads customizations.aibox.latex only.
+// workspace-preview@v2 fixture project: standard JSON with Comments; aibox reads customizations.aibox.latex only.
 {
   "name": "preview-fixture",
   "dockerComposeFile": ["docker-compose.yml"],

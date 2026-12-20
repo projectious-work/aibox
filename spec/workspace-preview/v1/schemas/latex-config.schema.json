@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://github.com/projectious-work/aibox/blob/main/spec/workspace-preview/v1/schemas/latex-config.schema.json",
-  "title": "customizations.aibox.latex as run-time validated by aibox-tex (workspace-preview@v1)",
+  "$id": "https://github.com/projectious-work/aibox/blob/main/spec/workspace-preview/v2/schemas/latex-config.schema.json",
+  "title": "customizations.aibox.latex as run-time validated by aibox-tex (workspace-preview@v2)",
   "type": "object",
   "additionalProperties": false,
   "properties": {

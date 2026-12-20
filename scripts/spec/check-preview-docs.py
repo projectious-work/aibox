@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check the documentation of workspace-preview@v1 (PV-210 to PV-219, J-PV-21).
+"""Check the documentation of workspace-preview@v2 (PV-210 to PV-219, J-PV-21).
 
 Usage: check-preview-docs.py [<built-site-dir>]
 
@@ -15,7 +15,7 @@ import sys
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
-SPEC = REPO / "spec/workspace-preview/v1"
+SPEC = REPO / "spec/workspace-preview/v2"
 I = json.loads((SPEC / "interfaces.json").read_text())
 C = json.loads((REPO / "internal/preview/data/contract.json").read_text())
 site = Path(sys.argv[1]) if len(sys.argv) > 1 else None
