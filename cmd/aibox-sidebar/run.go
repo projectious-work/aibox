@@ -328,7 +328,7 @@ func (r *runner) collected(m collectMsg) bool {
 	if !found {
 		return true
 	}
-	if r.self != "" && sidebar.AloneInWindow(m.res.Rows, r.self) {
+	if r.self != "" && sidebar.AloneInWindow(m.res.Rows, r.self) && r.aloneConfirmed() {
 		// SB-123: the sidebar never keeps a window or a session alive: it ends its own pane with the last other pane.
 		r.term.restore()
 		_, _ = r.tm.Run("kill-pane", "-t", r.self)
@@ -343,6 +343,13 @@ func (r *runner) collected(m collectMsg) bool {
 		sidebar.Retention(r.p.dirs().Records(), present, m.at)
 	}
 	return false
+}
+
+// aloneConfirmed asks again with ControlFormat before the pane is ended: a program name with a TAB or LF drops or forges rows
+// of the collection, and the sidebar must not end beside a pane of the user.
+func (r *runner) aloneConfirmed() bool {
+	out, err := r.tm.Run("list-panes", "-s", "-F", sidebar.ControlFormat, "-t", r.self)
+	return err == nil && sidebar.AloneInWindow(sidebar.ParseListing(out).Rows, r.self)
 }
 
 // reconcile re-resolves the layout from the window size of the listing and resizes the pane only where the effective

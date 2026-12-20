@@ -143,6 +143,7 @@ git diff --check
 # The V1-17 acceptance suite (tests/acceptance/v1-17), when it exists: the product is built with the build tag sbtest,
 # whose seams are the environment names AIBOX_TEST_SB_*; --aibox-sidebar-release is the build without the tag.
 acceptance_status=absent
+unset SB17_SELFTEST_NO_GATE SB17_SELFTEST_NO_GENERATION  # switches of the self-test of the suite: they never reach a real run
 if [[ -n "${V117_NESTED_GATE:-}" ]]; then
   # Started by J-SB-01 of the suite itself (SB-113): the suite is already running, so it is not started again.
   acceptance_status=nested

@@ -167,6 +167,9 @@ const TempRetention = 3600
 // older than 3600 seconds, and an account record older than 604800 seconds, are unlinked, one file each. It deletes
 // no other file and never recurses. It returns the number of files deleted.
 func Retention(dir string, present map[string]bool, now int64) int {
+	if fi, err := os.Lstat(dir); err != nil || !fi.IsDir() {
+		return 0 // a link is refused here as in WriteRecord: nothing is deleted in the directory it names (m7)
+	}
 	entries, err := os.ReadDir(dir)
 	if err != nil {
 		return 0

@@ -664,7 +664,7 @@
       "what": "Sidebar and review state",
       "location": "${XDG_STATE_HOME:-$HOME/.local/state}/aibox/sidebar/ and .../logs/review.log, sidebar.log",
       "context": "container",
-      "writer": "aibox-sidebar (planned), aibox-review",
+      "writer": "aibox-sidebar, aibox-review",
       "owner": "workspace-review",
       "class": "diagnostic, redacted",
       "retention": "per feature specification"

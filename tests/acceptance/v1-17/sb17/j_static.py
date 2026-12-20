@@ -292,7 +292,7 @@ def j10(t: T):
     with t.case("the generation of terminal-workspace is byte-equal with and without the Feature"):
         from tw11.sandbox import Home
         if os.environ.get("SB17_SELFTEST_NO_GENERATION"):
-            t.note("generation comparison skipped: the self-test has no real aibox (SB17_SELFTEST_NO_GENERATION)")
+            t.missing("a real aibox", "the generation comparison (the self-test has no real aibox: SB17_SELFTEST_NO_GENERATION)", reqs="SB-055")
         elif not (t.tools.aibox and t.tools.aibox_tmux and t.tools.aibox_agent_signal and t.tools.tmux):
             t.missing("--aibox, --aibox-tmux, --aibox-agent-signal and tmux", "aibox refresh generates the keymap", reqs="SB-055")
         else:

@@ -62,6 +62,7 @@ class Correct(unittest.TestCase):
                 if j in recs:
                     other = [f["check"] for f in recs[j]["failures"] if not f["check"].startswith("missing input")]
                     self.assertEqual(other, [], j)
+                    self.assertTrue(any(f["check"].startswith("missing input") for f in recs[j]["failures"]), f"{j} must report its missing inputs")
             self.assertEqual({k: v for k, v in fails.items() if k not in ("J-SB-10", "J-SB-12")}, {}, cp.stderr[-1500:])
             self.assertEqual(summ["counts"]["not_run"], 3)
 

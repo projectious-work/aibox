@@ -3,6 +3,7 @@ package main
 import (
 	"fmt"
 	"os"
+	"sort"
 	"strconv"
 	"strings"
 
@@ -51,7 +52,7 @@ func (p process) resolveTarget(tm *sidebar.Tmux, window string) (target, *refusa
 		return t, tmuxRefusal(err)
 	}
 	t.session = strings.TrimSpace(out)
-	out, err = tm.Run("list-panes", "-s", "-F", sidebar.ListFormat, "-t", t.window)
+	out, err = tm.Run("list-panes", "-s", "-F", sidebar.ControlFormat, "-t", t.window)
 	if err != nil {
 		return t, tmuxRefusal(err)
 	}
@@ -248,5 +249,28 @@ func (p process) createPane(tm *sidebar.Tmux, t target, width int) *refusal {
 	if _, err := tm.Run("set-option", "-p", "-t", pane, "@aibox_role", "sidebar"); err != nil {
 		return tmuxRefusal(err)
 	}
+	p.keepOneSidebar(tm, t.window)
 	return nil
+}
+
+// keepOneSidebar ends every sidebar pane of the window but the oldest (SB-050: at most one). Two commands that run at the same
+// time (a key pressed twice, two clients that attach) both find no sidebar and both create one. Each lists only after it has
+// marked its own pane, so the one that lists last sees both; both keep the same pane.
+func (p process) keepOneSidebar(tm *sidebar.Tmux, window string) {
+	out, err := tm.Run("list-panes", "-s", "-F", sidebar.ControlFormat, "-t", window)
+	if err != nil {
+		return
+	}
+	var ids []string
+	for _, r := range sidebar.ParseListing(out).Rows {
+		if r.WindowID == window && r.Role == "sidebar" {
+			ids = append(ids, r.PaneID)
+		}
+	}
+	sort.Slice(ids, func(i, j int) bool { return sidebar.PaneNumber(ids[i]) < sidebar.PaneNumber(ids[j]) })
+	for i, id := range ids {
+		if i > 0 {
+			_, _ = tm.Run("kill-pane", "-t", id)
+		}
+	}
 }

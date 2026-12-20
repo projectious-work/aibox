@@ -9,6 +9,11 @@ import (
 // ListFormat is tmux.listPanes.format.
 const ListFormat = "#{pane_id}\t#{window_id}\t#{window_width}\t#{window_height}\t#{pid}\t#{pane_dead}\t#{pane_current_command}\t#{@aibox_role}\t#{@aibox_attention_harness}\t#{@aibox_attention_state}\t#{@aibox_attention_updated}\t#{@aibox_attention_agent}\t#{@aibox_attention_message}"
 
+// ControlFormat is ListFormat without the values that a program or a message can choose (the command, the agent, the
+// message are empty). A program name may hold TAB and LF and so forge a row of ListFormat; what is closed, resized or
+// counted as the last pane is therefore decided from this format only (SB-002, SB-058, SB-123).
+const ControlFormat = "#{pane_id}\t#{window_id}\t#{window_width}\t#{window_height}\t#{pid}\t#{pane_dead}\t\t#{@aibox_role}\t#{@aibox_attention_harness}\t#{@aibox_attention_state}\t#{@aibox_attention_updated}\t\t"
+
 // Row is a pane of the listing (tmux.listPanes.fields).
 type Row struct {
 	PaneID         string `json:"paneId"`

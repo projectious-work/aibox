@@ -145,6 +145,12 @@ Mutants that survived the first verification, and what kills each now (each run 
 
 Storm load of J-SB-14: about 40 starts per second (not 100) for 10 s, at most 24 processes in flight, and a steady state of 12 s (not 30 s); the limits are the contract's and are not widened. Where a limit depends on the load of the machine, the suite subtracts the wall time of a trivial process measured at the same moment (`process_overhead`) or uses the CPU time of the process.
 
+## 2026-12-20 Round 2 of the independent verification: fixes
+
+Program names with TAB or LF forged or dropped rows of the listing, so control commands and the last-pane rule decide from
+`ControlFormat` (no program name, agent or message); simultaneous commands keep one sidebar (`keepOneSidebar`); retention refuses a
+linked records directory; J-SB-16 counts shown messages only. Tests: `fixes2_sbtest_test.go`, `TestRetentionDeletesNothingThroughALink`.
+
 ## 2026-12-20 Open work
 
 - The container rig `scripts/verify-v1-17-host-rig.sh` was **not run** (not allowed in this session) and no container engine was used: it is left for the host session, together with the host journeys J-SB-18 to J-SB-20 (`scripts/verify-v1-17-host.py` with `--confirm-disposable`, `--container`, `--container-without`, `--mcp-policy`) and the unverified premises U3, U5, U6, U8. The metric pins stay `unverified` until J-SB-19.

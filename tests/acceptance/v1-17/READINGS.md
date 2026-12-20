@@ -1,8 +1,8 @@
 # V1-17 readings, specification defects, coverage and open work
 
-Suite for `harness-sidebar@v1` (frozen). Black box: only the specification, the reference model, the built products and a real tmux 3.5a on a
+Suite for `harness-sidebar@v2` (frozen). Black box: only the specification, the reference model, the built products and a real tmux 3.5a on a
 private socket. Style precedent: `tests/acceptance/v1-12` and `v1-11` (framework `tw11` is imported, not copied; evidence format; poll-then-judge).
-Identifiers `R-*` are readings of an ambiguous sentence, `SD-*` are defects of the specification (fixed only in `harness-sidebar@v2`).
+Identifiers `R-*` are readings of an ambiguous sentence, `SD-*` are defects of the specification (v2 settled SD-11 to SD-14; a further defect is fixed only in `harness-sidebar@v3`).
 **The implementation should read the `R-*` entries: where it reads a sentence differently, tell the test track.**
 
 ## Readings
@@ -22,7 +22,7 @@ Identifiers `R-*` are readings of an ambiguous sentence, `SD-*` are defects of t
 - **R-CALLS** (SD-2). One `list-panes` per collection is required and measured. Because the desired state is a session option that is not in the listing format, one further read of that option per collection (`show-options`) and `resize-pane` are accepted; any other call, and any `list-panes` faster than once per second, fails.
 - **R-OUTAGE** (SD-1). J-SB-14 says "unreachable tmux for 5 seconds" and expects the word `stale`; SB-068 allows `stale` only when the last success is more than 10 seconds old. The suite checks that the header does not say `stale` after 4 seconds, polls up to 40 seconds for `stale` and for a growing age, then removes the outage and polls for recovery.
 - **R-FRAME** (SD-5). A frame of exactly the pane height written with a final LF scrolls the header away. The suite compares frames with the golden lines and accepts a frame without the final LF on the last row.
-- **R-TIMING**. Every wait polls up to a limit (usually 20 to 40 seconds) and judges afterwards. Limits that the specification gives in seconds are judged with slack: ingest 2 s is judged at 6 s, the pane process exit of 1 s at 5 s, a state shown within 2 s at 25 s. The measured values are in the evidence of failures. Records and processes are counted only below the journey's own temporary directory and socket.
+- **R-TIMING**. Every wait polls up to a limit (usually 20 to 40 seconds) and judges afterwards. Limits that the specification gives in seconds are judged with slack: ingest (2 s), the exit of the pane process (1 s) and the end with the last other pane (2 s) are judged at the limit of the contract plus 0.3 s plus the wall time of a trivial process at that moment (`process_overhead`); a state shown within 2 s is still judged at 25 s. The measured values are in the evidence of failures. Records and processes are counted only below the journey's own temporary directory and socket.
 - **R-RETENTION**. "older than 3600 seconds" is read as the `observedAt` of the record; the file is created with a current mtime and the check passes for a product that reads either. The wait is up to 140 seconds (a pass at most once per 60 seconds).
 - **R-REDRAW** (SD-7). There is no seam that moves the clock of a running pane process, so the exact recomputed values of `fixtures/redraw` cannot be reached; J-SB-14 checks the semantics (header word, growing age, recovery).
 - **R-INSTALL** (SD-8). The way to run `install.sh` is not specified. Following the theme precedent: `AIBOX_FEATURE_ROOT` names a fake root, `VERSION` the Feature version, the package directory holds `install.sh`, `lib/`, `pins.json`, `bin/aibox-sidebar-linux-<arch>`, `snippet/sidebar.tmux.conf` and `SHA256SUMS`; the architecture is read from `dpkg --print-architecture` or `uname -m` (both are faked). The installed marker's `aibox-sidebar` item `sha256` is read as the digest of the installed executable.
@@ -126,12 +126,15 @@ Two steps are skipped only in the self-test and by an explicit variable, because
 | SB-057 | J-SB-12 | J-SB-12 | covered: J-SB-12 runs the real `aibox-tmux session` of the four layouts and `aibox-tmux switch-layout`, then `open --auto` |
 | SB-058 | J-SB-12, J-SB-14 | J-SB-12, J-SB-14 | covered |
 | SB-059 | J-SB-15 | J-SB-15 | covered |
+| SB-122 | J-SB-16, J-SB-10 | J-SB-16, J-SB-10 | covered: not enabled, below 40 columns, a hostile refusal text and no helper on `PATH`; only the line ` message: ` of `show-messages` proves that the text was shown (the key and the command are logged with the same text) |
+| SB-123 | J-SB-12 | J-SB-12 | covered: a window of several, the last window of its session, `remain-on-exit` |
+| SB-124 | J-SB-04, J-SB-05, J-SB-06 | J-SB-04, J-SB-05, J-SB-06 | covered |
 | SB-060 | J-SB-05 | J-SB-05 | covered |
 | SB-061 | J-SB-05 | J-SB-05 | covered |
 | SB-062 | J-SB-05 | J-SB-05 | covered |
 | SB-063 | J-SB-05, J-SB-11 | J-SB-05, J-SB-11 | covered |
 | SB-066 | J-SB-14 | J-SB-14 | covered: 25 presses of `r` in one second give no two collections closer than 0.8 of the forced minimum (J-SB-14) |
-| SB-067 | J-SB-14, J-SB-20 | J-SB-14, J-SB-20 (host) | partial: calls, reads, rows and RSS offline; the 95th percentile of 30 collections at 50 ms is host-only (J-SB-20 measures `once`, see R-HOST-P95) |
+| SB-067 | J-SB-14, J-SB-20 | J-SB-14, J-SB-20 (host) | covered: calls, reads, rows and RSS; the 95th percentile is measured on 30 runs of `once` (J-SB-14: CPU time, and wall time beyond a trivial tmux call; J-SB-20 on a host, see R-HOST-P95), not inside the pane process |
 | SB-068 | J-SB-14 | J-SB-14 | partial: the header, the age, the log event and the recovery are observed; the exact recomputed values of `fixtures/redraw` are not (no moving clock seam, R-REDRAW) |
 | SB-069 | J-SB-14, J-SB-20 | J-SB-14, J-SB-20 (host) | covered |
 | SB-070 | J-SB-14 | J-SB-14 | covered |
@@ -163,7 +166,7 @@ Two steps are skipped only in the self-test and by an explicit variable, because
 | SB-120 | J-SB-01 | J-SB-01 | by scripts/spec/check-sidebar-fixtures.py (git blob identifiers); the journey adds the disposition and the reason of every row |
 | SB-121 | J-SB-01, J-SB-11 | J-SB-01, J-SB-11 | by regular expressions on the pages (R-DOCS) |
 
-Not covered by this suite: the exact redraw values (SB-068, SB-081; SD-7) and the 95th percentile of the collection time (SB-067; host only).
+Not covered by this suite: the exact redraw values (SB-068, SB-081; SD-7).
 
 ## Open work
 

@@ -11,9 +11,10 @@ A check whose tool, file or container is missing is recorded `incomplete` (and n
 
 `--container` names a running container that a human prepared from `aibox up --project examples/customized` (with the Feature
 workspace/sidebar and workspace.sidebar.enabled true); `--container-without` names the one rebuilt without the Feature. The script
-runs only `docker exec` into these (as the user of the container, with its HOME, in the project folder that holds
-.devcontainer/devcontainer.json; the image has no harness, so the script puts a stand-in named `claude` into its own scratch directory) and
-never creates, removes or prunes anything outside its own output directory. `--mcp-policy` is the operator policy of the MCP half of the demo
+runs `docker exec` into these (as the user of the container, with its HOME, in the project folder that holds
+.devcontainer/devcontainer.json; the image has no harness, so the script puts a stand-in named `claude` into its own scratch directory)
+and, with --mcp-policy, starts three more environments from copies of examples/customized (SB-107). It removes the copies but not
+the three containers: delete them, or the disposable host, afterwards. `--mcp-policy` is the operator policy of the MCP half of the demo
 (as in verify-v1-08-host.py); without it that check is incomplete.
 Evidence: OUT/<journey>.json, valid against docs/specs/harness-sidebar/v2/schemas/host-evidence.schema.json (booleans, versions, integers).
 A check that did not run is a failed result. J-SB-19 is the human-run qualification step: its result is its evidence, not a gate (SB-112).
@@ -294,7 +295,7 @@ def j20(env: Env, env_without, ctx) -> Results:
         once(env, tenv, pl[0]["id"])
         times.append(int((time.monotonic() - t0) * 1000))
     times.sort()
-    p95 = times[int(0.95 * len(times)) - 1]
+    p95 = times[-(-95 * len(times) // 100) - 1]  # nearest rank: the 29th of 30
     env.run(["kill", "-STOP", pid])
     try:
         tm(env, "send-keys", "-t", shell, "echo TYPED-WHILE-STOPPED", "Enter")

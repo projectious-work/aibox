@@ -301,9 +301,19 @@ def j12(t: T):
                 time.sleep(2.6)
                 t.check(any(" sidebar" in l for l in win_panes()), "a dead pane that is kept counts as a pane: the sidebar stays", reqs="SB-123", actual=win_panes())
             s2.tm("kill-pane", "-t", others[1])
+            t0 = time.monotonic()
             gone = wait_for(lambda: w3 not in s2.tm("list-windows", "-t", "main", "-F", "#{window_id}"), 8)
+            took = time.monotonic() - t0
             t.check(bool(gone), "the sidebar ended with the last other pane and the window is gone", reqs="SB-123", actual=win_panes())
+            t.check(took - process_overhead() <= 2.3, "within the 2 seconds of the contract (measured less the load of the machine)", reqs="SB-123", actual=round(took, 2))
             t.check(bool(s2.tm("list-windows", "-t", "main", "-F", "#{window_id}").strip()), "the session is kept alive by its other window", reqs="SB-123")
+            # the last window of its session: the session ends with it
+            s2.tm("new-session", "-d", "-s", "last", "-x", "160", "-y", "50", "sleep 600")
+            wl, pl = s2.tm("display-message", "-p", "-t", "last", "#{window_id} #{pane_id}").split()
+            s2.sb("open", "--window", wl)
+            t.check(bool(wait_for(lambda: s2.sidebars("last"))), "the sidebar is open in the last window of a session", reqs="SB-123")
+            s2.tm("kill-pane", "-t", pl)
+            t.check(bool(wait_for(lambda: "last" not in s2.tm("list-sessions", "-F", "#{session_name}").split(), 8)), "the session ended with its last other pane", reqs="SB-123")
             s2.kill()
     from .j_real import background_mark_case, real_session_cases
     real_session_cases(t)
@@ -449,7 +459,7 @@ def j14(t: T):
             pr.returncode = 0
             cpu.append(ru.ru_utime + ru.ru_stime)
             extra.append(max(0.0, time.monotonic() - t0 - base))
-        p95 = lambda xs: sorted(xs)[int(len(xs) * 0.95) - 1]
+        p95 = lambda xs: sorted(xs)[-(-95 * len(xs) // 100) - 1]  # nearest rank: the 29th of 30
         t.check(p95(cpu) <= 0.050, "the 95th percentile of 30 collections takes at most 50 ms of CPU time (12 harness panes)", reqs="SB-067", actual=round(p95(cpu) * 1000, 1))
         t.check(p95(extra) <= 0.050, "and at most 50 ms of wall time beyond one trivial tmux call", reqs="SB-067", actual=round(p95(extra) * 1000, 1))
     with t.case("storms"):
@@ -647,18 +657,49 @@ def j16(t: T):
             t.check(bool(wait_for(lambda: not s.sidebars())), "q closes the sidebar", reqs=["SB-053", "SB-078"])
             # SB-122: a refused key shows the fixed message once and puts no pane into a mode (the form of v1, run-shell, did).
             msg = I["keys"]["refusal"]["message"]
+            # the log of tmux names the text three times: the key, the command and the message; only the last one was shown
+            shown = lambda: sum(" message: " + msg in ln for ln in s.tm("show-messages").splitlines())
             write(s.box.definition, json.dumps({"customizations": {"aibox": {"workspace": {"sidebar": {"enabled": False}}}}}))
             hs = s.harness_panes()
             out_before = [s.capture(h) for h in hs]
             s.tm("select-pane", "-t", hs[0])
             for key in ("S", "e"):
-                n0 = s.tm("show-messages").count(msg)
+                n0 = shown()
                 cl.send(b"\x02" + key.encode())
-                t.check(bool(wait_for(lambda: s.tm("show-messages").count(msg) == n0 + 1, 10)), f"prefix {key} shows the fixed refusal message once", reqs="SB-122", actual=s.tm("show-messages")[-300:])
+                t.check(bool(wait_for(lambda: shown() == n0 + 1, 10)), f"prefix {key} shows the fixed refusal message once", reqs="SB-122", actual=s.tm("show-messages")[-300:])
                 modes = s.tm("list-panes", "-a", "-F", "#{pane_in_mode}").split()
                 t.check(modes and all(m == "0" for m in modes), f"after the refused prefix {key} no pane is in a mode", reqs="SB-122", actual=modes)
             t.eq([s.capture(h) for h in hs], out_before, "the harness panes keep their output", reqs=["SB-122", "SB-002"])
             t.check(not s.sidebars(), "nothing was opened", reqs="SB-122")
+            # the other refusals of J-SB-16: a window below 40 columns, a refusal text with tmux formats and no aibox-sidebar on PATH
+            mark = s.box.root / "MARK"
+            exe = s.box.bin / "aibox-sidebar"
+            target = os.readlink(exe)
+
+            def refused(what: str, attach: bool) -> None:
+                for key in ("S", "e"):
+                    n0 = shown()
+                    cl.send(b"\x02" + key.encode())
+                    t.check(bool(wait_for(lambda: shown() == n0 + 1, 10)), f"{what}: prefix {key} shows the fixed refusal message once", reqs="SB-122", actual=s.tm("show-messages")[-300:])
+                if attach:
+                    c3 = Pty([t.tools.tmux, "-S", s.sock, "attach", "-t", "main"], s.env, s.box.project, rows=50, cols=160)
+                    time.sleep(1.5)
+                    c3.close()
+                modes = s.tm("list-panes", "-a", "-F", "#{pane_in_mode}").split()
+                t.check(modes and all(m == "0" for m in modes), f"{what}: no pane is in a mode", reqs="SB-122", actual=modes)
+                t.check(not mark.exists() and "HOSTILE" not in s.tm("show-messages"), f"{what}: no text of the refusal reaches tmux", reqs="SB-122")
+                t.check(not s.sidebars(), f"{what}: nothing was opened", reqs="SB-122")
+
+            s.box.enable()
+            s.tm("resize-window", "-t", s.main_win, "-x", "39", "-y", "50")
+            refused("39 columns", False)
+            s.tm("resize-window", "-t", s.main_win, "-x", "160", "-y", "50")
+            exe.unlink()
+            write(exe, f"#!/bin/sh\necho 'HOSTILE #(touch {mark}) #{{pane_id}} #[bg=red]'\necho 'HOSTILE #(touch {mark})' >&2\nexit 3\n", 0o755)
+            refused("a hostile refusal text", True)
+            exe.unlink()
+            refused("aibox-sidebar is absent", True)
+            exe.symlink_to(target)
         finally:
             cl.close()
     with t.case("setup, trace, log and files"):

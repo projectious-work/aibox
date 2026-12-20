@@ -181,3 +181,25 @@ func TestIngestIgnoresARecordAheadOfTheClock(t *testing.T) { // SB-045 version 2
 	}
 	_ = payload
 }
+
+func TestRetentionDeletesNothingThroughALink(t *testing.T) { // m7
+	target := t.TempDir()
+	name := filepath.Join(target, "session-77.json")
+	if err := os.WriteFile(name, []byte("{}"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	old := time.Unix(1, 0)
+	if err := os.Chtimes(name, old, old); err != nil {
+		t.Fatal(err)
+	}
+	link := filepath.Join(t.TempDir(), "sidebar")
+	if err := os.Symlink(target, link); err != nil {
+		t.Fatal(err)
+	}
+	if n := Retention(link, map[string]bool{}, time.Now().Unix()); n != 0 {
+		t.Fatalf("%d files deleted through the link", n)
+	}
+	if _, err := os.Stat(name); err != nil {
+		t.Fatal(err)
+	}
+}
