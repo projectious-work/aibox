@@ -530,10 +530,128 @@ def tex_edges(t: T, reqs=("PV-124", "PV-125", "PV-127", "PV-128", "PV-131", "PV-
         t.check(rc not in (None, 0) and "cache_unavailable" in [f.get("id") for f in doc.get("findings", [])], "the build names the finding cache_unavailable", reqs=list(reqs), actual=(rc, out[:300], err[:200]))
 
 
+# ------------------------------------------------------------------------------------------------------ aibox-preview: M3, M10, M11, m1, m4, m7
+
+def jpeg_with_big_app1(w: int, h: int, app1: int = 60000) -> bytes:
+    import struct
+    sof = b"\xff\xc0" + struct.pack(">HBHHB", 17, 8, h, w, 3) + b"\x01\x22\x00\x02\x11\x01\x03\x11\x01"
+    return b"\xff\xd8" + b"\xff\xe1" + struct.pack(">H", app1 + 2) + b"E" * app1 + sof + b"\xff\xd9"
+
+
+def preview_edges(t: T, reqs=("PV-033", "PV-041", "PV-056", "PV-059", "PV-111", "PV-233", "PV-035", "PV-060")) -> None:
+    import json as _json
+    import struct
+    import threading
+    exe = release_bin(t, "aibox-preview")
+    need_namespace(t, t.tmp("ns"))
+    base = t.tmp("pe").resolve()
+    home = base / "home"
+    (home / ".cache").mkdir(parents=True)
+    ws = base / "ws"
+    ws.mkdir()
+    fakes = base / "fakes"
+    fakes.mkdir()
+    calls = base / "calls"
+
+    def run_ns(args, env_extra=None, cwd=ws, limit=60, stdin=None):
+        env = clean_env(home, env_extra)
+        return finish(popen(in_namespace([exe, *args], fakes, env), env=env, cwd=cwd), limit)
+
+    with t.case("M3: eight renders of one file at the same time"):
+        sh(fakes / "glow", 'sleep 0.6\necho "# rendered"\n')
+        (ws / "a.md").write_text("# hi\n")
+        results = [None] * 8
+
+        def one(i):
+            results[i] = run_ns(["render", str(ws / "a.md"), "--format", "json"])
+        th = [threading.Thread(target=one, args=(i,)) for i in range(8)]
+        [x.start() for x in th]
+        [x.join() for x in th]
+        docs = []
+        for r in results:
+            try:
+                docs.append(_json.loads(r[1]))
+            except ValueError:
+                docs.append({})
+        bad = [(d.get("status"), d.get("findings")) for d in docs if d.get("status") != "rendered"]
+        t.check(not bad, "all eight renders end `rendered` (each has its own tmp/<renderId>)", reqs=list(reqs), actual=bad[:3])
+
+    with t.case("M10: images whose pixel size is over the bound or cannot be read"):
+        sh(fakes / "chafa", f'echo called >> {calls}\ncat >/dev/null 2>&1\nexit 0\n')
+        sh(fakes / "timg", f'echo called >> {calls}\nexit 0\n')
+        png = lambda w, h: b"\x89PNG\r\n\x1a\n" + struct.pack(">I", 13) + b"IHDR" + struct.pack(">IIBBBBB", w, h, 8, 2, 0, 0, 0) + b"\0\0\0\0" + b"\0" * 64
+        files = {"huge.png": png(0xFFFFFFFF, 0xFFFFFFFF), "wide.png": png(0xFFFFFFFF, 3), "big.jpg": jpeg_with_big_app1(30000, 30000),
+                 "plain.tif": b"II*\x00\x08\x00\x00\x00" + b"\0" * 64, "zero.png": png(0, 0)}
+        for name, data in files.items():
+            (ws / name).write_bytes(data)
+        calls.unlink(missing_ok=True)
+        for name in files:
+            for mode in ("auto", "image"):   # `--mode text` hands the file to chafa inside the sandbox limits; the contract has no pixel check for that step
+                rc, out, err, _ = run_ns(["render", str(ws / name), "--mode", mode, "--format", "json"])
+                try:
+                    d = _json.loads(out)
+                except ValueError:
+                    d = {}
+                ids = [f.get("id") for f in d.get("findings", [])]
+                t.check(d.get("status") in ("card", "fallback") and "pixel_limit" in ids, f"{name} ({mode}): over the bound or unknown size gives pixel_limit", reqs=list(reqs), actual=(rc, d.get("status"), ids, err[:100]))
+        t.check(not calls.exists(), "no renderer was started for any of them", reqs=list(reqs), actual=calls.read_text() if calls.exists() else "")
+        (ws / "ok.png").write_bytes(png(10, 10))
+        rc, out, err, _ = run_ns(["render", str(ws / "ok.png"), "--format", "json"])
+        t.check(_json.loads(out).get("status") == "rendered", "control: a 10 x 10 PNG is displayed", reqs=list(reqs), actual=out[:200])
+
+    with t.case("M11: a file name with terminal control sequences"):
+        evil = "x\x1b]52;c;QUFB\x07y\x9b31m.md"
+        evil_b = os.fsencode(str(ws)) + b"/" + os.fsencode(evil).replace(b"\x9b", b"\x9b") if False else None
+        p = ws / evil
+        p.write_text("# t\n")
+        d2 = ws / "dir"
+        d2.mkdir()
+        (d2 / evil).write_text("z\n")
+        sh(fakes / "glow", 'echo "# rendered"\n')
+        for fmt in ("text", "json"):
+            rc, out, err, _ = run_ns(["render", str(p), "--format", fmt])
+            raw = out + err
+            t.check(b"\x1b" not in raw and b"\x07" not in raw and b"\x9b" not in raw, f"render --format {fmt}: no raw control byte reaches the terminal", reqs=list(reqs), actual=raw[:200])
+        for args in (["tree", str(d2)], ["tree", str(p)], ["view", str(p)], ["render", str(d2), "--format", "text"]):
+            rc, out, err, _ = run_ns(args)
+            raw = out + err
+            t.check(b"\x1b]52" not in raw and b"\x07" not in raw and b"\x9b" not in raw, f"`{args[0]}` prints no raw control byte of the name", reqs=list(reqs), actual=raw[:200])
+
+    with t.case("m1: a cache root outside HOME, and HOME ending in a slash"):
+        outside = base / "xdg"
+        outside.mkdir()
+        rc, out, err, _ = run_ns(["render", str(ws / "a.md"), "--format", "json"], {"XDG_CACHE_HOME": str(outside)})
+        t.check((outside / "aibox" / "preview" / "e").exists(), "XDG_CACHE_HOME outside HOME is used", reqs=list(reqs), actual=(rc, err[:200]))
+        h2 = base / "home2"
+        h2.mkdir()
+        env = clean_env(h2, {"HOME": str(h2) + "/", "XDG_CACHE_HOME": ""})
+        env.pop("XDG_CACHE_HOME")
+        rc, out, err, _ = finish(popen(in_namespace([exe, "render", str(ws / "a.md"), "--format", "json"], fakes, env), env=env, cwd=ws), 60)
+        t.check((h2 / ".cache" / "aibox" / "preview" / "e").exists(), "a HOME that ends in `/` gives the cache below HOME", reqs=list(reqs), actual=(rc, err[:200]))
+
+    with t.case("m7: view of a FIFO"):
+        fifo = ws / "pipe.md"
+        os.mkfifo(fifo)
+        rc, out, err, secs = run_ns(["view", str(fifo)], limit=15)
+        t.check(rc == 4 and secs < 5, "view of a FIFO ends at once with exit 4 (it is not opened)", reqs=list(reqs), actual=(rc, round(secs, 1), err[:100]))
+
+    with t.case("m4: SIGTERM of watch while a renderer runs"):
+        (ws / "w.pdf").write_bytes(b"%PDF-1.4\n%%EOF\n")
+        sh(fakes / "pdftoppm", "exec sleep 30\n")
+        sh(fakes / "timg", "exit 0\n")
+        env = clean_env(home)
+        p = popen(in_namespace([exe, "watch", str(ws / "w.pdf")], fakes, env), env=env, cwd=ws)
+        time.sleep(2.0)
+        p.send_signal(signal.SIGTERM)
+        rc, out, err, secs = finish(p, 30)
+        t.check(rc is not None and secs < 4, "watch ends within 4 s of SIGTERM although a renderer is running", reqs=list(reqs), actual=(rc, round(secs, 1), err[:200]))
+
+
 HOOKS: dict[str, list] = {
     "J-PV-08": [git_safety],
     "J-PV-10": [tmux_edit],
     "J-PV-09": [yazi_hover],
     "J-PV-06": [preview_descendants],
+    "J-PV-05": [preview_edges],
     "J-PV-15": [tex_descendants, tex_edges],
 }
