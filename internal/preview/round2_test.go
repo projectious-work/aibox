@@ -4,6 +4,7 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
+	"sync"
 	"testing"
 )
 
@@ -64,6 +65,31 @@ func TestStoreImageUsesAnExclusiveTemporaryName(t *testing.T) {
 	for _, l := range left {
 		if fi, _ := os.Lstat(l); fi != nil && !fi.IsDir() {
 			t.Fatalf("a temporary file stayed: %s", l)
+		}
+	}
+}
+
+// Eight renders that start together on a cache that does not exist yet all get the cache: a component that another
+// process makes between the Lstat and the Mkdir is checked like an existing one, not a failure (found as a flake of M3).
+func TestOpenCacheSurvivesConcurrentFirstUse(t *testing.T) {
+	for round := 0; round < 150; round++ {
+		home := t.TempDir()
+		root := filepath.Join(home, ".cache", "aibox", "preview")
+		var wg sync.WaitGroup
+		bad := make(chan string, 8)
+		for i := 0; i < 8; i++ {
+			wg.Add(1)
+			go func() {
+				defer wg.Done()
+				if c := OpenCache(root, home); !c.Available {
+					bad <- c.Reason
+				}
+			}()
+		}
+		wg.Wait()
+		close(bad)
+		for r := range bad {
+			t.Fatalf("round %d: the cache was unavailable: %s", round, r)
 		}
 	}
 }

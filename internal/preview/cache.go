@@ -56,11 +56,14 @@ func OpenCache(root string, home string) *Cache {
 		cur = filepath.Join(cur, part)
 		fi, err := os.Lstat(cur)
 		if os.IsNotExist(err) {
-			if err := os.Mkdir(cur, 0o700); err != nil {
+			if err := os.Mkdir(cur, 0o700); err != nil && !os.IsExist(err) {
 				c.Reason = err.Error()
 				return c
+			} else if err == nil {
+				continue
 			}
-			continue
+			// another process made it between the Lstat and the Mkdir: it is checked like any existing component
+			fi, err = os.Lstat(cur)
 		}
 		if err != nil {
 			c.Reason = err.Error()
