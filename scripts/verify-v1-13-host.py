@@ -120,13 +120,17 @@ def write_corpus(d: Path) -> list[str]:
     return sorted(p.name for p in d.iterdir())
 
 
+LISTENER_PORT = 19099      # a port above 1023: the user of the container can bind it (port 9 could not be bound, so "no connection" could not fail)
+BUILTIN_STEPS = {"text-head", "card", "image-native", "yazi-dir"}
+
+
 def write_hostile(d: Path) -> list[str]:
     d.mkdir(parents=True, exist_ok=True)
     (d / "$(touch PWNED-name).md").write_text("x\n")
     (d / "-rf.md").write_text("x\n")
     (d / "a;b.md").write_text("x\n")
     (d / "line\nbreak.txt").write_text("x\n")
-    (d / "evil.svg").write_text('<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"><image xlink:href="http://127.0.0.1:1/x.png"/><image xlink:href="file:///etc/passwd"/></svg>\n')
+    (d / "evil.svg").write_text('<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"><image xlink:href="http://127.0.0.1:%d/x.png"/><image xlink:href="file:///etc/passwd"/></svg>\n' % LISTENER_PORT)
     (d / "bomb.csv").write_text("=cmd|' /C calc'!A0,2\n" + "x," * 100000 + "\n")
     with zipfile.ZipFile(d / "slip.zip", "w") as z:
         z.writestr("../../escape.txt", "x"); z.writestr("/abs.txt", "x"); z.writestr("big.bin", b"\0" * 20_000_000)
@@ -231,6 +235,17 @@ class PvHost(v11.Host):
         self.cid = None
         return self.up(p)
 
+    def gap(self, jid: str, what: str) -> None:
+        """A step that this run cannot make (the real host gate has none; the rig of scripts/verify-v1-13-host-rig.py records them and ends `incomplete`)."""
+
+    def formats_doc(self, jid: str) -> dict[str, dict]:
+        """id -> format entry of `aibox-preview formats --format json` (a list of {id, previewer, extensions, chain})."""
+        rc, exp = self.sh(jid, "formats", "aibox-preview formats --format json")
+        try:
+            return {f["id"]: f for f in json.loads(exp)}
+        except (ValueError, KeyError, TypeError):
+            return {}
+
     def copy_in(self, src: Path, dest: str) -> bool:
         cp = self.docker("cp", str(src), f"{self.cid}:{dest}")
         return cp.returncode == 0
@@ -238,7 +253,7 @@ class PvHost(v11.Host):
     def render_all(self, jid: str, root: str, names: list[str]) -> dict[str, dict]:
         out = {}
         for n in names:
-            rc, text = self.sh(jid, "render", f"cd {shlex.quote(root)} && aibox-preview render -- {shlex.quote(n)} --format json 2>/dev/null", timeout=90)
+            rc, text = self.sh(jid, "render", f"cd {shlex.quote(root)} && aibox-preview render {shlex.quote('./' + n)} --format json 2>/dev/null", timeout=90)
             try:
                 out[n] = json.loads(text)
             except ValueError:
@@ -328,22 +343,28 @@ class PvHost(v11.Host):
         self.ev.at_least(J, "formatsRendered", len(got), rendered=sum(1 for r in got.values() if r.get("status") == "rendered"))
         bad = {n: r.get("status") for n, r in got.items() if r.get("status") != "rendered"}
         self.check(J, "everyFormatRendered", not bad, json.dumps(bad)[:400])
-        rc, exp = self.sh(J, "formats", "aibox-preview formats --format json")
-        try:
-            fm = {f["id"]: f for f in json.loads(exp)["formats"] if f["id"] not in ("binary", "directory", "text")}
+        fm = self.formats_doc(J)
+        self.ev.at_least(J, "formatsCounted", len(fm), formats=len(fm))
+        if fm:
             self.ev.digests.setdefault(J, {})["matrix"] = v11.sha(json.dumps(fm, sort_keys=True).encode())
-            self.check(J, "firstToolUsed", all((got.get(n, {}).get("tool") or got.get(n, {}).get("chain", [None])[0]) for n in names if n.rsplit(".", 1)[-1].lower() in {e for f in fm.values() for e in f["extensions"]}), "")
-        except (ValueError, KeyError):
-            self.check(J, "firstToolUsed", False, exp[:300])
+        # the first step of the chain of the result's format is the tool that rendered it (a built-in first step: no tool)
+        wrong = {}
+        for n, r in got.items():
+            chain = (fm.get(r.get("format")) or {}).get("chain") or []
+            want = chain[0] if chain and chain[0] not in BUILTIN_STEPS else None
+            if chain and r.get("status") == "rendered" and r.get("tool") != want:
+                wrong[n] = (r.get("tool"), want)
+        self.check(J, "firstToolUsed", bool(fm) and not wrong, json.dumps(wrong)[:400])
         up = {n: got[n].get("status") for n in names if n.isupper() or n.split(".")[0].isupper()}
         self.ev.at_least(J, "upperCaseCounted", len(up))
         self.check(J, "upperCaseRouted", all(v == "rendered" for v in up.values()), json.dumps(up))
-        rc, q = self.sh(J, "sqlite", "aibox-preview render /tmp/corpus/db.sqlite3 --format json | grep -c 'CREATE TABLE\\|t'")
-        self.check(J, "sqliteShowsSchema", rc == 0 and q.strip() not in ("", "0"), q)
-        rc, q = self.sh(J, "archive", "aibox-preview render /tmp/corpus/a.zip 2>&1")
+        rc, q = self.sh(J, "sqlite", "cd /tmp/corpus && aibox-preview render ./db.sqlite3 2>&1")
+        self.check(J, "sqliteShowsSchema", rc == 0 and re.search(r"CREATE TABLE\s+\"?t\"?\s*\(", q) is not None, q[:300])
+        rc, q = self.sh(J, "archive", "cd /tmp/corpus && aibox-preview render ./a.zip 2>&1")
         self.check(J, "archiveShowsEntries", "inner/one.txt" in q and "two.txt" in q, q[:300])
-        rc, q = self.sh(J, "csv", "aibox-preview render /tmp/corpus/table.csv 2>&1")
-        self.check(J, "csvShowsRows", "1" in q and "3" in q and "b" in q, q[:300])
+        rc, q = self.sh(J, "csv", "cd /tmp/corpus && aibox-preview render ./table.csv 2>&1")
+        rows = [ln for ln in q.splitlines() if re.search(r"\b1\b.*\b2\b", ln) or re.search(r"\b3\b.*\b4\b", ln)]
+        self.check(J, "csvShowsRows", re.search(r"\ba\b.*\bb\b", q) is not None and len(rows) >= 2, q[:300])
         # Yazi driven through a pseudo-terminal
         self.kill_driver()
         started = self.drive("pv31", "yazi /tmp/corpus", cols=140, rows=40)
@@ -373,19 +394,31 @@ class PvHost(v11.Host):
         got = self.render_all(J, "/tmp/corpus", names)
         self.ev.at_least(J, "formatsRendered", len(got), rendered=len(got))
         self.check(J, "noInvalidResult", all(r.get("status") != "invalid" for r in got.values()), json.dumps({k: v for k, v in got.items() if v.get("status") == "invalid"})[:400])
-        fallbacks = [n for n, r in got.items() if r.get("status") in ("fallback", "card", "text")]
+        fm = self.formats_doc(J)
+        fallbacks = [n for n, r in got.items() if r.get("status") in ("fallback", "card")]
         self.ev.at_least(J, "fallbacksCounted", len(fallbacks), fallbacks=len(fallbacks))
-        missing_named = [n for n in fallbacks if any(f.get("id") == "tool_missing" and f.get("features") for f in got[n].get("findings", []))]
-        self.check(J, "toolMissingNamesFeatures", bool(missing_named) and len(missing_named) >= len(fallbacks) // 2, json.dumps({n: got[n].get("findings") for n in fallbacks[:3]})[:400])
+        # every result whose chain starts with a tool that is not installed names it and its Feature (the finding member is `feature`)
+        unnamed = []
+        for n, r in got.items():
+            chain = (fm.get(r.get("format")) or {}).get("chain") or []
+            tools = [c for c in chain if c not in BUILTIN_STEPS]
+            if tools and r.get("status") in ("fallback", "card"):
+                named = [f for f in r.get("findings", []) if f.get("id") == "tool_missing" and f.get("tool") and f.get("feature")]
+                if not named:
+                    unnamed.append(n)
+        self.check(J, "toolMissingNamesFeatures", bool(fm) and not unnamed, json.dumps(unnamed)[:400])
         rc, chk = self.sh(J, "check", "aibox-preview check --format json")
         try:
             doc = json.loads(chk)
         except ValueError:
             doc = {}
-        text = json.dumps(doc)
-        self.check(J, "checkShowsDegradedOrTextOnly", "degraded" in text or "text-only" in text, text[:300])
-        self.check(J, "checkNamesMissingFeatures", re.search(r"preview/(archive|enhanced)|data/preview", text) is not None, text[:300])
-        rc, ex = self.sh(J, "exits", "cd /tmp/corpus; bad=0; for f in *; do aibox-preview render -- \"$f\" >/dev/null 2>&1; r=$?; [ $r -eq 0 ] || bad=$((bad+1)); done; echo $bad")
+        flist = doc.get("formats") or []
+        with_missing = [f for f in flist if f.get("missingTools")]
+        self.ev.at_least(J, "formatsWithMissingToolsCounted", len(with_missing), formats=len(with_missing))
+        self.check(J, "checkShowsDegradedOrTextOnly", bool(with_missing) and all(f.get("availability") in ("degraded", "text-only") for f in with_missing), chk[:300])
+        feats = {m.get("feature") for f in with_missing for m in f.get("missingTools", [])}
+        self.check(J, "checkNamesMissingFeatures", bool(feats) and all(re.match(r"(preview/(archive|enhanced)/|data/preview/)", str(x)) for x in feats), str(sorted(map(str, feats)))[:300])
+        rc, ex = self.sh(J, "exits", "cd /tmp/corpus; bad=0; for f in *; do aibox-preview render \"./$f\" >/dev/null 2>&1; r=$?; [ $r -eq 0 ] || bad=$((bad+1)); done; echo $bad")
         self.check(J, "noRenderExitsNonZero", ex.strip() == "0", ex)
 
     # ---- J-PV-33
@@ -397,12 +430,24 @@ class PvHost(v11.Host):
         names = write_hostile(host)
         self.check(J, "hostileCopied", self.copy_in(host, "/tmp/hostile"))
         self.ev.userns = self.out("userns", "cat /proc/sys/user/max_user_namespaces 2>/dev/null || echo 0").strip() not in ("0", "")
-        self.sh(J, "listener", "nohup python3 -c \"import socket;s=socket.socket();s.bind(('127.0.0.1',9));s.listen(5);open('/tmp/conn.log','a').close()\" >/dev/null 2>&1 &")
-        before = self.out("before", "cd /tmp && find / -xdev -newer /usr/local/share/aibox/preview/feature.json -type f -not -path '/proc/*' -not -path '/tmp/*' 2>/dev/null | wc -l")
+        # a listener that records every connection, on a port the user can bind; a CONTROL connection must be recorded, so the "no connection"
+        # check below can fail (a listener that never started would make it pass for ever)
+        listener = ("import socket,sys\ns=socket.socket(); s.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1); s.bind(('127.0.0.1',%d)); s.listen(16)\n"
+                    "while True:\n c,_=s.accept(); open('/tmp/conn.log','a').write('c'); c.close()\n" % LISTENER_PORT)
+        self.sh(J, "listener_file", f"printf %s {shlex.quote(listener)} > /tmp/pv33-listener.py")
+        self.sh(J, "listener", "rm -f /tmp/conn.log; (setsid nohup python3 /tmp/pv33-listener.py >/tmp/pv33-listener.log 2>&1 &); sleep 1; true")
+        rc, up = self.sh(J, "listening", f"(ss -ltn 2>/dev/null || netstat -ltn 2>/dev/null) | grep -c ':{LISTENER_PORT}\\b'")
+        self.check(J, "listenerIsListening", up.strip() not in ("", "0"), up)
+        rc, ctl = self.sh(J, "control_connect", f"python3 -c \"import socket;socket.create_connection(('127.0.0.1',{LISTENER_PORT}),3).close()\"; sleep 1; wc -c < /tmp/conn.log")
+        self.check(J, "controlConnectionIsRecorded", ctl.strip().isdigit() and int(ctl.strip()) >= 1, ctl)
+        self.sh(J, "reset_log", ": > /tmp/conn.log")
+        outside = ("find / -xdev -newer /usr/local/share/aibox/preview/feature.json -type f -not -path '/proc/*' -not -path '/tmp/*' "
+                   "-not -path \"$HOME/.cache/aibox/preview/*\" 2>/dev/null | sort | sha256sum")
+        before = self.out("before", outside)
         results = self.render_all(J, "/tmp/hostile", names)
         self.ev.at_least(J, "hostileCounted", len(results), files=len(results))
         self.check(J, "noInvalidResult", all(r.get("status") != "invalid" for r in results.values()), json.dumps({k: v for k, v in results.items() if v.get("status") == "invalid"})[:400])
-        rc, pwn = self.sh(J, "pwned", "find / -xdev -name 'PWNED*' -o -name escape.txt -o -name abs.txt 2>/dev/null | grep -v '^/tmp/hostile' | head -3")
+        rc, pwn = self.sh(J, "pwned", "find / -xdev \\( -name 'PWNED*' -o -name escape.txt -o -name abs.txt \\) 2>/dev/null | grep -v '^/tmp/hostile' | head -3")
         self.check(J, "noEscapedFileOrCommand", pwn == "", pwn)
         rc, filt = self.sh(J, "seccomp", "aibox-preview sandbox-exec -- python3 -c \"import socket,errno\ntry:\n socket.socket(socket.AF_INET)\n print('OPEN')\nexcept OSError as e:\n print(errno.errorcode[e.errno])\" 2>&1")
         sandbox_ok = "EPERM" in filt
@@ -412,15 +457,25 @@ class PvHost(v11.Host):
         self.check(J, "ioUringSetupBlocked", sandbox_ok and ("SETUP -1 1" in io or "Operation not permitted" in io), io)
         x32 = self.out("x32", "aibox-preview sandbox-exec -- python3 -c \"import ctypes;l=ctypes.CDLL(None,use_errno=True);r=l.syscall(0x40000000+41,2,1,0);print('X32',r,ctypes.get_errno())\" 2>&1")
         self.check(J, "x32SocketBlockedOrAbsent", sandbox_ok and ("X32 -1 1" in x32 or "X32 -1 38" in x32 or "Bad system call" in x32 or "Operation not permitted" in x32), x32)
-        for label, cmd in (("alloc4g", "python3 -c \"b=bytearray(4*2**30);print('ALLOCATED')\""), ("write1g", "python3 -c \"f=open('/tmp/big.out','wb');f.write(b'x'*2**30)\""),
-                           ("fork", "python3 -c \"import os\nwhile True: os.fork()\"")):
-            o = self.out(label, f"timeout 60 aibox-preview sandbox-exec -- {cmd} 2>&1; echo EXIT=$?", timeout=90)
-            self.check(J, cid("limit", label), "ALLOCATED" not in o and "EXIT=0" not in o, o)
-            rc, rest = self.sh(J, "remaining", "sleep 2; ps -eo comm | grep -c '^python3$'")
-            self.check(J, cid("noProcessRemains", label), rest.strip() in ("0", ""), rest)
-        rc, conn = self.sh(J, "conn", "cat /tmp/conn.log | wc -c")
+        # the renderer that tries to connect, in the sandbox: the listener must see nothing
+        self.out("connect", f"aibox-preview sandbox-exec -- python3 -c \"import socket;socket.create_connection(('127.0.0.1',{LISTENER_PORT}),3)\" 2>&1; true")
+        # an allocation of 4 GiB, a write of 1 GiB, and a renderer that forks (a bounded number of children that stay for a while: never an unbounded loop)
+        marker = "pv33" + uuid.uuid4().hex[:8]
+        cases = (("alloc4g", f"python3 -c \"b=bytearray(4*2**30);print('ALLOCATED')\" {marker}"),
+                 ("write1g", f"python3 -c \"f=open('/tmp/big.out','wb');f.write(b'x'*2**30)\" {marker}"),
+                 ("fork", f"python3 -c \"import os,time\nfor i in range(40):\n if os.fork()==0:\n  time.sleep(120); os._exit(0)\ntime.sleep(30)\" {marker}"))
+        for label, cmd in cases:
+            limit = 8 if label == "fork" else 60
+            o = self.out(label, f"timeout {limit} aibox-preview sandbox-exec -- {cmd} 2>&1; echo EXIT=$?", timeout=90)
+            # the renderer is stopped by its limit (allocation, size) or by the time limit (the forking one is still running at the limit)
+            self.check(J, cid("limit", label), ("EXIT=124" in o) if label == "fork" else ("ALLOCATED" not in o and "EXIT=0" not in o), o)
+            rc, rest = self.sh(J, "remaining", f"sleep 4; ps -eo args | grep -F {shlex.quote(marker)} | grep -v grep | wc -l")
+            self.check(J, cid("noProcessRemains", label), rest.strip() == "0", rest)
+        self.sh(J, "cleanup_big", "rm -f /tmp/big.out")
+        rc, conn = self.sh(J, "conn", "wc -c < /tmp/conn.log")
         self.check(J, "listenerSawNoConnection", conn.strip() == "0", conn)
-        after = self.out("after", "cd /tmp && find / -xdev -newer /usr/local/share/aibox/preview/feature.json -type f -not -path '/proc/*' -not -path '/tmp/*' 2>/dev/null | wc -l")
+        self.sh(J, "listener_stop", "kill $(pgrep -f pv33-listener.py) 2>/dev/null; true")
+        after = self.out("after", outside)
         self.check(J, "nothingOutsideCacheModified", before == after, f"{before} -> {after}")
 
     # ---- J-PV-34
@@ -441,8 +496,9 @@ class PvHost(v11.Host):
         self.kill_driver()
         rc, o = self.sh(J, "outside_tmux", f"script -qec \"sh -c 'printf %s {shlex.quote(payload)} | aibox-copy'\" /tmp/typescript >/dev/null; grep -c {shlex.quote(b64)} /tmp/typescript")
         self.check(J, "directSequenceOutsideTmux", o.strip().isdigit() and int(o.strip()) >= 1, o)
-        rc, o = self.sh(J, "no_tty", f"printf %s {shlex.quote(payload)} | setsid -w aibox-copy </dev/null >/dev/null 2>&1; echo $?")
-        self.check(J, "noTerminalNoTmuxExit4", o.strip().endswith("4"), o)
+        self.sh(J, "payload_file", f"printf %s {shlex.quote(payload)} > /tmp/pv34-payload")
+        rc, o = self.sh(J, "no_tty", "env -u TMUX setsid -w aibox-copy < /tmp/pv34-payload >/dev/null 2>&1; echo $?")
+        self.check(J, "noTerminalNoTmuxExit4", o.strip() == "4", o)
         rc, o = self.sh(J, "desktop", "ps -eo comm | grep -E '^(xclip|xsel|wl-copy|pbcopy)$' | head -1")
         self.check(J, "noDesktopClipboardProgram", o == "", o)
         rc, o = self.sh(J, "vim_yank", f"printf '%s\\n' {shlex.quote(payload)} > /tmp/y.txt && script -qec \"vim -es -N -u /etc/vim/vimrc -c 'normal yy' -c 'call writefile([getreg(\\\"\\\\\\\"\\\")], \\\"/tmp/reg.txt\\\")' -c q /tmp/y.txt\" /tmp/vimscript >/dev/null; cat /tmp/reg.txt")
@@ -470,30 +526,63 @@ class PvHost(v11.Host):
             self.check(J, cid("buildSucceeds", engine), rc == 0 and docs and all(d.get("status") == "built" for d in docs), out[:300])
             rc, t = self.sh(J, "pdftotext_" + engine, "cd /tmp/p && for f in $(find . -name '*.pdf' -path '*preview*' -o -name '*.pdf' -path '*latex*'); do pdftotext $f - | head -3; done")
             self.check(J, cid("pdfHasText", engine), t.strip() != "", t)
-        # a TeX error keeps the earlier PDF
-        rc, h0 = self.sh(J, "hash0", "cd /tmp/p && sha256sum $(find / -xdev -name 'overview.pdf' -not -path '/proc/*' 2>/dev/null | head -1)")
-        self.sh(J, "break", "cd /tmp/p && printf '\\\\undefinedcontrolsequence\\n' >> docs/overview.tex")
+        # the PDF that the last build published (the build result names it)
+        def pdf_of(name: str) -> str:
+            rc, out = self.sh(J, "pdf_path", "cd /tmp/p && aibox-tex list --format json")
+            try:
+                d = next(x for x in json.loads(out)["documents"] if x["name"] == name)
+                return d["pdf"]
+            except (ValueError, KeyError, StopIteration):
+                return ""
+        pdf = pdf_of("overview")
+        self.check(J, "pdfPathKnown", pdf != "", pdf)
+        rc, h0 = self.sh(J, "hash0", f"cd /tmp/p && sha256sum {shlex.quote(pdf)} | cut -d' ' -f1")
+        self.check(J, "earlierPdfExists", re.fullmatch(r"[0-9a-f]{64}", h0 or "") is not None, h0)
+        # a TeX error INSIDE the document (a line after \\end{document} is never read by TeX) keeps the earlier PDF
+        self.sh(J, "break", "cd /tmp/p && sed -i 's/^\\\\end{document}/\\\\undefinedcontrolsequence\\n\\\\end{document}/' docs/overview.tex && grep -c undefinedcontrolsequence docs/overview.tex")
         rc, out = self.sh(J, "build_bad", "cd /tmp/p && aibox-tex build --format json", timeout=600)
         self.check(J, "badBuildExitsNonZero", rc != 0, out[:300])
-        rc, h1 = self.sh(J, "hash1", "cd /tmp/p && sha256sum $(find / -xdev -name 'overview.pdf' -not -path '/proc/*' 2>/dev/null | head -1)")
+        rc, h1 = self.sh(J, "hash1", f"cd /tmp/p && sha256sum {shlex.quote(pdf)} | cut -d' ' -f1")
         self.check(J, "earlierPdfByteIdentical", h0 != "" and h0 == h1, f"{h0} / {h1}")
         rc, lg = self.sh(J, "logs", "cd /tmp/p && aibox-tex logs overview 2>&1 | grep -E '^!|\\.tex:[0-9]+' | head -3")
         self.check(J, "logHoldsTexErrorWithLine", lg != "", lg)
-        self.sh(J, "unbreak", "cd /tmp/p && sed -i '$d' docs/overview.tex")
-        # watch: save good, bad, good; SIGINT
+        self.sh(J, "unbreak", "cd /tmp/p && sed -i '/undefinedcontrolsequence/d' docs/overview.tex")
+        # watch: save good, bad, good; SIGINT. Each save puts a line inside the document; the product prints one line per build (`NAME: built (N ms)` or `NAME: failed ...`)
         self.sh(J, "watch_start", "cd /tmp/p && (aibox-tex watch overview >/tmp/watch.log 2>&1 & echo $! > /tmp/watch.pid)")
-        v11.pause(5)
-        for i, content in enumerate(("% good 1", "\\undefinedcontrolsequenceX", "% good 2")):
-            self.sh(J, "save", f"cd /tmp/p && printf '%s\\n' {shlex.quote(content)} >> docs/overview.tex; true")
-            v11.pause(4)
-        rc, n = self.sh(J, "builds_logged", "grep -c -i 'build' /tmp/watch.log")
-        self.check(J, "watchRebuiltAfterSaves", n.strip().isdigit() and int(n.strip()) >= 2, n)
+        v11.pause(8)
+        for content in ("% good 1", "\\undefinedcontrolsequenceX", "% good 2"):
+            self.sh(J, "save", f"cd /tmp/p && sed -i 's/^\\\\end{{document}}/{content.replace(chr(92), chr(92) * 2)}\\n\\\\end{{document}}/' docs/overview.tex; true")
+            v11.pause(8)
+        rc, n = self.sh(J, "builds_logged", "grep -c ': built' /tmp/watch.log")
+        rc, f = self.sh(J, "failures_logged", "grep -c ': failed' /tmp/watch.log")
+        self.check(J, "watchRebuiltAfterGoodSaves", n.strip().isdigit() and int(n.strip()) >= 3, n)
+        self.check(J, "watchReportedTheBadSave", f.strip().isdigit() and int(f.strip()) >= 1, f)
+        rc, h2 = self.sh(J, "hash2", f"cd /tmp/p && sha256sum {shlex.quote(pdf)} | cut -d' ' -f1")
+        self.check(J, "watchKeepsAPdf", re.fullmatch(r"[0-9a-f]{64}", h2 or "") is not None, h2)
         rc, o = self.sh(J, "sigint", "kill -INT $(cat /tmp/watch.pid); sleep 3; kill -0 $(cat /tmp/watch.pid) 2>/dev/null && echo ALIVE || echo STOPPED")
         self.check(J, "watchStopsOnSigint", "STOPPED" in o, o)
-        # shell escape
-        self.sh(J, "se_doc", "cd /tmp/p && printf '\\\\documentclass{article}\\\\begin{document}\\\\immediate\\\\write18{touch /tmp/ESCAPED}x\\\\end{document}\\n' > docs/escape.tex")
-        rc, o = self.sh(J, "se_run", "cd /tmp/p/docs && pdflatex -no-shell-escape escape.tex >/dev/null 2>&1; test -e /tmp/ESCAPED && echo ESCAPED || echo SAFE")
-        self.check(J, "shellEscapeRefusedWithoutOption", "SAFE" in o, o)
+        # shell escape: aibox-tex passes -no-shell-escape, so the document that calls \write18 is refused by the product itself (a run of pdflatex by hand
+        # would prove nothing about aibox-tex); with `-shell-escape` in the options the command runs and the build reports shell_escape_enabled
+        self.sh(J, "se_doc", "cd /tmp/p && rm -f /tmp/ESCAPED && printf '%s\\n' '\\documentclass{article}' '\\begin{document}' '\\immediate\\write18{touch /tmp/ESCAPED}x' '\\end{document}' > docs/escape.tex")
+        esc = json.loads(json.dumps(cfg))
+        esc["engine"] = "pdflatex"
+        esc["documents"] = [{"name": "escape", "source": "docs/escape.tex"}]
+        self.sh(J, "se_cfg", f"printf %s {shlex.quote(json.dumps({'customizations': {'aibox': {'latex': esc}}}))} > /tmp/p/.devcontainer/devcontainer.json")
+        rc, o = self.sh(J, "se_run", "cd /tmp/p && aibox-tex build escape --format json >/dev/null 2>&1; test -e /tmp/ESCAPED && echo ESCAPED || echo SAFE")
+        self.check(J, "shellEscapeRefusedByAiboxTex", "SAFE" in o, o)
+        esc["options"] = ["-shell-escape"]
+        self.sh(J, "se_cfg2", f"printf %s {shlex.quote(json.dumps({'customizations': {'aibox': {'latex': esc}}}))} > /tmp/p/.devcontainer/devcontainer.json")
+        rc, o = self.sh(J, "se_ctl", "cd /tmp/p && aibox-tex build escape --format json 2>&1; echo; test -e /tmp/ESCAPED && echo ESCAPED || echo SAFE")
+        self.check(J, "shellEscapeOptionRunsAndIsReported", "ESCAPED" in o.splitlines()[-1] and "shell_escape_enabled" in o, o[-300:])
+        rc, o = self.sh(J, "se_check", "cd /tmp/p && aibox-tex check --format json 2>&1")
+        self.check(J, "checkReportsShellEscapeEnabled", "shell_escape_enabled" in o, o[-300:])
+        # clean follows PV-131: only the named document's cache, the PDFs stay without --deep
+        self.sh(J, "se_cfg3", f"printf %s {shlex.quote(json.dumps({'customizations': {'aibox': {'latex': cfg}}}))} > /tmp/p/.devcontainer/devcontainer.json")
+        rc, o = self.sh(J, "clean", f"cd /tmp/p && aibox-tex clean overview --format json >/dev/null 2>&1; test -e {shlex.quote(pdf)} && echo PDF_STAYS || echo PDF_GONE")
+        self.check(J, "cleanKeepsThePdfWithoutDeep", "PDF_STAYS" in o, o)
+        rc, o = self.sh(J, "clean_deep", f"cd /tmp/p && aibox-tex clean overview --deep --format json >/dev/null 2>&1; test -e {shlex.quote(pdf)} && echo PDF_STAYS || echo PDF_GONE")
+        self.check(J, "cleanDeepRemovesThePdf", "PDF_GONE" in o, o)
+        self.gap(J, "a tectonic build with a cold cache without network traffic: no catalog Feature installs tectonic")
         # remove the TeX features: a second container without them
         if self.container("notex", BASE):
             self.copy_in(proj / "docs", "/tmp/proj-docs")
@@ -505,58 +594,93 @@ class PvHost(v11.Host):
             self.check(J, "withoutToolchainExit3", False, "container did not start")
 
     # ---- J-PV-36
+    def sidecar_run(self, name: str, port: int, image: str, cache: Path, *, extra: list[str] | None = None):
+        return self.docker("run", "-d", "--name", name, "--label", f"aibox.verify.run={self.rec.run_id}", "--read-only", "--user", "65532:65532", "--cap-drop", "ALL", "--security-opt", "no-new-privileges",
+                           "--memory", "128m", "--pids-limit", "64", "-v", f"{cache}:/preview:ro", "-p", f"127.0.0.1:{port}:8765", *(extra or []), image,
+                           "serve", "--root", "/preview", "--port", "8765", "--bind", "0.0.0.0")
+
+    def sidecar_image(self, J: str) -> str | None:
+        """The sidecar image as the gate builds it (scripts/preview-image.py: the same Containerfile, an OCI index of both architectures, SOURCE_DATE_EPOCH=0),
+        pushed to the test registry; the digest that the registry reports is compared with the committed pins item (PV-007). Returns the reference by digest."""
+        bins = self.runtime_bins()
+        digests = []
+        for n in (1, 2):
+            out = self.rec.work / f"sidecar-layout-{n}"
+            cp = self.rec.run(["python3", str(REPO / "scripts/preview-image.py"), "build", "--containerfile", str(REPO / "features/src/workspace/preview/share/image/Containerfile"),
+                               "--bin-dir", str(bins), "--out", str(out)], timeout=900, extra_env={"SOURCE_DATE_EPOCH": "0"})
+            text = cp.stdout.decode(errors="replace").strip()
+            self.check(J, f"imageBuilds{n}", cp.returncode == 0 and re.fullmatch(r"sha256:[0-9a-f]{64}", text.splitlines()[-1] if text else "") is not None, text[-300:])
+            digests.append(text.splitlines()[-1] if text else "")
+        same = len(digests) == 2 and digests[0] == digests[1] and re.fullmatch(r"sha256:[0-9a-f]{64}", digests[0] or "") is not None
+        self.check(J, "twoBuildsOneDigest", same, f"{digests} (premise U15 when different)")
+        if not same:
+            return None
+        cp = self.rec.run(["python3", str(REPO / "scripts/preview-image.py"), "push", "--layout", str(self.rec.work / "sidecar-layout-1"), "--registry", "localhost:5000", "--repo", "aibox-preview"], timeout=600)
+        pushed = cp.stdout.decode(errors="replace").strip().splitlines()[-1:] or [""]
+        self.check(J, "imagePushed", cp.returncode == 0 and pushed[0] == digests[0], cp.stdout.decode(errors="replace")[-300:])
+        self.check(J, "repositoryDigestKnown", re.fullmatch(r"sha256:[0-9a-f]{64}", pushed[0]) is not None, pushed[0])
+        pins = json.loads((REPO / "features/src/workspace/preview/pins.json").read_text())
+        pin = next((i for i in pins["items"] if i["name"] == "preview-sidecar-image"), {})
+        self.ev.digests.setdefault(J, {})["sidecarImage"] = pushed[0].replace("sha256:", "")
+        self.check(J, "pushedDigestEqualsPinsItem", (pin.get("sha256") or {}).get("any") == pushed[0].replace("sha256:", ""), f"{pushed[0]} vs {(pin.get('sha256') or {}).get('any')}")
+        ref = f"localhost:5000/aibox-preview@{pushed[0]}"
+        cp = self.docker("pull", ref)
+        self.check(J, "imagePulledByDigest", cp.returncode == 0, cp.stdout.decode(errors="replace")[-300:])
+        return ref if cp.returncode == 0 else None
+
     def j36(self):
         J = "J-PV-36"
         if not (REPO / "examples/preview/.devcontainer/docker-compose.yml").is_file():
             self.ev.need(J, "examples/preview with its Compose file", "exampleExists"); return
         if not self.ensure_publish():
             self.ev.need(J, "a published Feature registry", "published"); return
-        img = f"localhost:5000/aibox-preview"
-        digests = []
-        for n in (1, 2):
-            tag = f"{img}:build{n}"
-            cp = self.rec.run(["docker", "build", "-f", str(REPO / "features/src/workspace/preview/image/Containerfile"), "-t", tag, "--build-arg", "SOURCE_DATE_EPOCH=0", str(REPO)], timeout=1800, extra_env={"SOURCE_DATE_EPOCH": "0"})
-            self.ledger.add("tags", tag)
-            self.check(J, f"imageBuilds{n}", cp.returncode == 0, cp.stdout.decode(errors="replace")[-300:])
-            iid = self.rec.run(["docker", "image", "inspect", "--format", "{{.Id}}", tag]).stdout.decode().strip()
-            digests.append(iid.replace("sha256:", ""))
-        if len(digests) == 2 and re.fullmatch(r"[0-9a-f]{64}", digests[0] or ""):
-            self.ev.digests.setdefault(J, {})["sidecarImage"] = digests[0]
-            self.check(J, "twoBuildsOneDigest", digests[0] == digests[1], f"{digests[0]} {digests[1]} (premise U15 when different)")
-        else:
-            self.check(J, "twoBuildsOneDigest", False, str(digests))
-        push = self.rec.run(["docker", "push", f"{img}:build1"], timeout=600)
-        self.check(J, "imagePushed", push.returncode == 0, push.stdout.decode(errors="replace")[-300:])
-        m = re.search(r"digest: (sha256:[0-9a-f]{64})", push.stdout.decode(errors="replace"))
-        self.check(J, "repositoryDigestKnown", m is not None, push.stdout.decode(errors="replace")[-300:])
-        # run the sidecar read-only over a cache directory with a PDF and probe it from the host
+        ref = self.sidecar_image(J)
+        if not ref:
+            self.check(J, "sidecarImageAvailable", False, "no image to run"); return
         cache = self.rec.work / "sidecar-cache"
-        (cache / "preview" / "pdf").mkdir(parents=True)
+        (cache / "preview" / "pdf").mkdir(parents=True, exist_ok=True)
         (cache / "preview" / "pdf" / "x.pdf").write_bytes(minimal_pdf())
         (cache / "preview" / "documents.json").write_text(json.dumps({"schemaVersion": "aibox.preview-documents/v1", "documents": []}))
+        # the server reads <root>/preview/documents.json: the root of the service is the cache directory
         name = f"aibox-pv36-{self.rec.run_id}"
         port = 18765
-        cp = self.docker("run", "-d", "--name", name, "--label", f"aibox.verify.run={self.rec.run_id}", "--read-only", "--user", "65532:65532", "--cap-drop", "ALL", "--security-opt", "no-new-privileges",
-                         "-v", f"{cache}:/cache:ro", "-p", f"127.0.0.1:{port}:8765", f"{img}:build1", "--root", "/cache", "--port", "8765", "--bind", "0.0.0.0")
+        before = v11.sha(json.dumps(sorted(str(p.relative_to(cache)) for p in cache.rglob("*"))).encode())
+        cp = self.sidecar_run(name, port, ref, cache)
         self.ledger.add("containers", cp.stdout.decode().strip()[:64])
         started = cp.returncode == 0
         self.check(J, "sidecarStarts", started, cp.stdout.decode(errors="replace")[-300:])
         if started:
             v11.pause(2)
+
             def curl(args: str) -> str:
                 return self.rec.run(["sh", "-c", f"curl -s -o /dev/null -w '%{{http_code}}' --max-time 10 {args}"]).stdout.decode().strip()
-            self.check(J, "answersOnLoopback", curl(f"http://127.0.0.1:{port}/healthz") == "200")
-            self.check(J, "wrongHostGets403", curl(f"-H 'Host: evil.example' http://127.0.0.1:{port}/") == "403")
-            self.check(J, "crossSiteGets403", curl(f"-H 'Sec-Fetch-Site: cross-site' http://127.0.0.1:{port}/") == "403")
+            self.check(J, "answersOnLoopback", curl(f"http://127.0.0.1:{port}/health") == "200")
+            # from another address of the engine host: the published port is bound to loopback only
+            other = self.out("other_addr", "hostname -I 2>/dev/null | tr ' ' '\\n' | grep -v '^127\\.' | grep -E '^[0-9]+\\.' | head -1").strip()
+            self.ev.at_least(J, "otherAddressFound", 1 if other else 0)
+            if other:
+                self.check(J, "refusesOtherAddress", curl(f"http://{other}:{port}/health") in ("000", ""), other)
+            self.check(J, "wrongHostGets403", curl(f"-H 'Host: evil.example' http://127.0.0.1:{port}/health") == "403")
+            self.check(J, "rebindingNameGets403", curl(f"-H 'Host: localhost.evil.example:{port}' http://127.0.0.1:{port}/health") == "403")
+            self.check(J, "crossSiteGets403", curl(f"-H 'Sec-Fetch-Site: cross-site' http://127.0.0.1:{port}/health") == "403")
             ins = json.loads(self.docker("inspect", name).stdout)[0]
             hc = ins["HostConfig"]
             self.check(J, "readOnlyRootNoCaps", hc.get("ReadonlyRootfs") is True and "ALL" in (hc.get("CapDrop") or []), json.dumps(hc)[:300])
             self.check(J, "userIs65532", ins["Config"].get("User") == "65532:65532", str(ins["Config"].get("User")))
-            rc = self.docker("exec", name, "sh", "-c", "true")
+            self.check(J, "limitsOfPV172", hc.get("Memory") == 128 * 1024 * 1024 and hc.get("PidsLimit") == 64, f"{hc.get('Memory')} {hc.get('PidsLimit')}")
+            mounts = [m for m in ins.get("Mounts", []) if m.get("Destination") != "/"]
+            self.check(J, "onlyTheCacheMountedReadOnly", len(mounts) == 1 and mounts[0].get("RW") is False and mounts[0].get("Destination") == "/preview", json.dumps(mounts)[:300])
+            rc = self.docker("exec", name, "/bin/sh", "-c", "true")
             self.check(J, "noShellInImage", rc.returncode != 0, "a shell exists in the sidecar")
             self.check(J, "portBoundOnLoopbackOnly", all(b.get("HostIp") == "127.0.0.1" for v in (ins["NetworkSettings"].get("Ports") or {}).values() for b in (v or [])), json.dumps(ins["NetworkSettings"].get("Ports")))
-            dup = self.docker("run", "--rm", "-d", "-p", f"127.0.0.1:{port}:8765", f"{img}:build1")
+            dup = self.docker("run", "--rm", "-d", "-p", f"127.0.0.1:{port}:8765", ref, "serve", "--root", "/preview", "--port", "8765")
             self.check(J, "samePublishedPortFails", dup.returncode != 0, dup.stdout.decode(errors="replace")[-200:])
+            after = v11.sha(json.dumps(sorted(str(p.relative_to(cache)) for p in cache.rglob("*"))).encode())
+            self.check(J, "noFileCreatedInTheMount", before == after, "the cache directory changed")
+            stop = self.docker("stop", "-t", "10", name)
+            self.check(J, "stopEndsWithinTenSeconds", stop.returncode == 0, stop.stdout.decode(errors="replace")[-200:])
+            rest = self.out("pv36_rest", f"ps -eo args | grep -c '[a]ibox-pdf-server serve --root /preview'").strip()
+            self.check(J, "noProcessRemainsOnTheHost", rest == "0", rest)
         # the approval: aibox up without the approval is refused (checked on the example's definition)
         ex = REPO / "examples/preview"
         cp = self.rec.run([str(self.aibox), "up", "--project", str(ex), "--format", "json"], timeout=120)
@@ -567,24 +691,31 @@ class PvHost(v11.Host):
     def j37(self):
         J = "J-PV-37"
         variants = IFACE["previewSite"]["variants"]
-        gen = self.rec.work / "variants"
-        gen.mkdir(exist_ok=True)
-        if not self.container("incontainer", {**BASE, **LATEX}):
-            self.ev.need(J, "a built container", "containerUp"); return
-        self.sh(J, "start", "(nohup aibox-tex preview --foreground >/tmp/preview.log 2>&1 &) ; sleep 2; true")
-        rc, listen = self.sh(J, "listen", "(ss -ltn 2>/dev/null || netstat -ltn) | grep -E ':8765\\b'")
-        self.check(J, "listensOnLoopbackOnly", "127.0.0.1:8765" in listen and "0.0.0.0:8765" not in listen and "[::]:8765" not in listen, listen)
-        rc, code = self.sh(J, "route", "curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8765/healthz")
-        self.check(J, "servesSameRoutes", code == "200", code)
-        rc, code = self.sh(J, "badhost", "curl -s -o /dev/null -w '%{http_code}' -H 'Host: evil.example' http://127.0.0.1:8765/")
-        self.check(J, "wrongHostRefused", code == "403", code)
-        self.check(J, "dockerExecReachesIt", self.docker("exec", self.cid, "sh", "-c", "curl -s -o /dev/null http://127.0.0.1:8765/healthz").returncode == 0)
-        rc, o = self.sh(J, "stop", "pkill -TERM -f 'aibox-pdf-server|aibox-tex preview'; sleep 6; ss -ltn | grep -c ':8765' || true")
-        self.check(J, "endsWithForegroundCommand", o.strip().endswith("0"), o)
         ids = sorted(variants)
         self.ev.at_least(J, "variantsCounted", len(ids), variants=len(ids))
-        rc, out = self.sh(J, "recipes", "aibox-tex preview --variant forward-port --format json 2>&1 || aibox-tex preview --help 2>&1")
-        self.check(J, "forwardPortVariantGenerated", "forwardPorts" in out and "latex-preview:8765" in out, out[:300])
+        # the members of the forward-port variant: the recipe that the Feature ships and the fixture of the contract are the same service, and the
+        # devcontainer members are those of previewSite.variants (a generator of the recipes does not exist: they are files, PV-174)
+        shipped = json.loads((REPO / "features/src/workspace/preview/share/compose/latex-preview-forward.compose.json").read_text())
+        fixture = json.loads((SPEC / "fixtures/recipes/compose-forward-port.json").read_text())
+        self.check(J, "forwardPortServiceEqualsFixture", {k: v for k, v in shipped.items() if k != "image"} == {k: v for k, v in fixture.items() if k != "image"}, "the shipped service differs from compose-forward-port.json")
+        fwd = variants["forward-port"]["devcontainer"]
+        self.check(J, "forwardPortMembersExact", fwd.get("forwardPorts") == ["latex-preview:8765"] and "ports" not in shipped, json.dumps(fwd)[:300])
+        if not self.container("incontainer", {**BASE, **LATEX}):
+            self.ev.need(J, "a built container", "containerUp"); return
+        # a definition without Compose in a project directory; the server is started by `aibox-tex preview` and stops with it
+        proj = {"name": "pv37", "image": "debian:13", "customizations": {"aibox": {"schemaVersion": "1", "latex": {"engine": "pdflatex", "documents": [{"name": "a", "source": "a.tex"}]}}}}
+        self.sh(J, "project", f"mkdir -p /tmp/pv37/.devcontainer && printf %s {shlex.quote(json.dumps(proj))} > /tmp/pv37/.devcontainer/devcontainer.json && printf '%s\\n' '\\documentclass{{article}}' > /tmp/pv37/a.tex")
+        self.sh(J, "start", "cd /tmp/pv37 && (setsid nohup aibox-tex preview --port 8765 >/tmp/preview.log 2>&1 & echo $! > /tmp/preview.pid); sleep 2; true")
+        rc, listen = self.sh(J, "listen", "(ss -ltn 2>/dev/null || netstat -ltn) | grep -E ':8765\\b'")
+        self.check(J, "listensOnLoopbackOnly", "127.0.0.1:8765" in listen and "0.0.0.0:8765" not in listen and "[::]:8765" not in listen, listen)
+        rc, code = self.sh(J, "route", "curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8765/health")
+        self.check(J, "servesSameRoutes", code == "200", code)
+        rc, code = self.sh(J, "badhost", "curl -s -o /dev/null -w '%{http_code}' -H 'Host: evil.example' http://127.0.0.1:8765/health")
+        self.check(J, "wrongHostRefused", code == "403", code)
+        self.check(J, "dockerExecReachesIt", self.docker("exec", self.cid, "sh", "-c", "curl -fs -o /dev/null http://127.0.0.1:8765/health").returncode == 0)
+        rc, o = self.sh(J, "stop", "kill -TERM $(cat /tmp/preview.pid); sleep 6; (ss -ltn | grep -c ':8765') || true; pgrep -c -f 'aibox-pdf-server serve' || true")
+        lines = [ln.strip() for ln in o.splitlines() if ln.strip()]
+        self.check(J, "endsWithForegroundCommand", lines[:1] == ["0"] and lines[-1] == "0", o)
         self.check(J, "clientForwardsPort", bool((self.human or {}).get("results", {}).get("clientForwardsPort")), "needs human: a client that implements port forwarding (recorded as unverified until V1-22)")
 
     # ---- J-PV-38

@@ -100,7 +100,7 @@ MUTANTS = [
         ["J-PV-05"], ["control byte", "operating-system command"], "M11: the sanitizer of a path that a file system controls"),
     ("R-M11-server-log-raw", [("internal/pdfserver/server.go", "func logText(s string, max int) string {\n", "func logText(s string, max int) string {\n\tif true {\n\t\treturn s\n\t}\n")],
         ["J-PV-18"], ["no control byte"], "M11: the control-byte filter of the server log"),
-    ("R-M12-manifest-follows-link", [("internal/pdfserver/server.go", "os.O_RDONLY|syscall.O_NOFOLLOW|syscall.O_NONBLOCK, 0)\n\tif err == nil {\n\t\tif fi, serr := f.Stat(); serr != nil || !fi.Mode().IsRegular() {", "os.O_RDONLY, 0)\n\tif err == nil {\n\t\tif fi, serr := f.Stat(); serr != nil {")],
+    ("R-M12-manifest-follows-link", [("internal/pdfserver/server.go", "os.O_RDONLY|syscall.O_NOFOLLOW|syscall.O_NONBLOCK, 0)\n\tif err == nil {\n\t\tif fi, serr := f.Stat(); serr != nil || !fi.Mode().IsRegular() {", "os.O_RDONLY, 0)\n\tif err == nil {\n\t\tif fi, serr := f.Stat(); serr != nil || fi == nil {")],
         ["J-PV-18"], ["symbolic link is not used", "FIFO"], "M12: the manifest is a regular file that is no link and is opened without blocking"),
     ("R-m5-host-suffix", [("internal/pdfserver/decide.go", "func hostPart(hv string) string {\n", "func hostPart(hv string) string {\n\tif i := strings.Index(hv, \"]\"); i >= 0 {\n\t\treturn hv[:i+1]\n\t}\n\tif i := strings.Index(hv, \":\"); i >= 0 {\n\t\treturn hv[:i]\n\t}\n\treturn hv\n}\n\nfunc hostPartOld(hv string) string {\n")],
         ["J-PV-18"], ["Host:"], "m5: the exact form of the Host value"),
@@ -163,6 +163,7 @@ def main() -> int:
     ap.add_argument("--out", required=False)
     ap.add_argument("--mutant", action="append", default=[])
     ap.add_argument("--list", action="store_true")
+    ap.add_argument("--build-only", action="store_true", help="build every mutant and stop (finds a mutation that does not compile)")
     ap.add_argument("--check-edits", action="store_true", help="only check that every replacement matches exactly once in --repo")
     a = ap.parse_args()
     if a.check_edits:
@@ -205,6 +206,9 @@ def main() -> int:
             p.write_text(text.replace(old, new))
         build(src, out / mid / "bin")
         built.append((mid, js, words, what))
+    if a.build_only:
+        print(f"{len(built)} mutant(s) build")
+        return 0
     # the control: the unmodified sources pass the journeys that the mutants are judged by
     cbin = out / "control" / "bin"
     build(repo, cbin)
