@@ -436,8 +436,9 @@ def probes_hang(ctx):
     fs = (doc or {}).get("data", {}).get("findings", [])
     lc = [f for f in fs if f["code"] == "feature.lock-current"]
     ctx.check(doc is not None and not r.timed_out and took < 30 and doc.get("outcome") == "succeeded", f"eight registries that answer after 4 seconds: the run ends inside the limit with its findings (took {took:.1f}s)", (prob, took, r.exit))
-    ctx.check(lc and all(f["status"] in ("passed", "unavailable") for f in lc) and any(f["code"] == "project.definition" and f["status"] == "passed" for f in fs),
-              "eight registries: a digest that was read is judged, the others are unavailable, and no other finding is lost", [(f["status"], f["message"][:30]) for f in lc][:9])
+    ctx.check(not [f for f in lc if f["status"] == "failed"] and all(f["message"].startswith(("[probe_failed]", "[registry_unreachable]")) for f in lc if f["status"] == "unavailable")
+              and any(f["code"] == "project.definition" and f["status"] == "passed" for f in fs),
+              "eight registries: a digest that was read is judged, the others are unavailable with their reason, and no other finding is lost", [(f["status"], f["message"][:30]) for f in lc][:9])
     # a record store that holds a FIFO
     box = Box(ctx.t, "j12ff", project=case["project"])
     ctx.cleanups.append(box.cleanup)
@@ -463,12 +464,13 @@ def probes_hang(ctx):
 def two_tokens(ctx):
     """doctor@v3 DR-S5 (F10): two public references of one registry, each with its own anonymous token; the token of one is never sent for the other."""
     case = C.case("c24-operator-online-lock-current")
+    case["facts"].pop("registryChanged", None)
     case["facts"]["registry"] = {"ghcr.io/example/pub/one:1": "token_same", "ghcr.io/example/pub/two:1": "token_changed"}
     box = Box(ctx.t, "j12tk", project=case["project"], seams=True)
     ctx.cleanups.append(box.cleanup)
     real = realize(box, case, ctx, ctx.t.canaries[0] if ctx.t.canaries else "DR-CANARY-0")
     ctx.cleanups.append(real.stop)
-    r = box.aibox(case_argv(box, case, real, "r1"), env=box.env() | ({"DR16_CASE": "c24-operator-online-lock-current"} if ctx.t.hint else {}))
+    r = box.aibox(case_argv(box, case, real, "r1"), env=box.env() | ({"DR16_CASE": "c24-operator-online-lock-current", "DR16_CASE_JSON": json.dumps(case)} if ctx.t.hint else {}))
     doc, prob = parse_envelope(r.out)
     reqs = real.registry.requests if real.registry else []
     toks = [q for q in reqs if q["path"].startswith("/token")]

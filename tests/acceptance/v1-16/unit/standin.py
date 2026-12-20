@@ -12,6 +12,7 @@ import os
 import re
 import shutil
 import signal
+import stat
 import subprocess
 import sys
 import tempfile
@@ -92,32 +93,71 @@ def sanitized(root):
     return tmp, dst
 
 
-def run_probes(policy, root, case_facts, timeout):
+PROBE_BOUND = 5.0
+
+
+def run_probes(policy, root, case_facts, timeout, started):
+    """doctor@v3 DR-044: each probe has its own bound of 5 seconds; a probe is not started where the remaining time is shorter than that bound.
+    Returns True where a probe did not run to its end (its findings are unavailable probe_failed)."""
     pol = json.loads(Path(policy).read_text())
     dc, rt = pol["executables"]["devcontainer"], pol["executables"]["runtime"]
     seq = [[dc, "--version"], [rt, "info", "--format", "{{.ID}}"], [rt, "context", "inspect", "--format", "{{.Endpoints.docker.Host}}"],
            [rt, "ps", "-a", "--no-trunc", "--filter", f"label=devcontainer.local_folder={root}", "--format", "{{.ID}}"]]
-    ids = []
+    ids, hung = [], False
+    env = {"PATH": os.environ.get("PATH", ""), "HOME": os.environ.get("HOME", "")}
+
+    def one(argv, capture):
+        nonlocal hung
+        remaining = timeout - (time.monotonic() - started) - 0.25
+        if remaining < PROBE_BOUND:
+            hung = True
+            return None
+        try:
+            return subprocess.run(argv, stdout=subprocess.PIPE if capture else subprocess.DEVNULL, stderr=subprocess.DEVNULL, text=True,
+                                  timeout=PROBE_BOUND, env=env, start_new_session=True)
+        except subprocess.TimeoutExpired:
+            hung = True
+            return None
+
     for argv in seq:
         if not os.path.exists(argv[0]):
             continue
-        r = subprocess.run(argv, capture_output=True, text=True, timeout=timeout, env={"PATH": os.environ.get("PATH", ""), "HOME": os.environ.get("HOME", "")})
+        r = one(argv, argv[1:2] == ["ps"])
+        if r is None:
+            break
         if argv[1:2] == ["ps"]:
             ids = r.stdout.split()
         if r.returncode != 0 and argv[1:2] == ["info"]:
             break
-    for i in ids:
-        subprocess.run([rt, "inspect", "--type", "container", i], capture_output=True, timeout=timeout)
-        subprocess.run([rt, "image", "inspect", "example/image:1"], capture_output=True, timeout=timeout)
+    else:
+        for i in ids:
+            one([rt, "inspect", "--type", "container", i], False)
+        if ids:
+            one([rt, "image", "inspect", "example/image:1"], False)
+    return hung
 
 
-def compute(o, context):
+def hung_probes(res):
+    """The checks that read the launcher, the engine or the environment are unavailable probe_failed (DR-044); the others stay."""
+    res["findings"] = [D.finding(f["code"], "unavailable", "probe_failed", "", "probe:engine") if D.NEEDS[f["code"]] == "host" else f for f in res["findings"]]
+    res["complete"] = False
+    res["exit"] = D.exit_class(res["findings"], False, False)
+    return res
+
+
+def compute(o, context, started=None, timeout=30.0):
     cid = os.environ.get("DR16_CASE")
     case = {"context": context, "request": {"checks": o["check"] or None, "offline": not o["online"]}, "facts": {"inContainer": False}}
-    if cid:
+    if os.environ.get("DR16_CASE_JSON"):
+        c = json.loads(os.environ["DR16_CASE_JSON"])  # a case of the suite itself (two public references of one registry)
+        case["facts"] = c["facts"]
+        case["request"] = c["request"] | ({"checks": o["check"]} if o["check"] else {})
+    elif cid:
         c = json.loads((REPO / "docs/specs/doctor/v3/fixtures/cases" / f"{cid}.json").read_text())
         case["facts"] = c["facts"]
         case["request"] = c["request"] | ({"checks": o["check"]} if o["check"] else {})
+    if o["online"]:
+        case["request"] = case["request"] | {"offline": False}
     root = o.get("--project") or os.getcwd()
     tmp, dst = sanitized(root)
     try:
@@ -128,6 +168,15 @@ def compute(o, context):
             res = D.run(case, Path(dst))
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
+    state = Path(os.environ.get("XDG_STATE_HOME") or os.path.join(os.environ.get("HOME", ""), ".local/state"), "aibox/operations")
+    try:
+        has_fifo = context == "operator" and state.is_dir() and any(stat.S_ISFIFO(p.lstat().st_mode) for p in state.iterdir())
+    except OSError:
+        has_fifo = False  # a store that cannot be read is the case of c30, which the facts of the case describe
+    if has_fifo:
+        # a record that is a FIFO is never opened for a read that blocks; the check is unavailable, never healthy (DR-022)
+        res["findings"] = [D.finding("operation.records", "unavailable", "probe_failed", "", "probe:records") if f["code"] == "operation.records" else f for f in res["findings"]]
+        res["complete"] = False
     dp = Path(root, ".devcontainer/devcontainer.json")
     if dp.exists() and dp.stat().st_size > (1 << 20):
         res["findings"] = [D.finding("project.definition", "unavailable", "probe_failed", "", "probe:fs") if f["code"] == "project.definition" else f for f in res["findings"]]
@@ -145,15 +194,27 @@ def compute(o, context):
         res["findings"] = [D.finding("feature.reference", "unavailable", "probe_failed", "", "probe:fs") if f["code"] == "feature.reference" else f for f in res["findings"]]
         res["complete"] = False
     if context == "operator" and o["online"] and os.environ.get("AIBOX_TEST_DR_REGISTRY_HOST"):
-        import ssl, urllib.request
+        import ssl, urllib.error, urllib.parse, urllib.request
         sc = ssl.create_default_context(cafile=os.environ.get("AIBOX_TEST_DR_CA_FILE"))
         for ref in feats:
             if ref.startswith("./") or ":" not in ref.split("/")[-1].replace("@", ":"):
                 continue
+            if started is not None and timeout - (time.monotonic() - started) - 0.25 < PROBE_BOUND:
+                break  # DR-044: a request is not started where the remaining time is shorter than its bound
             host_less = ref.split("/", 1)[1]
             repo, _, tag = host_less.rpartition(":")
             try:
-                urllib.request.urlopen(f"https://{os.environ['AIBOX_TEST_DR_REGISTRY_HOST']}/v2/{repo}/manifests/{tag}", context=sc, timeout=5).read(65536)
+                url = f"https://{os.environ['AIBOX_TEST_DR_REGISTRY_HOST']}/v2/{repo}/manifests/{tag}"
+                try:
+                    urllib.request.urlopen(url, context=sc, timeout=PROBE_BOUND).read(65536)
+                except urllib.error.HTTPError as exc:
+                    # doctor@v3 DR-S5: one anonymous token for this reference after a 401 with a Bearer challenge on the same host, then one retry
+                    m = re.match(r'Bearer realm="https://' + re.escape(os.environ["AIBOX_TEST_DR_REGISTRY_HOST"]) + r'(/[^"]*)",service="([^"]*)",scope="([^"]*)"', exc.headers.get("WWW-Authenticate", ""))
+                    if exc.code != 401 or not m:
+                        raise
+                    tok = json.loads(urllib.request.urlopen(f"https://{os.environ['AIBOX_TEST_DR_REGISTRY_HOST']}{m.group(1)}?service={m.group(2)}&scope=" + urllib.parse.quote(m.group(3), safe=""),
+                                                            context=sc, timeout=PROBE_BOUND).read(16384))["token"]
+                    urllib.request.urlopen(urllib.request.Request(url, headers={"Authorization": "Bearer " + tok}), context=sc, timeout=PROBE_BOUND).read(65536)
             except Exception:  # noqa: BLE001
                 pass
     return res, root
@@ -195,12 +256,12 @@ def do_doctor(argv, call=None):
         return err_env(o, context, rid, root, "refused", "input_changed", "invalid_input", "inspect_environment", "input changed", 2)
     if "slow" in MUT or True:
         signal.signal(signal.SIGINT, lambda *a: (_ for _ in ()).throw(KeyboardInterrupt()))
+    started = time.monotonic()
     try:
-        if context == "operator":
-            run_probes(o["--policy"], root, None, timeout)
-        res, root = compute(o, context)
-    except subprocess.TimeoutExpired:
-        return err_env(o, context, rid, root, "timed_out", "operation_timeout", "timeout", "retry_read", "timed out", 124)
+        hung = run_probes(o["--policy"], root, None, timeout, started) if context == "operator" else False
+        res, root = compute(o, context, started, timeout)
+        if hung:
+            res = hung_probes(res)
     except KeyboardInterrupt:
         return err_env(o, context, rid, root, "cancelled", "operation_cancelled", "interrupted", "retry_read", "cancelled", 130)
     if "explicit_empty" in MUT and o["check"]:
