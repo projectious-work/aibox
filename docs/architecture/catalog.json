@@ -151,6 +151,11 @@
       "owns": "Operator lifecycle: policy, identity, approval, delegation to the Dev Container CLI and the runtime, effects, records"
     },
     {
+      "path": "internal/migrate",
+      "role": "core",
+      "owns": "One-time v0-to-v1 migration in place: the plan with its digest, apply with journal and backup, resume, rollback"
+    },
+    {
       "path": "internal/logging",
       "role": "foundation",
       "owns": "Semantic events, level filter, plain and JSON Lines encoders, bounded queue, stderr and file sinks"
@@ -500,9 +505,10 @@
     },
     {
       "module": "github.com/pelletier/go-toml/v2",
-      "purpose": "TOML harness configuration files",
+      "purpose": "TOML harness configuration files and the v0 project files read by the migration",
       "usedBy": [
-        "internal/harnessmerge"
+        "internal/harnessmerge",
+        "internal/migrate"
       ],
       "source": "harness-state@v2"
     },
