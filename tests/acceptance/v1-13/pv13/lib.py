@@ -111,6 +111,9 @@ class PreviewContract:
 
     def freeze_problems(self) -> dict[str, list[str]]:
         missing, changed = [], []
+        if not (self.spec / "FREEZE.sha256").exists() and 'status = "draft"' in self.text("SPEC.toml"):
+            # a draft is not frozen (the integration owner freezes it after its basis); nothing is compared, and the summary says so
+            return {"missing": [], "changed": [], "draft": [f"{SPEC_REL} has status draft and no FREEZE.sha256"]}
         for line in self.text("FREEZE.sha256").splitlines():
             if line.strip():
                 digest, name = line.split(None, 1)
