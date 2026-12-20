@@ -35,6 +35,10 @@ for _n in ("01", "02", "03", "04", "05", "06", "07", "10", "11"):
     NEEDS[f"J-SB-{_n}"] = ["sidebar"] if _n != "10" else []
 
 
+# Journeys that measure a duration run after all others: J-SB-01 compiles the whole project, and beside it J-SB-14 measures the machine.
+ALONE = ("J-SB-14",)
+
+
 def parse_args(argv):
     ap = argparse.ArgumentParser(prog="run.sh", description=__doc__)
     for attr, flag in PRODUCT_FLAGS.items():
@@ -123,8 +127,10 @@ def main(argv) -> int:
 
         recs = {}
         with concurrent.futures.ThreadPoolExecutor(max_workers=max(1, min(args.jobs, 3))) as ex:
-            for rec in ex.map(one, selected):
+            for rec in ex.map(one, [j for j in selected if j not in ALONE]):
                 recs[rec["journey"]] = rec
+        for jid in [j for j in selected if j in ALONE]:
+            recs[jid] = one(jid)
         rows = []
         for jid in cj:
             if jid in recs:
