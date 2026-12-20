@@ -10,6 +10,7 @@ import (
 	"os"
 	"os/exec"
 	"runtime"
+	"sync"
 	"syscall"
 	"time"
 )
@@ -68,6 +69,7 @@ func RunLimited(cmd *exec.Cmd, lim Limit) Outcome {
 }
 
 func runLocked(cmd *exec.Cmd, lim Limit) Outcome {
+	MarkBaseline() // before the first child: what exists now is not ours to stop
 	Configure(cmd, lim)
 	var o Outcome
 	if err := cmd.Start(); err != nil {
@@ -122,29 +124,133 @@ func runLocked(cmd *exec.Cmd, lim Limit) Outcome {
 	return o
 }
 
-// KillDescendants kills and reaps every descendant of root (root itself is never signalled) and returns how many
-// it found. It repeats until none is left or grace has passed; a process is found by the parent chain in /proc and
-// never by name; processes of another user cannot be signalled and are skipped by the kernel.
+// MarkBaseline records the processes that already exist below this process (children that a shell left behind
+// before it `exec`ed the command), each with its start time. KillDescendants never signals them nor anything
+// below them (F1). The first call wins; RunLimited makes it before it starts the first child.
+func MarkBaseline() {
+	mu.Lock()
+	defer mu.Unlock()
+	if baselineSet {
+		return
+	}
+	baselineSet = true
+	baseline = map[procID]bool{}
+	if !ownProcNamespace() {
+		return
+	}
+	snap := snapshot()
+	me := os.Getpid()
+	for pid, p := range snap {
+		if below(snap, pid, me) {
+			baseline[procID{pid, p.start}] = true
+		}
+	}
+}
+
+var (
+	mu          sync.Mutex
+	baselineSet bool
+	baseline    map[procID]bool
+)
+
+type procID struct {
+	pid   int
+	start uint64 // field 22 of /proc/<pid>/stat: the time the process started, in clock ticks since boot
+}
+
+type procInfo struct {
+	ppid  int
+	start uint64
+}
+
+// below reports whether the parent chain of pid leads to root (root excluded).
+func below(snap map[int]procInfo, pid, root int) bool {
+	cur, depth := pid, 0
+	for cur > 1 && depth < 64 {
+		if cur == root && cur != pid {
+			return true
+		}
+		p, ok := snap[cur]
+		if !ok {
+			return false
+		}
+		cur = p.ppid
+		depth++
+	}
+	return false
+}
+
+// protected reports whether pid is a baseline process or has one among its ancestors (by id and start time, so a
+// reused id is not mistaken for the recorded process).
+func protected(snap map[int]procInfo, pid int) bool {
+	cur, depth := pid, 0
+	for cur > 1 && depth < 64 {
+		p, ok := snap[cur]
+		if !ok {
+			return false
+		}
+		if baseline[procID{cur, p.start}] {
+			return true
+		}
+		cur = p.ppid
+		depth++
+	}
+	return false
+}
+
+// KillDescendants kills and reaps every descendant of root (root itself is never signalled) that was not there
+// before MarkBaseline and is not below a process that was, and returns how many it found. It repeats until none is
+// left or grace has passed; a process is found by the parent chain in /proc and never by name; processes of another
+// user cannot be signalled and are skipped by the kernel. Where /proc is not the one of the own PID namespace it
+// scans nothing (F16): only the process group and the wait of the subreaper stop the tree then.
 func KillDescendants(root int, grace time.Duration) int {
+	MarkBaseline()
 	total := 0
 	deadline := time.Now().Add(grace)
 	for {
-		ds := descendants(root)
+		ds := victims(root)
 		if len(ds) == 0 {
 			return total
 		}
 		for _, p := range ds {
-			_ = syscall.Kill(p, syscall.SIGKILL)
-			total++
+			if killIfSame(p) {
+				total++
+			}
 		}
 		for _, p := range ds {
-			reap(p)
+			reap(p.pid)
 		}
 		if time.Now().After(deadline) {
 			return total
 		}
 		time.Sleep(5 * time.Millisecond)
 	}
+}
+
+// victims lists the descendants of root that may be signalled.
+func victims(root int) []procID {
+	if !ownProcNamespace() {
+		return nil
+	}
+	snap := snapshot()
+	mu.Lock()
+	defer mu.Unlock()
+	var out []procID
+	for pid, p := range snap {
+		if pid == root || !below(snap, pid, root) || protected(snap, pid) {
+			continue
+		}
+		out = append(out, procID{pid, p.start})
+	}
+	return out
+}
+
+// killIfSame signals the process only if it is still the one that was seen (same start time).
+func killIfSame(p procID) bool {
+	if st, ok := startTime(p.pid); !ok || st != p.start {
+		return false
+	}
+	return syscall.Kill(p.pid, syscall.SIGKILL) == nil
 }
 
 func reap(pid int) {
