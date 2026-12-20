@@ -299,7 +299,7 @@ func TestGuideIndexIsTaskSized(t *testing.T) {
 			t.Errorf("%s has %d bytes", topic.ID, topic.Bytes)
 		}
 	}
-	if len(raw) > IndexMax || len(ids) > 64 || len(ids) != shape.Topics || !reflect.DeepEqual(ids, shape.IDs) {
+	if len(raw) > 16384 || len(ids) > 64 || len(ids) != shape.Topics || !reflect.DeepEqual(ids, shape.IDs) {
 		t.Errorf("index %d bytes, topics %v", len(raw), ids)
 	}
 }

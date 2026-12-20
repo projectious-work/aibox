@@ -30,7 +30,6 @@ var LintOrder = []string{
 const (
 	GuideBodyMax = 16384
 	StepsMax     = 12
-	IndexMax     = 16384
 )
 
 // LintContext is what the guide lint needs besides the text.
@@ -53,8 +52,12 @@ var (
 	fenceLine     = regexp.MustCompile("^(\\s*)(```|~~~)(.*)$")
 	h1Line        = regexp.MustCompile(`^# [^#]`)
 	stepLine      = regexp.MustCompile(`(?m)^\d+\. `)
-	rawHTMLAny    = regexp.MustCompile(`<\s*/?\s*[A-Za-z][A-Za-z0-9-]*[^>]*>`)
-	rawHTMLAuto   = regexp.MustCompile(`<(https?://|[a-z]+@)`)
+	autolink      = regexp.MustCompile(`<(https?://[^>\s]+|[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+)>`)
+	refDefinition = regexp.MustCompile(`(?m)^ {0,3}\[([^\]]+)\]:[ \t]*<?([^\s>]+)`)
+	refUse        = regexp.MustCompile(`\[[^\]]*\]\[([^\]]*)\]`)
+	envAssignment = regexp.MustCompile(`^[A-Za-z_][A-Za-z0-9_]*=`)
+	commandBreak  = regexp.MustCompile(`&&|\|\||;|\||\$\(|` + "`")
+	commandPrefix = map[string]bool{"sudo": true, "env": true, "time": true, "command": true, "exec": true, "nohup": true, "nice": true}
 	rawHTMLStrict = regexp.MustCompile(`<\s*/?\s*[A-Za-z][A-Za-z0-9-]*(\s[^>]*)?>`)
 	codeSpan      = regexp.MustCompile("`[^`\\n]*`")
 	uriText       = regexp.MustCompile(`aibox://[A-Za-z0-9._/{}-]+`)
@@ -160,10 +163,9 @@ func Lint(body string, c LintContext) []string {
 	if hiddenMarkup.MatchString(body) || zeroWidth.MatchString(body) {
 		reasons[ReasonHiddenContent] = true
 	}
-	if rawHTMLAny.MatchString(prose) && !rawHTMLAuto.MatchString(prose) {
-		if rawHTMLStrict.MatchString(codeSpan.ReplaceAllString(prose, "")) {
-			reasons[ReasonRawHTML] = true
-		}
+	// An autolink is not raw HTML, and it does not excuse raw HTML elsewhere in the guide.
+	if rawHTMLStrict.MatchString(autolink.ReplaceAllString(codeSpan.ReplaceAllString(prose, ""), "")) {
+		reasons[ReasonRawHTML] = true
 	}
 	low := strings.ToLower(body)
 	for _, re := range injection {
@@ -185,11 +187,7 @@ func Lint(body string, c LintContext) []string {
 		if !shellFence[block.lang] {
 			continue
 		}
-		for _, ln := range strings.Split(block.text, "\n") {
-			ln = strings.TrimSpace(strings.TrimLeft(strings.TrimSpace(ln), "$ "))
-			if !strings.HasPrefix(ln, "aibox ") {
-				continue
-			}
+		for _, ln := range commandLines(block.text) {
 			words := strings.Fields(ln)
 			command := words[1]
 			if command == "mcp" && len(words) > 2 {
@@ -218,11 +216,29 @@ func Lint(body string, c LintContext) []string {
 			reasons[ReasonUnknownURI] = true
 		}
 	}
-	for _, m := range linkTarget.FindAllStringSubmatch(body, -1) {
-		if linkSkip.MatchString(m[1]) {
-			continue
+	check := func(target string) {
+		if linkSkip.MatchString(target) {
+			return
 		}
-		if c.LinkOK == nil || !c.LinkOK(m[1]) {
+		if c.LinkOK == nil || !c.LinkOK(target) {
+			reasons[ReasonLinkBroken] = true
+		}
+	}
+	for _, m := range linkTarget.FindAllStringSubmatch(body, -1) {
+		check(m[1])
+	}
+	// Reference-style links: each definition is a link, and a use without a definition is a broken link.
+	defined := map[string]bool{}
+	for _, m := range refDefinition.FindAllStringSubmatch(prose, -1) {
+		defined[strings.ToLower(strings.TrimSpace(m[1]))] = true
+		check(m[2])
+	}
+	for _, m := range refUse.FindAllStringSubmatch(codeSpan.ReplaceAllString(prose, ""), -1) {
+		label := strings.ToLower(strings.TrimSpace(m[1]))
+		if label == "" {
+			continue // a collapsed reference [text][] names its own text; the definitions above are what resolve
+		}
+		if !defined[label] {
 			reasons[ReasonLinkBroken] = true
 		}
 	}
@@ -274,4 +290,35 @@ func containsString(list []string, s string) bool {
 	return false
 }
 
-func regexpMust(p string) *regexp.Regexp { return regexp.MustCompile(p) }
+// commandLines are the lines of a shell block that run aibox, each reduced to the words that start at `aibox`:
+// a continuation line (a trailing backslash) is joined to its line, a prompt, environment assignments, sudo and
+// the like before the command are dropped, and each command of a chain (&&, ||, ;, |, $() is one line.
+func commandLines(block string) []string {
+	var joined []string
+	var pending string
+	for _, ln := range strings.Split(block, "\n") {
+		trimmed := strings.TrimRight(ln, " \t")
+		if strings.HasSuffix(trimmed, "\\") {
+			pending += strings.TrimSuffix(trimmed, "\\") + " "
+			continue
+		}
+		joined = append(joined, pending+ln)
+		pending = ""
+	}
+	if pending != "" {
+		joined = append(joined, pending)
+	}
+	var out []string
+	for _, ln := range joined {
+		for _, segment := range commandBreak.Split(ln, -1) {
+			words := strings.Fields(strings.TrimLeft(strings.TrimSpace(segment), "$ "))
+			for len(words) > 0 && (envAssignment.MatchString(words[0]) || commandPrefix[words[0]]) {
+				words = words[1:]
+			}
+			if len(words) >= 2 && words[0] == "aibox" {
+				out = append(out, strings.Join(words, " "))
+			}
+		}
+	}
+	return out
+}

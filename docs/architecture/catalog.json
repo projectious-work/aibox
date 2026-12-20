@@ -117,8 +117,8 @@
     },
     {
       "path": "internal/doctor",
-      "role": "contract",
-      "owns": "Check model: findings, registry types, shared by every layer"
+      "role": "foundation",
+      "owns": "Check model of doctor@v3: findings, the closed registry and the checks over a project tree and injected facts; no process start, no socket, no write"
     },
     {
       "path": "internal/doctor/seam",
@@ -165,6 +165,11 @@
       "path": "internal/inspection",
       "role": "core",
       "owns": "Reads the native declaration and returns the inspection payload"
+    },
+    {
+      "path": "internal/jsonc",
+      "role": "contract",
+      "owns": "The one entry to the parsing of JSON with comments: one nesting-depth check before every parse (doctor@v3 limits.nestingDepth)"
     },
     {
       "path": "internal/knowledge",
@@ -533,17 +538,9 @@
     },
     {
       "module": "github.com/tailscale/hujson",
-      "purpose": "JSONC parsing of Dev Container definitions and settings",
+      "purpose": "JSONC parsing of Dev Container definitions and settings, behind the depth check of internal/jsonc",
       "usedBy": [
-        "internal/audiobridge",
-        "internal/credentialdelivery",
-        "internal/doctor",
-        "internal/doctorfacts",
-        "internal/harnessstate",
-        "internal/inspection",
-        "internal/lifecycle",
-        "internal/settings",
-        "internal/tex"
+        "internal/jsonc"
       ],
       "source": "07; 08"
     },

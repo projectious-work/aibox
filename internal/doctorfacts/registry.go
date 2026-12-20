@@ -9,8 +9,8 @@ import (
 	"encoding/json"
 	"errors"
 	"io"
-	"net"
 	"net/http"
+	"net/netip"
 	"net/url"
 	"os"
 	"regexp"
@@ -130,7 +130,7 @@ func firstEnv(names ...string) string {
 // bypass reports whether NO_PROXY, a comma-separated list of hosts, domains, addresses with an optional port
 // or *, names the host.
 func bypass(host, port, list string) bool {
-	if host == "localhost" || net.ParseIP(host) != nil && net.ParseIP(host).IsLoopback() {
+	if addr, err := netip.ParseAddr(host); host == "localhost" || err == nil && addr.IsLoopback() {
 		return true
 	}
 	for _, entry := range strings.Split(list, ",") {

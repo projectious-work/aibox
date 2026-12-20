@@ -124,6 +124,19 @@ live outside the project
 ([chapter 13](https://github.com/projectious-work/aibox/blob/main/docs/product/v1/13-security.md)).
 Policy loading and authorization are **Planned** (V1-08).
 
+## Diagnostics: what was not seen is not healthy
+
+`aibox doctor` states facts and never repairs them. Its rule is one sentence: a fact that doctor did not look
+at, or could not read, is `unavailable` or `skipped` with the true reason and is never `passed`. A record store
+that cannot be read, an environment without a record of its creation, a manifest that was not examined, a lock
+entry that was not compared, a metric of the cgroup that is missing and a probe that reached its limit are all
+reported so, and `complete` is false whenever a finding is `unavailable`. A hostile project is bounded: at most
+256 files of 1 MiB, 64 Feature references, 10000 levels of nesting (checked once, before every parse of JSON
+with comments, in `internal/jsonc`), a dependency search that visits each Feature once, and a limit of 5
+seconds for each probe, so that the findings that exist are returned and a slow registry or engine loses none
+of them. Each check of the local and operator contexts reads only; the registry client is the one network
+access (see [Building blocks](building-blocks.md#doctor-and-its-registry-client)).
+
 ## Path containment and input digest
 
 [`internal/project`](https://github.com/projectious-work/aibox/tree/main/internal/project)

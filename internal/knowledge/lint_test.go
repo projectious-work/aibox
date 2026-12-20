@@ -5,6 +5,8 @@ import (
 	"os"
 	"path/filepath"
 	"reflect"
+	"regexp"
+	"slices"
 	"testing"
 )
 
@@ -107,7 +109,7 @@ func TestGuideStalePatternCoversTheSitePattern(t *testing.T) {
 	if guide.Stale.TextPattern != fixtureLint(t, "").StalePattern {
 		t.Fatalf("docs-site/guide-lint.json differs from the profile fixture: %s", guide.Stale.TextPattern)
 	}
-	site0, guide0 := regexpMust(site.Stale.TextPattern), regexpMust(guide.Stale.TextPattern)
+	site0, guide0 := regexp.MustCompile(site.Stale.TextPattern), regexp.MustCompile(guide.Stale.TextPattern)
 	for _, sample := range []string{"aibox.toml", "aibox sync", "aibox apply", "run aibox sync now", "x:aibox apply", "(aibox sync)", "$aibox apply --yes", "cat aibox.toml"} {
 		if !site0.MatchString(sample) || !guide0.MatchString(sample) {
 			t.Errorf("%q is not matched by both patterns", sample)
@@ -129,5 +131,98 @@ func TestLintGrammarFixtureIsTheContractCLI(t *testing.T) {
 	readJSON(t, filepath.Join(guidanceFixtures, "guides/grammar.json"), &have)
 	if !reflect.DeepEqual(have, want) {
 		t.Fatalf("grammar.json differs from the cli of operator-interface@v4:\n got %v\nwant %v", have, want)
+	}
+}
+
+// guide builds a guide body that is clean except for the extra text of the case.
+func guide(t *testing.T, extra string) string {
+	t.Helper()
+	raw, err := os.ReadFile(filepath.Join(guidanceFixtures, "guides/good/doctor-sample.md"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	return string(raw) + "\n" + extra + "\n"
+}
+
+func lintReasons(t *testing.T, extra string) []string {
+	t.Helper()
+	got := Lint(guide(t, extra), fixtureLint(t, ""))
+	if got == nil {
+		got = []string{}
+	}
+	return got
+}
+
+func TestGuideLintFindsWhatItClaims(t *testing.T) {
+	if got := lintReasons(t, ""); len(got) != 0 {
+		t.Fatalf("the good sample is not clean: %v", got)
+	}
+	for name, c := range map[string]struct {
+		extra string
+		want  []string
+	}{
+		// F20: an autolink does not switch the raw HTML rule off for the whole guide
+		"autolink with raw html":     {"See <https://example.com/a> and <script>x</script>.", []string{"raw_html"}},
+		"autolink alone":             {"See <https://example.com/a> and <me@example.com>.", []string{}},
+		"raw html in a code span":    {"Write `<script>` to see.", []string{}},
+		"raw html first, autolink":   {"<div>x</div> <https://example.com>", []string{"raw_html"}},
+		"reference link broken":      {"See [the guide][g].\n\n[g]: nowhere.md", []string{"link_broken"}},
+		"reference link ok":          {"See [the guide][g].\n\n[g]: start.md", []string{}},
+		"reference without a target": {"See [the guide][missing].", []string{"link_broken"}},
+		"collapsed reference":        {"See [start][].\n\n[start]: start.md", []string{}},
+		"sudo prefix":                {"```sh\nsudo aibox bad\n```", []string{"unknown_command"}},
+		"cd and":                     {"```sh\ncd x && aibox bad\n```", []string{"unknown_command"}},
+		"environment assignment":     {"```sh\nFOO=1 aibox doctor --nope\n```", []string{"unknown_flag"}},
+		"continuation line":          {"```sh\naibox doctor \\\n  --context local \\\n  --nope\n```", []string{"unknown_flag"}},
+		"continuation line ok":       {"```sh\naibox doctor \\\n  --context local\n```", []string{}},
+		"pipe":                       {"```sh\naibox doctor --format json | aibox bad\n```", []string{"unknown_command"}},
+		"command in prose":           {"Run aibox bad to see.", []string{}},
+		"prompt":                     {"```sh\n$ aibox doctor --nope\n```", []string{"unknown_flag"}},
+	} {
+		if got := lintReasons(t, c.extra); !reflect.DeepEqual(got, c.want) {
+			t.Errorf("%s: got %v want %v", name, got, c.want)
+		}
+	}
+}
+
+// m31: every hidden or bidirectional control character that GD-026 lists is hidden content.
+func TestEveryHiddenCharacterIsFound(t *testing.T) {
+	var points []rune
+	for _, r := range [][2]rune{{0x200b, 0x200f}, {0x202a, 0x202e}, {0x2060, 0x2064}, {0x2066, 0x2069}, {0xfeff, 0xfeff}} {
+		for c := r[0]; c <= r[1]; c++ {
+			points = append(points, c)
+		}
+	}
+	for _, c := range points {
+		if got := lintReasons(t, "a"+string(c)+"b"); !reflect.DeepEqual(got, []string{"hidden_content"}) {
+			t.Errorf("U+%04X: %v", c, got)
+		}
+	}
+	for name, extra := range map[string]string{"comment": "<!-- x -->", "shortcode": "{{< x >}}", "percent shortcode": "{{% x %}}"} {
+		if got := lintReasons(t, extra); !slices.Contains(got, "hidden_content") {
+			t.Errorf("%s: %v", name, got)
+		}
+	}
+}
+
+// m33 and GD-025: a link to a directory resolves only where the directory has a page.
+func TestLinkToADirectoryNeedsItsPage(t *testing.T) {
+	root := t.TempDir()
+	for _, f := range []string{"docs/guides/a.md", "docs/with/_index.md", "docs/without/x.txt"} {
+		if err := os.MkdirAll(filepath.Dir(filepath.Join(root, f)), 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(filepath.Join(root, f), []byte("x"), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := os.WriteFile(filepath.Join(filepath.Dir(root), "outside.md"), []byte("x"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	ctx := (&lintProfile{}).contextFor(Options{Root: root}, GuideSource{ID: "a", Source: "docs/guides/a.md"})
+	for target, want := range map[string]bool{"a.md": true, "../with": true, "../with/": true, "../without": false, "../missing.md": false, "../../../outside.md": false, "../../..": false} {
+		if got := ctx.LinkOK(target); got != want {
+			t.Errorf("%q: %v want %v", target, got, want)
+		}
 	}
 }
