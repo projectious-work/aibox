@@ -20,10 +20,21 @@ Status: paused at the request of the coordinator (the move of `docs/specs/` to `
 - Guides front matter `examples:` entries are `run:` and `exit:` (my reading; no runner exists yet).
 - The store catalog now reserves only sidebar, review, migration, latex, previews; the old v3 test that expected `doctor` reserved was changed to `sidebar`.
 
+## Layout move (company standards v3.4.0)
+
+origin/main (6f891ee14, #582) was merged, not rebased. The specs live in `docs/specs/`, the notes in `docs/dev-notes/`. The migration script `scripts/migrations/standards-v3-paths.py` rewrote the paths of the code, the tests, `lintprofile.go`, `store.source.json` and the gate script; its `--check` is clean. The gate script now uses `scripts/lib/frozen-spec.sh`. The knowledge store was regenerated; nothing below `docs/specs/` differs from main.
+
+## Further readings and defects
+
+- Container detection: doctor@v1 testSeams says `inContainer` is "create <root>/.dockerenv" and DR-029 "present if and only if". `/run/.containerenv` (Podman) is therefore NOT read; `TestInContainerIsTheDockerenvFileAlone` fixes this. Supporting Podman needs a contract change in doctor@v2.
+- D-4 (spec conflict, open): `tests/acceptance/v1-14` J-AU-11 now compares with the registries of operator-interface@v4 (as asked). Two checks, "knowledge: no tool or resource mentions audio" and "local: ...", fail because v4 lists the guide `aibox://guides/v1/audio` (AU-084 predates guidance@v1). I did not loosen the test of the V1-14 suite. The coordinator has to decide: exempt exactly that one resource in the test, or amend AU-084. The third failed check of that journey is only the missing `--aibox-audio-test` input of my run.
+- The 16 findings per code, 256 files and 1 MiB limits are proven by the golden and core tests of `internal/doctor`; the adapter test covers links out of the project and a 3 MiB file.
+
+## Tests added in this step
+
+`cmd/aibox/doctor_test.go` (read-only by tree hash, hostile project, p43, p44), `doctor_release_test.go` (release build refuses every `AIBOX_TEST_` name), `doctor_online_test.go` (tag `drtest`: registry host and CA seam, anonymous request), `guide_examples_test.go` (the `examples:` lines and fenced `aibox` lines of the guides, GD-024), `internal/doctorfacts/{registry,facts}_test.go`. The `check_environment` seam wiring of the MCP root is reviewed in `internal/mcpserver/operator.go` and has no own online test.
+
 ## Open work
 
-1. Tests of the adapters not yet written: read-only proof by hashing, bounds (256 files, 1 MiB, 16 per code), operator-context test with the lifecycle fakes (parity p43, p44 are not run), `drtest` seam wiring of the registry host/CA in the composition roots, release build refusing `AIBOX_TEST_` names (the gate script asserts it, no Go test yet), running the `examples:` lines of the guides.
-2. `check_environment` flow is untested end to end; the `--online` registry path is untested.
-3. Run `scripts/verify-v1-16.sh --no-chain` on a clean committed tree (never run; the script was written last), then `scripts/verify-v1-19.sh`, and fix what they report.
-4. Dev-note sections still to fill: logbook with gate results.
-5. After the move on main: rebase, update paths `docs/specs/` to `docs/specs/` and `docs/dev-notes/` to `docs/dev-notes/` in code (`internal/knowledge/lintprofile.go`, `store.source.json`, tests, scripts/verify-v1-16.sh, doctor tests), regenerate the store with `go run ./internal/knowledge/cmd/storegen`.
+1. Gate results: see the logbook below.
+2. D-1 to D-4 wait for the coordinator.
