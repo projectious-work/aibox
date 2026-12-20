@@ -701,6 +701,18 @@ def preview_edges(t: T, reqs=("PV-033", "PV-041", "PV-056", "PV-059", "PV-111", 
             ids = []
         t.check("output_truncated" in ids or "tool_failed" in ids, "the result names the cap", reqs=list(reqs), actual=ids)
 
+    with t.case("m8: a resource limit that cannot be set stops the renderer from starting"):
+        setpriv, prlimit = shutil.which("setpriv"), shutil.which("prlimit")
+        if not (setpriv and prlimit) or os.geteuid() != 0:
+            raise MissingInput("setpriv, prlimit and root", "to run sandbox-exec as an unprivileged user whose hard limit on open files is below the limit that sandbox-exec sets")
+        # an unprivileged user cannot raise a hard limit: RLIMIT_NOFILE 64 < the 256 that sandbox-exec wants to set
+        argv = [setpriv, "--reuid=65534", "--regid=65534", "--clear-groups", prlimit, "--nofile=64:64", "--", exe, "sandbox-exec", "--no-filter", "--", "/bin/echo", "STARTED"]
+        p = subprocess.run(argv, capture_output=True, text=True, timeout=30, env={"PATH": "/usr/bin:/bin"})
+        t.check(p.returncode == 125 and "STARTED" not in p.stdout, "sandbox-exec ends with 125 and the renderer does not start", reqs=list(reqs), actual=(p.returncode, p.stdout, p.stderr[:200]))
+        ctl = subprocess.run([setpriv, "--reuid=65534", "--regid=65534", "--clear-groups", prlimit, "--nofile=1024:1024", "--", exe, "sandbox-exec", "--no-filter", "--", "/bin/echo", "STARTED"],
+                             capture_output=True, text=True, timeout=30, env={"PATH": "/usr/bin:/bin"})
+        t.check(ctl.returncode == 0 and "STARTED" in ctl.stdout, "control: with a hard limit that allows it the renderer starts", reqs=list(reqs), actual=(ctl.returncode, ctl.stdout, ctl.stderr[:200]))
+
     with t.case("m4: SIGTERM of watch while a renderer runs"):
         (ws / "w.pdf").write_bytes(b"%PDF-1.4\n%%EOF\n")
         sh(fakes / "pdftoppm", "exec sleep 30\n")

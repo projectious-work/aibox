@@ -380,3 +380,23 @@ func TestParseYaziVersionStrictFixture(t *testing.T) {
 		}
 	}
 }
+
+// M13, negative control: the lenient reader (the first token <digits>.<digits>.<digits> anywhere) takes a version out of lines that the
+// rule of workspace-preview@v2 `yaziVersion` refuses; the strict reader is the one that the preview part compares with its pin.
+func TestStrictYaziVersionRefusesWhatTheLenientReaderAccepts(t *testing.T) {
+	accepted := 0
+	for _, out := range []string{"Yazi nightly 26.9.1-dev", "yazi-fork 26.9.1", "Yazi 26.9.1.4", "built by x 26.9.1"} {
+		if ParseYaziVersion(out) != "" {
+			accepted++
+		}
+		if got := ParseYaziVersionStrict(out); got != "" {
+			t.Errorf("%q: strict reader gave %q", out, got)
+		}
+	}
+	if accepted < 2 {
+		t.Errorf("the lenient reader accepts only %d of the lines: the control no longer shows the hazard", accepted)
+	}
+	if ParseYaziVersionStrict("Yazi\n    Version: 26.9.1 (8dd895c 2026-09-01)\n    Debug  : false\n") != "26.9.1" {
+		t.Error("the real output of Yazi 26.9.1 is not read")
+	}
+}
