@@ -321,7 +321,10 @@ def audio_mentions(tools: dict, res: dict, tpl: dict) -> list[tuple[str, dict]]:
     out = []
     for kind, resp, key in (("tool", tools, "tools"), ("resource", res, "resources"), ("template", tpl, "resourceTemplates")):
         for e in (resp.get("result") or {}).get(key, []):
-            if "audio" in json.dumps(e).lower().replace("audiodriver", ""):
+            # the registry is what the goldens hold: names, titles, descriptions, annotations, input members, URIs and templates. The result schema of
+            # a tool (outputSchema) is a result contract: that of check_workspace lists the closed finding codes of doctor@v3, among them audio.delegated
+            visible = {k: v for k, v in e.items() if k != "outputSchema"}
+            if "audio" in json.dumps(visible).lower().replace("audiodriver", ""):
                 out.append((kind, e))
     return out
 

@@ -396,6 +396,12 @@ class AudioMentions(unittest.TestCase):
         got = j_inspect.audio_mention_problems(j_inspect.audio_mentions(t, r, p), self.GUIDE)
         self.assertTrue(any("title" in x for x in got), got)
 
+    def test_a_finding_code_in_the_result_schema_of_a_tool_is_not_a_mention_but_an_audio_input_is(self):
+        schema = {"type": "object", "properties": {"code": {"enum": ["audio.delegated"]}}}
+        self.assertEqual(self.problems(tools=[{"name": "check_workspace", "description": "Check.", "outputSchema": schema}]), [])
+        got = self.problems(tools=[{"name": "check_workspace", "description": "Check.", "inputSchema": {"properties": {"audioDevice": {"type": "string"}}}}])
+        self.assertTrue(got, got)
+
     def test_a_missing_or_duplicated_guide_entry_fails(self):
         self.assertTrue(j_inspect.audio_mention_problems([], self.GUIDE))
         t, r, p = self.listing()

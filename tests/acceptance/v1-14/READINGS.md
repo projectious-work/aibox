@@ -97,6 +97,9 @@ the suite works around it as stated.
   catalog of `guidance@v2`). Any further mention fails: `unit/test_suite.py` `AudioMentions` holds the two negative controls (an audio tool, a second audio resource) and
   the controls for a template, a changed member and a missing or doubled entry. Nothing else of the journey is loosened: the help, the commands, the policy, the error
   codes and the recorder of host-writing calls are as before.
+- **R-I6c** - the result schema of a tool (`outputSchema`) is not part of what J-AU-11 scans: it is a result contract, and that of `check_workspace` lists the
+  closed finding codes of `doctor@v3`, among them `audio.delegated`. Names, titles, descriptions, annotations, input members, URIs and templates are scanned. This is the
+  one narrowing of the scan; the unit test `AudioMentions` shows that an audio member in an input schema still fails.
 - **R-I6b** - reading the guide starts no process and writes no file: the server is started twice under `strace -f -e trace=%file,%process,connect`, once only
   initialized and once also asked `resources/read` for the guide; the processes that were executed and the files that were created or changed must be the same in both
   journals, and the guide text must be non-empty. Without strace the check is a recorded missing input, never a pass.
