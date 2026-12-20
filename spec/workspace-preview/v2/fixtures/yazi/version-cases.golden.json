@@ -1,0 +1,13 @@
+{
+  "v01-real": "26.9.1",
+  "v02-nightly-suffix": null,
+  "v03-error-before": "25.1.1",
+  "v04-nightly-then-ya": null,
+  "v05-ten": "26.9.10",
+  "v06-older-then-pin": "25.1.1",
+  "v07-plain": "26.9.1",
+  "v08-no-version": null,
+  "v09-prefix-only": null,
+  "v10-trailing-dot": null,
+  "v11-empty": null
+}

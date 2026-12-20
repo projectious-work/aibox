@@ -102,8 +102,8 @@ def cache_key(path, size, mtime_ns, fmt, mode, page, cols, rows):
 def _fill(I, argv, ctx):
     rep = {"{file}": ctx["path"], "{cols}": str(ctx["cols"]), "{rows}": str(ctx["rows"]), "{lines}": str(ctx["rows"]),
            "{pxWidth}": str(ctx["cols"] * 4), "{pxHeight}": str(ctx["rows"] * 4), "{page}": str(ctx["page"]),
-           "{out}": f"{CACHE_ROOT}/e/{ctx['key']}.png", "{outBase}": f"{CACHE_ROOT}/e/{ctx['key']}",
-           "{emptyDir}": f"{CACHE_ROOT}/tmp/{ctx['key']}/empty", "{sql}": I["sqliteSchemaQuery"]}
+           "{out}": f"{CACHE_ROOT}/tmp/<renderId>/out.png", "{outBase}": f"{CACHE_ROOT}/tmp/<renderId>/out",
+           "{emptyDir}": f"{CACHE_ROOT}/tmp/<renderId>/empty", "{sql}": I["sqliteSchemaQuery"]}
     out = []
     for a in argv:
         for k, v in rep.items():
@@ -156,7 +156,8 @@ def plan_render(I, case):
         elif b == "image-native":
             if mode == "text":
                 continue
-            if case.get("pixels", 0) > I["limits"]["maxPixels"]:
+            px = case.get("pixels", 0)
+            if px is None or px > I["limits"]["maxPixels"]:
                 add("pixel_limit")
                 continue
             status, out = "rendered", {"kind": "image", "mediaType": "image/*"}
@@ -337,12 +338,12 @@ def opt_name(o):
     return re.match(r"[^= ]*", opt_norm(o)).group(0)
 
 
-def opt_forbidden(v, o):
-    """Exact name match after turning a leading `--` into `-`; the names of `forbiddenWithValue` only with a value."""
-    n = opt_name(o)
-    if n in {opt_norm(f) for f in v["forbiddenOptions"]}:
-        return True
-    return n in v["forbiddenWithValue"] and ("=" in o or " " in o)
+def opt_forbidden(v, o, engine="pdflatex"):
+    """Allowlist (workspace-preview@v2, M9): an option is valid only if, after turning a leading `--` into `-`, it equals
+    a name of allowedOptions of its engine exactly. The denylists are for the record."""
+    if engine == "tectonic":
+        return o not in v["allowedOptions"]["tectonic"]
+    return opt_norm(o) not in v["allowedOptions"]["latexmk"]
 
 
 def latex_validate(I, cfg):
@@ -363,10 +364,21 @@ def latex_validate(I, cfg):
     opts = cfg.get("options", [])
     if len(opts) > v["limits"]["options"]:
         errs.add("options_too_many")
-    for o in opts:
+    skip = False
+    for i, o in enumerate(opts):
+        if skip:
+            skip = False
+            continue
         if not isinstance(o, str) or not o or len(o) > v["limits"]["optionLength"] or re.search(r"[\x00\r\n]", o):
             errs.add("option_invalid")
-        elif opt_forbidden(v, o):
+        elif engine == "tectonic" and o == "-Z":
+            # two-element form: `-Z` followed by a value that completes an allowed `-Z <value>`
+            nxt = opts[i + 1] if i + 1 < len(opts) else None
+            if isinstance(nxt, str) and ("-Z " + nxt) in v["allowedOptions"]["tectonic"]:
+                skip = True
+            else:
+                errs.add("option_forbidden")
+        elif opt_forbidden(v, o, engine):
             errs.add("option_forbidden")
     docs_in = cfg.get("documents", [])
     if len(docs_in) > v["limits"]["documents"]:
@@ -823,3 +835,85 @@ def vim_background(I, text):
     except ValueError:
         m = None
     return m if m in ("light", "dark") else B["fallback"]
+
+
+# ---------------------------------------------------------------- git safety (B1) and the Yazi version (M13)
+def _cfg_keys(text):
+    """Parse a git config file without evaluating it: returns (keys, ok). A key is `section[.subsection].name`."""
+    keys, section, ok = [], None, True
+    for raw in text.splitlines():
+        line = raw.strip()
+        if not line or line[0] in "#;":
+            continue
+        m = re.fullmatch(r'\[([A-Za-z0-9.-]+)(?:\s+"((?:[^"\\]|\\.)*)")?\]', line)
+        if m:
+            section = (m.group(1).lower(), m.group(2))
+            continue
+        m = re.match(r"([A-Za-z][A-Za-z0-9-]*)\s*(?:=|$)", line)
+        if not m or section is None:
+            ok = False
+            continue
+        sec, sub = section
+        keys.append((sec + ("." + sub if sub is not None else "") + "." + m.group(1).lower(), sec, sub is not None, m.group(1).lower(), line))
+    return keys, ok
+
+
+def _allowed_key(I, sec, has_sub, name):
+    pats = I["gitSafety"]["configAllowlist"]["keys"]
+    shape = f"{sec}.<name>.{name}" if has_sub else f"{sec}.{name}"
+    return shape in pats
+
+
+def git_decide(I, case):
+    """case: fs {path: "dir"|"file"|"link"|"fifo"}, owner "me"|"other", config text, files present; returns the decision."""
+    G = I["gitSafety"]
+    fs = case.get("entries", {})
+    cwd = case["dir"]
+    # discovery: nearest .git upward
+    d = cwd
+    while True:
+        g = (d.rstrip("/") + "/.git") if d != "/" else "/.git"
+        t = fs.get(g)
+        if t is not None:
+            break
+        if d == "/":
+            t = None
+            break
+        d = posixpath.dirname(d) or "/"
+    if t is None:
+        if all(fs.get(cwd.rstrip("/") + "/" + n) for n in ("HEAD", "objects", "refs")):
+            return {"decision": "refuse", "reason": "bare_repository"}
+        return {"decision": "none", "reason": "not_repository"}
+    if t != "dir":
+        return {"decision": "refuse", "reason": "gitdir_link"}
+    gd = g
+    if fs.get(gd + "/commondir"):
+        return {"decision": "refuse", "reason": "gitdir_link"}
+    if case.get("owner", "me") != "me":
+        return {"decision": "refuse", "reason": "foreign_owner"}
+    if fs.get(gd + "/config.worktree"):
+        return {"decision": "refuse", "reason": "config_worktree"}
+    ct = fs.get(gd + "/config")
+    if ct != "file":
+        return {"decision": "refuse", "reason": "config_unreadable"}
+    text = case.get("config", "")
+    if len(text.encode()) > 1048576:
+        return {"decision": "refuse", "reason": "config_unreadable"}
+    keys, ok = _cfg_keys(text)
+    if not ok:
+        return {"decision": "refuse", "reason": "config_unreadable"}
+    for full, sec, has_sub, name, line in keys:
+        if not _allowed_key(I, sec, has_sub, name):
+            return {"decision": "refuse", "reason": "repository_config_unsafe", "key": full[:64]}
+        if full == "core.bare" and not re.search(r"=\s*(false|no|off|0)\s*$", line, re.I):
+            return {"decision": "refuse", "reason": "bare_repository"}
+    return {"decision": "run", "argvPrefix": G["argvPrefix"], "workTree": posixpath.dirname(gd) or "/"}
+
+
+def yazi_version(I, output):
+    """First line, in order, that is `Version: x.y.z[ ...]` or `Yazi x.y.z[ ...]`; None otherwise."""
+    for line in output.split("\n"):
+        m = re.fullmatch(r"(?:Version: |Yazi )([0-9]+\.[0-9]+\.[0-9]+)(?: .*)?", line.strip())
+        if m:
+            return m.group(1)
+    return None
