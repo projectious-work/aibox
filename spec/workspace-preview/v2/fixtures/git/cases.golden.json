@@ -1,0 +1,245 @@
+{
+  "g01-clean": {
+    "decision": "run",
+    "argvPrefix": [
+      "git",
+      "--no-pager",
+      "--no-optional-locks",
+      "-c",
+      "core.fsmonitor=false",
+      "-c",
+      "core.hooksPath=/dev/null",
+      "-c",
+      "diff.external=",
+      "-c",
+      "core.pager=cat",
+      "-c",
+      "core.quotepath=off",
+      "-c",
+      "protocol.ext.allow=never",
+      "-c",
+      "core.splitIndex=false",
+      "-c",
+      "core.untrackedCache=false",
+      "-c",
+      "status.submoduleSummary=false"
+    ],
+    "workTree": "/w/r"
+  },
+  "g02-fsmonitor": {
+    "decision": "refuse",
+    "reason": "repository_config_unsafe",
+    "key": "core.fsmonitor"
+  },
+  "g03-filter-clean": {
+    "decision": "refuse",
+    "reason": "repository_config_unsafe",
+    "key": "filter.x.clean"
+  },
+  "g04-filter-process": {
+    "decision": "refuse",
+    "reason": "repository_config_unsafe",
+    "key": "filter.x.process"
+  },
+  "g05-include": {
+    "decision": "refuse",
+    "reason": "repository_config_unsafe",
+    "key": "include.path"
+  },
+  "g06-includeif": {
+    "decision": "refuse",
+    "reason": "repository_config_unsafe",
+    "key": "includeif.gitdir:/w/.path"
+  },
+  "g07-textconv": {
+    "decision": "refuse",
+    "reason": "repository_config_unsafe",
+    "key": "diff.x.textconv"
+  },
+  "g08-external-diff": {
+    "decision": "refuse",
+    "reason": "repository_config_unsafe",
+    "key": "diff.external"
+  },
+  "g09-hookspath": {
+    "decision": "refuse",
+    "reason": "repository_config_unsafe",
+    "key": "core.hookspath"
+  },
+  "g10-sshcommand": {
+    "decision": "refuse",
+    "reason": "repository_config_unsafe",
+    "key": "core.sshcommand"
+  },
+  "g11-gitfile": {
+    "decision": "refuse",
+    "reason": "gitdir_link"
+  },
+  "g12-gitlink": {
+    "decision": "refuse",
+    "reason": "gitdir_link"
+  },
+  "g13-bare": {
+    "decision": "refuse",
+    "reason": "bare_repository"
+  },
+  "g14-core-bare-true": {
+    "decision": "refuse",
+    "reason": "bare_repository"
+  },
+  "g15-config-worktree": {
+    "decision": "refuse",
+    "reason": "config_worktree"
+  },
+  "g16-worktree-config-ext": {
+    "decision": "refuse",
+    "reason": "repository_config_unsafe",
+    "key": "extensions.worktreeconfig"
+  },
+  "g17-foreign-owner": {
+    "decision": "refuse",
+    "reason": "foreign_owner"
+  },
+  "g18-config-link": {
+    "decision": "refuse",
+    "reason": "config_unreadable"
+  },
+  "g19-config-unparsable": {
+    "decision": "refuse",
+    "reason": "config_unreadable"
+  },
+  "g20-commondir": {
+    "decision": "refuse",
+    "reason": "gitdir_link"
+  },
+  "g21-core-worktree": {
+    "decision": "refuse",
+    "reason": "repository_config_unsafe",
+    "key": "core.worktree"
+  },
+  "g22-credential": {
+    "decision": "refuse",
+    "reason": "repository_config_unsafe",
+    "key": "credential.helper"
+  },
+  "g23-attributesfile": {
+    "decision": "refuse",
+    "reason": "repository_config_unsafe",
+    "key": "core.attributesfile"
+  },
+  "g24-case-folded": {
+    "decision": "refuse",
+    "reason": "repository_config_unsafe",
+    "key": "core.fsmonitor"
+  },
+  "g25-submodule-own-config": {
+    "decision": "run",
+    "argvPrefix": [
+      "git",
+      "--no-pager",
+      "--no-optional-locks",
+      "-c",
+      "core.fsmonitor=false",
+      "-c",
+      "core.hooksPath=/dev/null",
+      "-c",
+      "diff.external=",
+      "-c",
+      "core.pager=cat",
+      "-c",
+      "core.quotepath=off",
+      "-c",
+      "protocol.ext.allow=never",
+      "-c",
+      "core.splitIndex=false",
+      "-c",
+      "core.untrackedCache=false",
+      "-c",
+      "status.submoduleSummary=false"
+    ],
+    "workTree": "/w/r"
+  },
+  "g26-partial-clone": {
+    "decision": "run",
+    "argvPrefix": [
+      "git",
+      "--no-pager",
+      "--no-optional-locks",
+      "-c",
+      "core.fsmonitor=false",
+      "-c",
+      "core.hooksPath=/dev/null",
+      "-c",
+      "diff.external=",
+      "-c",
+      "core.pager=cat",
+      "-c",
+      "core.quotepath=off",
+      "-c",
+      "protocol.ext.allow=never",
+      "-c",
+      "core.splitIndex=false",
+      "-c",
+      "core.untrackedCache=false",
+      "-c",
+      "status.submoduleSummary=false"
+    ],
+    "workTree": "/w/r"
+  },
+  "g27-uploadpack": {
+    "decision": "refuse",
+    "reason": "repository_config_unsafe",
+    "key": "remote.origin.uploadpack"
+  },
+  "g28-subdirectory": {
+    "decision": "run",
+    "argvPrefix": [
+      "git",
+      "--no-pager",
+      "--no-optional-locks",
+      "-c",
+      "core.fsmonitor=false",
+      "-c",
+      "core.hooksPath=/dev/null",
+      "-c",
+      "diff.external=",
+      "-c",
+      "core.pager=cat",
+      "-c",
+      "core.quotepath=off",
+      "-c",
+      "protocol.ext.allow=never",
+      "-c",
+      "core.splitIndex=false",
+      "-c",
+      "core.untrackedCache=false",
+      "-c",
+      "status.submoduleSummary=false"
+    ],
+    "workTree": "/w/r"
+  },
+  "g29-not-repository": {
+    "decision": "none",
+    "reason": "not_repository"
+  },
+  "g30-nested-refused-inner": {
+    "decision": "refuse",
+    "reason": "repository_config_unsafe",
+    "key": "core.fsmonitor"
+  },
+  "g31-alias": {
+    "decision": "refuse",
+    "reason": "repository_config_unsafe",
+    "key": "alias.st"
+  },
+  "g32-pager": {
+    "decision": "refuse",
+    "reason": "repository_config_unsafe",
+    "key": "core.pager"
+  },
+  "g33-long-key": {
+    "decision": "refuse",
+    "reason": "repository_config_unsafe",
+    "key": "x.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "f01-inet-socket": "EPERM",
+  "f02-inet6-socket": "EPERM",
+  "f03-unix-socket": "ALLOW",
+  "f04-netlink-socket": "EPERM",
+  "f05-packet-socket": "EPERM",
+  "f06-unix-socketpair": "ALLOW",
+  "f07-inet-socketpair": "EPERM",
+  "f08-x32-socket": "EPERM",
+  "f09-x32-unix-socket": "EPERM",
+  "f10-x32-openat": "EPERM",
+  "f11-io-uring-setup": "EPERM",
+  "f12-io-uring-enter": "EPERM",
+  "f13-io-uring-register": "EPERM",
+  "f14-openat": "ALLOW",
+  "f15-execve": "ALLOW",
+  "f16-other-arch": "KILL",
+  "f17-arm-eabi": "KILL"
+}

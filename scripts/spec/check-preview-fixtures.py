@@ -92,6 +92,9 @@ def compute():
         res[c["id"]] = ref.server_decide(I, case)
     g["server/cases.golden.json"] = dump(res)
     g["sandbox/filter-cases.golden.json"] = dump({c["id"]: ref.filter_decide(I, c) for c in load("fixtures/sandbox/filter-cases.json")["cases"]})
+    gc = load("fixtures/git/cases.json")["cases"]
+    g["git/cases.golden.json"] = dump({c["id"]: ref.git_decide(I, c) for c in gc})
+    g["yazi/version-cases.golden.json"] = dump({c["id"]: ref.yazi_version(I, c["output"]) for c in load("fixtures/yazi/version-cases.json")["cases"]})
     g["vim/background-cases.golden.json"] = dump({c["id"]: ref.vim_background(I, c["selectionJson"]) for c in load("fixtures/vim/background-cases.json")["cases"]})
     ec = load("fixtures/recipes/exposure-cases.json")
     g["recipes/exposure.golden.json"] = dump({c["id"]: ref.exposure_findings(I, {"compose": c["compose"], "composeDir": ec["composeDir"], "cacheDir": ec["cacheDir"]}) for c in ec["cases"]})
@@ -127,7 +130,7 @@ def check():
     for p in sorted((ROOT / "schemas").glob("*.schema.json")):
         s = json.loads(p.read_text())
         Draft202012Validator.check_schema(s)
-        want = f"https://github.com/projectious-work/aibox/blob/main/spec/workspace-preview/v1/schemas/{p.name}"
+        want = f"https://github.com/projectious-work/aibox/blob/main/spec/workspace-preview/v2/schemas/{p.name}"
         if s.get("$id") != want:
             fail(f"{p.name}: $id {s.get('$id')}")
         schemas[p.name.removesuffix(".schema.json")] = Draft202012Validator(s, format_checker=FormatChecker())
@@ -210,6 +213,16 @@ def check():
         expect = {rid for rid, js in rows if jid in js}
         if covers != expect:
             fail(f"{jid}: Covers differs from the requirement table: {sorted(covers ^ expect)[:4]}")
+    for h in load("fixtures/hazards/cases.json")["cases"]:
+        if h["requirement"] not in req_ids:
+            fail(f"hazard {h['id']}: unknown requirement {h['requirement']}")
+        if h["journey"] not in journeys:
+            fail(f"hazard {h['id']}: unknown journey {h['journey']}")
+        elif not re.search(h["requirement"] + r"\b", re.search(r"### " + h["journey"] + r":.*?(?=\n### |\Z)", jny, re.S).group(0)):
+            fail(f"hazard {h['id']}: {h['journey']} does not cover {h['requirement']}")
+        for k in ("attack", "protection", "negativeControl"):
+            if not h.get(k):
+                fail(f"hazard {h['id']}: no {k}")
     for item in I["v0Disposition"]:
         for rid in item["requirements"]:
             if rid not in req_ids:
@@ -243,4 +256,4 @@ if __name__ == "__main__":
         print("\n".join(problems[:60]))
         print(f"{len(problems)} problems")
         sys.exit(1)
-    print(f"workspace-preview@v1: {n[0]} requirements, {n[1]} journeys, {n[2]} fixtures ok")
+    print(f"workspace-preview@v2: {n[0]} requirements, {n[1]} journeys, {n[2]} fixtures ok")
