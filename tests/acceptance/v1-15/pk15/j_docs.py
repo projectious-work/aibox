@@ -272,7 +272,7 @@ def j_pk_05(t: T) -> None:
     # ---- roadmap.yaml and the path files
     road = c.json("roadmap.yaml", base="repo")
     word = d["roadmapWording"]
-    phase = next((p for g in road.get("groups", []) for p in g.get("phases", []) if p.get("id") == "V1-15"), None)
+    phase = next((p for g in road.get("groups", []) for p in g.get("items", []) if p.get("id") == "V1-15"), None)
     if t.check(phase is not None, "roadmap.yaml has the entry V1-15", reqs="PK-169"):
         for k in ("title", "summary", "docs"):
             t.eq(phase.get(k), word[k], f"roadmap.yaml V1-15 {k} equals roadmapWording", reqs="PK-169")

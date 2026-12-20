@@ -105,25 +105,25 @@ invalid_demo = copy.deepcopy(roadmap)
 invalid_demo["demos"]["V1-03"]["run"] = ""
 check("roadmap.schema.json", invalid_demo, False)
 missing_completion_commit = copy.deepcopy(roadmap)
-missing_completion_commit["groups"][0]["phases"][2].pop("implementationCommit")
+missing_completion_commit["groups"][0]["items"][2].pop("implementationCommit")
 check("roadmap.schema.json", missing_completion_commit, False)
 missing_completion_evidence = copy.deepcopy(roadmap)
-missing_completion_evidence["groups"][0]["phases"][2].pop("evidence")
+missing_completion_evidence["groups"][0]["items"][2].pop("evidence")
 check("roadmap.schema.json", missing_completion_evidence, False)
 released_without_release = copy.deepcopy(roadmap)
-released_without_release["groups"][0]["phases"][2]["status"] = "released"
+released_without_release["groups"][0]["items"][2]["status"] = "released"
 check("roadmap.schema.json", released_without_release, False)
 former_status = copy.deepcopy(roadmap)
-former_status["groups"][0]["phases"][2]["status"] = "shipped"
+former_status["groups"][0]["items"][2]["status"] = "shipped"
 check("roadmap.schema.json", former_status, False)
 released_done = copy.deepcopy(released_without_release)
-released_done["groups"][0]["phases"][2]["release"] = "v1.0.0-alpha.1"
+released_done["groups"][0]["items"][2]["release"] = "v1.0.0-alpha.1"
 check("roadmap.schema.json", released_done)
 missing_completion_note = copy.deepcopy(roadmap)
-missing_completion_note["groups"][0]["phases"][2].pop("devNote")
+missing_completion_note["groups"][0]["items"][2].pop("devNote")
 check("roadmap.schema.json", missing_completion_note, False)
 legacy_completion = copy.deepcopy(roadmap)
-legacy_completion["groups"][0]["phases"][2]["implementationStatus"] = "done"
+legacy_completion["groups"][0]["items"][2]["implementationStatus"] = "done"
 check("roadmap.schema.json", legacy_completion, False)
 check("customization.schema.json", dict(schemaVersion="1", latex=dict(preview=dict(document="overview"))))
 native_features = json.loads((TOOL_CATALOG / "fixtures/v1-05-native-features.json").read_text())
