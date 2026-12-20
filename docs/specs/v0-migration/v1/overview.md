@@ -123,3 +123,13 @@ The independent review `v120-spec-r2` found 4 blockers, 10 major and 8 minor poi
 ## What changed after the first review
 
 The independent review `v120-spec-r1` found 11 blockers, 20 major and 13 minor points. The per-finding account (what changed, which case proves it) is in the report of the rework and is reproduced in `git log`; the structural changes are the decisions above, the model files `migration_reference.py` (plan) and `migration_run.py` (apply, journal, rollback), the checker's generated projects, and the withdrawn requirements MG-025, MG-072 and MG-102 (their identifiers are not reused).
+
+## Approval
+
+`v0-migration@v1` is frozen on 2026-12-20 by the **integration owner under the owner's delegated approval of 2026-12-04**. This is not an answer of the owner, and the owner may veto it.
+
+- **Reviews.** The independent reviews `v120-spec-r1` (11 blockers, 20 major, 13 minor) and `v120-spec-r2` (4 blockers, 10 major, 8 minor) are fully applied; the second review judged the draft freezable after its corrections, without a third review. Every finding of the second review has a permanent case or scenario in `scripts/spec/check-v0-migration-fixtures.py`, so that a Go implementation is measured by it and not only the model (the list is under "What changed after the second review").
+- **Departure from chapter 12.** D2: there is no copy-with-consent home mode. Chapter 12 of the product description lists it as a third mode; this version offers `retain` and `new-home` and a documented, tested manual copy instead (MG-070, MG-120, journey J-MG-33). The owner may veto D2; a veto means a new version of this specification.
+- **Other decisions that the owner may veto** (D1 to D16 above): in place only; the decisions file without a rollback choice; 0.35.x including 0.35.7; no `prune`, `backup` or `reset` command; a v0 value that v1 does not offer never blocks; rollback deletes nothing; one read-only identity query of the engine for the environment lock, without which apply and rollback end with `dependency_missing` before any effect; no-replace creation with a hard-link fallback.
+- **Gaps that block implementation, not the freeze.** G1 to G5 name the texts that the owners of `operator-interface`, `architecture` and the other frozen specifications must adopt (hand-over table H01 to H17). They are not applied here: a frozen specification changes only by a new version.
+- **What was not run.** No container engine, no host journey and no Go implementation exist for this version; J-MG-30 to J-MG-34 and the `AIBOX_TEST_*` behaviour are specified and have expected shapes, and are run when V1-20 is implemented.
