@@ -139,11 +139,29 @@ Decisions in this section are the integration owner's. A line of run 1 that call
 2. Candidate `241ae7a0`: the V1-13 part is green: acceptance **23 of 23** (J-PV-02 against the filled pins, J-PV-23 with the V1-12 seam), then the chained V1-12 gate: **47 of 48**. **J-TH-01 fails and the run stops there** (`set -e`), so the v0 check and `evidence.json` did not run. Cause: `check-specs --base origin/main` now reports 170 errors (environment-lifecycle@v2 88 and harness-state@v2 3, the known upstream ones, and **workspace-review@v2 79**) because `origin/main` moved on after this branch's base: V1-12 was squash-merged (#572) and workspace-review@v2 was frozen (#571). The V1-12 suite lets only the two upstream specs through (TH-R17). This is not a defect of V1-13 or of V1-12's code; it cannot be fixed on this branch without merging current `main` into it (not done: V1-12 arrives there as one squash commit, so the merge would conflict widely, and it was not asked for). Not rerun: the cause is deterministic.
 **Needed from the integration owner:** bring the branch to the current `main` (or run the gate against the `origin/main` of its base), then rerun `scripts/verify-v1-13.sh` once.
 
+## Verification round 1: findings, fixes, proofs
+
+Every blocking and major finding has a permanent test in `tests/acceptance/v1-13/pv13/hardening.py` (run by the journey named in the table, with the **release** build of the product, never the `pvtest` seams) and a negative control in the same test (the unsafe act done by plain git, raw tmux, a plain directory ...). Every fix also has a mutant in `tests/acceptance/v1-13/mutants/run_mutants.py` (`R-*`) that the test catches.
+
+| Finding | Fix | Proof (journey, case) |
+|---|---|---|
+| B1 git runs hostile repository configuration | `internal/preview/gitsafe.go`: configuration read as text, an allowlist of keys, owner checks, fixed environment; Yazi keys and plugin call `aibox-preview git-status` | J-PV-08, J-PV-09: four hostile repositories (fsmonitor, filter, include.path, info/attributes) and real Yazi |
+| B2 tmux format injection by a directory name | `escapeTmuxFormat`, real path of a link | J-PV-10 real tmux with a pty client (also A19) |
+| B3, M4 descendants survive | `internal/procctl` (pipe wait delay, `KillDescendants`, subreaper), used by preview and tex | J-PV-06, J-PV-15 |
+| B4 host script and rig | J-PV-31 to J-PV-37 run the product's real functions; the rig runs J-PV-30 to J-PV-38 | rig, see below |
+| M1 to M3, M5 to M8 (tex, preview) | locks, link-safe atomic writes, regular-file reads, `--deep` clean confined, compose checks, per-render `tmp/<renderId>` | J-PV-15, J-PV-05 |
+| M9, M10, M11, M12, M13 | option allowlist; pixel bounds; sanitizer on every path (view, tree, Compose name, server log); manifest read as a regular file; strict Yazi version | J-PV-04, 05, 15, 18, 23; Go unit tests |
+| m1 to m9 | see the commits; m3 J-PV-15 (deleted include), m8 J-PV-05 (limit that cannot be set), m5 server fixtures v60 to v64 | |
+
+Mutants: 48 `R-*` mutants. The first full run caught 27 of 29 and let two survive (R-M3 shared render directory, R-M11 path sanitizer); both got a sharper test (eight distinct renderer directories; a Compose file named with an escape and a bell) and are caught.
+
+**Rig (B4).** `scripts/verify-v1-13-host-rig.sh` runs J-PV-30 to J-PV-38 in rootless Podman against real executables with Debian stand-ins for catalog tools (sqlite3, 7z, poppler, chafa, rsvg-convert, latexmk with pdflatex and lualatex). Each journey passes on the correct product and fails for one defect each (`VARIANTS`). Named gaps (`GAP_CHECKS`, result `incomplete`, never `passed`): no ffmpeg, glow, bat, resvg (J-PV-31); no tectonic Feature (J-PV-35); no port publishing under rootless Podman here, no second address, no aibox CLI or Dev Container engine, no human or port-forwarding client (J-PV-36, J-PV-37).
+
+**Spec points for the integration owner.** (1) The chafa text-mode step has no pixel check in the contract. (2) The v1 text says `image/Containerfile`; the file is `share/image/Containerfile`. (3) tectonic is an engine but no catalog Feature installs it. (4) The pinned sidecar digest is the OCI index digest of `preview-image.py`; a single-architecture `docker build` push cannot equal it. (5) Yazi version rule and `checkedArchitectures` of pins (vim is checked on arm64 only).
+
 ## Open work
 
-- Host journeys J-PV-30 to J-PV-38 on a disposable Docker host (real Dev Container build, catalog tools, TeX Live, browser, forward-port): not run; the rig covers install, tampering, the refresh and the marker only.
-- The sidecar image was read by Podman but never started (the sandbox refused `podman run --network none`); J-PV-36 starts it on a host.
-- The third-party pins of `workspace/terminal` stay unverified (not this phase).
+- Host journeys on a real Docker host: the rig covers the runnable parts; the named gaps above remain (tool Features, TeX Live with tectonic, browser, port forwarding, `aibox up` approval).
+- A SIGKILL of `aibox-preview` or `aibox-tex` cannot clean up: a descendant that started its own session may survive (documented).
 - `aibox-tex` text output of `check` and `list` is a plain listing; the suite may pin more of its wording.
-- The sidecar `Containerfile` is at `share/image/Containerfile` (R-10), not `image/Containerfile`.
-- The Yazi x86_64 archive was verified by digest only (this host is aarch64); `ya.image_show` is exercised by J-PV-31.
+- The third-party pins of `workspace/terminal` stay unverified (not this phase).
