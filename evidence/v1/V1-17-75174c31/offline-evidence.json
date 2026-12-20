@@ -1,0 +1,60 @@
+{
+  "phase": "V1-17",
+  "verification": "offline",
+  "specs": [
+    "harness-sidebar@v2"
+  ],
+  "contractCommit": "676bd4b7208c9018f3134fefc0020158b4b824b9",
+  "sourceCommit": "75174c31ad8ecb6c6f00025594fd61623013557a",
+  "finishedAt": "2026-12-20T20:23:48.075Z",
+  "actor": "claude-opus-5-5",
+  "executable": {
+    "name": "aibox-sidebar",
+    "reproducible": true,
+    "builds": 2,
+    "amd64Digest": "sha256:aea89f1dd6e99f8ee6b2ed40f7d43533ff6c8c838c0a20d97258b288b06c0a92",
+    "arm64Digest": "sha256:f6b09c9d93515df2d2f3ec79738dcdce11c78993d5224c7368a8c99d0f8ca46d"
+  },
+  "feature": {
+    "id": "workspace/sidebar",
+    "packageSums": "verified",
+    "pins": [
+      "sidebar pins: claude-statusline verifiedVersion=None unverified: context, fiveHour, weekly"
+    ]
+  },
+  "tmux": {
+    "required": "3.5a",
+    "status": "present"
+  },
+  "documentation": {
+    "command": "./scripts/build-docs.sh",
+    "pages": 205,
+    "result": "passed",
+    "check": "scripts/spec/check-sidebar-docs.py"
+  },
+  "acceptance": {
+    "suite": "tests/acceptance/v1-17/run.sh",
+    "status": "ran",
+    "summary": "/var/tmp/aibox-v1-17-offline.DDABH1/acceptance/summary.json"
+  },
+  "chainedGate": {
+    "script": "scripts/verify-v1-12.sh",
+    "status": "passed"
+  },
+  "notRun": [
+    "host journeys J-SB-18 to J-SB-20 (a real harness, the pinned Claude Code status line and the key snippet on a disposable host)"
+  ],
+  "failed": [],
+  "artifacts": [
+    "acceptance",
+    "acceptance.txt",
+    "aibox-sidebar-deps.txt",
+    "aibox-sidebar-linux-amd64",
+    "aibox-sidebar-linux-arm64",
+    "aibox-sidebar.native",
+    "feature-tests.txt",
+    "hugo-build.txt",
+    "sidebar-pins.txt",
+    "verify-v1-12.txt"
+  ]
+}
