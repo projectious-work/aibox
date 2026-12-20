@@ -33,16 +33,13 @@ if [[ -n "$(git status --porcelain --untracked-files=all)" ]]; then
   printf 'V1-13 candidate worktree must be clean before evidence capture.\n' >&2
   exit 2
 fi
+source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/lib/frozen-spec.sh"
 evidence_dir="$(mktemp -d "${TMPDIR:-/tmp}/aibox-v1-13-offline.XXXXXX")"
 candidate_sha="$(git rev-parse HEAD)"
 started_at="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
 
 # The frozen contract is unchanged: its checksum list and its freeze tag.
-(cd spec/workspace-preview/v3 && sha256sum --quiet -c FREEZE.sha256)
-if [[ -n "$(git diff --name-only spec/workspace-preview/v3 HEAD -- spec/workspace-preview/v3)" ]]; then
-  printf 'spec/workspace-preview/v3 differs from its tag.\n' >&2
-  exit 1
-fi
+frozen_spec_unchanged "spec/workspace-preview/v3" workspace-preview/v3 || exit 1
 contract_commit="$(git rev-parse "spec/workspace-preview/v3^{commit}")"
 
 unformatted="$(gofmt -l cmd internal)"
@@ -248,7 +245,7 @@ const evidence = {
   demo: {command: 'aibox refresh --project examples/preview --format json', outsideContainer: true, outcome: demo.outcome, error: demo.error.code, result: 'refresh-preview.json', resultDigest: digest('refresh-preview.json')},
   documentation: {command: './scripts/build-docs.sh', pages, result: 'passed', check: 'scripts/spec/check-preview-docs.py'},
   acceptance: {runner: 'tests/acceptance/v1-13/run.sh', status: acceptanceStatus, summary: acceptancePath || null},
-  checks: ['FREEZE.sha256 and no change to spec/workspace-preview/v3 since its tag', 'gofmt -l', 'go vet ./...', 'go test ./...', 'go test -race ./...', 'go test -tags pvtest', 'go mod verify',
+  checks: ['FREEZE.sha256 and no change to docs/specs/workspace-preview/v3 since its tag', 'gofmt -l', 'go vet ./...', 'go test ./...', 'go test -race ./...', 'go test -tags pvtest', 'go mod verify',
     'dependency families and network packages of the four executables', 'reproducible builds for amd64 and arm64', 'no test seam in the shipped executables',
     'specification, fixture, generated-data and documentation checks', 'Feature sources, component tests with a test pins file, SHA256SUMS of workspace/preview', 'sidecar image built twice (SOURCE_DATE_EPOCH=0), pushed to a loopback registry, committed pins.json equals the run digests',
     'roadmap demo outside a container', 'v1 Hugo build and preview documentation check', 'V1-12 gate (with V1-10, V1-06 and V1-07)', 'git diff --check', 'no v0 source change'],

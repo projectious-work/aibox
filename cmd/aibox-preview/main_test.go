@@ -14,7 +14,7 @@ import (
 	"testing"
 )
 
-const specRoot = "../../spec/workspace-preview/v3/"
+const specRoot = "../../docs/specs/workspace-preview/v3/"
 
 var (
 	buildOnce sync.Once

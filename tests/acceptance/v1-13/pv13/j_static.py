@@ -16,7 +16,7 @@ from .j_latex import jres
 from .j_vim_yazi import find_assets
 from .lib import FEATURE_SRC, Box, MissingInput, PLUGIN_ENV, T, exe_of, journey, pv, run, sha256_file, write
 
-SPEC = "spec/workspace-preview/v3"
+SPEC = "docs/specs/workspace-preview/v3"
 
 
 def sh(t: T, argv: list[str], timeout: float = 600, extra: dict | None = None):
@@ -88,7 +88,7 @@ def j01(t: T) -> None:
             r = sh(t, argv, timeout=600)
             if label == "check-specs":
                 bad = [ln for ln in (r.out + r.err).splitlines() if "workspace-preview" in ln and ("error" in ln.lower() or "ERROR" in ln)]
-                t.eq(bad[:5], [], "check-specs reports no error for a path under spec/workspace-preview/", reqs=rq, result=r)
+                t.eq(bad[:5], [], "check-specs reports no error for a path under docs/specs/workspace-preview/", reqs=rq, result=r)
             elif label == "fixtures checker" and r.exit != 0 and all("origin/lts/v0" in ln for ln in r.out.splitlines() if ln.strip()):
                 t.missing("the git ref origin/lts/v0", "the fixtures checker reads the v0 sources from that ref; this clone has no remote (READINGS PV-R12)", rq)
             else:

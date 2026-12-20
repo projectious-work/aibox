@@ -69,7 +69,7 @@ def j20(t: T) -> None:
             got = ref.to_yaml({"services": {I["previewSite"]["serviceName"]: c.fixture(f"recipes/{name}.json")}}) + "\n"
             t.eq(got, want, f"the reference renderer gives rendered/{name}.yml", reqs="PV-170")
     with t.case("lifecycle classification (environment-lifecycle@v2)"):
-        p = t.tools.repo / "spec" / "environment-lifecycle" / "v2" / "interfaces.json"
+        p = t.tools.repo / "docs" / "specs" / "environment-lifecycle" / "v2" / "interfaces.json"
         txt = p.read_text() if p.is_file() else ""
         rows = json.loads(txt)["compose"]["classification"]["map"] if txt else []
         t.check(any("security_opt (any)" in r["key"] and r.get("kind") == "privileged" for r in rows), "environment-lifecycle@v2 classifies security_opt as privileged", reqs=["PV-172", "PV-189"])

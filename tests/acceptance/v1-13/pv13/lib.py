@@ -26,9 +26,9 @@ from tw11.core import (ABSENT, InfrastructureError, Journey, MissingInput, Resul
                        sha256_bytes, sha256_file, subst, write)
 from . import fakeprog  # noqa: E402
 
-SPEC_REL = "spec/workspace-preview/v3"
+SPEC_REL = "docs/specs/workspace-preview/v3"
 SPEC_ID = "workspace-preview@v3"
-TW_SPEC = "spec/terminal-workspace/v3"   # READINGS PV-R1: the spec was frozen against terminal-workspace@v2; v3 keeps TW-290..292 unchanged
+TW_SPEC = "docs/specs/terminal-workspace/v3"   # READINGS PV-R1: the spec was frozen against terminal-workspace@v2; v3 keeps TW-290..292 unchanged
 BUILD_TAG = "pvtest"
 
 # ------------------------------------------------------------------------------------------------ seams (READINGS PV-R2)
@@ -66,7 +66,7 @@ class _PrefixValidator(jschema.Validator):
 
 
 class PreviewContract:
-    """Read access to spec/workspace-preview/v3 (and, by name, to the files of terminal-workspace@v3)."""
+    """Read access to docs/specs/workspace-preview/v3 (and, by name, to the files of terminal-workspace@v3)."""
 
     def __init__(self, repo: Path):
         self.repo = Path(repo)

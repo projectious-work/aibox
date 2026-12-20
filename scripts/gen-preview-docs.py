@@ -9,7 +9,7 @@ import pathlib
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-SPEC = ROOT / "spec/workspace-preview/v3"
+SPEC = ROOT / "docs/specs/workspace-preview/v3"
 OUT = ROOT / "docs-site/content/docs/workspace"
 C = json.loads((ROOT / "internal/preview/data/contract.json").read_text())
 I = json.loads((SPEC / "interfaces.json").read_text())

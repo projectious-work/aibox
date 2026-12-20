@@ -18,7 +18,7 @@ import (
 )
 
 const (
-	spec  = "../../spec/workspace-preview/v3/"
+	spec  = "../../docs/specs/workspace-preview/v3/"
 	share = "../../features/src/workspace/preview/share/"
 )
 

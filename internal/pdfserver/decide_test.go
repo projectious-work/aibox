@@ -28,7 +28,7 @@ func TestDecisionsEqualTheGolden(t *testing.T) {
 			AllowedHosts []string `json:"allowedHosts"`
 		} `json:"cases"`
 	}
-	b, err := os.ReadFile("../../spec/workspace-preview/v3/fixtures/server/cases.json")
+	b, err := os.ReadFile("../../docs/specs/workspace-preview/v3/fixtures/server/cases.json")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -36,7 +36,7 @@ func TestDecisionsEqualTheGolden(t *testing.T) {
 		t.Fatal(err)
 	}
 	var golden map[string]any
-	b, _ = os.ReadFile("../../spec/workspace-preview/v3/fixtures/server/cases.golden.json")
+	b, _ = os.ReadFile("../../docs/specs/workspace-preview/v3/fixtures/server/cases.golden.json")
 	_ = json.Unmarshal(b, &golden)
 	c := LoadConfig()
 	for _, tc := range in.Cases {

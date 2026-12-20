@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Write yazi/yazi.toml and yazi/keymap.toml of the Feature workspace/preview from the contract
-(spec/workspace-preview/v3/interfaces.json, fixtures/yazi goldens). Go tests parse the files and compare them
+(docs/specs/workspace-preview/v3/interfaces.json, fixtures/yazi goldens). Go tests parse the files and compare them
 with the goldens, so a hand edit that drifts fails."""
 import json
 import re
@@ -8,7 +8,7 @@ import sys
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
-SPEC = REPO / "spec/workspace-preview/v3"
+SPEC = REPO / "docs/specs/workspace-preview/v3"
 OUT = REPO / "features/src/workspace/preview/share/yazi"
 
 

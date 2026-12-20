@@ -20,7 +20,7 @@ import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 FEATURE = ROOT / "features/src/workspace/preview"
-DRAFT = ROOT / "spec/workspace-preview/v3/fixtures/delivery/pins.draft.json"
+DRAFT = ROOT / "docs/specs/workspace-preview/v3/fixtures/delivery/pins.draft.json"
 YAZI_PIN = "26.9.1"
 VIM_VERSION = "2:9.1.1230-2+deb13u2"
 # The architectures whose vim package a gate run compared (PV-007, checkedArchitectures): the gate compares the package

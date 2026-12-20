@@ -10,7 +10,7 @@ Run it only on a disposable Docker host (a throwaway VM or a CI runner):
 It reuses the plumbing of scripts/verify-v1-11-host.py (recorded docker calls, ledger and ownership-proved cleanup, the test
 registry, the Dev Container CLI, the driver tmux server), as scripts/verify-v1-12-host.py does. Rules that carry over:
   * everything it creates is in a ledger; cleanup removes only what the ledger names and proves it owns; no forced or pruning call;
-  * OUT/host-evidence.json is ONE evidence document (spec/workspace-preview/v3/schemas/host-evidence.schema.json: booleans, counts,
+  * OUT/host-evidence.json is ONE evidence document (docs/specs/workspace-preview/v3/schemas/host-evidence.schema.json: booleans, counts,
     digests, versions and fixed identifiers only, PV-228), validated and scanned for canaries before it is written;
     OUT/host-run.json lists every journey with its named checks;
   * a check that did not run is a failed check, never a pass; a journey without a single check is a failure ("noCheckRan"); a count
@@ -50,7 +50,7 @@ sys.modules["verify_v1_11_host"] = v11
 _spec.loader.exec_module(v11)
 
 REPO = v11.REPO
-SPEC = REPO / "spec/workspace-preview/v3"
+SPEC = REPO / "docs/specs/workspace-preview/v3"
 ALL_JOURNEYS = [f"J-PV-{n}" for n in range(30, 39)]
 FEATURE_IDS = ["workspace/runtime", "workspace/terminal", "workspace/preview", "preview/archive/all", "preview/enhanced/all", "data/preview/all", "latex/recommended", "latex/fonts"]
 TOOLS = {"preview/archive/all": {}, "preview/enhanced/all": {}, "data/preview/all": {}}
@@ -67,7 +67,7 @@ def result_errors(doc: dict) -> list[str]:
     if str(REPO / "tests/acceptance/v1-11") not in sys.path:
         sys.path.insert(0, str(REPO / "tests/acceptance/v1-11"))
     from tw11 import schema as jschema  # noqa: PLC0415
-    return jschema.validate(doc, json.loads((REPO / "spec/terminal-workspace/v3/schemas/local-operation-result.schema.json").read_text()), REPO)
+    return jschema.validate(doc, json.loads((REPO / "docs/specs/terminal-workspace/v3/schemas/local-operation-result.schema.json").read_text()), REPO)
 
 
 def cid(prefix: str, label: str) -> str:
