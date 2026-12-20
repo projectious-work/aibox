@@ -293,7 +293,7 @@ def current_digest(box: Box) -> str:
     box.write_policy()
     if box.dropped:
         box.chown_tree(box.base)
-    res = box.aibox(["status", "--context", "operator", "--project", box.root, "--runtime-context", "fake", "--policy", box.policy_path,
+    res = box.aibox(["status", "--project", box.root, "--runtime-context", "fake", "--policy", box.policy_path,
                      "--format", "json", "--request-id", "seed"], env=box.env())
     for name in ("calls.log", "unexpected.log"):
         try:
@@ -303,7 +303,7 @@ def current_digest(box: Box) -> str:
     doc, _ = parse_envelope(res.out)
     dg = (doc or {}).get("inputDigest")
     if not dg:
-        raise RuntimeError(f"the input digest of the environment cannot be read: exit {res.exit} {res.out[:200]} {res.err[:200]}")
+        raise RuntimeError(f"the input digest cannot be read: exit {res.exit} {res.out[-160:]}")
     return dg
 
 

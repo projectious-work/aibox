@@ -237,7 +237,7 @@ def trace_case(ctx, cid, box, case, real, argv, env):
         ctx.check(False, f"{cid}: the strace journal exists", (res.exit, res.err[:200]))
         return
     port = real.registry.port if real.registry is not None and not case["request"].get("offline", True) and case["context"] == "operator" else None
-    bad, calls = straced.violations(log, allowed_write=[os.path.join(box.state, "aibox/logs"), "/dev/null", tdir], credentials=list(real.cred_paths), registry_port=port)
+    bad, calls = straced.violations(log, allowed_write=[os.path.join(box.state, "aibox/logs"), "/dev/null", tdir], credentials=list(real.cred_paths), registry_port=port, helpers=box.fakes)
     ctx.check(calls > 50, f"{cid}: the syscall journal holds the run ({calls} calls)", calls)
     ctx.check(not bad, f"{cid}: under strace no write, no change of the file system, no credential source opened, no network but the registry fake", bad[:4])
     ctx.check(res.exit is not None, f"{cid}: the traced run ended")

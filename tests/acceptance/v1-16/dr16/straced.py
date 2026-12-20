@@ -14,7 +14,7 @@ TRACE = ("trace=%file,%network,%process,chmod,fchmod,fchmodat,fchmodat2,chown,fc
 MUTATING = {"mkdir", "mkdirat", "rmdir", "unlink", "unlinkat", "rename", "renameat", "renameat2", "link", "linkat", "symlink", "symlinkat", "mknod", "mknodat",
             "chmod", "fchmodat", "fchmodat2", "chown", "lchown", "fchownat", "truncate", "utimensat", "futimesat", "setxattr", "lsetxattr", "removexattr", "creat"}
 WRITE_FLAGS = re.compile(r"\bO_(WRONLY|RDWR|CREAT|TRUNC|APPEND)\b")
-LINE = re.compile(r"^(?:\d+\s+)?(?:\[pid\s+\d+\]\s+)?(\w+)\((.*)$")
+LINE = re.compile(r"^(?:(\d+)\s+)?(?:\[pid\s+\d+\]\s+)?(\w+)\((.*)$")
 FIRST_PATH = re.compile(r'"((?:[^"\\]|\\.)*)"')
 
 
@@ -38,16 +38,21 @@ def _inside(path: str, roots: list) -> bool:
     return any(path == a or path.startswith(a.rstrip("/") + "/") for a in roots)
 
 
-def violations(log: str, *, allowed_write: list, credentials: list, registry_port: int | None) -> tuple[list, int]:
-    """(violations, number of calls read)."""
-    bad, calls = [], 0
+def violations(log: str, *, allowed_write: list, credentials: list, registry_port: int | None, helpers: str = "") -> tuple[list, int]:
+    """(violations, number of calls read). The processes that exec a file below `helpers` (the fake launcher and runtime of the case) are not
+    the product: their own files (a call log, a byte-code cache) are not judged, their start is."""
+    bad, calls, fakes = [], 0, set()
     for raw in Path(log).read_text(errors="replace").splitlines():
         m = LINE.match(raw)
         if not m:
             continue
-        name, rest = m.group(1), m.group(2)
-        calls += 1
+        pid, name, rest = m.group(1), m.group(2), m.group(3)
         paths = FIRST_PATH.findall(rest)
+        if name in ("execve", "execveat") and helpers and paths and paths[0].startswith(helpers.rstrip("/") + "/"):
+            fakes.add(pid)
+        if pid in fakes:
+            continue
+        calls += 1
         if name in ("open", "openat", "openat2"):
             if any(c in paths for c in credentials):
                 bad.append(f"opened a credential source: {raw[:200]}")
