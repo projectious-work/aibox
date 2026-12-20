@@ -659,5 +659,9 @@ from spec_paths import TERMINAL_WORKSPACE_V2 as _tw2; terminal_workspace_checks.
 from spec_paths import TERMINAL_WORKSPACE_V3 as _tw3; terminal_workspace_checks.run(_tw3)
 import workspace_review_checks; workspace_review_checks.run()
 from spec_paths import WORKSPACE_REVIEW_V2 as _wr2; workspace_review_checks.run(_wr2)
+import subprocess, sys  # architecture@v1 (draft): the checker of the architecture contract, standard library only
+from spec_paths import SCRIPTS as _scripts
+for _args in ([], ["--self-test"]):
+    subprocess.run([sys.executable, str(_scripts / "check-architecture.py"), "--quiet", *_args], check=True)
 print(f"Draft 2020-12 validation passed: {len(schemas)} schemas, {count} contract fixtures.")
 print(f"Native starter contracts passed: {template_checks} Template metadata and rendered example fixtures.")

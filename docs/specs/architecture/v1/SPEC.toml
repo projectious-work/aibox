@@ -1,0 +1,9 @@
+# Draft. Not frozen: the integration owner reviews and freezes it (SPL-037).
+slug = "architecture"
+kind = "architecture"                  # also covers the concept (SPL-005): see requirements.md `## Concept`
+version = 1
+status = "draft"
+basis = []                             # empty: it covers the concept itself
+roadmap = []
+issues = []
+decisions = ["ADR-0002", "ADR-0003", "ADR-0005"]
