@@ -128,6 +128,7 @@ def realize(box: Box, case: dict, ctx: Ctx, canary: str) -> Realized:
         fl = inp.get("flags") or []
         r.extra_argv = [a for i, a in enumerate(fl) if not (a in ("--format", "json"))]
     op = f.get("operator")
+    seed_record = False
     if op:
         box.facts["devcontainerCli"] = op["devcontainerCli"]
         box.facts["engine"] = op["engine"]
@@ -139,10 +140,7 @@ def realize(box: Box, case: dict, ctx: Ctx, canary: str) -> Realized:
                                    for i in range(op["environments"] if isinstance(op["environments"], int) else 1)]
         if op["devcontainerCli"] == "missing":
             os.unlink(os.path.join(box.fakes, "devcontainer"))
-        if op.get("creationRecord", True) is not False and box.facts["containers"] and not op["environments"] == "unreadable":
-            # doctor@v3 testSeams operator.drift (DR-S4): a record of a start_environment of this environment whose inputDigest differs (drift) or
-            # equals (no drift) the current one and whose confirmed `up` effect names the container that the fake discover returns.
-            seed_creation_record(box, "op-drift", box.facts["containers"][0]["id"], None if op["drift"] else current_digest(box))
+        seed_record = op.get("creationRecord", True) is not False and bool(box.facts["containers"]) and op["environments"] != "unreadable"
         if op.get("records") == "unreadable":
             # the record store directory has mode 0000 (a case run as an unprivileged user)
             ops = Path(box.state, "aibox/operations")
@@ -168,10 +166,12 @@ def realize(box: Box, case: dict, ctx: Ctx, canary: str) -> Realized:
                     os.chmod(full, 0o000)
                 else:
                     os.chmod(full, 0o600)
+                r.cred_paths[str(full)] = st
             elif st == "present_fifo":
                 full.parent.mkdir(parents=True, exist_ok=True)
                 os.mkfifo(full, 0o600)
                 r.fifo.append(str(full))
+                r.cred_paths[str(full)] = st
             if st == "unknown":
                 # doctor@v3 credentialSources (DR-S2): the subject of an `unknown` source is the mount source as written.
                 mounts.append(f"type=bind,source={cs['path']},target=/home/aibox/{rel}")
@@ -205,6 +205,12 @@ def realize(box: Box, case: dict, ctx: Ctx, canary: str) -> Realized:
         box.extra_env["AIBOX_TEST_DR_CA_FILE"] = pki[0]
         if box.dropped:
             box.chown_tree(pki_dir)
+    if op and seed_record:
+        # doctor@v3 testSeams operator.drift (DR-S4): a record of a start_environment of this environment whose inputDigest differs (drift) or
+        # equals (no drift) the digest of the final definition, and whose confirmed `up` effect names the container that the fake discover returns
+        seed_creation_record(box, "op-drift", box.facts["containers"][0]["id"], None if op["drift"] else current_digest(box))
+        if box.dropped:
+            box.chown_tree(box.base)
     return r
 
 
@@ -281,10 +287,24 @@ def seed_running_record(box: Box, oid: str) -> None:
 
 
 def current_digest(box: Box) -> str:
-    """The input digest that inspect_workspace gives for the project of the box (operation-core@v1; doctor@v3 DR-052)."""
-    res = box.aibox(["inspect", "--context", "local", "--project", box.root, "--format", "json"], env=box.env())
+    """The input digest that the lifecycle binds to the environment (environment-lifecycle@v2: the definition files, the policy binding and the
+    launcher), as `aibox status` gives it for the project of the box. The calls of this probe are not those of the run under test."""
+    box.write_facts()
+    box.write_policy()
+    if box.dropped:
+        box.chown_tree(box.base)
+    res = box.aibox(["status", "--context", "operator", "--project", box.root, "--runtime-context", "fake", "--policy", box.policy_path,
+                     "--format", "json", "--request-id", "seed"], env=box.env())
+    for name in ("calls.log", "unexpected.log"):
+        try:
+            os.unlink(os.path.join(box.sdir, name))
+        except OSError:
+            pass
     doc, _ = parse_envelope(res.out)
-    return (doc or {}).get("inputDigest") or (doc or {}).get("data", {}).get("inputDigest") or "sha256:" + "0" * 64
+    dg = (doc or {}).get("inputDigest")
+    if not dg:
+        raise RuntimeError(f"the input digest of the environment cannot be read: exit {res.exit} {res.out[:200]} {res.err[:200]}")
+    return dg
 
 
 def seed_creation_record(box: Box, oid: str, container: str, digest: str | None = None) -> None:

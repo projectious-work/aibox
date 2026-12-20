@@ -74,6 +74,8 @@ class Registry:
                         self.send_header("Content-Length", "0"); self.end_headers(); return
                 if st == "slow":
                     time.sleep(8)
+                if st == "slow4":
+                    time.sleep(4)
                 if st == "garbage":
                     body = b"<html>not a manifest</html>"
                 elif st == "large":

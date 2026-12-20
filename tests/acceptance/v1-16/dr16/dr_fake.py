@@ -29,6 +29,13 @@ def main(role: str, sdir: str, launcher: str) -> None:
             if f["devcontainerCli"] == "crashed":
                 sys.stderr.write("devcontainer: crashed\n")
                 sys.exit(1)
+            if f.get("endlessOutput"):
+                chunk = b"x" * 65536
+                try:
+                    while True:
+                        os.write(1, chunk)
+                except OSError:
+                    os._exit(0)
             out = {"pinned": "0.89.0", "other": "0.88.0"}.get(f["devcontainerCli"], "0.89.0") + "\n"
     else:
         a = args

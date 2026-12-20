@@ -12,6 +12,7 @@ from pathlib import Path
 from . import contract as C
 from .box import Box, OBSERVED_AT
 from .cases import compare_findings, new_case_box, case_argv, run_case, add_mounts
+from . import straced
 from .core import (Ctx, journey, run, parse_envelope, check_result_errors, envelope_errors, snapshot, snap_diff, schema_errors)
 
 import doctor_reference as D  # noqa: E402  (scripts/spec, the contract's reference model)
@@ -217,6 +218,31 @@ def children_ok(box, context):
     return once and kinds == sorted(kinds), ch
 
 
+def strace_off(ctx) -> str | None:
+    """The reason why the syscall proof cannot run here, or None. Probed once for each journey run."""
+    if "strace_reason" not in ctx.notes:
+        ctx.notes["strace_reason"] = straced.available(ctx.t.strace, str(ctx.t.work)) or ""
+    return ctx.notes["strace_reason"] or None
+
+
+def trace_case(ctx, cid, box, case, real, argv, env):
+    """J-DR-05 under strace (doctor@v3 readOnly): no write, no change of the file system, no credential source opened, no network but the fake."""
+    tdir = os.path.join(box.base, "trace")
+    os.makedirs(tdir, mode=0o777, exist_ok=True)
+    os.chmod(tdir, 0o777)
+    log = os.path.join(tdir, "journal.log")
+    exe = ctx.t.aibox_seams
+    res = run(box.prefix() + straced.command(ctx.t.strace, log, [exe] + list(argv)), env=env, cwd=box.root, timeout=ctx.t.timeout)
+    if not os.path.exists(log):
+        ctx.check(False, f"{cid}: the strace journal exists", (res.exit, res.err[:200]))
+        return
+    port = real.registry.port if real.registry is not None and not case["request"].get("offline", True) and case["context"] == "operator" else None
+    bad, calls = straced.violations(log, allowed_write=[os.path.join(box.state, "aibox/logs"), "/dev/null", tdir], credentials=list(real.cred_paths), registry_port=port)
+    ctx.check(calls > 50, f"{cid}: the syscall journal holds the run ({calls} calls)", calls)
+    ctx.check(not bad, f"{cid}: under strace no write, no change of the file system, no credential source opened, no network but the registry fake", bad[:4])
+    ctx.check(res.exit is not None, f"{cid}: the traced run ended")
+
+
 @journey("J-DR-05")
 def j05(ctx: Ctx):
     ctx.need(ctx.t.aibox_seams, "--aibox-seams")
@@ -250,6 +276,8 @@ def j05(ctx: Ctx):
         scan(ctx, f"{cid} stderr", res1.err)
         for s in real.skips:
             ctx.skip(f"{cid}: {s.split(':')[0]}", s)
+        if ctx.t.strace and not strace_off(ctx):
+            trace_case(ctx, cid, box, case, real, argv, env)
         if cid.startswith("c26"):
             ctx.check(res1.exit is not None and res1.seconds < 15 and res2.seconds < 15, f"{cid}: the FIFO case finishes (took {res1.seconds}s; the contract says under 1 s, judged generously at 15 s)", (res1.seconds, res2.seconds))
             ctx.notes["fifoSeconds"] = [res1.seconds, res2.seconds]
@@ -275,10 +303,10 @@ def j05(ctx: Ctx):
         scan(ctx, f"hooks {context} stderr", r.err)
         if os.path.exists(logf):
             scan(ctx, f"hooks {context} log file", Path(logf).read_text())
-    if ctx.t.strace:
-        ctx.skip("strace proof", "strace is given but the syscall journal check is made by J-DR-14 and the host script")
-    else:
-        ctx.skip("strace proof of reads and writes", "strace is not available in this image (READINGS DR-R3); the snapshot proof stands alone")
+    if not ctx.t.strace:
+        ctx.skip("strace proof of reads and writes", "strace is not given (READINGS DR-R3); the snapshot proof stands alone")
+    elif strace_off(ctx):
+        ctx.skip("strace proof of reads and writes", strace_off(ctx))
 
 
 # ---------------------------------------------------------------------------------------------------------------------
@@ -309,7 +337,9 @@ def j06(ctx: Ctx):
 
 
 def stall(ctx, how):
-    """A stalled operator probe: --timeout gives 124, SIGINT gives 130; no finding, an unchanged tree."""
+    """A stalled operator probe. doctor@v3 DR-044: each probe has its own bound of 5 seconds and a probe that reaches it is `unavailable`
+    `probe_failed`; the run goes on and every finding that was made is returned, so --timeout 2 (less than the bound) starts no probe and
+    answers inside the limit, and the default limit answers after the bound of each probe that was started. SIGINT still gives 130 with no finding."""
     case = C.case("c20-operator-healthy")
     box = Box(ctx.t, "stall" + how[:2], project=case["project"])
     ctx.cleanups.append(box.cleanup)
@@ -320,6 +350,7 @@ def stall(ctx, how):
     env = box.env()
     if ctx.t.hint:
         env["DR16_CASE"] = "c20-operator-healthy"
+    t0 = time.monotonic()
     p = subprocess.Popen(box.prefix() + [ctx.t.aibox_seams] + argv, env=env, cwd=box.root, stdout=subprocess.PIPE, stderr=subprocess.PIPE, start_new_session=True)
     if how == "cancel":
         end = time.monotonic() + 30
@@ -332,11 +363,20 @@ def stall(ctx, how):
         os.killpg(p.pid, signal.SIGKILL)
         out, err = p.communicate()
         p.returncode = None
+    took = time.monotonic() - t0
     doc, prob = parse_envelope(out.decode("utf-8", "replace"))
-    want = 124 if how == "timeout" else 130
-    ctx.eq(p.returncode, want, f"{how}: exit {want}")
-    ctx.check(doc is not None and (doc.get("error") or {}).get("code") == ("operation_timeout" if how == "timeout" else "operation_cancelled") and "data" not in doc,
-              f"{how}: error code and no finding", doc)
+    if how == "cancel":
+        ctx.eq(p.returncode, 130, "cancel: exit 130")
+        ctx.check(doc is not None and (doc.get("error") or {}).get("code") == "operation_cancelled" and "data" not in doc, "cancel: error code and no finding", doc)
+    else:
+        fs = (doc or {}).get("data", {}).get("findings", [])
+        ctx.check(doc is not None and doc.get("outcome") == "succeeded" and p.returncode in (0, 4, 6), "stalled probes: the run answers with the outcome succeeded, not with a timeout", (p.returncode, prob))
+        ctx.check(took < 2.5, f"--timeout 2: the answer comes inside the limit (took {took:.1f}s)", took)
+        ctx.check(any(f["code"] == "project.definition" and f["status"] == "passed" for f in fs), "stalled probes: the findings that were made are not lost (project.definition)", [(f["code"], f["status"]) for f in fs][:4])
+        probes = [f for f in fs if f["status"] == "unavailable"]
+        ctx.check(probes and all(f["message"].startswith("[probe_failed]") for f in probes), "stalled probes: unavailable with the reason probe_failed", [(f["code"], f["message"][:30]) for f in probes][:4])
+        ctx.eq(box.calls(), [], "--timeout 2: no probe is started where the remaining time is shorter than its bound")
+        ctx.check(doc["data"]["complete"] is False if doc else False, "stalled probes: complete is false")
     ctx.eq(snap_diff(before["project"], tree_state(box)["project"]), [], f"{how}: the project tree is unchanged")
     ctx.eq(snap_diff(before["home"], tree_state(box)["home"]), [], f"{how}: the home tree is unchanged")
 

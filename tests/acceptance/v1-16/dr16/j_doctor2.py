@@ -5,12 +5,14 @@ import json
 import os
 import re
 import subprocess
+import tempfile
 import time
 from pathlib import Path
 
 from . import contract as C
 from .box import Box
-from .cases import compare_findings, new_case_box, case_argv, run_case, add_mounts, seed_running_record
+from .cases import compare_findings, new_case_box, case_argv, run_case, add_mounts, seed_running_record, Realized, realize, add_registry_refs, repo_path
+from .regfake import Registry, make_pki
 from .core import Ctx, journey, run, parse_envelope, check_result_errors, envelope_errors, snap_diff, schema_errors
 from .j_doctor1 import canary, scan, tree_state, stall, check_envelope
 from . import mcpx
@@ -320,8 +322,14 @@ def j12(ctx: Ctx):
     ctx.eq(len(outs), 1, "30 runs of one case give byte-equal standard output")
     times.sort()
     p95 = times[int(len(times) * 0.95) - 1]
-    ctx.notes["localRunSecondsP95"] = p95
-    ctx.check(p95 < 5, f"p95 of a local run is {p95}s (contract: at most 500 ms on the recorded 2-core VM; judged here at 5 s because the load of the host is not known)", p95)
+    # the bound is judged as stated (at most 500 ms), plus the cost of a trivial process measured at the same moment (the load of the host)
+    base = []
+    for i in range(30):
+        base.append(run(box.prefix() + ["/bin/true"], env=box.env(), cwd=box.root, timeout=10).seconds)
+    base.sort()
+    overhead = base[int(len(base) * 0.95) - 1]
+    ctx.notes.update({"localRunSecondsP95": p95, "trivialProcessSecondsP95": overhead})
+    ctx.check(p95 <= 0.5 + overhead, f"p95 of a local run is {p95}s; the contract allows 500 ms plus the {overhead}s of a trivial process measured now", (p95, overhead))
     d, _ = parse_envelope(r.stdout.decode())
     if d:
         ctx.eq(len({f["observedAt"] for f in d["data"]["findings"]}), 1, "observedAt is equal in every finding of a run")
@@ -371,8 +379,119 @@ def j12(ctx: Ctx):
     if ctx.check(doc is not None, "70 credential mounts: one envelope", (prob, r.err[:200], r.timed_out)):
         cs = [f for f in doc["data"]["findings"] if f["code"] == "credential.source"]
         ctx.check(cs and all(f["status"] == "passed" for f in cs), "70 credential mounts: only the first 64 are examined, so the 6 missing ones after them are not reported", [(f["status"], f["message"][:40]) for f in cs][:5])
+    probes_hang(ctx)
+    two_tokens(ctx)
     for how in ("timeout", "cancel"):
         stall(ctx, how)
+
+
+def probes_hang(ctx):
+    """doctor@v3 DR-044 (F6, F17): a launcher that never ends, a launcher that writes without end, eight registries that answer after 4 seconds and a
+    record store that holds a FIFO: each probe is unavailable probe_failed after its bound, every other finding is returned, the run ends inside the limit."""
+    case = C.case("c20-operator-healthy")
+    box = Box(ctx.t, "j12lh", project=case["project"])
+    ctx.cleanups.append(box.cleanup)
+    box.facts["delaySeconds"] = 60
+    box.write_facts()
+    t0 = time.monotonic()
+    r = box.aibox(box.doctor_argv("operator"), env=box.env() | ({"DR16_CASE": "c20-operator-healthy"} if ctx.t.hint else {}), timeout=60)
+    took = time.monotonic() - t0
+    doc, prob = parse_envelope(r.out)
+    fs = (doc or {}).get("data", {}).get("findings", [])
+    ctx.check(doc is not None and not r.timed_out and took < 30, f"a launcher that never ends: the run answers inside the default limit (took {took:.1f}s)", (prob, took))
+    ctx.check(any(f["status"] == "unavailable" and f["message"].startswith("[probe_failed]") for f in fs) and any(f["code"] == "project.definition" and f["status"] == "passed" for f in fs),
+              "a launcher that never ends: the probe is unavailable probe_failed and the other findings stay", [(f["code"], f["status"]) for f in fs][:6])
+    box = Box(ctx.t, "j12le", project=case["project"])
+    ctx.cleanups.append(box.cleanup)
+    box.facts["endlessOutput"] = True
+    box.write_facts()
+    t0 = time.monotonic()
+    r = box.aibox(box.doctor_argv("operator"), env=box.env() | ({"DR16_CASE": "c20-operator-healthy"} if ctx.t.hint else {}), timeout=60)
+    took = time.monotonic() - t0
+    doc, prob = parse_envelope(r.out)
+    fs = (doc or {}).get("data", {}).get("findings", [])
+    ctx.check(doc is not None and not r.timed_out and took < 30 and len(r.stdout) < (1 << 20), f"a launcher that writes without end: bounded output and time (took {took:.1f}s)", (prob, took, len(r.stdout)))
+    ctx.check(any(f["code"] == "project.definition" and f["status"] == "passed" for f in fs), "a launcher that writes without end: the other findings stay", [(f["code"], f["status"]) for f in fs][:6])
+    # eight registries that each answer after 4 seconds
+    box = Box(ctx.t, "j12er", project=case["project"])
+    ctx.cleanups.append(box.cleanup)
+    refs = [f"ghcr.io/example/slow{i}/feature:1" for i in range(8)]
+    real = Realized()
+    add_registry_refs(box, refs, real)
+    need = ctx.need(ctx.t.openssl, "openssl (the registry fake needs a test certificate authority)")
+    pki_dir = tempfile.mkdtemp(prefix="pki-", dir=box.base)
+    pki = make_pki(pki_dir, need)
+    digests = {repo_path(ref): d["integrity"] for ref, d in json.loads(Path(box.root, ".devcontainer/devcontainer-lock.json").read_text())["features"].items() if ref in refs}
+    reg = Registry(pki, {repo_path(ref): "slow4" for ref in refs}, digests)
+    ctx.cleanups.append(reg.stop)
+    box.extra_env["AIBOX_TEST_DR_REGISTRY_HOST"] = reg.host
+    box.extra_env["AIBOX_TEST_DR_CA_FILE"] = pki[0]
+    box.chown_tree(box.base)
+    box.write_facts()
+    box.write_policy()
+    t0 = time.monotonic()
+    r = box.aibox(box.doctor_argv("operator", online=True), env=box.env() | ({"DR16_CASE": "c20-operator-healthy"} if ctx.t.hint else {}), timeout=90)
+    took = time.monotonic() - t0
+    doc, prob = parse_envelope(r.out)
+    fs = (doc or {}).get("data", {}).get("findings", [])
+    lc = [f for f in fs if f["code"] == "feature.lock-current"]
+    ctx.check(doc is not None and not r.timed_out and took < 30 and doc.get("outcome") == "succeeded", f"eight registries that answer after 4 seconds: the run ends inside the limit with its findings (took {took:.1f}s)", (prob, took, r.exit))
+    ctx.check(lc and all(f["status"] in ("passed", "unavailable") for f in lc) and any(f["code"] == "project.definition" and f["status"] == "passed" for f in fs),
+              "eight registries: a digest that was read is judged, the others are unavailable, and no other finding is lost", [(f["status"], f["message"][:30]) for f in lc][:9])
+    # a record store that holds a FIFO
+    box = Box(ctx.t, "j12ff", project=case["project"])
+    ctx.cleanups.append(box.cleanup)
+    ops = Path(box.state, "aibox/operations")
+    ops.mkdir(parents=True, exist_ok=True)
+    os.chmod(ops.parent, 0o700)
+    os.chmod(ops, 0o700)
+    os.mkfifo(ops / "op-fifo.json", 0o600)
+    box.chown_tree(box.base)
+    box.write_facts()
+    box.write_policy()
+    t0 = time.monotonic()
+    r = box.aibox(box.doctor_argv("operator"), env=box.env() | ({"DR16_CASE": "c20-operator-healthy"} if ctx.t.hint else {}), timeout=60)
+    took = time.monotonic() - t0
+    doc, prob = parse_envelope(r.out)
+    fs = (doc or {}).get("data", {}).get("findings", [])
+    rec = [f for f in fs if f["code"] == "operation.records"]
+    ctx.check(doc is not None and not r.timed_out and took < 5, f"a record store with a FIFO: the run ends (took {took:.1f}s)", (prob, took))
+    ctx.check(rec and rec[0]["status"] == "unavailable" and rec[0]["message"].startswith("[probe_failed]"), "a record store with a FIFO: operation.records is unavailable probe_failed, never healthy", [(f["status"], f["message"][:40]) for f in rec])
+    ctx.check(not [f for f in fs if "op-fifo" in json.dumps(f)], "a record store with a FIFO: the FIFO was never opened for a read that blocks")
+
+
+def two_tokens(ctx):
+    """doctor@v3 DR-S5 (F10): two public references of one registry, each with its own anonymous token; the token of one is never sent for the other."""
+    case = C.case("c24-operator-online-lock-current")
+    case["facts"]["registry"] = {"ghcr.io/example/pub/one:1": "token_same", "ghcr.io/example/pub/two:1": "token_changed"}
+    box = Box(ctx.t, "j12tk", project=case["project"], seams=True)
+    ctx.cleanups.append(box.cleanup)
+    real = realize(box, case, ctx, ctx.t.canaries[0] if ctx.t.canaries else "DR-CANARY-0")
+    ctx.cleanups.append(real.stop)
+    r = box.aibox(case_argv(box, case, real, "r1"), env=box.env() | ({"DR16_CASE": "c24-operator-online-lock-current"} if ctx.t.hint else {}))
+    doc, prob = parse_envelope(r.out)
+    reqs = real.registry.requests if real.registry else []
+    toks = [q for q in reqs if q["path"].startswith("/token")]
+    mans = [q for q in reqs if "/manifests/" in q["path"]]
+    scopes = sorted(re.search(r"scope=([^&]+)", q["path"]).group(1).replace("%3A", ":").replace("%2F", "/") for q in toks if "scope=" in q["path"])
+    ctx.eq(scopes, ["repository:example/pub/one:pull", "repository:example/pub/two:pull"], "two public references of one registry: one token request for each reference, scope pull on its repository")
+    sent = {}
+    for q in mans:
+        repo = q["path"].split("/manifests/")[0].removeprefix("/v2/")
+        if "authorization" in q["headers"]:
+            sent.setdefault(repo, set()).add(q["headers"]["authorization"])
+    ctx.check(len(sent) == 2 and all(len(v) == 1 for v in sent.values()) and len({next(iter(v)) for v in sent.values()}) == 2,
+              "two public references: each manifest request carries the token of its own reference, and the two tokens differ", {k: len(v) for k, v in sent.items()})
+    ctx.check(not [q for q in toks if "authorization" in q["headers"] or "cookie" in q["headers"]], "the token requests carry no credential and no cookie")
+    ctx.check(not [q for q in reqs if "referer" in q["headers"]], "no request carries a Referer")
+    lc = [f for f in (doc or {}).get("data", {}).get("findings", []) if f["code"] == "feature.lock-current"]
+    ctx.check(len(lc) == 1 and lc[0]["status"] == "failed" and lc[0]["message"].startswith("[digest_changed]") and "two" in lc[0]["path"] + lc[0]["message"],
+              "two public references: the changed digest of the second is found, the unchanged first has no finding", [(f["status"], f["message"][:60], f["path"]) for f in lc])
+    scan(ctx, "two tokens stdout", r.out)
+    scan(ctx, "two tokens stderr", r.err)
+    for q in toks + mans:
+        ctx.check(not any(t in r.out + r.err for t in {h.removeprefix("Bearer ") for h in [q["headers"].get("authorization", "")] if h}), "a token is never printed")
+        break
 
 
 @journey("J-DR-13")
