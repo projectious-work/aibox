@@ -1,0 +1,5 @@
+{
+  "newId": "k9s-copy",
+  "version": "0.50.0",
+  "note": "The exemplar is kubernetes/k9s as of the base commit of this specification; the live source may have moved on, the recipe applies to it all the same."
+}

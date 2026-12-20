@@ -1,0 +1,27 @@
+{
+  "schemaVersion": "aibox.doctor-case/v1",
+  "id": "c25-registry-online-states",
+  "description": "The online check in the operator context: a changed digest, an unreachable registry, a registry that needs authentication, and one unchanged reference.",
+  "context": "operator",
+  "project": "projects/ok",
+  "request": {
+    "offline": false
+  },
+  "facts": {
+    "inContainer": false,
+    "registry": {
+      "ghcr.io/projectious-work/aibox-features/zig/zig:1": "changed",
+      "ghcr.io/example/unreachable/feature:1": "unreachable",
+      "ghcr.io/example/private/feature:1": "auth_required",
+      "ghcr.io/example/same/feature:1": "same"
+    },
+    "operator": {
+      "devcontainerCli": "pinned",
+      "engine": "up",
+      "endpoint": "same",
+      "environments": 1,
+      "drift": false,
+      "interrupted": []
+    }
+  }
+}

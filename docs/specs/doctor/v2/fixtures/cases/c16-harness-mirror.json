@@ -1,0 +1,48 @@
+{
+  "schemaVersion": "aibox.doctor-case/v1",
+  "id": "c16-harness-mirror",
+  "description": "Harness findings mirrored from the inspection result.",
+  "context": "local",
+  "project": "projects/ok",
+  "request": {
+    "offline": true
+  },
+  "facts": {
+    "inContainer": true,
+    "markers": {
+      "terminal": {
+        "compatible": true
+      },
+      "theme": {
+        "compatible": true
+      },
+      "preview": {
+        "compatible": true
+      }
+    },
+    "generationCurrent": true,
+    "selectedFeatureIds": [
+      "local/k9s-copy",
+      "zig/zig"
+    ],
+    "installedFeatures": [
+      "local/k9s-copy",
+      "zig/zig"
+    ],
+    "cgroup": {
+      "memoryMiB": 300,
+      "oomKills": 0,
+      "processes": 40
+    },
+    "harnessFindings": [
+      "launch_requested_not_installed",
+      "installed_not_launched",
+      "home_not_persistent",
+      "runtime_endpoint_visible"
+    ],
+    "settings": {
+      "effectiveConfig": [],
+      "failure": null
+    }
+  }
+}

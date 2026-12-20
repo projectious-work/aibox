@@ -1,0 +1,30 @@
+// Fixture definition (JSON with comments).
+{
+  "name": "ok",
+  "image": "mcr.microsoft.com/devcontainers/base:debian",
+  "features": {
+    "./features/k9s-copy": {
+      "version": "0.50.0"
+    },
+    "ghcr.io/projectious-work/aibox-features/zig/zig:1": {
+      "version": "0.17.0"
+    },
+    "ghcr.io/devcontainers/features/hugo@sha256:0478721f1106c2a631a90181bac7efc77767a3903eb9220687bff8a14e940fa7": {}
+  },
+  "mounts": [
+    "type=bind,source=${localWorkspaceFolder}/data,target=/data"
+  ],
+  "customizations": {
+    "aibox": {
+      "schemaVersion": "1",
+      "workspace": {
+        "theme": "nord"
+      },
+      "diagnostics": {
+        "memory_mib_warn": 1024,
+        "oom_kill_warn": 1,
+        "process_count_warn": 500
+      }
+    }
+  }
+}

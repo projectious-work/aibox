@@ -1,0 +1,14 @@
+{
+  "features": {
+    "ghcr.io/projectious-work/aibox-features/zig/zig:1": {
+      "version": "1.0.0",
+      "resolved": "ghcr.io/projectious-work/aibox-features/zig/zig:1@sha256:509330822ea32bcee14a98fc743de8101f5bbcf80ad34a6c4843514ff7a4f513",
+      "integrity": "sha256:509330822ea32bcee14a98fc743de8101f5bbcf80ad34a6c4843514ff7a4f513"
+    },
+    "ghcr.io/devcontainers/features/hugo@sha256:0478721f1106c2a631a90181bac7efc77767a3903eb9220687bff8a14e940fa7": {
+      "version": "1.0.0",
+      "resolved": "ghcr.io/devcontainers/features/hugo@sha256:0478721f1106c2a631a90181bac7efc77767a3903eb9220687bff8a14e940fa7",
+      "integrity": "sha256:279ad19b11d54006e83e3f8538e325b4547bcf75216fdda304243cea77efef41"
+    }
+  }
+}

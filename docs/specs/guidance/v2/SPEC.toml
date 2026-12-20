@@ -1,0 +1,13 @@
+# Frozen 2026-12-20 by the integration owner under the owner's delegated approval of 2026-12-04; the owner may veto. guidance@v2 after the first
+# integration of V1-16 with the acceptance suite (reviews/v116-int1-triage.md). Complete copy of version 1 with the changes listed in CHANGES.md;
+# version 1 stays frozen and is superseded in full. The decisions below the owner's delegated approval are decisions of the integration owner,
+# not answers of the owner; they are listed in overview.md (Decisions).
+slug = "guidance"
+kind = "feature"
+version = 2
+supersedes = "guidance@v1"
+basis = ["architecture@v1"]
+status = "frozen"
+roadmap = ["V1-16"]
+issues = []
+decisions = []
