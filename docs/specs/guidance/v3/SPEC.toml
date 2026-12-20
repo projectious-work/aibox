@@ -7,6 +7,6 @@ version = 3
 supersedes = "guidance@v2"
 basis = ["architecture@v1"]
 status = "frozen"
-roadmap = ["V1-16", "V1-20"]
+roadmap = ["V1-20"]
 issues = []
 decisions = []

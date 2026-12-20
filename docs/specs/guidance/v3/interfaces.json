@@ -13,7 +13,7 @@
       "terminal-workspace@v2",
       "workspace-theme@v1",
       "workspace-preview@v1",
-      "audio-bridge@v1",
+      "audio-bridge@v2",
       "harness-state@v2",
       "doctor@v3",
       "v0-migration@v1"
@@ -356,7 +356,7 @@
       "doctorCodes": [
         "audio.delegated"
       ],
-      "spec": "audio-bridge@v1",
+      "spec": "audio-bridge@v2",
       "page": "docs-site/content/docs/guides/audio.md"
     },
     "doctor": {

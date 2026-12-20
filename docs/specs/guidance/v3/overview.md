@@ -1,6 +1,6 @@
 # Guidance: overview (version 3)
 
-This file is not normative. The contract is `requirements.md`, `interfaces.json`, `journeys.md`, `schemas/` and `fixtures/`. This version is **frozen** (2026-12-20); it supersedes `guidance@v2` in full and is a complete copy (`CHANGES.md` lists the differences) for roadmap phases V1-16 and V1-20. Its companion is `doctor@v3`, whose remediation texts point at the guides defined here.
+This file is not normative. The contract is `requirements.md`, `interfaces.json`, `journeys.md`, `schemas/` and `fixtures/`. This version is **frozen** (2026-12-20); it supersedes `guidance@v2` in full and is a complete copy (`CHANGES.md` lists the differences) for roadmap phase V1-20 (V1-16 keeps `guidance@v2`). Its companion is `doctor@v3`, whose remediation texts point at the guides defined here.
 
 ## Goal
 
@@ -78,12 +78,12 @@ Decisions of the integration owner under the owner's delegated approval of 2026-
 - **V2-2 (GD-S1 to GD-S5).** The host evidence example shows 14 guides; `examples` of the front matter is a list of `{command, exit}`; the generator and the case where it lints are named; the archive URL pattern of the exemplar is stated; the variant `manifest-not-edited` is the adapted tree with the manifest of the source unedited, and its golden gains `feature.manifest` `id_mismatch`.
 - **V2-3 (layout).** `$id` and the paths carry `docs/specs`; the frozen version 1 keeps the former prefix.
 - **V3-1 (G2 of `v0-migration@v1`).** The guide `migration` is declared with the sections of GD-010 and the content of MG-120 (GD-058) and leaves the reserved topics; the owner answer Q4 of version 1 (reserved and absent) held for roadmap phase V1-16 and is not changed for the other four topics.
-- **V3-2 (open, unchanged).** The topic `audio`, AU-084 and `audio-bridge@v1` are exactly as in version 2; the open question of the owner about them is not answered here.
+- **V3-2 (open, unchanged).** The topic `audio` is exactly as in version 2; AU-084 of `audio-bridge@v2` allows the read-only guide `aibox://guides/v1/audio`; nothing else about audio changes.
 - **V3-3 (layout).** The lint grammar is generated from `operator-interface@v5` `cli`, which lists the commands `migrate preview`, `migrate apply` and `migrate rollback`; the companion is `doctor@v3`.
 
 ## Approval
 
-- **Version 3:** frozen 2026-12-20 for V1-20 (and V1-16, whose catalog it extends) by the integration owner under the owner's delegated approval of 2026-12-04, not an answer of the owner; the owner may veto. The change is listed in `CHANGES.md`. The owner answers of version 1 stand unchanged.
+- **Version 3:** frozen 2026-12-20 for V1-20 by the integration owner under the owner's delegated approval of 2026-12-04, not an answer of the owner; the owner may veto. The change is listed in `CHANGES.md`. The owner answers of version 1 stand unchanged.
 
 - **Version 2:** frozen 2026-12-20 for V1-16 under the owner's delegated approval (2026-12-04) by the integration owner, after the first integration of the implementation with the acceptance suite (`reviews/v116-int1-triage.md`). The corrections listed in `CHANGES.md` are decisions of the integration owner, not answers of the owner; the owner may veto. The owner answers of version 1 stand unchanged.
 

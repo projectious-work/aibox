@@ -373,7 +373,7 @@ def run(root=root, v2=False):
     # words that must not survive the review
     allmd = reqs + jr + text("overview.md") + json.dumps(iface)
     assert "2026-07-28" not in json.dumps(iface["protocol"]["claimed"])
-    import tomllib; meta = tomllib.loads(text("SPEC.toml")); assert (meta["decisions"] or ver == "v5") and meta["roadmap"] == ({"v3": ["V1-12"], "v4": ["V1-16"], "v5": ["V1-16", "V1-20"]}.get(ver) or (["V1-11"] if v2 else ["V1-09"])), "decisions recorded"
+    import tomllib; meta = tomllib.loads(text("SPEC.toml")); assert (meta["decisions"] or ver == "v5") and meta["roadmap"] == ({"v3": ["V1-12"], "v4": ["V1-16"], "v5": ["V1-20"]}.get(ver) or (["V1-11"] if v2 else ["V1-09"])), "decisions recorded"
     fz = root / "FREEZE.sha256"
     if meta["status"] == "frozen":
         got = {}

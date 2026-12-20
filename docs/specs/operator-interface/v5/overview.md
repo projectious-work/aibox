@@ -1,6 +1,6 @@
 # Operator interface: overview (version 5)
 
-Version 5 is **frozen** (2026-12-20) for the roadmap phases V1-16 and V1-20: it registers the migrate operations of `v0-migration@v1`, adopts the guide set of `guidance@v3`, states the reduced start of `mcp serve` with a rejected user settings file and carries the corrections that the verification of V1-16 asked for; see `CHANGES.md` for its deltas against version 4 and `## Decisions` below. The text below is that of earlier versions and is kept for the parts that did not change.
+Version 5 is **frozen** (2026-12-20) for roadmap phase V1-20 (V1-16 stays on version 4 and implements none of it): it registers the migrate operations of `v0-migration@v1`, adopts the guide set of `guidance@v3`, states the reduced start of `mcp serve` with a rejected user settings file and carries the corrections that the verification of V1-16 asked for; see `CHANGES.md` for its deltas against version 4 and `## Decisions` below. The text below is that of earlier versions and is kept for the parts that did not change.
 
 Version 4 was **frozen** (2026-12-15), the minimal companion of `doctor@v1` and `guidance@v1` (roadmap V1-16); see `CHANGES.md` for its deltas against version 3. The text below is that of earlier versions and is kept for the parts that did not change.
 

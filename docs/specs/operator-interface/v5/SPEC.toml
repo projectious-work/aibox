@@ -7,6 +7,6 @@ version = 5
 status = "frozen"
 supersedes = "operator-interface@v4"
 basis = ["architecture@v1"]
-roadmap = ["V1-16", "V1-20"]
+roadmap = ["V1-20"]
 issues = []
 decisions = []

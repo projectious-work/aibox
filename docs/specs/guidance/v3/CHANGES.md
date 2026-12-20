@@ -1,6 +1,6 @@
 # guidance@v3: changes from v2
 
-Version 3 declares the guide `migration` for roadmap phase V1-20 (gap G2 of `v0-migration@v1`, frozen). It supersedes v2 in full: it is a complete copy, not a delta. Requirement, journey and fixture IDs are stable; one requirement (GD-058) is new and none is retired. The topic `audio`, the requirement AU-084 and `audio-bridge@v1` are exactly as in v2: the open question of the owner about them is not answered here. The change is a decision of the integration owner under the owner's delegated approval of 2026-12-04; it is not an answer of the owner, who may veto it. `kind = "feature"`, basis `architecture@v1`; the free-text decisions are in `overview.md` (Decisions) and `SPEC.toml`.
+Version 3 declares the guide `migration` for roadmap phase V1-20 (gap G2 of `v0-migration@v1`, frozen). It supersedes v2 in full: it is a complete copy, not a delta. Requirement, journey and fixture IDs are stable; one requirement (GD-058) is new and none is retired. The topic `audio`, the requirement AU-084 of `audio-bridge@v2` allows the read-only guide `aibox://guides/v1/audio`; nothing else about audio changes. The change is a decision of the integration owner under the owner's delegated approval of 2026-12-04; it is not an answer of the owner, who may veto it. `kind = "feature"`, basis `architecture@v1`; the free-text decisions are in `overview.md` (Decisions) and `SPEC.toml`.
 
 Why: `operator-interface@v4` OI-062 and `store.reserved` hold `migration` as a reserved topic that is answered as undeclared, while `v0-migration@v1` MG-120 requires the guide and says in its gap G2 that `guidance@v3` declares it with the sections of MG-120 and the migration reference named by workspace-customization@v1 WC-022 (the guide is that reference, `v0-migration@v1` H08). `operator-interface@v5` removes the topic from its reserved list and adopts the catalog below.
 
@@ -18,7 +18,7 @@ Why: `operator-interface@v4` OI-062 and `store.reserved` hold `migration` as a r
 
 ## Files
 
-Outside this directory: `scripts/spec/spec_paths.py` (`GUIDANCE_V3`; `GUIDANCE` stays version 2), `scripts/spec/guidance_reference.py` (`set_version`, `new()` and the guide `migration`, which is added only for version 3), `scripts/spec/check-guidance-fixtures.py` (checks version 2 and version 3; `goldens` writes version 3 unless 2 is named) and `roadmap.yaml` (`specs` of V1-16 and V1-20).
+Outside this directory: `scripts/spec/spec_paths.py` (`GUIDANCE_V3`; `GUIDANCE` stays version 2), `scripts/spec/guidance_reference.py` (`set_version`, `new()` and the guide `migration`, which is added only for version 3), `scripts/spec/check-guidance-fixtures.py` (checks version 2 and version 3; `goldens` writes version 3 unless 2 is named) and `roadmap.yaml` (`specs` of V1-20 only; V1-16 keeps `guidance@v2`).
 
 | File | Change |
 |---|---|
@@ -37,7 +37,7 @@ Outside this directory: `scripts/spec/spec_paths.py` (`GUIDANCE_V3`; `GUIDANCE` 
 
 ## Not changed
 
-Every other guide, template, limit, lint rule, retrieval rule, the adaptation recipe and its goldens, the doctor linkage (the doctor code `project.legacy-v0` still names the guide `doctor`), the topic `audio` and AU-084.
+Every other guide, template, limit, lint rule, retrieval rule, the adaptation recipe and its goldens, the doctor linkage (the doctor code `project.legacy-v0` still names the guide `doctor`), the topic `audio` and AU-084 of `audio-bridge@v2`.
 
 ## Test impact
 
