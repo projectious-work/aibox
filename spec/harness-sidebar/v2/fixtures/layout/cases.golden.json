@@ -1,0 +1,132 @@
+{
+  "expanded-200x50": {
+    "state": "expanded",
+    "width": 30,
+    "reason": null
+  },
+  "expanded-120x40": {
+    "state": "expanded",
+    "width": 30,
+    "reason": null
+  },
+  "expanded-100x40": {
+    "state": "expanded",
+    "width": 30,
+    "reason": null
+  },
+  "expanded-80x40": {
+    "state": "expanded",
+    "width": 30,
+    "reason": null
+  },
+  "expanded-79x40": {
+    "state": "collapsed",
+    "width": 4,
+    "reason": "auto_collapsed"
+  },
+  "expanded-60x30": {
+    "state": "collapsed",
+    "width": 4,
+    "reason": "auto_collapsed"
+  },
+  "expanded-40x20": {
+    "state": "collapsed",
+    "width": 4,
+    "reason": "auto_collapsed"
+  },
+  "expanded-39x20": {
+    "state": "refused",
+    "width": 0,
+    "reason": "terminal_too_narrow"
+  },
+  "expanded-80x8": {
+    "state": "expanded",
+    "width": 30,
+    "reason": null
+  },
+  "expanded-80x7": {
+    "state": "refused",
+    "width": 0,
+    "reason": "terminal_too_small"
+  },
+  "collapsed-200x50": {
+    "state": "collapsed",
+    "width": 4,
+    "reason": null
+  },
+  "collapsed-120x40": {
+    "state": "collapsed",
+    "width": 4,
+    "reason": null
+  },
+  "collapsed-100x40": {
+    "state": "collapsed",
+    "width": 4,
+    "reason": null
+  },
+  "collapsed-80x40": {
+    "state": "collapsed",
+    "width": 4,
+    "reason": null
+  },
+  "collapsed-79x40": {
+    "state": "collapsed",
+    "width": 4,
+    "reason": null
+  },
+  "collapsed-60x30": {
+    "state": "collapsed",
+    "width": 4,
+    "reason": null
+  },
+  "collapsed-40x20": {
+    "state": "collapsed",
+    "width": 4,
+    "reason": null
+  },
+  "collapsed-39x20": {
+    "state": "refused",
+    "width": 0,
+    "reason": "terminal_too_narrow"
+  },
+  "collapsed-80x8": {
+    "state": "collapsed",
+    "width": 4,
+    "reason": null
+  },
+  "collapsed-80x7": {
+    "state": "refused",
+    "width": 0,
+    "reason": "terminal_too_small"
+  },
+  "expanded-w20-at-100": {
+    "state": "expanded",
+    "width": 20,
+    "reason": null
+  },
+  "expanded-w20-at-80": {
+    "state": "expanded",
+    "width": 20,
+    "reason": null
+  },
+  "expanded-w44-at-100": {
+    "state": "expanded",
+    "width": 40,
+    "reason": null
+  },
+  "expanded-w44-at-80": {
+    "state": "expanded",
+    "width": 32,
+    "reason": null
+  },
+  "expanded-w60-at-100": {
+    "state": "expanded",
+    "width": 40,
+    "reason": null
+  },
+  "expanded-w60-at-80": {
+    "state": "expanded",
+    "width": 32,
+    "reason": null
+  }
+}

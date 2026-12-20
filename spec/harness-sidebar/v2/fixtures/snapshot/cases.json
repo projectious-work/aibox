@@ -1,0 +1,1274 @@
+{
+  "description": "Inputs of the snapshot builder (SB-070 to SB-079): the panes as parsed from the listing, the records by key, the pin status of the sources and the clock.",
+  "cases": [
+    {
+      "id": "three-harnesses",
+      "now": 1796000000,
+      "pins": {
+        "claude-statusline": "verified"
+      },
+      "records": {
+        "session/%1": {
+          "schemaVersion": "aibox.sidebar-metrics/v1",
+          "source": "claude-statusline",
+          "harness": "claude",
+          "scope": "session",
+          "paneId": "%1",
+          "tmuxServerPid": 4242,
+          "observedAt": "2026-11-30T00:53:00Z",
+          "providerVersion": "2.1.5",
+          "metrics": {
+            "context": {
+              "usedTokens": 12345,
+              "windowTokens": 200000
+            }
+          }
+        },
+        "session/%2": {
+          "schemaVersion": "aibox.sidebar-metrics/v1",
+          "source": "claude-statusline",
+          "harness": "claude",
+          "scope": "session",
+          "paneId": "%2",
+          "tmuxServerPid": 4242,
+          "observedAt": "2026-11-30T00:46:40Z",
+          "providerVersion": "2.1.5",
+          "metrics": {
+            "context": {
+              "usedTokens": 150000,
+              "windowTokens": 200000
+            },
+            "usage": {
+              "totalTokens": 4200000
+            }
+          }
+        },
+        "account/claude": {
+          "schemaVersion": "aibox.sidebar-metrics/v1",
+          "source": "claude-statusline",
+          "harness": "claude",
+          "scope": "account",
+          "observedAt": "2026-11-30T00:53:00Z",
+          "providerVersion": "2.1.5",
+          "metrics": {
+            "fiveHour": {
+              "usedPercent": 42.4,
+              "resetsAt": "2026-11-30T03:03:20Z"
+            },
+            "weekly": {
+              "usedPercent": 7,
+              "resetsAt": "2026-12-04T16:00:00Z"
+            }
+          }
+        }
+      },
+      "panes": [
+        {
+          "paneId": "%1",
+          "windowId": "@1",
+          "windowWidth": 120,
+          "windowHeight": 40,
+          "serverPid": 4242,
+          "dead": 0,
+          "command": "claude",
+          "role": "harness",
+          "harness": "claude",
+          "attentionState": "working",
+          "updated": "1795999995",
+          "agent": "opus-4",
+          "message": ""
+        },
+        {
+          "paneId": "%2",
+          "windowId": "@1",
+          "windowWidth": 120,
+          "windowHeight": 40,
+          "serverPid": 4242,
+          "dead": 0,
+          "command": "claude",
+          "role": "harness",
+          "harness": "claude",
+          "attentionState": "question",
+          "updated": "1795999960",
+          "agent": "",
+          "message": "Allow Bash?"
+        },
+        {
+          "paneId": "%3",
+          "windowId": "@1",
+          "windowWidth": 120,
+          "windowHeight": 40,
+          "serverPid": 4242,
+          "dead": 0,
+          "command": "codex",
+          "role": "harness",
+          "harness": "codex",
+          "attentionState": "working",
+          "updated": "1795999300",
+          "agent": "gpt-5",
+          "message": ""
+        },
+        {
+          "paneId": "%4",
+          "windowId": "@1",
+          "windowWidth": 120,
+          "windowHeight": 40,
+          "serverPid": 4242,
+          "dead": 0,
+          "command": "aibox-tmux",
+          "role": "harness",
+          "harness": "aider",
+          "attentionState": "",
+          "updated": "",
+          "agent": "",
+          "message": ""
+        },
+        {
+          "paneId": "%5",
+          "windowId": "@1",
+          "windowWidth": 120,
+          "windowHeight": 40,
+          "serverPid": 4242,
+          "dead": 0,
+          "command": "bash",
+          "role": "shell",
+          "harness": "",
+          "attentionState": "",
+          "updated": "",
+          "agent": "",
+          "message": ""
+        },
+        {
+          "paneId": "%6",
+          "windowId": "@1",
+          "windowWidth": 120,
+          "windowHeight": 40,
+          "serverPid": 4242,
+          "dead": 0,
+          "command": "aibox-sidebar",
+          "role": "sidebar",
+          "harness": "",
+          "attentionState": "",
+          "updated": "",
+          "agent": "",
+          "message": ""
+        }
+      ]
+    },
+    {
+      "id": "no-panes",
+      "now": 1796000000,
+      "pins": {
+        "claude-statusline": "verified"
+      },
+      "records": {},
+      "panes": [
+        {
+          "paneId": "%1",
+          "windowId": "@1",
+          "windowWidth": 120,
+          "windowHeight": 40,
+          "serverPid": 4242,
+          "dead": 0,
+          "command": "bash",
+          "role": "shell",
+          "harness": "",
+          "attentionState": "",
+          "updated": "",
+          "agent": "",
+          "message": ""
+        }
+      ]
+    },
+    {
+      "id": "shared-account",
+      "now": 1796000000,
+      "pins": {
+        "claude-statusline": "verified"
+      },
+      "records": {
+        "session/%1": {
+          "schemaVersion": "aibox.sidebar-metrics/v1",
+          "source": "claude-statusline",
+          "harness": "claude",
+          "scope": "session",
+          "paneId": "%1",
+          "tmuxServerPid": 4242,
+          "observedAt": "2026-11-30T00:53:00Z",
+          "providerVersion": "2.1.5",
+          "metrics": {
+            "context": {
+              "usedTokens": 12345,
+              "windowTokens": 200000
+            }
+          }
+        },
+        "session/%2": {
+          "schemaVersion": "aibox.sidebar-metrics/v1",
+          "source": "claude-statusline",
+          "harness": "claude",
+          "scope": "session",
+          "paneId": "%2",
+          "tmuxServerPid": 4242,
+          "observedAt": "2026-11-30T00:53:00Z",
+          "providerVersion": "2.1.5",
+          "metrics": {
+            "context": {
+              "usedTokens": 12345,
+              "windowTokens": 200000
+            }
+          }
+        },
+        "account/claude": {
+          "schemaVersion": "aibox.sidebar-metrics/v1",
+          "source": "claude-statusline",
+          "harness": "claude",
+          "scope": "account",
+          "observedAt": "2026-11-30T00:53:00Z",
+          "providerVersion": "2.1.5",
+          "metrics": {
+            "fiveHour": {
+              "usedPercent": 42.4,
+              "resetsAt": "2026-11-30T03:03:20Z"
+            },
+            "weekly": {
+              "usedPercent": 7,
+              "resetsAt": "2026-12-04T16:00:00Z"
+            }
+          }
+        }
+      },
+      "panes": [
+        {
+          "paneId": "%1",
+          "windowId": "@1",
+          "windowWidth": 120,
+          "windowHeight": 40,
+          "serverPid": 4242,
+          "dead": 0,
+          "command": "claude",
+          "role": "harness",
+          "harness": "claude",
+          "attentionState": "idle",
+          "updated": "1795999900",
+          "agent": "",
+          "message": ""
+        },
+        {
+          "paneId": "%2",
+          "windowId": "@1",
+          "windowWidth": 120,
+          "windowHeight": 40,
+          "serverPid": 4242,
+          "dead": 0,
+          "command": "claude",
+          "role": "harness",
+          "harness": "claude",
+          "attentionState": "done",
+          "updated": "1795999997",
+          "agent": "",
+          "message": ""
+        }
+      ]
+    },
+    {
+      "id": "unqualified-source",
+      "now": 1796000000,
+      "pins": {
+        "claude-statusline": "unverified"
+      },
+      "records": {
+        "session/%1": {
+          "schemaVersion": "aibox.sidebar-metrics/v1",
+          "source": "claude-statusline",
+          "harness": "claude",
+          "scope": "session",
+          "paneId": "%1",
+          "tmuxServerPid": 4242,
+          "observedAt": "2026-11-30T00:53:00Z",
+          "providerVersion": "2.1.5",
+          "metrics": {
+            "context": {
+              "usedTokens": 12345,
+              "windowTokens": 200000
+            }
+          }
+        },
+        "session/%2": {
+          "schemaVersion": "aibox.sidebar-metrics/v1",
+          "source": "claude-statusline",
+          "harness": "claude",
+          "scope": "session",
+          "paneId": "%2",
+          "tmuxServerPid": 4242,
+          "observedAt": "2026-11-30T00:46:40Z",
+          "providerVersion": "2.1.5",
+          "metrics": {
+            "context": {
+              "usedTokens": 150000,
+              "windowTokens": 200000
+            },
+            "usage": {
+              "totalTokens": 4200000
+            }
+          }
+        },
+        "account/claude": {
+          "schemaVersion": "aibox.sidebar-metrics/v1",
+          "source": "claude-statusline",
+          "harness": "claude",
+          "scope": "account",
+          "observedAt": "2026-11-30T00:53:00Z",
+          "providerVersion": "2.1.5",
+          "metrics": {
+            "fiveHour": {
+              "usedPercent": 42.4,
+              "resetsAt": "2026-11-30T03:03:20Z"
+            },
+            "weekly": {
+              "usedPercent": 7,
+              "resetsAt": "2026-12-04T16:00:00Z"
+            }
+          }
+        }
+      },
+      "panes": [
+        {
+          "paneId": "%1",
+          "windowId": "@1",
+          "windowWidth": 120,
+          "windowHeight": 40,
+          "serverPid": 4242,
+          "dead": 0,
+          "command": "claude",
+          "role": "harness",
+          "harness": "claude",
+          "attentionState": "working",
+          "updated": "1795999995",
+          "agent": "",
+          "message": ""
+        }
+      ]
+    },
+    {
+      "id": "stale-and-expired",
+      "now": 1796000000,
+      "pins": {
+        "claude-statusline": "verified"
+      },
+      "collectionAgeSeconds": 11,
+      "records": {
+        "session/%1": {
+          "schemaVersion": "aibox.sidebar-metrics/v1",
+          "source": "claude-statusline",
+          "harness": "claude",
+          "scope": "session",
+          "paneId": "%1",
+          "tmuxServerPid": 4242,
+          "observedAt": "2026-11-30T00:48:19Z",
+          "providerVersion": "2.1.5",
+          "metrics": {
+            "context": {
+              "usedTokens": 12345,
+              "windowTokens": 200000
+            }
+          }
+        },
+        "account/claude": {
+          "schemaVersion": "aibox.sidebar-metrics/v1",
+          "source": "claude-statusline",
+          "harness": "claude",
+          "scope": "account",
+          "observedAt": "2026-11-29T23:46:40Z",
+          "providerVersion": "2.1.5",
+          "metrics": {
+            "fiveHour": {
+              "usedPercent": 42.4,
+              "resetsAt": "2026-11-30T03:03:20Z"
+            },
+            "weekly": {
+              "usedPercent": 7,
+              "resetsAt": "2026-12-04T16:00:00Z"
+            }
+          }
+        }
+      },
+      "panes": [
+        {
+          "paneId": "%1",
+          "windowId": "@1",
+          "windowWidth": 120,
+          "windowHeight": 40,
+          "serverPid": 4242,
+          "dead": 0,
+          "command": "claude",
+          "role": "harness",
+          "harness": "claude",
+          "attentionState": "working",
+          "updated": "1795999399",
+          "agent": "",
+          "message": ""
+        }
+      ]
+    },
+    {
+      "id": "hide-unknown",
+      "now": 1796000000,
+      "pins": {
+        "claude-statusline": "verified"
+      },
+      "settings": {
+        "enabled": true,
+        "width": 30,
+        "showUnknown": false
+      },
+      "records": {},
+      "panes": [
+        {
+          "paneId": "%1",
+          "windowId": "@1",
+          "windowWidth": 120,
+          "windowHeight": 40,
+          "serverPid": 4242,
+          "dead": 0,
+          "command": "claude",
+          "role": "harness",
+          "harness": "claude",
+          "attentionState": "working",
+          "updated": "1795999995",
+          "agent": "",
+          "message": ""
+        },
+        {
+          "paneId": "%2",
+          "windowId": "@1",
+          "windowWidth": 120,
+          "windowHeight": 40,
+          "serverPid": 4242,
+          "dead": 0,
+          "command": "aibox-tmux",
+          "role": "harness",
+          "harness": "aider",
+          "attentionState": "",
+          "updated": "",
+          "agent": "",
+          "message": ""
+        },
+        {
+          "paneId": "%3",
+          "windowId": "@1",
+          "windowWidth": 120,
+          "windowHeight": 40,
+          "serverPid": 4242,
+          "dead": 0,
+          "command": "aibox-tmux",
+          "role": "harness",
+          "harness": "pi",
+          "attentionState": "",
+          "updated": "",
+          "agent": "",
+          "message": ""
+        }
+      ]
+    },
+    {
+      "id": "stopped-and-error",
+      "now": 1796000000,
+      "pins": {
+        "claude-statusline": "verified"
+      },
+      "records": {},
+      "panes": [
+        {
+          "paneId": "%1",
+          "windowId": "@1",
+          "windowWidth": 120,
+          "windowHeight": 40,
+          "serverPid": 4242,
+          "dead": 0,
+          "command": "bash",
+          "role": "harness",
+          "harness": "codex",
+          "attentionState": "done",
+          "updated": "1795999940",
+          "agent": "",
+          "message": ""
+        },
+        {
+          "paneId": "%2",
+          "windowId": "@1",
+          "windowWidth": 120,
+          "windowHeight": 40,
+          "serverPid": 4242,
+          "dead": 0,
+          "command": "gemini",
+          "role": "harness",
+          "harness": "gemini",
+          "attentionState": "error",
+          "updated": "1795999992",
+          "agent": "",
+          "message": ""
+        },
+        {
+          "paneId": "%3",
+          "windowId": "@1",
+          "windowWidth": 120,
+          "windowHeight": 40,
+          "serverPid": 4242,
+          "dead": 1,
+          "command": "opencode",
+          "role": "harness",
+          "harness": "opencode",
+          "attentionState": "done",
+          "updated": "1795999999",
+          "agent": "",
+          "message": ""
+        }
+      ]
+    },
+    {
+      "id": "text-hostile-and-wide",
+      "now": 1796000000,
+      "pins": {
+        "claude-statusline": "verified"
+      },
+      "records": {},
+      "panes": [
+        {
+          "paneId": "%1",
+          "windowId": "@1",
+          "windowWidth": 120,
+          "windowHeight": 40,
+          "serverPid": 4242,
+          "dead": 0,
+          "command": "claude",
+          "role": "harness",
+          "harness": "claude",
+          "attentionState": "question",
+          "updated": "1795999995",
+          "agent": "op\u001b[31mus‮-4",
+          "message": "许可运行命令？ \u0007rm -rf # $(x) %s"
+        }
+      ]
+    },
+    {
+      "id": "host-only-and-unknown-id",
+      "now": 1796000000,
+      "pins": {
+        "claude-statusline": "verified"
+      },
+      "records": {},
+      "panes": [
+        {
+          "paneId": "%1",
+          "windowId": "@1",
+          "windowWidth": 120,
+          "windowHeight": 40,
+          "serverPid": 4242,
+          "dead": 0,
+          "command": "cursor",
+          "role": "harness",
+          "harness": "cursor",
+          "attentionState": "working",
+          "updated": "1795999995",
+          "agent": "",
+          "message": ""
+        },
+        {
+          "paneId": "%2",
+          "windowId": "@1",
+          "windowWidth": 120,
+          "windowHeight": 40,
+          "serverPid": 4242,
+          "dead": 0,
+          "command": "notaharness",
+          "role": "shell",
+          "harness": "notaharness",
+          "attentionState": "working",
+          "updated": "1795999995",
+          "agent": "",
+          "message": ""
+        },
+        {
+          "paneId": "%3",
+          "windowId": "@1",
+          "windowWidth": 120,
+          "windowHeight": 40,
+          "serverPid": 4242,
+          "dead": 0,
+          "command": "continue",
+          "role": "harness",
+          "harness": "continue",
+          "attentionState": "working",
+          "updated": "1795999995",
+          "agent": "",
+          "message": ""
+        }
+      ]
+    },
+    {
+      "id": "row-cap",
+      "now": 1796000000,
+      "pins": {
+        "claude-statusline": "verified"
+      },
+      "records": {},
+      "panes": [
+        {
+          "paneId": "%1",
+          "windowId": "@1",
+          "windowWidth": 120,
+          "windowHeight": 40,
+          "serverPid": 4242,
+          "dead": 0,
+          "command": "codex",
+          "role": "harness",
+          "harness": "codex",
+          "attentionState": "idle",
+          "updated": "1795999999",
+          "agent": "",
+          "message": ""
+        },
+        {
+          "paneId": "%2",
+          "windowId": "@1",
+          "windowWidth": 120,
+          "windowHeight": 40,
+          "serverPid": 4242,
+          "dead": 0,
+          "command": "gemini",
+          "role": "harness",
+          "harness": "gemini",
+          "attentionState": "idle",
+          "updated": "1795999999",
+          "agent": "",
+          "message": ""
+        },
+        {
+          "paneId": "%3",
+          "windowId": "@1",
+          "windowWidth": 120,
+          "windowHeight": 40,
+          "serverPid": 4242,
+          "dead": 0,
+          "command": "aider",
+          "role": "harness",
+          "harness": "aider",
+          "attentionState": "idle",
+          "updated": "1795999999",
+          "agent": "",
+          "message": ""
+        },
+        {
+          "paneId": "%4",
+          "windowId": "@1",
+          "windowWidth": 120,
+          "windowHeight": 40,
+          "serverPid": 4242,
+          "dead": 0,
+          "command": "claude",
+          "role": "harness",
+          "harness": "claude",
+          "attentionState": "idle",
+          "updated": "1795999999",
+          "agent": "",
+          "message": ""
+        },
+        {
+          "paneId": "%5",
+          "windowId": "@1",
+          "windowWidth": 120,
+          "windowHeight": 40,
+          "serverPid": 4242,
+          "dead": 0,
+          "command": "codex",
+          "role": "harness",
+          "harness": "codex",
+          "attentionState": "idle",
+          "updated": "1795999999",
+          "agent": "",
+          "message": ""
+        },
+        {
+          "paneId": "%6",
+          "windowId": "@1",
+          "windowWidth": 120,
+          "windowHeight": 40,
+          "serverPid": 4242,
+          "dead": 0,
+          "command": "gemini",
+          "role": "harness",
+          "harness": "gemini",
+          "attentionState": "idle",
+          "updated": "1795999999",
+          "agent": "",
+          "message": ""
+        },
+        {
+          "paneId": "%7",
+          "windowId": "@1",
+          "windowWidth": 120,
+          "windowHeight": 40,
+          "serverPid": 4242,
+          "dead": 0,
+          "command": "aider",
+          "role": "harness",
+          "harness": "aider",
+          "attentionState": "idle",
+          "updated": "1795999999",
+          "agent": "",
+          "message": ""
+        },
+        {
+          "paneId": "%8",
+          "windowId": "@1",
+          "windowWidth": 120,
+          "windowHeight": 40,
+          "serverPid": 4242,
+          "dead": 0,
+          "command": "claude",
+          "role": "harness",
+          "harness": "claude",
+          "attentionState": "idle",
+          "updated": "1795999999",
+          "agent": "",
+          "message": ""
+        },
+        {
+          "paneId": "%9",
+          "windowId": "@1",
+          "windowWidth": 120,
+          "windowHeight": 40,
+          "serverPid": 4242,
+          "dead": 0,
+          "command": "codex",
+          "role": "harness",
+          "harness": "codex",
+          "attentionState": "idle",
+          "updated": "1795999999",
+          "agent": "",
+          "message": ""
+        },
+        {
+          "paneId": "%10",
+          "windowId": "@1",
+          "windowWidth": 120,
+          "windowHeight": 40,
+          "serverPid": 4242,
+          "dead": 0,
+          "command": "gemini",
+          "role": "harness",
+          "harness": "gemini",
+          "attentionState": "idle",
+          "updated": "1795999999",
+          "agent": "",
+          "message": ""
+        },
+        {
+          "paneId": "%11",
+          "windowId": "@1",
+          "windowWidth": 120,
+          "windowHeight": 40,
+          "serverPid": 4242,
+          "dead": 0,
+          "command": "aider",
+          "role": "harness",
+          "harness": "aider",
+          "attentionState": "idle",
+          "updated": "1795999999",
+          "agent": "",
+          "message": ""
+        },
+        {
+          "paneId": "%12",
+          "windowId": "@1",
+          "windowWidth": 120,
+          "windowHeight": 40,
+          "serverPid": 4242,
+          "dead": 0,
+          "command": "claude",
+          "role": "harness",
+          "harness": "claude",
+          "attentionState": "idle",
+          "updated": "1795999999",
+          "agent": "",
+          "message": ""
+        },
+        {
+          "paneId": "%13",
+          "windowId": "@1",
+          "windowWidth": 120,
+          "windowHeight": 40,
+          "serverPid": 4242,
+          "dead": 0,
+          "command": "codex",
+          "role": "harness",
+          "harness": "codex",
+          "attentionState": "idle",
+          "updated": "1795999999",
+          "agent": "",
+          "message": ""
+        },
+        {
+          "paneId": "%14",
+          "windowId": "@1",
+          "windowWidth": 120,
+          "windowHeight": 40,
+          "serverPid": 4242,
+          "dead": 0,
+          "command": "gemini",
+          "role": "harness",
+          "harness": "gemini",
+          "attentionState": "idle",
+          "updated": "1795999999",
+          "agent": "",
+          "message": ""
+        },
+        {
+          "paneId": "%15",
+          "windowId": "@1",
+          "windowWidth": 120,
+          "windowHeight": 40,
+          "serverPid": 4242,
+          "dead": 0,
+          "command": "aider",
+          "role": "harness",
+          "harness": "aider",
+          "attentionState": "idle",
+          "updated": "1795999999",
+          "agent": "",
+          "message": ""
+        },
+        {
+          "paneId": "%16",
+          "windowId": "@1",
+          "windowWidth": 120,
+          "windowHeight": 40,
+          "serverPid": 4242,
+          "dead": 0,
+          "command": "claude",
+          "role": "harness",
+          "harness": "claude",
+          "attentionState": "idle",
+          "updated": "1795999999",
+          "agent": "",
+          "message": ""
+        },
+        {
+          "paneId": "%17",
+          "windowId": "@1",
+          "windowWidth": 120,
+          "windowHeight": 40,
+          "serverPid": 4242,
+          "dead": 0,
+          "command": "codex",
+          "role": "harness",
+          "harness": "codex",
+          "attentionState": "idle",
+          "updated": "1795999999",
+          "agent": "",
+          "message": ""
+        },
+        {
+          "paneId": "%18",
+          "windowId": "@1",
+          "windowWidth": 120,
+          "windowHeight": 40,
+          "serverPid": 4242,
+          "dead": 0,
+          "command": "gemini",
+          "role": "harness",
+          "harness": "gemini",
+          "attentionState": "idle",
+          "updated": "1795999999",
+          "agent": "",
+          "message": ""
+        },
+        {
+          "paneId": "%19",
+          "windowId": "@1",
+          "windowWidth": 120,
+          "windowHeight": 40,
+          "serverPid": 4242,
+          "dead": 0,
+          "command": "aider",
+          "role": "harness",
+          "harness": "aider",
+          "attentionState": "idle",
+          "updated": "1795999999",
+          "agent": "",
+          "message": ""
+        },
+        {
+          "paneId": "%20",
+          "windowId": "@1",
+          "windowWidth": 120,
+          "windowHeight": 40,
+          "serverPid": 4242,
+          "dead": 0,
+          "command": "claude",
+          "role": "harness",
+          "harness": "claude",
+          "attentionState": "idle",
+          "updated": "1795999999",
+          "agent": "",
+          "message": ""
+        },
+        {
+          "paneId": "%21",
+          "windowId": "@1",
+          "windowWidth": 120,
+          "windowHeight": 40,
+          "serverPid": 4242,
+          "dead": 0,
+          "command": "codex",
+          "role": "harness",
+          "harness": "codex",
+          "attentionState": "idle",
+          "updated": "1795999999",
+          "agent": "",
+          "message": ""
+        },
+        {
+          "paneId": "%22",
+          "windowId": "@1",
+          "windowWidth": 120,
+          "windowHeight": 40,
+          "serverPid": 4242,
+          "dead": 0,
+          "command": "gemini",
+          "role": "harness",
+          "harness": "gemini",
+          "attentionState": "idle",
+          "updated": "1795999999",
+          "agent": "",
+          "message": ""
+        },
+        {
+          "paneId": "%23",
+          "windowId": "@1",
+          "windowWidth": 120,
+          "windowHeight": 40,
+          "serverPid": 4242,
+          "dead": 0,
+          "command": "aider",
+          "role": "harness",
+          "harness": "aider",
+          "attentionState": "idle",
+          "updated": "1795999999",
+          "agent": "",
+          "message": ""
+        },
+        {
+          "paneId": "%24",
+          "windowId": "@1",
+          "windowWidth": 120,
+          "windowHeight": 40,
+          "serverPid": 4242,
+          "dead": 0,
+          "command": "claude",
+          "role": "harness",
+          "harness": "claude",
+          "attentionState": "idle",
+          "updated": "1795999999",
+          "agent": "",
+          "message": ""
+        },
+        {
+          "paneId": "%25",
+          "windowId": "@1",
+          "windowWidth": 120,
+          "windowHeight": 40,
+          "serverPid": 4242,
+          "dead": 0,
+          "command": "codex",
+          "role": "harness",
+          "harness": "codex",
+          "attentionState": "idle",
+          "updated": "1795999999",
+          "agent": "",
+          "message": ""
+        },
+        {
+          "paneId": "%26",
+          "windowId": "@1",
+          "windowWidth": 120,
+          "windowHeight": 40,
+          "serverPid": 4242,
+          "dead": 0,
+          "command": "gemini",
+          "role": "harness",
+          "harness": "gemini",
+          "attentionState": "idle",
+          "updated": "1795999999",
+          "agent": "",
+          "message": ""
+        }
+      ]
+    },
+    {
+      "id": "collection-failed",
+      "now": 1796000000,
+      "pins": {
+        "claude-statusline": "verified"
+      },
+      "collectionAgeSeconds": 40,
+      "collectionOk": false,
+      "records": {
+        "session/%1": {
+          "schemaVersion": "aibox.sidebar-metrics/v1",
+          "source": "claude-statusline",
+          "harness": "claude",
+          "scope": "session",
+          "paneId": "%1",
+          "tmuxServerPid": 4242,
+          "observedAt": "2026-11-30T00:53:00Z",
+          "providerVersion": "2.1.5",
+          "metrics": {
+            "context": {
+              "usedTokens": 12345,
+              "windowTokens": 200000
+            }
+          }
+        },
+        "session/%2": {
+          "schemaVersion": "aibox.sidebar-metrics/v1",
+          "source": "claude-statusline",
+          "harness": "claude",
+          "scope": "session",
+          "paneId": "%2",
+          "tmuxServerPid": 4242,
+          "observedAt": "2026-11-30T00:46:40Z",
+          "providerVersion": "2.1.5",
+          "metrics": {
+            "context": {
+              "usedTokens": 150000,
+              "windowTokens": 200000
+            },
+            "usage": {
+              "totalTokens": 4200000
+            }
+          }
+        },
+        "account/claude": {
+          "schemaVersion": "aibox.sidebar-metrics/v1",
+          "source": "claude-statusline",
+          "harness": "claude",
+          "scope": "account",
+          "observedAt": "2026-11-30T00:53:00Z",
+          "providerVersion": "2.1.5",
+          "metrics": {
+            "fiveHour": {
+              "usedPercent": 42.4,
+              "resetsAt": "2026-11-30T03:03:20Z"
+            },
+            "weekly": {
+              "usedPercent": 7,
+              "resetsAt": "2026-12-04T16:00:00Z"
+            }
+          }
+        }
+      },
+      "panes": [
+        {
+          "paneId": "%1",
+          "windowId": "@1",
+          "windowWidth": 120,
+          "windowHeight": 40,
+          "serverPid": 4242,
+          "dead": 0,
+          "command": "claude",
+          "role": "harness",
+          "harness": "claude",
+          "attentionState": "working",
+          "updated": "1795999995",
+          "agent": "opus-4",
+          "message": ""
+        },
+        {
+          "paneId": "%2",
+          "windowId": "@1",
+          "windowWidth": 120,
+          "windowHeight": 40,
+          "serverPid": 4242,
+          "dead": 0,
+          "command": "claude",
+          "role": "harness",
+          "harness": "claude",
+          "attentionState": "question",
+          "updated": "1795999960",
+          "agent": "",
+          "message": "Allow Bash?"
+        }
+      ]
+    },
+    {
+      "id": "shell-handoff-and-exit-error",
+      "now": 1796000000,
+      "pins": {
+        "claude-statusline": "verified"
+      },
+      "records": {},
+      "panes": [
+        {
+          "paneId": "%1",
+          "windowId": "@1",
+          "windowWidth": 120,
+          "windowHeight": 40,
+          "serverPid": 4242,
+          "dead": 0,
+          "command": "bash",
+          "role": "harness",
+          "harness": "claude",
+          "attentionState": "working",
+          "updated": "1795999940",
+          "agent": "",
+          "message": ""
+        },
+        {
+          "paneId": "%2",
+          "windowId": "@1",
+          "windowWidth": 120,
+          "windowHeight": 40,
+          "serverPid": 4242,
+          "dead": 0,
+          "command": "bash",
+          "role": "harness",
+          "harness": "codex",
+          "attentionState": "error",
+          "updated": "1795999940",
+          "agent": "",
+          "message": ""
+        }
+      ]
+    },
+    {
+      "id": "per-metric-pins",
+      "now": 1796000000,
+      "pins": {
+        "claude-statusline": {
+          "verifiedVersion": "2.1",
+          "metrics": {
+            "context": "unverified",
+            "fiveHour": "verified",
+            "weekly": "verified"
+          }
+        }
+      },
+      "records": {
+        "session/%1": {
+          "schemaVersion": "aibox.sidebar-metrics/v1",
+          "source": "claude-statusline",
+          "harness": "claude",
+          "scope": "session",
+          "paneId": "%1",
+          "tmuxServerPid": 4242,
+          "observedAt": "2026-11-30T00:53:00Z",
+          "providerVersion": "2.1.5",
+          "metrics": {
+            "context": {
+              "usedTokens": 12345,
+              "windowTokens": 200000
+            }
+          }
+        },
+        "session/%2": {
+          "schemaVersion": "aibox.sidebar-metrics/v1",
+          "source": "claude-statusline",
+          "harness": "claude",
+          "scope": "session",
+          "paneId": "%2",
+          "tmuxServerPid": 4242,
+          "observedAt": "2026-11-30T00:46:40Z",
+          "providerVersion": "2.1.5",
+          "metrics": {
+            "context": {
+              "usedTokens": 150000,
+              "windowTokens": 200000
+            },
+            "usage": {
+              "totalTokens": 4200000
+            }
+          }
+        },
+        "account/claude": {
+          "schemaVersion": "aibox.sidebar-metrics/v1",
+          "source": "claude-statusline",
+          "harness": "claude",
+          "scope": "account",
+          "observedAt": "2026-11-30T00:53:00Z",
+          "providerVersion": "2.1.5",
+          "metrics": {
+            "fiveHour": {
+              "usedPercent": 42.4,
+              "resetsAt": "2026-11-30T03:03:20Z"
+            },
+            "weekly": {
+              "usedPercent": 7,
+              "resetsAt": "2026-12-04T16:00:00Z"
+            }
+          }
+        }
+      },
+      "panes": [
+        {
+          "paneId": "%1",
+          "windowId": "@1",
+          "windowWidth": 120,
+          "windowHeight": 40,
+          "serverPid": 4242,
+          "dead": 0,
+          "command": "claude",
+          "role": "harness",
+          "harness": "claude",
+          "attentionState": "working",
+          "updated": "1795999995",
+          "agent": "",
+          "message": ""
+        }
+      ]
+    },
+    {
+      "id": "old-server-record",
+      "now": 1796000000,
+      "pins": {
+        "claude-statusline": "verified"
+      },
+      "records": {
+        "session/%1": {
+          "schemaVersion": "aibox.sidebar-metrics/v1",
+          "source": "claude-statusline",
+          "harness": "claude",
+          "scope": "session",
+          "paneId": "%1",
+          "tmuxServerPid": 7,
+          "observedAt": "2026-11-30T00:53:00Z",
+          "providerVersion": "2.1.5",
+          "metrics": {
+            "context": {
+              "usedTokens": 12345,
+              "windowTokens": 200000
+            }
+          }
+        }
+      },
+      "panes": [
+        {
+          "paneId": "%1",
+          "windowId": "@1",
+          "windowWidth": 120,
+          "windowHeight": 40,
+          "serverPid": 4242,
+          "dead": 0,
+          "command": "claude",
+          "role": "harness",
+          "harness": "claude",
+          "attentionState": "working",
+          "updated": "1795999995",
+          "agent": "",
+          "message": ""
+        }
+      ]
+    }
+  ]
+}

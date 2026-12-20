@@ -1,0 +1,936 @@
+{
+  "description": "Reliability and freshness of one metric (SB-030 to SB-039). pin is the status of the pins.json entry of the source.",
+  "cases": [
+    {
+      "id": "ctx-available",
+      "metric": "context",
+      "harness": "claude",
+      "record": {
+        "schemaVersion": "aibox.sidebar-metrics/v1",
+        "source": "claude-statusline",
+        "harness": "claude",
+        "scope": "session",
+        "paneId": "%1",
+        "tmuxServerPid": 4242,
+        "observedAt": "2026-11-30T00:53:00Z",
+        "providerVersion": "2.1.5",
+        "metrics": {
+          "context": {
+            "usedTokens": 12345,
+            "windowTokens": 200000
+          }
+        }
+      },
+      "pin": "verified",
+      "pane": {
+        "paneId": "%1",
+        "serverPid": 4242
+      },
+      "now": 1796000000,
+      "note": ""
+    },
+    {
+      "id": "ctx-rounding",
+      "metric": "context",
+      "harness": "claude",
+      "record": {
+        "schemaVersion": "aibox.sidebar-metrics/v1",
+        "source": "claude-statusline",
+        "harness": "claude",
+        "scope": "session",
+        "paneId": "%1",
+        "tmuxServerPid": 4242,
+        "observedAt": "2026-11-30T00:53:00Z",
+        "providerVersion": "2.1.5",
+        "metrics": {
+          "context": {
+            "usedTokens": 999,
+            "windowTokens": 1000000
+          }
+        }
+      },
+      "pin": "verified",
+      "pane": {
+        "paneId": "%1",
+        "serverPid": 4242
+      },
+      "now": 1796000000,
+      "note": "0.0999 percent rounds to 0"
+    },
+    {
+      "id": "ctx-full",
+      "metric": "context",
+      "harness": "claude",
+      "record": {
+        "schemaVersion": "aibox.sidebar-metrics/v1",
+        "source": "claude-statusline",
+        "harness": "claude",
+        "scope": "session",
+        "paneId": "%1",
+        "tmuxServerPid": 4242,
+        "observedAt": "2026-11-30T00:53:00Z",
+        "providerVersion": "2.1.5",
+        "metrics": {
+          "context": {
+            "usedTokens": 250000,
+            "windowTokens": 200000
+          }
+        }
+      },
+      "pin": "verified",
+      "pane": {
+        "paneId": "%1",
+        "serverPid": 4242
+      },
+      "now": 1796000000,
+      "note": "the ratio is capped at 100"
+    },
+    {
+      "id": "ctx-window-zero",
+      "metric": "context",
+      "harness": "claude",
+      "record": {
+        "schemaVersion": "aibox.sidebar-metrics/v1",
+        "source": "claude-statusline",
+        "harness": "claude",
+        "scope": "session",
+        "paneId": "%1",
+        "tmuxServerPid": 4242,
+        "observedAt": "2026-11-30T00:53:00Z",
+        "providerVersion": "2.1.5",
+        "metrics": {
+          "context": {
+            "usedTokens": 1,
+            "windowTokens": 0
+          }
+        }
+      },
+      "pin": "verified",
+      "pane": {
+        "paneId": "%1",
+        "serverPid": 4242
+      },
+      "now": 1796000000,
+      "note": ""
+    },
+    {
+      "id": "ctx-negative",
+      "metric": "context",
+      "harness": "claude",
+      "record": {
+        "schemaVersion": "aibox.sidebar-metrics/v1",
+        "source": "claude-statusline",
+        "harness": "claude",
+        "scope": "session",
+        "paneId": "%1",
+        "tmuxServerPid": 4242,
+        "observedAt": "2026-11-30T00:53:00Z",
+        "providerVersion": "2.1.5",
+        "metrics": {
+          "context": {
+            "usedTokens": -1,
+            "windowTokens": 100
+          }
+        }
+      },
+      "pin": "verified",
+      "pane": {
+        "paneId": "%1",
+        "serverPid": 4242
+      },
+      "now": 1796000000,
+      "note": ""
+    },
+    {
+      "id": "ctx-stale",
+      "metric": "context",
+      "harness": "claude",
+      "record": {
+        "schemaVersion": "aibox.sidebar-metrics/v1",
+        "source": "claude-statusline",
+        "harness": "claude",
+        "scope": "session",
+        "paneId": "%1",
+        "tmuxServerPid": 4242,
+        "observedAt": "2026-11-30T00:48:19Z",
+        "providerVersion": "2.1.5",
+        "metrics": {
+          "context": {
+            "usedTokens": 12345,
+            "windowTokens": 200000
+          }
+        }
+      },
+      "pin": "verified",
+      "pane": {
+        "paneId": "%1",
+        "serverPid": 4242
+      },
+      "now": 1796000000,
+      "note": "age 301 is stale"
+    },
+    {
+      "id": "ctx-at-stale-threshold",
+      "metric": "context",
+      "harness": "claude",
+      "record": {
+        "schemaVersion": "aibox.sidebar-metrics/v1",
+        "source": "claude-statusline",
+        "harness": "claude",
+        "scope": "session",
+        "paneId": "%1",
+        "tmuxServerPid": 4242,
+        "observedAt": "2026-11-30T00:48:20Z",
+        "providerVersion": "2.1.5",
+        "metrics": {
+          "context": {
+            "usedTokens": 12345,
+            "windowTokens": 200000
+          }
+        }
+      },
+      "pin": "verified",
+      "pane": {
+        "paneId": "%1",
+        "serverPid": 4242
+      },
+      "now": 1796000000,
+      "note": ""
+    },
+    {
+      "id": "ctx-at-expiry",
+      "metric": "context",
+      "harness": "claude",
+      "record": {
+        "schemaVersion": "aibox.sidebar-metrics/v1",
+        "source": "claude-statusline",
+        "harness": "claude",
+        "scope": "session",
+        "paneId": "%1",
+        "tmuxServerPid": 4242,
+        "observedAt": "2026-11-29T23:53:20Z",
+        "providerVersion": "2.1.5",
+        "metrics": {
+          "context": {
+            "usedTokens": 12345,
+            "windowTokens": 200000
+          }
+        }
+      },
+      "pin": "verified",
+      "pane": {
+        "paneId": "%1",
+        "serverPid": 4242
+      },
+      "now": 1796000000,
+      "note": "age 3600 is stale and not yet expired"
+    },
+    {
+      "id": "ctx-expired",
+      "metric": "context",
+      "harness": "claude",
+      "record": {
+        "schemaVersion": "aibox.sidebar-metrics/v1",
+        "source": "claude-statusline",
+        "harness": "claude",
+        "scope": "session",
+        "paneId": "%1",
+        "tmuxServerPid": 4242,
+        "observedAt": "2026-11-29T23:53:19Z",
+        "providerVersion": "2.1.5",
+        "metrics": {
+          "context": {
+            "usedTokens": 12345,
+            "windowTokens": 200000
+          }
+        }
+      },
+      "pin": "verified",
+      "pane": {
+        "paneId": "%1",
+        "serverPid": 4242
+      },
+      "now": 1796000000,
+      "note": ""
+    },
+    {
+      "id": "ctx-skew",
+      "metric": "context",
+      "harness": "claude",
+      "record": {
+        "schemaVersion": "aibox.sidebar-metrics/v1",
+        "source": "claude-statusline",
+        "harness": "claude",
+        "scope": "session",
+        "paneId": "%1",
+        "tmuxServerPid": 4242,
+        "observedAt": "2026-11-30T00:53:26Z",
+        "providerVersion": "2.1.5",
+        "metrics": {
+          "context": {
+            "usedTokens": 12345,
+            "windowTokens": 200000
+          }
+        }
+      },
+      "pin": "verified",
+      "pane": {
+        "paneId": "%1",
+        "serverPid": 4242
+      },
+      "now": 1796000000,
+      "note": ""
+    },
+    {
+      "id": "ctx-future-within-skew",
+      "metric": "context",
+      "harness": "claude",
+      "record": {
+        "schemaVersion": "aibox.sidebar-metrics/v1",
+        "source": "claude-statusline",
+        "harness": "claude",
+        "scope": "session",
+        "paneId": "%1",
+        "tmuxServerPid": 4242,
+        "observedAt": "2026-11-30T00:53:25Z",
+        "providerVersion": "2.1.5",
+        "metrics": {
+          "context": {
+            "usedTokens": 12345,
+            "windowTokens": 200000
+          }
+        }
+      },
+      "pin": "verified",
+      "pane": {
+        "paneId": "%1",
+        "serverPid": 4242
+      },
+      "now": 1796000000,
+      "note": ""
+    },
+    {
+      "id": "ctx-other-pane",
+      "metric": "context",
+      "harness": "claude",
+      "record": {
+        "schemaVersion": "aibox.sidebar-metrics/v1",
+        "source": "claude-statusline",
+        "harness": "claude",
+        "scope": "session",
+        "paneId": "%9",
+        "tmuxServerPid": 4242,
+        "observedAt": "2026-11-30T00:53:00Z",
+        "providerVersion": "2.1.5",
+        "metrics": {
+          "context": {
+            "usedTokens": 12345,
+            "windowTokens": 200000
+          }
+        }
+      },
+      "pin": "verified",
+      "pane": {
+        "paneId": "%1",
+        "serverPid": 4242
+      },
+      "now": 1796000000,
+      "note": "a record of another pane is not this pane's"
+    },
+    {
+      "id": "ctx-other-server",
+      "metric": "context",
+      "harness": "claude",
+      "record": {
+        "schemaVersion": "aibox.sidebar-metrics/v1",
+        "source": "claude-statusline",
+        "harness": "claude",
+        "scope": "session",
+        "paneId": "%1",
+        "tmuxServerPid": 1,
+        "observedAt": "2026-11-30T00:53:00Z",
+        "providerVersion": "2.1.5",
+        "metrics": {
+          "context": {
+            "usedTokens": 12345,
+            "windowTokens": 200000
+          }
+        }
+      },
+      "pin": "verified",
+      "pane": {
+        "paneId": "%1",
+        "serverPid": 4242
+      },
+      "now": 1796000000,
+      "note": "a record of an earlier tmux server"
+    },
+    {
+      "id": "ctx-missing",
+      "metric": "context",
+      "harness": "claude",
+      "record": null,
+      "pin": "verified",
+      "pane": {
+        "paneId": "%1",
+        "serverPid": 4242
+      },
+      "now": 1796000000,
+      "note": ""
+    },
+    {
+      "id": "ctx-not-provided",
+      "metric": "context",
+      "harness": "claude",
+      "record": {
+        "schemaVersion": "aibox.sidebar-metrics/v1",
+        "source": "claude-statusline",
+        "harness": "claude",
+        "scope": "session",
+        "paneId": "%1",
+        "tmuxServerPid": 4242,
+        "observedAt": "2026-11-30T00:53:00Z",
+        "providerVersion": "2.1.5",
+        "metrics": {}
+      },
+      "pin": "verified",
+      "pane": {
+        "paneId": "%1",
+        "serverPid": 4242
+      },
+      "now": 1796000000,
+      "note": "a record without the metric"
+    },
+    {
+      "id": "ctx-invalid-schema",
+      "metric": "context",
+      "harness": "claude",
+      "record": {
+        "schemaVersion": "x",
+        "source": "claude-statusline",
+        "harness": "claude",
+        "scope": "session",
+        "paneId": "%1",
+        "tmuxServerPid": 4242,
+        "observedAt": "2026-11-30T00:53:00Z",
+        "providerVersion": "2.1.5",
+        "metrics": {
+          "context": {
+            "usedTokens": 12345,
+            "windowTokens": 200000
+          }
+        }
+      },
+      "pin": "verified",
+      "pane": {
+        "paneId": "%1",
+        "serverPid": 4242
+      },
+      "now": 1796000000,
+      "note": ""
+    },
+    {
+      "id": "ctx-wrong-scope",
+      "metric": "context",
+      "harness": "claude",
+      "record": {
+        "schemaVersion": "aibox.sidebar-metrics/v1",
+        "source": "claude-statusline",
+        "harness": "claude",
+        "scope": "account",
+        "paneId": "%1",
+        "tmuxServerPid": 4242,
+        "observedAt": "2026-11-30T00:53:00Z",
+        "providerVersion": "2.1.5",
+        "metrics": {
+          "context": {
+            "usedTokens": 12345,
+            "windowTokens": 200000
+          }
+        }
+      },
+      "pin": "verified",
+      "pane": {
+        "paneId": "%1",
+        "serverPid": 4242
+      },
+      "now": 1796000000,
+      "note": ""
+    },
+    {
+      "id": "ctx-unqualified",
+      "metric": "context",
+      "harness": "claude",
+      "record": {
+        "schemaVersion": "aibox.sidebar-metrics/v1",
+        "source": "claude-statusline",
+        "harness": "claude",
+        "scope": "session",
+        "paneId": "%1",
+        "tmuxServerPid": 4242,
+        "observedAt": "2026-11-30T00:53:00Z",
+        "providerVersion": "2.1.5",
+        "metrics": {
+          "context": {
+            "usedTokens": 12345,
+            "windowTokens": 200000
+          }
+        }
+      },
+      "pin": "unverified",
+      "pane": {
+        "paneId": "%1",
+        "serverPid": 4242
+      },
+      "now": 1796000000,
+      "note": ""
+    },
+    {
+      "id": "ctx-no-source-codex",
+      "metric": "context",
+      "harness": "codex",
+      "record": {
+        "schemaVersion": "aibox.sidebar-metrics/v1",
+        "source": "claude-statusline",
+        "harness": "codex",
+        "scope": "session",
+        "paneId": "%1",
+        "tmuxServerPid": 4242,
+        "observedAt": "2026-11-30T00:53:00Z",
+        "providerVersion": "2.1.5",
+        "metrics": {
+          "context": {
+            "usedTokens": 12345,
+            "windowTokens": 200000
+          }
+        }
+      },
+      "pin": "verified",
+      "pane": {
+        "paneId": "%1",
+        "serverPid": 4242
+      },
+      "now": 1796000000,
+      "note": ""
+    },
+    {
+      "id": "use-no-source-claude",
+      "metric": "usage",
+      "harness": "claude",
+      "record": {
+        "schemaVersion": "aibox.sidebar-metrics/v1",
+        "source": "claude-statusline",
+        "harness": "claude",
+        "scope": "session",
+        "paneId": "%1",
+        "tmuxServerPid": 4242,
+        "observedAt": "2026-11-30T00:53:00Z",
+        "providerVersion": "2.1.5",
+        "metrics": {
+          "context": {
+            "usedTokens": 12345,
+            "windowTokens": 200000
+          }
+        }
+      },
+      "pin": "verified",
+      "pane": {
+        "paneId": "%1",
+        "serverPid": 4242
+      },
+      "now": 1796000000,
+      "note": "S1: no source of this version provides usage, not even for claude"
+    },
+    {
+      "id": "ctx-version-other-minor",
+      "metric": "context",
+      "harness": "claude",
+      "record": {
+        "schemaVersion": "aibox.sidebar-metrics/v1",
+        "source": "claude-statusline",
+        "harness": "claude",
+        "scope": "session",
+        "paneId": "%1",
+        "tmuxServerPid": 4242,
+        "observedAt": "2026-11-30T00:53:00Z",
+        "providerVersion": "2.2.0",
+        "metrics": {
+          "context": {
+            "usedTokens": 12345,
+            "windowTokens": 200000
+          }
+        }
+      },
+      "pin": "verified",
+      "pane": {
+        "paneId": "%1",
+        "serverPid": 4242
+      },
+      "now": 1796000000,
+      "note": "the verified minor is 2.1"
+    },
+    {
+      "id": "ctx-version-other-patch-ok",
+      "metric": "context",
+      "harness": "claude",
+      "record": {
+        "schemaVersion": "aibox.sidebar-metrics/v1",
+        "source": "claude-statusline",
+        "harness": "claude",
+        "scope": "session",
+        "paneId": "%1",
+        "tmuxServerPid": 4242,
+        "observedAt": "2026-11-30T00:53:00Z",
+        "providerVersion": "2.1.99",
+        "metrics": {
+          "context": {
+            "usedTokens": 12345,
+            "windowTokens": 200000
+          }
+        }
+      },
+      "pin": "verified",
+      "pane": {
+        "paneId": "%1",
+        "serverPid": 4242
+      },
+      "now": 1796000000,
+      "note": ""
+    },
+    {
+      "id": "ctx-version-null",
+      "metric": "context",
+      "harness": "claude",
+      "record": {
+        "schemaVersion": "aibox.sidebar-metrics/v1",
+        "source": "claude-statusline",
+        "harness": "claude",
+        "scope": "session",
+        "paneId": "%1",
+        "tmuxServerPid": 4242,
+        "observedAt": "2026-11-30T00:53:00Z",
+        "providerVersion": null,
+        "metrics": {
+          "context": {
+            "usedTokens": 12345,
+            "windowTokens": 200000
+          }
+        }
+      },
+      "pin": "verified",
+      "pane": {
+        "paneId": "%1",
+        "serverPid": 4242
+      },
+      "now": 1796000000,
+      "note": ""
+    },
+    {
+      "id": "ctx-unverified-metric-only",
+      "metric": "context",
+      "harness": "claude",
+      "record": {
+        "schemaVersion": "aibox.sidebar-metrics/v1",
+        "source": "claude-statusline",
+        "harness": "claude",
+        "scope": "session",
+        "paneId": "%1",
+        "tmuxServerPid": 4242,
+        "observedAt": "2026-11-30T00:53:00Z",
+        "providerVersion": "2.1.5",
+        "metrics": {
+          "context": {
+            "usedTokens": 12345,
+            "windowTokens": 200000
+          }
+        }
+      },
+      "pin": {
+        "verifiedVersion": "2.1",
+        "metrics": {
+          "context": "unverified",
+          "fiveHour": "verified",
+          "weekly": "verified"
+        }
+      },
+      "pane": {
+        "paneId": "%1",
+        "serverPid": 4242
+      },
+      "now": 1796000000,
+      "note": "qualification is per metric"
+    },
+    {
+      "id": "5h-verified-while-ctx-unverified",
+      "metric": "fiveHour",
+      "harness": "claude",
+      "record": {
+        "schemaVersion": "aibox.sidebar-metrics/v1",
+        "source": "claude-statusline",
+        "harness": "claude",
+        "scope": "account",
+        "observedAt": "2026-11-30T00:53:00Z",
+        "providerVersion": "2.1.5",
+        "metrics": {
+          "fiveHour": {
+            "usedPercent": 42.4,
+            "resetsAt": "2026-11-30T03:03:20Z"
+          },
+          "weekly": {
+            "usedPercent": 7,
+            "resetsAt": "2026-12-04T16:00:00Z"
+          }
+        }
+      },
+      "pin": {
+        "verifiedVersion": "2.1",
+        "metrics": {
+          "context": "unverified",
+          "fiveHour": "verified",
+          "weekly": "verified"
+        }
+      },
+      "pane": null,
+      "now": 1796000000,
+      "note": ""
+    },
+    {
+      "id": "use-no-source-aider",
+      "metric": "usage",
+      "harness": "aider",
+      "record": null,
+      "pin": "verified",
+      "pane": {
+        "paneId": "%1",
+        "serverPid": 4242
+      },
+      "now": 1796000000,
+      "note": ""
+    },
+    {
+      "id": "5h-available",
+      "metric": "fiveHour",
+      "harness": "claude",
+      "record": {
+        "schemaVersion": "aibox.sidebar-metrics/v1",
+        "source": "claude-statusline",
+        "harness": "claude",
+        "scope": "account",
+        "observedAt": "2026-11-30T00:53:00Z",
+        "providerVersion": "2.1.5",
+        "metrics": {
+          "fiveHour": {
+            "usedPercent": 42.4,
+            "resetsAt": "2026-11-30T03:03:20Z"
+          },
+          "weekly": {
+            "usedPercent": 7,
+            "resetsAt": "2026-12-04T16:00:00Z"
+          }
+        }
+      },
+      "pin": "verified",
+      "pane": null,
+      "now": 1796000000,
+      "note": ""
+    },
+    {
+      "id": "5h-rounds-down",
+      "metric": "fiveHour",
+      "harness": "claude",
+      "record": {
+        "schemaVersion": "aibox.sidebar-metrics/v1",
+        "source": "claude-statusline",
+        "harness": "claude",
+        "scope": "account",
+        "observedAt": "2026-11-30T00:53:00Z",
+        "providerVersion": "2.1.5",
+        "metrics": {
+          "fiveHour": {
+            "usedPercent": 99.5,
+            "resetsAt": "2026-11-30T00:55:00Z"
+          }
+        }
+      },
+      "pin": "verified",
+      "pane": null,
+      "now": 1796000000,
+      "note": "S20: 99.5 shows 99, never 100"
+    },
+    {
+      "id": "5h-full",
+      "metric": "fiveHour",
+      "harness": "claude",
+      "record": {
+        "schemaVersion": "aibox.sidebar-metrics/v1",
+        "source": "claude-statusline",
+        "harness": "claude",
+        "scope": "account",
+        "observedAt": "2026-11-30T00:53:00Z",
+        "providerVersion": "2.1.5",
+        "metrics": {
+          "fiveHour": {
+            "usedPercent": 100,
+            "resetsAt": "2026-11-30T00:55:00Z"
+          }
+        }
+      },
+      "pin": "verified",
+      "pane": null,
+      "now": 1796000000,
+      "note": "rate limiting: 100 percent with its reset time"
+    },
+    {
+      "id": "5h-window-reset",
+      "metric": "fiveHour",
+      "harness": "claude",
+      "record": {
+        "schemaVersion": "aibox.sidebar-metrics/v1",
+        "source": "claude-statusline",
+        "harness": "claude",
+        "scope": "account",
+        "observedAt": "2026-11-30T00:53:00Z",
+        "providerVersion": "2.1.5",
+        "metrics": {
+          "fiveHour": {
+            "usedPercent": 99,
+            "resetsAt": "2026-11-30T00:53:20Z"
+          }
+        }
+      },
+      "pin": "verified",
+      "pane": null,
+      "now": 1796000000,
+      "note": "resetsAt equal to now has reset"
+    },
+    {
+      "id": "5h-about-to-reset",
+      "metric": "fiveHour",
+      "harness": "claude",
+      "record": {
+        "schemaVersion": "aibox.sidebar-metrics/v1",
+        "source": "claude-statusline",
+        "harness": "claude",
+        "scope": "account",
+        "observedAt": "2026-11-30T00:53:00Z",
+        "providerVersion": "2.1.5",
+        "metrics": {
+          "fiveHour": {
+            "usedPercent": 99,
+            "resetsAt": "2026-11-30T00:53:21Z"
+          }
+        }
+      },
+      "pin": "verified",
+      "pane": null,
+      "now": 1796000000,
+      "note": ""
+    },
+    {
+      "id": "5h-over-100",
+      "metric": "fiveHour",
+      "harness": "claude",
+      "record": {
+        "schemaVersion": "aibox.sidebar-metrics/v1",
+        "source": "claude-statusline",
+        "harness": "claude",
+        "scope": "account",
+        "observedAt": "2026-11-30T00:53:00Z",
+        "providerVersion": "2.1.5",
+        "metrics": {
+          "fiveHour": {
+            "usedPercent": 100.5,
+            "resetsAt": "2026-11-30T00:55:00Z"
+          }
+        }
+      },
+      "pin": "verified",
+      "pane": null,
+      "now": 1796000000,
+      "note": ""
+    },
+    {
+      "id": "5h-only-weekly-present",
+      "metric": "fiveHour",
+      "harness": "claude",
+      "record": {
+        "schemaVersion": "aibox.sidebar-metrics/v1",
+        "source": "claude-statusline",
+        "harness": "claude",
+        "scope": "account",
+        "observedAt": "2026-11-30T00:53:00Z",
+        "providerVersion": "2.1.5",
+        "metrics": {
+          "weekly": {
+            "usedPercent": 7,
+            "resetsAt": "2026-12-04T16:00:00Z"
+          }
+        }
+      },
+      "pin": "verified",
+      "pane": null,
+      "now": 1796000000,
+      "note": "a record with only seven_day: fiveHour is not_provided"
+    },
+    {
+      "id": "5h-not-provided",
+      "metric": "fiveHour",
+      "harness": "claude",
+      "record": {
+        "schemaVersion": "aibox.sidebar-metrics/v1",
+        "source": "claude-statusline",
+        "harness": "claude",
+        "scope": "account",
+        "observedAt": "2026-11-30T00:53:00Z",
+        "providerVersion": "2.1.5",
+        "metrics": {
+          "weekly": {
+            "usedPercent": 7,
+            "resetsAt": "2026-12-04T16:00:00Z"
+          }
+        }
+      },
+      "pin": "verified",
+      "pane": null,
+      "now": 1796000000,
+      "note": ""
+    },
+    {
+      "id": "wk-available-stale",
+      "metric": "weekly",
+      "harness": "claude",
+      "record": {
+        "schemaVersion": "aibox.sidebar-metrics/v1",
+        "source": "claude-statusline",
+        "harness": "claude",
+        "scope": "account",
+        "observedAt": "2026-11-30T00:38:20Z",
+        "providerVersion": "2.1.5",
+        "metrics": {
+          "fiveHour": {
+            "usedPercent": 42.4,
+            "resetsAt": "2026-11-30T03:03:20Z"
+          },
+          "weekly": {
+            "usedPercent": 7,
+            "resetsAt": "2026-12-04T16:00:00Z"
+          }
+        }
+      },
+      "pin": "verified",
+      "pane": null,
+      "now": 1796000000,
+      "note": ""
+    },
+    {
+      "id": "wk-no-source-gemini",
+      "metric": "weekly",
+      "harness": "gemini",
+      "record": null,
+      "pin": "verified",
+      "pane": null,
+      "now": 1796000000,
+      "note": ""
+    }
+  ]
+}

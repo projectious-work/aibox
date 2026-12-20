@@ -1,0 +1,76 @@
+{
+  "description": "keys.refusal and SB-122, proved against tmux 3.5a: a client attaches (hook) or presses prefix S or prefix e. The stand-in aibox-sidebar writes its argv to a file, exits with `exit` and, where it fails, prints `output` to standard error; `missing` removes it from PATH.",
+  "message": "aibox-sidebar: not done (refused, or not installed). See: aibox-sidebar once --format json",
+  "cases": [
+    {
+      "id": "success",
+      "exit": 0,
+      "output": "",
+      "expectMessage": false,
+      "expectCalled": true
+    },
+    {
+      "id": "refused",
+      "exit": 3,
+      "output": "aibox-sidebar: sidebar_disabled: enabled is not true",
+      "expectMessage": true,
+      "expectCalled": true
+    },
+    {
+      "id": "tmux-unavailable",
+      "exit": 4,
+      "output": "aibox-sidebar: tmux_unavailable: x",
+      "expectMessage": true,
+      "expectCalled": true
+    },
+    {
+      "id": "missing-executable",
+      "missing": true,
+      "expectMessage": true,
+      "expectCalled": false
+    },
+    {
+      "id": "hostile-output",
+      "exit": 3,
+      "output": "#(touch MARK) #{pane_id} #[bg=red] ;",
+      "expectMessage": true,
+      "expectCalled": true,
+      "note": "the output of the helper never reaches tmux"
+    }
+  ],
+  "expect": {
+    "anyPaneInMode": false,
+    "markFile": false,
+    "windowArgument": "the stand-in is called with --window and the id of the window (@<n>) and with the subcommand of the row"
+  },
+  "triggers": [
+    {
+      "id": "key-S",
+      "keys": "prefix S",
+      "argv": [
+        "toggle",
+        "--window",
+        "@0"
+      ]
+    },
+    {
+      "id": "key-e",
+      "keys": "prefix e",
+      "argv": [
+        "fold",
+        "--window",
+        "@0"
+      ]
+    },
+    {
+      "id": "hook",
+      "keys": null,
+      "argv": [
+        "open",
+        "--auto",
+        "--window",
+        "@0"
+      ]
+    }
+  ]
+}

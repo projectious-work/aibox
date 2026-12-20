@@ -1,0 +1,54 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/projectious-work/aibox/blob/main/spec/harness-sidebar/v2/schemas/feature-marker.schema.json",
+  "title": "marker of the Feature workspace/sidebar (harness-sidebar@v2)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "featureVersion",
+    "assetRoot",
+    "items"
+  ],
+  "properties": {
+    "featureVersion": {
+      "const": "1.0.0"
+    },
+    "assetRoot": {
+      "type": "string",
+      "const": "/usr/local/share/aibox/1.0.0/sidebar/"
+    },
+    "items": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name",
+          "kind",
+          "value"
+        ],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "built",
+              "provider-source"
+            ]
+          },
+          "value": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          }
+        }
+      }
+    }
+  }
+}

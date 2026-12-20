@@ -1,0 +1,25 @@
+# DRAFT (to freeze after the verification fixes; the pushed state has no FREEZE.sha256). Small-change path under the owner's delegated approval of 2026-12-04, after the independent
+# verification round 1 of V1-17 (reviews/v117-verify-r1.md) and the readings SD-11 to SD-14 of the test track. The decisions are those of the
+# integration owner; they are not answers of the owner, who may veto (CHANGES.md).
+# Complete copy of harness-sidebar@v1 (frozen 2026-12-19, tagged, never edited) with the changes listed in CHANGES.md.
+# Builds on terminal-workspace@v3 (frozen 2026-12-19), harness-state@v2, workspace-customization@v1 and the other frozen
+# specifications of interfaces.json baseline.builtOn; gaps G1 to G7 name the minimal next version where one is needed.
+slug = "harness-sidebar"
+version = 2
+status = "draft"
+supersedes = "harness-sidebar@v1"
+roadmap = ["V1-17"]
+issues = []
+decisions = [
+  "decision of the integration owner under the owner's delegated approval, 2026-12-20, not an answer of the owner: M4, the keys and the hook of the snippet run the command through if-shell and show one fixed display-message where it is refused or missing, so that no pane enters a mode and no harness output is hidden (keys.refusal, SB-122; proved with tmux 3.5a, fixtures/snippet/refusal.json); the text is a constant, no value of the project reaches tmux",
+  "decision of the integration owner, same basis: an existing record dated more than skewSeconds (5) after the time of receipt is ignored by ingest, so that a clock that was once ahead blocks no later update (records.futureRecord, SB-045, SB-033); a record at most 5 seconds ahead keeps the old rule; retention does not remove a future record",
+  "decision of the integration owner, same basis: SD-11 to SD-14 of the test track are accepted as proposed: the framework record var/lib/aibox-features/workspace/sidebar/version is a named install (SB-005), usage_error is the wrong syntax and invalid_input the well-formed value outside its range (SB-007, errors.codes), an argument that ends in a semicolon is written with a backslash (tmux.argumentRule), the seams are set in the global tmux environment (delivery.feature.testSeams.where)",
+  "decision of the integration owner, same basis: the sidebar as the last pane of a window ends its own pane with kill-pane (an allowed command) at the first collection that finds no other pane than sidebar panes, so it keeps no window or session alive; terminal-workspace@v3 sets no remain-on-exit and needs no change; a dead pane of the user counts as a pane (tmux.lastPane, SB-123)",
+  "decision of the integration owner, same basis: without an absolute HOME (and XDG_STATE_HOME) no record, log or other file is created, not below the current directory either: every subcommand except ingest and --version is refused with invalid_input, ingest is silent with exit 0 (executables.homeRule, SB-124); a temporary file that an ingest left behind is removed by retention after 3600 seconds (SB-047)",
+  "decision of the integration owner, same basis: the documentation and the reason shown agree: version 1.0.0 ships every metric unverified, so every metric reads source_not_qualified before and after the status-line step and not_configured only for a qualified metric (SB-048, delivery.feature.pins.shipped); below 4 columns every line is cut to the width (SB-084); the host evidence may record a check that cannot run as incomplete, never as passed (schemas/host-evidence.schema.json)",
+  "owner rule (carried from V1-11, V1-14, V1-15, V1-18): one opt-in Feature per phase (workspace/sidebar); workspace/runtime, workspace/terminal, workspace/theme and ai/* stay untouched; aibox stays standalone and generic",
+  "owner rule: frozen specifications are never edited; gaps are recorded in interfaces.json gaps (G1 to G7)",
+  "chapter 11 N01 and AC-SIDEBAR: observational only, no invented number, unavailable with a reason, polling bounded and stopped when hidden",
+  "Q1 to Q10 and Q12: A, the recommendation, decided by the integration owner on 2026-12-19 under the delegated approval because the owner asked for work without further questions; not answered by the owner, who may veto (Q11 became the spec decision D14)",
+  "specification decisions without an owner question (interfaces.json ownerQuestions.decidedBySpec): D1 state ids, D2 a shell in the foreground is stopped (narrowed by D10), D3 account metrics keyed by harness, D4 ASCII glyphs with labels, D5 no network and no credential, D6 own command for checkable imports, D7 NO_COLOR, D8 records keyed by pane and server pid, D9 metric age counts from the last change, D10 a shell does not stop working or question and an error keeps its reason, D11 collapsed header and stale mark, D12 snippet passes the window at an unversioned path, D13 qualification per metric tied to major.minor, D14 qualified target linux/amd64 with Docker",
+]

@@ -1,0 +1,102 @@
+{
+  "absent": {
+    "ok": true,
+    "settings": {
+      "enabled": false,
+      "width": 30,
+      "showUnknown": true,
+      "widthClamped": false
+    },
+    "error": null
+  },
+  "no-section": {
+    "ok": true,
+    "settings": {
+      "enabled": false,
+      "width": 30,
+      "showUnknown": true,
+      "widthClamped": false
+    },
+    "error": null
+  },
+  "enabled": {
+    "ok": true,
+    "settings": {
+      "enabled": true,
+      "width": 30,
+      "showUnknown": true,
+      "widthClamped": false
+    },
+    "error": null
+  },
+  "all-members": {
+    "ok": true,
+    "settings": {
+      "enabled": true,
+      "width": 44,
+      "showUnknown": false,
+      "widthClamped": false
+    },
+    "error": null
+  },
+  "width-minimum": {
+    "ok": true,
+    "settings": {
+      "enabled": false,
+      "width": 20,
+      "showUnknown": true,
+      "widthClamped": false
+    },
+    "error": null
+  },
+  "width-below": {
+    "ok": false,
+    "settings": null,
+    "error": "definition_invalid"
+  },
+  "width-clamped": {
+    "ok": true,
+    "settings": {
+      "enabled": false,
+      "width": 60,
+      "showUnknown": true,
+      "widthClamped": true
+    },
+    "error": null
+  },
+  "width-max": {
+    "ok": true,
+    "settings": {
+      "enabled": false,
+      "width": 60,
+      "showUnknown": true,
+      "widthClamped": false
+    },
+    "error": null
+  },
+  "width-string": {
+    "ok": false,
+    "settings": null,
+    "error": "definition_invalid"
+  },
+  "width-bool": {
+    "ok": false,
+    "settings": null,
+    "error": "definition_invalid"
+  },
+  "enabled-string": {
+    "ok": false,
+    "settings": null,
+    "error": "definition_invalid"
+  },
+  "unknown-member": {
+    "ok": false,
+    "settings": null,
+    "error": "definition_invalid"
+  },
+  "section-not-object": {
+    "ok": false,
+    "settings": null,
+    "error": "definition_invalid"
+  }
+}
