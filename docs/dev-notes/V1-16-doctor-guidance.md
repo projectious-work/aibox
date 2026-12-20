@@ -38,3 +38,7 @@ origin/main (6f891ee14, #582) was merged, not rebased. The specs live in `docs/s
 
 1. Gate results: see the logbook below.
 2. D-1 to D-4 wait for the coordinator.
+
+## 2026-12-20 Logbook of the gates
+
+On the merged tree in the gate image: `go vet ./...` and `go vet -tags drtest ./...` clean; `go test ./...` and `go test -tags drtest` for cmd/aibox, doctor, doctorfacts and settings pass; `go test -race` passes for cmd/aibox, doctor, doctorfacts, lifecycle, mcpserver, knowledge, output, settings and usecase; `scripts/verify-v1-16.sh --no-chain` exit 0 (check-specs: 91 known errors, none new); `scripts/verify-v1-19.sh` exit 0 (10 journeys passed, 4 not run: host journeys). `python3 .standards/standards.py sync` was needed once in the fresh worktree to create the ignored generated views. J-AU-11 of the V1-14 suite fails on D-4 (see above).
