@@ -142,3 +142,5 @@ tmux session. This replaces the managed Yazi files, `open-in-editor` and
 installs `.aibox-home/.local/bin/aibox-git-safe`. The Git, tmux, dot and
 SQLite changes need no rebuild; rebuild the image to get the updated tools and
 the PowerKit `git` segment.
+
+[Full v0.35.7 release notes](https://github.com/projectious-work/aibox/releases/tag/v0.35.7)
