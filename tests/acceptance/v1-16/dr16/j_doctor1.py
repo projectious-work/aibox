@@ -6,6 +6,7 @@ import os
 import re
 import signal
 import subprocess
+import sys
 import time
 from pathlib import Path
 
@@ -279,7 +280,14 @@ def j05(ctx: Ctx):
         if ctx.t.strace and not strace_off(ctx):
             trace_case(ctx, cid, box, case, real, argv, env)
         if cid.startswith("c26"):
-            ctx.check(res1.exit is not None and res1.seconds < 15 and res2.seconds < 15, f"{cid}: the FIFO case finishes (took {res1.seconds}s; the contract says under 1 s, judged generously at 15 s)", (res1.seconds, res2.seconds))
+            # An open of the FIFO would block every run, the load of the machine does not: the best of up to four runs is judged at under 1 second,
+            # plus the start of the fake children (Python) measured now. The stand-in of the self-test is a Python process started through uv.
+            base = 6 * min(run([sys.executable, "-I", "-c", "import json"], env=env, cwd=box.root, timeout=30).seconds for _ in range(3))
+            limit = 15.0 if ctx.t.hint else 1.0 + base
+            took = [res1.seconds, res2.seconds]
+            while min(took) >= limit and len(took) < 4:
+                took.append(box.aibox(argv, env=env).seconds)
+            ctx.check(res1.exit is not None and min(took) < limit, f"{cid}: the FIFO case finishes in under 1 s plus the {base:.2f}s of its fakes (took {took}s)", took)
             ctx.notes["fifoSeconds"] = [res1.seconds, res2.seconds]
     # hooks, log file inside the home, offline registry
     box = Box(ctx.t, "j05h", project="projects/ok")
@@ -303,7 +311,10 @@ def j05(ctx: Ctx):
         scan(ctx, f"hooks {context} stderr", r.err)
         if os.path.exists(logf):
             scan(ctx, f"hooks {context} log file", Path(logf).read_text())
-    if not ctx.t.strace:
+    if not ctx.t.hint:
+        # the proof is made by this journey and fails where strace is absent (doctor@v3 J-DR-05)
+        ctx.check(ctx.t.strace is not None and not strace_off(ctx), "strace can trace the runs of this journey", strace_off(ctx) if ctx.t.strace else "strace is not given")
+    elif not ctx.t.strace:
         ctx.skip("strace proof of reads and writes", "strace is not given (READINGS DR-R3); the snapshot proof stands alone")
     elif strace_off(ctx):
         ctx.skip("strace proof of reads and writes", strace_off(ctx))

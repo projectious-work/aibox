@@ -1,6 +1,8 @@
 package doctor
 
 import (
+	"context"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"path"
@@ -60,6 +62,35 @@ type run struct {
 	cfg       string
 	probeFail map[string]bool
 	explicit  bool
+	// overRefs is true where the definition names more references than are examined (DR-053).
+	overRefs bool
+}
+
+// boundProject ends the reads of a run that was answered or cancelled: the
+// loops over mounts, references and dependencies then finish at once (DR-044).
+type boundProject struct {
+	ctx context.Context
+	Project
+}
+
+func (p boundProject) Read(rel string) ([]byte, error) {
+	if err := p.ctx.Err(); err != nil {
+		return nil, err
+	}
+	return p.Project.Read(rel)
+}
+
+func (p boundProject) Stat(rel string) (Kind, error) {
+	if err := p.ctx.Err(); err != nil {
+		return KindNone, err
+	}
+	return p.Project.Stat(rel)
+}
+
+// absent reports an answer about a path: it does not exist, is a link to
+// nothing or leaves the project. Every other error is a path that was not seen.
+func absent(err error) bool {
+	return errors.Is(err, ErrNotExist) || errors.Is(err, ErrDangling) || errors.Is(err, ErrEscape)
 }
 
 // cancelled reports that the request was answered or cancelled: no further work is done for it.
@@ -87,6 +118,9 @@ func (r *run) readErr(code string, err error) {
 
 // Run performs the checks of one request. It reads through the ports only.
 func Run(req Request, project Project, facts Facts) Result {
+	if req.Ctx != nil {
+		project = boundProject{req.Ctx, project}
+	}
 	r := &run{req: req, project: project, facts: facts, out: map[string][]Finding{}, probeFail: map[string]bool{}}
 	r.at = facts.Now().UTC().Format("2006-01-02T15:04:05Z")
 	r.cfg = req.Config
@@ -94,6 +128,10 @@ func Run(req Request, project Project, facts Facts) Result {
 		r.cfg = DefaultConfig
 	}
 	r.explicit = len(req.Checks) > 0
+	want := map[string]bool{}
+	for _, c := range req.Checks {
+		want[c] = true
+	}
 	ctx := req.Context
 	r.readDefinition()
 	var names []string
@@ -119,6 +157,9 @@ func Run(req Request, project Project, facts Facts) Result {
 			c.fn()
 		}
 		r.checkHarness()
+		if r.cancelled() {
+			return Result{}
+		}
 	} else {
 		for _, code := range names {
 			dependent := strings.HasPrefix(code, "project.build") || strings.HasPrefix(code, "customization") || strings.HasPrefix(code, "feature.") ||
@@ -139,13 +180,19 @@ func Run(req Request, project Project, facts Facts) Result {
 		r.checkLegacy()
 	}
 	r.checkSettings()
-	r.checkLockCurrent()
+	// DR-026: the probes of a check that was not selected are not made.
+	if !r.explicit || want["feature.lock-current"] {
+		r.checkLockCurrent()
+	}
 	switch ctx {
 	case ContextOperator:
-		r.checkOperator()
+		if !r.explicit || anyOperatorProbe(req.Checks) {
+			r.checkOperator()
+		}
 	case ContextLocal:
 		r.checkContainer()
 	}
+	r.markOverRefs()
 	var findings []Finding
 	for _, code := range names {
 		if r.probeFail[code] {
@@ -154,10 +201,6 @@ func Run(req Request, project Project, facts Facts) Result {
 		findings = append(findings, r.out[code]...)
 	}
 	if r.explicit {
-		want := map[string]bool{}
-		for _, c := range req.Checks {
-			want[c] = true
-		}
 		kept := findings[:0:0]
 		for _, f := range findings {
 			if want[f.Code] {
@@ -187,6 +230,35 @@ func Run(req Request, project Project, facts Facts) Result {
 		findings = []Finding{}
 	}
 	return Result{Data: Data{Findings: findings, Complete: complete}, Exit: ExitClass(findings, complete, r.explicit)}
+}
+
+// anyOperatorProbe reports whether one of the codes needs the probes of the operator context.
+func anyOperatorProbe(codes []string) bool {
+	for _, c := range codes {
+		if strings.HasPrefix(c, "runtime.") || strings.HasPrefix(c, "environment.") || c == "operation.records" || c == "credential.source" {
+			return true
+		}
+	}
+	return false
+}
+
+// markOverRefs reports every check that hit the bound of the references as
+// unavailable (DR-053): the references after the bound were not looked at.
+func (r *run) markOverRefs() {
+	if !r.overRefs {
+		return
+	}
+	for _, code := range []string{"feature.reference", "feature.manifest", "feature.options", "feature.dependencies", "feature.adaptation",
+		"feature.ownership", "feature.lock", "audio.delegated"} {
+		r.probeFail[code] = true
+	}
+	for _, code := range []string{"feature.lock-current", "feature.installed", "workspace.markers"} {
+		for _, f := range r.out[code] {
+			if f.Status == Passed || code == "workspace.markers" && f.Status == Skipped {
+				r.probeFail[code] = true
+			}
+		}
+	}
 }
 
 func isProbeCode(code string) bool {
@@ -307,6 +379,7 @@ func strOf(v any) (string, bool) { s, ok := v.(string); return s, ok }
 func (r *run) checkBuildInputs() {
 	type bad struct{ reason, d, ptr string }
 	var found []bad
+	unseen := false
 	build, _ := r.defn["build"].(map[string]any)
 	// DR-070: the members of build and the legacy members of the top level are examined alike.
 	for _, m := range []struct {
@@ -315,7 +388,10 @@ func (r *run) checkBuildInputs() {
 		ptr string
 	}{{build, "dockerfile", "build.dockerfile"}, {r.defn, "dockerFile", "dockerFile"}} {
 		if s, ok := strOf(m.obj[m.key]); ok {
-			if k, err := r.project.Stat(r.rel(s)); err != nil || k != KindFile {
+			switch k, err := r.project.Stat(r.rel(s)); {
+			case err != nil && (!absent(err) || errors.Is(err, ErrEscape)):
+				unseen = true // outside the project or not readable: not a file that does not exist
+			case err != nil || k != KindFile:
 				found = append(found, bad{"missing_dockerfile", s, m.ptr})
 			}
 		}
@@ -326,7 +402,10 @@ func (r *run) checkBuildInputs() {
 		ptr string
 	}{{build, "build.context"}, {r.defn, "context"}} {
 		if s, ok := strOf(m.obj["context"]); ok {
-			if k, err := r.project.Stat(r.rel(s)); err != nil || k != KindDir {
+			switch k, err := r.project.Stat(r.rel(s)); {
+			case err != nil && !absent(err):
+				unseen = true
+			case err != nil || k != KindDir:
 				found = append(found, bad{"missing_context", s, m.ptr})
 			}
 		}
@@ -343,11 +422,17 @@ func (r *run) checkBuildInputs() {
 		}
 	}
 	for _, f := range files {
-		if k, err := r.project.Stat(r.rel(f)); err != nil || k != KindFile {
+		switch k, err := r.project.Stat(r.rel(f)); {
+		case err != nil && (!absent(err) || errors.Is(err, ErrEscape)):
+			unseen = true
+		case err != nil || k != KindFile:
 			found = append(found, bad{"missing_compose", f, "dockerComposeFile"})
 		}
 	}
-	if len(found) == 0 {
+	switch {
+	case len(found) == 0 && unseen:
+		r.add(r.mk("project.build-inputs", Unavailable, "probe_failed", "", "layer:project", r.cfg))
+	case len(found) == 0:
 		r.passed("project.build-inputs", "layer:project", r.cfg)
 	}
 	sort.SliceStable(found, func(i, j int) bool {
@@ -412,7 +497,7 @@ func (r *run) refs() []featureRef {
 	}
 	sort.Slice(out, func(i, j int) bool { return out[i].ref < out[j].ref })
 	if len(out) > maxFeatureRefs {
-		r.probeFail["feature.reference"] = true
+		r.overRefs = true
 		out = out[:maxFeatureRefs]
 	}
 	return out
@@ -449,6 +534,12 @@ func (r *run) localDir(ref string) (rel string, dir bool, escape bool) {
 	k, err := r.project.Stat(rel)
 	if errors.Is(err, ErrEscape) {
 		return "", false, true
+	}
+	if err != nil && !absent(err) {
+		// a directory that cannot be examined is neither there nor missing
+		for _, code := range []string{"feature.reference", "feature.manifest", "feature.options", "feature.dependencies", "feature.adaptation", "feature.ownership"} {
+			r.readErr(code, err)
+		}
 	}
 	return rel, err == nil && k == KindDir, false
 }
@@ -583,8 +674,10 @@ func (r *run) checkManifests() {
 }
 
 func containsJSON(list []any, v any) bool {
+	b, _ := json.Marshal(v)
+	want := string(b) // once: the work is linear in the list and the value
 	for _, e := range list {
-		if equalJSON(e, v) {
+		if got, _ := json.Marshal(e); string(got) == want {
 			return true
 		}
 	}
@@ -635,6 +728,9 @@ func (r *run) checkOptions() {
 			}
 		}
 		opts, isMap := f.opts.(map[string]any)
+		if text, short := f.opts.(string); short {
+			opts, isMap = map[string]any{"version": text}, true // the short form names the option version
+		}
 		if !isMap {
 			continue
 		}
@@ -697,18 +793,32 @@ func (r *run) checkDependencies() {
 	}
 	type bad struct{ reason, ref string }
 	set := map[bad]bool{}
+	// The graph is keyed by the directory, so that two spellings are one Feature. A local Feature that is only
+	// named by dependsOn is installed too: its manifest is examined like that of a selected one.
 	graph := map[string][]string{}
-	unexamined := 0
+	name := map[string]string{}
+	var queue []string
+	visit := func(rel, ref string) {
+		if _, known := name[rel]; !known {
+			name[rel] = ref
+			queue = append(queue, rel)
+		}
+	}
 	for _, f := range lf {
+		visit(f.rel, f.ref)
+	}
+	unexamined := 0
+	for i := 0; i < len(queue); i++ {
 		if r.cancelled() {
 			return
 		}
-		m, why := r.manifestOf("feature.dependencies", f.rel)
+		rel := queue[i]
+		m, why := r.manifestOf("feature.dependencies", rel)
 		if why != "" {
 			unexamined++
 			continue
 		}
-		graph[f.ref] = nil
+		graph[rel] = nil
 		deps := make([]string, 0, len(m.deps))
 		for d := range m.deps {
 			deps = append(deps, d)
@@ -717,18 +827,19 @@ func (r *run) checkDependencies() {
 		for _, d := range deps {
 			switch {
 			case strings.HasPrefix(d, "./"):
-				if _, dir, esc := r.localDir(d); esc || !dir {
-					set[bad{"local_missing", f.ref}] = true
+				if to, dir, esc := r.localDir(d); esc || !dir {
+					set[bad{"local_missing", name[rel]}] = true
 				} else {
-					graph[f.ref] = append(graph[f.ref], d)
+					graph[rel] = append(graph[rel], to)
+					visit(to, d)
 				}
 			case !ociRef.MatchString(d) || dotted(d):
-				set[bad{"invalid_reference", f.ref}] = true
+				set[bad{"invalid_reference", name[rel]}] = true
 			}
 		}
 	}
 	for _, n := range cyclic(graph) {
-		set[bad{"cycle", n}] = true
+		set[bad{"cycle", name[n]}] = true
 	}
 	found := make([]bad, 0, len(set))
 	for b := range set {
@@ -905,14 +1016,19 @@ func (r *run) checkAdaptation() {
 		for _, g := range pinnedRow.FindAllStringSubmatch(string(install), -1) {
 			pinned[[2]string{g[1], g[2]}] = g[3]
 		}
-		archs := make([]string, 0, len(archSet))
-		for a := range archSet {
-			archs = append(archs, a)
-		}
-		sort.Strings(archs)
+		// install.sh pins amd64 and arm64 only (pinnedRow): any other architecture has no digest, whatever the version,
+		// so the work is linear in the versions and never versions times targets.
 		problem := ""
-		if len(archs) == 0 {
+		if len(archSet) == 0 {
 			problem = "digest_missing" // a catalog without a target pins nothing
+		}
+		var archs []string
+		for a := range archSet {
+			if a == "amd64" || a == "arm64" {
+				archs = append(archs, a)
+			} else {
+				problem = "digest_missing"
+			}
 		}
 		for _, v := range versions {
 			for _, a := range archs {
@@ -989,14 +1105,29 @@ func (r *run) lockEntries() (map[string]any, string) {
 	if !ok {
 		return nil, "malformed"
 	}
-	for _, e := range entries {
+	for key, e := range entries {
 		m, ok := e.(map[string]any)
 		resolved, _ := m["resolved"].(string)
 		if !ok || !resolvedForm.MatchString(resolved) {
 			return nil, "malformed"
 		}
+		// the part before the digest is the reference of the entry: a lock that names another repository is not its lock
+		if ociRef.MatchString(key) && untagged(resolved) != untagged(key) {
+			return nil, "malformed"
+		}
 	}
 	return entries, ""
+}
+
+// untagged is a reference without its tag and digest.
+func untagged(ref string) string {
+	if i := strings.Index(ref, "@"); i >= 0 {
+		ref = ref[:i]
+	}
+	if i := strings.LastIndex(ref, ":"); i >= 0 && !strings.Contains(ref[i:], "/") {
+		ref = ref[:i]
+	}
+	return ref
 }
 
 var resolvedForm = regexp.MustCompile(`@sha256:[0-9a-f]{64}$`)
@@ -1149,6 +1280,7 @@ func (r *run) checkLockCurrent() {
 func (r *run) checkMounts() {
 	const prefix = "${localWorkspaceFolder}/"
 	var bad []string
+	unseen := false
 	mounts, _ := r.defn["mounts"].([]any)
 	for _, m := range mounts {
 		src := ""
@@ -1179,10 +1311,15 @@ func (r *run) checkMounts() {
 			// a link whose target does not exist is a missing source, as a missing path is
 			if _, err := r.project.Stat(path.Clean(rel)); errors.Is(err, ErrNotExist) || errors.Is(err, ErrDangling) {
 				bad = append(bad, rel)
+			} else if err != nil {
+				unseen = true // outside the project or not readable: doctor did not look at it
 			}
 		}
 	}
-	if len(bad) == 0 {
+	switch {
+	case len(bad) == 0 && unseen:
+		r.add(r.mk("assets.mount-sources", Unavailable, "probe_failed", "", "layer:project", r.cfg+"#mounts"))
+	case len(bad) == 0:
 		r.passed("assets.mount-sources", "layer:project", r.cfg)
 	}
 	sort.Strings(bad)
@@ -1324,8 +1461,9 @@ func (r *run) checkContainer() {
 	if c := "feature.installed"; r.needsContainer(c) {
 		// DR-077: only a Feature whose install record is defined, and only in the container of this project.
 		var ids []string
+		unexamined := 0
 		if r.facts.OwnContainer(r.defnBytes) {
-			ids = r.selectedFeatureIDs()
+			ids, unexamined = r.selectedFeatureIDs()
 		}
 		var miss []string
 		for _, id := range ids {
@@ -1334,6 +1472,8 @@ func (r *run) checkContainer() {
 			}
 		}
 		switch {
+		case len(miss) == 0 && unexamined > 0:
+			r.skip(c, "prerequisite_failed") // the identifier of a Feature is in a manifest that is missing or invalid
 		case len(ids) == 0:
 			r.skip(c, "not_applicable")
 		case len(miss) == 0:
@@ -1348,20 +1488,22 @@ func (r *run) checkContainer() {
 	}
 }
 
-// selectedFeatureIDs are the identifiers of the Features of the catalog and the project-local Features.
-func (r *run) selectedFeatureIDs() []string {
+// selectedFeatureIDs are the identifiers of the Features of the catalog and the project-local Features,
+// and the number of the local Features whose manifest gives no usable identifier.
+func (r *run) selectedFeatureIDs() (ids []string, unexamined int) {
 	if r.defn == nil {
-		return nil
+		return nil, 0
 	}
-	var ids []string
 	for _, f := range r.refs() {
 		switch {
 		case strings.HasPrefix(f.ref, "./"):
 			// the record of a project-local Feature is defined only for a Feature that holds lib/aibox-feature.sh
 			if rel, dir, esc := r.localDir(f.ref); !esc && dir {
 				if k, err := r.project.Stat(path.Join(rel, "lib/aibox-feature.sh")); err == nil && k == KindFile {
-					if m, why := r.manifestOf("feature.installed", rel); why == "" {
+					if m, why := r.manifestOf("feature.installed", rel); why == "" && m.id != "" && !strings.Contains(m.id, "/") {
 						ids = append(ids, "local/"+m.id)
+					} else {
+						unexamined++
 					}
 				}
 			}
@@ -1372,7 +1514,7 @@ func (r *run) selectedFeatureIDs() []string {
 		}
 	}
 	sort.Strings(ids)
-	return ids
+	return ids, unexamined
 }
 
 func catalogID(ref string) (string, bool) {

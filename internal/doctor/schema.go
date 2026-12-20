@@ -92,13 +92,14 @@ func validate(value any, schema map[string]any, path []pathElem, out *[]schemaEr
 			}
 		}
 		if u, _ := schema["uniqueItems"].(bool); u {
-			for i := range v {
-				for j := i + 1; j < len(v); j++ {
-					if equalJSON(v[i], v[j]) {
-						fail()
-						return
-					}
+			seen := make(map[string]bool, len(v)) // linear: the array is project input of up to 1 MiB
+			for _, x := range v {
+				text, _ := json.Marshal(x)
+				if seen[string(text)] {
+					fail()
+					return
 				}
+				seen[string(text)] = true
 			}
 		}
 	case float64:

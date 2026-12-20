@@ -169,6 +169,7 @@ func (r Registry) one(ctx context.Context, ref, locked string) string {
 	}
 	target := "https://" + host + "/v2/" + repository + "/manifests/" + reference
 	client := r.client(host, true)
+	defer client.CloseIdleConnections() // a long-lived server must not keep the connections of an answered call
 	response, err := r.get(ctx, client, target, "")
 	if err != nil {
 		return "unreachable"
@@ -267,7 +268,9 @@ func (r Registry) token(ctx context.Context, host, repository, challenge string)
 	query.Set("scope", "repository:"+repository+":pull")
 	realm.RawQuery = query.Encode()
 	// the token request follows no redirect and carries no credential
-	response, err := r.get(ctx, r.client(host, false), realm.String(), "")
+	client := r.client(host, false)
+	defer client.CloseIdleConnections()
+	response, err := r.get(ctx, client, realm.String(), "")
 	if err != nil {
 		return "", "unreachable"
 	}

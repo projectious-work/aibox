@@ -612,3 +612,82 @@ func TestNoProxyList(t *testing.T) {
 		}
 	}
 }
+
+// The MCP server lives long: a call leaves no connection to a registry open after its answer.
+func TestNoConnectionStaysOpen(t *testing.T) {
+	g := &ghcr{tokens: map[string]string{"example/feature": "tok"}}
+	body := bodyFor("a")
+	handler := g.handler(nil, map[string][]byte{"example/feature": body})
+	var open atomic.Int64
+	var host string
+	server := httptest.NewUnstartedServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { handler(w, r, host) }))
+	server.Config.ConnState = func(_ net.Conn, s http.ConnState) {
+		switch s {
+		case http.StateNew:
+			open.Add(1)
+		case http.StateClosed, http.StateHijacked:
+			open.Add(-1)
+		}
+	}
+	server.StartTLS()
+	defer server.Close()
+	u, _ := url.Parse(server.URL)
+	host = u.Host
+	pool := x509.NewCertPool()
+	pool.AddCert(server.Certificate())
+	registry := Registry{HostOverride: host, Roots: pool}
+	for i := 0; i < 5; i++ {
+		if got := state(t, registry, ref, lockFor(ref, body)); got != "same" {
+			t.Fatal(got)
+		}
+	}
+	for i := 0; i < 100 && open.Load() > 0; i++ {
+		time.Sleep(20 * time.Millisecond)
+	}
+	if n := open.Load(); n != 0 {
+		t.Fatalf("%d connections stay open", n)
+	}
+}
+
+// DR-015: the token is sent on the retry only, never over a redirect, not even one to the same host.
+func TestTokenIsNotCarriedOverARedirect(t *testing.T) {
+	g := &ghcr{tokens: map[string]string{"example/feature": "tok"}}
+	handler := g.handler(nil, map[string][]byte{"example/feature": manifest})
+	registry, rec := fake(t, func(w http.ResponseWriter, r *http.Request, host string) {
+		switch {
+		case r.URL.Path == "/moved":
+			serveManifest(w)
+		case r.Header.Get("Authorization") == "Bearer tok":
+			http.Redirect(w, r, "https://"+host+"/moved", http.StatusFound)
+		default:
+			handler(w, r, host)
+		}
+	})
+	if got := state(t, registry, ref, lockFor(ref, manifest)); got != "same" {
+		t.Fatal(got)
+	}
+	moved := 0
+	for _, q := range rec.all() {
+		if q.uri == "/moved" {
+			moved++
+			if q.authorization != "" || q.referer != "" {
+				t.Errorf("the redirect carried %+v", q)
+			}
+		}
+	}
+	if moved != 1 {
+		t.Fatalf("%d requests of the redirect target", moved)
+	}
+}
+
+// DR-015: a token answer above 16 KiB is refused even where its token member is short.
+func TestTokenAnswerIsBounded(t *testing.T) {
+	g := &ghcr{tokens: map[string]string{"example/feature": "tok"}}
+	g.tokenFn = func(w http.ResponseWriter, _ *http.Request, _ string) {
+		_, _ = fmt.Fprintf(w, `{"token":"tok","pad":%q}`, strings.Repeat("x", 17000))
+	}
+	registry, _ := fake(t, g.handler(nil, map[string][]byte{"example/feature": manifest}))
+	if got := state(t, registry, ref, lockFor(ref, manifest)); got != "unreachable" {
+		t.Fatal(got)
+	}
+}

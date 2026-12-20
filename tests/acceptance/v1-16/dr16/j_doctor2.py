@@ -383,6 +383,7 @@ def j12(ctx: Ctx):
         ctx.check(cs and all(f["status"] == "passed" for f in cs), "70 credential mounts: only the first 64 are examined, so the 6 missing ones after them are not reported", [(f["status"], f["message"][:40]) for f in cs][:5])
     probes_hang(ctx)
     two_tokens(ctx)
+    hostile_size(ctx, overhead)
     for how in ("timeout", "cancel"):
         stall(ctx, how)
 
@@ -461,6 +462,96 @@ def probes_hang(ctx):
     ctx.check(doc is not None and not r.timed_out and took < 5, f"a record store with a FIFO: the run ends (took {took:.1f}s)", (prob, took))
     ctx.check(rec and rec[0]["status"] == "unavailable" and rec[0]["message"].startswith("[probe_failed]"), "a record store with a FIFO: operation.records is unavailable probe_failed, never healthy", [(f["status"], f["message"][:40]) for f in rec])
     ctx.check(not [f for f in fs if "op-fifo" in json.dumps(f)], "a record store with a FIFO: the FIFO was never opened for a read that blocks")
+
+
+def cpu_seconds(pid):
+    """User and system time of the process and its threads."""
+    fields = Path(f"/proc/{pid}/stat").read_text().rsplit(")", 1)[1].split()
+    return (int(fields[11]) + int(fields[12])) / os.sysconf("SC_CLK_TCK")
+
+
+def hostile_size(ctx, overhead):
+    """J-DR-12: project files whose size or shape must not cost more than linear work, the timeout (124) and no work after the answer."""
+    if ctx.t.hint:
+        ctx.skip("hostile sizes, 124 and the CPU time after the answer", "the stand-in takes its facts from the case file (self-test)")
+        return
+    def project(name, defn, files=None):
+        b = Box(ctx.t, name)
+        ctx.cleanups.append(b.cleanup)
+        for rel, text in {".devcontainer/devcontainer.json": defn if isinstance(defn, str) else json.dumps(defn), **(files or {})}.items():
+            p = Path(b.root, rel)
+            p.parent.mkdir(parents=True, exist_ok=True)
+            p.write_text(text)
+        b.chown_tree(b.base)
+        return b
+    def findings(b, context="local", extra=(), seconds=1.0):
+        r = b.aibox(b.doctor_argv(context, extra=extra), timeout=60)
+        doc, _ = parse_envelope(r.out)
+        ctx.check(doc is not None and "goroutine" not in r.err, f"{b.base.rsplit('/', 1)[1][:6]}: one envelope and no stack trace", r.err[-200:])
+        got = {}
+        for f in ((doc or {}).get("data") or {}).get("findings", []):
+            got.setdefault(f["code"], []).append((f["status"], f["message"].split("]")[0][1:]))
+        return r, doc, got
+    man = lambda i, **k: json.dumps({"id": i, "version": "1.0.0", **k})
+    # 1 MiB of `[`
+    b = project("h1nest", "[" * ((1 << 20) - 16))
+    r, _, got = findings(b)
+    ctx.eq(got.get("project.definition"), [("failed", "malformed")], "1 MiB of `[` is a malformed definition")
+    r = b.aibox(["inspect", "--project", b.root, "--format", "json"], timeout=30)
+    ctx.check(r.exit == 2 and "goroutine" not in r.err, "1 MiB of `[`: inspect rejects it without a crash", (r.exit, r.err[-200:]))
+    s = mcpx.start(ctx, b, "local")
+    for tool in ("check_workspace", "inspect_workspace", "check_workspace"):
+        ctx.check(mcpx.call(s, tool, {"requestId": "n1", "projectRoot": b.root})["structured"] is not None, f"1 MiB of `[`: mcp serve survives {tool}")
+    s.close()
+    # 40 Features that depend on every later one
+    feats = {f"./features/f{i}": {} for i in range(40)}
+    b = project("h2deps", {"image": "x", "features": feats}, {f".devcontainer/features/f{i}/devcontainer-feature.json": man(f"f{i}", dependsOn={f"./features/f{j}": {} for j in range(i + 1, 40)}) for i in range(40)})
+    r, _, got = findings(b)
+    ctx.check(got.get("feature.dependencies") == [("passed", "ok")] and r.seconds < 1 + overhead, f"40 Features with every dependency: under 1 s plus the {overhead}s of a trivial process (took {r.seconds}s)", got.get("feature.dependencies"))
+    # an array with unique items, in both contexts: every pair compared takes many minutes, a linear check well below a second (15 s leaves room for a loaded machine)
+    b = project("h3uniq", {"image": "x", "customizations": {"aibox": {"schemaVersion": "1", "harnesses": {"order": [f"n{i}" for i in range(100000)]}}}})
+    for context in ("local", "operator"):
+        r, _, got = findings(b, context)
+        ctx.check(got.get("customization.schema") == [("passed", "ok")] and r.seconds < 15, f"{context}: 100000 unique items: linear (took {r.seconds}s)", (got.get("customization.schema"), r.exit))
+    # the file bounds
+    names = [f"g{i}" for i in range(64)]
+    files = {}
+    for n in names:
+        files.update({f".devcontainer/{n}/devcontainer-feature.json": man(n), f".devcontainer/{n}/lib/catalog.sh": "#\n", f".devcontainer/{n}/install.sh": "#\n"})
+    extra = {f"./x{i}": {} for i in range(100)}
+    files[".devcontainer/g0/devcontainer-feature.json"] = man("g0", dependsOn=extra)
+    files.update({f".devcontainer/x{i}/devcontainer-feature.json": man(f"x{i}") for i in range(100)})
+    files.update({f".devcontainer/x{i}/y": "" for i in range(100)})
+    files.update({f".devcontainer/x{i}/devcontainer-feature.json": man(f"x{i}", dependsOn={f"./z{i}": {}}) for i in range(100)})
+    files.update({f".devcontainer/z{i}/devcontainer-feature.json": man(f"z{i}") for i in range(100)})
+    b = project("h4many", {"image": "x", "features": {f"./{n}": {} for n in names}}, files)
+    r, _, got = findings(b)
+    ctx.eq(got.get("feature.dependencies"), [("unavailable", "probe_failed")], "more than 256 project files: the check that hit the bound is unavailable probe_failed")
+    opts = {"version": {"type": "string", "enum": ["1.0.0"], "default": "1.0.0"}}
+    cat = "AIBOX_FEATURE_VERSIONS='1.0.0'\nAIBOX_FEATURE_DEFAULT_VERSION='1.0.0'\nAIBOX_FEATURE_TARGETS='a:b:c:amd64:e'\n"
+    b = project("h5inst", {"image": "x", "features": {"./f": {}}}, {".devcontainer/f/devcontainer-feature.json": man("f", options=opts), ".devcontainer/f/lib/catalog.sh": cat, ".devcontainer/f/install.sh": "#" * ((1 << 20) + 1)})
+    ctx.eq(findings(b)[2].get("feature.adaptation"), [("unavailable", "probe_failed")], "an install.sh above 1 MiB is unavailable probe_failed")
+    # 65 references: no check of the Features is passed
+    b = project("h6refs", {"image": "x", "features": {f"./g{i:02}": {} for i in range(64)} | {"./zz": {}}}, {f".devcontainer/g{i:02}/devcontainer-feature.json": man(f"g{i:02}") for i in range(64)} | {".devcontainer/zz/devcontainer-feature.json": "broken"})
+    got = findings(b)[2]
+    ctx.check(all(got.get(c) == [("unavailable", "probe_failed")] for c in ("feature.reference", "feature.manifest", "feature.options", "feature.dependencies")), "65 references: each check that hit the bound is unavailable probe_failed", {c: v for c, v in got.items() if c.startswith("feature.")})
+    # a mount source behind long chains of links takes longer than the limit: 124 without a finding, and no work after the answer
+    b = project("h7link", {"image": "x", "mounts": [f"source=${{localWorkspaceFolder}}/l200,target=/a{i}" for i in range(15000)]}, {"t/x": ""})
+    os.symlink("t/x", Path(b.root, "l0"))
+    for i in range(1, 201):
+        os.symlink("t/../" * 600 + f"l{i - 1}", Path(b.root, f"l{i}"))
+    for context in ("local", "operator"):
+        r, doc, _ = findings(b, context, ["--timeout", "2"])
+        ctx.check(r.exit == 124 and r.seconds < 10 and doc is not None and "data" not in doc and (doc.get("error") or {}).get("code") == "operation_timeout", f"{context}: a run over its limit answers 124 with operation_timeout and no finding (took {r.seconds}s)", (r.exit, r.out[:200]))
+    s = mcpx.start(ctx, b, "local", env=b.env(AIBOX_EXECUTION__TIMEOUT_SECONDS="2"))
+    got = mcpx.call(s, "check_workspace", {"requestId": "t1", "projectRoot": b.root})
+    ctx.eq(((got["structured"] or {}).get("error") or {}).get("code"), "operation_timeout", "mcp serve: the answer of a run over its limit")
+    time.sleep(1)
+    before = cpu_seconds(s.proc.pid)
+    time.sleep(3)
+    used = cpu_seconds(s.proc.pid) - before
+    ctx.check(used < 0.3, f"mcp serve: no work for a request after its answer ({used:.2f} CPU seconds in 3 seconds)", used)
+    s.close()
 
 
 def two_tokens(ctx):
