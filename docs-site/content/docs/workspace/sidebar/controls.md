@@ -6,7 +6,7 @@ weight: 91
 
 # Sidebar controls
 
-`harness-sidebar@v1`, Feature `workspace/sidebar` 1.0.0. See the [overview](../) first.
+`harness-sidebar@v1`, Feature `workspace/sidebar` 1.0.0. See the [overview](_index.md) first.
 
 ## Commands
 
@@ -17,7 +17,7 @@ weight: 91
 | `aibox-sidebar toggle [--window ID]` | Close an open sidebar, open it otherwise. |
 | `aibox-sidebar collapse`, `expand`, `fold [--window ID]` | Set the desired state to `collapsed` or `expanded`; `fold` switches between the two. |
 | `aibox-sidebar once [--format text\|json] [--width N] [--config PATH]` | Print one snapshot; read-only, offline and within 2 seconds. |
-| `aibox-sidebar ingest --source ID` | Keep the few numbers of a provider status-line document (see [Sources](../sources/)); prints nothing and always exits 0. |
+| `aibox-sidebar ingest --source ID` | Keep the few numbers of a provider status-line document (see [Sources](sources.md)); prints nothing and always exits 0. |
 
 `run` is the process of the pane and not for people. Exit codes: 0 success; 2 usage error; 3 refused (`invalid_input`, `sidebar_disabled`, `definition_invalid`, `terminal_too_narrow`, `terminal_too_small`, `not_in_tmux`); 4 environment (`terminal_feature_missing`, `tmux_unavailable`). With `--format json` an error is a JSON object on standard error, otherwise one line `aibox-sidebar: <code>: <message>`.
 

@@ -35,10 +35,10 @@ The document lists the harness panes, every metric as `available` or `unavailabl
 
 ## Pages
 
-- [Controls](controls/): the commands, the keys, the snippet, the width and the narrow-window behaviour.
-- [Metrics](metrics/): what each number means, when it is fresh, stale or expired, and every reason for `unavailable`.
-- [Sources](sources/): what each harness can tell the sidebar, how to wire the one metric source and what is not delivered.
+- [Controls](controls.md): the commands, the keys, the snippet, the width and the narrow-window behaviour.
+- [Metrics](metrics.md): what each number means, when it is fresh, stale or expired, and every reason for `unavailable`.
+- [Sources](sources.md): what each harness can tell the sidebar, how to wire the one metric source and what is not delivered.
 
 ## What v0 had
 
-v0 had no harness sidebar; its word "sidebar" meant the Yazi pane at the left. It had a live status bar, an agent count, per-pane attention state and opt-in billable quota polling. The sidebar replaces the first three by the state of the harness panes; the quota polling (a billable request with an API key) and the admin usage rollup are not carried over, because a number that costs money to ask for or that is guessed does not belong in a status pane (see [Metrics](metrics/)).
+v0 had no harness sidebar; its word "sidebar" meant the Yazi pane at the left. It had a live status bar, an agent count, per-pane attention state and opt-in billable quota polling. The sidebar replaces the first three by the state of the harness panes; the quota polling (a billable request with an API key) and the admin usage rollup are not carried over, because a number that costs money to ask for or that is guessed does not belong in a status pane (see [Metrics](metrics.md)).
