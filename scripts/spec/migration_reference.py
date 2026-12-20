@@ -45,6 +45,12 @@ SECRET_VALUE = re.compile(r"(gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{
 SAFE_ENV = re.compile(r"^[A-Za-z0-9_-]{1,64}$")
 
 
+def toml_error_line(ex, text):
+    """The line of a TOML syntax error. `lineno` exists from Python 3.14 on; before, the message names the line, or the end of the document."""
+    m = re.search(r"\(at line (\d+), column \d+\)", str(ex))
+    return int(m[1]) if m else text.count("\n") + 1
+
+
 def canon(obj):
     return json.dumps(obj, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
 
@@ -856,7 +862,7 @@ def snapshot_config(src, name, findings):
     try:
         return tomllib.loads(text)
     except tomllib.TOMLDecodeError as ex:
-        findings.append(finding("source_unparsable", "toml", f"{rel}:{ex.lineno if hasattr(ex, 'lineno') else 0}", "v0:" + rel))
+        findings.append(finding("source_unparsable", "toml", f"{rel}:{toml_error_line(ex, text)}", "v0:" + rel))
         return None
 
 
@@ -979,7 +985,7 @@ def plan(root, case, state=None):
         try:
             cfg = tomllib.loads(toml_text)
         except tomllib.TOMLDecodeError as ex:
-            findings.append(finding("source_unparsable", "toml", f"aibox.toml:{getattr(ex, 'lineno', 0)}", "v0:aibox.toml"))
+            findings.append(finding("source_unparsable", "toml", f"aibox.toml:{toml_error_line(ex, toml_text)}", "v0:aibox.toml"))
     lock = parse_lock(src, findings)
     pinned = (lock or {}).get("aibox", {}).get("cli_version")
     legacy_ver = src.read(".aibox-version")
