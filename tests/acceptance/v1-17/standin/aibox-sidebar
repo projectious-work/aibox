@@ -12,7 +12,8 @@ RELEASE = os.path.basename(sys.argv[0]).endswith("release")
 E = os.environ
 SEAM = lambda n: None if RELEASE else E.get("AIBOX_TEST_SB_" + n)
 HOME = E.get("HOME", "/")
-STATE = E.get("XDG_STATE_HOME") or HOME + "/.local/state"
+_DIRS = ref.resolve_dirs(E)  # SB-124: never a path relative to the current directory
+STATE = _DIRS.get("state", "/nonexistent-no-home")
 REC = STATE + "/aibox/sidebar"
 LOG = STATE + "/aibox/logs/sidebar.log"
 MARK = SEAM("MARKER_ROOT") or "/usr/local/share/aibox"
@@ -32,13 +33,16 @@ def trace(obj):
 
 
 def log(event, **fields):
+    if "refused" in _DIRS:
+        return
     try:
         os.makedirs(os.path.dirname(LOG), mode=0o700, exist_ok=True)
         try:
-            seq = sum(1 for _ in open(LOG)) + 1
+            seq = sum(1 for _ in open(LOG)) + 1 if os.path.isfile(LOG) else 1
         except OSError:
             seq = 1
-        with open(LOG, "a") as f:
+        fd = os.open(LOG, os.O_WRONLY | os.O_APPEND | os.O_CREAT | os.O_NONBLOCK | os.O_NOFOLLOW, 0o600)  # a named pipe in place of the log never blocks
+        with os.fdopen(fd, "a") as f:
             f.write(json.dumps({"schemaVersion": "aibox.log-event/v1", "timestamp": ref.iso(now()), "severity": "info", "component": "aibox-sidebar", "event": event,
                                 "requestId": f"sidebar:{os.getpid()}", "sequence": seq, "fields": fields}) + "\n")
         os.chmod(LOG, 0o600)
@@ -231,7 +235,7 @@ def ingest_inner():
             r["observedAt"] = ref.iso(now_)
         name = "account-claude.json" if r["scope"] == "account" else f"session-{r['paneId'].lstrip('%')}.json"
         if r["scope"] == "account" and "account-older-wins" not in BRK:
-            r = ref.merge_account(existing["account"], r)
+            r = ref.merge_account(existing["account"], r, now_)
         tmp = REC + "/." + name + ".tmp"
         with open(tmp, "w") as f:
             json.dump(r, f)
@@ -395,6 +399,9 @@ def cmd_run(argv):
                         nextret = time.monotonic() + 60
                         retention(rows, n)
                     mine = [r for r in rows if r["paneId"] == me]
+                    if mine and ref.sidebar_alone(rows, me):  # SB-123: the sidebar ends with the last other pane of its window
+                        tmux("kill-pane", "-t", me)
+                        break
                     if mine:
                         lay = ref.resolve_layout(I, session_opt(win) or "expanded", st["width"], mine[0]["windowWidth"], mine[0]["windowHeight"])
                         cols = os.get_terminal_size(fd).columns
@@ -447,7 +454,11 @@ def main():
         fail("usage_error", "a subcommand is required")
     cmd, rest = a[0], a[1:]
     if cmd == "ingest":
+        if "refused" in _DIRS:
+            sys.exit(0)  # SB-124: silent, nothing is written
         return cmd_ingest(rest)
+    if "refused" in _DIRS:
+        fail(_DIRS["refused"], "HOME is not an absolute path", "json" if "json" in rest else "text")
     if RELEASE and any(k.startswith("AIBOX_TEST_") for k in E):
         fail("usage_error", "AIBOX_TEST_ names are not read by the release build")
     # the host self-test: a call as another user (another HOME) is refused, as the product refuses a HOME that is not the user's own

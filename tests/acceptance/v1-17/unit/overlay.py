@@ -59,11 +59,12 @@ def build(root: Path, defect: str = "") -> Path:
     """Return the root of the stand-in repository below `root`."""
     top = root / "repo"
     top.mkdir()
-    own = {"features", "docs-site", "examples", "scripts", "cmd", "internal", "spec"}
+    own = {"features", "docs-site", "examples", "scripts", "cmd", "internal", "docs"}
     link_tree(REPO, top, own)
     # spec: a copy of the sidebar specification where a golden is altered, links elsewhere
-    sp = top / "spec"
-    link_tree(REPO / "spec", sp, {"harness-sidebar"})
+    link_tree(REPO / "docs", top / "docs", {"specs"})
+    sp = top / "docs/specs"
+    link_tree(REPO / "docs/specs", sp, {"harness-sidebar"})
     if defect == "altered-golden":
         shutil.copytree(REPO / "docs/specs/harness-sidebar", sp / "harness-sidebar")
         g = sp / "harness-sidebar/v2/fixtures/state/cases.golden.json"
@@ -98,7 +99,7 @@ def build(root: Path, defect: str = "") -> Path:
     link_tree(REPO / "docs-site", top / "docs-site", {"content"})
     link_tree(REPO / "docs-site/content", top / "docs-site/content", {"docs"})
     link_tree(REPO / "docs-site/content/docs", top / "docs-site/content/docs", {"workspace"})
-    link_tree(REPO / "docs-site/content/docs/workspace", top / "docs-site/content/docs/workspace", set())
+    link_tree(REPO / "docs-site/content/docs/workspace", top / "docs-site/content/docs/workspace", {"sidebar"})
     d.mkdir(parents=True)
     req = json.loads((REPO / "docs/specs/harness-sidebar/v2/fixtures/docs/required.json").read_text())["pages"]
     harness_lines = "\n".join(f"- {h}: {v['integration']} integration; events that reach the sidebar; metric source {v['metricsSource'] or 'none'}" for h, v in lib.I["harnesses"].items() if v["kind"] == "container")
