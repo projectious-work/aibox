@@ -38,6 +38,7 @@ Outside this directory: `scripts/spec/workspace_preview_reference.py` (`git_deci
 | `fixtures/yazi/keymap.golden.json` | the keys `g s` and `g c` |
 | `fixtures/matrix/render-cases.json`, `fixtures/matrix/render-cases.golden.json` | three cases; `<renderId>` in every argument vector that names `{out}`, `{outBase}` or `{emptyDir}` |
 | `fixtures/latex/invalid-cases.json`, `fixtures/latex/invalid-cases.golden.json` | 28 cases |
+| `fixtures/server/cases.json`, `fixtures/server/cases.golden.json` | five Host cases (C-12) |
 | `fixtures/delivery/pins.verified-example.json` | `checkedArchitectures` for `vim` and the sidecar |
 | `fixtures/delivery/invalid/pins-vim-empty-checked-architectures.json`, `fixtures/delivery/invalid/pins-sidecar-no-checked-architectures.json`, `fixtures/delivery/invalid/pins-vim-unknown-architecture.json` | new |
 | `schemas/host-evidence.schema.json`, `schemas/latex-config.schema.json`, `schemas/preview-check.schema.json`, `schemas/preview-recipe.schema.json`, `schemas/preview-result.schema.json`, `schemas/preview-site.schema.json`, `schemas/tex-result.schema.json`, `schemas/tex-state.schema.json` | `$id` and title name version 2; no member changes |
