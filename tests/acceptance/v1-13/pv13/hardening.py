@@ -530,6 +530,32 @@ def tex_edges(t: T, reqs=("PV-124", "PV-125", "PV-127", "PV-128", "PV-131", "PV-
         t.check((box.ws / ".latex-cache/a/a.pdf").read_bytes() == good, "the last good PDF stays published", reqs=list(reqs), actual=(box.ws / ".latex-cache/a/a.pdf").read_bytes()[:40])
         t.check(rc not in (None, 0), "the build does not report success", reqs=list(reqs), actual=(rc, out[:200]))
 
+    with t.case("m3: an included file deleted while a build runs makes watch build once more"):
+        box, bin_, env = tex_box_release(t, "m3")
+        counter = box.root / "builds.count"
+        sh(bin_ / "latexmk", ENGINE % (f'echo x >> {counter}; n=$(wc -l < {counter}); [ "$n" = 2 ] && sleep 3\n'
+                                        'printf "PWD %s\\nINPUT a.tex\\nINPUT inc.tex\\n" "$PWD" > "$o/a.fls"\n' + PDF))
+        write(box.ws / "inc.tex", "included\n")
+        p = popen([exe, "watch", "--project", str(box.ws), "--format", "json"], env=env, cwd=box.ws)
+
+        def builds() -> int:
+            try:
+                return len(counter.read_text().splitlines())
+            except OSError:
+                return 0
+        try:
+            t.check(wait_until(lambda: builds() >= 1, 20), "the first build ran", reqs=list(reqs), actual=builds())
+            time.sleep(1.5)
+            os.utime(box.ws / "a.tex", None)
+            (box.ws / "a.tex").write_text((box.ws / "a.tex").read_text() + "% changed\n")
+            t.check(wait_until(lambda: builds() >= 2, 15), "a change of the source starts the second build", reqs=list(reqs), actual=builds())
+            (box.ws / "inc.tex").unlink()
+            t.check(wait_until(lambda: builds() >= 3, 15), "the deletion during that build makes a third build follow", reqs=list(reqs), actual=builds())
+        finally:
+            if p.poll() is None:
+                p.send_signal(signal.SIGTERM)
+            finish(p, 10)
+
     with t.case("M7: clean --project X with AIBOX_WORKSPACE naming another project"):
         a, abin, aenv = tex_box_release(t, "m7a")
         b, bbin, benv = tex_box_release(t, "m7b")

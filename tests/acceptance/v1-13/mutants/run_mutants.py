@@ -104,6 +104,8 @@ MUTANTS = [
         ["J-PV-18"], ["symbolic link is not used", "FIFO"], "M12: the manifest is a regular file that is no link and is opened without blocking"),
     ("R-m5-host-suffix", [("internal/pdfserver/decide.go", "func hostPart(hv string) string {\n", "func hostPart(hv string) string {\n\tif i := strings.Index(hv, \"]\"); i >= 0 {\n\t\treturn hv[:i+1]\n\t}\n\tif i := strings.Index(hv, \":\"); i >= 0 {\n\t\treturn hv[:i]\n\t}\n\treturn hv\n}\n\nfunc hostPartOld(hv string) string {\n")],
         ["J-PV-18"], ["Host:"], "m5: the exact form of the Host value"),
+    ("R-m3-deleted-include-ignored", [("internal/tex/commands.go", "\t\t\tif _, ok := now[f]; !ok {\n\t\t\t\tchanged = time.Now()\n\t\t\t}", "\t\t\tif _, ok := now[f]; !ok && false {\n\t\t\t\tchanged = time.Now()\n\t\t\t}")],
+        ["J-PV-15"], ["third build"], "m3: a file deleted during a build is a change"),
     ("R-m8-limit-errors-ignored", [("cmd/aibox-preview/main.go", "if err := setLimit(l.res, l.v); err != nil {", "if err := setLimit(l.res, l.v); err != nil && false {")],
         ["J-PV-05"], ["resource limit that cannot be set", "ends with 125"], "m8: a limit that cannot be set is an error"),
     ("R-A1-no-os-thread-lock", [("cmd/aibox-preview/main.go", "\truntime.LockOSThread()\n\tcpu, filter, probe := 10, true, false", "\t_ = runtime.GOOS\n\tcpu, filter, probe := 10, true, false")],
