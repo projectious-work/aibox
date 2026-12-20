@@ -153,6 +153,11 @@ def main(argv) -> int:
     finally:
         summary["finished"] = _v111.now()
         _v111.dump(evidence / "summary.json", summary, canaries)
+        if work:
+            from tw11.core import stop_tmux_below
+            left = stop_tmux_below(work)
+            if left:
+                print(f"run.sh: ended {len(left)} tmux processes that journeys left below {work}", file=sys.stderr)
         if work and not args.keep:
             shutil.rmtree(work, ignore_errors=True)
     return code

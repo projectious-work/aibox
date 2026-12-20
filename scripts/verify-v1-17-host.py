@@ -475,7 +475,10 @@ def selftest() -> int:
             env_without = Env([], {**env.base_env, "PATH": "/usr/bin:/bin"}, td, strace=None)
             if name == "no-strace":
                 env.strace = None
-            code = run_all(env, env_without, ctx, ["J-SB-18", "J-SB-19", "J-SB-20"], out, "3.5a")
+            try:
+                code = run_all(env, env_without, ctx, ["J-SB-18", "J-SB-19", "J-SB-20"], out, "3.5a")
+            finally:  # the server of the self-test must not outlive its directory
+                subprocess.run(["tmux", "-S", env.sock, "kill-server"], capture_output=True, check=False)
             res = json.loads((out / "host-run.json").read_text())["journeys"]
             failed = {j for j, v in res.items() if not v["passed"]}
             if name == "correct" and failed:

@@ -9,6 +9,7 @@ import contextlib
 import hashlib
 import json
 import os
+import signal
 import re
 import secrets
 import shlex
@@ -380,6 +381,7 @@ class T:
 
     def cleanup(self) -> None:
         for d in self._dirs:
+            stop_tmux_below(d)
             for dirpath, dirs, _f in os.walk(d):
                 for x in dirs:
                     with contextlib.suppress(OSError):
@@ -417,6 +419,25 @@ class T:
         if not value:
             raise MissingInput(what, why)
         return value
+
+
+def stop_tmux_below(root: str | os.PathLike) -> list[int]:
+    """End every tmux process of this user whose arguments name a path below `root` (a server of a journey whose socket would
+    otherwise outlive the removed directory, with the panes and helpers it runs). Returns the process ids that were signalled."""
+    root = os.path.realpath(root) + os.sep
+    hit = []
+    for pid in (int(n) for n in os.listdir("/proc") if n.isdigit()):
+        try:
+            if os.stat(f"/proc/{pid}").st_uid != os.getuid():
+                continue
+            argv = Path(f"/proc/{pid}/cmdline").read_bytes().split(b"\0")
+        except OSError:
+            continue
+        if argv and os.path.basename(argv[0]) == b"tmux" and any(os.fsdecode(a).startswith(root) for a in argv[1:]):
+            with contextlib.suppress(OSError):
+                os.kill(pid, signal.SIGTERM)
+                hit.append(pid)
+    return hit
 
 
 def run_journey(j: Journey, tools: Tools) -> dict:
