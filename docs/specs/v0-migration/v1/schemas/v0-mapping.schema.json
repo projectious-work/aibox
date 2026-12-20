@@ -1,0 +1,126 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/projectious-work/aibox/blob/main/docs/specs/v0-migration/v1/schemas/v0-mapping.schema.json",
+  "title": "v0-migration@v1 catalogue: one disposition per v0 field",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "counts",
+    "ledgerBaseline",
+    "ledgerConfigFields",
+    "rows",
+    "schemaVersion",
+    "v0Commit"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": "aibox.v0-mapping/v1"
+    },
+    "v0Commit": {
+      "const": "7d5b9310d4448785498742d53f30759afda61573"
+    },
+    "ledgerBaseline": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 4096
+    },
+    "ledgerConfigFields": {
+      "type": "integer"
+    },
+    "counts": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "integer"
+      }
+    },
+    "rows": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": true,
+        "required": [
+          "id",
+          "kind",
+          "class",
+          "path",
+          "source",
+          "disposition",
+          "target",
+          "transform",
+          "reason"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^(CFG|LOCK|ADDON|THEME|PROMPT|LAYOUT|HARNESS|HOME|ENV|GEN|LOCAL):.+$"
+          },
+          "kind": {
+            "enum": [
+              "addon",
+              "cfg",
+              "env",
+              "gen",
+              "harness",
+              "home",
+              "layout",
+              "local",
+              "lock",
+              "prompt",
+              "theme"
+            ]
+          },
+          "class": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4096
+          },
+          "path": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4096
+          },
+          "source": {
+            "type": "object",
+            "required": [
+              "file"
+            ],
+            "properties": {
+              "file": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 4096
+              },
+              "line": {
+                "type": "integer"
+              }
+            }
+          },
+          "disposition": {
+            "enum": [
+              "converted",
+              "kept",
+              "manual",
+              "dropped"
+            ]
+          },
+          "target": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4096
+          },
+          "transform": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4096
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4096
+          }
+        }
+      }
+    }
+  }
+}

@@ -31,6 +31,7 @@ OPERATOR_INTERFACE_V3 = REPO / "docs/specs/operator-interface/v3"
 OPERATOR_INTERFACE_V4 = REPO / "docs/specs/operator-interface/v4"
 PROCESSKIT_INTEGRATION = REPO / "docs/specs/processkit-integration/v1"
 AUDIO_BRIDGE = REPO / "docs/specs/audio-bridge/v1"
+AUDIO_BRIDGE_V2 = REPO / "docs/specs/audio-bridge/v2"
 TERMINAL_WORKSPACE_V2 = REPO / "docs/specs/terminal-workspace/v2"
 TERMINAL_WORKSPACE_V3 = REPO / "docs/specs/terminal-workspace/v3"
 WORKSPACE_THEME = REPO / "docs/specs/workspace-theme/v1"
@@ -49,6 +50,7 @@ HARNESS_SIDEBAR_V2 = REPO / "docs/specs/harness-sidebar/v2"
 HARNESS_SIDEBAR = HARNESS_SIDEBAR_V2
 WORKSPACE_REVIEW_V1 = REPO / "docs/specs/workspace-review/v1"
 WORKSPACE_REVIEW_V2 = REPO / "docs/specs/workspace-review/v2"
+V0_MIGRATION = REPO / "docs/specs/v0-migration/v1"
 
 
 def frozen_path(path):

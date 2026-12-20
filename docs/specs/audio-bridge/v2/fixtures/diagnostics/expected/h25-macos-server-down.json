@@ -1,0 +1,67 @@
+{
+  "schemaVersion": "aibox.audio-diagnostics/v1",
+  "scope": "host",
+  "route": "tcp",
+  "verdict": "not_ready",
+  "diagnosis": {
+    "class": "server_not_running",
+    "cause": null
+  },
+  "checks": [
+    {
+      "id": "pactl-present",
+      "status": "pass",
+      "required": true
+    },
+    {
+      "id": "server-running",
+      "status": "fail",
+      "required": true
+    },
+    {
+      "id": "tcp-module",
+      "status": "skipped",
+      "required": true,
+      "reason": "prerequisite_failed"
+    },
+    {
+      "id": "tcp-exposure",
+      "status": "skipped",
+      "required": true,
+      "reason": "prerequisite_failed"
+    },
+    {
+      "id": "tcp-listening",
+      "status": "skipped",
+      "required": true,
+      "reason": "prerequisite_failed"
+    },
+    {
+      "id": "persistence",
+      "status": "skipped",
+      "required": false,
+      "reason": "prerequisite_failed"
+    },
+    {
+      "id": "autostart",
+      "status": "warn",
+      "required": false
+    },
+    {
+      "id": "loopback-connect",
+      "status": "skipped",
+      "required": false,
+      "reason": "not_applicable"
+    }
+  ],
+  "summary": {
+    "pass": 1,
+    "warn": 1,
+    "fail": 1,
+    "skipped": 5
+  },
+  "optionalTests": {
+    "play": false,
+    "inputTest": false
+  }
+}

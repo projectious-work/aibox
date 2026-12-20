@@ -1,0 +1,59 @@
+{
+  "schemaVersion": "aibox.audio-scenario/v1",
+  "id": "c23-parec-fail",
+  "scope": "container",
+  "platform": "linux",
+  "inContainer": true,
+  "flags": {
+    "inputTest": true
+  },
+  "env": {
+    "PULSE_SERVER": "tcp:host.docker.internal:4714",
+    "AUDIODRIVER": "pulseaudio"
+  },
+  "commands": [
+    "pactl",
+    "parec",
+    "sox",
+    "play"
+  ],
+  "files": {
+    "alsaPlugin": true,
+    "asoundConf": "# aibox audio bridge: route ALSA applications to the PulseAudio protocol server.\npcm.!default {\n  type pulse\n}\nctl.!default {\n  type pulse\n}\n"
+  },
+  "probes": {
+    "pactl info": {
+      "exit": 0,
+      "stdout": "Server String: /run/user/1000/pulse/native\nServer Name: pulseaudio\nServer Version: 17.0\n",
+      "stderr": ""
+    },
+    "pactl list short sinks": {
+      "exit": 0,
+      "stdout": "0\tnull-out\tmodule-null-sink.c\ts16le 2ch 44100Hz\tRUNNING\n",
+      "stderr": ""
+    },
+    "pactl list short sources": {
+      "exit": 0,
+      "stdout": "0\tnull-out.monitor\tmodule-null-sink.c\ts16le 2ch 44100Hz\tRUNNING\n1\tnull-in\tmodule-null-source.c\ts16le 2ch 44100Hz\tIDLE\n",
+      "stderr": ""
+    },
+    "pactl get-default-source": {
+      "exit": 0,
+      "stdout": "null-in\n",
+      "stderr": ""
+    },
+    "parec": {
+      "exit": 1,
+      "stdout": "",
+      "stderr": "Connection failure: Access denied"
+    }
+  },
+  "expected": "diagnostics/expected/c23-parec-fail.json",
+  "expectedCalls": [
+    "pactl info",
+    "pactl list short sinks",
+    "pactl list short sources",
+    "pactl get-default-source",
+    "parec"
+  ]
+}

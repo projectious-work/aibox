@@ -1,0 +1,7 @@
+// JSON with comments, as native Dev Container files allow.
+{
+  "name": "audio jsonc",
+  /* image */ "image": "mcr.microsoft.com/devcontainers/base:debian-13",
+  "features": { "ghcr.io/projectious-work/aibox-features/audio/voice:1": {}, },
+  "containerEnv": { "PULSE_SERVER": "tcp:host.docker.internal:4714", "AUDIODRIVER": "pulseaudio", "NOTE": "a // inside a string is not a comment" }
+}

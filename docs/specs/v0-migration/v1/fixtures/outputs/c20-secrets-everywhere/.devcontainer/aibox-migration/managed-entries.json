@@ -1,0 +1,16 @@
+{
+  "schemaVersion": "aibox.managed-entries/v1",
+  "owner": "migration",
+  "mcpServers": [
+    {
+      "name": "ok",
+      "command": "ok-mcp",
+      "args": [
+        "--verbose"
+      ],
+      "envPassthrough": [
+        "OK_HOME"
+      ]
+    }
+  ]
+}

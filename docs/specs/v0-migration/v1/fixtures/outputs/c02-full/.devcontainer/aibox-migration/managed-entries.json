@@ -1,0 +1,17 @@
+{
+  "schemaVersion": "aibox.managed-entries/v1",
+  "owner": "migration",
+  "mcpServers": [
+    {
+      "name": "notes",
+      "command": "npx",
+      "args": [
+        "-y",
+        "@example/notes-mcp"
+      ],
+      "envPassthrough": [
+        "NOTES_API_KEY"
+      ]
+    }
+  ]
+}
