@@ -123,3 +123,19 @@ func TestObserverReadsTheBuiltKindOfTheMarkerSchema(t *testing.T) {
 		}
 	}
 }
+
+// V1-13 integration: the real Yazi 26.9.1 prints a block whose first line is only "Yazi". The observer must read the version token as the
+// preview part does, for the kind that install.sh writes (release-archive), and still refuse another version.
+func TestObserverReadsTheMultiLineVersionOfRealYazi(t *testing.T) {
+	root := t.TempDir()
+	block := "Yazi\n    Version: 26.9.1 (8dd895c 2026-09-01)\n    Debug  : false\n    Triple : aarch64-unknown-linux-gnu (linux-aarch64)\n    Rustc  : 1.98.0 (88d9e12a 2026-08-18)\n"
+	item := MarkerItem{Name: "yazi", Kind: "release-archive", Value: "26.9.1"}
+	observed, err := observeInstalled(context.Background(), versionRunner{"yazi": block}, item, root)
+	if err != nil || !itemMatches(item, observed) {
+		t.Fatalf("real Yazi output must match its pin: %q %v", observed, err)
+	}
+	other := MarkerItem{Name: "yazi", Kind: "release-archive", Value: "25.5.31"}
+	if observed, err := observeInstalled(context.Background(), versionRunner{"yazi": block}, other, root); err != nil || itemMatches(other, observed) {
+		t.Fatalf("another pin must not match: %q %v", observed, err)
+	}
+}
