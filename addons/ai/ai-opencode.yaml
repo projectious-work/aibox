@@ -43,7 +43,7 @@ runtime: |
       chmod +x /home/aibox/.local/bin/opencode
   {% else %}
   # No version pinned — fall back to latest tag redirect.
-  # TODO(sec): pin tools.opencode.version in aibox.toml to enable
+  # Security note: pin tools.opencode.version in aibox.toml to get
   # deterministic builds.
   RUN ARCH="$(uname -m | sed 's/aarch64/arm64/')" && \
       OPENCODE_VERSION="$(curl -fsSL -o /dev/null -w '%{url_effective}' \
