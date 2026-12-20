@@ -585,6 +585,15 @@ def tex_edges(t: T, reqs=("PV-124", "PV-125", "PV-127", "PV-128", "PV-131", "PV-
             else:
                 t.check("loopback, read-only" not in text and "preview_service_absent" in text or "not determined" in text, f"check ({label}) claims no safe exposure and names the finding", reqs=list(reqs), actual=text[:400])
 
+    with t.case("M11: the name of a Compose file that a file system controls reaches the terminal sanitized"):
+        evil = "c\x1b]0;PWNED\x07x.yaml"
+        box = Box(t, label="m11-compose", seccomp=None)
+        tex_project(box, {"engine": "pdflatex", "documents": [{"name": "a", "source": "a.tex"}]}, extra_def={"dockerComposeFile": evil, "service": "latex-preview"})
+        write(box.ws / ".devcontainer" / evil, "name: x\n")
+        rc, out, err, _ = finish(popen([exe, "check", "--project", str(box.ws)], env=clean_env(box.home), cwd=box.ws), 30)
+        text = out + err
+        t.check(b"compose file" in text and b"\x1b" not in text and b"\x07" not in text, "the finding names the file without a control byte (no escape, no bell)", reqs=list(reqs), actual=text[:300])
+
     with t.case("m2: a cache directory that cannot be created"):
         box, bin_, env = tex_box_release(t, "m2c")
         sh(bin_ / "latexmk", ENGINE % PDF)
@@ -625,7 +634,9 @@ def preview_edges(t: T, reqs=("PV-033", "PV-041", "PV-056", "PV-059", "PV-111", 
         return finish(popen(in_namespace([exe, *args], fakes, env), env=env, cwd=cwd), limit)
 
     with t.case("M3: eight renders of one file at the same time"):
-        sh(fakes / "glow", 'sleep 0.6\necho "# rendered"\n')
+        dirs = ws.parent / "m3.dirs"
+        dirs.unlink(missing_ok=True)
+        sh(fakes / "glow", f'pwd >> {dirs}\nsleep 0.6\necho "# rendered"\n')
         (ws / "a.md").write_text("# hi\n")
         results = [None] * 8
 
@@ -642,6 +653,8 @@ def preview_edges(t: T, reqs=("PV-033", "PV-041", "PV-056", "PV-059", "PV-111", 
                 docs.append({})
         bad = [(d.get("status"), d.get("findings")) for d in docs if d.get("status") != "rendered"]
         t.check(not bad, "all eight renders end `rendered` (each has its own tmp/<renderId>)", reqs=list(reqs), actual=bad[:3])
+        seen = dirs.read_text().split() if dirs.exists() else []
+        t.check(len(seen) == 8 and len(set(seen)) == 8, "the eight renderers ran in eight different directories", reqs=list(reqs), actual=seen[:8])
 
     with t.case("M10: images whose pixel size is over the bound or cannot be read"):
         sh(fakes / "chafa", f'echo called >> {calls}\ncat >/dev/null 2>&1\nexit 0\n')
