@@ -1,6 +1,6 @@
 # Doctor: overview (version 3)
 
-This file is not normative. The contract is `requirements.md`, `interfaces.json`, `journeys.md`, `schemas/` and `fixtures/`. This version is **frozen** (2026-12-21); it supersedes `doctor@v2` in full and is a complete copy (`CHANGES.md` lists the differences) for roadmap phase V1-16, "Deliver doctor and task-sized guidance". Its companion is `guidance@v2`, which owns the how-to guides, the templates and the Adapt a Feature recipe.
+This file is not normative. The contract is `requirements.md`, `interfaces.json`, `journeys.md`, `schemas/` and `fixtures/`. This version is **frozen** (2026-12-20); it supersedes `doctor@v2` in full and is a complete copy (`CHANGES.md` lists the differences) for roadmap phase V1-16, "Deliver doctor and task-sized guidance". Its companion is `guidance@v2`, which owns the how-to guides, the templates and the Adapt a Feature recipe.
 
 ## Goal
 
@@ -95,13 +95,13 @@ Decisions of the integration owner under the owner's delegated approval of 2026-
 - **V3-2 (F3, F4, F5, F11, F12, F15, F16).** What doctor did not look at or could not read is `unavailable` or `skipped` with the true reason, never `passed`: the record store, the creation record, the listing, the endpoint, the launcher, the lock entries, the manifests of the copies, the bounded files, the cgroup metrics.
 - **V3-3 (F7, F13, F14, F18).** A `path` with a control character is `<invalid>`; the mount alias `src` and a dangling link count; the build members and the context outside the project count; a reference with dot segments is invalid; a local manifest is read as JSON with comments.
 - **V3-4 (F8).** `feature.installed` is judged only where the install record is defined and only in the workspace container of the project; otherwise it is `skipped` `not_applicable`.
-- **V3-5 (F9, F10).** The registry client sends no Referer and follows no redirect with userinfo; it makes exactly one anonymous token request per registry host and run, under the rules of `readOnly.probes.online.tokenFlow`.
+- **V3-5 (F9, F10).** The registry client sends no Referer and follows no redirect with userinfo; it makes exactly one anonymous token request per reference and run (a token is valid for one repository only), under the rules of `readOnly.probes.online.tokenFlow`.
 - **V3-6 (IN-20).** The probe codes of `harness.*` inside a container come from the probe.
 - **V3-7 (layout).** `$id` and the paths carry `docs/specs`.
 
 ## Approval
 
-- **Version 3:** frozen 2026-12-21 for V1-16 under the owner's delegated approval (2026-12-04) by the integration owner, after the independent verification round 1 (`reviews/v116-verify-r1.md`, findings 1 to 24 and the surviving mutants). The corrections listed in `CHANGES.md` are decisions of the integration owner, not answers of the owner; the owner may veto. The owner answers of version 1 stand unchanged.
+- **Version 3:** frozen 2026-12-20 for V1-16 under the owner's delegated approval (2026-12-04) by the integration owner, after the independent verification round 1 (`reviews/v116-verify-r1.md`, findings 1 to 24 and the surviving mutants). The corrections listed in `CHANGES.md` are decisions of the integration owner, not answers of the owner; the owner may veto. The owner answers of version 1 stand unchanged.
 
 - **Version 2:** frozen 2026-12-20 for V1-16 under the owner's delegated approval (2026-12-04) by the integration owner, after the first integration of the implementation with the acceptance suite (`reviews/v116-int1-triage.md`). The corrections listed in `CHANGES.md` are decisions of the integration owner, not answers of the owner; the owner may veto. The owner answers of version 1 stand unchanged.
 
