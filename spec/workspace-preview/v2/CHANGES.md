@@ -16,6 +16,7 @@ Version 2 corrects `workspace-preview@v1` (frozen 2026-12-13) after the independ
 | C-8 | M13: `yaziVersion.rule` states which line of `yazi --version` is read and refuses suffixes and later tokens; terminal-workspace is not edited. | PV-237 new; PV-074 changed | J-PV-23 |
 | C-9 | SD-6, SD-10: `feature.pinsRule` (the pins hold the digests of the commit that contains them; the gate rebuilds and compares; building and pushing the sidecar belong to the gate; the host journey corrupts a pins digest; an architecture is verified only where the run checked it); the pins schema gains `checkedArchitectures`. | PV-007 changed | J-PV-02, J-PV-30, J-PV-36 |
 | C-10 | M1, M2, M5, M6, M12: regular files only without following links and without blocking, exclusive random temporary names, a lock per document, `EEXIST` accepted for the cache directory; M7, M8, m2: an explicit `--project` wins, a missing or unparsable Compose file is a finding, `cache_unavailable`. | PV-236, PV-238 new | J-PV-15, J-PV-16, J-PV-17, J-PV-19 |
+| C-12 | m5: the Host value is exactly `<host>` or `<host>:<port>` with a numeric port (`[::1].evil.example` and `localhost:evil` are refused); five server cases. | none (interfaces.json `previewSite.server`) | J-PV-18 |
 | C-11 | New fixtures: `fixtures/git/cases.json` (33 cases), `fixtures/hazards/cases.json` (34 attacks, each with its negative control), `fixtures/yazi/version-cases.json` (11 cases), three render cases, 28 option cases, three invalid pins. | none | J-PV-02, J-PV-04, J-PV-08, J-PV-14, J-PV-23 |
 
 ## Files

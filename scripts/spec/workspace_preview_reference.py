@@ -610,9 +610,9 @@ def server_decide(I, case):
     if not hosts:
         return err(403, "host_not_allowed")
     hv = hosts[0][1]
-    hostpart = hv.rsplit(":", 1)[0] if (hv.count(":") == 1 or (hv.startswith("[") and "]:" in hv)) else hv
-    if hv.startswith("[") and "]" in hv:
-        hostpart = hv[: hv.index("]") + 1]
+    # the value is `<host>` or `<host>:<port>` (1 to 5 digits) and nothing else (workspace-preview@v2, m5)
+    hm = re.fullmatch(r"(\[[0-9A-Fa-f:.]+\]|[^:\[\]]*)(?::([0-9]{1,5}))?", hv)
+    hostpart = hm.group(1) if hm else None
     if hostpart not in allowed:
         return err(403, "host_not_allowed")
     if any(h[0].lower() == "sec-fetch-site" and h[1].strip().lower() not in ("same-origin", "none") for h in req.get("headers", [])):

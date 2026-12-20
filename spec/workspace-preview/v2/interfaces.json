@@ -2796,7 +2796,7 @@
       "otherMethod": "405 method_not_allowed with `Allow: GET, HEAD` (OPTIONS and TRACE included)",
       "badRequest": "400 bad_request for a request target that is not origin-form, contains a NUL, a backslash, `..`, `//`, a percent-encoded `/`, `\\`, NUL or `.` sequence after one decoding, a name that does not match the name regex, a request body (Content-Length above 0 or a Transfer-Encoding header), or more than one Host header",
       "hostCheck": {
-        "rule": "the Host header must be present and its host part (without port) must be localhost, 127.0.0.1, [::1] or one of the values of --allowed-host; otherwise 403 host_not_allowed; the port is not compared because the published port may differ from the container port",
+        "rule": "the Host header must be present and its host part (without port) must be localhost, 127.0.0.1, [::1] or one of the values of --allowed-host; otherwise 403 host_not_allowed; the value is exactly `<host>` or `<host>:<port>` with one to five decimal digits as the port, so `[::1].evil.example`, `localhost:evil`, `::1` and a value with a second colon are refused; the port is not compared because the published port may differ from the container port",
         "purpose": "DNS rebinding"
       },
       "errorBody": "{\"error\":\"<id>\"} as application/json, with the same security headers; ids: not_found, not_built, not_a_pdf, too_large, bad_request, method_not_allowed, host_not_allowed, cross_site_refused, too_many_streams",

@@ -942,5 +942,80 @@
       "Referrer-Policy": "no-referrer",
       "X-Content-Type-Options": "nosniff"
     }
+  },
+  "v60-host-bracket-suffix": {
+    "status": 403,
+    "type": "application/json",
+    "body": {
+      "error": "host_not_allowed"
+    },
+    "headers": {
+      "Cache-Control": "no-store",
+      "Cross-Origin-Opener-Policy": "same-origin",
+      "Cross-Origin-Resource-Policy": "same-origin",
+      "Permissions-Policy": "camera=(), microphone=(), geolocation=()",
+      "Referrer-Policy": "no-referrer",
+      "X-Content-Type-Options": "nosniff"
+    }
+  },
+  "v61-host-port-letters": {
+    "status": 403,
+    "type": "application/json",
+    "body": {
+      "error": "host_not_allowed"
+    },
+    "headers": {
+      "Cache-Control": "no-store",
+      "Cross-Origin-Opener-Policy": "same-origin",
+      "Cross-Origin-Resource-Policy": "same-origin",
+      "Permissions-Policy": "camera=(), microphone=(), geolocation=()",
+      "Referrer-Policy": "no-referrer",
+      "X-Content-Type-Options": "nosniff"
+    }
+  },
+  "v62-host-bare-ipv6": {
+    "status": 403,
+    "type": "application/json",
+    "body": {
+      "error": "host_not_allowed"
+    },
+    "headers": {
+      "Cache-Control": "no-store",
+      "Cross-Origin-Opener-Policy": "same-origin",
+      "Cross-Origin-Resource-Policy": "same-origin",
+      "Permissions-Policy": "camera=(), microphone=(), geolocation=()",
+      "Referrer-Policy": "no-referrer",
+      "X-Content-Type-Options": "nosniff"
+    }
+  },
+  "v63-host-port-too-long": {
+    "status": 403,
+    "type": "application/json",
+    "body": {
+      "error": "host_not_allowed"
+    },
+    "headers": {
+      "Cache-Control": "no-store",
+      "Cross-Origin-Opener-Policy": "same-origin",
+      "Cross-Origin-Resource-Policy": "same-origin",
+      "Permissions-Policy": "camera=(), microphone=(), geolocation=()",
+      "Referrer-Policy": "no-referrer",
+      "X-Content-Type-Options": "nosniff"
+    }
+  },
+  "v64-host-bracket-port-ok": {
+    "status": 200,
+    "type": "application/json",
+    "body": {
+      "status": "ok"
+    },
+    "headers": {
+      "Cache-Control": "no-store",
+      "Cross-Origin-Opener-Policy": "same-origin",
+      "Cross-Origin-Resource-Policy": "same-origin",
+      "Permissions-Policy": "camera=(), microphone=(), geolocation=()",
+      "Referrer-Policy": "no-referrer",
+      "X-Content-Type-Options": "nosniff"
+    }
   }
 }
