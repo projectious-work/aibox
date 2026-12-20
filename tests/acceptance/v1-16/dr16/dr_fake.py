@@ -1,6 +1,6 @@
 """The fake `devcontainer` and runtime executables of the doctor journeys.
 
-They answer exactly the argument vectors of doctor@v2 readOnly.probes.operator.children from facts.json in their state
+They answer exactly the argument vectors of doctor@v3 readOnly.probes.operator.children from facts.json in their state
 directory and record every call (calls.log); any other vector is recorded in unexpected.log and answered with exit 125, so
 a doctor that starts anything else fails the journey. The facts follow `testSeams.realize` (operator.*) of the contract.
 """

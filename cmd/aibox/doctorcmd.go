@@ -2,7 +2,9 @@ package main
 
 import (
 	"context"
+	"errors"
 	"fmt"
+	"io/fs"
 	"os"
 	"os/signal"
 	"path/filepath"
@@ -10,7 +12,6 @@ import (
 	"time"
 
 	"github.com/projectious-work/aibox/internal/contract"
-	"github.com/projectious-work/aibox/internal/doctor"
 	"github.com/projectious-work/aibox/internal/doctor/seam"
 	"github.com/projectious-work/aibox/internal/doctorfacts"
 	"github.com/projectious-work/aibox/internal/lifecycle"
@@ -22,7 +23,7 @@ import (
 	"github.com/projectious-work/aibox/internal/usecase"
 )
 
-// doctorArgs are the arguments of aibox doctor (doctor@v2 cli).
+// doctorArgs are the arguments of aibox doctor (doctor@v3 cli).
 type doctorArgs struct {
 	checks []string
 	online bool
@@ -115,7 +116,7 @@ func (h host) runDoctor(line commandLine, requestID string, loaded *settings.Loa
 }
 
 // doctorConfig is lifecycleConfig without the creation of any directory
-// (doctor@v2 DR-010): the record store is opened only where it exists, and no
+// (doctor@v3 DR-010): the record store is opened only where it exists, and no
 // lock directory is needed.
 func (h host) doctorConfig(resolved *settings.Resolved, logger interface{ FileSinkFailed() bool }, policyPath string) (lifecycle.Config, error) {
 	cfg := lifecycle.Config{Environ: h.environ, Home: resolved.Paths.Home}
@@ -134,10 +135,18 @@ func (h host) doctorConfig(resolved *settings.Resolved, logger interface{ FileSi
 		return cfg, nil
 	}
 	if records := resolved.Paths.OperationRecordDirectory(); records != "" {
-		if _, err := os.Stat(records); err == nil {
-			if store, err := operation.OpenOperationRecordStore(records); err == nil {
+		// No directory means that no operation was ever recorded; a directory that cannot be opened, or a
+		// path that cannot be examined, is a store that was not read (doctor@v3 DR-078), never a healthy one.
+		_, err := os.Stat(records)
+		switch {
+		case err == nil:
+			if store, openErr := operation.OpenOperationRecordStore(records); openErr == nil {
 				cfg.Store = store
+			} else {
+				cfg.RecordsUnreadable = true
 			}
+		case !errors.Is(err, fs.ErrNotExist):
+			cfg.RecordsUnreadable = true
 		}
 	}
 	return cfg, nil
@@ -147,5 +156,3 @@ func registryReader() func(context.Context, []string, map[string]string) map[str
 	client := doctorfacts.Registry{HostOverride: seam.RegistryHost(), Roots: seam.Roots()}
 	return client.States
 }
-
-var _ = doctor.DefaultConfig

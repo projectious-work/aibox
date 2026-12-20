@@ -1,4 +1,4 @@
-"""J-DR-01 to J-DR-07 (doctor@v2, offline)."""
+"""J-DR-01 to J-DR-07 (doctor@v3, offline)."""
 from __future__ import annotations
 
 import json
@@ -41,7 +41,7 @@ def j01(ctx: Ctx):
     ctx.check(codes == D.CODES, "the code order equals the reference model")
     for p in sorted((C.DOC / "schemas").glob("*.json")):
         d = C.load(p)
-        ctx.check(d.get("$schema") == "https://json-schema.org/draft/2020-12/schema" and d.get("$id") == f"https://github.com/projectious-work/aibox/blob/main/docs/specs/doctor/v2/schemas/{p.name}", f"schema {p.name}: draft 2020-12 and $id form")
+        ctx.check(d.get("$schema") == "https://json-schema.org/draft/2020-12/schema" and d.get("$id") == f"https://github.com/projectious-work/aibox/blob/main/docs/specs/doctor/v3/schemas/{p.name}", f"schema {p.name}: draft 2020-12 and $id form")
     produced, rem = set(), C.load(C.DOC / "fixtures/remediation.golden.json")
     for cid in C.case_ids():
         g = C.golden(cid)

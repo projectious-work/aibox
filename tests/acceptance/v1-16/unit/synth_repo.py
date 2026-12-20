@@ -68,7 +68,7 @@ def make(src: Path, dst: Path) -> Path:
     copy_tree(src, dst)
     cat = json.loads((src / "docs/specs/guidance/v2/fixtures/catalog.golden.json").read_text())
     facts = json.loads((src / "docs/specs/guidance/v2/interfaces.json").read_text())["taskFacts"]
-    doc = json.loads((src / "docs/specs/doctor/v2/interfaces.json").read_text())["registry"]["checks"]
+    doc = json.loads((src / "docs/specs/doctor/v3/interfaces.json").read_text())["registry"]["checks"]
     by = {}
     for c in doc:
         by.setdefault(c["guide"], []).append(c["code"])
@@ -83,11 +83,11 @@ def make(src: Path, dst: Path) -> Path:
                 relwrite(dst / "templates/knowledge" / t / f.relative_to(gf / "templates" / t), f.read_text(), 0o755 if f.suffix == ".sh" else None)
     relwrite(dst / "templates/knowledge/feature/lib/aibox-feature.sh", (src / "features/lib/aibox-feature.sh").read_text())
     shutil.rmtree(dst / "examples/doctor-fault", ignore_errors=True)
-    copy_tree(src / "docs/specs/doctor/v2/fixtures/projects/fault", dst / "examples/doctor-fault")
+    copy_tree(src / "docs/specs/doctor/v3/fixtures/projects/fault", dst / "examples/doctor-fault")
     stale = json.loads((gf / "guides/profile.json").read_text())
     relwrite(dst / "docs-site/guide-lint.json", json.dumps(stale, indent=2) + "\n")
-    dd = json.loads((src / "docs/specs/doctor/v2/interfaces.json").read_text())["docs"]
-    gold = (src / "docs/specs/doctor/v2/fixtures/reference-table.golden.md").read_text()
+    dd = json.loads((src / "docs/specs/doctor/v3/interfaces.json").read_text())["docs"]
+    gold = (src / "docs/specs/doctor/v3/fixtures/reference-table.golden.md").read_text()
     for pg in dd["pages"]:
         body = f"---\ntitle: {pg['title']}\ndescription: {pg['title']}\nweight: 10\n---\n\n"
         for sec in pg["sections"]:

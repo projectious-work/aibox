@@ -123,10 +123,17 @@ func (d Doctor) check(ctx context.Context, diagnostic settings.Diagnostic, reque
 	}
 	factsOf := d.Facts
 	if factsOf == nil {
-		factsOf = func(s doctor.Settings) doctor.Facts { return doctorfacts.ForProcess(s) }
+		factsOf = func(s doctor.Settings) doctor.Facts {
+			facts := doctorfacts.ForProcess(s)
+			facts.ProjectRoot = root
+			return facts
+		}
 	}
-	run := doctor.Run(doctor.Request{Context: doctor.ContextLocal, Checks: request.Checks, Offline: !request.Online},
+	run := doctor.Run(doctor.Request{Ctx: ctx, Context: doctor.ContextLocal, Checks: request.Checks, Offline: !request.Online},
 		doctor.NewOSProject(root), factsOf(doctorfacts.SettingsOf(diagnostic, d.Redactor, root)))
+	if ctx.Err() != nil {
+		return result // answered or cancelled: no further work for this request
+	}
 	run.Data = Redacted(d.Redactor, run.Data)
 	result.Outcome, result.Data = contract.Succeeded, run.Data
 	doctorfacts.Emit(events.Emit, contract.CheckWorkspace, request.Initiator, run.Data, run.Exit)

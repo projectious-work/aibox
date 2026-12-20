@@ -75,7 +75,7 @@ The status `passed` has the fixed message `[ok] The check found no problem.` Eve
 | `project.definition` | `not_object` | failed | The definition file {d} does not hold one object. |
 | `project.build-inputs` | `missing_dockerfile` | failed | The Dockerfile {d} does not exist. |
 | `project.build-inputs` | `missing_compose` | failed | The Compose file {d} does not exist. |
-| `project.build-inputs` | `missing_context` | failed | The build context {d} does not exist. |
+| `project.build-inputs` | `missing_context` | failed | The build context {d} does not exist or leaves the project. |
 | `project.legacy-v0` | `present` | failed | The v0 file {d} is present and is not read by aibox v1. |
 | `settings.resolve` | `malformed` | failed | The settings cannot be resolved: malformed at {d}. |
 | `settings.resolve` | `unreadable` | failed | The settings cannot be resolved: unreadable at {d}. |
@@ -106,9 +106,9 @@ The status `passed` has the fixed message `[ok] The check found no problem.` Eve
 | `feature.dependencies` | `invalid_reference` | failed | A dependsOn entry of {d} is not a valid reference. |
 | `feature.dependencies` | `local_missing` | failed | A local dependency of {d} does not exist. |
 | `feature.dependencies` | `cycle` | failed | The local dependencies of {d} form a cycle. |
-| `feature.adaptation` | `catalog_enum_mismatch` | failed | The versions in lib/catalog.sh and in the manifest of {d} differ. |
-| `feature.adaptation` | `default_not_listed` | failed | The default version of {d} is not in its version list. |
-| `feature.adaptation` | `digest_missing` | failed | A version of {d} has no pinned digest for an architecture. |
+| `feature.adaptation` | `catalog_enum_mismatch` | failed | The versions in lib/catalog.sh and in the manifest of {d} differ, or the manifest has no version enum. |
+| `feature.adaptation` | `default_not_listed` | failed | The default version of {d} is not in its version list or differs from the default of lib/catalog.sh. |
+| `feature.adaptation` | `digest_missing` | failed | A version of {d} has no pinned digest for an architecture, or lib/catalog.sh names no target. |
 | `feature.adaptation` | `digest_malformed` | failed | A pinned digest of {d} is not 64 hexadecimal digits or is the all-zero placeholder. |
 | `feature.ownership` | `generated_header` | failed | The copy {d} still carries a generated-file header. |
 | `feature.lock` | `lock_missing` | failed | There is no lock file for the registry Features. |

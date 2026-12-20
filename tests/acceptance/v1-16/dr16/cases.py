@@ -1,4 +1,4 @@
-"""Realize the facts of a doctor case (doctor@v2 testSeams.realize) as real files, fakes and servers; run it; compare to its golden."""
+"""Realize the facts of a doctor case (doctor@v3 testSeams.realize) as real files, fakes and servers; run it; compare to its golden."""
 from __future__ import annotations
 
 import json
@@ -118,7 +118,7 @@ def realize(box: Box, case: dict, ctx: Ctx, canary: str) -> Realized:
         if op["devcontainerCli"] == "missing":
             os.unlink(os.path.join(box.fakes, "devcontainer"))
         if op["drift"]:
-            # doctor@v2 testSeams operator.drift (DR-S4): a record of a start_environment of this environment whose inputDigest differs from the
+            # doctor@v3 testSeams operator.drift (DR-S4): a record of a start_environment of this environment whose inputDigest differs from the
             # current one and whose confirmed `up` effect names the container that the fake discover returns.
             seed_creation_record(box, "op-drift", box.facts["containers"][0]["id"])
         for oid in op.get("interrupted") or []:
@@ -142,7 +142,7 @@ def realize(box: Box, case: dict, ctx: Ctx, canary: str) -> Realized:
                 os.mkfifo(full, 0o600)
                 r.fifo.append(str(full))
             if st == "unknown":
-                # doctor@v2 credentialSources (DR-S2): the subject of an `unknown` source is the mount source as written.
+                # doctor@v3 credentialSources (DR-S2): the subject of an `unknown` source is the mount source as written.
                 mounts.append(f"type=bind,source={cs['path']},target=/home/aibox/{rel}")
             else:
                 mounts.append(f"type=bind,source={cs['path']},target=/home/aibox/{rel}")
@@ -198,7 +198,7 @@ CLAUDE_FEATURE = "ghcr.io/projectious-work/aibox-features/ai/claude:1"
 
 
 def realize_harness(box: Box, codes: set, droot: Path, real: "Realized") -> None:
-    """doctor@v2 testSeams.realize.harnessFindings: the input that gives each code, by the `meaning` of the code in harness-state@v2 findings.
+    """doctor@v3 testSeams.realize.harnessFindings: the input that gives each code, by the `meaning` of the code in harness-state@v2 findings.
     The harness `claude` is selected where installed_not_launched or binary_missing is wanted, requested where binary_missing is wanted
     (installed_not_launched needs it not requested), `codex` is requested and not selected for launch_requested_not_installed, the home has
     a volume unless home_not_persistent is wanted, the executable is present unless binary_missing is wanted, and DOCKER_HOST is set only for

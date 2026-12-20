@@ -13,7 +13,7 @@ import (
 
 	"github.com/projectious-work/aibox/internal/credentialdelivery"
 	"github.com/projectious-work/aibox/internal/doctor"
-	"github.com/tailscale/hujson"
+	"github.com/projectious-work/aibox/internal/jsonc"
 )
 
 const maxCredentials = 64
@@ -26,7 +26,7 @@ func Credentials(definition []byte, home string) []doctor.Credential {
 	if err != nil {
 		return nil
 	}
-	standard, err := hujson.Standardize(definition)
+	standard, err := jsonc.Standardize(definition)
 	if err != nil {
 		return nil
 	}

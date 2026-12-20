@@ -19,6 +19,7 @@ import (
 	"github.com/projectious-work/aibox/internal/doctor"
 	"github.com/projectious-work/aibox/internal/doctor/seam"
 	"github.com/projectious-work/aibox/internal/harnessstate"
+	"github.com/projectious-work/aibox/internal/jsonc"
 )
 
 // Facts implements doctor.Facts from the container files and injected probes.
@@ -29,6 +30,8 @@ type Facts struct {
 	Clock func() time.Time
 	// SettingsValue is the effective configuration of the request.
 	SettingsValue doctor.Settings
+	// ProjectRoot is the canonical root of the project of the request.
+	ProjectRoot string
 	// Home and ConfigHome are $HOME and $XDG_CONFIG_HOME of the process.
 	Home, ConfigHome string
 	// OperatorFn probes the engine (operator context); nil gives the facts of a healthy host.
@@ -56,7 +59,7 @@ func (f *Facts) Now() time.Time {
 // Settings implements doctor.Facts.
 func (f *Facts) Settings() doctor.Settings { return f.SettingsValue }
 
-// InContainer is true if and only if <root>/.dockerenv exists (doctor@v2 testSeams).
+// InContainer is true if and only if <root>/.dockerenv exists (doctor@v3 testSeams).
 func (f *Facts) InContainer() bool {
 	if f.inContainer == nil {
 		found := false
@@ -112,23 +115,47 @@ func (f *Facts) InstalledFeature(id string) bool {
 	return err == nil
 }
 
-// Cgroup reads memory.current, memory.events and pids.current.
+// OwnContainer is true where the canonical project root is the workspace folder of this container
+// (doctor@v3 readOnly.probes.local.ownContainer): the member workspaceFolder of the definition if it
+// is an absolute path, otherwise /workspaces/<basename of the project root>, below the probe root.
+func (f *Facts) OwnContainer(definition []byte) bool {
+	if f.ProjectRoot == "" {
+		return false
+	}
+	folder := "/workspaces/" + filepath.Base(f.ProjectRoot)
+	var doc struct {
+		WorkspaceFolder string `json:"workspaceFolder"`
+	}
+	if jsonc.Unmarshal(definition, &doc) == nil && filepath.IsAbs(doc.WorkspaceFolder) {
+		folder = filepath.Clean(doc.WorkspaceFolder)
+	}
+	real, err := filepath.EvalSymlinks(f.path(folder))
+	return err == nil && real == f.ProjectRoot
+}
+
+// Cgroup reads memory.current, memory.events and pids.current. A metric that
+// cannot be read, a missing file or a missing oom_kill line, is doctor.Unread
+// and never 0 (DR-077).
 func (f *Facts) Cgroup() (doctor.Cgroup, bool) {
 	dir := f.path("sys/fs/cgroup")
-	mem, ok1 := readInt(filepath.Join(dir, "memory.current"))
-	procs, ok2 := readInt(filepath.Join(dir, "pids.current"))
-	events, ok3 := readSmall(filepath.Join(dir, "memory.events"))
-	if !ok1 || !ok2 || !ok3 {
-		return doctor.Cgroup{}, false
+	cg := doctor.Cgroup{MemoryMiB: doctor.Unread, OOMKills: doctor.Unread, Processes: doctor.Unread}
+	if mem, ok := readInt(filepath.Join(dir, "memory.current")); ok {
+		cg.MemoryMiB = mem / (1 << 20)
 	}
-	var oom int64
-	scanner := bufio.NewScanner(strings.NewReader(string(events)))
-	for scanner.Scan() {
-		if fields := strings.Fields(scanner.Text()); len(fields) == 2 && fields[0] == "oom_kill" {
-			oom, _ = strconv.ParseInt(fields[1], 10, 64)
+	if procs, ok := readInt(filepath.Join(dir, "pids.current")); ok {
+		cg.Processes = procs
+	}
+	if events, ok := readSmall(filepath.Join(dir, "memory.events")); ok {
+		scanner := bufio.NewScanner(strings.NewReader(string(events)))
+		for scanner.Scan() {
+			if fields := strings.Fields(scanner.Text()); len(fields) == 2 && fields[0] == "oom_kill" {
+				if n, err := strconv.ParseInt(fields[1], 10, 64); err == nil && n >= 0 {
+					cg.OOMKills = n
+				}
+			}
 		}
 	}
-	return doctor.Cgroup{MemoryMiB: mem / (1 << 20), OOMKills: oom, Processes: procs}, true
+	return cg, true
 }
 
 // HarnessCodes mirrors data.harnessState.findings of the inspection of the same definition,

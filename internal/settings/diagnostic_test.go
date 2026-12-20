@@ -2,7 +2,7 @@ package settings
 
 import "testing"
 
-// doctor@v2 DR-062 (DR-S9): a rejected layer is left out as a whole, except that a valid --format and --log-format of the
+// doctor@v3 DR-062 (DR-S9): a rejected layer is left out as a whole, except that a valid --format and --log-format of the
 // invocation still decide the rendering, so that --format json always gives one JSON document (DR-050).
 func TestRejectedInvocationLayerKeepsAValidFormat(t *testing.T) {
 	w := newWorld(t)

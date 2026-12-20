@@ -128,19 +128,19 @@
     {
       "path": "internal/doctorfacts",
       "role": "core",
-      "owns": "Read-only facts and the registry of the checks of doctor@v2",
+      "owns": "Read-only facts and the registry of the checks of doctor@v3",
       "network": [
         {
           "package": "net/http",
           "allowedBy": {
-            "spec": "doctor@v2",
+            "spec": "doctor@v3",
             "id": "DR-015"
           }
         },
         {
           "package": "crypto/tls",
           "allowedBy": {
-            "spec": "doctor@v2",
+            "spec": "doctor@v3",
             "id": "DR-015"
           }
         }
@@ -375,14 +375,14 @@
         {
           "package": "net/http",
           "allowedBy": {
-            "spec": "doctor@v2",
+            "spec": "doctor@v3",
             "id": "DR-015"
           }
         },
         {
           "package": "crypto/tls",
           "allowedBy": {
-            "spec": "doctor@v2",
+            "spec": "doctor@v3",
             "id": "DR-015"
           }
         }

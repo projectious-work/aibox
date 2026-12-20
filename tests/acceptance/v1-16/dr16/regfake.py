@@ -1,6 +1,6 @@
 """The registry fake of the online journeys: an HTTPS server with a test certificate authority that records every request.
 
-States per repository path (doctor@v2 testSeams.realize.registry): same (answers the lock digest), changed (another digest),
+States per repository path (doctor@v3 testSeams.realize.registry): same (answers the lock digest), changed (another digest),
 auth_required (401), unreachable (the connection is closed without an answer), redirect (to another host), slow, large."""
 from __future__ import annotations
 

@@ -695,7 +695,7 @@ func TestFindingReferenceTablesAreTheRegistry(t *testing.T) {
 		}
 		return page[a+len("<!-- "+name+":begin -->\n") : b]
 	}
-	golden := repoFile(t, "docs/specs/doctor/v2/fixtures/reference-table.golden.md")
+	golden := repoFile(t, "docs/specs/doctor/v3/fixtures/reference-table.golden.md")
 	if between("registry-table") != golden {
 		t.Error("the registry table differs from fixtures/reference-table.golden.md")
 	}

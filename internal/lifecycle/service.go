@@ -59,6 +59,10 @@ type Config struct {
 	Registry func(ctx context.Context, refs []string, lock map[string]string) map[string]string
 	// Clock is the clock of observedAt; nil is time.Now.
 	Clock func() time.Time
+	// ProbeTimeout bounds each probe of check_environment (limits.probeTimeoutSeconds); zero is 5 seconds.
+	ProbeTimeout time.Duration
+	// RecordsUnreadable is true where the record store exists and could not be opened (check_environment).
+	RecordsUnreadable bool
 	// Runner defaults to ProcessRunner. Resolve defaults to
 	// process.ResolveExecutable. Now defaults to time.Now. They exist for tests.
 	Runner  Runner
@@ -139,7 +143,7 @@ type Request struct {
 	EffectiveConfig bool
 	// Checks, Online and DoctorSettings are the members of check_environment:
 	// the explicit selection, the registry reads of feature.lock-current and
-	// the effective configuration resolved by the adapter (doctor@v2).
+	// the effective configuration resolved by the adapter (doctor@v3).
 	Checks         []string
 	Online         bool
 	DoctorSettings doctor.Settings

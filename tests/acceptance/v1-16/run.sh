@@ -1,5 +1,5 @@
 #!/usr/bin/env sh
-# V1-16 offline acceptance suite (doctor@v2, guidance@v2 and the changed journeys of operator-interface@v4).
+# V1-16 offline acceptance suite (doctor@v3, guidance@v2 and the changed journeys of operator-interface@v4).
 #   run.sh --aibox BIN --aibox-seams BIN --repo ROOT --evidence DIR [--journey ID ...] [--jobs N] [--list]
 # --aibox: release build; --aibox-seams: build with the tag drtest. Exit 0: all selected journeys passed; 1: a journey failed (a missing
 # input fails the journey and is named "missing input: ..."); 2: usage or infrastructure error, unknown journey, nothing selected.

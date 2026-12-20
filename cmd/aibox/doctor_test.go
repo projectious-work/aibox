@@ -40,7 +40,7 @@ func treeDigest(t *testing.T, roots ...string) string {
 	return hex.EncodeToString(sum.Sum(nil))
 }
 
-// TestDoctorLocalIsReadOnly (doctor@v2 DR-010): a check changes no byte, no mode, no modification time and creates no
+// TestDoctorLocalIsReadOnly (doctor@v3 DR-010): a check changes no byte, no mode, no modification time and creates no
 // file below the project, the home or the working directory.
 func TestDoctorLocalIsReadOnly(t *testing.T) {
 	h := newHarness(t)

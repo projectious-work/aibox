@@ -1324,7 +1324,7 @@ func (r *run) checkContainer() {
 	if c := "feature.installed"; r.needsContainer(c) {
 		// DR-077: only a Feature whose install record is defined, and only in the container of this project.
 		var ids []string
-		if r.facts.OwnContainer() {
+		if r.facts.OwnContainer(r.defnBytes) {
 			ids = r.selectedFeatureIDs()
 		}
 		var miss []string
@@ -1455,10 +1455,15 @@ func (r *run) checkOperator() {
 		r.passed("runtime.devcontainer-cli", "probe:engine", "")
 	}
 	down := op.Engine == "down"
+	hung := op.Engine == "unresponsive" // a probe that reached its bound says nothing about the engine
 	changed := op.Endpoint == "changed"
 	unreadable := op.Endpoint == "unreadable"
-	if down {
-		r.failed("runtime.engine", "engine_unreachable", "", "probe:engine", "")
+	if down || hung {
+		if hung {
+			r.add(r.mk("runtime.engine", Unavailable, "probe_failed", "", "probe:engine", ""))
+		} else {
+			r.failed("runtime.engine", "engine_unreachable", "", "probe:engine", "")
+		}
 		r.skip("runtime.endpoint", "prerequisite_failed")
 	} else {
 		r.passed("runtime.engine", "probe:engine", "")
@@ -1473,7 +1478,7 @@ func (r *run) checkOperator() {
 		}
 	}
 	switch {
-	case down || changed || unreadable || r.defn == nil:
+	case down || hung || changed || unreadable || r.defn == nil:
 		// DR-025: no environment can be found without an engine, a trusted endpoint and a loadable definition
 		r.skip("environment.state", "prerequisite_failed")
 		r.skip("environment.drift", "prerequisite_failed")

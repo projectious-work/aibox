@@ -9,7 +9,7 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/tailscale/hujson"
+	"github.com/projectious-work/aibox/internal/jsonc"
 
 	"github.com/projectious-work/aibox/internal/credentialdelivery"
 	"github.com/projectious-work/aibox/internal/project"
@@ -78,7 +78,7 @@ func LoadDefinition(root string, redact func(string) string) (*Definition, error
 	if err != nil {
 		return nil, refuse(CodeInvalidInput, "the configuration file cannot be read within the bounds")
 	}
-	standard, err := hujson.Standardize(declaration)
+	standard, err := jsonc.Standardize(declaration)
 	if err != nil {
 		return nil, refuse(CodeInvalidInput, "the configuration file is not JSON with comments")
 	}

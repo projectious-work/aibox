@@ -131,7 +131,7 @@ def inspect(argv, repo, digest_of):
     cid = os.environ.get("DR16_CASE")
     cfg, findings = [], []
     if cid:
-        f = json.loads((repo / "docs/specs/doctor/v2/fixtures/cases" / f"{cid}.json").read_text())["facts"]
+        f = json.loads((repo / "docs/specs/doctor/v3/fixtures/cases" / f"{cid}.json").read_text())["facts"]
         cfg = (f.get("settings") or {}).get("effectiveConfig", [])
         findings = [{"code": c} for c in f.get("harnessFindings", [])]
     env = {"schemaVersion": "aibox.operation-result/v1", "operation": "inspect_workspace", "requestId": "i1", "actors": {"initiator": "cli", "executor": "aibox"},

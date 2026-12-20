@@ -36,8 +36,8 @@ func (m memProject) Lexists(rel string) bool { k, _ := m.Stat(rel); return k != 
 // plainFacts are the facts of a host shell that has nothing to say.
 type plainFacts struct{ caseFacts }
 
-func (plainFacts) Now() time.Time     { return time.Date(2026, 12, 13, 12, 0, 0, 0, time.UTC) }
-func (plainFacts) OwnContainer() bool { return true }
+func (plainFacts) Now() time.Time           { return time.Date(2026, 12, 13, 12, 0, 0, 0, time.UTC) }
+func (plainFacts) OwnContainer([]byte) bool { return true }
 
 func findings(t *testing.T, req Request, p Project) map[string][]Finding {
 	t.Helper()
@@ -335,7 +335,7 @@ type installedFacts struct {
 	own bool
 }
 
-func (i installedFacts) OwnContainer() bool         { return i.own }
+func (i installedFacts) OwnContainer([]byte) bool   { return i.own }
 func (installedFacts) InstalledFeature(string) bool { return false }
 
 func TestInstalledOnlyWhereTheRecordIsDefined(t *testing.T) {

@@ -81,7 +81,7 @@ func (f caseFacts) Marker(n string) MarkerState {
 	return MarkerCompatible
 }
 func (f caseFacts) GenerationCurrent() bool { return f.c.Facts.GenerationCurrent }
-func (f caseFacts) OwnContainer() bool {
+func (f caseFacts) OwnContainer([]byte) bool {
 	return f.c.Facts.OwnContainer == nil || *f.c.Facts.OwnContainer
 }
 func (f caseFacts) InstalledFeature(id string) bool {

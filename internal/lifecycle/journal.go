@@ -353,13 +353,18 @@ func ListEnvironment(store *operation.OperationRecordStore, root, configPath str
 			out = append(out, rec)
 		}
 	}
+	sortRecords(out)
+	return out, nil
+}
+
+// sortRecords orders the records of an environment: oldest update first, then by operation ID.
+func sortRecords(out []operation.OperationRecord) {
 	sort.SliceStable(out, func(i, k int) bool {
 		if out[i].UpdatedAt != out[k].UpdatedAt {
 			return out[i].UpdatedAt < out[k].UpdatedAt
 		}
 		return out[i].OperationID < out[k].OperationID
 	})
-	return out, nil
 }
 
 // IsTerminal reports whether a record state is terminal.

@@ -23,6 +23,8 @@ func serve(t *testing.T, handler http.HandlerFunc) (Registry, string) {
 
 const ref = "ghcr.io/example/feature:1"
 
+var manifest = []byte(`{"schemaVersion":2,"mediaType":"application/vnd.oci.image.manifest.v1+json"}`)
+
 func TestRegistryStates(t *testing.T) {
 	var sawAuthorization atomic.Bool
 	registry, _ := serve(t, func(w http.ResponseWriter, r *http.Request) {
@@ -33,14 +35,14 @@ func TestRegistryStates(t *testing.T) {
 			http.NotFound(w, r)
 			return
 		}
-		w.Header().Set("Docker-Content-Digest", "sha256:aaaa")
-		_, _ = w.Write([]byte(`{}`))
+		w.Header().Set("Docker-Content-Digest", "sha256:"+strings.Repeat("a", 64))
+		_, _ = w.Write(manifest)
 	})
 	ctx := context.Background()
-	if got := registry.States(ctx, []string{ref}, map[string]string{ref: "ghcr.io/example/feature@sha256:aaaa"})[ref]; got != "same" {
+	if got := registry.States(ctx, []string{ref}, map[string]string{ref: "ghcr.io/example/feature@sha256:" + strings.Repeat("a", 64)})[ref]; got != "same" {
 		t.Fatalf("same: %s", got)
 	}
-	if got := registry.States(ctx, []string{ref}, map[string]string{ref: "ghcr.io/example/feature@sha256:bbbb"})[ref]; got != "changed" {
+	if got := registry.States(ctx, []string{ref}, map[string]string{ref: "ghcr.io/example/feature@sha256:" + strings.Repeat("b", 64)})[ref]; got != "changed" {
 		t.Fatalf("changed: %s", got)
 	}
 	if got := registry.States(ctx, []string{"not-a-reference"}, nil)["not-a-reference"]; got != "unreachable" {
@@ -79,7 +81,7 @@ func TestRegistryBoundsAndRedirects(t *testing.T) {
 }
 
 func TestRegistryUnknownCertificateAuthorityIsUnreachable(t *testing.T) {
-	registry, _ := serve(t, func(w http.ResponseWriter, r *http.Request) { _, _ = w.Write([]byte(`{}`)) })
+	registry, _ := serve(t, func(w http.ResponseWriter, r *http.Request) { _, _ = w.Write(manifest) })
 	registry.Roots = x509.NewCertPool()
 	if got := registry.States(context.Background(), []string{ref}, nil)[ref]; got != "unreachable" {
 		t.Fatalf("%s", got)

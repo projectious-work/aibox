@@ -275,7 +275,7 @@ func TestOutputSchemasAreTheFrozenContractFiles(t *testing.T) {
 			}
 			expected := want[name]
 			if name == "check_workspace" || name == "check_environment" {
-				// doctor@v2: the envelope of operation-core@v1 with the check-result data schema.
+				// doctor@v3: the envelope of operation-core@v1 with the check-result data schema.
 				operationCore, err := os.ReadFile("../../docs/specs/operation-core/v1/schemas/operation-result.schema.json")
 				if err != nil || !bytes.Equal(operationCoreResultSchema, operationCore) {
 					t.Fatal("the embedded operation-core envelope differs from the frozen contract file")

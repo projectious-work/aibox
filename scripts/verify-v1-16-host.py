@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""V1-16 host gate: journeys J-DR-30 to J-DR-33 of doctor@v2 and J-GD-30 to J-GD-32 of guidance@v2 (linux/amd64 + Docker).
+"""V1-16 host gate: journeys J-DR-30 to J-DR-33 of doctor@v3 and J-GD-30 to J-GD-32 of guidance@v2 (linux/amd64 + Docker).
 The journeys of operator-interface@v4 that this phase changed are all offline: no host journey of that contract changed.
 
 Run it only on a disposable Docker host (a throwaway VM or a CI runner), as a user that may run docker:
@@ -12,7 +12,7 @@ Run it only on a disposable Docker host (a throwaway VM or a CI runner), as a us
 Facts that this script takes from the contract, literally: the commands `aibox doctor --context operator|local --project P --format json`
 (+ `--policy`, `--runtime-context`), `aibox up|build --yes`, `aibox mcp serve --context knowledge|local|operator`, the tools
 `check_workspace` and `check_environment`, the resources `aibox://guides/v1/...` and `aibox://templates/v1/feature`, the Dev Container CLI 0.89.0,
-the example projects `examples/minimal`, `examples/customized`, `examples/doctor-fault`, the evidence schemas of doctor@v2 and guidance@v2
+the example projects `examples/minimal`, `examples/customized`, `examples/doctor-fault`, the evidence schemas of doctor@v3 and guidance@v2
 (`aibox.doctor-host-evidence/v1`, `aibox.guidance-host-evidence/v1`) and the six probe argument vectors of the operator context.
 Rules: everything it starts is recorded in a ledger and removed by name at the end (no prune, no force on anything it did not create); a step it
 cannot make is a named gap and the journey fails (a gap is never a pass); a journey without a check fails; evidence holds booleans, counts and

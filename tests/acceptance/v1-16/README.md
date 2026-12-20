@@ -1,4 +1,4 @@
-# V1-16 acceptance suite (doctor@v2, guidance@v2, operator-interface@v4)
+# V1-16 acceptance suite (doctor@v3, guidance@v2, operator-interface@v4)
 
 Black-box suite written from the frozen specifications only. Standard library Python.
 

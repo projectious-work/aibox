@@ -12,7 +12,7 @@ import (
 
 	"github.com/projectious-work/aibox/internal/contract"
 	"github.com/projectious-work/aibox/internal/credentialdelivery"
-	"github.com/tailscale/hujson"
+	"github.com/projectious-work/aibox/internal/jsonc"
 )
 
 // MaxDefinitionBytes is the HS-097 bound on the definition that aibox and
@@ -28,7 +28,7 @@ func ParseDefinition(declaration []byte) (map[string]any, error) {
 	if len(declaration) > MaxDefinitionBytes {
 		return nil, ErrTooLarge
 	}
-	standard, err := hujson.Standardize(append([]byte(nil), declaration...))
+	standard, err := jsonc.Standardize(declaration)
 	if err != nil {
 		return nil, err
 	}

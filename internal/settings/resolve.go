@@ -242,7 +242,7 @@ func anchor(workDir, path string) string {
 }
 
 // Diagnostic is the result of the diagnostic resolution of doctor
-// (doctor@v2 DR-062, operator-interface@v4 supersession of CFG-006).
+// (doctor@v3 DR-062, operator-interface@v4 supersession of CFG-006).
 type Diagnostic struct {
 	// Resolved is the effective configuration without the rejected layers;
 	// the keys of a rejected layer keep their built-in default. It is nil
@@ -280,7 +280,7 @@ func (l *Loaded) ResolveDiagnostic(project *ProjectLayer) Diagnostic {
 			}
 			result.assignments = nil
 			if result.layer == Invocation {
-				// doctor@v2 DR-062: a valid --format and --log-format of the invocation still decide the rendering.
+				// doctor@v3 DR-062: a valid --format and --log-format of the invocation still decide the rendering.
 				result.assignments = l.rendering
 			}
 		}

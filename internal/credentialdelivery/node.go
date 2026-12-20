@@ -6,7 +6,7 @@ import (
 	"errors"
 	"io"
 
-	"github.com/tailscale/hujson"
+	"github.com/projectious-work/aibox/internal/jsonc"
 )
 
 type nodeKind int
@@ -38,7 +38,7 @@ type member struct {
 // the position of its first occurrence and the value of its last, as a
 // decoder that lets the last member win would report it.
 func parse(declaration []byte) (node, error) {
-	standard, err := hujson.Standardize(declaration)
+	standard, err := jsonc.Standardize(declaration)
 	if err != nil {
 		return node{}, err
 	}

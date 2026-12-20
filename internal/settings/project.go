@@ -5,8 +5,8 @@ import (
 	"os"
 	"path/filepath"
 
+	"github.com/projectious-work/aibox/internal/jsonc"
 	"github.com/projectious-work/aibox/internal/project"
-	"github.com/tailscale/hujson"
 )
 
 // ProjectLayer is the project layer of one selected project: the three
@@ -41,7 +41,7 @@ func ReadProject(root string) *ProjectLayer {
 	if err != nil || len(contents) > maxProjectFileBytes {
 		return nil
 	}
-	standard, err := hujson.Standardize(contents)
+	standard, err := jsonc.Standardize(contents)
 	if err != nil {
 		return nil
 	}

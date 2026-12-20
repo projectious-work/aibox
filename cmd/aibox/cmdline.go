@@ -17,7 +17,7 @@ const (
 	commandLogs     = "logs"
 	// commandRefresh is refresh_workspace of terminal-workspace@v3 (OI-330).
 	commandRefresh = "refresh"
-	// commandDoctor is check_workspace and check_environment of doctor@v2.
+	// commandDoctor is check_workspace and check_environment of doctor@v3.
 	commandDoctor = "doctor"
 )
 

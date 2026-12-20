@@ -82,7 +82,7 @@ type Credential struct {
 // OperatorFacts are the probes of the operator context.
 type OperatorFacts struct {
 	DevcontainerCLI string // pinned, missing, other, crashed
-	Engine          string // up, down
+	Engine          string // up, down, unresponsive (the probe reached its bound)
 	Endpoint        string // same, changed, unreadable
 	Environments    int
 	// EnvironmentsUnreadable is true where the listing or the inspection of the containers failed.
@@ -103,8 +103,8 @@ type Facts interface {
 	InContainer() bool
 	Marker(feature string) MarkerState
 	GenerationCurrent() bool
-	// OwnContainer reports whether the project is the workspace of this container.
-	OwnContainer() bool
+	// OwnContainer reports whether the project, whose definition is given, is the workspace of this container.
+	OwnContainer(definition []byte) bool
 	InstalledFeature(id string) bool
 	Cgroup() (Cgroup, bool)
 	// HarnessCodes returns the codes of the harness findings of the definition

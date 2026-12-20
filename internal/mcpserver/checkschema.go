@@ -13,7 +13,7 @@ import (
 var operationCoreResultSchema []byte
 
 // checkResultSchema is the outputSchema of check_workspace and check_environment: the envelope of operation-core@v1
-// whose member data is the schema of doctor@v2 check-result (schemaInForce). It is composed from the two files, so
+// whose member data is the schema of doctor@v3 check-result (schemaInForce). It is composed from the two files, so
 // that a change of either shows in the tool list, and is deterministic.
 func checkResultSchema(dataSchema []byte) ([]byte, error) {
 	var envelope, data map[string]any
@@ -33,7 +33,7 @@ func checkResultSchema(dataSchema []byte) ([]byte, error) {
 	defs["checkData"] = data
 	envelope["$defs"] = defs
 	envelope["$id"] = "aibox://schemas/v1/check-result-envelope"
-	envelope["title"] = "aibox operation result of check_workspace and check_environment (operation-core@v1 envelope, doctor@v2 data)"
+	envelope["title"] = "aibox operation result of check_workspace and check_environment (operation-core@v1 envelope, doctor@v3 data)"
 	props, _ := envelope["properties"].(map[string]any)
 	props["data"] = map[string]any{"$ref": "#/$defs/checkData"}
 	var out bytes.Buffer
