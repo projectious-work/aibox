@@ -1,0 +1,42 @@
+{
+  "schemaVersion": "aibox.preview-host-evidence/v1",
+  "commit": "0000000000000000000000000000000000000000",
+  "date": "2026-12-12",
+  "cell": {
+    "os": "linux",
+    "arch": "amd64",
+    "engine": "docker",
+    "engineVersion": "27.5.1",
+    "userNamespaces": false
+  },
+  "versions": {
+    "yazi": "pin",
+    "tmux": "3.5a",
+    "vim": "9.1"
+  },
+  "journeys": [
+    {
+      "id": "J-PV-30",
+      "passed": true,
+      "counts": {
+        "files": 24
+      },
+      "note": "/home/user/secret"
+    },
+    {
+      "id": "J-PV-31",
+      "passed": true,
+      "counts": {
+        "formats": 19,
+        "rendered": 19
+      },
+      "digests": {
+        "matrix": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+      }
+    }
+  ],
+  "booleans": {
+    "noNetworkConnections": true,
+    "cacheOnlyWrites": true
+  }
+}
