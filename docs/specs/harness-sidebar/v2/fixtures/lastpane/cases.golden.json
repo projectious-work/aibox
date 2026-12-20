@@ -1,0 +1,8 @@
+{
+  "sidebar-with-harness": false,
+  "sidebar-alone": true,
+  "sidebar-with-dead-pane": false,
+  "two-sidebars-only": true,
+  "no-role-other-pane": false,
+  "only-window-of-the-session": true
+}

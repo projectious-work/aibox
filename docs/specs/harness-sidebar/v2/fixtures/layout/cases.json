@@ -1,0 +1,187 @@
+{
+  "description": "Effective sidebar state and width from the desired state, the configured width and the window size (SB-056 to SB-059).",
+  "cases": [
+    {
+      "id": "expanded-200x50",
+      "desired": "expanded",
+      "configured": 30,
+      "windowWidth": 200,
+      "windowHeight": 50
+    },
+    {
+      "id": "expanded-120x40",
+      "desired": "expanded",
+      "configured": 30,
+      "windowWidth": 120,
+      "windowHeight": 40
+    },
+    {
+      "id": "expanded-100x40",
+      "desired": "expanded",
+      "configured": 30,
+      "windowWidth": 100,
+      "windowHeight": 40
+    },
+    {
+      "id": "expanded-80x40",
+      "desired": "expanded",
+      "configured": 30,
+      "windowWidth": 80,
+      "windowHeight": 40
+    },
+    {
+      "id": "expanded-79x40",
+      "desired": "expanded",
+      "configured": 30,
+      "windowWidth": 79,
+      "windowHeight": 40
+    },
+    {
+      "id": "expanded-60x30",
+      "desired": "expanded",
+      "configured": 30,
+      "windowWidth": 60,
+      "windowHeight": 30
+    },
+    {
+      "id": "expanded-40x20",
+      "desired": "expanded",
+      "configured": 30,
+      "windowWidth": 40,
+      "windowHeight": 20
+    },
+    {
+      "id": "expanded-39x20",
+      "desired": "expanded",
+      "configured": 30,
+      "windowWidth": 39,
+      "windowHeight": 20
+    },
+    {
+      "id": "expanded-80x8",
+      "desired": "expanded",
+      "configured": 30,
+      "windowWidth": 80,
+      "windowHeight": 8
+    },
+    {
+      "id": "expanded-80x7",
+      "desired": "expanded",
+      "configured": 30,
+      "windowWidth": 80,
+      "windowHeight": 7
+    },
+    {
+      "id": "collapsed-200x50",
+      "desired": "collapsed",
+      "configured": 30,
+      "windowWidth": 200,
+      "windowHeight": 50
+    },
+    {
+      "id": "collapsed-120x40",
+      "desired": "collapsed",
+      "configured": 30,
+      "windowWidth": 120,
+      "windowHeight": 40
+    },
+    {
+      "id": "collapsed-100x40",
+      "desired": "collapsed",
+      "configured": 30,
+      "windowWidth": 100,
+      "windowHeight": 40
+    },
+    {
+      "id": "collapsed-80x40",
+      "desired": "collapsed",
+      "configured": 30,
+      "windowWidth": 80,
+      "windowHeight": 40
+    },
+    {
+      "id": "collapsed-79x40",
+      "desired": "collapsed",
+      "configured": 30,
+      "windowWidth": 79,
+      "windowHeight": 40
+    },
+    {
+      "id": "collapsed-60x30",
+      "desired": "collapsed",
+      "configured": 30,
+      "windowWidth": 60,
+      "windowHeight": 30
+    },
+    {
+      "id": "collapsed-40x20",
+      "desired": "collapsed",
+      "configured": 30,
+      "windowWidth": 40,
+      "windowHeight": 20
+    },
+    {
+      "id": "collapsed-39x20",
+      "desired": "collapsed",
+      "configured": 30,
+      "windowWidth": 39,
+      "windowHeight": 20
+    },
+    {
+      "id": "collapsed-80x8",
+      "desired": "collapsed",
+      "configured": 30,
+      "windowWidth": 80,
+      "windowHeight": 8
+    },
+    {
+      "id": "collapsed-80x7",
+      "desired": "collapsed",
+      "configured": 30,
+      "windowWidth": 80,
+      "windowHeight": 7
+    },
+    {
+      "id": "expanded-w20-at-100",
+      "desired": "expanded",
+      "configured": 20,
+      "windowWidth": 100,
+      "windowHeight": 40
+    },
+    {
+      "id": "expanded-w20-at-80",
+      "desired": "expanded",
+      "configured": 20,
+      "windowWidth": 80,
+      "windowHeight": 40
+    },
+    {
+      "id": "expanded-w44-at-100",
+      "desired": "expanded",
+      "configured": 44,
+      "windowWidth": 100,
+      "windowHeight": 40
+    },
+    {
+      "id": "expanded-w44-at-80",
+      "desired": "expanded",
+      "configured": 44,
+      "windowWidth": 80,
+      "windowHeight": 40
+    },
+    {
+      "id": "expanded-w60-at-100",
+      "desired": "expanded",
+      "configured": 60,
+      "windowWidth": 100,
+      "windowHeight": 40
+    },
+    {
+      "id": "expanded-w60-at-80",
+      "desired": "expanded",
+      "configured": 60,
+      "windowWidth": 80,
+      "windowHeight": 40
+    }
+  ]
+}

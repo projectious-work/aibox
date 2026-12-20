@@ -1,0 +1,93 @@
+{
+  "description": "errors.codes usage_error and invalid_input: a value of the wrong syntax against a well-formed value outside its range. Run against the helper with a working tmux where the case names a window.",
+  "cases": [
+    {
+      "argv": [
+        "once",
+        "--width",
+        "abc"
+      ],
+      "code": "usage_error",
+      "exit": 2
+    },
+    {
+      "argv": [
+        "once",
+        "--width",
+        "3.5"
+      ],
+      "code": "usage_error",
+      "exit": 2
+    },
+    {
+      "argv": [
+        "once",
+        "--width",
+        "3"
+      ],
+      "code": "invalid_input",
+      "exit": 3
+    },
+    {
+      "argv": [
+        "once",
+        "--width",
+        "1001"
+      ],
+      "code": "invalid_input",
+      "exit": 3
+    },
+    {
+      "argv": [
+        "once",
+        "--width",
+        "4"
+      ],
+      "code": null,
+      "exit": 0
+    },
+    {
+      "argv": [
+        "once",
+        "--width",
+        "1000"
+      ],
+      "code": null,
+      "exit": 0
+    },
+    {
+      "argv": [
+        "once",
+        "--format",
+        "xml"
+      ],
+      "code": "usage_error",
+      "exit": 2
+    },
+    {
+      "argv": [
+        "frobnicate"
+      ],
+      "code": "usage_error",
+      "exit": 2
+    },
+    {
+      "argv": [
+        "once",
+        "--no-such-option"
+      ],
+      "code": "usage_error",
+      "exit": 2
+    },
+    {
+      "argv": [
+        "toggle",
+        "--window",
+        "@999"
+      ],
+      "code": "invalid_input",
+      "exit": 3,
+      "note": "tmux does not know the window"
+    }
+  ]
+}

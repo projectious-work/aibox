@@ -1,0 +1,21 @@
+{
+  "schemaVersion": "aibox.doctor-case/v1",
+  "id": "c22-operator-denied-precedence",
+  "description": "Operator context, endpoint changed (class 3) and a missing CLI (class 4): 3 wins.",
+  "context": "operator",
+  "project": "projects/ok",
+  "request": {
+    "offline": true
+  },
+  "facts": {
+    "inContainer": false,
+    "operator": {
+      "devcontainerCli": "missing",
+      "engine": "up",
+      "endpoint": "changed",
+      "environments": 1,
+      "drift": false,
+      "interrupted": []
+    }
+  }
+}

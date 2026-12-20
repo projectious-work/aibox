@@ -1,0 +1,113 @@
+{
+  "description": "SB-123: the pane process ends its own pane where its window holds no other pane than sidebar panes. rows are the fields paneId, windowId, role, dead of the listing of the session.",
+  "cases": [
+    {
+      "id": "sidebar-with-harness",
+      "paneId": "%9",
+      "rows": [
+        {
+          "paneId": "%1",
+          "windowId": "@1",
+          "role": "harness",
+          "dead": 0
+        },
+        {
+          "paneId": "%9",
+          "windowId": "@1",
+          "role": "sidebar",
+          "dead": 0
+        }
+      ],
+      "note": "one other pane"
+    },
+    {
+      "id": "sidebar-alone",
+      "paneId": "%9",
+      "rows": [
+        {
+          "paneId": "%9",
+          "windowId": "@1",
+          "role": "sidebar",
+          "dead": 0
+        },
+        {
+          "paneId": "%2",
+          "windowId": "@2",
+          "role": "shell",
+          "dead": 0
+        }
+      ],
+      "note": "the other window does not count"
+    },
+    {
+      "id": "sidebar-with-dead-pane",
+      "paneId": "%9",
+      "rows": [
+        {
+          "paneId": "%1",
+          "windowId": "@1",
+          "role": "harness",
+          "dead": 1
+        },
+        {
+          "paneId": "%9",
+          "windowId": "@1",
+          "role": "sidebar",
+          "dead": 0
+        }
+      ],
+      "note": "a dead pane of the user counts as a pane (remain-on-exit)"
+    },
+    {
+      "id": "two-sidebars-only",
+      "paneId": "%9",
+      "rows": [
+        {
+          "paneId": "%8",
+          "windowId": "@1",
+          "role": "sidebar",
+          "dead": 0
+        },
+        {
+          "paneId": "%9",
+          "windowId": "@1",
+          "role": "sidebar",
+          "dead": 0
+        }
+      ],
+      "note": "a second sidebar pane is not another pane"
+    },
+    {
+      "id": "no-role-other-pane",
+      "paneId": "%9",
+      "rows": [
+        {
+          "paneId": "%1",
+          "windowId": "@1",
+          "role": "",
+          "dead": 0
+        },
+        {
+          "paneId": "%9",
+          "windowId": "@1",
+          "role": "sidebar",
+          "dead": 0
+        }
+      ],
+      "note": "a pane without a role is a pane"
+    },
+    {
+      "id": "only-window-of-the-session",
+      "paneId": "%9",
+      "rows": [
+        {
+          "paneId": "%9",
+          "windowId": "@1",
+          "role": "sidebar",
+          "dead": 0
+        }
+      ],
+      "note": "the last window of the session"
+    }
+  ]
+}

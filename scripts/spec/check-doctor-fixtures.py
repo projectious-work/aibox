@@ -3,7 +3,7 @@
 # requires-python = ">=3.11"
 # dependencies = ["jsonschema[format]==4.23.0", "referencing==0.35.1"]
 # ///
-"""Check the contract of doctor@v2 (roadmap V1-16): schemas, fixtures, goldens and traceability.
+"""Check the contract of doctor@v3 (roadmap V1-16): schemas, fixtures, goldens and traceability.
 
 Usage: check-doctor-fixtures.py [check|goldens]
 
@@ -124,8 +124,8 @@ def schema_text(registry):
                                                "message": {"pattern": "^\\[(ok|%s)\\] " % "|".join(sorted(set(r["reasons"]) | set(R.GENERIC["skipped"]) | set(R.GENERIC["unavailable"]) | set(R.GENERIC["not_authorized"])))}}}})
     all_of.append({"if": {"properties": {"status": {"const": "passed"}}, "required": ["status"]}, "then": {"properties": {"message": {"pattern": "^\\[ok\\] The check found no problem\\.( Key: [^ ]+\\. Winner: [a-z_]+; shadowed: [a-z_, ]+\\.)?$"}}}})
     all_of.append({"if": {"properties": {"status": {"enum": ["failed", "skipped", "unavailable", "not_authorized"]}}, "required": ["status"]}, "then": {"properties": {"message": {"pattern": "^\\[[a-z_]+\\] "}}}})
-    s = {"$schema": "https://json-schema.org/draft/2020-12/schema", "$id": "https://github.com/projectious-work/aibox/blob/main/docs/specs/doctor/v2/schemas/check-result.schema.json",
-         "title": "doctor@v2 data of check_workspace and check_environment", "type": "object", "additionalProperties": False, "required": ["findings", "complete"],
+    s = {"$schema": "https://json-schema.org/draft/2020-12/schema", "$id": "https://github.com/projectious-work/aibox/blob/main/docs/specs/doctor/v3/schemas/check-result.schema.json",
+         "title": "doctor@v3 data of check_workspace and check_environment", "type": "object", "additionalProperties": False, "required": ["findings", "complete"],
          "properties": {"findings": {"type": "array", "maxItems": 765, "items": {"$ref": "#/$defs/finding"}}, "complete": {"type": "boolean"}},
          "$defs": {"finding": {"type": "object", "additionalProperties": False, "required": ["code", "severity", "status", "message", "source", "observedAt", "remediation"],
                                "properties": {"code": {"enum": codes}, "severity": {"enum": ["error", "warning", "info"]}, "status": {"enum": ["passed", "failed", "skipped", "unavailable", "not_authorized"]},
@@ -167,7 +167,7 @@ def write_goldens():
 
 
 def check():
-    schemas = C.load_schemas(ROOT, "doctor", 2, fail)
+    schemas = C.load_schemas(ROOT, "doctor", 3, fail)
     C.check_index(FX, fail)
     if (ROOT / "schemas/check-result.schema.json").read_text() != schema_text(R.registry()):
         fail("check-result.schema.json differs from the reference registry")
@@ -277,4 +277,4 @@ if __name__ == "__main__":
         print("\n".join(problems[:60]))
         print(f"{len(problems)} problems")
         sys.exit(1)
-    print(f"doctor@v2: {n[0]} requirements, {n[1]} journeys, {n[2]} fixtures ok")
+    print(f"doctor@v3: {n[0]} requirements, {n[1]} journeys, {n[2]} fixtures ok")

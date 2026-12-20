@@ -1,0 +1,31 @@
+{
+  "schemaVersion": "aibox.doctor-case/v1",
+  "id": "c35-container-not-own",
+  "description": "In a container that is not the workspace of the project: the install markers are not judged.",
+  "context": "local",
+  "project": "projects/ok",
+  "request": {
+    "offline": true
+  },
+  "facts": {
+    "inContainer": true,
+    "ownContainer": false,
+    "markers": {
+      "terminal": null,
+      "theme": null,
+      "preview": null
+    },
+    "generationCurrent": false,
+    "selectedFeatureIds": [
+      "local/k9s-copy",
+      "zig/zig"
+    ],
+    "installedFeatures": [],
+    "cgroup": {
+      "memoryMiB": 100,
+      "oomKills": 0,
+      "processes": 10
+    },
+    "harnessFindings": []
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "schemaVersion": "aibox.doctor-case/v1",
+  "id": "c36-container-cgroup-unreadable",
+  "description": "A memory.events file without an oom_kill line is not zero kills.",
+  "context": "local",
+  "project": "projects/ok",
+  "request": {
+    "offline": true
+  },
+  "facts": {
+    "inContainer": true,
+    "markers": {
+      "terminal": null,
+      "theme": null,
+      "preview": null
+    },
+    "generationCurrent": false,
+    "selectedFeatureIds": [
+      "local/k9s-copy",
+      "zig/zig"
+    ],
+    "installedFeatures": [
+      "local/k9s-copy",
+      "zig/zig"
+    ],
+    "cgroup": {
+      "memoryMiB": 100,
+      "oomKills": null,
+      "processes": 10
+    },
+    "harnessFindings": []
+  }
+}

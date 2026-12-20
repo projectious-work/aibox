@@ -1,0 +1,85 @@
+{
+  "two-rows": {
+    "rows": [
+      {
+        "paneId": "%1",
+        "windowId": "@1",
+        "windowWidth": 120,
+        "windowHeight": 40,
+        "serverPid": 4242,
+        "dead": 0,
+        "command": "claude",
+        "role": "harness",
+        "harness": "claude",
+        "attentionState": "working",
+        "updated": "1795999995",
+        "agent": "opus-4",
+        "message": ""
+      },
+      {
+        "paneId": "%2",
+        "windowId": "@1",
+        "windowWidth": 120,
+        "windowHeight": 40,
+        "serverPid": 4242,
+        "dead": 0,
+        "command": "bash",
+        "role": "shell",
+        "harness": "",
+        "attentionState": "",
+        "updated": "",
+        "agent": "",
+        "message": ""
+      }
+    ],
+    "dropped": 0
+  },
+  "short-line-dropped": {
+    "rows": [
+      {
+        "paneId": "%2",
+        "windowId": "@1",
+        "windowWidth": 120,
+        "windowHeight": 40,
+        "serverPid": 4242,
+        "dead": 0,
+        "command": "bash",
+        "role": "shell",
+        "harness": "",
+        "attentionState": "",
+        "updated": "",
+        "agent": "",
+        "message": ""
+      }
+    ],
+    "dropped": 1
+  },
+  "bad-pane-id": {
+    "rows": [],
+    "dropped": 1
+  },
+  "bad-numbers": {
+    "rows": [
+      {
+        "paneId": "%3",
+        "windowId": "@1",
+        "windowWidth": 0,
+        "windowHeight": 0,
+        "serverPid": 4242,
+        "dead": 1,
+        "command": "bash",
+        "role": "harness",
+        "harness": "codex",
+        "attentionState": "",
+        "updated": "",
+        "agent": "",
+        "message": ""
+      }
+    ],
+    "dropped": 0
+  },
+  "empty": {
+    "rows": [],
+    "dropped": 0
+  }
+}

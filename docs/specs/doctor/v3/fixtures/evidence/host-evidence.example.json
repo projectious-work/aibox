@@ -1,0 +1,24 @@
+{
+  "schemaVersion": "aibox.doctor-host-evidence/v1",
+  "candidate": {
+    "commit": "0000000000000000000000000000000000000000",
+    "binarySha256": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+  },
+  "host": {
+    "os": "linux",
+    "arch": "amd64",
+    "engine": "docker",
+    "disposable": true
+  },
+  "journeys": [
+    {
+      "id": "J-DR-30",
+      "passed": true,
+      "exitCode": 0,
+      "findingCount": 36,
+      "treeUnchanged": true,
+      "resultSha256": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+    }
+  ],
+  "canaryAbsent": true
+}
