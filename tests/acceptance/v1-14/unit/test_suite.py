@@ -365,5 +365,49 @@ class Host(unittest.TestCase):
             m.finalize_evidence(leak, schema, [marker])
 
 
+class AudioMentions(unittest.TestCase):
+    """J-AU-11 (a), AU-084 of audio-bridge@v2: the guide entry is the only mention of audio; any other fails (two negative controls)."""
+
+    GUIDE = j_inspect.expected_guide(REPO)
+
+    def listing(self, tools=(), resources=(), templates=()):
+        entry = dict(self.GUIDE, mimeType="text/markdown", size=10)
+        return ({"result": {"tools": list(tools)}}, {"result": {"resources": [entry, *resources]}}, {"result": {"resourceTemplates": list(templates)}})
+
+    def problems(self, **kw):
+        t, r, p = self.listing(**kw)
+        return j_inspect.audio_mention_problems(j_inspect.audio_mentions(t, r, p), self.GUIDE)
+
+    def test_the_guide_entry_alone_is_accepted(self):
+        self.assertEqual(self.problems(), [])
+
+    def test_negative_control_an_audio_tool(self):
+        got = self.problems(tools=[{"name": "audio_status", "description": "Read the audio state."}])
+        self.assertTrue(any("tool audio_status" in x for x in got), got)
+
+    def test_negative_control_a_second_audio_resource(self):
+        got = self.problems(resources=[{"uri": "aibox://audio/v1/state", "name": "audio-state", "description": "x"}])
+        self.assertTrue(any("aibox://audio/v1/state" in x for x in got), got)
+
+    def test_an_audio_template_and_a_changed_member_of_the_guide_entry_fail(self):
+        self.assertTrue(self.problems(templates=[{"uriTemplate": "aibox://audio/{x}"}]))
+        t, r, p = self.listing()
+        r["result"]["resources"][0]["title"] = "Another title"
+        got = j_inspect.audio_mention_problems(j_inspect.audio_mentions(t, r, p), self.GUIDE)
+        self.assertTrue(any("title" in x for x in got), got)
+
+    def test_a_finding_code_in_the_result_schema_of_a_tool_is_not_a_mention_but_an_audio_input_is(self):
+        schema = {"type": "object", "properties": {"code": {"enum": ["audio.delegated"]}}}
+        self.assertEqual(self.problems(tools=[{"name": "check_workspace", "description": "Check.", "outputSchema": schema}]), [])
+        got = self.problems(tools=[{"name": "check_workspace", "description": "Check.", "inputSchema": {"properties": {"audioDevice": {"type": "string"}}}}])
+        self.assertTrue(got, got)
+
+    def test_a_missing_or_duplicated_guide_entry_fails(self):
+        self.assertTrue(j_inspect.audio_mention_problems([], self.GUIDE))
+        t, r, p = self.listing()
+        r["result"]["resources"].append(dict(r["result"]["resources"][0]))
+        self.assertTrue(j_inspect.audio_mention_problems(j_inspect.audio_mentions(t, r, p), self.GUIDE))
+
+
 if __name__ == "__main__":
     unittest.main()

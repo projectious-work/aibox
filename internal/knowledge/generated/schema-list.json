@@ -1,5 +1,10 @@
 [
   {
+    "id": "check-result",
+    "title": "Data of check_workspace and check_environment",
+    "summary": "Schema of the data of the results of check_workspace and check_environment (doctor findings)."
+  },
+  {
     "id": "guide-index",
     "title": "Guide index",
     "summary": "Schema of aibox://guides/v1/index."

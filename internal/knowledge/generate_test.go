@@ -10,7 +10,7 @@ import (
 	"testing"
 )
 
-const fixtureStore = "../../docs/specs/operator-interface/v3/fixtures/store"
+const fixtureStore = "../../docs/specs/operator-interface/v4/fixtures/store"
 
 func fixtureOptions(t *testing.T, root string) Options {
 	t.Helper()

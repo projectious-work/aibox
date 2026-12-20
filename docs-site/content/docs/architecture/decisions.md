@@ -44,6 +44,15 @@ among them the human default format (D6), the log directory as the only
 permitted place of the log file (D8), the narrowed project layer (D13) and
 `operation_record_unavailable` for a failed required sink (D16).
 
+## Doctor
+
+| Decision | Summary |
+|---|---|
+| Anonymous registry client in the executable | `feature.lock-current` needs the digest that a registry serves. aibox makes the request itself, anonymously and in process (`doctor@v3` DR-015), instead of starting the Dev Container CLI, which would read the credentials of the user. The only credential is the Bearer token that the registry gives for one repository, one reference at a time. |
+| One depth check before every JSON-with-comments parse | The parser recurses with the depth of its input, so a definition of a million brackets crashed the binary. `internal/jsonc` is the one entry and states the limit (10000) once; the definition, the manifests, the lock file, the settings and `inspect_workspace` all go through it. |
+| Probes are bounded one by one | Each child process, registry request and read of the record store has its own 5 second limit and a probe that reaches it is `unavailable`, so a hung engine does not hide the other findings (DR-044). |
+| `feature.installed` only where a record exists | A record `/var/lib/aibox-features/<id>` exists for the Features of the aibox catalog and for project-local Features that use `lib/aibox-feature.sh`, and only the container of the project holds them (DR-077). |
+
 ## Delivery process
 
 | Decision | Summary |

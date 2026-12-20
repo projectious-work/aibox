@@ -18,7 +18,7 @@ This guide applies to aibox 1.x. Operator authority is off by default. It is gra
 
 ## procedure
 
-1. Write the policy file. It names your login as `principal`, the executables, the allowed project roots, one runtime context with the fingerprint of its engine, the operations that may run and, where an MCP client may change something, the grants. Reading `inspect_environment`, `inspect_operation` and `read_logs` needs the operation in `operations` and no grant.
+1. Write the policy file. It names your login as `principal`, the executables, the allowed project roots, one runtime context with the fingerprint of its engine, the operations that may run and, where an MCP client may change something, the grants. Reading `inspect_environment`, `check_environment`, `inspect_operation` and `read_logs` needs the operation in `operations` and no grant.
 2. Start the operator context with the absolute path of the policy:
 
    ```sh
@@ -28,7 +28,7 @@ This guide applies to aibox 1.x. Operator authority is off by default. It is gra
 3. Check the result of a read before you grant anything. The CLI shows the same state:
 
    ```sh
-   aibox status --project examples/minimal --format json
+   aibox status --format json
    ```
 
 4. To let a client change an environment, add a grant to the policy for one request: the requester, the project root, the configuration, the operation, the runtime context, the input digest, the container ID where the call has one, and an expiry. A grant authorizes exactly that request. On the command line, `--yes` together with the container ID and the input digest is the only other approval; a typed confirmation at a terminal is the interactive form of that same CLI approval.
@@ -40,6 +40,7 @@ This guide applies to aibox 1.x. Operator authority is off by default. It is gra
 - An invalid policy file starts the server, emits one `policy.rejected` event and refuses every operator call.
 - No tool, resource, prompt, tool annotation, client confirmation or client name is an approval. The policy file, a grant and `--yes` are the only approval paths.
 - The context `local` is not a security boundary until V1-21: a host that starts it reads what the user that started it can read.
+- Doctor in the operator context reports two findings that concern authority, without changing anything: `runtime.endpoint` (the engine endpoint is not the one that the policy fingerprint names; ask the operator to review it and update the policy fingerprint) and `credential.source` (a credential source exists but cannot be read, or is missing; create it or fix its permissions; doctor stats the source and never reads or validates the secret).
 
 ## undo
 

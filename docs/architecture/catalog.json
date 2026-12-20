@@ -121,6 +121,37 @@
       "owns": "Classification of credential delivery and sensitive requests in a definition"
     },
     {
+      "path": "internal/doctor",
+      "role": "foundation",
+      "owns": "Check model of doctor@v3: findings, the closed registry and the checks over a project tree and injected facts; no process start, no socket, no write"
+    },
+    {
+      "path": "internal/doctor/seam",
+      "role": "foundation",
+      "owns": "Replaceable system calls of the checks (test seam)"
+    },
+    {
+      "path": "internal/doctorfacts",
+      "role": "core",
+      "owns": "Read-only facts and the registry of the checks of doctor@v3",
+      "network": [
+        {
+          "package": "net/http",
+          "allowedBy": {
+            "spec": "doctor@v3",
+            "id": "DR-015"
+          }
+        },
+        {
+          "package": "crypto/tls",
+          "allowedBy": {
+            "spec": "doctor@v3",
+            "id": "DR-015"
+          }
+        }
+      ]
+    },
+    {
       "path": "internal/harnesslaunch",
       "role": "helper-lib",
       "owns": "Launch decision and exec of a harness"
@@ -139,6 +170,11 @@
       "path": "internal/inspection",
       "role": "core",
       "owns": "Reads the native declaration and returns the inspection payload"
+    },
+    {
+      "path": "internal/jsonc",
+      "role": "contract",
+      "owns": "The one entry to the parsing of JSON with comments: one nesting-depth check before every parse (doctor@v3 limits.nestingDepth)"
     },
     {
       "path": "internal/knowledge",
@@ -354,7 +390,23 @@
     {
       "name": "aibox",
       "source": "cmd/aibox",
-      "owner": "operator-interface"
+      "owner": "operator-interface",
+      "network": [
+        {
+          "package": "net/http",
+          "allowedBy": {
+            "spec": "doctor@v3",
+            "id": "DR-015"
+          }
+        },
+        {
+          "package": "crypto/tls",
+          "allowedBy": {
+            "spec": "doctor@v3",
+            "id": "DR-015"
+          }
+        }
+      ]
     },
     {
       "name": "aibox-tmux",
@@ -507,16 +559,9 @@
     },
     {
       "module": "github.com/tailscale/hujson",
-      "purpose": "JSONC parsing of Dev Container definitions and settings",
+      "purpose": "JSONC parsing of Dev Container definitions and settings, behind the depth check of internal/jsonc",
       "usedBy": [
-        "internal/audiobridge",
-        "internal/credentialdelivery",
-        "internal/harnessstate",
-        "internal/inspection",
-        "internal/lifecycle",
-        "internal/settings",
-        "internal/sidebar",
-        "internal/tex"
+        "internal/jsonc"
       ],
       "source": "07; 08"
     },
@@ -527,6 +572,14 @@
         "internal/harnessmerge"
       ],
       "source": "harness-state@v2"
+    },
+    {
+      "module": "golang.org/x/sys",
+      "purpose": "Terminal modes and signals of the sidebar pane process",
+      "usedBy": [
+        "cmd/aibox-sidebar"
+      ],
+      "source": "harness-sidebar@v2"
     },
     {
       "module": "go.yaml.in/yaml/v3",

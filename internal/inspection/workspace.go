@@ -16,8 +16,8 @@ import (
 	"github.com/projectious-work/aibox/internal/contract"
 	"github.com/projectious-work/aibox/internal/credentialdelivery"
 	"github.com/projectious-work/aibox/internal/harnessstate"
+	"github.com/projectious-work/aibox/internal/jsonc"
 	"github.com/projectious-work/aibox/internal/project"
-	"github.com/tailscale/hujson"
 )
 
 const maxNativeDeclarationBytes = 2 * 1024 * 1024
@@ -112,7 +112,7 @@ func selectedFeatureRefs(root string) ([]string, error) {
 }
 
 func featureRefs(contents []byte) ([]string, error) {
-	standard, err := hujson.Standardize(contents)
+	standard, err := jsonc.Standardize(contents)
 	if err != nil {
 		return nil, err
 	}

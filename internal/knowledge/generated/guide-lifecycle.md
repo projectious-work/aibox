@@ -25,6 +25,7 @@ This guide applies to aibox 1.x on a `linux/amd64` Docker host. It uses the oper
 - A refused call has no effect and, for `not_authorized`, no record.
 - A cancelled or timed out call that left an effect is `partial` with `completedEffects` and `unknownEffects`; one that left none is `cancelled` or `timed_out`.
 - Closing the standard input of the server cancels the calls in flight, saves their records, and exits with 0; a signal exits with 130.
+- Doctor in the operator context (the tool `check_environment`, or `aibox doctor --context operator`) reports the state of the environment without changing it: `runtime.devcontainer-cli` (install the pinned Dev Container CLI that the policy names), `runtime.engine` (start the engine that the policy names, or correct the policy), `environment.state` (more than one candidate matches; inspect the environment and remove the duplicate), `environment.drift` (rebuild so that the environment matches the definition) and `operation.records` (inspect the interrupted operation and follow its recorded next action).
 
 ## undo
 

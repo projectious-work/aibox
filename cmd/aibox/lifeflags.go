@@ -69,7 +69,26 @@ var extraFlags = []flagSpec{
 	{name: "--purge-home", commands: []string{commandRemove}},
 	{name: "--home-volume", takesValue: true, commands: []string{commandRemove}},
 	{name: "--harness", takesValue: true, commands: []string{commandAttach}},
+	{name: "--format", takesValue: true, setting: true, commands: doctorOnly},
+	{name: "--color", takesValue: true, setting: true, commands: doctorOnly},
+	{name: "--log-level", takesValue: true, setting: true, commands: doctorOnly},
+	{name: "--log-format", takesValue: true, setting: true, commands: doctorOnly},
+	{name: "--log-file", takesValue: true, setting: true, commands: doctorOnly},
+	{name: "--timeout", takesValue: true, setting: true, commands: doctorOnly},
+	{name: "--context", takesValue: true, commands: doctorOnly},
+	{name: "--settings-file", takesValue: true, commands: doctorOnly},
+	{name: "--env-file", takesValue: true, repeatable: true, commands: doctorOnly},
+	{name: "--project", takesValue: true, commands: doctorOnly},
+	{name: "--config", takesValue: true, commands: doctorOnly},
+	{name: "--runtime-context", takesValue: true, commands: doctorOnly},
+	{name: "--policy", takesValue: true, commands: doctorOnly},
+	{name: "--request-id", takesValue: true, commands: doctorOnly},
+	{name: "--expected-input-digest", takesValue: true, commands: doctorOnly},
+	{name: "--check", takesValue: true, repeatable: true, commands: doctorOnly},
+	{name: "--online", commands: doctorOnly},
 }
+
+var doctorOnly = []string{commandDoctor}
 
 func isLifecycle(command string) bool { return slices.Contains(lifeAll, command) }
 
@@ -111,6 +130,10 @@ func (line *commandLine) applyExtra(name, value string) *settings.Rejection {
 		l.homeVolume = value
 	case "--harness":
 		l.harness = value
+	case "--check":
+		line.doctor.checks = append(line.doctor.checks, value)
+	case "--online":
+		line.doctor.online = true
 	default:
 		if !line.applyRefresh(name, value) {
 			line.applyLogs(name, value)

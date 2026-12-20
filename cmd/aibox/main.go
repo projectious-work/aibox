@@ -42,6 +42,9 @@ Usage: aibox inspect [--context local] [--project PATH] [--effective-config]
                      [--settings-file PATH] [--env-file PATH]...
        aibox logs    --source aibox|session|runtime [--context local|operator] [--tail N] [--since RFC3339]
                      [--resource-id ID] [--expected-input-digest DIGEST] [SELECTORS]
+       aibox doctor  [--context local|operator] [--check CODE]... [--online] [--expected-input-digest DIGEST]
+                     [--runtime-context NAME] [--policy ABSOLUTE_PATH] [--project PATH] [--config PATH]
+                     [--request-id ID] [--format human|json|yaml] [--log-file PATH] [--timeout SECONDS]
        aibox mcp serve [--context knowledge|local] [--log-level LEVEL] [--log-format jsonl]
                      [--timeout SECONDS] [--log-file PATH] [--settings-file PATH] [--env-file PATH]...
        aibox mcp serve --context operator --policy ABSOLUTE_PATH [--requester ID]
@@ -166,6 +169,9 @@ func run(h host) int {
 	case line.command == commandOperationStatus && line.opContext == "local":
 		return h.runLocalOperationStatus(line, requestID, loaded, redactor)
 	}
+	if line.command == commandDoctor {
+		return h.runDoctor(line, requestID, loaded, redactor)
+	}
 	if line.command == commandLogs && line.logs.context == "local" {
 		return h.runLogsLocal(line, requestID, loaded, redactor)
 	}
@@ -186,7 +192,7 @@ func (h host) reject(line commandLine, requestID string, rejection *settings.Rej
 	if !line.logLevelOff {
 		logging.WriteRejection(h.stderr, format, requestID, rejection.Fields(), redactor, h.now())
 	}
-	if (line.command == commandInspect || line.command == commandLogs || (isLifecycle(line.command) && line.command != commandAttach)) && (line.envelopeFormat != "" || line.valueError) {
+	if (line.command == commandInspect || line.command == commandDoctor || line.command == commandLogs || (isLifecycle(line.command) && line.command != commandAttach)) && (line.envelopeFormat != "" || line.valueError) {
 		format := line.envelopeFormat
 		if format == "" {
 			format = output.Human

@@ -106,7 +106,7 @@ func TestA3UseCasesImportNoAdapter(t *testing.T) {
 // A4: each operation of interfaces.json has one use-case entry point that both
 // adapters call.
 func TestA4OperationsHaveOneEntryPoint(t *testing.T) {
-	raw, err := os.ReadFile("../../docs/specs/operator-interface/v3/interfaces.json")
+	raw, err := os.ReadFile("../../docs/specs/operator-interface/v4/interfaces.json")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -138,7 +138,7 @@ func TestA4OperationsHaveOneEntryPoint(t *testing.T) {
 	}
 	cli, mcp := source("cmd/aibox"), source("internal/mcpserver")
 	core := source("internal/usecase") + source("internal/lifecycle") + source("internal/knowledge") + source("internal/terminal/refresh")
-	if len(spec.Operations) != 10 || len(spec.Knowledge) != 6 {
+	if len(spec.Operations) != 12 || len(spec.Knowledge) != 6 {
 		t.Fatalf("the contract lists %d operations and %d resources", len(spec.Operations), len(spec.Knowledge))
 	}
 	for _, op := range spec.Operations {
@@ -207,6 +207,8 @@ func TestA5NoAdapterRunsAibox(t *testing.T) {
 // entry point and the identifier that the adapters call.
 var useCaseTable = []struct{ useCase, dir, symbol string }{
 	{"InspectWorkspace", "internal/usecase", "func (w Workspace) InspectWorkspace("},
+	{"CheckWorkspace", "internal/usecase", "func (d Doctor) CheckWorkspace("},
+	{"CheckEnvironment", "internal/lifecycle", "CheckEnvironment"},
 	{"ReadLogs", "internal/lifecycle", "func (f *flow) readLogs("},
 	{"RefreshWorkspace", "internal/terminal/refresh", "Refresh(ctx context.Context, resolved *settings.Resolved, request Request"},
 	{"InspectOperation", "internal/lifecycle", "InspectOperation"},
@@ -225,7 +227,7 @@ var useCaseTable = []struct{ useCase, dir, symbol string }{
 }
 
 func TestUseCaseTableCoversTheContract(t *testing.T) {
-	raw, err := os.ReadFile("../../docs/specs/operator-interface/v3/interfaces.json")
+	raw, err := os.ReadFile("../../docs/specs/operator-interface/v4/interfaces.json")
 	if err != nil {
 		t.Fatal(err)
 	}

@@ -39,7 +39,7 @@ source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/lib/frozen-spec.sh"
 spec=docs/specs/harness-sidebar/v2
 
 # The frozen contracts: their checksum lists, and (this version, its predecessor and the ones it builds on) no change since their tags.
-for dir in docs/specs/harness-sidebar/v1 docs/specs/harness-sidebar/v2 docs/specs/terminal-workspace/v3 docs/specs/harness-state/v2 docs/specs/workspace-customization/v1 docs/specs/operator-interface/v4 docs/specs/workspace-theme/v1 docs/specs/guidance/v1 docs/specs/doctor/v1; do
+for dir in docs/specs/harness-sidebar/v1 docs/specs/harness-sidebar/v2 docs/specs/terminal-workspace/v3 docs/specs/harness-state/v2 docs/specs/workspace-customization/v1 docs/specs/operator-interface/v4 docs/specs/workspace-theme/v1 docs/specs/guidance/v1 docs/specs/guidance/v2 docs/specs/doctor/v1 docs/specs/doctor/v2; do
   (cd "$dir" && sha256sum --quiet -c FREEZE.sha256)
 done
 for tag in harness-sidebar/v1 harness-sidebar/v2 terminal-workspace/v3 workspace-theme/v1; do

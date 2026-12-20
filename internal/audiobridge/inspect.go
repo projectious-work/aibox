@@ -12,7 +12,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/tailscale/hujson"
+	"github.com/projectious-work/aibox/internal/jsonc"
 )
 
 // Key is the configuration entry that carries the value of Entry.
@@ -139,7 +139,7 @@ func first(values ...string) string {
 // Parse reads a devcontainer.json (JSON with comments). A document that is
 // not an object gives an empty object, so every member is absent.
 func Parse(declaration []byte) (map[string]any, error) {
-	standard, err := hujson.Standardize(append([]byte(nil), declaration...))
+	standard, err := jsonc.Standardize(declaration)
 	if err != nil {
 		return nil, err
 	}

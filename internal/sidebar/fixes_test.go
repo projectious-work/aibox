@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"os"
 	"path/filepath"
+	"strings"
 	"syscall"
 	"testing"
 	"time"
@@ -201,5 +202,11 @@ func TestRetentionDeletesNothingThroughALink(t *testing.T) { // m7
 	}
 	if _, err := os.Stat(name); err != nil {
 		t.Fatal(err)
+	}
+}
+
+func TestADeepDefinitionIsRefusedNotACrash(t *testing.T) {
+	if _, ok := ParseDefinition([]byte(strings.Repeat("[", MaxDefinitionBytes-1))); ok {
+		t.Fatal("a definition of a million brackets parsed")
 	}
 }

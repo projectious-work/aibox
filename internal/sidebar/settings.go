@@ -5,7 +5,7 @@ import (
 	"encoding/json"
 	"strconv"
 
-	"github.com/tailscale/hujson"
+	"github.com/projectious-work/aibox/internal/jsonc"
 )
 
 // Settings are the effective settings of customizations.aibox.workspace.sidebar (SB-060 to SB-063).
@@ -37,7 +37,7 @@ func ParseDefinition(raw []byte) (map[string]any, bool) {
 	if len(raw) > MaxDefinitionBytes {
 		return nil, false
 	}
-	std, err := hujson.Standardize(raw)
+	std, err := jsonc.Standardize(raw) // the depth is checked first: a deep document is refused, not a crash
 	if err != nil {
 		return nil, false
 	}

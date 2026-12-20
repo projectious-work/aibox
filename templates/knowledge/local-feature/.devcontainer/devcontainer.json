@@ -1,0 +1,15 @@
+// A project that selects one project-local Feature. Copy .devcontainer/features/example from the feature template.
+{
+  "name": "Project with a local Feature",
+  "image": "mcr.microsoft.com/devcontainers/base:debian",
+  "features": {
+    "./features/example": {
+      "version": "1.0.0"
+    }
+  },
+  "customizations": {
+    "aibox": {
+      "schemaVersion": "1"
+    }
+  }
+}

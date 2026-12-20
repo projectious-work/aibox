@@ -86,17 +86,19 @@ func ParseManifest(data []byte) (Manifest, error) {
 	return m, nil
 }
 
-// reservedGuides are the ids of store.reserved that no guide may use.
+// reservedGuides are the ids that no guide may use: the index and the five guides of store.reserved, which the
+// phases that build their features add (V1-13, V1-17, V1-18, V1-20).
 var reservedGuides = map[string]bool{
-	"index": true, "tools": true, "features": true, "themes": true, "tmux-header": true, "terminal-title": true,
-	"sidebar": true, "audio": true, "previews": true, "review": true, "doctor": true,
-	"latex": true, "migration": true,
+	"index": true, "sidebar": true, "review": true, "migration": true, "latex": true, "previews": true,
 }
 
-// shippedGuides are the four guides of store.shipped.guides; they keep the six sections of GuideSections and may not
-// declare a list of their own.
-var shippedGuides = map[string]bool{"start": true, "operations": true, "authority": true, "lifecycle": true}
+// shippedGuides are the guides of store.shipped.guides other than processkit; they keep the six sections of
+// GuideSections and may not declare a list of their own.
+var shippedGuides = map[string]bool{
+	"adapt-feature": true, "audio": true, "authority": true, "doctor": true, "features": true, "harnesses": true,
+	"lifecycle": true, "operations": true, "start": true, "terminal-title": true, "themes": true, "tmux-header": true, "tools": true,
+}
 
-var reservedTemplates = map[string]bool{"index": true, "feature": true}
+var reservedTemplates = map[string]bool{"index": true}
 
 var reservedSchemas = map[string]bool{"index": true, "list": true}

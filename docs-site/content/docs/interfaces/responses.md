@@ -8,7 +8,7 @@ weight: 30
 
 ## envelope
 
-Every operation returns one envelope: `schemaVersion`, `operation`, `requestId`, `actors`, `target`, `inputDigest`, `outcome`, `changedResources`, `warnings`, `evidence`, `data`, `error`. The CLI prints it with `--format json` or `yaml`; the MCP tool returns the same bytes as `structuredContent` and as the text content. A tool result has `isError` true exactly where the CLI exit code is not 0. The exit code is derived from the error category.
+Every operation returns one envelope: `schemaVersion`, `operation`, `requestId`, `actors`, `target`, `inputDigest`, `outcome`, `changedResources`, `warnings`, `evidence`, `data`, `error`. The CLI prints it with `--format json` or `yaml`; the MCP tool returns the same bytes as `structuredContent` and as the text content. A tool result has `isError` true exactly where the CLI exit code is not 0, except for `check_workspace` and `check_environment`, where `isError` is true exactly where the outcome is not `succeeded`: a doctor run with failed findings is `succeeded`, `isError` is false, and the command exit code is derived from the findings. The exit code is derived from the error category.
 
 ## succeeded
 
