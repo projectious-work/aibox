@@ -179,7 +179,7 @@ def main() -> int:
             text = open(p, encoding="utf-8").read()
         except (UnicodeDecodeError, OSError):
             continue
-        if HEADER.search("\n".join(text.split("\n", 6)[:6])):
+        if HEADER.search("\n".join(text.split("\n", 12)[:12])):
             continue
         new = fix_links(rel, text)
         if not rel.startswith(HISTORIC_PREFIXES):
