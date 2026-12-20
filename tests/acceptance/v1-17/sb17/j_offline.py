@@ -86,7 +86,7 @@ def j01(t: T):
     with t.case("schemas, logs, pins, evidence"):
         for p in sorted((spec / "schemas").glob("*.schema.json")):
             s = json.loads(p.read_text())
-            t.check(s.get("$schema", "").endswith("2020-12/schema") and s.get("$id") == f"https://github.com/projectious-work/aibox/blob/main/{SPEC_REL}/schemas/{p.name}",
+            t.check(s.get("$schema", "").endswith("2020-12/schema") and s.get("$id") == f"https://github.com/projectious-work/aibox/blob/main/{SPEC_REL.replace("docs/specs/", "spec/")}/schemas/{p.name}",
                     f"{p.name} is a Draft 2020-12 schema with the $id of this version", reqs="SB-113")
         for ev in fx("logs/valid.json")["events"]:
             t.eq(schema_errors("log-event", ev), [], "a valid log fixture validates", reqs="SB-095")
@@ -223,7 +223,27 @@ def ingest_stdin(c: dict) -> bytes:
     return json.dumps(c["payload"]).encode()
 
 
-@journey("J-SB-04", "offline", ["SB-032", "SB-040", "SB-041", "SB-042", "SB-043", "SB-044", "SB-045", "SB-046", "SB-047", "SB-048", "SB-049", "SB-095", "SB-116"])
+HOME_VARIANTS = (("unset", {"HOME": None, "XDG_STATE_HOME": None, "XDG_CONFIG_HOME": None}),
+                 ("empty", {"HOME": "", "XDG_STATE_HOME": "", "XDG_CONFIG_HOME": ""}),
+                 ("relative", {"HOME": "rel-home", "XDG_STATE_HOME": "rel-state", "XDG_CONFIG_HOME": "rel-config"}))
+
+
+def no_home_cases(t: T, b: Box, command: list[str], *, ingest: bool, stdin: bytes | None = None) -> None:
+    """SB-124: with no usable HOME the command creates nothing (also not in the current directory); every subcommand but ingest is refused
+    with invalid_input and exit 3, ingest is silent and exits 0. The current directory is an empty temporary directory."""
+    import tempfile
+    for label, extra in HOME_VARIANTS:
+        with t.case(f"{command[0]} with HOME {label}"):
+            cwd = Path(tempfile.mkdtemp(prefix="sb17-nohome-", dir=str(b.root)))
+            r = run([b.exe, *command], env=b.env(extra), cwd=str(cwd), stdin=stdin, timeout=20)
+            if ingest:
+                t.check(r.exit == 0 and not r.stdout and not r.stderr, "silent, exit 0", reqs="SB-124", result=r)
+            else:
+                t.check(r.exit == 3 and "invalid_input" in (r.err or r.out) and "HOME" in (r.err or r.out), "refused: invalid_input, exit 3, the message names HOME", reqs=["SB-124", "SB-007"], result=r)
+            t.check(not list(cwd.iterdir()), "no file in the current directory", reqs="SB-124", actual=sorted(x.name for x in cwd.iterdir()))
+
+
+@journey("J-SB-04", "offline", ["SB-032", "SB-040", "SB-041", "SB-042", "SB-043", "SB-044", "SB-045", "SB-046", "SB-047", "SB-048", "SB-049", "SB-095", "SB-116", "SB-124"])
 def j04(t: T):
     ing = fx("ingest/cases.json")
     gold = fx("ingest/cases.golden.json")
@@ -250,6 +270,34 @@ def j04(t: T):
         r = b.run(args, stdin=ingest_stdin(c), extra={**ingest_env(c["env"], "/tmp/sb-sock"), **({SEAM["now"]: str(now)} if now else {})})
         return r, pre
 
+    no_home_cases(t, b, args, ingest=True, stdin=b'{"version":"2.1.5"}')
+    with t.case("input that never ends while another process holds the lock of the log, and a log that is a named pipe"):
+        import fcntl
+        reset()
+        logdir = b.state / "aibox" / "logs"
+        logdir.mkdir(parents=True, exist_ok=True)
+        lock = open(logdir / "sidebar.log.lock", "w")
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        try:
+            env = {k: v for k, v in b.env(ingest_env({"paneId": "%1", "tmuxServerPid": 4242}, "/tmp/s")).items() if v is not None}
+            p = subprocess.Popen([b.exe, *args], env=env, cwd=str(b.project), stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE, start_new_session=True)
+            p.stdin.write(b'{"version":"2.1.5"')
+            p.stdin.flush()
+            t0 = time.monotonic()
+            done = poll(lambda: p.poll() is not None, 12.0)
+            dt = time.monotonic() - t0
+            if not done:
+                os.killpg(p.pid, 9)
+            out, err = p.communicate()
+            t.check(done and p.returncode == 0 and not out and not err and dt - process_overhead() <= 2.3, "ends within the 2 seconds of the contract with the lock held", reqs=["SB-040", "SB-046"], actual=round(dt, 2))
+            reset()
+            logdir.mkdir(parents=True, exist_ok=True)
+            os.mkfifo(logdir / "sidebar.log")
+            t0 = time.monotonic()
+            r = b.run(args, stdin=b'not json', timeout=20)
+            t.check(r.exit == 0 and not r.stdout and not r.stderr and time.monotonic() - t0 - process_overhead() <= 2.3, "a log that is a named pipe does not hold ingest", reqs="SB-040", result=r)
+        finally:
+            lock.close()
     for c in ing["cases"]:
         with t.case("ingest " + c["id"]):
             r, pre = run_case(c)
@@ -288,7 +336,12 @@ def j04(t: T):
             for k, key in (("fiveHour", "five_hour"), ("weekly", "seven_day")):
                 if k in new["metrics"]:
                     payload["rate_limits"][key] = {"used_percentage": new["metrics"][k]["usedPercent"], "resets_at": ref.parse_ts(new["metrics"][k]["resetsAt"])}
-            r = b.run(args, stdin=json.dumps(payload).encode(), extra={**ingest_env({"paneId": None, "tmuxServerPid": None}, ""), SEAM["now"]: str(ref.parse_ts(new["observedAt"]))})
+            # the record takes the time of its receipt, so the clock is the time of the new record; where the stored record is not a future record
+            # (SB-045: more than 5 seconds ahead of the clock) and is later, the clock is the stored time (the later observation wins)
+            clock = ref.parse_ts(new["observedAt"])
+            if m["existing"] and not m["id"].startswith("future"):
+                clock = max(clock, ref.parse_ts(m["existing"]["observedAt"]))
+            r = b.run(args, stdin=json.dumps(payload).encode(), extra={**ingest_env({"paneId": None, "tmuxServerPid": None}, ""), SEAM["now"]: str(clock)})
             t.check(r.exit == 0 and not r.stdout and not r.stderr, "exit 0, silent", reqs="SB-040", result=r)
             p = b.records / "account-claude.json"
             t.eq(json.loads(p.read_text()) if p.exists() else None, gold["accountMerge"][m["id"]], "the account record equals the merge golden (an older observation never wins)", reqs="SB-045")
@@ -354,9 +407,11 @@ def split_args(calls):
     return [c for c in calls if tmux_cmd(c) == "split-window"]
 
 
-@journey("J-SB-05", "offline", ["SB-008", "SB-029", "SB-056", "SB-060", "SB-061", "SB-062", "SB-063"])
+@journey("J-SB-05", "offline", ["SB-008", "SB-029", "SB-056", "SB-060", "SB-061", "SB-062", "SB-063", "SB-124"])
 def j05(t: T):
     gold = fx("settings/cases.golden.json")
+    no_home_cases(t, Box(t), ["open", "--window", "@1"], ingest=False)
+    no_home_cases(t, Box(t), ["close", "--window", "@1"], ingest=False)
     for c in fx("settings/cases.json")["cases"]:
         with t.case("settings " + c["id"]):
             g = gold[c["id"]]
@@ -425,9 +480,10 @@ def j05(t: T):
 
 
 # ============================================================================================================ J-SB-06
-@journey("J-SB-06", "offline", ["SB-004", "SB-007", "SB-021", "SB-026", "SB-027", "SB-028", "SB-029", "SB-034", "SB-052", "SB-075", "SB-076", "SB-077", "SB-090"])
+@journey("J-SB-06", "offline", ["SB-004", "SB-007", "SB-021", "SB-026", "SB-027", "SB-028", "SB-029", "SB-034", "SB-052", "SB-075", "SB-076", "SB-077", "SB-090", "SB-124"])
 def j06(t: T):
     gold = fx("snapshot/cases.golden.json")
+    no_home_cases(t, Box(t), ["once", "--format", "json"], ingest=False)
     for c in fx("snapshot/cases.json")["cases"]:
         with t.case("snapshot " + c["id"]):
             if c.get("collectionOk") is False or c.get("collectionAgeSeconds"):

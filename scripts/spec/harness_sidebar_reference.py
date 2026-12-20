@@ -1,6 +1,6 @@
-"""Reference model of harness-sidebar@v2 and @v2 (roadmap V1-17), standard library only.
+"""Reference model of harness-sidebar@v1 and @v2 (roadmap V1-17), standard library only.
 
-It computes the goldens of docs/specs/harness-sidebar/v2/fixtures and v2/fixtures from the constants of interfaces.json. A test track may
+It computes the goldens of docs/specs/harness-sidebar/v1/fixtures and v2/fixtures from the constants of interfaces.json. A test track may
 compare an implementation with the goldens without reading this file. Time is always an explicit `now` (Unix
 seconds); nothing here reads a clock, a file of the host or the network.
 """

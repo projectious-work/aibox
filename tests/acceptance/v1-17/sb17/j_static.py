@@ -258,7 +258,7 @@ def j09(t: T):
 
 
 # ============================================================================================================ J-SB-10
-@journey("J-SB-10", "offline", ["SB-054", "SB-055"])
+@journey("J-SB-10", "offline", ["SB-054", "SB-055", "SB-122"])
 def j10(t: T):
     repo = t.tools.repo
     snippet = (FX / "snippet" / "sidebar.tmux.conf").read_text()
@@ -271,6 +271,10 @@ def j10(t: T):
         t.check("--window '#{window_id}'" in snippet, "every command passes --window '#{window_id}'", reqs="SB-055")
         t.check("send-keys" not in snippet and "pane-died" not in snippet, "no send-keys and no pane-died hook", reqs=["SB-054", "SB-055"])
         t.check(I["tmux"]["hook"]["index"] != 90, "the hook index differs from pane-died[90]", reqs="SB-055")
+        msg = I["keys"]["refusal"]["message"]
+        t.check(re.findall(r"display-message '([^']*)'", snippet) == [msg] * 3, "the only message in the snippet is keys.refusal.message (three times: two keys, one hook)", reqs="SB-122")
+        t.check("run-shell" not in re.sub(r"^#.*$", "", snippet, flags=re.M), "no run-shell outside the comments (it puts a pane into a mode on output)", reqs="SB-122")
+        t.check(all(("if-shell -b \"! aibox-sidebar" in l or "if-shell -b \\\"! aibox-sidebar" in l) for l in snippet.splitlines() if l.startswith(("bind-key", "set-hook"))), "every key and the hook use if-shell -b with a leading !", reqs="SB-122")
     with t.case("collisions"):
         used = ref.used_keys(repo / "docs/specs/terminal-workspace/v3")
         kc = fx("keys/cases.json")

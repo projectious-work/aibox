@@ -195,7 +195,7 @@ def check_confined(t: T, b: Box, reqs):
 
 
 # ============================================================================================================ J-SB-12
-@journey("J-SB-12", "offline-tmux", ["SB-008", "SB-050", "SB-051", "SB-055", "SB-056", "SB-057", "SB-058", "SB-078", "SB-110"])
+@journey("J-SB-12", "offline-tmux", ["SB-008", "SB-050", "SB-051", "SB-055", "SB-056", "SB-057", "SB-058", "SB-078", "SB-110", "SB-123"])
 def j12(t: T):
     s = Sess(t, panes=("claude", "claude", "codex"))
     b = s.box
@@ -290,6 +290,33 @@ def j12(t: T):
 
 
 # ============================================================================================================ J-SB-13
+    for remain in ("off", "on"):
+        with t.case(f"the sidebar ends with the last other pane of its window (remain-on-exit {remain})"):
+            s2 = Sess(t, panes=("claude",), second=False)
+            s2.tm("set-option", "-g", "remain-on-exit", remain)
+            s2.tm("new-window", "-d", "-t", "main", "-n", "keep", "sleep 600")  # keeps the server and the session alive
+            s2.tm("new-window", "-d", "-t", "main", "-n", "w3", stub_cmd("claude"))
+            w3 = s2.tm("display-message", "-p", "-t", "main:w3", "#{window_id}").strip()
+            s2.tm("split-window", "-d", "-t", w3, "sleep 600")
+            s2.sb("open", "--window", w3)
+            t.check(bool(wait_for(lambda: [p for p in s2.panes() if p["role"] == "sidebar" and p["window"] == w3])), "the sidebar is open in the window", reqs="SB-123")
+            win_panes = lambda: s2.tm("list-panes", "-t", w3, "-F", "#{pane_id} #{@aibox_role} #{pane_dead}").splitlines()
+            others = [l.split()[0] for l in win_panes() if " sidebar" not in l]
+            s2.tm("kill-pane", "-t", others[0])
+            time.sleep(2.6)
+            t.check(any(" sidebar" in l for l in win_panes()), "with one other pane left the sidebar stays", reqs="SB-123", actual=win_panes())
+            if remain == "on":
+                s2.tm("respawn-pane", "-k", "-t", others[1], "sleep 1")
+                wait_for(lambda: any(l.endswith(" 1") for l in win_panes()))
+                time.sleep(2.6)
+                t.check(any(" sidebar" in l for l in win_panes()), "a dead pane that is kept counts as a pane: the sidebar stays", reqs="SB-123", actual=win_panes())
+            s2.tm("kill-pane", "-t", others[1])
+            gone = wait_for(lambda: w3 not in s2.tm("list-windows", "-t", "main", "-F", "#{window_id}"), 8)
+            t.check(bool(gone), "the sidebar ended with the last other pane and the window is gone", reqs="SB-123", actual=win_panes())
+            t.check(bool(s2.tm("list-windows", "-t", "main", "-F", "#{window_id}").strip()), "the session is kept alive by its other window", reqs="SB-123")
+            s2.kill()
+
+
 @journey("J-SB-13", "offline-tmux", ["SB-020", "SB-021", "SB-022", "SB-023", "SB-052"])
 def j13(t: T):
     s = Sess(t, panes=("claude", "claude", "codex"))
@@ -548,7 +575,7 @@ def j15(t: T):
 
 
 # ============================================================================================================ J-SB-16
-@journey("J-SB-16", "offline-tmux", ["SB-001", "SB-002", "SB-010", "SB-051", "SB-053", "SB-054", "SB-055", "SB-076", "SB-078", "SB-079", "SB-082", "SB-085"])
+@journey("J-SB-16", "offline-tmux", ["SB-001", "SB-002", "SB-010", "SB-051", "SB-053", "SB-054", "SB-055", "SB-076", "SB-078", "SB-079", "SB-082", "SB-085", "SB-122"])
 def j16(t: T):
     b0 = Box(t, now=None, stub=False)
     inc = b0.marker / "sidebar" / "sidebar.tmux.conf"
@@ -618,6 +645,20 @@ def j16(t: T):
             cl.send(b"r")
             cl.send(b"q")
             t.check(bool(wait_for(lambda: not s.sidebars())), "q closes the sidebar", reqs=["SB-053", "SB-078"])
+            # SB-122: a refused key shows the fixed message once and puts no pane into a mode (the form of v1, run-shell, did).
+            msg = I["keys"]["refusal"]["message"]
+            write(s.box.definition, json.dumps({"customizations": {"aibox": {"workspace": {"sidebar": {"enabled": False}}}}}))
+            hs = s.harness_panes()
+            out_before = [s.capture(h) for h in hs]
+            s.tm("select-pane", "-t", hs[0])
+            for key in ("S", "e"):
+                n0 = s.tm("show-messages").count(msg)
+                cl.send(b"\x02" + key.encode())
+                t.check(bool(wait_for(lambda: s.tm("show-messages").count(msg) == n0 + 1, 10)), f"prefix {key} shows the fixed refusal message once", reqs="SB-122", actual=s.tm("show-messages")[-300:])
+                modes = s.tm("list-panes", "-a", "-F", "#{pane_in_mode}").split()
+                t.check(modes and all(m == "0" for m in modes), f"after the refused prefix {key} no pane is in a mode", reqs="SB-122", actual=modes)
+            t.eq([s.capture(h) for h in hs], out_before, "the harness panes keep their output", reqs=["SB-122", "SB-002"])
+            t.check(not s.sidebars(), "nothing was opened", reqs="SB-122")
         finally:
             cl.close()
     with t.case("setup, trace, log and files"):
@@ -686,7 +727,7 @@ def j17(t: T):
         t.check(metric(d, "claude", "weekly")["reason"] == "source_not_qualified", "weekly stays source_not_qualified (unverified)", reqs="SB-038" if False else "SB-034")
         rec = json.loads(next(p for p in b.records.glob("session-*.json") if json.loads(p.read_text())["paneId"] == a).read_text())
         t.check(str(rec["tmuxServerPid"]) == s.pid, "the server pid of the record equals #{pid}", reqs="SB-043", actual=(rec["tmuxServerPid"], s.pid))
-        older = ingest(a, payload(10000, 10.0, now + 9000), at=t0 - 500)
+        older = ingest(a, payload(10000, 10.0, now + 9000), at=t0 + 8)  # 2 seconds before the stored observation, inside the 5 seconds of tolerance (SB-045)
         d = once(t0 + 21)
         t.check(metric(d, "claude", "fiveHour")["value"]["usedPercent"] == 41, "an earlier observation never replaces a later one", reqs="SB-045")
     with t.case("a status line run again with the same values does not reset the age"):

@@ -3,7 +3,7 @@
 # requires-python = ">=3.11"
 # dependencies = ["jsonschema[format]==4.23.0", "referencing==0.35.1"]
 # ///
-"""Check the contract of harness-sidebar@v2 or @v2 (roadmap V1-17): schemas, fixtures, goldens and traceability.
+"""Check the contract of harness-sidebar@v1 or @v2 (roadmap V1-17): schemas, fixtures, goldens and traceability.
 
 Usage: check-sidebar-fixtures.py [check|goldens] [--version 1|2]   (default: check, version 2)
 
