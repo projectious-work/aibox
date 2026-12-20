@@ -16,20 +16,48 @@ fn default_image_version_for_new_config() -> String {
     "latest".to_string()
 }
 
+/// Quote `value` as a TOML basic string, escaping backslashes, quotes and
+/// control characters so the generated file always parses back to `value`.
+fn toml_quote(value: &(impl std::fmt::Display + ?Sized)) -> String {
+    let value = value.to_string();
+    let mut out = String::with_capacity(value.len() + 2);
+    out.push('"');
+    for c in value.chars() {
+        match c {
+            '\\' => out.push_str("\\\\"),
+            '"' => out.push_str("\\\""),
+            '\n' => out.push_str("\\n"),
+            '\r' => out.push_str("\\r"),
+            '\t' => out.push_str("\\t"),
+            c if (c as u32) < 0x20 || c as u32 == 0x7f => {
+                out.push_str(&format!("\\u{:04X}", c as u32))
+            }
+            c => out.push(c),
+        }
+    }
+    out.push('"');
+    out
+}
+
+/// Render a TOML key: bare when it only has `A-Za-z0-9_-`, quoted otherwise.
+fn toml_key(key: &str) -> String {
+    if !key.is_empty()
+        && key
+            .chars()
+            .all(|c| c.is_ascii_alphanumeric() || c == '_' || c == '-')
+    {
+        key.to_string()
+    } else {
+        toml_quote(key)
+    }
+}
+
 fn toml_string_list(items: &[String]) -> String {
-    items
-        .iter()
-        .map(|item| {
-            let escaped = item.replace('\\', "\\\\").replace('"', "\\\"");
-            format!("\"{escaped}\"")
-        })
-        .collect::<Vec<_>>()
-        .join(", ")
+    items.iter().map(toml_quote).collect::<Vec<_>>().join(", ")
 }
 
 fn toml_string_value(item: &str) -> String {
-    let escaped = item.replace('\\', "\\\\").replace('"', "\\\"");
-    format!("\"{escaped}\"")
+    toml_quote(item)
 }
 
 /// Parameters for the init command, grouping all optional CLI arguments.
@@ -1315,17 +1343,20 @@ pub(crate) fn serialize_config_with_comments(config: &AiboxConfig) -> String {
     out.push_str(
         "# apiVersion selects the aibox config API; kind is currently always Workspace.\n",
     );
-    out.push_str(&format!("apiVersion = \"{}\"\n", config.api_version));
-    out.push_str(&format!("kind       = \"{}\"\n", config.kind));
+    out.push_str(&format!(
+        "apiVersion = {}\n",
+        toml_quote(&config.api_version)
+    ));
+    out.push_str(&format!("kind       = {}\n", toml_quote(&config.kind)));
     out.push('\n');
     out.push_str("[aibox]\n");
     out.push_str(&format!(
         "project_name = {:20} # Human-readable project name; defaults to container.name\n",
-        format!("\"{}\"", config.aibox.project_name)
+        toml_quote(&config.aibox.project_name)
     ));
     out.push_str(&format!(
-        "profile      = \"{}\"       # Usage profile. Options: human-dev, headless-runner\n",
-        config.aibox.profile
+        "profile      = {}       # Usage profile. Options: human-dev, headless-runner\n",
+        toml_quote(&config.aibox.profile)
     ));
 
     // [container] section
@@ -1336,18 +1367,18 @@ pub(crate) fn serialize_config_with_comments(config: &AiboxConfig) -> String {
     out.push_str("[container]\n");
     out.push_str(&format!(
         "name     = {:20} # Container name used by docker/podman\n",
-        format!("\"{}\"", config.container.name)
+        toml_quote(&config.container.name)
     ));
     out.push_str(&format!(
         "hostname = {:20} # Hostname visible inside the container\n",
-        format!("\"{}\"", config.container.hostname)
+        toml_quote(&config.container.hostname)
     ));
 
     // user — active if non-root, commented if root
     if config.container.user != "root" {
         out.push_str(&format!(
             "user     = {:20} # User inside the container (controls mount paths)\n",
-            format!("\"{}\"", config.container.user)
+            toml_quote(&config.container.user)
         ));
     } else {
         out.push_str("# user     = \"root\"               # User inside the container. Options: root, aibox, or any username\n");
@@ -1357,39 +1388,39 @@ pub(crate) fn serialize_config_with_comments(config: &AiboxConfig) -> String {
     out.push('\n');
     out.push_str("[container.image]\n");
     out.push_str(&format!(
-        "release_version = \"{}\"       # Target base image version. Use \"latest\" to resolve newest published image on apply.\n",
-        config.container.image.version
+        "release_version = {}       # Target base image version. Use \"latest\" to resolve newest published image on apply.\n",
+        toml_quote(&config.container.image.version)
     ));
     out.push_str(&format!(
-        "base            = \"{}\"          # Published base image flavor. Options: debian\n",
-        config.container.image.base
+        "base            = {}          # Published base image flavor. Options: debian\n",
+        toml_quote(&config.container.image.base)
     ));
 
     out.push('\n');
     out.push_str("[container.paths]\n");
     out.push_str(&format!(
-        "devcontainer_json     = \"{}\"\n",
-        config.container.paths.devcontainer_json
+        "devcontainer_json     = {}\n",
+        toml_quote(&config.container.paths.devcontainer_json)
     ));
     out.push_str(&format!(
-        "docker_compose        = \"{}\"\n",
-        config.container.paths.docker_compose
+        "docker_compose        = {}\n",
+        toml_quote(&config.container.paths.docker_compose)
     ));
     out.push_str(&format!(
-        "docker_compose_override = \"{}\"\n",
-        config.container.paths.docker_compose_override
+        "docker_compose_override = {}\n",
+        toml_quote(&config.container.paths.docker_compose_override)
     ));
     out.push_str(&format!(
-        "dockerfile            = \"{}\"\n",
-        config.container.paths.dockerfile
+        "dockerfile            = {}\n",
+        toml_quote(&config.container.paths.dockerfile)
     ));
     out.push_str(&format!(
-        "dockerfile_local      = \"{}\"\n",
-        config.container.paths.dockerfile_local
+        "dockerfile_local      = {}\n",
+        toml_quote(&config.container.paths.dockerfile_local)
     ));
     out.push_str(&format!(
-        "local_env             = \"{}\"  # Generated from .aibox-local.toml for docker compose env_file\n",
-        config.container.paths.local_env
+        "local_env             = {}  # Generated from .aibox-local.toml for docker compose env_file\n",
+        toml_quote(&config.container.paths.local_env)
     ));
 
     // --- Lifecycle ---
@@ -1398,7 +1429,7 @@ pub(crate) fn serialize_config_with_comments(config: &AiboxConfig) -> String {
     if let Some(cmd) = &config.container.lifecycle.post_create_command {
         out.push_str(&format!(
             "post_create_command = {:20} # Shell command run once after container first starts\n",
-            format!("\"{}\"", cmd)
+            toml_quote(cmd)
         ));
     } else {
         out.push_str("# post_create_command = \"npm install\"  # Shell command run once after container first starts\n");
@@ -1470,8 +1501,8 @@ pub(crate) fn serialize_config_with_comments(config: &AiboxConfig) -> String {
     );
     out.push_str("[integrations.github]\n");
     out.push_str(&format!(
-        "credential_helper = \"{}\"  # options: auto, gh, none\n",
-        config.integrations.github.credential_helper
+        "credential_helper = {}  # options: auto, gh, none\n",
+        toml_quote(&config.integrations.github.credential_helper)
     ));
     if !config.container.environment.is_empty() {
         out.push_str(
@@ -1482,8 +1513,9 @@ pub(crate) fn serialize_config_with_comments(config: &AiboxConfig) -> String {
         keys.sort();
         for key in keys {
             out.push_str(&format!(
-                "{} = \"{}\"\n",
-                key, config.container.environment[key]
+                "{} = {}\n",
+                toml_key(key),
+                toml_quote(&config.container.environment[key])
             ));
         }
     }
@@ -1493,8 +1525,8 @@ pub(crate) fn serialize_config_with_comments(config: &AiboxConfig) -> String {
         );
         for volume in &config.container.extra_volumes {
             out.push_str("[[container.extra_volumes]]\n");
-            out.push_str(&format!("source = \"{}\"\n", volume.source));
-            out.push_str(&format!("target = \"{}\"\n", volume.target));
+            out.push_str(&format!("source = {}\n", toml_quote(&volume.source)));
+            out.push_str(&format!("target = {}\n", toml_quote(&volume.target)));
             if volume.read_only {
                 out.push_str("read_only = true\n");
             } else {
@@ -1661,8 +1693,8 @@ pub(crate) fn serialize_config_with_comments(config: &AiboxConfig) -> String {
     out.push('\n');
     out.push_str("[ai.agents]\n");
     out.push_str(&format!(
-        "canonical     = \"{}\"\n",
-        config.ai.agents.canonical
+        "canonical     = {}\n",
+        toml_quote(&config.ai.agents.canonical)
     ));
     let mode_str = match config.ai.agents.provider_mode {
         crate::config::AgentsProviderMode::Pointer => "pointer",
@@ -1699,11 +1731,20 @@ pub(crate) fn serialize_config_with_comments(config: &AiboxConfig) -> String {
             "#   \"latest\" — resolve to the newest available tag at every `aibox apply`.\n",
         );
         out.push_str("[processkit]\n");
-        out.push_str(&format!("source   = \"{}\"\n", config.processkit.source));
-        out.push_str(&format!("version  = \"{}\"\n", config.processkit.version));
-        out.push_str(&format!("src_path = \"{}\"\n", config.processkit.src_path));
+        out.push_str(&format!(
+            "source   = {}\n",
+            toml_quote(&config.processkit.source)
+        ));
+        out.push_str(&format!(
+            "version  = {}\n",
+            toml_quote(&config.processkit.version)
+        ));
+        out.push_str(&format!(
+            "src_path = {}\n",
+            toml_quote(&config.processkit.src_path)
+        ));
         match &config.processkit.branch {
-            Some(branch) => out.push_str(&format!("branch   = \"{}\"\n", branch)),
+            Some(branch) => out.push_str(&format!("branch   = {}\n", toml_quote(branch))),
             None => out.push_str(
                 "# branch = \"main\"   # optional — for tracking a moving branch (discouraged)\n",
             ),
@@ -1716,14 +1757,14 @@ pub(crate) fn serialize_config_with_comments(config: &AiboxConfig) -> String {
         out.push_str("#   {source}/releases/download/{version}/{name}-{version}.tar.gz\n");
         out.push_str("# Placeholders: {source} (.git stripped), {version}, {org}, {name}.\n");
         match &config.processkit.release_asset_url_template {
-            Some(t) => out.push_str(&format!("release_asset_url_template = \"{}\"\n", t)),
+            Some(t) => out.push_str(&format!("release_asset_url_template = {}\n", toml_quote(t))),
             None => out.push_str("# release_asset_url_template = \"https://gitea.example.com/{org}/{name}/releases/download/{version}/payload.tar.gz\"\n"),
         }
         out.push('\n');
         out.push_str("[processkit.context]\n");
         out.push_str(&format!(
             "schema_version = {:12} # Context schema version — updated automatically by `aibox apply`\n",
-            format!("\"{}\"", config.processkit.context.schema_version)
+            toml_quote(&config.processkit.context.schema_version)
         ));
     }
 
@@ -1747,11 +1788,17 @@ pub(crate) fn serialize_config_with_comments(config: &AiboxConfig) -> String {
     // Always emit the family form. If the user had a legacy concrete name and
     // has not yet run `aibox apply --standardize-config`, the family is already
     // correct (the deserializer derived it). The legacy lock is runtime-only.
-    out.push_str(&format!("theme  = \"{}\"\n", config.customization.theme));
+    out.push_str(&format!(
+        "theme  = {}\n",
+        toml_quote(&config.customization.theme)
+    ));
     out.push_str("# Light/dark variant. `auto` follows host OS appearance when detectable.\n");
     out.push_str("# Single-mode families reject an incompatible explicit mode.\n");
     out.push_str("# Options: auto | light | dark\n");
-    out.push_str(&format!("mode   = \"{}\"\n", config.customization.mode));
+    out.push_str(&format!(
+        "mode   = {}\n",
+        toml_quote(&config.customization.mode)
+    ));
     out.push_str("# Optional alternate variant override (per family). Default = unset.\n");
     out.push_str("#   ayu: \"mirage\"           catppuccin: \"macchiato\" | \"frappe\"\n");
     out.push_str(
@@ -1766,15 +1813,15 @@ pub(crate) fn serialize_config_with_comments(config: &AiboxConfig) -> String {
     out.push_str("#   contrast, contrast-mono: \"max\"\n");
     out.push_str("#   borland, norton, phosphor: \"classic\" | \"optimized\"\n");
     if let Some(ref v) = config.customization.variant {
-        out.push_str(&format!("variant = \"{v}\"\n"));
+        out.push_str(&format!("variant = {}\n", toml_quote(v)));
     } else {
         out.push_str("# variant = \"<name>\"\n");
     }
     out.push_str("# Font-decoration channel: auto | full | standard | minimal | none.\n");
     out.push_str("# Mono/high-contrast themes require standard or stronger; max requires full.\n");
     out.push_str(&format!(
-        "emphasis = \"{}\"\n",
-        config.customization.emphasis
+        "emphasis = {}\n",
+        toml_quote(&config.customization.emphasis)
     ));
     out.push_str("# Starship prompt preset.\n");
     out.push_str("# Options: default | plain | minimal | nerd-font | pastel | powerline-pastel | bracketed | arrow\n");
@@ -1793,7 +1840,10 @@ pub(crate) fn serialize_config_with_comments(config: &AiboxConfig) -> String {
     out.push_str("#                    >\n");
     out.push_str("#   arrow            > ~/repo > main +2 > 2s\n");
     out.push_str("#                    >\n");
-    out.push_str(&format!("prompt = \"{}\"\n", config.customization.prompt));
+    out.push_str(&format!(
+        "prompt = {}\n",
+        toml_quote(&config.customization.prompt)
+    ));
     out.push_str("# Default tmux layout. Options: dev | focus | cowork | ai\n");
     out.push_str("# Layout sketches, one screen each:\n");
     out.push_str("# +---- ai ----+  +--- dev ----+  +-- focus --+  +-- cowork -+\n");
@@ -1804,7 +1854,10 @@ pub(crate) fn serialize_config_with_comments(config: &AiboxConfig) -> String {
     out.push_str(
         "# Extra windows: ai holds additional harnesses; lazygit and shell open when enabled.\n",
     );
-    out.push_str(&format!("layout = \"{}\"\n", config.customization.layout));
+    out.push_str(&format!(
+        "layout = {}\n",
+        toml_quote(&config.customization.layout)
+    ));
     out.push('\n');
     out.push_str("# Optional semantic role overrides. Attribute values are space-separated.\n");
     out.push_str("# Roles include code_comment, code_invalid, status_error, search_current,\n");
@@ -1823,12 +1876,12 @@ pub(crate) fn serialize_config_with_comments(config: &AiboxConfig) -> String {
     );
     out.push_str("[customization.tmux]\n");
     out.push_str(&format!(
-        "prefix = \"{}\"\n",
-        config.customization.tmux.prefix
+        "prefix = {}\n",
+        toml_quote(&config.customization.tmux.prefix)
     ));
     out.push_str(&format!(
-        "session_name = \"{}\"\n",
-        config.tmux_session_name()
+        "session_name = {}\n",
+        toml_quote(&config.tmux_session_name())
     ));
     out.push('\n');
     out.push_str("# tmux terminal/tab title. The runtime attention helper updates the\n");
@@ -1915,8 +1968,8 @@ pub(crate) fn serialize_config_with_comments(config: &AiboxConfig) -> String {
     out.push_str("# - disabled: turn the tmux status line off\n");
     out.push_str("[customization.tmux.status]\n");
     out.push_str(&format!(
-        "mode = \"{}\"  # extended | plain | disabled (legacy: powerline -> extended)\n",
-        config.customization.tmux.status.mode
+        "mode = {}  # extended | plain | disabled (legacy: powerline -> extended)\n",
+        toml_quote(&config.customization.tmux.status.mode)
     ));
     out.push('\n');
     out.push_str("[customization.tmux.status.layout]\n");
@@ -2067,18 +2120,18 @@ pub(crate) fn serialize_config_with_comments(config: &AiboxConfig) -> String {
     out.push_str("[customization.tmux.status.separators]\n");
     out.push_str("# PowerKit separator style. Options: normal | rounded | slant | slantup | trapezoid | flame | pixel | honeycomb | none\n");
     out.push_str(&format!(
-        "style = \"{}\"\n",
-        config.customization.tmux.status.separators.style
+        "style = {}\n",
+        toml_quote(&config.customization.tmux.status.separators.style)
     ));
     out.push_str("# Edge separators may use a different style at status boundaries.\n");
     out.push_str(&format!(
-        "edge-style = \"{}\"\n",
-        config.customization.tmux.status.separators.edge_style
+        "edge-style = {}\n",
+        toml_quote(&config.customization.tmux.status.separators.edge_style)
     ));
     out.push_str("# Spacing between elements. Options: false | true | both | windows | plugins\n");
     out.push_str(&format!(
-        "elements-spacing = \"{}\"\n",
-        config.customization.tmux.status.separators.elements_spacing
+        "elements-spacing = {}\n",
+        toml_quote(&config.customization.tmux.status.separators.elements_spacing)
     ));
     out.push('\n');
     out.push_str("[customization.tmux.status.refresh]\n");
@@ -2250,8 +2303,8 @@ fn render_audio_section(out: &mut String, config: &AiboxConfig, sep: &str) {
     out.push_str("[audio]\n");
     out.push_str(&format!("enabled = {}\n", config.audio.enabled));
     out.push_str(&format!(
-        "backend = \"{}\"  # options: pulseaudio\n",
-        config.audio.backend
+        "backend = {}  # options: pulseaudio\n",
+        toml_quote(&config.audio.backend)
     ));
     out.push_str(&format!(
         "install = {}  # selects the internal audio-voice recipe\n",
@@ -2259,8 +2312,8 @@ fn render_audio_section(out: &mut String, config: &AiboxConfig, sep: &str) {
     ));
     if config.audio.enabled {
         out.push_str(&format!(
-            "pulse_server = \"{}\"  # PulseAudio TCP endpoint (default port: 4714)\n",
-            config.audio.pulse_server
+            "pulse_server = {}  # PulseAudio TCP endpoint (default port: 4714)\n",
+            toml_quote(&config.audio.pulse_server)
         ));
     } else {
         out.push_str("# pulse_server = \"tcp:host.docker.internal:4714\"  # PulseAudio TCP endpoint (default port: 4714)\n");
@@ -2277,8 +2330,8 @@ fn render_latex_section(out: &mut String, config: &AiboxConfig, sep: &str) {
     out.push_str("# A Compose sidecar serves every configured PDF from one index page.\n");
     out.push_str("[latex]\n");
     out.push_str(&format!(
-        "engine = \"{}\"  # Shared engine: lualatex, pdflatex, xelatex, or tectonic (build-only; no watch).\n",
-        config.latex.engine
+        "engine = {}  # Shared engine: lualatex, pdflatex, xelatex, or tectonic (build-only; no watch).\n",
+        toml_quote(&config.latex.engine)
     ));
     out.push_str(&format!(
         "cache_dir = {}  # Project-local TEXMFVAR/TEXMFCONFIG root; keep this gitignored.\n",
@@ -2368,8 +2421,8 @@ fn render_ai_mcp_section(out: &mut String, config: &AiboxConfig, sep: &str) {
         let permissions = &config.ai.mcp.permissions;
         out.push_str("[ai.mcp.permissions]\n");
         out.push_str(&format!(
-            "default_mode   = \"{}\"\n",
-            permissions.default_mode
+            "default_mode   = {}\n",
+            toml_quote(&permissions.default_mode)
         ));
         out.push_str(&format!(
             "allow_patterns = {}\n",
@@ -2381,10 +2434,13 @@ fn render_ai_mcp_section(out: &mut String, config: &AiboxConfig, sep: &str) {
         ));
         for (harness, override_cfg) in &permissions.harness {
             out.push('\n');
-            out.push_str(&format!("[ai.mcp.permissions.harness.{}]\n", harness));
+            out.push_str(&format!(
+                "[ai.mcp.permissions.harness.{}]\n",
+                toml_key(harness)
+            ));
             out.push_str(&format!("enabled = {}\n", override_cfg.enabled));
             if let Some(mode) = &override_cfg.default_mode {
-                out.push_str(&format!("default_mode = \"{}\"\n", mode));
+                out.push_str(&format!("default_mode = {}\n", toml_quote(mode)));
             } else {
                 out.push_str(
                     "# default_mode = \"ask\"  # optional harness-specific default override\n",
@@ -2413,11 +2469,14 @@ fn render_ai_mcp_section(out: &mut String, config: &AiboxConfig, sep: &str) {
             config.ai.mcp.gateway.lazy_catalog
         ));
         out.push_str(&format!(
-            "host = \"{}\"     # daemon is always localhost-only\n",
-            config.ai.mcp.gateway.host
+            "host = {}     # daemon is always localhost-only\n",
+            toml_quote(&config.ai.mcp.gateway.host)
         ));
         out.push_str(&format!("port = {}\n", config.ai.mcp.gateway.port));
-        out.push_str(&format!("path = \"{}\"\n", config.ai.mcp.gateway.path));
+        out.push_str(&format!(
+            "path = {}\n",
+            toml_quote(&config.ai.mcp.gateway.path)
+        ));
     }
     if !config.ai.mcp.servers.is_empty() {
         out.push('\n');
@@ -2426,14 +2485,14 @@ fn render_ai_mcp_section(out: &mut String, config: &AiboxConfig, sep: &str) {
         );
         for server in &config.ai.mcp.servers {
             out.push_str("[[ai.mcp.servers]]\n");
-            out.push_str(&format!("name = \"{}\"\n", server.name));
-            out.push_str(&format!("command = \"{}\"\n", server.command));
+            out.push_str(&format!("name = {}\n", toml_quote(&server.name)));
+            out.push_str(&format!("command = {}\n", toml_quote(&server.command)));
             out.push_str(&format!("args = {}\n", toml_string_array(&server.args)));
             if !server.env.is_empty() {
                 let env_pairs = server
                     .env
                     .iter()
-                    .map(|(key, value)| format!("{} = \"{}\"", key, value))
+                    .map(|(key, value)| format!("{} = {}", toml_key(key), toml_quote(value)))
                     .collect::<Vec<_>>()
                     .join(", ");
                 out.push_str(&format!("env = {{ {} }}\n", env_pairs));
@@ -2446,11 +2505,7 @@ fn render_ai_mcp_section(out: &mut String, config: &AiboxConfig, sep: &str) {
 fn toml_string_array(values: &[String]) -> String {
     format!(
         "[{}]",
-        values
-            .iter()
-            .map(|value| format!("\"{}\"", value))
-            .collect::<Vec<_>>()
-            .join(", ")
+        values.iter().map(toml_quote).collect::<Vec<_>>().join(", ")
     )
 }
 
@@ -4502,6 +4557,63 @@ fn warn_if_container_lags_image(runtime: &Runtime, config: &AiboxConfig) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn toml_quote_round_trips_special_characters() {
+        for v in ["say \"hi\"", "a\\b", "line\nbreak\ttab", "plain", ""] {
+            let doc = format!("k = {}", toml_quote(v));
+            let parsed: toml::Value = toml::from_str(&doc).unwrap();
+            assert_eq!(parsed["k"].as_str(), Some(v));
+        }
+    }
+
+    #[test]
+    fn free_text_settings_with_quotes_and_backslashes_survive_the_rewrite() {
+        let odd = || "a \"b\" C:\\new\\table".to_string();
+        let mut config = crate::config::test_config();
+        config.aibox.project_name = odd();
+        config.container.lifecycle.post_create_command = Some(odd());
+        config.processkit.source = odd();
+        config.processkit.branch = Some(odd());
+        config.customization.tmux.prefix = odd();
+        config.audio.enabled = true;
+        config.audio.pulse_server = odd();
+        let parsed: toml::Value = toml::from_str(&serialize_config_with_comments(&config)).unwrap();
+        for path in [
+            "aibox.project_name",
+            "container.lifecycle.post_create_command",
+            "processkit.source",
+            "processkit.branch",
+            "customization.tmux.prefix",
+            "audio.pulse_server",
+        ] {
+            let value = path.split('.').fold(&parsed, |v, key| &v[key]);
+            assert_eq!(value.as_str(), Some(odd().as_str()), "{path}");
+        }
+    }
+
+    #[test]
+    fn rendered_mcp_servers_with_quotes_in_env_parse_back() {
+        let mut config = crate::config::test_config();
+        let mut env = std::collections::BTreeMap::new();
+        env.insert("GREETING".to_string(), "say \"hi\"".to_string());
+        env.insert("odd key".to_string(), "back\\slash".to_string());
+        config.ai.mcp.servers = vec![crate::config::ExtraMcpServer {
+            name: "srv\"x".to_string(),
+            command: "run \"it\"".to_string(),
+            args: vec!["--msg=\"a\"".to_string()],
+            env,
+        }];
+        let mut out = String::new();
+        render_ai_mcp_section(&mut out, &config, "#\n");
+        let parsed: toml::Value = toml::from_str(&out).expect("generated TOML must parse");
+        let srv = &parsed["ai"]["mcp"]["servers"][0];
+        assert_eq!(srv["name"].as_str(), Some("srv\"x"));
+        assert_eq!(srv["command"].as_str(), Some("run \"it\""));
+        assert_eq!(srv["args"][0].as_str(), Some("--msg=\"a\""));
+        assert_eq!(srv["env"]["GREETING"].as_str(), Some("say \"hi\""));
+        assert_eq!(srv["env"]["odd key"].as_str(), Some("back\\slash"));
+    }
 
     #[test]
     fn resolve_init_values_non_interactive_defaults() {

@@ -46,6 +46,7 @@
 //! | `.claude/skills/`                             | Claude Code skill adapters from processkit skills                    |
 //! | `.claude/commands/`                           | Legacy Claude command cleanup-only perimeter                         |
 //! | `.aibox/backup/`                              | Harness-only cleanup moves aibox-generated processkit files here     |
+//! | `.aibox/mcp-extra-servers.json`               | Names of the extra MCP servers that aibox registered                 |
 //!
 //! The perimeter expanded in v0.16.1 because `aibox apply` now
 //! auto-installs processkit content when `[processkit].version` is
@@ -165,6 +166,8 @@ pub const SYNC_PERIMETER: &[&str] = &[
     // aibox-generated processkit files that harness-only apply moves out of
     // the harness directories land here, one `<UTC timestamp>/` per run.
     ".aibox/backup/",
+    // ── Names of the extra MCP servers that aibox registered ───────────
+    ".aibox/mcp-extra-servers.json",
     // ── Codex custom-prompt aliases ─────────────────────────────────────
     // Persisted through the mounted Codex home and exposed by Codex as
     // /prompts:pk-* (custom top-level /pk-* commands are not supported).
