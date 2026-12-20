@@ -647,11 +647,93 @@ def preview_edges(t: T, reqs=("PV-033", "PV-041", "PV-056", "PV-059", "PV-111", 
         t.check(rc is not None and secs < 4, "watch ends within 4 s of SIGTERM although a renderer is running", reqs=list(reqs), actual=(rc, round(secs, 1), err[:200]))
 
 
+# ------------------------------------------------------------------------------------------------------ aibox-pdf-server: M11, M12, m5
+
+def server_edges(t: T, reqs=("PV-179", "PV-185", "PV-186", "PV-175", "PV-176")) -> None:
+    import socket
+    from .j_server import Srv, make_root, request
+    from .lib import Box, pv
+    doc = pv(t).fixture("server/cases.json")
+    release = release_bin(t, "aibox-pdf-server")
+    saved = t.tools.aibox_pdf_server
+    t.tools.aibox_pdf_server = release
+    try:
+        box = Box(t, label="srvh", seccomp=None)
+        root = make_root(box, doc)
+        name = doc["manifest"]["documents"][0]["name"]
+        with t.case("M11: the log of the server with a hostile method and path"):
+            srv = Srv(t, root, label="srvh1")
+            try:
+                t.check(srv.up, "the release server starts", reqs=list(reqs))
+                for raw in (b"G\x1b]52;c;QUFB\x07T /health HTTP/1.1\r\nHost: localhost\r\n\r\n",
+                            b"GET /\x9b31m\x1b[2J\x07x HTTP/1.1\r\nHost: localhost\r\n\r\n",
+                            b"GET /%1b%5d52%3bc HTTP/1.1\r\nHost: localhost\r\n\r\n"):
+                    s = socket.create_connection(("127.0.0.1", srv.port), timeout=3)
+                    s.sendall(raw)
+                    s.settimeout(2)
+                    try:
+                        s.recv(4096)
+                    except OSError:
+                        pass
+                    s.close()
+                time.sleep(0.5)
+            finally:
+                srv.stop()
+            log = srv.err.read_bytes()
+            bad = [b for b in log if (b < 0x20 and b != 0x0A) or b == 0x7F or b == 0x9B]
+            t.check(bool(log.strip()), "the server wrote log lines for the requests", reqs=list(reqs), actual=log[:200])
+            t.check(not bad and b"\xc2\x9b" not in log, "no control byte (C0, DEL, 0x9b, C1) reaches the log", reqs=list(reqs), actual=log[:300])
+        with t.case("m5: the Host value"):
+            srv = Srv(t, root, label="srvh2")
+            try:
+                for host, want in (("localhost:8765", 200), ("[::1]:8765", 200), ("[::1].evil.example", 403), ("localhost:evil", 403), ("::1", 403), ("localhost:123456", 403)):
+                    r = request(srv.port, f"GET /health HTTP/1.1\r\nHost: {host}\r\n\r\n".encode())
+                    t.check(r["status"] == want, f"Host: {host} gives {want}", reqs=list(reqs), actual=r["status"])
+            finally:
+                srv.stop()
+        with t.case("M12: documents.json that is a link out of the root, and a FIFO"):
+            outside = box.root / "outside"
+            outside.mkdir(exist_ok=True)
+            man = root / "preview" / "documents.json"
+            (outside / "documents.json").write_text(man.read_text())
+            real = man.read_text()
+            man.unlink()
+            man.symlink_to(outside / "documents.json")
+            srv = Srv(t, root, label="srvh3")
+            try:
+                r = request(srv.port, f"GET /documents/{name} HTTP/1.1\r\nHost: localhost\r\n\r\n".encode())
+                t.check(r["status"] != 200, "a manifest that is a symbolic link is not used", reqs=list(reqs), actual=r["status"])
+            finally:
+                srv.stop()
+            man.unlink()
+            os.mkfifo(man)
+            srv = Srv(t, root, label="srvh4")
+            t0 = time.monotonic()
+            try:
+                t.check(srv.up, "the server starts although the manifest is a FIFO", reqs=list(reqs))
+                r = request(srv.port, b"GET /health HTTP/1.1\r\nHost: localhost\r\n\r\n", limit=5)
+                t.check(r["status"] == 200, "and answers", reqs=list(reqs), actual=r["status"])
+            finally:
+                rc = srv.stop(wait=8)
+            t.check(time.monotonic() - t0 < 10 and rc is not None, "SIGTERM stops it within 8 s", reqs=list(reqs), actual=(rc, round(time.monotonic() - t0, 1)))
+            man.unlink()
+            man.write_text(real)
+            srv = Srv(t, root, label="srvh5")
+            try:
+                r = request(srv.port, f"GET /documents/{name} HTTP/1.1\r\nHost: localhost\r\n\r\n".encode())
+                t.check(r["status"] == 200, "control: the same manifest as a regular file is used", reqs=list(reqs), actual=r["status"])
+            finally:
+                srv.stop()
+    finally:
+        t.tools.aibox_pdf_server = saved
+
+
 HOOKS: dict[str, list] = {
     "J-PV-08": [git_safety],
     "J-PV-10": [tmux_edit],
     "J-PV-09": [yazi_hover],
     "J-PV-06": [preview_descendants],
+    "J-PV-18": [server_edges],
     "J-PV-05": [preview_edges],
     "J-PV-15": [tex_descendants, tex_edges],
 }

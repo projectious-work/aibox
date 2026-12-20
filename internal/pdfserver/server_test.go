@@ -7,6 +7,7 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
+	"syscall"
 	"testing"
 	"time"
 )
@@ -94,5 +95,58 @@ func TestLiveEventsAnnounceOnlyStableRevisions(t *testing.T) {
 	}
 	if got[0] != "event: revision" || !strings.HasPrefix(got[1], "data: ") {
 		t.Fatalf("events: %v", got)
+	}
+}
+
+// m9: the file that resolve() chose is opened without following a link and must be that same regular file.
+func TestOpenResolvedRefusesASwap(t *testing.T) {
+	dir := t.TempDir()
+	a, b := filepath.Join(dir, "a.pdf"), filepath.Join(dir, "b.pdf")
+	for _, p := range []string{a, b} {
+		if err := os.WriteFile(p, []byte("%PDF-1.7\n"), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	want, _ := os.Lstat(a)
+	if f, _, err := openResolved(a, want); err != nil {
+		t.Fatalf("the file itself: %v", err)
+	} else {
+		f.Close()
+	}
+	if f, _, err := openResolved(b, want); err == nil { // another file than the one that was checked
+		f.Close()
+		t.Fatal("a swapped file was opened")
+	}
+	link := filepath.Join(dir, "l.pdf")
+	if err := os.Symlink(b, link); err != nil {
+		t.Fatal(err)
+	}
+	if f, _, err := openResolved(link, want); err == nil {
+		f.Close()
+		t.Fatal("a symbolic link was followed")
+	}
+	fifo := filepath.Join(dir, "p.pdf")
+	if err := syscall.Mkfifo(fifo, 0o644); err != nil {
+		t.Fatal(err)
+	}
+	fi, _ := os.Lstat(fifo)
+	if f, _, err := openResolved(fifo, fi); err == nil {
+		f.Close()
+		t.Fatal("a FIFO was opened")
+	}
+}
+
+func TestLogTextRemovesControls(t *testing.T) {
+	got := logText("G\x1b]52;c;QQ\x07T\x9b31m\xff\x7f\u0085é", 200)
+	for _, c := range []byte(got) {
+		if c < 0x20 || c == 0x7f || c == 0x9b {
+			t.Fatalf("control byte %#x in %q", c, got)
+		}
+	}
+	if strings.ContainsRune(got, 0x85) || !strings.Contains(got, "é") {
+		t.Fatalf("C1 kept or letters lost: %q", got)
+	}
+	if len(logText(strings.Repeat("a", 500), 16)) != 16 {
+		t.Fatal("not cut")
 	}
 }
