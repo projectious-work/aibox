@@ -1,6 +1,9 @@
 package settings
 
-import "testing"
+import (
+	"path/filepath"
+	"testing"
+)
 
 // doctor@v3 DR-062 (DR-S9): a rejected layer is left out as a whole, except that a valid --format and --log-format of the
 // invocation still decide the rendering, so that --format json always gives one JSON document (DR-050).
@@ -83,8 +86,8 @@ func TestDefectOfTheSelectionOfAFileIsFatal(t *testing.T) {
 	}
 }
 
-// m30: a rejected layer is left out as a whole, for a file layer and for the environment layer alike: the keys
-// that it holds keep their built-in value even where another key of the same layer is valid.
+// m30: a rejected layer is left out as a whole, for a file layer and for an environment file alike: the keys that it holds
+// before the defect keep their built-in value (an environment file keeps the assignments that it made before the defect).
 func TestRejectedLayerIsLeftOutForEveryLayerKind(t *testing.T) {
 	w := newWorld(t)
 	w.writeUser(`{"schemaVersion":"1","output":{"color":"always"},"logging":{"verbose":true}}`)
@@ -96,13 +99,13 @@ func TestRejectedLayerIsLeftOutForEveryLayerKind(t *testing.T) {
 		t.Errorf("output.color of a rejected user file comes from %v", got)
 	}
 	w = newWorld(t)
-	w.env["AIBOX_OUTPUT_COLOR"] = "always"
-	w.env["AIBOX_NOPE"] = "1"
+	w.write(filepath.Join(w.work, "a.env"), "AIBOX_OUTPUT_COLOR=always\nAIBOX_NOPE=1\n")
+	w.request.EnvFiles = []string{"a.env"}
 	diagnostic = w.diagnose()
-	if diagnostic.Failure == nil || diagnostic.Failure.Layer != Environment {
-		t.Fatalf("%+v", diagnostic.Failure)
+	if diagnostic.Failure == nil || diagnostic.Failure.Layer != EnvFile || diagnostic.Resolved == nil {
+		t.Fatalf("%+v", diagnostic)
 	}
 	if got := diagnostic.Resolved.Get(OutputColor).Layer; got != BuiltIn {
-		t.Errorf("output.color of a rejected environment comes from %v", got)
+		t.Errorf("output.color of a rejected environment file comes from %v", got)
 	}
 }

@@ -59,24 +59,25 @@ func TestDanglingLink(t *testing.T) {
 
 // m13: the bound is 256 distinct files; a file read again is not a new file.
 func TestFileBudgetCountsDistinctFiles(t *testing.T) {
+	const budget = 256 // the contract's bound, not the constant of the product
 	root := canonical(t)
-	for i := 0; i < MaxFiles+1; i++ {
+	for i := 0; i < budget+1; i++ {
 		if err := os.WriteFile(filepath.Join(root, fmt.Sprintf("f%03d", i)), []byte("x"), 0o644); err != nil {
 			t.Fatal(err)
 		}
 	}
 	p := NewOSProject(root)
-	for i := 0; i < MaxFiles; i++ {
+	for i := 0; i < budget; i++ {
 		if _, err := p.Read(fmt.Sprintf("f%03d", i)); err != nil {
 			t.Fatalf("file %d: %v", i, err)
 		}
 	}
-	for i := 0; i < 3*MaxFiles; i++ {
+	for i := 0; i < 3*budget; i++ {
 		if _, err := p.Read("f000"); err != nil {
 			t.Fatalf("a file read again was counted (%d): %v", i, err)
 		}
 	}
-	if _, err := p.Read(fmt.Sprintf("f%03d", MaxFiles)); !errors.Is(err, ErrBudget) {
+	if _, err := p.Read(fmt.Sprintf("f%03d", budget)); !errors.Is(err, ErrBudget) {
 		t.Fatalf("the 257th file: %v", err)
 	}
 }

@@ -1,6 +1,7 @@
 package doctorfacts
 
 import (
+	"bufio"
 	"context"
 	"crypto/sha256"
 	"crypto/tls"
@@ -14,6 +15,7 @@ import (
 	"net/url"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"testing"
 	"time"
 )
@@ -118,6 +120,62 @@ func TestRedirectToHTTPIsRefused(t *testing.T) {
 	defer mu.Unlock()
 	if plain != 0 {
 		t.Fatal("the redirect to http was followed")
+	}
+}
+
+// m26 (the scheme alone): the redirect names the same host and port with the scheme http. One port serves both, so only the
+// scheme check refuses it; a client that followed it would reach the plain handler.
+func TestRedirectToHTTPOnTheSameHostIsRefused(t *testing.T) {
+	var plain atomic.Int32
+	plainServer := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { plain.Add(1); serveManifest(w) }))
+	defer plainServer.Close()
+	var front string
+	secure := httptest.NewUnstartedServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		http.Redirect(w, r, "http://"+front+"/v2/x", http.StatusFound)
+	}))
+	secure.StartTLS()
+	defer secure.Close()
+	ln, err := net.Listen("tcp", "127.0.0.1:0")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer ln.Close()
+	front = ln.Addr().String()
+	go func() {
+		for {
+			conn, err := ln.Accept()
+			if err != nil {
+				return
+			}
+			go func() {
+				defer conn.Close()
+				reader := bufio.NewReader(conn)
+				first, err := reader.Peek(1)
+				if err != nil {
+					return
+				}
+				backend := strings.TrimPrefix(plainServer.URL, "http://")
+				if first[0] == 0x16 { // a TLS handshake
+					backend = strings.TrimPrefix(secure.URL, "https://")
+				}
+				out, err := net.Dial("tcp", backend)
+				if err != nil {
+					return
+				}
+				defer out.Close()
+				go func() { _, _ = io.Copy(out, reader) }()
+				_, _ = io.Copy(conn, out)
+			}()
+		}
+	}()
+	pool := x509.NewCertPool()
+	pool.AddCert(secure.Certificate())
+	registry := Registry{HostOverride: front, Roots: pool}
+	if got := state(t, registry, ref, nil); got != "unreachable" {
+		t.Fatalf("%s", got)
+	}
+	if plain.Load() != 0 {
+		t.Fatal("the redirect to http on the same host was followed")
 	}
 }
 
