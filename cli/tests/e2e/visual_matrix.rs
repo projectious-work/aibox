@@ -496,7 +496,9 @@ tmux kill-session -t "{session}" >/dev/null 2>&1 || true
 	  tmux list-panes -a -F '#S:#I.#P #{{pane_current_command}} #{{pane_title}}' > "{workspace}/{session}.panes" 2>/dev/null || true
 	  tmux display-message -p -t "{session}" '#S #W #{{window_panes}} #{{status-left}} #{{status-right}}' > "{workspace}/{session}.status" 2>/dev/null || true
 	  first_pane="$(tmux list-panes -t "{session}:" -F '#{{window_index}}.#{{pane_index}}' | head -1 || true)"
-  if [ -n "$first_pane" ]; then
+  # A setup that waited for its marker has already stored the screen that it checked. Taking it again
+  # could store another window, because the layout script may still select its own one.
+  if [ -n "$first_pane" ] && [ ! -s "{workspace}/{session}.screen" ]; then
     tmux capture-pane -p -t "{session}:$first_pane" > "{workspace}/{session}.screen" 2>/dev/null || true
   fi
   tmux kill-session -t "{session}" >/dev/null 2>&1 || true
