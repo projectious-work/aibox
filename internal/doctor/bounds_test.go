@@ -16,7 +16,7 @@ type boundFacts struct{ caseFacts }
 
 func (boundFacts) Now() time.Time { return time.Date(2026, 12, 13, 12, 0, 0, 0, time.UTC) }
 
-// TestDefinitionAboveTheBoundIsUnavailableProbeFailed: doctor@v2 DR-053 reports a check that hit a file bound as unavailable probe_failed.
+// TestDefinitionAboveTheBoundIsUnavailableProbeFailed: doctor@v3 DR-053 reports a check that hit a file bound as unavailable probe_failed.
 func TestDefinitionAboveTheBoundIsUnavailableProbeFailed(t *testing.T) {
 	for _, bound := range []error{ErrTooLarge, ErrBudget} {
 		result := Run(Request{Context: ContextLocal, Offline: true}, bigProject{err: bound}, boundFacts{})

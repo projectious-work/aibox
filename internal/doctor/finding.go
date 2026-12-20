@@ -32,6 +32,18 @@ func (f Finding) Reason() string {
 
 const maxText = 512
 
+// safePath replaces a path with a control or bidirectional character as a whole (findings.path, DR-013).
+func safePath(p string) string {
+	for _, c := range p {
+		switch {
+		case c < 0x20, c >= 0x7f && c <= 0x9f, c >= 0x200b && c <= 0x200f, c >= 0x202a && c <= 0x202e,
+			c >= 0x2060 && c <= 0x2064, c >= 0x2066 && c <= 0x2069, c == 0xfeff:
+			return "<invalid>"
+		}
+	}
+	return p
+}
+
 func bound(text string) string {
 	if len(text) <= maxText {
 		return text
@@ -64,5 +76,5 @@ func newFinding(observedAt, code, status, why, d, source, path string) Finding {
 	if source == "" {
 		source = "probe:fs"
 	}
-	return Finding{Code: code, Severity: r.severity, Status: status, Message: bound(message), Source: source, Path: bound(path), ObservedAt: observedAt, Remediation: Remediation(code)}
+	return Finding{Code: code, Severity: r.severity, Status: status, Message: bound(message), Source: source, Path: bound(safePath(path)), ObservedAt: observedAt, Remediation: Remediation(code)}
 }

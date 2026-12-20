@@ -1,6 +1,7 @@
 package doctor
 
 import (
+	"context"
 	"errors"
 	"time"
 )
@@ -12,6 +13,8 @@ var (
 	ErrNotRegular = errors.New("is not a regular file")
 	ErrTooLarge   = errors.New("is larger than the bound")
 	ErrBudget     = errors.New("more files than the bound")
+	// ErrDangling is the error of a link whose target does not exist (a mount source that is missing).
+	ErrDangling = errors.New("is a link to a missing target")
 )
 
 // Kind is the type of a project path.
@@ -63,7 +66,11 @@ const (
 	MarkerIncompatible
 )
 
-// Cgroup holds the readings of the cgroup of the container.
+// Unread is the value of a cgroup metric that could not be read: it is never 0.
+const Unread int64 = -1
+
+// Cgroup holds the readings of the cgroup of the container; a metric that
+// could not be read is Unread.
 type Cgroup struct{ MemoryMiB, OOMKills, Processes int64 }
 
 // Credential is the observed state of a host credential source.
@@ -74,13 +81,19 @@ type Credential struct {
 
 // OperatorFacts are the probes of the operator context.
 type OperatorFacts struct {
-	DevcontainerCLI string // pinned, missing, other
+	DevcontainerCLI string // pinned, missing, other, crashed
 	Engine          string // up, down
-	Endpoint        string // same, changed
+	Endpoint        string // same, changed, unreadable
 	Environments    int
-	Drift           bool
-	Interrupted     []string
-	Credentials     []Credential
+	// EnvironmentsUnreadable is true where the listing or the inspection of the containers failed.
+	EnvironmentsUnreadable bool
+	Drift                  bool
+	// NoCreationRecord is true where no readable record of the creation of the environment exists.
+	NoCreationRecord bool
+	// RecordsUnreadable is true where the record store or a record could not be read.
+	RecordsUnreadable bool
+	Interrupted       []string
+	Credentials       []Credential
 }
 
 // Facts is the port to everything that is not a project file.
@@ -90,6 +103,8 @@ type Facts interface {
 	InContainer() bool
 	Marker(feature string) MarkerState
 	GenerationCurrent() bool
+	// OwnContainer reports whether the project is the workspace of this container.
+	OwnContainer() bool
 	InstalledFeature(id string) bool
 	Cgroup() (Cgroup, bool)
 	// HarnessCodes returns the codes of the harness findings of the definition
@@ -100,12 +115,15 @@ type Facts interface {
 	Operator(definition []byte) OperatorFacts
 	// RegistryStates compares the registry digest of each reference with the
 	// lock file (operator context, online only): same, changed, unreachable
-	// or auth_required.
+	// or auth_required (the finer states of the specification, such as
+	// token_same or foreign_realm, are accepted too).
 	RegistryStates(refs []string, lock map[string]string) map[string]string
 }
 
 // Request is one doctor request.
 type Request struct {
+	// Ctx ends the work of the run: a cancelled or answered request does no further work (DR-044). Nil is never cancelled.
+	Ctx     context.Context
 	Context string
 	Checks  []string
 	Offline bool

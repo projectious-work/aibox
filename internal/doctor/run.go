@@ -1,7 +1,6 @@
 package doctor
 
 import (
-	"encoding/json"
 	"errors"
 	"fmt"
 	"path"
@@ -10,7 +9,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/tailscale/hujson"
+	"github.com/projectious-work/aibox/internal/jsonc"
 )
 
 // DefaultConfig is the definition that doctor reads.
@@ -21,7 +20,6 @@ const (
 	perCodeMax      = 16
 	maxFeatureRefs  = 64
 	maxChecks       = 64
-	maxCredentials  = 64
 )
 
 // CheckSelectionError is an invalid `checks` member (DR-026).
@@ -64,6 +62,9 @@ type run struct {
 	explicit  bool
 }
 
+// cancelled reports that the request was answered or cancelled: no further work is done for it.
+func (r *run) cancelled() bool { return r.req.Ctx != nil && r.req.Ctx.Err() != nil }
+
 func (r *run) add(f Finding) { r.out[f.Code] = append(r.out[f.Code], f) }
 func (r *run) mk(code, status, why, d, source, p string) Finding {
 	return newFinding(r.at, code, status, why, d, source, p)
@@ -74,8 +75,12 @@ func (r *run) failed(code, why, d, source, p string) {
 	r.add(r.mk(code, Failed, why, d, source, p))
 }
 
+// readErr records that a check could not read a file that it needs: a file
+// over the bound, the file budget, an unreadable or irregular file. Only a
+// file that does not exist is an answer; everything else is a probe that
+// failed (DR-053), and the check is reported unavailable, never passed.
 func (r *run) readErr(code string, err error) {
-	if errors.Is(err, ErrBudget) || errors.Is(err, ErrTooLarge) {
+	if err != nil && !errors.Is(err, ErrNotExist) {
 		r.probeFail[code] = true
 	}
 }
@@ -108,6 +113,9 @@ func Run(req Request, project Project, facts Facts) Result {
 	}
 	if r.defn != nil {
 		for _, c := range projectChecks {
+			if r.cancelled() {
+				return Result{}
+			}
 			c.fn()
 		}
 		r.checkHarness()
@@ -252,13 +260,11 @@ func ExitClass(findings []Finding, complete, explicit bool) int {
 
 // ------------------------------------------------------------------ definition
 
+// parseJSONC parses JSON with comments through the one shared entry that
+// checks the nesting depth first (limits.nestingDepth).
 func parseJSONC(data []byte) (any, error) {
-	standard, err := hujson.Standardize(data)
-	if err != nil {
-		return nil, err
-	}
 	var v any
-	if err := json.Unmarshal(standard, &v); err != nil {
+	if err := jsonc.Unmarshal(data, &v); err != nil {
 		return nil, err
 	}
 	return v, nil
@@ -301,15 +307,27 @@ func strOf(v any) (string, bool) { s, ok := v.(string); return s, ok }
 func (r *run) checkBuildInputs() {
 	type bad struct{ reason, d, ptr string }
 	var found []bad
-	if b, ok := r.defn["build"].(map[string]any); ok {
-		if s, ok := strOf(b["dockerfile"]); ok {
+	build, _ := r.defn["build"].(map[string]any)
+	// DR-070: the members of build and the legacy members of the top level are examined alike.
+	for _, m := range []struct {
+		obj map[string]any
+		key string
+		ptr string
+	}{{build, "dockerfile", "build.dockerfile"}, {r.defn, "dockerFile", "dockerFile"}} {
+		if s, ok := strOf(m.obj[m.key]); ok {
 			if k, err := r.project.Stat(r.rel(s)); err != nil || k != KindFile {
-				found = append(found, bad{"missing_dockerfile", s, "build.dockerfile"})
+				found = append(found, bad{"missing_dockerfile", s, m.ptr})
 			}
 		}
-		if s, ok := strOf(b["context"]); ok {
+	}
+	// A context that does not exist or whose resolved path leaves the project is missing_context.
+	for _, m := range []struct {
+		obj map[string]any
+		ptr string
+	}{{build, "build.context"}, {r.defn, "context"}} {
+		if s, ok := strOf(m.obj["context"]); ok {
 			if k, err := r.project.Stat(r.rel(s)); err != nil || k != KindDir {
-				found = append(found, bad{"missing_context", s, "build.context"})
+				found = append(found, bad{"missing_context", s, m.ptr})
 			}
 		}
 	}
@@ -400,6 +418,23 @@ func (r *run) refs() []featureRef {
 	return out
 }
 
+// dotted reports a reference with a "." or ".." path segment (DR-072): it is not valid.
+func dotted(ref string) bool {
+	name := ref
+	if i := strings.Index(name, "@"); i >= 0 {
+		name = name[:i]
+	}
+	if i := strings.Index(name, ":"); i >= 0 {
+		name = name[:i]
+	}
+	for _, seg := range strings.Split(name, "/") {
+		if seg == "." || seg == ".." {
+			return true
+		}
+	}
+	return false
+}
+
 func isLocalRef(ref string) bool {
 	return strings.HasPrefix(ref, "./") || strings.HasPrefix(ref, "../")
 }
@@ -430,7 +465,7 @@ func (r *run) checkReferences() {
 			} else if !dir {
 				found = append(found, bad{"local_missing", f.ref})
 			}
-		case !ociRef.MatchString(f.ref):
+		case !ociRef.MatchString(f.ref) || dotted(f.ref):
 			found = append(found, bad{"invalid_reference", f.ref})
 		}
 	}
@@ -467,17 +502,20 @@ type manifest struct {
 	deps    map[string]any
 }
 
-func (r *run) manifestOf(rel string) (*manifest, string) {
+// manifestOf reads the manifest of a project-local Feature as JSON with
+// comments, as the Dev Container CLI reads it. A file that cannot be read
+// marks the check that needs it (code) as a probe that failed.
+func (r *run) manifestOf(code, rel string) (*manifest, string) {
 	data, err := r.project.Read(path.Join(rel, "devcontainer-feature.json"))
 	if err != nil {
 		if errors.Is(err, ErrNotExist) {
 			return nil, "manifest_missing"
 		}
-		r.readErr("feature.manifest", err)
+		r.readErr(code, err)
 		return nil, "manifest_invalid"
 	}
 	var d map[string]any
-	if json.Unmarshal(data, &d) != nil || d == nil {
+	if jsonc.Unmarshal(data, &d) != nil || d == nil {
 		return nil, "manifest_invalid"
 	}
 	id, ok1 := d["id"].(string)
@@ -508,7 +546,7 @@ func (r *run) checkManifests() {
 	type bad struct{ reason, ref string }
 	var found []bad
 	for _, f := range lf {
-		m, why := r.manifestOf(f.rel)
+		m, why := r.manifestOf("feature.manifest", f.rel)
 		if why != "" {
 			found = append(found, bad{why, f.ref})
 			continue
@@ -553,13 +591,16 @@ func containsJSON(list []any, v any) bool {
 	return false
 }
 
-func (r *run) declaredOptions(ref, rel string, local bool) map[string]any {
+// declaredOptions returns the options a Feature declares and whether the
+// declaration was examined: a registry Feature outside the catalog is not read
+// offline (DR-072) and a local manifest that is missing or invalid is not examined.
+func (r *run) declaredOptions(ref, rel string, local bool) (decl map[string]any, examined bool) {
 	if local {
-		m, why := r.manifestOf(rel)
+		m, why := r.manifestOf("feature.options", rel)
 		if why != "" {
-			return nil
+			return nil, false
 		}
-		return m.options
+		return m.options, true
 	}
 	base := ref
 	if i := strings.Index(base, "@"); i >= 0 {
@@ -570,16 +611,16 @@ func (r *run) declaredOptions(ref, rel string, local bool) map[string]any {
 	}
 	if id, ok := strings.CutPrefix(base, catalog.Registry+"/"); ok {
 		if o, ok := catalog.Features[id]; ok {
-			return o
+			return o, true
 		}
 	}
-	return nil
+	return nil, false
 }
 
 func (r *run) checkOptions() {
 	type bad struct{ reason, ref string }
 	var found []bad
-	checked := 0
+	checked, unexamined := 0, 0
 	for _, f := range r.refs() {
 		local := strings.HasPrefix(f.ref, "./")
 		rel := ""
@@ -593,9 +634,15 @@ func (r *run) checkOptions() {
 				continue
 			}
 		}
-		decl := r.declaredOptions(f.ref, rel, local)
 		opts, isMap := f.opts.(map[string]any)
-		if decl == nil || !isMap {
+		if !isMap {
+			continue
+		}
+		decl, examined := r.declaredOptions(f.ref, rel, local)
+		if !examined {
+			if local {
+				unexamined++ // a manifest that is missing or invalid: feature.manifest names it
+			}
 			continue
 		}
 		checked++
@@ -624,11 +671,14 @@ func (r *run) checkOptions() {
 			}
 		}
 	}
-	if checked == 0 {
+	switch {
+	case checked == 0:
 		r.skip("feature.options", "not_applicable")
 		return
-	}
-	if len(found) == 0 {
+	case len(found) == 0 && unexamined > 0:
+		r.skip("feature.options", "prerequisite_failed")
+		return
+	case len(found) == 0:
 		r.passed("feature.options", "layer:project", r.cfg)
 	}
 	for _, b := range found {
@@ -636,6 +686,9 @@ func (r *run) checkOptions() {
 	}
 }
 
+// checkDependencies follows DR-044: the dependency graph of the local Features
+// is searched once, depth first with three colours, so that the work grows
+// with the number of Features and dependencies and never with the number of paths.
 func (r *run) checkDependencies() {
 	lf := r.localFeatures()
 	if len(lf) == 0 {
@@ -645,9 +698,14 @@ func (r *run) checkDependencies() {
 	type bad struct{ reason, ref string }
 	set := map[bad]bool{}
 	graph := map[string][]string{}
+	unexamined := 0
 	for _, f := range lf {
-		m, why := r.manifestOf(f.rel)
+		if r.cancelled() {
+			return
+		}
+		m, why := r.manifestOf("feature.dependencies", f.rel)
 		if why != "" {
+			unexamined++
 			continue
 		}
 		graph[f.ref] = nil
@@ -664,29 +722,13 @@ func (r *run) checkDependencies() {
 				} else {
 					graph[f.ref] = append(graph[f.ref], d)
 				}
-			case !ociRef.MatchString(d):
+			case !ociRef.MatchString(d) || dotted(d):
 				set[bad{"invalid_reference", f.ref}] = true
 			}
 		}
 	}
-	var cyclic func(n string, seen map[string]bool) bool
-	cyclic = func(n string, seen map[string]bool) bool {
-		if seen[n] {
-			return true
-		}
-		seen[n] = true
-		defer delete(seen, n)
-		for _, m := range graph[n] {
-			if cyclic(m, seen) {
-				return true
-			}
-		}
-		return false
-	}
-	for n := range graph {
-		if cyclic(n, map[string]bool{}) {
-			set[bad{"cycle", n}] = true
-		}
+	for _, n := range cyclic(graph) {
+		set[bad{"cycle", n}] = true
 	}
 	found := make([]bad, 0, len(set))
 	for b := range set {
@@ -698,12 +740,79 @@ func (r *run) checkDependencies() {
 		}
 		return found[i].reason < found[j].reason
 	})
+	if len(found) == 0 && unexamined > 0 {
+		r.skip("feature.dependencies", "prerequisite_failed")
+		return
+	}
 	if len(found) == 0 {
 		r.passed("feature.dependencies", "layer:project", r.cfg)
 	}
 	for _, b := range found {
 		r.failed("feature.dependencies", b.reason, b.ref, "layer:project", r.cfg+"#features")
 	}
+}
+
+// cyclic returns the nodes from which a cycle is reachable, in byte order. It
+// is a three-colour depth-first search without recursion: each node and edge
+// is visited once, so a graph of n nodes costs O(n + edges) and a deep chain
+// costs no stack.
+func cyclic(graph map[string][]string) []string {
+	const (
+		unseen = iota
+		open
+		done
+	)
+	state := map[string]int{}
+	reaches := map[string]bool{}
+	type frame struct {
+		node string
+		next int
+	}
+	nodes := make([]string, 0, len(graph))
+	for n := range graph {
+		nodes = append(nodes, n)
+	}
+	sort.Strings(nodes)
+	for _, root := range nodes {
+		if state[root] != unseen {
+			continue
+		}
+		state[root] = open
+		stack := []frame{{node: root}}
+		for len(stack) > 0 {
+			top := &stack[len(stack)-1]
+			edges := graph[top.node]
+			if top.next < len(edges) {
+				m := edges[top.next]
+				top.next++
+				switch state[m] {
+				case open:
+					reaches[top.node] = true
+				case unseen:
+					state[m] = open
+					stack = append(stack, frame{node: m})
+				case done:
+					if reaches[m] {
+						reaches[top.node] = true
+					}
+				}
+				continue
+			}
+			state[top.node] = done
+			finished := top.node
+			stack = stack[:len(stack)-1]
+			if len(stack) > 0 && reaches[finished] {
+				reaches[stack[len(stack)-1].node] = true
+			}
+		}
+	}
+	var out []string
+	for _, n := range nodes {
+		if reaches[n] {
+			out = append(out, n)
+		}
+	}
+	return out
 }
 
 var (
@@ -713,14 +822,20 @@ var (
 )
 
 func (r *run) checkAdaptation() {
-	var lf []localFeature
-	catalogs := map[string]string{}
+	type unit struct {
+		f    localFeature
+		text string
+	}
+	var lf []unit
 	for _, f := range r.localFeatures() {
-		if text, err := r.project.Read(path.Join(f.rel, "lib/catalog.sh")); err == nil {
-			lf = append(lf, f)
-			catalogs[f.ref] = string(text)
-		} else {
+		text, err := r.project.Read(path.Join(f.rel, "lib/catalog.sh"))
+		switch {
+		case err == nil:
+			lf = append(lf, unit{f, string(text)})
+		case !errors.Is(err, ErrNotExist):
+			// a catalog that is there and cannot be read is a probe that failed, not a Feature without one
 			r.readErr("feature.adaptation", err)
+			r.readErr("feature.ownership", err)
 		}
 	}
 	if len(lf) == 0 {
@@ -731,37 +846,46 @@ func (r *run) checkAdaptation() {
 	type bad struct{ reason, ref string }
 	var found []bad
 	var own []string
-	for _, f := range lf {
-		m, why := r.manifestOf(f.rel)
-		text := catalogs[f.ref]
+	unexamined := 0
+	for _, u := range lf {
+		f, text := u.f, u.text
+		m, why := r.manifestOf("feature.adaptation", f.rel)
+		if why != "" {
+			unexamined++
+			continue
+		}
 		vars := map[string]string{}
 		for _, g := range catalogVar.FindAllStringSubmatch(text, -1) {
 			vars[g[1]] = g[2]
 		}
-		if why != "" {
+		versions := strings.Fields(vars["AIBOX_FEATURE_VERSIONS"])
+		// DR-073: the option version must exist and its enum equal the versions of lib/catalog.sh.
+		vo, _ := m.options["version"].(map[string]any)
+		enum, hasEnum := vo["enum"].([]any)
+		if !hasEnum {
+			found = append(found, bad{"catalog_enum_mismatch", f.ref})
 			continue
 		}
-		versions := strings.Fields(vars["AIBOX_FEATURE_VERSIONS"])
-		if vo, ok := m.options["version"].(map[string]any); ok {
-			if enum, ok := vo["enum"].([]any); ok {
-				var names []string
-				for _, e := range enum {
-					names = append(names, fmt.Sprint(e))
-				}
-				a, b := append([]string(nil), names...), append([]string(nil), versions...)
-				sort.Strings(a)
-				sort.Strings(b)
-				if strings.Join(a, "\x00") != strings.Join(b, "\x00") || len(a) != len(b) {
-					found = append(found, bad{"catalog_enum_mismatch", f.ref})
-					continue
-				}
-			}
+		var names []string
+		for _, e := range enum {
+			names = append(names, fmt.Sprint(e))
 		}
+		a, b := append([]string(nil), names...), append([]string(nil), versions...)
+		sort.Strings(a)
+		sort.Strings(b)
+		if strings.Join(a, "\x00") != strings.Join(b, "\x00") || len(a) != len(b) {
+			found = append(found, bad{"catalog_enum_mismatch", f.ref})
+			continue
+		}
+		def := vars["AIBOX_FEATURE_DEFAULT_VERSION"]
 		listed := false
 		for _, v := range versions {
-			if v == vars["AIBOX_FEATURE_DEFAULT_VERSION"] {
+			if v == def {
 				listed = true
 			}
+		}
+		if declared, has := vo["default"]; has && fmt.Sprint(declared) != def {
+			listed = false
 		}
 		if !listed {
 			found = append(found, bad{"default_not_listed", f.ref})
@@ -773,7 +897,10 @@ func (r *run) checkAdaptation() {
 				archSet[parts[3]] = true
 			}
 		}
-		install, _ := r.project.Read(path.Join(f.rel, "install.sh"))
+		install, ierr := r.project.Read(path.Join(f.rel, "install.sh"))
+		if ierr != nil && !errors.Is(ierr, ErrNotExist) {
+			r.readErr("feature.adaptation", ierr)
+		}
 		pinned := map[[2]string]string{}
 		for _, g := range pinnedRow.FindAllStringSubmatch(string(install), -1) {
 			pinned[[2]string{g[1], g[2]}] = g[3]
@@ -784,6 +911,9 @@ func (r *run) checkAdaptation() {
 		}
 		sort.Strings(archs)
 		problem := ""
+		if len(archs) == 0 {
+			problem = "digest_missing" // a catalog without a target pins nothing
+		}
 		for _, v := range versions {
 			for _, a := range archs {
 				d, ok := pinned[[2]string{v, a}]
@@ -805,14 +935,20 @@ func (r *run) checkAdaptation() {
 			own = append(own, f.ref)
 		}
 	}
-	if len(found) == 0 {
+	switch {
+	case len(found) == 0 && unexamined > 0:
+		r.skip("feature.adaptation", "prerequisite_failed")
+	case len(found) == 0:
 		r.passed("feature.adaptation", "layer:project", r.cfg)
 	}
 	sort.SliceStable(found, func(i, j int) bool { return found[i].ref < found[j].ref })
 	for _, b := range found {
 		r.failed("feature.adaptation", b.reason, b.ref, "layer:project", r.cfg+"#features")
 	}
-	if len(own) == 0 {
+	switch {
+	case len(own) == 0 && unexamined > 0:
+		r.skip("feature.ownership", "prerequisite_failed")
+	case len(own) == 0:
 		r.passed("feature.ownership", "layer:project", r.cfg)
 	}
 	sort.Strings(own)
@@ -833,7 +969,9 @@ func (r *run) registryRefs() []string {
 
 func (r *run) lockPath() string { return r.rel("devcontainer-lock.json") }
 
-// lockEntries reads the lock file: the entries, a state of "", "missing" or "malformed".
+// lockEntries reads the lock file: the entries, a state of "", "missing" or
+// "malformed". An entry without a `resolved` member of the form
+// <reference>@sha256:<64 hexadecimal digits> makes the file malformed (DR-074).
 func (r *run) lockEntries() (map[string]any, string) {
 	data, err := r.project.Read(r.lockPath())
 	if err != nil {
@@ -844,15 +982,24 @@ func (r *run) lockEntries() (map[string]any, string) {
 		return nil, "malformed"
 	}
 	var doc map[string]any
-	if json.Unmarshal(data, &doc) != nil {
+	if jsonc.Unmarshal(data, &doc) != nil {
 		return nil, "malformed"
 	}
 	entries, ok := doc["features"].(map[string]any)
 	if !ok {
 		return nil, "malformed"
 	}
+	for _, e := range entries {
+		m, ok := e.(map[string]any)
+		resolved, _ := m["resolved"].(string)
+		if !ok || !resolvedForm.MatchString(resolved) {
+			return nil, "malformed"
+		}
+	}
 	return entries, ""
 }
+
+var resolvedForm = regexp.MustCompile(`@sha256:[0-9a-f]{64}$`)
 
 func (r *run) checkLock() {
 	refs := r.registryRefs()
@@ -907,6 +1054,20 @@ func (r *run) checkLock() {
 	}
 }
 
+// registryStates maps the states of the registry client to the status and the
+// reason of the finding (doctor@v3 readOnly.probes.online.reasons).
+var registryStates = map[string]struct{ status, why string }{
+	"changed": {Failed, "digest_changed"}, "token_changed": {Failed, "digest_changed"},
+	"unreachable": {Unavailable, "registry_unreachable"}, "token_huge": {Unavailable, "registry_unreachable"},
+	"token_endless": {Unavailable, "registry_unreachable"}, "garbage": {Unavailable, "registry_unreachable"},
+	"redirect_userinfo": {Unavailable, "registry_unreachable"},
+	"auth_required":     {Unavailable, "registry_auth_required"}, "foreign_realm": {Unavailable, "registry_auth_required"},
+	"http_realm": {Unavailable, "registry_auth_required"}, "second_401": {Unavailable, "registry_auth_required"},
+}
+
+// tagOrDigest reports a reference that names a tag or a digest.
+var tagOrDigest = regexp.MustCompile(`(:[A-Za-z0-9._-]+|@sha256:[0-9a-f]{64})$`)
+
 func (r *run) checkLockCurrent() {
 	const code = "feature.lock-current"
 	if r.req.Offline {
@@ -917,53 +1078,72 @@ func (r *run) checkLockCurrent() {
 		r.add(r.mk(code, NotAuthorized, "network_not_allowed", "", "", ""))
 		return
 	}
-	if r.defn == nil {
-		r.skip(code, "prerequisite_failed")
-		return
+	// DR-074: a reference is compared only where the lock file has a usable
+	// entry for it and it names a tag or a digest; where nothing was compared
+	// the finding is skipped, never passed.
+	var entries map[string]any
+	if r.defn != nil {
+		if e, state := r.lockEntries(); state == "" {
+			entries = e
+		}
 	}
-	entries, state := r.lockEntries()
 	lock := map[string]string{}
-	if state == "" {
-		for ref, e := range entries {
-			if m, ok := e.(map[string]any); ok {
-				lock[ref] = fmt.Sprint(m["resolved"])
+	for ref, e := range entries {
+		if m, ok := e.(map[string]any); ok {
+			lock[ref] = fmt.Sprint(m["resolved"])
+		}
+	}
+	lp := r.lockPath()
+	type result struct {
+		ref, status, why string
+	}
+	var out []result
+	var ask []string
+	skipped := map[string]string{}
+	if r.defn != nil {
+		for _, ref := range r.registryRefs() {
+			last := ref[strings.LastIndex(ref, "/")+1:]
+			switch _, usable := lock[ref]; {
+			case dotted(ref):
+			case !tagOrDigest.MatchString(last):
+				skipped[ref] = "not_applicable"
+			case !usable:
+				skipped[ref] = "prerequisite_failed"
+			default:
+				ask = append(ask, ref)
 			}
 		}
 	}
-	var refs []string
-	for _, ref := range r.registryRefs() {
-		if _, ok := lock[ref]; ok && (strings.Contains(ref, "@") || hasTag(ref)) {
-			refs = append(refs, ref)
-		}
+	states := r.facts.RegistryStates(ask, lock)
+	compared := 0
+	for ref, why := range skipped {
+		out = append(out, result{ref, Skipped, why})
 	}
-	states := r.facts.RegistryStates(refs, lock)
-	type bad struct{ ref, state string }
-	var found []bad
 	for ref, st := range states {
-		if st != "same" {
-			found = append(found, bad{ref, st})
+		if _, no := skipped[ref]; no {
+			continue
 		}
+		if st == "same" || st == "token_same" {
+			compared++
+			continue
+		}
+		known, ok := registryStates[st]
+		if !ok {
+			known = struct{ status, why string }{Unavailable, "registry_unreachable"}
+		}
+		out = append(out, result{ref, known.status, known.why})
 	}
-	sort.Slice(found, func(i, j int) bool { return found[i].ref < found[j].ref })
-	lp := r.lockPath()
-	if len(found) == 0 {
+	sort.Slice(out, func(i, j int) bool { return out[i].ref < out[j].ref })
+	switch {
+	case len(out) == 0 && compared > 0:
 		r.passed(code, "probe:registry", "")
+	case len(out) == 0:
+		// nothing was asked of a registry: not a pass
+		r.skip(code, "not_applicable")
 	}
-	for _, b := range found {
-		status, why := Failed, "digest_changed"
-		switch b.state {
-		case "unreachable":
-			status, why = Unavailable, "registry_unreachable"
-		case "auth_required":
-			status, why = Unavailable, "registry_auth_required"
-		}
-		r.add(r.mk(code, status, why, b.ref, "probe:registry", lp))
+	for _, o := range out {
+		r.add(r.mk(code, o.status, o.why, o.ref, "probe:registry", lp))
 	}
-}
-
-func hasTag(ref string) bool {
-	i := strings.LastIndex(ref, ":")
-	return i >= 0 && !strings.Contains(ref[i:], "/")
 }
 
 func (r *run) checkMounts() {
@@ -971,23 +1151,33 @@ func (r *run) checkMounts() {
 	var bad []string
 	mounts, _ := r.defn["mounts"].([]any)
 	for _, m := range mounts {
-		var spec string
+		src := ""
 		switch x := m.(type) {
 		case string:
-			spec = x
+			// the member source and its alias src; source wins where both are there
+			var source, alias string
+			for _, kv := range strings.Split(x, ",") {
+				if k, v, ok := strings.Cut(kv, "="); ok && k == "source" {
+					source = v
+				} else if ok && k == "src" {
+					alias = v
+				}
+			}
+			if src = source; src == "" {
+				src = alias
+			}
 		case map[string]any:
-			spec = fmt.Sprintf("type=%v,source=%v,target=%v", x["type"], x["source"], x["target"])
+			if s, ok := x["source"].(string); ok {
+				src = s
+			} else if s, ok := x["src"].(string); ok {
+				src = s
+			}
 		default:
 			continue
 		}
-		src := ""
-		for _, kv := range strings.Split(spec, ",") {
-			if k, v, ok := strings.Cut(kv, "="); ok && k == "source" {
-				src = v
-			}
-		}
 		if rel, ok := strings.CutPrefix(src, prefix); ok {
-			if k, err := r.project.Stat(path.Clean(rel)); err != nil && errors.Is(err, ErrNotExist) || err == nil && k == KindNone {
+			// a link whose target does not exist is a missing source, as a missing path is
+			if _, err := r.project.Stat(path.Clean(rel)); errors.Is(err, ErrNotExist) || errors.Is(err, ErrDangling) {
 				bad = append(bad, rel)
 			}
 		}
@@ -1132,7 +1322,11 @@ func (r *run) checkContainer() {
 		}
 	}
 	if c := "feature.installed"; r.needsContainer(c) {
-		ids := r.selectedFeatureIDs()
+		// DR-077: only a Feature whose install record is defined, and only in the container of this project.
+		var ids []string
+		if r.facts.OwnContainer() {
+			ids = r.selectedFeatureIDs()
+		}
 		var miss []string
 		for _, id := range ids {
 			if !r.facts.InstalledFeature(id) {
@@ -1163,9 +1357,12 @@ func (r *run) selectedFeatureIDs() []string {
 	for _, f := range r.refs() {
 		switch {
 		case strings.HasPrefix(f.ref, "./"):
+			// the record of a project-local Feature is defined only for a Feature that holds lib/aibox-feature.sh
 			if rel, dir, esc := r.localDir(f.ref); !esc && dir {
-				if m, why := r.manifestOf(rel); why == "" {
-					ids = append(ids, "local/"+m.id)
+				if k, err := r.project.Stat(path.Join(rel, "lib/aibox-feature.sh")); err == nil && k == KindFile {
+					if m, why := r.manifestOf("feature.installed", rel); why == "" {
+						ids = append(ids, "local/"+m.id)
+					}
 				}
 			}
 		default:
@@ -1207,12 +1404,19 @@ func (r *run) checkPressure(code string) {
 			}
 		}
 	}
-	cg, ok := r.facts.Cgroup()
-	switch {
-	case len(thresholds) == 0:
+	if len(thresholds) == 0 {
 		r.skip(code, "not_configured")
 		return
-	case !ok:
+	}
+	cg, ok := r.facts.Cgroup()
+	reading := map[string]int64{"memory_mib_warn": cg.MemoryMiB, "oom_kill_warn": cg.OOMKills, "process_count_warn": cg.Processes}
+	unread := !ok
+	for k := range thresholds {
+		if reading[k] == Unread {
+			unread = true // a metric that cannot be read is unavailable, never 0
+		}
+	}
+	if unread {
 		r.add(r.mk(code, Unavailable, "probe_failed", "", "", ""))
 		return
 	}
@@ -1244,44 +1448,65 @@ func (r *run) checkOperator() {
 		r.failed("runtime.devcontainer-cli", "missing", "", "probe:engine", "")
 	case "other":
 		r.failed("runtime.devcontainer-cli", "version_mismatch", "", "probe:engine", "")
+	case "crashed":
+		// DR-078: a launcher that exits with an error or hangs says nothing about its version
+		r.add(r.mk("runtime.devcontainer-cli", Unavailable, "probe_failed", "", "probe:engine", ""))
 	default:
 		r.passed("runtime.devcontainer-cli", "probe:engine", "")
 	}
 	down := op.Engine == "down"
 	changed := op.Endpoint == "changed"
+	unreadable := op.Endpoint == "unreadable"
 	if down {
 		r.failed("runtime.engine", "engine_unreachable", "", "probe:engine", "")
 		r.skip("runtime.endpoint", "prerequisite_failed")
 	} else {
 		r.passed("runtime.engine", "probe:engine", "")
-		if changed {
+		switch {
+		case changed:
 			r.failed("runtime.endpoint", "fingerprint_changed", "", "probe:engine", "")
-		} else {
+		case unreadable:
+			// the engine answered but its endpoint could not be read: not a change of the endpoint
+			r.add(r.mk("runtime.endpoint", Unavailable, "probe_failed", "", "probe:engine", ""))
+		default:
 			r.passed("runtime.endpoint", "probe:engine", "")
 		}
 	}
 	switch {
-	case down || changed:
+	case down || changed || unreadable || r.defn == nil:
+		// DR-025: no environment can be found without an engine, a trusted endpoint and a loadable definition
 		r.skip("environment.state", "prerequisite_failed")
+		r.skip("environment.drift", "prerequisite_failed")
+	case op.EnvironmentsUnreadable:
+		r.add(r.mk("environment.state", Unavailable, "probe_failed", "", "probe:engine", ""))
 		r.skip("environment.drift", "prerequisite_failed")
 	case op.Environments > 1:
 		r.failed("environment.state", "ambiguous", "", "probe:engine", "")
 		r.skip("environment.drift", "prerequisite_failed")
 	default:
 		r.passed("environment.state", "probe:engine", "")
-		if op.Drift {
+		switch {
+		case op.Drift:
 			r.failed("environment.drift", "input_changed", "", "probe:engine", "")
-		} else {
+		case op.Environments == 1 && (op.NoCreationRecord || op.RecordsUnreadable):
+			// without a readable record of the creation the inputs of the container are unknown
+			r.add(r.mk("environment.drift", Unavailable, "probe_failed", "", "probe:engine", ""))
+		default:
 			r.passed("environment.drift", "probe:engine", "")
 		}
 	}
 	recs := append([]string(nil), op.Interrupted...)
 	sort.Strings(recs)
-	if len(recs) == 0 {
-		r.passed("operation.records", "probe:records", "")
-	}
-	for _, rec := range recs {
-		r.failed("operation.records", "interrupted", rec, "probe:records", "")
+	switch {
+	case op.RecordsUnreadable:
+		r.add(r.mk("operation.records", Unavailable, "probe_failed", "", "probe:records", ""))
+	default:
+		if len(recs) == 0 {
+			r.passed("operation.records", "probe:records", "")
+		}
+		for _, rec := range recs {
+			r.failed("operation.records", "interrupted", rec, "probe:records", "")
+		}
 	}
 	if len(op.Credentials) == 0 {
 		r.skip("credential.source", "not_applicable")

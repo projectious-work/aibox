@@ -24,8 +24,9 @@ const (
 // are opened (without blocking and without following a final link), and the
 // number and size of the files are bounded.
 type OSProject struct {
-	root  string
-	reads int
+	root string
+	// seen holds the distinct files read so far: the bound counts files, and a file read again is not a new file.
+	seen map[string]bool
 }
 
 // NewOSProject returns the reader of a canonical project root.
@@ -39,10 +40,10 @@ func (p *OSProject) resolve(rel string) (string, error) {
 	full := filepath.Join(p.root, filepath.FromSlash(rel))
 	real, err := filepath.EvalSymlinks(full)
 	if err != nil {
-		// A dangling link or a missing component: the link target is not inside the project we can see.
+		// A link whose target does not exist is dangling: missing, and not a fact that stays inside the project.
 		if errors.Is(err, fs.ErrNotExist) {
 			if _, lerr := os.Lstat(full); lerr == nil {
-				return "", ErrEscape // a link whose target does not exist cannot be shown to stay inside
+				return "", ErrDangling
 			}
 			return "", ErrNotExist
 		}
@@ -85,10 +86,15 @@ func (p *OSProject) Read(rel string) ([]byte, error) {
 	if err != nil {
 		return nil, err
 	}
-	if p.reads >= MaxFiles {
-		return nil, ErrBudget
+	if !p.seen[real] {
+		if len(p.seen) >= MaxFiles {
+			return nil, ErrBudget
+		}
+		if p.seen == nil {
+			p.seen = map[string]bool{}
+		}
+		p.seen[real] = true
 	}
-	p.reads++
 	info, err := os.Lstat(real)
 	if err != nil {
 		return nil, ErrNotExist

@@ -1,8 +1,8 @@
 //go:build !drtest
 
-// Package seam holds the few values that a test of doctor@v2 may replace.
+// Package seam holds the few values that a test of doctor@v3 may replace.
 // The release build (no tag drtest) returns the production values and reads
-// no environment variable (doctor@v2 testSeams, DR-006).
+// no environment variable (doctor@v3 testSeams, DR-006).
 package seam
 
 import (

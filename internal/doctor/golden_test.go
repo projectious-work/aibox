@@ -3,6 +3,7 @@ package doctor
 import (
 	"encoding/json"
 	"os"
+	"path"
 	"path/filepath"
 	"reflect"
 	"strings"
@@ -10,7 +11,7 @@ import (
 	"time"
 )
 
-const fixtures = "../../docs/specs/doctor/v2/fixtures"
+const fixtures = "../../docs/specs/doctor/v3/fixtures"
 
 type caseFile struct {
 	ID      string `json:"id"`
@@ -21,12 +22,14 @@ type caseFile struct {
 		Checks  []string `json:"checks"`
 	} `json:"request"`
 	Facts struct {
-		InContainer       bool                                            `json:"inContainer"`
-		Markers           map[string]*struct{ Compatible bool }           `json:"markers"`
-		GenerationCurrent bool                                            `json:"generationCurrent"`
-		Installed         []string                                        `json:"installedFeatures"`
-		Cgroup            *struct{ MemoryMiB, OomKills, Processes int64 } `json:"cgroup"`
-		HarnessFindings   *[]string                                       `json:"harnessFindings"`
+		InContainer       bool                                             `json:"inContainer"`
+		Markers           map[string]*struct{ Compatible bool }            `json:"markers"`
+		GenerationCurrent bool                                             `json:"generationCurrent"`
+		Installed         []string                                         `json:"installedFeatures"`
+		SelectedIDs       []string                                         `json:"selectedFeatureIds"`
+		OwnContainer      *bool                                            `json:"ownContainer"`
+		Cgroup            *struct{ MemoryMiB, OomKills, Processes *int64 } `json:"cgroup"`
+		HarnessFindings   *[]string                                        `json:"harnessFindings"`
 		Settings          struct {
 			Effective []struct {
 				Key, Layer, Source string
@@ -39,7 +42,9 @@ type caseFile struct {
 		Operator        *struct {
 			DevcontainerCLI   string `json:"devcontainerCli"`
 			Engine, Endpoint  string
-			Environments      *int
+			Environments      json.RawMessage
+			CreationRecord    *bool `json:"creationRecord"`
+			Records           string
 			Drift             bool
 			Interrupted       []string
 			CredentialSources []struct{ Path, State string } `json:"credentialSources"`
@@ -76,6 +81,9 @@ func (f caseFacts) Marker(n string) MarkerState {
 	return MarkerCompatible
 }
 func (f caseFacts) GenerationCurrent() bool { return f.c.Facts.GenerationCurrent }
+func (f caseFacts) OwnContainer() bool {
+	return f.c.Facts.OwnContainer == nil || *f.c.Facts.OwnContainer
+}
 func (f caseFacts) InstalledFeature(id string) bool {
 	for _, i := range f.c.Facts.Installed {
 		if i == id {
@@ -89,7 +97,13 @@ func (f caseFacts) Cgroup() (Cgroup, bool) {
 	if c == nil {
 		return Cgroup{}, false
 	}
-	return Cgroup{c.MemoryMiB, c.OomKills, c.Processes}, true
+	metric := func(v *int64) int64 {
+		if v == nil {
+			return Unread
+		}
+		return *v
+	}
+	return Cgroup{metric(c.MemoryMiB), metric(c.OomKills), metric(c.Processes)}, true
 }
 func (f caseFacts) HarnessCodes([]byte) (map[string]bool, bool) {
 	if f.c.Facts.HarnessFindings == nil {
@@ -106,9 +120,14 @@ func (f caseFacts) Operator([]byte) OperatorFacts {
 	if o == nil {
 		return OperatorFacts{DevcontainerCLI: "pinned", Engine: "up", Endpoint: "same", Environments: 1}
 	}
-	out := OperatorFacts{DevcontainerCLI: o.DevcontainerCLI, Engine: o.Engine, Endpoint: o.Endpoint, Environments: 1, Drift: o.Drift, Interrupted: o.Interrupted}
-	if o.Environments != nil {
-		out.Environments = *o.Environments
+	out := OperatorFacts{DevcontainerCLI: o.DevcontainerCLI, Engine: o.Engine, Endpoint: o.Endpoint, Environments: 1, Drift: o.Drift, Interrupted: o.Interrupted,
+		NoCreationRecord: o.CreationRecord != nil && !*o.CreationRecord, RecordsUnreadable: o.Records == "unreadable"}
+	switch string(o.Environments) {
+	case "", "null":
+	case `"unreadable"`:
+		out.EnvironmentsUnreadable = true
+	default:
+		_ = json.Unmarshal(o.Environments, &out.Environments)
 	}
 	for _, c := range o.CredentialSources {
 		out.Credentials = append(out.Credentials, Credential{c.Path, c.State})
@@ -128,7 +147,7 @@ func (f caseFacts) RegistryStates(refs []string, _ map[string]string) map[string
 
 func TestCasesMatchTheGoldens(t *testing.T) {
 	paths, _ := filepath.Glob(filepath.Join(fixtures, "cases", "c*.json"))
-	if len(paths) != 27 {
+	if len(paths) != 40 {
 		t.Fatalf("%d cases", len(paths))
 	}
 	for _, p := range paths {
@@ -161,7 +180,7 @@ func TestCasesMatchTheGoldens(t *testing.T) {
 				}
 				return
 			}
-			res := Run(req, NewOSProject(root), caseFacts{c})
+			res := Run(req, recordProject{NewOSProject(root), c.Facts.SelectedIDs}, caseFacts{c})
 			if res.Exit != want.Exit {
 				t.Errorf("exit %d, want %d", res.Exit, want.Exit)
 			}
@@ -175,6 +194,24 @@ func TestCasesMatchTheGoldens(t *testing.T) {
 			}
 		})
 	}
+}
+
+// recordProject stands for the files of the Features that hold lib/aibox-feature.sh: the case names them in
+// selectedFeatureIds (DR-077), and the fixture projects hold only the manifests.
+type recordProject struct {
+	*OSProject
+	ids []string
+}
+
+func (p recordProject) Stat(rel string) (Kind, error) {
+	if dir, ok := strings.CutSuffix(rel, "/lib/aibox-feature.sh"); ok {
+		for _, id := range p.ids {
+			if id == "local/"+path.Base(dir) {
+				return KindFile, nil
+			}
+		}
+	}
+	return p.OSProject.Stat(rel)
 }
 
 func asSelection(err error, target **CheckSelectionError) bool {
