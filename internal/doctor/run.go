@@ -270,6 +270,10 @@ func (r *run) readDefinition() {
 	case errors.Is(err, ErrNotExist):
 		r.failed("project.definition", "missing", r.cfg, "probe:fs", r.cfg)
 		return
+	case errors.Is(err, ErrTooLarge) || errors.Is(err, ErrBudget):
+		// DR-053: a file bound that the check hit is unavailable probe_failed, not a fault of the project.
+		r.readErr("project.definition", err)
+		return
 	case err != nil:
 		r.failed("project.definition", "unreadable", r.cfg, "probe:fs", r.cfg)
 		return
