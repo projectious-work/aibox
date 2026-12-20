@@ -1,0 +1,29 @@
+# V1-20 acceptance: ambiguities of the frozen specification and the reading that each test uses
+
+The suite is written from `docs/specs/v0-migration/v1` (frozen, `Spec: v0-migration@v1`) and `operator-interface@v5` only. Where the
+text allows two readings, the test uses the reading below and says so in its evidence (`readings`). A failure that rests on one of
+these readings has to be classified by the spec owner (reading wrong, product wrong, or spec to be clarified). Nothing here changes
+the frozen specification.
+
+| id | requirement | ambiguity | reading tested |
+|---|---|---|---|
+| AM-01 | MG-011, MG-040 | what `manifest.json` in the state directory holds | the plan document itself (compared with the golden plan after the root is put back, digest recomputed) |
+| AM-02 | MG-010, MG-012 | the golden plans hold `source.root: "/ROOT"` (symbolic), so their digests cannot be reproduced from a real directory | the suite recomputes the digest independently over the golden with the real root substituted and compares it with the product's; the golden digest itself is checked as pure arithmetic over the golden (unit control) |
+| AM-03 | MG-141 | the exact value forms of the seams (`_KINDS`, `_OWNERS`, `_SIZES`, `_UNREADABLE` lists, relative paths, owner uid) | comma-separated `path=value`, project-relative paths; an owner seam names a uid that is not the caller's; `_ENDPOINT` is `sha256:<64 hex>`, empty means unreachable (interfaces.json) |
+| AM-04 | MG-051 | `journeys.md` J-MG-04 step 2 says c03 gives no processkit finding; the reviewed `results/summary.json` lists `processkit_recommendation` for c03, and MG-051 asks for it where `[context]` is set | the reviewed result and MG-051 (the finding is present) |
+| AM-05 | MG-051 | the acknowledgement "names the v0 source and version"; the reviewed finding holds only the source (`v0:aibox.toml`) | the source is named and starts with `v0:`; a missing version is noted, not failed |
+| AM-06 | MG-040, MG-140 | the shape of the coverage data in the plan | `coverage.rows[]` with `id`/`disposition`, `catalogRows`, `presentRows`, `byDisposition` as in the golden plans |
+| AM-07 | MG-083 | where the backup's permission bits are recorded | in the journal `backup` event member `mode` (octal string) |
+| AM-08 | MG-012 | whether every finding carries `observedAt` | yes (the golden envelope has it; it is not part of the digest) |
+| AM-09 | MG-011, MG-062 | the form of the "digest of key names" of the local files | not asserted (only that no value reaches the plan, an output or the state outside `private/`) |
+| AM-10 | MG-022 | `journeys.md` J-MG-11 names three settings; the reviewed result counts 2 blockers for c10 | at least two `conflicting_alias` findings, each naming two source paths and no value |
+| AM-11 | MG-046, MG-140 | "93 convert to a Feature": distinct Feature ids or tools | distinct ids are at most 93 (several tools share a Feature) and at least 80; 5 are `tool_removed` |
+| AM-12 | MG-141, J-MG-25 | the number of durable effects (46 in `interrupts.json`) | discovered by running (smallest `crash_after` that completes); the reviewed count is only a hint and a difference is noted, never failed |
+| AM-13 | MG-113 | directory modes of the state | files 0600; no state directory writable by group or others; `private/` 0700 (MG-063) |
+| AM-14 | MG-002 | how to observe that `up`, `doctor`, `refresh` read no v0 file | a FIFO in the place of a v0 file would block a reader; `doctor` and `help` have to return |
+| AM-15 | MG-113 | where the operation record of a migration is readable (`inspect_operation`) | pending (V1-16): the call has to answer; the location is not asserted |
+| AM-16 | MG-084, MG-101 | the scenarios swap a parent link or create a user file *during* the apply (hook); a black box can only do it while the process is down, and a resume may already see the changed source | `migration_conflict` (exit 6) or `input_changed` (exit 2) is accepted; in both cases nothing is written or removed through the link and the user file stays |
+| AM-17 | MG-141 | what the shipped binary does with an `AIBOX_TEST_*` variable | it refuses (exit not 0, no success) and changes nothing |
+| AM-18 | MG-029, OI | `--format`: the interface file says `text|json`, operator-interface@v5 says `human|json|yaml` | `human`, `json` and `yaml` are accepted; `xml` is a usage error |
+| AM-19 | MG-080 | a wrong digest with a plan id that is current | `input_changed`, exit 2 (as in `scenarios.json`); the plan id is that of the preview |
+| AM-20 | MG-086 | how a crash is seen from outside | the process ends by a signal (the seam kills it) or prints no valid envelope |
