@@ -45,7 +45,7 @@ RUN ARCH="$(uname -m)" && \
     (cd /tmp && sha256sum -c rustup-init.sha256) && \
     chmod +x /tmp/rustup-init && \
     /tmp/rustup-init -y \
-      --default-toolchain 1.99.1 \
+      --default-toolchain 1.100.1 \
       --component clippy \
       --component rustfmt && \
     rm /tmp/rustup-init /tmp/rustup-init.sha256
@@ -141,7 +141,7 @@ RUN DEB_ARCH="$(dpkg --print-architecture)" && \
       arm64) HUGO_ARCH="arm64" ;; \
       *) echo "Unsupported Hugo architecture: ${DEB_ARCH}" >&2; exit 1 ;; \
     esac && \
-    HUGO_VERSION="0.168.0" && \
+    HUGO_VERSION="0.172.4" && \
     HUGO_ASSET="hugo_extended_${HUGO_VERSION}_linux-${HUGO_ARCH}.tar.gz" && \
     curl -fsSL --retry 5 --retry-all-errors --retry-delay 2 --connect-timeout 30 \
       "https://github.com/gohugoio/hugo/releases/download/v${HUGO_VERSION}/${HUGO_ASSET}" \
@@ -164,7 +164,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 
 # Addon: go (runtime)
 RUN ARCH=$(dpkg --print-architecture) && \
-    GO_VERSION="1.27.3" && \
+    GO_VERSION="1.27.5" && \
     case "${GO_VERSION}:${ARCH}" in \
       1.25.12:amd64) GO_SHA256="234828b7a89e0e303d2556310ee549fbcf253d28de937bac3da13d6294262ac1" ;; \
       1.25.12:arm64) GO_SHA256="8b5884aef89600aef5b0b051fb971f11f49bb996521e911f30f02a66884f7bd2" ;; \
@@ -182,6 +182,8 @@ RUN ARCH=$(dpkg --print-architecture) && \
       1.27.1:arm64) GO_SHA256="3450b45a3f9ee8568792736a5c5e70a1f2e9b36c35a8f74958c03e51d7d92bec" ;; \
       1.27.3:amd64) GO_SHA256="65efbc80fdc1fa2cd2631cad5b481777a68e8725f34e89f50fc6ac714e379b40" ;; \
       1.27.3:arm64) GO_SHA256="a06e99309dbcbdca1a8ccd2282c3ee146e55930886e26b4f1193269587165f49" ;; \
+      1.27.5:amd64) GO_SHA256="174b28eaedab04ef98bf14ee72d24122d14f66fcde618c76028b61d9f88fff91" ;; \
+      1.27.5:arm64) GO_SHA256="6646f0fca41f88090aef3ebbfc2b93a80b33c329f16f8a140302809eea0ebbdb" ;; \
       *) echo "Unsupported Go version/architecture: ${GO_VERSION}/${ARCH}" >&2; exit 1 ;; \
     esac && \
     curl -fsSL "https://go.dev/dl/go${GO_VERSION}.linux-${ARCH}.tar.gz" \
@@ -213,7 +215,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates
     rm -f "/tmp/${NODE_ARCHIVE}" /tmp/node-shasums.txt && \
     node --version && npm --version
 
-RUN npm install -g pnpm@12.15.0 && \
+RUN npm install -g pnpm@12.30.1 && \
     npm cache clean --force
 
 
@@ -222,7 +224,7 @@ RUN npm install -g pnpm@12.15.0 && \
 # npm package: @openai/codex | Binary: codex | Config: ~/.codex/
 # Auth: OPENAI_API_KEY (or ChatGPT Plus/Pro/Team/Enterprise account)
 # To pin a version: set [ai.harness.codex] version in aibox.toml
-RUN npm install -g @openai/codex@0.159.0
+RUN npm install -g @openai/codex@0.179.0
 
 
 # Addon: docs-docusaurus
