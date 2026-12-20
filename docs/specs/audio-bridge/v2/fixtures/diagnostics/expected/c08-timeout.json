@@ -1,0 +1,72 @@
+{
+  "schemaVersion": "aibox.audio-diagnostics/v1",
+  "scope": "container",
+  "route": "tcp",
+  "verdict": "not_ready",
+  "diagnosis": {
+    "class": "host_service_unreachable",
+    "cause": "timeout"
+  },
+  "checks": [
+    {
+      "id": "client-binaries",
+      "status": "pass",
+      "required": true
+    },
+    {
+      "id": "bridge-env",
+      "status": "pass",
+      "required": true,
+      "detail": {
+        "server": "tcp:host.docker.internal:4714"
+      }
+    },
+    {
+      "id": "server-reachable",
+      "status": "fail",
+      "required": true,
+      "detail": {
+        "cause": "timeout"
+      }
+    },
+    {
+      "id": "sink-present",
+      "status": "skipped",
+      "required": true,
+      "reason": "prerequisite_failed"
+    },
+    {
+      "id": "source-present",
+      "status": "skipped",
+      "required": false,
+      "reason": "prerequisite_failed"
+    },
+    {
+      "id": "alsa-route",
+      "status": "pass",
+      "required": false
+    },
+    {
+      "id": "output-play",
+      "status": "skipped",
+      "required": false,
+      "reason": "not_requested"
+    },
+    {
+      "id": "input-level",
+      "status": "skipped",
+      "required": false,
+      "reason": "not_requested"
+    }
+  ],
+  "summary": {
+    "pass": 3,
+    "warn": 0,
+    "fail": 1,
+    "skipped": 4
+  },
+  "optionalTests": {
+    "play": false,
+    "inputTest": false
+  }
+}

@@ -1,0 +1,12 @@
+# Frozen 2026-12-20 by the integration owner under the owner's delegated approval of 2026-12-04; the owner may veto. operator-interface@v5 registers the
+# migrate operations of v0-migration@v1 (gap G1), adopts guidance@v3 and states the reduced start of mcp serve (F23). Complete copy of version 4 with the
+# changes listed in CHANGES.md; version 4 stays frozen and is superseded in full. The decisions are decisions of the integration owner, not answers of the owner; they are listed in overview.md (Decisions (version 5)).
+slug = "operator-interface"
+kind = "feature"
+version = 5
+status = "frozen"
+supersedes = "operator-interface@v4"
+basis = ["architecture@v1"]
+roadmap = ["V1-20"]
+issues = []
+decisions = []

@@ -1,0 +1,12 @@
+# Frozen 2026-12-20 by the integration owner under the owner's delegated approval of 2026-12-04; the owner may veto. guidance@v3 declares the guide
+# migration for V1-20 (gap G2 of v0-migration@v1). Complete copy of version 2 with the changes listed in CHANGES.md; version 2 stays frozen and is
+# superseded in full. The decisions are decisions of the integration owner, not answers of the owner; they are listed in overview.md (Decisions).
+slug = "guidance"
+kind = "feature"
+version = 3
+supersedes = "guidance@v2"
+basis = ["architecture@v1"]
+status = "frozen"
+roadmap = ["V1-20"]
+issues = []
+decisions = []

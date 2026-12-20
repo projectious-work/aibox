@@ -1,0 +1,49 @@
+{
+  "schemaVersion": "aibox.audio-scenario/v1",
+  "id": "h26-macos-acl-refuses",
+  "scope": "host",
+  "platform": "darwin",
+  "inContainer": false,
+  "flags": {},
+  "env": {},
+  "commands": [
+    "pactl",
+    "lsof",
+    "launchctl",
+    "pgrep"
+  ],
+  "files": {},
+  "probes": {
+    "pactl info": {
+      "exit": 0,
+      "stdout": "Server String: /run/user/1000/pulse/native\nServer Name: pulseaudio\nServer Version: 17.0\n",
+      "stderr": ""
+    },
+    "pactl list short modules": {
+      "exit": 1,
+      "stdout": "",
+      "stderr": "Connection failure: Access denied"
+    },
+    "ss -ltnH": {
+      "exit": 0,
+      "stdout": "LISTEN 0 32 172.17.0.1:4714 0.0.0.0:*\n",
+      "stderr": ""
+    },
+    "pactl info@tcp:127.0.0.1:4714": {
+      "exit": 1,
+      "stdout": "",
+      "stderr": "Connection failure: Connection refused"
+    },
+    "pgrep -x pulseaudio": {
+      "exit": 0,
+      "stdout": "812\n",
+      "stderr": ""
+    }
+  },
+  "expected": "diagnostics/expected/h26-macos-acl-refuses.json",
+  "expectedCalls": [
+    "pgrep -x pulseaudio",
+    "pactl list short modules",
+    "launchctl list"
+  ]
+}

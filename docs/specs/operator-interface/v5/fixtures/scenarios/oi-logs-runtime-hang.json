@@ -1,0 +1,26 @@
+{
+  "id": "oi-logs-runtime-hang",
+  "journeys": [
+    "J-OI-15",
+    "J-OI-16",
+    "J-OI-18"
+  ],
+  "kind": "runtime-logs",
+  "description": "As oi-logs-runtime, but the logs call writes nothing and waits for SIGTERM.",
+  "base": "lc:s04-up-running-no-change",
+  "logsCall": {
+    "argv": [
+      "<RUNTIME>",
+      "logs",
+      "--tail",
+      "6",
+      "--timestamps",
+      "<C1>"
+    ],
+    "stdout": "",
+    "stderr": "",
+    "exit": 0,
+    "hang": true,
+    "ignoreSigterm": false
+  }
+}

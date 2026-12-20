@@ -1,0 +1,24 @@
+{
+  "entry": {
+    "client": {
+      "feature": null,
+      "helperFeature": "ghcr.io/projectious-work/aibox-features/audio/diagnostics:1"
+    },
+    "bridge": {
+      "route": "none",
+      "server": null,
+      "host": null,
+      "port": null,
+      "hostGatewayAlias": false,
+      "portForwardIgnored": null,
+      "socketMount": false,
+      "alsaConfig": false
+    },
+    "prerequisites": [
+      "bridge-declaration"
+    ],
+    "findings": [
+      "helper_without_client"
+    ]
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "name": "audio example",
+  "image": "mcr.microsoft.com/devcontainers/base:debian-13",
+  "features": {
+    "ghcr.io/projectious-work/aibox-features/audio/voice:1": {},
+    "ghcr.io/projectious-work/aibox-features/audio/diagnostics:1": {}
+  },
+  "containerEnv": {
+    "PULSE_SERVER": "unix:/run/pulse/native",
+    "AUDIODRIVER": "pulseaudio"
+  },
+  "mounts": [
+    "source=${localEnv:XDG_RUNTIME_DIR}/pulse,target=/run/user/1000/pulse,type=bind,readonly"
+  ]
+}

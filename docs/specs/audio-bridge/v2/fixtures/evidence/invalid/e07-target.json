@@ -1,0 +1,94 @@
+{
+  "schemaVersion": "aibox.audio-bridge-host-evidence/v1",
+  "run": {
+    "target": "darwin/arm64+docker-desktop",
+    "aiboxVersion": "1.0.0-example",
+    "aiboxAudioDigest": {
+      "container": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "host": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+    },
+    "featureDigests": {
+      "audio/voice": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+      "audio/diagnostics": "sha256:2222222222222222222222222222222222222222222222222222222222222222"
+    },
+    "engine": {
+      "kind": "docker",
+      "version": "27.3.1"
+    },
+    "devcontainerCliVersion": "0.89.0",
+    "serverFlavor": "pulseaudio",
+    "serverVersion": "17.0",
+    "virtualDevices": true,
+    "operatorConfirmedDisposable": true
+  },
+  "journeys": [
+    {
+      "id": "J-AU-30",
+      "passed": true,
+      "checks": 4,
+      "failures": 0,
+      "durationSeconds": 20.5
+    },
+    {
+      "id": "J-AU-31",
+      "passed": true,
+      "checks": 5,
+      "failures": 0,
+      "durationSeconds": 20.5
+    },
+    {
+      "id": "J-AU-32",
+      "passed": true,
+      "checks": 6,
+      "failures": 0,
+      "durationSeconds": 20.5
+    },
+    {
+      "id": "J-AU-33",
+      "passed": true,
+      "checks": 7,
+      "failures": 0,
+      "durationSeconds": 20.5
+    },
+    {
+      "id": "J-AU-34",
+      "passed": true,
+      "checks": 8,
+      "failures": 0,
+      "durationSeconds": 20.5
+    },
+    {
+      "id": "J-AU-35",
+      "passed": true,
+      "checks": 9,
+      "failures": 0,
+      "durationSeconds": 20.5
+    },
+    {
+      "id": "J-AU-37",
+      "passed": true,
+      "checks": 10,
+      "failures": 0,
+      "durationSeconds": 20.5
+    }
+  ],
+  "facts": {
+    "packagesPresentWithFeature": true,
+    "helperPresentWithDiagnosticsFeature": true,
+    "helperDigestMatchesBuild": true,
+    "inputNoticeBeforeRecording": true,
+    "packagesAbsentWithoutFeature": true,
+    "audioEnvAbsentWithoutBridge": true,
+    "outputPeakObserved": true,
+    "inputClassSignal": true,
+    "socketRouteVerified": true,
+    "causesClassified": 4,
+    "hostStateUnchanged": true,
+    "journeyChangedModuleBetweenRuns": true,
+    "audioBytesStored": false,
+    "canaryFound": false,
+    "noServerStartedByProbes": true,
+    "containerStartedWithServerDown": true,
+    "disabledLeavesNoTrace": true
+  }
+}

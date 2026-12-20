@@ -1,0 +1,12 @@
+# Frozen 2026-12-20. Complete copy of version 1 with the changes of CHANGES.md; version 1 stays frozen and is superseded in full. The change is the
+# owner's decision of 2026-12-20; the freeze is made by the integration owner under the owner's delegated approval of 2026-12-04. The answers to the
+# owner questions Q1 to Q19 are in overview.md.
+slug = "audio-bridge"
+kind = "feature"
+version = 2
+supersedes = "audio-bridge@v1"
+basis = ["architecture@v1"]
+status = "frozen"
+roadmap = ["V1-14", "V1-16"]
+issues = []
+decisions = []
