@@ -47,6 +47,13 @@ func humanDoctor(result contract.Result, options Options) string {
 			}
 		}
 	}
+	for _, f := range data.Findings {
+		if f.Code == "feature.lock-current" && f.Status == doctor.NotAuthorized {
+			// DR-012: the local context never reads a registry; say where --online is meant.
+			b.WriteString("  note: --online is meant for the operator context (aibox doctor --context operator --online); the local context reads no registry.\n")
+			break
+		}
+	}
 	fmt.Fprintf(&b, "  passed: %d\n", counts[doctor.Passed])
 	fmt.Fprintf(&b, "  complete: %t\n  failed: %d, unavailable: %d, not authorized: %d, skipped: %d\n  exit: %d\n",
 		data.Complete, counts[doctor.Failed], counts[doctor.Unavailable], counts[doctor.NotAuthorized], counts[doctor.Skipped], options.Exit)
