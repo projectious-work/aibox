@@ -1,4 +1,4 @@
-"""Shared helpers of the fixture checkers of doctor@v1 and guidance@v1: schema loading, INDEX.json, traceability."""
+"""Shared helpers of the fixture checkers of doctor@v2 and guidance@v2: schema loading, INDEX.json, traceability."""
 import json
 import re
 import subprocess
@@ -19,7 +19,7 @@ def load_schemas(root, slug, version, fail):
     for p in sorted((root / "schemas").glob("*.schema.json")):
         s = json.loads(p.read_text())
         Draft202012Validator.check_schema(s)
-        want = f"https://github.com/projectious-work/aibox/blob/main/spec/{slug}/v{version}/schemas/{p.name}"
+        want = f"https://github.com/projectious-work/aibox/blob/main/docs/specs/{slug}/v{version}/schemas/{p.name}"
         if s.get("$id") != want:
             fail(f"{p.name}: $id {s.get('$id')}")
         out[p.name.removesuffix(".schema.json")] = Draft202012Validator(s, format_checker=FormatChecker())

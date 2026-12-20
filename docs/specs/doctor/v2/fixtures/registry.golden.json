@@ -1,0 +1,955 @@
+[
+  {
+    "code": "project.definition",
+    "severity": "error",
+    "scopes": [
+      "local",
+      "operator"
+    ],
+    "needs": "project",
+    "exit": 2,
+    "guide": "doctor",
+    "reasons": {
+      "missing": {
+        "status": "failed",
+        "message": "[missing] The definition file {d} does not exist."
+      },
+      "unreadable": {
+        "status": "failed",
+        "message": "[unreadable] The definition file {d} cannot be read."
+      },
+      "malformed": {
+        "status": "failed",
+        "message": "[malformed] The definition file {d} is not valid JSON with comments."
+      },
+      "not_object": {
+        "status": "failed",
+        "message": "[not_object] The definition file {d} does not hold one object."
+      }
+    },
+    "remediation": "Create or repair the Dev Container definition so that it is one valid JSON-with-comments object. Read the guide aibox://guides/v1/doctor for the steps."
+  },
+  {
+    "code": "project.build-inputs",
+    "severity": "error",
+    "scopes": [
+      "local",
+      "operator"
+    ],
+    "needs": "project",
+    "exit": 2,
+    "guide": "doctor",
+    "reasons": {
+      "missing_dockerfile": {
+        "status": "failed",
+        "message": "[missing_dockerfile] The Dockerfile {d} does not exist."
+      },
+      "missing_compose": {
+        "status": "failed",
+        "message": "[missing_compose] The Compose file {d} does not exist."
+      },
+      "missing_context": {
+        "status": "failed",
+        "message": "[missing_context] The build context {d} does not exist."
+      }
+    },
+    "remediation": "Add the Dockerfile or Compose file that the definition names, or remove the reference. Read the guide aibox://guides/v1/doctor for the steps."
+  },
+  {
+    "code": "project.legacy-v0",
+    "severity": "info",
+    "scopes": [
+      "local",
+      "operator"
+    ],
+    "needs": "project",
+    "exit": null,
+    "guide": "doctor",
+    "reasons": {
+      "present": {
+        "status": "failed",
+        "message": "[present] The v0 file {d} is present and is not read by aibox v1."
+      }
+    },
+    "remediation": "Keep the old v0 files in place; aibox v1 does not read them and does not change them. Read the guide aibox://guides/v1/doctor for the steps."
+  },
+  {
+    "code": "settings.resolve",
+    "severity": "error",
+    "scopes": [
+      "local",
+      "operator"
+    ],
+    "needs": "process",
+    "exit": 2,
+    "guide": "doctor",
+    "reasons": {
+      "malformed": {
+        "status": "failed",
+        "message": "[malformed] The settings cannot be resolved: malformed at {d}."
+      },
+      "unreadable": {
+        "status": "failed",
+        "message": "[unreadable] The settings cannot be resolved: unreadable at {d}."
+      },
+      "missing_selected_file": {
+        "status": "failed",
+        "message": "[missing_selected_file] The settings cannot be resolved: missing_selected_file at {d}."
+      },
+      "not_regular_file": {
+        "status": "failed",
+        "message": "[not_regular_file] The settings cannot be resolved: not_regular_file at {d}."
+      },
+      "duplicate_key": {
+        "status": "failed",
+        "message": "[duplicate_key] The settings cannot be resolved: duplicate_key at {d}."
+      },
+      "unknown_key": {
+        "status": "failed",
+        "message": "[unknown_key] The settings cannot be resolved: unknown_key at {d}."
+      },
+      "unsupported_version": {
+        "status": "failed",
+        "message": "[unsupported_version] The settings cannot be resolved: unsupported_version at {d}."
+      },
+      "null_value": {
+        "status": "failed",
+        "message": "[null_value] The settings cannot be resolved: null_value at {d}."
+      },
+      "invalid_value": {
+        "status": "failed",
+        "message": "[invalid_value] The settings cannot be resolved: invalid_value at {d}."
+      },
+      "unauthorized_source": {
+        "status": "failed",
+        "message": "[unauthorized_source] The settings cannot be resolved: unauthorized_source at {d}."
+      },
+      "unknown_environment_name": {
+        "status": "failed",
+        "message": "[unknown_environment_name] The settings cannot be resolved: unknown_environment_name at {d}."
+      },
+      "relative_env_file": {
+        "status": "failed",
+        "message": "[relative_env_file] The settings cannot be resolved: relative_env_file at {d}."
+      },
+      "path_escape": {
+        "status": "failed",
+        "message": "[path_escape] The settings cannot be resolved: path_escape at {d}."
+      },
+      "no_home": {
+        "status": "failed",
+        "message": "[no_home] The settings cannot be resolved: no_home at {d}."
+      },
+      "usage_error": {
+        "status": "failed",
+        "message": "[usage_error] The settings cannot be resolved: usage_error at {d}."
+      }
+    },
+    "remediation": "Correct the named setting in the layer that the finding names, then run doctor again. Read the guide aibox://guides/v1/doctor for the steps."
+  },
+  {
+    "code": "settings.shadowed",
+    "severity": "info",
+    "scopes": [
+      "local",
+      "operator"
+    ],
+    "needs": "process",
+    "exit": null,
+    "guide": "doctor",
+    "reasons": {},
+    "remediation": "No action is needed; remove the lower-layer value if it misleads you. Read the guide aibox://guides/v1/doctor for the steps."
+  },
+  {
+    "code": "customization.schema",
+    "severity": "error",
+    "scopes": [
+      "local",
+      "operator"
+    ],
+    "needs": "project",
+    "exit": 2,
+    "guide": "doctor",
+    "reasons": {
+      "invalid": {
+        "status": "failed",
+        "message": "[invalid] customizations.aibox does not match the schema at {d}."
+      }
+    },
+    "remediation": "Edit customizations.aibox so that it matches the published schema; remove the named member or fix its value. Read the guide aibox://guides/v1/doctor for the steps."
+  },
+  {
+    "code": "feature.reference",
+    "severity": "error",
+    "scopes": [
+      "local",
+      "operator"
+    ],
+    "needs": "project",
+    "exit": 2,
+    "guide": "features",
+    "reasons": {
+      "invalid_reference": {
+        "status": "failed",
+        "message": "[invalid_reference] The Feature reference {d} is not valid."
+      },
+      "local_missing": {
+        "status": "failed",
+        "message": "[local_missing] The local Feature {d} does not exist."
+      },
+      "local_escape": {
+        "status": "failed",
+        "message": "[local_escape] The local Feature {d} leaves the .devcontainer directory."
+      }
+    },
+    "remediation": "Write each Feature reference as a registry reference or as a ./ path below the .devcontainer directory, and create the named directory. Read the guide aibox://guides/v1/features for the steps."
+  },
+  {
+    "code": "feature.manifest",
+    "severity": "error",
+    "scopes": [
+      "local",
+      "operator"
+    ],
+    "needs": "project",
+    "exit": 2,
+    "guide": "features",
+    "reasons": {
+      "manifest_missing": {
+        "status": "failed",
+        "message": "[manifest_missing] The local Feature {d} has no devcontainer-feature.json."
+      },
+      "manifest_invalid": {
+        "status": "failed",
+        "message": "[manifest_invalid] The manifest of {d} is not valid."
+      },
+      "id_mismatch": {
+        "status": "failed",
+        "message": "[id_mismatch] The id in the manifest of {d} differs from its directory name."
+      },
+      "default_outside_enum": {
+        "status": "failed",
+        "message": "[default_outside_enum] An option default of {d} is outside its enum."
+      }
+    },
+    "remediation": "Give the project-local Feature a valid devcontainer-feature.json whose id equals its directory name and whose option defaults are in their enums. Read the guide aibox://guides/v1/features for the steps."
+  },
+  {
+    "code": "feature.options",
+    "severity": "error",
+    "scopes": [
+      "local",
+      "operator"
+    ],
+    "needs": "project",
+    "exit": 2,
+    "guide": "tools",
+    "reasons": {
+      "unknown_option": {
+        "status": "failed",
+        "message": "[unknown_option] The Feature {d} does not declare an option that the definition sets."
+      },
+      "wrong_type": {
+        "status": "failed",
+        "message": "[wrong_type] An option of {d} has the wrong type."
+      },
+      "value_outside_enum": {
+        "status": "failed",
+        "message": "[value_outside_enum] An option of {d} is outside its enum."
+      }
+    },
+    "remediation": "Set only the options that the Feature declares, with a value of the declared type and one of the declared enum values. Read the guide aibox://guides/v1/tools for the steps."
+  },
+  {
+    "code": "feature.dependencies",
+    "severity": "error",
+    "scopes": [
+      "local",
+      "operator"
+    ],
+    "needs": "project",
+    "exit": 2,
+    "guide": "adapt-feature",
+    "reasons": {
+      "invalid_reference": {
+        "status": "failed",
+        "message": "[invalid_reference] A dependsOn entry of {d} is not a valid reference."
+      },
+      "local_missing": {
+        "status": "failed",
+        "message": "[local_missing] A local dependency of {d} does not exist."
+      },
+      "cycle": {
+        "status": "failed",
+        "message": "[cycle] The local dependencies of {d} form a cycle."
+      }
+    },
+    "remediation": "Point each dependsOn entry at a registry reference or at a ./ Feature that exists, and remove cycles. Read the guide aibox://guides/v1/adapt-feature for the steps."
+  },
+  {
+    "code": "feature.adaptation",
+    "severity": "error",
+    "scopes": [
+      "local",
+      "operator"
+    ],
+    "needs": "project",
+    "exit": 2,
+    "guide": "adapt-feature",
+    "reasons": {
+      "catalog_enum_mismatch": {
+        "status": "failed",
+        "message": "[catalog_enum_mismatch] The versions in lib/catalog.sh and in the manifest of {d} differ."
+      },
+      "default_not_listed": {
+        "status": "failed",
+        "message": "[default_not_listed] The default version of {d} is not in its version list."
+      },
+      "digest_missing": {
+        "status": "failed",
+        "message": "[digest_missing] A version of {d} has no pinned digest for an architecture."
+      },
+      "digest_malformed": {
+        "status": "failed",
+        "message": "[digest_malformed] A pinned digest of {d} is not 64 hexadecimal digits or is the all-zero placeholder."
+      }
+    },
+    "remediation": "Make the version list in lib/catalog.sh, the enum in devcontainer-feature.json and the pinned digests in install.sh agree for every version and architecture. Read the guide aibox://guides/v1/adapt-feature for the steps."
+  },
+  {
+    "code": "feature.ownership",
+    "severity": "info",
+    "scopes": [
+      "local",
+      "operator"
+    ],
+    "needs": "project",
+    "exit": null,
+    "guide": "adapt-feature",
+    "reasons": {
+      "generated_header": {
+        "status": "failed",
+        "message": "[generated_header] The copy {d} still carries a generated-file header."
+      }
+    },
+    "remediation": "Replace the generated-file header of your copy with a note that you own the file now. Read the guide aibox://guides/v1/adapt-feature for the steps."
+  },
+  {
+    "code": "feature.lock",
+    "severity": "warning",
+    "scopes": [
+      "local",
+      "operator"
+    ],
+    "needs": "project",
+    "exit": 6,
+    "guide": "features",
+    "reasons": {
+      "lock_missing": {
+        "status": "failed",
+        "message": "[lock_missing] There is no lock file for the registry Features."
+      },
+      "lock_malformed": {
+        "status": "failed",
+        "message": "[lock_malformed] The lock file {d} is not valid."
+      },
+      "entry_missing": {
+        "status": "failed",
+        "message": "[entry_missing] The lock file has no entry for {d}."
+      },
+      "entry_stale": {
+        "status": "failed",
+        "message": "[entry_stale] The lock file has an entry for {d} that no Feature selects."
+      },
+      "digest_mismatch": {
+        "status": "failed",
+        "message": "[digest_mismatch] The lock entry of {d} differs from the pinned digest."
+      }
+    },
+    "remediation": "Create or refresh the Feature lock file with the pinned Dev Container CLI, review it, and commit it. Read the guide aibox://guides/v1/features for the steps."
+  },
+  {
+    "code": "feature.lock-current",
+    "severity": "warning",
+    "scopes": [
+      "local",
+      "operator"
+    ],
+    "needs": "network",
+    "exit": 6,
+    "guide": "features",
+    "reasons": {
+      "digest_changed": {
+        "status": "failed",
+        "message": "[digest_changed] The registry digest of {d} differs from the lock file."
+      },
+      "registry_unreachable": {
+        "status": "unavailable",
+        "message": "[registry_unreachable] The registry of {d} did not answer."
+      },
+      "registry_auth_required": {
+        "status": "unavailable",
+        "message": "[registry_auth_required] The registry of {d} needs authentication, which doctor never uses."
+      }
+    },
+    "remediation": "Review the changed registry digest and refresh the Feature lock file if you accept it. Read the guide aibox://guides/v1/features for the steps."
+  },
+  {
+    "code": "assets.mount-sources",
+    "severity": "warning",
+    "scopes": [
+      "local",
+      "operator"
+    ],
+    "needs": "project",
+    "exit": 6,
+    "guide": "doctor",
+    "reasons": {
+      "source_missing": {
+        "status": "failed",
+        "message": "[source_missing] The mount source {d} does not exist."
+      }
+    },
+    "remediation": "Create the missing source path of the mount, or remove the mount from the definition. Read the guide aibox://guides/v1/doctor for the steps."
+  },
+  {
+    "code": "audio.delegated",
+    "severity": "info",
+    "scopes": [
+      "local",
+      "operator"
+    ],
+    "needs": "project",
+    "exit": null,
+    "guide": "audio",
+    "reasons": {
+      "delegated": {
+        "status": "failed",
+        "message": "[delegated] The audio Feature {d} is selected; audio checks belong to the audio helper."
+      }
+    },
+    "remediation": "Run the audio checks of the audio helper inside the workspace; doctor reads no audio device. Read the guide aibox://guides/v1/audio for the steps."
+  },
+  {
+    "code": "harness.launch_config_invalid",
+    "severity": "warning",
+    "scopes": [
+      "local",
+      "operator"
+    ],
+    "needs": "project",
+    "exit": 6,
+    "guide": "harnesses",
+    "reasons": {
+      "reported": {
+        "status": "failed",
+        "message": "[reported] The harness state reports launch_config_invalid."
+      }
+    },
+    "remediation": "The harnesses section does not match its schema and was ignored. See the harness guide for the exact edit. Read the guide aibox://guides/v1/harnesses for the steps."
+  },
+  {
+    "code": "harness.harness_invalid_id",
+    "severity": "warning",
+    "scopes": [
+      "local",
+      "operator"
+    ],
+    "needs": "project",
+    "exit": 6,
+    "guide": "harnesses",
+    "reasons": {
+      "reported": {
+        "status": "failed",
+        "message": "[reported] The harness state reports harness_invalid_id."
+      }
+    },
+    "remediation": "An identifier in the harness order or launch list is not valid. See the harness guide for the exact edit. Read the guide aibox://guides/v1/harnesses for the steps."
+  },
+  {
+    "code": "harness.harness_not_in_catalog",
+    "severity": "warning",
+    "scopes": [
+      "local",
+      "operator"
+    ],
+    "needs": "project",
+    "exit": 6,
+    "guide": "harnesses",
+    "reasons": {
+      "reported": {
+        "status": "failed",
+        "message": "[reported] The harness state reports harness_not_in_catalog."
+      }
+    },
+    "remediation": "A harness identifier is valid but is not in the catalog. See the harness guide for the exact edit. Read the guide aibox://guides/v1/harnesses for the steps."
+  },
+  {
+    "code": "harness.launch_requested_not_installed",
+    "severity": "warning",
+    "scopes": [
+      "local",
+      "operator"
+    ],
+    "needs": "project",
+    "exit": 6,
+    "guide": "harnesses",
+    "reasons": {
+      "reported": {
+        "status": "failed",
+        "message": "[reported] The harness state reports launch_requested_not_installed."
+      }
+    },
+    "remediation": "A requested harness has no selected Feature. See the harness guide for the exact edit. Read the guide aibox://guides/v1/harnesses for the steps."
+  },
+  {
+    "code": "harness.installed_not_launched",
+    "severity": "info",
+    "scopes": [
+      "local",
+      "operator"
+    ],
+    "needs": "project",
+    "exit": null,
+    "guide": "harnesses",
+    "reasons": {
+      "reported": {
+        "status": "failed",
+        "message": "[reported] The harness state reports installed_not_launched."
+      }
+    },
+    "remediation": "A harness Feature is selected but not requested. See the harness guide for the exact edit. Read the guide aibox://guides/v1/harnesses for the steps."
+  },
+  {
+    "code": "harness.order_entry_disabled",
+    "severity": "info",
+    "scopes": [
+      "local",
+      "operator"
+    ],
+    "needs": "project",
+    "exit": null,
+    "guide": "harnesses",
+    "reasons": {
+      "reported": {
+        "status": "failed",
+        "message": "[reported] The harness state reports order_entry_disabled."
+      }
+    },
+    "remediation": "A harness is in the order with enabled false. See the harness guide for the exact edit. Read the guide aibox://guides/v1/harnesses for the steps."
+  },
+  {
+    "code": "harness.host_only_no_pane",
+    "severity": "info",
+    "scopes": [
+      "local",
+      "operator"
+    ],
+    "needs": "project",
+    "exit": null,
+    "guide": "harnesses",
+    "reasons": {
+      "reported": {
+        "status": "failed",
+        "message": "[reported] The harness state reports host_only_no_pane."
+      }
+    },
+    "remediation": "A host-only harness never has a pane. See the harness guide for the exact edit. Read the guide aibox://guides/v1/harnesses for the steps."
+  },
+  {
+    "code": "harness.version_unsupported",
+    "severity": "warning",
+    "scopes": [
+      "local",
+      "operator"
+    ],
+    "needs": "project",
+    "exit": 6,
+    "guide": "harnesses",
+    "reasons": {
+      "reported": {
+        "status": "failed",
+        "message": "[reported] The harness state reports version_unsupported."
+      }
+    },
+    "remediation": "The harness version option is not the pinned version. See the harness guide for the exact edit. Read the guide aibox://guides/v1/harnesses for the steps."
+  },
+  {
+    "code": "harness.home_user_unknown",
+    "severity": "info",
+    "scopes": [
+      "local",
+      "operator"
+    ],
+    "needs": "project",
+    "exit": null,
+    "guide": "harnesses",
+    "reasons": {
+      "reported": {
+        "status": "failed",
+        "message": "[reported] The harness state reports home_user_unknown."
+      }
+    },
+    "remediation": "The definition names no valid remote or container user. See the harness guide for the exact edit. Read the guide aibox://guides/v1/harnesses for the steps."
+  },
+  {
+    "code": "harness.home_not_persistent",
+    "severity": "warning",
+    "scopes": [
+      "local",
+      "operator"
+    ],
+    "needs": "project",
+    "exit": 6,
+    "guide": "harnesses",
+    "reasons": {
+      "reported": {
+        "status": "failed",
+        "message": "[reported] The harness state reports home_not_persistent."
+      }
+    },
+    "remediation": "No mount persists the home directory. See the harness guide for the exact edit. Read the guide aibox://guides/v1/harnesses for the steps."
+  },
+  {
+    "code": "harness.home_not_inspected",
+    "severity": "info",
+    "scopes": [
+      "local",
+      "operator"
+    ],
+    "needs": "project",
+    "exit": null,
+    "guide": "harnesses",
+    "reasons": {
+      "reported": {
+        "status": "failed",
+        "message": "[reported] The harness state reports home_not_inspected."
+      }
+    },
+    "remediation": "The home mount cannot be read from a Compose definition. See the harness guide for the exact edit. Read the guide aibox://guides/v1/harnesses for the steps."
+  },
+  {
+    "code": "harness.home_read_only",
+    "severity": "warning",
+    "scopes": [
+      "local",
+      "operator"
+    ],
+    "needs": "project",
+    "exit": 6,
+    "guide": "harnesses",
+    "reasons": {
+      "reported": {
+        "status": "failed",
+        "message": "[reported] The harness state reports home_read_only."
+      }
+    },
+    "remediation": "The home mount is read-only. See the harness guide for the exact edit. Read the guide aibox://guides/v1/harnesses for the steps."
+  },
+  {
+    "code": "harness.sensitive_request_present",
+    "severity": "warning",
+    "scopes": [
+      "local",
+      "operator"
+    ],
+    "needs": "project",
+    "exit": 6,
+    "guide": "harnesses",
+    "reasons": {
+      "reported": {
+        "status": "failed",
+        "message": "[reported] The harness state reports sensitive_request_present."
+      }
+    },
+    "remediation": "The definition asks for sensitive delivery. See the harness guide for the exact edit. Read the guide aibox://guides/v1/harnesses for the steps."
+  },
+  {
+    "code": "harness.binary_missing",
+    "severity": "warning",
+    "scopes": [
+      "local"
+    ],
+    "needs": "container",
+    "exit": 6,
+    "guide": "harnesses",
+    "reasons": {
+      "reported": {
+        "status": "failed",
+        "message": "[reported] The harness state reports binary_missing."
+      }
+    },
+    "remediation": "A selected harness executable is absent. See the harness guide for the exact edit. Read the guide aibox://guides/v1/harnesses for the steps."
+  },
+  {
+    "code": "harness.binary_not_executable",
+    "severity": "warning",
+    "scopes": [
+      "local"
+    ],
+    "needs": "container",
+    "exit": 6,
+    "guide": "harnesses",
+    "reasons": {
+      "reported": {
+        "status": "failed",
+        "message": "[reported] The harness state reports binary_not_executable."
+      }
+    },
+    "remediation": "A harness executable is not an executable regular file. See the harness guide for the exact edit. Read the guide aibox://guides/v1/harnesses for the steps."
+  },
+  {
+    "code": "harness.binary_version_mismatch",
+    "severity": "warning",
+    "scopes": [
+      "local"
+    ],
+    "needs": "container",
+    "exit": 6,
+    "guide": "harnesses",
+    "reasons": {
+      "reported": {
+        "status": "failed",
+        "message": "[reported] The harness state reports binary_version_mismatch."
+      }
+    },
+    "remediation": "A harness reports a version other than its pin. See the harness guide for the exact edit. Read the guide aibox://guides/v1/harnesses for the steps."
+  },
+  {
+    "code": "harness.home_copy_present",
+    "severity": "info",
+    "scopes": [
+      "local"
+    ],
+    "needs": "container",
+    "exit": null,
+    "guide": "harnesses",
+    "reasons": {
+      "reported": {
+        "status": "failed",
+        "message": "[reported] The harness state reports home_copy_present."
+      }
+    },
+    "remediation": "A file named like a harness executable exists in the home bin directory. See the harness guide for the exact edit. Read the guide aibox://guides/v1/harnesses for the steps."
+  },
+  {
+    "code": "harness.runtime_endpoint_visible",
+    "severity": "warning",
+    "scopes": [
+      "local"
+    ],
+    "needs": "container",
+    "exit": 6,
+    "guide": "harnesses",
+    "reasons": {
+      "reported": {
+        "status": "failed",
+        "message": "[reported] The harness state reports runtime_endpoint_visible."
+      }
+    },
+    "remediation": "A container runtime endpoint is visible inside the workspace. See the harness guide for the exact edit. Read the guide aibox://guides/v1/harnesses for the steps."
+  },
+  {
+    "code": "workspace.markers",
+    "severity": "warning",
+    "scopes": [
+      "local"
+    ],
+    "needs": "container",
+    "exit": 6,
+    "guide": "tmux-header",
+    "reasons": {
+      "marker_missing": {
+        "status": "failed",
+        "message": "[marker_missing] The marker of the Feature {d} is missing."
+      },
+      "marker_incompatible": {
+        "status": "failed",
+        "message": "[marker_incompatible] The marker of the Feature {d} names an incompatible version."
+      }
+    },
+    "remediation": "Rebuild the workspace so that the Feature markers appear, then run doctor again. Read the guide aibox://guides/v1/tmux-header for the steps."
+  },
+  {
+    "code": "workspace.refresh-pending",
+    "severity": "warning",
+    "scopes": [
+      "local"
+    ],
+    "needs": "container",
+    "exit": 6,
+    "guide": "tmux-header",
+    "reasons": {
+      "not_rendered": {
+        "status": "failed",
+        "message": "[not_rendered] The managed files have not been rendered."
+      }
+    },
+    "remediation": "Run `aibox refresh` inside the workspace to render the managed files. Read the guide aibox://guides/v1/tmux-header for the steps."
+  },
+  {
+    "code": "feature.installed",
+    "severity": "warning",
+    "scopes": [
+      "local"
+    ],
+    "needs": "container",
+    "exit": 6,
+    "guide": "tools",
+    "reasons": {
+      "not_installed": {
+        "status": "failed",
+        "message": "[not_installed] The selected Feature {d} has no install marker."
+      }
+    },
+    "remediation": "Rebuild the workspace so that the selected Feature is installed. Read the guide aibox://guides/v1/tools for the steps."
+  },
+  {
+    "code": "diagnostics.resource-pressure",
+    "severity": "warning",
+    "scopes": [
+      "local"
+    ],
+    "needs": "container",
+    "exit": 6,
+    "guide": "doctor",
+    "reasons": {
+      "threshold_exceeded": {
+        "status": "failed",
+        "message": "[threshold_exceeded] A resource threshold is exceeded: {d}."
+      }
+    },
+    "remediation": "Stop the processes that use the named resource, or raise the threshold in customizations.aibox.diagnostics. Read the guide aibox://guides/v1/doctor for the steps."
+  },
+  {
+    "code": "runtime.devcontainer-cli",
+    "severity": "error",
+    "scopes": [
+      "operator"
+    ],
+    "needs": "host",
+    "exit": 4,
+    "guide": "lifecycle",
+    "reasons": {
+      "missing": {
+        "status": "failed",
+        "message": "[missing] The Dev Container CLI launcher is missing."
+      },
+      "version_mismatch": {
+        "status": "failed",
+        "message": "[version_mismatch] The Dev Container CLI is not the pinned version."
+      }
+    },
+    "remediation": "Install the pinned Dev Container CLI launcher that the operator policy names. Read the guide aibox://guides/v1/lifecycle for the steps."
+  },
+  {
+    "code": "runtime.engine",
+    "severity": "error",
+    "scopes": [
+      "operator"
+    ],
+    "needs": "host",
+    "exit": 4,
+    "guide": "lifecycle",
+    "reasons": {
+      "engine_unreachable": {
+        "status": "failed",
+        "message": "[engine_unreachable] The container engine does not answer."
+      }
+    },
+    "remediation": "Start the container engine that the operator policy names, or correct the policy. Read the guide aibox://guides/v1/lifecycle for the steps."
+  },
+  {
+    "code": "runtime.endpoint",
+    "severity": "error",
+    "scopes": [
+      "operator"
+    ],
+    "needs": "host",
+    "exit": 3,
+    "guide": "authority",
+    "reasons": {
+      "fingerprint_changed": {
+        "status": "failed",
+        "message": "[fingerprint_changed] The engine endpoint differs from the policy fingerprint."
+      }
+    },
+    "remediation": "Ask the operator to review the engine endpoint and update the policy fingerprint. Read the guide aibox://guides/v1/authority for the steps."
+  },
+  {
+    "code": "environment.state",
+    "severity": "error",
+    "scopes": [
+      "operator"
+    ],
+    "needs": "host",
+    "exit": 2,
+    "guide": "lifecycle",
+    "reasons": {
+      "ambiguous": {
+        "status": "failed",
+        "message": "[ambiguous] More than one environment matches the project."
+      }
+    },
+    "remediation": "Inspect the environment and remove the duplicate; aibox acts on one exact environment only. Read the guide aibox://guides/v1/lifecycle for the steps."
+  },
+  {
+    "code": "environment.drift",
+    "severity": "warning",
+    "scopes": [
+      "operator"
+    ],
+    "needs": "host",
+    "exit": 6,
+    "guide": "lifecycle",
+    "reasons": {
+      "input_changed": {
+        "status": "failed",
+        "message": "[input_changed] The environment was built from other inputs than the current definition."
+      }
+    },
+    "remediation": "Rebuild the environment so that it matches the current definition. Read the guide aibox://guides/v1/lifecycle for the steps."
+  },
+  {
+    "code": "operation.records",
+    "severity": "warning",
+    "scopes": [
+      "operator"
+    ],
+    "needs": "host",
+    "exit": 6,
+    "guide": "lifecycle",
+    "reasons": {
+      "interrupted": {
+        "status": "failed",
+        "message": "[interrupted] An interrupted operation {d} is recorded."
+      }
+    },
+    "remediation": "Inspect the interrupted operation and follow its recorded next action. Read the guide aibox://guides/v1/lifecycle for the steps."
+  },
+  {
+    "code": "credential.source",
+    "severity": "warning",
+    "scopes": [
+      "operator"
+    ],
+    "needs": "host",
+    "exit": 6,
+    "guide": "authority",
+    "reasons": {
+      "missing": {
+        "status": "failed",
+        "message": "[missing] The credential source {d} does not exist."
+      },
+      "unreadable": {
+        "status": "failed",
+        "message": "[unreadable] The credential source {d} exists but this user cannot read it."
+      },
+      "unknown": {
+        "status": "unavailable",
+        "message": "[unknown] The credential source {d} cannot be seen from here."
+      }
+    },
+    "remediation": "Create the missing credential source or fix its permissions; doctor never reads or validates the secret. Read the guide aibox://guides/v1/authority for the steps."
+  }
+]

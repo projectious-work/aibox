@@ -1,0 +1,13 @@
+{
+  "schemaVersion": "aibox.doctor-case/v1",
+  "id": "c04-definition-malformed",
+  "description": "A definition that is not JSON with comments.",
+  "context": "local",
+  "project": "projects/malformed",
+  "request": {
+    "offline": true
+  },
+  "facts": {
+    "inContainer": false
+  }
+}
