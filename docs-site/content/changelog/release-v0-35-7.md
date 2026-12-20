@@ -1,21 +1,17 @@
 ---
-title: "v0.35.7 (unreleased) — Untrusted directories run no program in Yazi and tmux; background-work dot; tool updates"
+title: "v0.35.7 — Untrusted directories run no program in Yazi and tmux; background-work dot; tool updates"
 description: "Hovering or opening a directory in the workspace no longer starts programs that the directory's git configuration names, Claude's background work keeps the dot in the tab title, Vim ignores modelines, and all curated tools are at their latest stable release."
 date: 2026-12-20
 author: "projectious.work"
 tags: [release]
-draft: true
 ---
-
-<!-- Unreleased: the v0.35.7 release commit sets the date, removes
-`draft: true` and drops "(unreleased)" from the title. -->
 
 v0.35.7 closes two ways in which a directory that you only hover or open in
 the workspace (for example a freshly cloned or downloaded one) could run a
 program, keeps the attention dot while Claude's background work runs, makes
 two more previews and editors safe for files that you did not write, fixes
-four broken screenshots in the documentation and brings every curated tool and
-dependency to its latest stable release.
+four broken screenshots in the documentation and brings nearly every curated tool
+and dependency to its latest stable release (the exceptions are listed below).
 
 ## Fixed
 
