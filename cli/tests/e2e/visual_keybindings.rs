@@ -94,14 +94,14 @@ if [ ! -f "$tmux_conf" ]; then
 fi
 tmux kill-session -t "{session}" >/dev/null 2>&1 || true
 (
-  for _ in $(seq 1 50); do
+  for _ in $(seq 1 250); do
     tmux has-session -t "{session}" >/dev/null 2>&1 && break
     sleep 0.1
   done
   wait_for_pane_command() {{
     target="$1"
     shift
-    for _ in $(seq 1 50); do
+    for _ in $(seq 1 250); do
       current="$(tmux display-message -p -t "$target" '#{{pane_current_command}}' 2>/dev/null || true)"
       for expected in "$@"; do
         if [ "$current" = "$expected" ]; then
@@ -119,7 +119,7 @@ tmux kill-session -t "{session}" >/dev/null 2>&1 || true
     target="$1"
     pattern="$2"
     output="$3"
-    for _ in $(seq 1 50); do
+    for _ in $(seq 1 250); do
       tmux capture-pane -p -t "$target" > "$output" 2>/dev/null || true
       grep -qF "$pattern" "$output" && return 0
       sleep 0.1
@@ -537,7 +537,7 @@ fn visual_kb_vim_leader_w_saves_file() {
     let actions = format!(
         r#"  wait_for_pane_command "{test_name}:1.1" vim nvim
   tmux send-keys -t "{test_name}:1.1" "A edited" Escape " w"
-  for _ in $(seq 1 50); do
+  for _ in $(seq 1 250); do
     grep -qF 'edited' "{ws}/save_me.rs" && break
     sleep 0.1
   done
@@ -575,7 +575,7 @@ fn visual_kb_vim_leader_x_writes_and_quits_vim() {
     let actions = format!(
         r#"  wait_for_pane_command "{test_name}:1.1" vim nvim
   tmux send-keys -t "{test_name}:1.1" "A // saved" Escape " x"
-  for _ in $(seq 1 50); do
+  for _ in $(seq 1 250); do
     pane_cmd="$(tmux display-message -p -t "{test_name}:1.1" '#{{pane_current_command}}' 2>/dev/null || true)"
     [ "$pane_cmd" != "vim" ] && [ "$pane_cmd" != "nvim" ] && break
     sleep 0.1

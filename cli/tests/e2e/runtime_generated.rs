@@ -237,7 +237,7 @@ tmux() {{
 tmux_conf="$HOME/.tmux.conf"
 [ -f "$tmux_conf" ] || tmux_conf="$HOME/.config/tmux/tmux.conf"
 (
-  for _ in $(seq 1 50); do
+  for _ in $(seq 1 250); do
     tmux has-session -t {test_name} >/dev/null 2>&1 && break
     sleep 0.1
   done

@@ -476,7 +476,9 @@ if [ ! -x "$layout_script" ]; then
 fi
 tmux kill-session -t "{session}" >/dev/null 2>&1 || true
 (
-  for _ in $(seq 1 50); do
+  # A loaded machine needs more than five seconds for the generated layout; giving up leaves the recording
+  # attached until its own limit and the test without its files.
+  for _ in $(seq 1 250); do
     tmux has-session -t "{session}" >/dev/null 2>&1 && break
     sleep 0.1
   done
