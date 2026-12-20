@@ -122,6 +122,8 @@ CGO_ENABLED=0 go build -trimpath -o "$suite_aibox" ./cmd/aibox
 v0_port_commit="$(git -C "$v0_dir" rev-parse HEAD)"
 suite_repo="$evidence_dir/suite-repo"
 git clone -q --no-hardlinks . "$suite_repo"
+# In the clone, origin/main would be the local branch main of this checkout, which may be old. J-DM-01 means the published main.
+git -C "$suite_repo" fetch -q "$repo_root" '+refs/remotes/origin/main:refs/remotes/origin/main'
 git -C "$suite_repo" fetch -q "$v0_dir" "$v0_port_commit:refs/heads/v0-port"
 suite_args=(--docs-matrix scripts/docs-matrix --aibox "$suite_aibox" --evidence "$evidence_dir/acceptance" --repo "$suite_repo" --lts0-commit "$v0_port_commit"
   --node "$(command -v node)" --hugo "$(command -v hugo)" --go "$(command -v go)" --npm "$(command -v npm)")

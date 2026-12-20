@@ -114,7 +114,7 @@ def j01(t: T) -> None:
         for row in inv["inventory"]:
             t.check(row.get("disposition") in ("preserved", "changed", "dropped", "new") and row.get("reason"), f"row {row['id']} has a disposition and a reason", reqs="RV-110")
             t.check(set(row.get("requirements", [])) <= req_ids, f"row {row['id']} cites existing requirements", reqs=["RV-110", "RV-111"])
-        ref_ = inv["ref"]
+        ref_ = inv["commit"]    # the recorded commit; the branch inv["ref"] moves with every v0 fix
         if subprocess.run(["git", "rev-parse", "--verify", f"{ref_}^{{commit}}"], cwd=repo, capture_output=True).returncode == 0:
             for s in inv["sources"]:
                 got = subprocess.run(["git", "rev-parse", f"{ref_}:{s['path']}"], cwd=repo, capture_output=True, text=True).stdout.strip()

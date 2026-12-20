@@ -337,7 +337,8 @@ def j11(ctx: Ctx):
     aibox = ctx.aibox()
     home = ctx.tmp("home")
     work = ctx.tmp("w")
-    oi = repo / "docs/specs/operator-interface/v1"
+    # the registries of the latest frozen version: later phases add tools, audio adds none
+    oi = repo / "docs/specs/operator-interface/v3"
     # (a) registries
     for context in ("knowledge", "local"):
         want = json.loads((oi / f"fixtures/registry/{context}.json").read_text())
