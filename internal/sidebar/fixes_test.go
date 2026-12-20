@@ -31,7 +31,7 @@ func TestFreshnessBoundariesOfARedraw(t *testing.T) { // mutant V06 and its neig
 	row := HarnessRow{PaneID: "%1", State: "working", AgeSeconds: &age, Metrics: HarnessMetrics{Context: ctx}}
 	s := Snapshot{GeneratedAt: ISO(1000), Harnesses: []HarnessRow{row}}
 	type at struct {
-		delta                                            int64
+		delta                                           int64
 		collStale, rowStale, metricStale, metricExpired bool
 	}
 	for _, c := range []at{

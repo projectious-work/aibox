@@ -185,7 +185,7 @@ func TestSidebarEndsWithTheLastOtherPane(t *testing.T) { // SB-123, m4
 		}
 	}
 	f.tmux("kill-pane", "-t", other)
-		time.Sleep(2500 * time.Millisecond)
+	time.Sleep(2500 * time.Millisecond)
 	if f.sidebarPane(win) == nil {
 		t.Fatal("the sidebar ended while another pane was left")
 	}
