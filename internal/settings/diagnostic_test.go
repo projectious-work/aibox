@@ -39,3 +39,70 @@ func (w *world) diagnose() Diagnostic {
 	}
 	return Load(w.fs, request).ResolveDiagnostic(ReadProject(w.project))
 }
+
+// m28 (settings.failureOrder): with two defective layers the diagnostic names the first in the order system, user,
+// project, environment file, environment, invocation, not the last.
+func TestFirstDefectInTheOrderOfTheLayersIsReported(t *testing.T) {
+	w := newWorld(t)
+	w.setSystem(`{"schemaVersion":"1","operatorPolicy":{}}`)        // unknown_key in the system file
+	w.writeUser(`{"schemaVersion":"1","logging":{"verbose":true}}`) // unknown_key in the user file
+	w.request.Flags = []Flag{{"--log-file", "/outside/aibox.log"}}  // a defect of the invocation
+	diagnostic := w.diagnose()
+	if diagnostic.Failure == nil || diagnostic.Failure.Layer != System || diagnostic.Failure.Reason != UnknownKey {
+		t.Fatalf("%+v", diagnostic.Failure)
+	}
+	if diagnostic.Fatal != nil {
+		t.Fatalf("a defect inside a file is not a defect of the selection: %+v", diagnostic.Fatal)
+	}
+	w = newWorld(t)
+	w.writeUser(`{"schemaVersion":"1","logging":{"verbose":true}}`)
+	w.request.Flags = []Flag{{"--log-file", "/outside/aibox.log"}}
+	if diagnostic = w.diagnose(); diagnostic.Failure == nil || diagnostic.Failure.Layer != User {
+		t.Fatalf("%+v", diagnostic.Failure)
+	}
+}
+
+// m29: a --settings-file or --env-file that does not select a readable regular file fails the command; the other
+// defects are findings.
+func TestDefectOfTheSelectionOfAFileIsFatal(t *testing.T) {
+	w := newWorld(t)
+	w.request.SettingsFile, w.request.SettingsFileGiven = "missing.json", true
+	diagnostic := w.diagnose()
+	if diagnostic.Fatal == nil || diagnostic.Fatal.Reason != MissingSelectedFile || diagnostic.Resolved != nil {
+		t.Fatalf("%+v", diagnostic)
+	}
+	w = newWorld(t)
+	w.request.EnvFiles = []string{"missing.env"}
+	if diagnostic = w.diagnose(); diagnostic.Fatal == nil || diagnostic.Fatal.Reason != MissingSelectedFile {
+		t.Fatalf("%+v", diagnostic)
+	}
+	w = newWorld(t)
+	w.request.EnvFiles = []string{"."}
+	if diagnostic = w.diagnose(); diagnostic.Fatal == nil || diagnostic.Fatal.Reason != NotRegularFile {
+		t.Fatalf("%+v", diagnostic)
+	}
+}
+
+// m30: a rejected layer is left out as a whole, for a file layer and for the environment layer alike: the keys
+// that it holds keep their built-in value even where another key of the same layer is valid.
+func TestRejectedLayerIsLeftOutForEveryLayerKind(t *testing.T) {
+	w := newWorld(t)
+	w.writeUser(`{"schemaVersion":"1","output":{"color":"always"},"logging":{"verbose":true}}`)
+	diagnostic := w.diagnose()
+	if diagnostic.Failure == nil || diagnostic.Resolved == nil {
+		t.Fatalf("%+v", diagnostic)
+	}
+	if got := diagnostic.Resolved.Get(OutputColor).Layer; got != BuiltIn {
+		t.Errorf("output.color of a rejected user file comes from %v", got)
+	}
+	w = newWorld(t)
+	w.env["AIBOX_OUTPUT_COLOR"] = "always"
+	w.env["AIBOX_NOPE"] = "1"
+	diagnostic = w.diagnose()
+	if diagnostic.Failure == nil || diagnostic.Failure.Layer != Environment {
+		t.Fatalf("%+v", diagnostic.Failure)
+	}
+	if got := diagnostic.Resolved.Get(OutputColor).Layer; got != BuiltIn {
+		t.Errorf("output.color of a rejected environment comes from %v", got)
+	}
+}

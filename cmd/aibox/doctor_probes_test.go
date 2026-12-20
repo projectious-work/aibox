@@ -176,3 +176,15 @@ func TestDriftWithoutACreationRecordIsUnavailable(t *testing.T) {
 	expect(t, got, "environment.state", "passed", "ok")
 	expect(t, got, "environment.drift", "unavailable", "probe_failed")
 }
+
+// m38: an endpoint that is not a unix socket is not the endpoint of the policy, whatever its fingerprint.
+func TestEndpointThatIsNotAUnixSocketIsChanged(t *testing.T) {
+	box := &probeBox{answers: map[string]func(context.Context) (process.Output, error){
+		"context inspect": func(context.Context) (process.Output, error) {
+			return process.Output{Stdout: "tcp://127.0.0.1:2375\n"}, nil
+		},
+	}}
+	got, _, _ := operatorFindings(t, box, 0, nil)
+	expect(t, got, "runtime.endpoint", "failed", "fingerprint_changed")
+	expect(t, got, "environment.state", "skipped", "prerequisite_failed")
+}

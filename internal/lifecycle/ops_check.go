@@ -58,19 +58,11 @@ func (f *flow) checkEnvironment() *contract.Result {
 	if f.ctx.Err() != nil && (errors.Is(f.ctx.Err(), context.Canceled) || len(run.Data.Findings) == 0) {
 		return f.fromError(f.ctx.Err())
 	}
-	run.Data = redactData(redactor, run.Data)
+	run.Data = doctorfacts.Redact(redactor, run.Data)
 	if f.s.cfg.Events != nil {
 		doctorfacts.Emit(f.s.cfg.Events.Emit, contract.CheckEnvironment, f.req.Initiator, run.Data, run.Exit)
 	}
 	return f.ok(contract.Succeeded, run.Data, nil)
-}
-
-func redactData(redactor *redact.Redactor, data doctor.Data) doctor.Data {
-	for i := range data.Findings {
-		f := &data.Findings[i]
-		f.Message, f.Path = redactor.All(f.Message), redactor.All(f.Path)
-	}
-	return data
 }
 
 func envValue(environ []string, name string) string {

@@ -2,6 +2,8 @@ package doctor
 
 import (
 	"fmt"
+	"os"
+	"path/filepath"
 	"sort"
 	"strings"
 	"testing"
@@ -362,5 +364,54 @@ func TestInstalledOnlyWhereTheRecordIsDefined(t *testing.T) {
 	}
 	if f := run(false); len(f) != 1 || f[0].Status != Skipped || !strings.HasPrefix(f[0].Message, "[not_applicable]") {
 		t.Fatalf("%+v", f)
+	}
+}
+
+// m11: a reference pinned by digest whose lock entry names another digest is digest_mismatch.
+func TestPinnedDigestThatTheLockDoesNotHold(t *testing.T) {
+	pinned := "ghcr.io/example/feat/tool@sha256:" + strings.Repeat("a", 64)
+	resolved := func(digest string) string {
+		return `{"features":{"` + pinned + `":{"version":"1","resolved":"ghcr.io/example/feat/tool@sha256:` + digest + `","integrity":"sha256:` + digest + `"}}}`
+	}
+	for name, c := range map[string]struct {
+		lock string
+		want string
+	}{"same": {resolved(strings.Repeat("a", 64)), "passed"}, "other": {resolved(strings.Repeat("b", 64)), "digest_mismatch"}} {
+		p := memProject{dc + "devcontainer.json": definition(pinned), dc + "devcontainer-lock.json": c.lock}
+		got := findings(t, Request{Context: ContextLocal, Offline: true}, p)["feature.lock"]
+		if len(got) != 1 || got[0].Status != Passed && !strings.HasPrefix(got[0].Message, "["+c.want+"]") || c.want == "passed" && got[0].Status != Passed {
+			t.Errorf("%s: %+v", name, got)
+		}
+	}
+}
+
+// m06: a Feature directory that is a link out of the project is local_escape, a missing one is local_missing.
+func TestLocalFeatureLinkOutOfTheProject(t *testing.T) {
+	parent := canonical(t)
+	root := filepath.Join(parent, "p")
+	outside := filepath.Join(parent, "outside")
+	for _, d := range []string{filepath.Join(root, ".devcontainer", "features"), outside} {
+		if err := os.MkdirAll(d, 0o755); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := os.Symlink(outside, filepath.Join(root, ".devcontainer", "features", "escape")); err != nil {
+		t.Fatal(err)
+	}
+	def := `{"features":{"./features/escape":{},"./features/absent":{},"../outside":{}}}`
+	if err := os.WriteFile(filepath.Join(root, ".devcontainer", "devcontainer.json"), []byte(def), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	want := map[string]string{"./features/escape": "[local_escape", "./features/absent": "[local_missing", "../outside": "[local_escape"}
+	for ref, reason := range want {
+		found := false
+		for _, f := range Run(Request{Context: ContextLocal, Offline: true, Checks: []string{"feature.reference"}}, NewOSProject(root), plainFacts{}).Data.Findings {
+			if strings.Contains(f.Message, ref+" ") && strings.HasPrefix(f.Message, reason+"]") {
+				found = true
+			}
+		}
+		if !found {
+			t.Errorf("%s: want %s", ref, reason)
+		}
 	}
 }

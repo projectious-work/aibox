@@ -80,3 +80,16 @@ func Emit(emit func(logging.Event), operation contract.Operation, initiator stri
 		Fields: map[string]string{"findings": strconv.Itoa(len(data.Findings)), "failed": strconv.Itoa(failed),
 			"complete": strconv.FormatBool(data.Complete), "exit": strconv.Itoa(exit)}})
 }
+
+// Redact passes every message and path of a result through the redaction of settings-and-logging@v1: the one
+// walk of the use case of the context local and of the context operator. A nil redactor leaves the data.
+func Redact(redactor *redact.Redactor, data doctor.Data) doctor.Data {
+	if redactor == nil {
+		return data
+	}
+	for i := range data.Findings {
+		f := &data.Findings[i]
+		f.Message, f.Path = redactor.All(f.Message), redactor.All(f.Path)
+	}
+	return data
+}

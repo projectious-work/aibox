@@ -142,12 +142,5 @@ func (d Doctor) check(ctx context.Context, diagnostic settings.Diagnostic, reque
 
 // Redacted passes every message and path of a result through the redaction of settings-and-logging@v1.
 func Redacted(redactor *redact.Redactor, data doctor.Data) doctor.Data {
-	if redactor == nil {
-		return data
-	}
-	for i := range data.Findings {
-		f := &data.Findings[i]
-		f.Message, f.Path = redactor.All(f.Message), redactor.All(f.Path)
-	}
-	return data
+	return doctorfacts.Redact(redactor, data)
 }

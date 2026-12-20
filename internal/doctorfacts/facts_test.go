@@ -1,11 +1,16 @@
 package doctorfacts
 
 import (
+	"crypto/sha256"
+	"encoding/hex"
+	"encoding/json"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 
 	"github.com/projectious-work/aibox/internal/doctor"
+	"github.com/projectious-work/aibox/internal/project"
 )
 
 // doctor@v3 testSeams inContainer: "create <root>/.dockerenv". Nothing else (not /run/.containerenv, not cgroup
@@ -117,5 +122,26 @@ func TestOwnContainer(t *testing.T) {
 	}
 	if (&Facts{Root: root}).OwnContainer(nil) {
 		t.Fatal("no project root")
+	}
+}
+
+// m41 (DR-052): the digest of a project whose definition cannot be read is the digest of the empty manifest of
+// its root, and the digest of a readable one is the digest of the manifest of its definition.
+func TestDigestOfAProjectWithoutADefinition(t *testing.T) {
+	root := t.TempDir()
+	root, _ = filepath.EvalSymlinks(root)
+	encoded, _ := json.Marshal(struct {
+		Version     string   `json:"version"`
+		ProjectRoot string   `json:"projectRoot"`
+		Files       []string `json:"files"`
+	}{"aibox.input-manifest/v1", root, []string{}})
+	sum := sha256.Sum256(encoded)
+	if got, want := Digest(root), "sha256:"+hex.EncodeToString(sum[:]); got != want {
+		t.Fatalf("%s, want %s", got, want)
+	}
+	write(t, filepath.Join(root, ".devcontainer", "devcontainer.json"), `{"image":"x"}`)
+	_, want, err := project.HashInputManifest(root, []string{doctor.DefaultConfig}, "", "")
+	if err != nil || Digest(root) != want || !strings.HasPrefix(want, "sha256:") {
+		t.Fatalf("%s %s %v", Digest(root), want, err)
 	}
 }
