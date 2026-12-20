@@ -1,0 +1,72 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/projectious-work/aibox/blob/main/docs/specs/v0-migration/v1/schemas/journal.schema.json",
+  "title": "v0-migration@v1 journal record (the JSON part of one line `<byte length> <crc32 hex> <json>`; non-secret)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "seq",
+    "event",
+    "at"
+  ],
+  "properties": {
+    "seq": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "event": {
+      "enum": [
+        "begin",
+        "tmp",
+        "backup",
+        "staged",
+        "validated",
+        "activated",
+        "verified",
+        "committed",
+        "rollback_begin",
+        "rb_kept",
+        "rb_moved",
+        "rb_restored",
+        "rollback_done"
+      ]
+    },
+    "at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "path": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 4096
+    },
+    "scope": {
+      "enum": [
+        "project",
+        "state"
+      ]
+    },
+    "sha256": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "mode": {
+      "type": "string",
+      "pattern": "^0[0-7]{3}$"
+    },
+    "planDigest": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "folder": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 4096
+    },
+    "to": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 4096
+    }
+  }
+}

@@ -1,0 +1,11 @@
+# Frozen 2026-12-20 by the integration owner under the owner's delegated approval of 2026-12-04; the owner may veto. v0-migration@v1 after the independent
+# reviews r1 and r2 of V1-20 (reviews/v120-spec-r1.md, reviews/v120-spec-r2.md). The decisions D1 to D16 are decisions of the integration owner, not answers of the
+# owner; they are listed in overview.md (Decisions and Approval). D2 (no copy-with-consent home mode) departs from chapter 12 of the product description on purpose.
+slug = "v0-migration"
+kind = "feature"
+version = 1
+basis = ["architecture@v1"]
+status = "frozen"
+roadmap = ["V1-20"]
+issues = []
+decisions = []

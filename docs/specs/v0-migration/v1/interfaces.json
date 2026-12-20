@@ -1,0 +1,1228 @@
+{
+  "catalogVersion": 1,
+  "status": "draft",
+  "precedence": "schemas prevail over this file; this file and catalog/v0-mapping.json prevail over requirements.md, journeys.md and the fixtures",
+  "baseline": {
+    "basis": [
+      "architecture@v1"
+    ],
+    "builtOn": [
+      "operation-core@v1",
+      "operator-interface@v4",
+      "harness-state@v2",
+      "processkit-integration@v1",
+      "workspace-customization@v1",
+      "workspace-theme@v1",
+      "workspace-preview@v3",
+      "terminal-workspace@v3",
+      "tool-catalog@v1",
+      "audio-bridge@v1",
+      "native-starters@v1",
+      "credential-transfer@v2",
+      "environment-lifecycle@v2",
+      "settings-and-logging@v2"
+    ],
+    "v0Commit": "7d5b9310d4448785498742d53f30759afda61573",
+    "ledgerBaseline": "9061bf76d2a1f6ac3c7093d8c605bcc4de7eddf6",
+    "note": "config.rs is byte-identical at the ledger baseline (v0.35.0), at the recorded commit (v0.35.6) and at the tag v0.35.7; 19 addon YAML files differ in versions only, which the catalogue does not depend on."
+  },
+  "gaps": [
+    {
+      "id": "G1",
+      "spec": "operator-interface@v4",
+      "problem": "OI-006, OI-062, OI-303, OI-321, `registry.absent` and `notIncluded` forbid registering the three operations and the command `migrate`.",
+      "text": [
+        {
+          "target": "operator-interface@v5 `registry.tools` and `registry.operator`",
+          "change": "Add `migrate_preview` (read-only, no grant), `migrate_apply` and `migrate_rollback` (grant) to the context `operator` only; keep them out of `local` and `knowledge`; the operator tool list becomes build, check, get_guide, get_template, inspect_environment, inspect_operation, migrate_apply, migrate_preview, migrate_rollback, read_logs, rebuild, remove, start, stop."
+        },
+        {
+          "target": "`registry.absent` and `notIncluded`",
+          "change": "Remove `migrate_preview`, `migrate_apply`, `migrate_rollback` and the CLI command `migrate`; add `aibox migrate preview|apply|rollback` to the CLI table with the flags `--project`, `--plan-id`, `--digest`, `--yes`, `--decisions`, `--format` (no `--source` and no `--destination`: the migration is in place, MG-029)."
+        },
+        {
+          "target": "OI-006",
+          "change": "Replace the sentence that forbids registering the migration tools by: aibox shall register `migrate_preview`, `migrate_apply` and `migrate_rollback` in the context operator only, as v0-migration@v1 states."
+        },
+        {
+          "target": "OI-062 and `store.reserved`",
+          "change": "Remove the guide topic `migration` from the reserved topics (it is answered by guidance@v3, gap G2)."
+        },
+        {
+          "target": "OI-303, OI-321 and the overview `Out` list",
+          "change": "Delete migrate from the list of what is not available; keep the host-hook and in-container denial items."
+        },
+        {
+          "target": "process options of `aibox mcp serve`",
+          "change": "Add `--migration-decisions PATH` (absolute path, outside every project root, at most 64 KiB), documented as the only way that the context operator reads a decisions file."
+        }
+      ],
+      "scope": "operator context only; the local and knowledge contexts are unchanged"
+    },
+    {
+      "id": "G2",
+      "spec": "guidance@v2",
+      "problem": "The guide topic `migration` is reserved and answered as undeclared (OI-062).",
+      "text": "guidance@v3 declares the guide `migration` with the sections of MG-120 and the migration reference named by WC-022, and removes it from `store.reserved`.",
+      "scope": "one guide"
+    },
+    {
+      "id": "G3",
+      "spec": "architecture@v1 live catalogue (docs/architecture/catalog.json)",
+      "problem": "A new package and a new state location need a catalogue entry (AR-043). The ids ST-01 to ST-13 are taken in the live catalogue; ST-14 is free there and in the other specifications. No new external system or role is needed and AR-057 holds (the rollback moves and deletes nothing; the only files that aibox removes are its own journaled temporary files, which are scratch objects of the operation, not files of the project), so architecture@v2 is not required.",
+      "text": {
+        "package": "internal/migrate (core)",
+        "state": {
+          "id": "ST-14",
+          "path": "${XDG_STATE_HOME:-$HOME/.local/state}/aibox/migrations/<planId>/",
+          "dataClass": "sensitive user data (backups of replaced files and kept files can hold private data)",
+          "modes": {
+            "directories": "0700",
+            "files": "0600"
+          },
+          "content": [
+            "manifest.json",
+            "journal.jsonl",
+            "backup/",
+            "rolled-back/<time>/",
+            "private/"
+          ],
+          "retention": "kept until the operator removes it (MG-113, MG-120)"
+        },
+        "hostEffects": [
+          "writes the output set below the project root",
+          "reads the project and the v0 home",
+          "moves aside, never deletes, the files of a rollback"
+        ],
+        "executables": []
+      },
+      "scope": "catalogue entry"
+    },
+    {
+      "id": "G4",
+      "spec": "roadmap.yaml V1-20",
+      "problem": "V1-20 has no `specs` entry (harness-state D21 assigns the first spec to it).",
+      "text": "specs: [v0-migration@v1]",
+      "scope": "roadmap"
+    },
+    {
+      "id": "G5",
+      "spec": "operation-core@v1",
+      "problem": "None to change. `data.manifest` is a required string; preview returns the path that apply will write, and writes nothing (MG-110). The new error codes of MG-111 fit the existing `error.code` pattern.",
+      "text": "built on, unchanged",
+      "scope": "none"
+    }
+  ],
+  "scope": {
+    "delivered": [
+      "migrate_preview",
+      "migrate_apply",
+      "migrate_rollback",
+      "aibox migrate preview|apply|rollback",
+      "catalog/v0-mapping.json",
+      "the guide topic migration (guidance@v3)"
+    ],
+    "deferred": [
+      "conversion of v0 releases before 0.35 (D4)",
+      "aibox env, aibox prune, aibox backup, aibox reset commands",
+      "a snapshot database",
+      "migration of a v1 project to a later v1"
+    ]
+  },
+  "operations": [
+    {
+      "name": "migrate_preview",
+      "cli": "aibox migrate preview",
+      "context": "operator",
+      "grant": false,
+      "readOnly": true,
+      "useCase": "migrate.Preview",
+      "request": "operation-core@v1 `migrate_preview`: projectRoot, sourceRoot, destinationRoot (sourceRoot and destinationRoot, when present, must canonically equal projectRoot: in place only, MG-029)",
+      "data": "planId, manifest, conflicts, activated=false"
+    },
+    {
+      "name": "migrate_apply",
+      "cli": "aibox migrate apply",
+      "context": "operator",
+      "grant": true,
+      "readOnly": false,
+      "useCase": "migrate.Apply",
+      "request": "operation-core@v1 `migrate_apply`: projectRoot, planId, expectedInputDigest",
+      "data": "planId, manifest, conflicts, activated"
+    },
+    {
+      "name": "migrate_rollback",
+      "cli": "aibox migrate rollback",
+      "context": "operator",
+      "grant": true,
+      "readOnly": false,
+      "useCase": "migrate.Rollback",
+      "request": "operation-core@v1 `migrate_rollback`: projectRoot, planId, expectedInputDigest",
+      "data": "planId, manifest, conflicts, activated=false"
+    }
+  ],
+  "cli": {
+    "flags": {
+      "--project": "project root (default: the working directory); the migration is in place",
+      "--plan-id": "apply, rollback",
+      "--digest": "apply, rollback: expectedInputDigest",
+      "--yes": "apply, rollback: no prompt; requires --digest",
+      "--decisions": "absolute path of the decisions file",
+      "--format": "text|json"
+    },
+    "forbidden": [
+      "--source",
+      "--destination",
+      "--plan-out",
+      "--force",
+      "--no-backup",
+      "--delete-source",
+      "--skip-validation",
+      "any positional argument"
+    ],
+    "note": "the flags of operator-interface@v4 common flags apply unchanged"
+  },
+  "mcp": {
+    "contexts": [
+      "operator"
+    ],
+    "tools": {
+      "migrate_preview": {
+        "readOnlyHint": true
+      },
+      "migrate_apply": {
+        "destructiveHint": true,
+        "grant": "input digest"
+      },
+      "migrate_rollback": {
+        "destructiveHint": true,
+        "grant": "input digest"
+      }
+    },
+    "processOption": "--migration-decisions PATH"
+  },
+  "plan": {
+    "schema": "schemas/plan.schema.json",
+    "order": "outputs by path; findings by severity (error, warning, info), code, path, message; environments by name; source files by path",
+    "digest": "sha256 of the canonical JSON without planId and confirmation.digest (R.DIGEST_EXCLUDED); the plan holds no time value",
+    "planId": "mg- + first 20 hex of the digest"
+  },
+  "outputs": {
+    "definition": ".devcontainer/devcontainer.json",
+    "dockerfile": ".devcontainer/Dockerfile",
+    "starter": [
+      ".devcontainer/install-tools.sh",
+      ".devcontainer/.gitignore"
+    ],
+    "gitignore": ".gitignore (v0 lines only removed, MG-030)",
+    "managedEntries": ".devcontainer/aibox-migration/managed-entries.json",
+    "environments": ".devcontainer/environments/<safe-name>/devcontainer.json",
+    "audio": ".devcontainer/audio/asound.conf (recipe, only when audio is enabled)",
+    "private": [
+      "private/managed-entries.local.json",
+      "private/local-mounts.json",
+      "private/export/<environment>.json"
+    ],
+    "mode": {
+      "outputs": "0644, 0755 for install-tools.sh; a replaced file keeps its permission bits (MG-083)",
+      "private": "0600"
+    }
+  },
+  "decisionsFile": {
+    "schema": "schemas/decisions.schema.json",
+    "members": [
+      "home.mode",
+      "processkitFeature"
+    ],
+    "default": {
+      "home": {
+        "mode": "retain"
+      },
+      "processkitFeature": null
+    }
+  },
+  "steps": [
+    "lock",
+    "revalidate",
+    "record",
+    "backup",
+    "stage",
+    "validate",
+    "activate",
+    "verify",
+    "commit"
+  ],
+  "limits": {
+    "sourceFileBytes": 1048576,
+    "environments": 64,
+    "findings": 1000,
+    "outputs": 256,
+    "managedEntries": 64,
+    "homeFiles": 4096,
+    "homeBytes": 1073741824,
+    "environmentFiles": 4096,
+    "decisionsBytes": 65536
+  },
+  "digestExcluded": [
+    "planId",
+    "confirmation.digest"
+  ],
+  "journal": {
+    "schema": "schemas/journal.schema.json",
+    "events": [
+      "begin",
+      "tmp",
+      "backup",
+      "staged",
+      "validated",
+      "activated",
+      "verified",
+      "committed",
+      "rollback_begin",
+      "rb_kept",
+      "rb_moved",
+      "rb_restored",
+      "rollback_done"
+    ],
+    "line": "<byte length> <crc32 hex> <json>, fsync per record; everything after the last valid line is cut before the next append, unless a valid line follows a damaged one (recovery_required)",
+    "segment": "records since the last `begin`, empty after `rollback_done`",
+    "fields": {
+      "begin": [
+        "planDigest"
+      ],
+      "tmp": [
+        "path",
+        "scope"
+      ],
+      "backup": [
+        "path",
+        "sha256",
+        "mode"
+      ],
+      "staged": [
+        "path",
+        "sha256"
+      ],
+      "validated": [],
+      "activated": [
+        "path",
+        "sha256"
+      ],
+      "verified": [],
+      "committed": [],
+      "rollback_begin": [
+        "folder"
+      ],
+      "rb_kept": [
+        "path",
+        "to",
+        "sha256"
+      ],
+      "rb_moved": [
+        "path"
+      ],
+      "rb_restored": [
+        "path",
+        "sha256"
+      ],
+      "rollback_done": []
+    },
+    "common": "seq (1, 2, 3 ... over the whole file), event, at (UTC, whole seconds); exactly the listed members follow",
+    "frame": "decimal byte length of the JSON, one space, CRC-32 (IEEE) of the JSON bytes as 8 lower-case hexadecimal digits, one space, the JSON, one LF; length and checksum exclude the LF",
+    "paths": "scope project: relative to the project root; scope state: relative to <state>/aibox; folder and to: relative to migrations/<planId>",
+    "folderName": "rolled-back/<YYYY-MM-DDTHHMMSSZ>, created exclusively; the suffix -2, -3 ... is added where it exists; a kept file that would overwrite another gets the suffix .2, .3 ...",
+    "tail": "everything after the last valid line is cut, unless a later line is valid",
+    "canonicalJson": "keys sorted by Unicode code point, no insignificant whitespace, integers only, and no escape except \\\", \\\\, \\b, \\f, \\n, \\r, \\t and \\u00XX in lower case for other control characters; <, >, & and U+2028, U+2029 are written as themselves",
+    "temporaryFiles": "`.<name>.<16 hex>.aibox-tmp` next to the target, created with O_EXCL after a `tmp` record names it; only recorded names are removed"
+  },
+  "registry": {
+    "findings": {
+      "authority_request": {
+        "class": "acknowledge",
+        "remediation": "Set the policy in the harness itself; v1 grants nothing from a project value."
+      },
+      "backup_may_hold_private_data": {
+        "class": "acknowledge",
+        "remediation": "The backups in the state directory hold the replaced files and can hold private data; remove them when you no longer need the rollback."
+      },
+      "changed_during_apply": {
+        "class": "blocker",
+        "remediation": "A file changed after the plan; nothing was overwritten. Resume after you restore it, or roll back."
+      },
+      "compose_override_manual": {
+        "class": "acknowledge",
+        "remediation": "The v0 Compose override is not converted; port its content to your native definition if you need it."
+      },
+      "conflicting_alias": {
+        "class": "blocker",
+        "remediation": "Keep one spelling of the setting and remove the others, then preview again."
+      },
+      "credential_helper_manual": {
+        "class": "acknowledge",
+        "remediation": "Configure the Git credential helper in your own native Git configuration."
+      },
+      "decisions_invalid": {
+        "class": "blocker",
+        "remediation": "Correct the decisions file against its schema."
+      },
+      "destination_exists": {
+        "class": "blocker",
+        "remediation": "The output file exists, is not a v0-generated file and differs; move it away, then preview again."
+      },
+      "destination_unsafe": {
+        "class": "blocker",
+        "remediation": "An output path is a symbolic link, a special file or leaves the project root."
+      },
+      "env_interpolation_manual": {
+        "class": "acknowledge",
+        "remediation": "The value uses a Compose interpolation without an equivalent; it is not written, add it by hand."
+      },
+      "environment_converted": {
+        "class": "info",
+        "remediation": "A named environment becomes a native definition."
+      },
+      "environment_name_collision": {
+        "class": "blocker",
+        "remediation": "Rename one of the colliding environments in v0 so that their v1 names differ."
+      },
+      "environment_name_invalid": {
+        "class": "blocker",
+        "remediation": "Rename the environment in v0 to letters, digits, hyphen and underscore."
+      },
+      "environment_stale": {
+        "class": "acknowledge",
+        "remediation": "The snapshot of the current environment differs from the live files; the live files win."
+      },
+      "gateway_manual": {
+        "class": "acknowledge",
+        "remediation": "The publisher's Feature owns the launch arguments of its gateway."
+      },
+      "generated_file_edited": {
+        "class": "acknowledge",
+        "remediation": "The v0-generated file holds content that the generator never writes; it survives only in the backup."
+      },
+      "generated_file_replaced": {
+        "class": "info",
+        "remediation": "A v0-generated file is replaced after a backup; rollback restores it byte for byte."
+      },
+      "gitignore_changed": {
+        "class": "acknowledge",
+        "remediation": "The two lines that v0 added for the generated definition are removed from .gitignore so that the project can commit its definition."
+      },
+      "harness_install_false": {
+        "class": "info",
+        "remediation": "v0 installed nothing for this harness; no Feature is added."
+      },
+      "harness_mistral_manual": {
+        "class": "acknowledge",
+        "remediation": "Add the Python SDK to your project dependencies; vibe is not inferred."
+      },
+      "home_credentials_retained": {
+        "class": "acknowledge",
+        "remediation": "The retained home mounts private keys (read-only) and harness logins as v0 did; use mode new-home to end that."
+      },
+      "home_not_found": {
+        "class": "acknowledge",
+        "remediation": "No v0 home was found below the project; harness logins and history are lost with the container. Use mode new-home, or mount your home by hand."
+      },
+      "home_shadow": {
+        "class": "acknowledge",
+        "remediation": "A v0-generated home file lies on a path that the v1 theme, prompt or terminal files use; with mode retain the v1 theme and prompt can stay without effect. Remove the file by hand."
+      },
+      "home_unsafe": {
+        "class": "blocker",
+        "remediation": "The v0 home is a link, a special file or not a directory; fix it, then preview again."
+      },
+      "input_not_read": {
+        "class": "acknowledge",
+        "remediation": "The path is absolute, leaves the project, is a link or a special file; it was not read and nothing of it is converted."
+      },
+      "invalid_value": {
+        "class": "blocker",
+        "remediation": "Correct the value so that v0 and the v1 schema accept it."
+      },
+      "kept_in_rolled_back": {
+        "class": "info",
+        "remediation": "The file was moved with its content to the folder named in the message instead of being deleted or overwritten."
+      },
+      "latex_preview_manual": {
+        "class": "acknowledge",
+        "remediation": "Choose a Compose recipe of workspace-preview@v3 for the read-only preview."
+      },
+      "local_env_not_ignored": {
+        "class": "blocker",
+        "remediation": "Make the local env file exist and list it in .gitignore, then preview again."
+      },
+      "local_mcp_manual": {
+        "class": "acknowledge",
+        "remediation": "Run `aibox-harness merge --owner migration --source` with the private document inside the container."
+      },
+      "local_mounts_manual": {
+        "class": "acknowledge",
+        "remediation": "Add the personal mounts of the private note to your own definition."
+      },
+      "managed_entries_invalid": {
+        "class": "blocker",
+        "remediation": "Correct the MCP server entry in v0 (name pattern, command, argument bounds)."
+      },
+      "mcp_env_value_manual": {
+        "class": "acknowledge",
+        "remediation": "Only the variable name of the MCP server goes to the managed entries; set the value in your environment."
+      },
+      "migration_in_progress": {
+        "class": "blocker",
+        "remediation": "Another migration of this project is in progress; resume it with its digest or roll it back first."
+      },
+      "personal_override_wins": {
+        "class": "info",
+        "remediation": "A personal value replaces the team value of the same variable, as in v0."
+      },
+      "plan_too_large": {
+        "class": "blocker",
+        "remediation": "Reduce the project inputs below the limits of the plan."
+      },
+      "processkit_recommendation": {
+        "class": "acknowledge",
+        "remediation": "Add the publisher's Dev Container Feature by hand; aibox invents no reference."
+      },
+      "profile_headless_runner": {
+        "class": "info",
+        "remediation": "v0 used the profile only for a warning; the project stays interactive in v1."
+      },
+      "purge_not_carried": {
+        "class": "acknowledge",
+        "remediation": "v1 never deletes harness state; delete it with native commands if you want that."
+      },
+      "root_user_manual": {
+        "class": "acknowledge",
+        "remediation": "The Template cannot create the user root; the project runs as the Template user and the old home is not mounted."
+      },
+      "secret_in_versioned_config": {
+        "class": "blocker",
+        "remediation": "A converted value looks like a credential; move it to an ignored file in v0, then preview again."
+      },
+      "secret_not_written": {
+        "class": "acknowledge",
+        "remediation": "The value looks like a credential and is not written; put it in an ignored env file or your credential store."
+      },
+      "source_foreign_owner": {
+        "class": "blocker",
+        "remediation": "Run migration as the owner of the project files, or change the owner."
+      },
+      "source_special_file": {
+        "class": "blocker",
+        "remediation": "Replace the special file by a regular file or remove it."
+      },
+      "source_symlink": {
+        "class": "blocker",
+        "remediation": "Replace the symbolic link by the regular file it points to; migration never follows links."
+      },
+      "source_too_large": {
+        "class": "blocker",
+        "remediation": "Reduce the named file to at most 1 MiB."
+      },
+      "source_unparsable": {
+        "class": "blocker",
+        "remediation": "Fix the TOML syntax of the named file in the v0 project, then preview again."
+      },
+      "source_unreadable": {
+        "class": "blocker",
+        "remediation": "Make the named file readable by the user who runs the migration."
+      },
+      "tool_group_atomic": {
+        "class": "acknowledge",
+        "remediation": "The group installs as a whole; per-tool switches of v0 are not preserved."
+      },
+      "tool_removed": {
+        "class": "acknowledge",
+        "remediation": "The tool has no v1 Feature by owner decision; install it by a native step if you need it."
+      },
+      "tool_version_mapped": {
+        "class": "info",
+        "remediation": "The v0 version is not offered by v1; the version in the message applies."
+      },
+      "unknown_key": {
+        "class": "blocker",
+        "remediation": "Remove or correct the key in aibox.toml, or move the setting to its v0 section; migration copies no unknown key."
+      },
+      "unsupported_output_path": {
+        "class": "blocker",
+        "remediation": "Set the v0 path back to the standard v1 path or move the file by hand."
+      },
+      "v0_defaults_not_carried": {
+        "class": "info",
+        "remediation": "v0 set default variables, editor extensions, a diagnostics sidecar and an init process; none is carried."
+      },
+      "v0_version_unknown": {
+        "class": "acknowledge",
+        "remediation": "No lock or .aibox-version names the v0 version; rollback restores the files but cannot name the version to run."
+      },
+      "volume_manual": {
+        "class": "acknowledge",
+        "remediation": "The mount cannot be converted exactly (named volume or an interpolation that devcontainer.json has no form for); add it by hand."
+      }
+    },
+    "classes": {
+      "blocker": {
+        "severity": "error",
+        "status": "failed"
+      },
+      "acknowledge": {
+        "severity": "warning",
+        "status": "failed"
+      },
+      "info": {
+        "severity": "info",
+        "status": "passed"
+      }
+    },
+    "errors": {
+      "migration_conflict": {
+        "category": "incompatible",
+        "exit": 6
+      },
+      "recovery_required": {
+        "category": "partial_failure",
+        "exit": 6
+      },
+      "not_a_v0_project": {
+        "category": "invalid_input",
+        "exit": 2
+      },
+      "unsupported_v0_version": {
+        "category": "incompatible",
+        "exit": 4
+      },
+      "plan_not_found": {
+        "category": "invalid_input",
+        "exit": 2
+      },
+      "input_changed": {
+        "category": "invalid_input",
+        "exit": 2
+      },
+      "invalid_input": {
+        "category": "invalid_input",
+        "exit": 2
+      },
+      "not_authorized": {
+        "category": "denied",
+        "exit": 3
+      },
+      "dependency_missing": {
+        "category": "missing_dependency",
+        "exit": 4
+      },
+      "operation_timeout": {
+        "category": "timeout",
+        "exit": 124
+      },
+      "operation_cancelled": {
+        "category": "interrupted",
+        "exit": 130
+      },
+      "busy": {
+        "category": "internal",
+        "exit": 5
+      },
+      "no_space": {
+        "category": "internal (failed) or partial_failure (partial)",
+        "exit": 5
+      },
+      "io_error": {
+        "category": "internal (failed) or partial_failure (partial)",
+        "exit": 5
+      },
+      "postcondition_failed": {
+        "category": "internal",
+        "exit": 5
+      }
+    }
+  },
+  "secretPatterns": {
+    "note": "normative (MG-060): the patterns of SECRET_NAME and SECRET_VALUE of the reference model, in RE2 syntax; they are a second net for values that come from a versioned file; a value from a private source never reaches a versioned file at all (MG-060)",
+    "name": "(?i)(token|secret|passw(or)?d|passphrase|api[_-]?key|private[_-]?key|credential|auth[_-]?(token|key|secret)|authorization|(^|[_-])(pass|pwd|key|pat)$)",
+    "value": "(gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|glpat-[A-Za-z0-9_-]{10,}|sk-[A-Za-z0-9_-]{16,}|(AKIA|ASIA)[0-9A-Z]{16}|-----BEGIN [A-Z ]*PRIVATE KEY-----|xox[abp]-[A-Za-z0-9-]{10,}|AIza[A-Za-z0-9_-]{30,}|hf_[A-Za-z0-9]{20,}|npm_[A-Za-z0-9]{20,}|eyJ[A-Za-z0-9_-]{8,}\\.[A-Za-z0-9_-]{8,}\\.|(?i:bearer\\s+[A-Za-z0-9+/=_.-]{8,}|authorization:\\s*\\S+\\s+[A-Za-z0-9+/=_.-]{8,})|://[^/\\s:@$]*:[^/\\s@$]+@|://[A-Za-z0-9_-]{12,}@|(?i:(password|passwd|token|secret|api[_-]?key))\\s*[=:]\\s*[^\\s\\\"'$]+|(?i:--?[a-z-]*(password|passwd|token|secret|api-?key))(\\\",\\\"|\\s+)[^\\s\\\"'$-]|(?im:^\\s*(ENV|ARG)\\s+\\S*(password|passwd|token|secret|api_?key)\\S*\\s+[^\\s\\\"'$]))",
+    "reference": "a value that is only a reference to a host variable ($VAR or ${VAR}) is not a credential; a command substitution $(...) is not one either",
+    "limit": "the patterns cannot find every credential"
+  },
+  "exitTable": {
+    "succeeded:ok": 0,
+    "no_change:ok": 0,
+    "refused:migration_conflict": 6,
+    "refused:recovery_required": 6,
+    "refused:busy": 5,
+    "failed:not_a_v0_project": 2,
+    "failed:unsupported_v0_version": 4,
+    "failed:plan_not_found": 2,
+    "refused:input_changed": 2,
+    "refused:not_authorized": 3,
+    "failed:invalid_input": 2,
+    "partial:no_space": 5,
+    "partial:operation_timeout": 124,
+    "partial:operation_cancelled": 130,
+    "failed:no_space": 5,
+    "failed:io_error": 5,
+    "partial:io_error": 5,
+    "failed:postcondition_failed": 5,
+    "timed_out:operation_timeout": 124,
+    "cancelled:operation_cancelled": 130
+  },
+  "testSeams": {
+    "buildTag": "mgtest",
+    "variables": {
+      "AIBOX_TEST_STATE_ROOT": "replaces ${XDG_STATE_HOME:-$HOME/.local/state}",
+      "AIBOX_TEST_CLOCK": "RFC 3339 instant for observedAt and journal times",
+      "AIBOX_TEST_CRASH_AFTER": "the number of durable effects after which the process dies",
+      "AIBOX_TEST_TORN": "1 to leave a torn temporary file or journal line at the crash",
+      "AIBOX_TEST_IO_ERROR": "N:ENOSPC|EIO|EACCES, the effect that fails",
+      "AIBOX_TEST_ENDPOINT": "the endpoint identity that the query of MG-082 returns; empty for a failed query (apply and rollback then end with dependency_missing before any effect)",
+      "AIBOX_TEST_CREATE": "rename_noreplace,link: the ways to create a file without replacing that the file system offers (empty: none)",
+      "AIBOX_TEST_FREE_BYTES": "the free space that the check before the first change sees",
+      "AIBOX_TEST_LOCK_HELD": "1 for a held environment lock",
+      "AIBOX_TEST_KINDS": "path=symlink|special overrides",
+      "AIBOX_TEST_OWNERS": "path=uid overrides",
+      "AIBOX_TEST_SIZES": "path=bytes overrides",
+      "AIBOX_TEST_UNREADABLE": "paths that cannot be read"
+    },
+    "untagged": "every AIBOX_TEST_ variable is refused"
+  },
+  "v0Inventory": {
+    "commit": "7d5b9310d4448785498742d53f30759afda61573",
+    "catalog": "catalog/v0-mapping.json",
+    "counts": {
+      "addon": 98,
+      "cfg": 265,
+      "env": 6,
+      "gen": 16,
+      "harness": 12,
+      "home": 23,
+      "layout": 4,
+      "local": 2,
+      "lock": 20,
+      "prompt": 9,
+      "theme": 82
+    },
+    "ledger": "ledger/v0-parity/configuration.json (265 rows) and addons.json (98 tools)",
+    "sources": [
+      "cli/src/config.rs",
+      "cli/src/lock.rs",
+      "cli/src/runtime_home.rs",
+      "cli/src/env.rs",
+      "cli/src/generate.rs",
+      "cli/src/context.rs",
+      "addons/**/*.yaml"
+    ],
+    "derivations": [
+      "catalog/v0-derived.json (the committed snapshot of the derivation; a fresh derivation must equal it where the v0 history exists)",
+      "config.rs, lock.rs, env.rs and runtime_home.rs blobs equal at the tag v0.35.7 and the recorded commit",
+      "config.rs blob equal at ledger baseline and recorded commit",
+      "Theme Display names",
+      "StarshipPreset, ConfigLayout, AiHarness variants and aliases",
+      "lock.rs struct fields",
+      "addon YAML tools (block and flow style)",
+      "RuntimeHomeMount literals and AiHarness::config_dir",
+      "env.rs constants",
+      "generated path strings"
+    ]
+  },
+  "v0Disposition": [
+    {
+      "class": "addon",
+      "rows": 98,
+      "dispositions": {
+        "converted": 93,
+        "dropped": 5
+      },
+      "requirements": [
+        "MG-046"
+      ]
+    },
+    {
+      "class": "cfg.addons",
+      "rows": 3,
+      "dispositions": {
+        "converted": 3
+      },
+      "requirements": [
+        "MG-046"
+      ]
+    },
+    {
+      "class": "cfg.audio",
+      "rows": 8,
+      "dispositions": {
+        "converted": 8
+      },
+      "requirements": [
+        "MG-047"
+      ]
+    },
+    {
+      "class": "cfg.authority",
+      "rows": 24,
+      "dispositions": {
+        "manual": 24
+      },
+      "requirements": [
+        "MG-050"
+      ]
+    },
+    {
+      "class": "cfg.container",
+      "rows": 10,
+      "dispositions": {
+        "converted": 10
+      },
+      "requirements": [
+        "MG-042",
+        "MG-054",
+        "MG-055"
+      ]
+    },
+    {
+      "class": "cfg.diagnostics",
+      "rows": 4,
+      "dispositions": {
+        "converted": 4
+      },
+      "requirements": [
+        "MG-044"
+      ]
+    },
+    {
+      "class": "cfg.harness",
+      "rows": 11,
+      "dispositions": {
+        "converted": 10,
+        "dropped": 1
+      },
+      "requirements": [
+        "MG-045",
+        "MG-056"
+      ]
+    },
+    {
+      "class": "cfg.identity",
+      "rows": 3,
+      "dispositions": {
+        "converted": 3
+      },
+      "requirements": [
+        "MG-042",
+        "MG-056"
+      ]
+    },
+    {
+      "class": "cfg.image",
+      "rows": 6,
+      "dispositions": {
+        "converted": 3,
+        "dropped": 3
+      },
+      "requirements": [
+        "MG-043",
+        "MG-053"
+      ]
+    },
+    {
+      "class": "cfg.integrations",
+      "rows": 1,
+      "dispositions": {
+        "manual": 1
+      },
+      "requirements": [
+        "MG-050"
+      ]
+    },
+    {
+      "class": "cfg.latex",
+      "rows": 12,
+      "dispositions": {
+        "converted": 7,
+        "manual": 5
+      },
+      "requirements": [
+        "MG-048"
+      ]
+    },
+    {
+      "class": "cfg.local",
+      "rows": 20,
+      "dispositions": {
+        "converted": 5,
+        "dropped": 12,
+        "manual": 3
+      },
+      "requirements": [
+        "MG-049",
+        "MG-061"
+      ]
+    },
+    {
+      "class": "cfg.mcp",
+      "rows": 18,
+      "dispositions": {
+        "converted": 8,
+        "manual": 10
+      },
+      "requirements": [
+        "MG-049",
+        "MG-050"
+      ]
+    },
+    {
+      "class": "cfg.meta",
+      "rows": 4,
+      "dispositions": {
+        "dropped": 4
+      },
+      "requirements": [
+        "MG-053"
+      ]
+    },
+    {
+      "class": "cfg.paths",
+      "rows": 6,
+      "dispositions": {
+        "converted": 4,
+        "dropped": 1,
+        "manual": 1
+      },
+      "requirements": [
+        "MG-021",
+        "MG-043"
+      ]
+    },
+    {
+      "class": "cfg.processkit",
+      "rows": 18,
+      "dispositions": {
+        "dropped": 2,
+        "manual": 16
+      },
+      "requirements": [
+        "MG-051"
+      ]
+    },
+    {
+      "class": "cfg.retention",
+      "rows": 2,
+      "dispositions": {
+        "manual": 2
+      },
+      "requirements": [
+        "MG-050"
+      ]
+    },
+    {
+      "class": "cfg.workspace",
+      "rows": 115,
+      "dispositions": {
+        "converted": 115
+      },
+      "requirements": [
+        "MG-044"
+      ]
+    },
+    {
+      "class": "environment",
+      "rows": 6,
+      "dispositions": {
+        "converted": 2,
+        "kept": 4
+      },
+      "requirements": [
+        "MG-052"
+      ]
+    },
+    {
+      "class": "generated",
+      "rows": 16,
+      "dispositions": {
+        "converted": 3,
+        "kept": 12,
+        "manual": 1
+      },
+      "requirements": [
+        "MG-026",
+        "MG-027",
+        "MG-028",
+        "MG-030"
+      ]
+    },
+    {
+      "class": "harness",
+      "rows": 12,
+      "dispositions": {
+        "converted": 11,
+        "manual": 1
+      },
+      "requirements": [
+        "MG-045"
+      ]
+    },
+    {
+      "class": "home",
+      "rows": 23,
+      "dispositions": {
+        "dropped": 2,
+        "kept": 20,
+        "manual": 1
+      },
+      "requirements": [
+        "MG-070",
+        "MG-071",
+        "MG-073",
+        "MG-074"
+      ]
+    },
+    {
+      "class": "layout",
+      "rows": 4,
+      "dispositions": {
+        "converted": 4
+      },
+      "requirements": [
+        "MG-044"
+      ]
+    },
+    {
+      "class": "local",
+      "rows": 2,
+      "dispositions": {
+        "converted": 1,
+        "kept": 1
+      },
+      "requirements": [
+        "MG-061",
+        "MG-062"
+      ]
+    },
+    {
+      "class": "lock",
+      "rows": 20,
+      "dispositions": {
+        "converted": 4,
+        "dropped": 14,
+        "manual": 2
+      },
+      "requirements": [
+        "MG-023",
+        "MG-051",
+        "MG-053"
+      ]
+    },
+    {
+      "class": "prompt",
+      "rows": 9,
+      "dispositions": {
+        "converted": 9
+      },
+      "requirements": [
+        "MG-044"
+      ]
+    },
+    {
+      "class": "theme",
+      "rows": 82,
+      "dispositions": {
+        "converted": 82
+      },
+      "requirements": [
+        "MG-044"
+      ]
+    }
+  ],
+  "handOvers": [
+    {
+      "id": "H01",
+      "spec": "audio-bridge@v1",
+      "source": "AU-111 `converter`",
+      "duty": "Convert `[audio]` and `[container.audio]` to the recipe `tcp-host-docker`; enabled false writes nothing; `install` selects `audio/voice`; `backend` is dropped.",
+      "requirements": [
+        "MG-047"
+      ],
+      "disposition": "converted"
+    },
+    {
+      "id": "H02",
+      "spec": "harness-state@v2",
+      "source": "D21; `v0Mapping.rowGroups` selection and retention",
+      "duty": "Cross-major state migration with backup and a provider-compatibility check; the selection and order rows.",
+      "requirements": [
+        "MG-045",
+        "MG-046",
+        "MG-070",
+        "MG-100"
+      ],
+      "disposition": "converted: selection and order; the compatibility check is the version mapping of MG-046 on the harness Feature; the retained harness state is named, never read (D8)"
+    },
+    {
+      "id": "H03",
+      "spec": "harness-state@v2",
+      "source": "D12 `purge_disabled_harness_state`",
+      "duty": "Report the purge flag as manual; v1 never purges.",
+      "requirements": [
+        "MG-050"
+      ],
+      "disposition": "reported"
+    },
+    {
+      "id": "H04",
+      "spec": "harness-state@v2",
+      "source": "`v0Mapping.rowGroups` mcpServers, gateway, authorityRequests",
+      "duty": "Team and personal MCP servers; gateway and authority values as requests.",
+      "requirements": [
+        "MG-049",
+        "MG-050"
+      ],
+      "disposition": "converted and reported"
+    },
+    {
+      "id": "H05",
+      "spec": "harness-state@v2",
+      "source": "`managed-entries` owner `migration`",
+      "duty": "The owner `migration` of the managed-entries document.",
+      "requirements": [
+        "MG-049"
+      ],
+      "disposition": "converted"
+    },
+    {
+      "id": "H06",
+      "spec": "processkit-integration@v1",
+      "source": "`migrationHandoff`, `v0Mapping`, PK-132",
+      "duty": "A recommendation, no invented reference, context untouched; named environments and snapshots are left to this version.",
+      "requirements": [
+        "MG-051",
+        "MG-052",
+        "MG-028"
+      ],
+      "disposition": "converted as a recommendation; environments by MG-052"
+    },
+    {
+      "id": "H07",
+      "spec": "workspace-theme@v1",
+      "source": "TH-026, TH-053",
+      "duty": "Map every v0 concrete theme name to family, mode and variant; map `pastel-powerline`; legacy names only in the converter.",
+      "requirements": [
+        "MG-044"
+      ],
+      "disposition": "converted"
+    },
+    {
+      "id": "H08",
+      "spec": "workspace-customization@v1",
+      "source": "WC-016, WC-022",
+      "duty": "Legacy names only in the converter; an unknown `schemaVersion` fails closed with a migration reference.",
+      "requirements": [
+        "MG-044",
+        "MG-120"
+      ],
+      "disposition": "converted; the reference is the guide `migration`"
+    },
+    {
+      "id": "H09",
+      "spec": "workspace-preview@v3",
+      "source": "requirements scope: migration of `[latex]` and preview files",
+      "duty": "Convert `[latex]` and the preview files of v0 projects.",
+      "requirements": [
+        "MG-048"
+      ],
+      "disposition": "converted and reported"
+    },
+    {
+      "id": "H10",
+      "spec": "tool-catalog@v1",
+      "source": "TOOL-006",
+      "duty": "Report per-tool switches in now-atomic groups as an explicit compatibility decision.",
+      "requirements": [
+        "MG-046"
+      ],
+      "disposition": "reported"
+    },
+    {
+      "id": "H11",
+      "spec": "credential-transfer@v2",
+      "source": "CT-041 and overview: backup of the persistent home, migration of a host auth directory, v0 credentials, exported snapshots",
+      "duty": "Backup of the persistent home; a host auth directory moves only by an explicit scoped migration; scanned locations include exported snapshots.",
+      "requirements": [
+        "MG-064",
+        "MG-074",
+        "MG-052",
+        "MG-120"
+      ],
+      "disposition": "reported (`.ssh` mounted read-only as v0 did, never copied) and documented (backup, manual copy, removal of backups)"
+    },
+    {
+      "id": "H12",
+      "spec": "environment-lifecycle@v2",
+      "source": "LC-345, D30; operations-store retention",
+      "duty": "The exact scoped purge of Compose volumes and the retention of the operations store.",
+      "requirements": [
+        "MG-113",
+        "MG-120"
+      ],
+      "disposition": "documented workflows, no command (D6, D7)"
+    },
+    {
+      "id": "H13",
+      "spec": "operator-interface@v4",
+      "source": "OI-006, OI-062, OI-303, OI-321, `registry.absent`, `notIncluded`, `store.reserved`",
+      "duty": "The three operations and the command `migrate` are absent; the guide topic `migration` is reserved.",
+      "requirements": [
+        "MG-001",
+        "MG-112",
+        "MG-120"
+      ],
+      "disposition": "gap G1 and G2"
+    },
+    {
+      "id": "H14",
+      "spec": "operation-core@v1",
+      "source": "`migrate_preview`, `migrate_apply`, `migrate_rollback`, exit order",
+      "duty": "The closed requests, `data` and the exit class 6 for `migration_conflict` and `recovery_required`.",
+      "requirements": [
+        "MG-110",
+        "MG-111",
+        "MG-080"
+      ],
+      "disposition": "built on, unchanged"
+    },
+    {
+      "id": "H15",
+      "spec": "terminal-workspace@v3",
+      "source": "requirements scope: `migrate_*` V1-20",
+      "duty": "Defers the migration tools.",
+      "requirements": [
+        "MG-001"
+      ],
+      "disposition": "delivered here"
+    },
+    {
+      "id": "H16",
+      "spec": "settings-and-logging@v2",
+      "source": "overview: converting v0 preferences",
+      "duty": "Convert v0 preferences.",
+      "requirements": [
+        "MG-141",
+        "MG-130"
+      ],
+      "disposition": "nothing to convert: v0 keeps no preference outside `aibox.toml`; of its variables only `AIBOX_HOST_ROOT` matters (it can place the v0 home elsewhere) and it is not read (limit, MG-074 `home_not_found`)"
+    },
+    {
+      "id": "H17",
+      "spec": "native-starters@v1",
+      "source": "overview: named environments and persistence",
+      "duty": "The Template `minimal` is the base of the migrated Dockerfile; environments and persistence are named.",
+      "requirements": [
+        "MG-043",
+        "MG-052",
+        "MG-070",
+        "MG-054"
+      ],
+      "disposition": "converted: the Template files are used byte for byte"
+    }
+  ]
+}

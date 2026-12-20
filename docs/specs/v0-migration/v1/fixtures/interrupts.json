@@ -1,0 +1,61 @@
+{
+  "schemaVersion": "aibox.migration-interrupts/v1",
+  "cases": {
+    "c01-minimal": {
+      "effects": 46,
+      "points": 47,
+      "resumeEqualsUninterrupted": true,
+      "tornResumeEqualsUninterrupted": true,
+      "rollbackAfterCrashEqualsOriginal": true,
+      "rollbackAfterTornResumeEqualsOriginal": true,
+      "rollbackEffects": 47,
+      "rollbackResumeEqualsUninterrupted": true,
+      "partialFiles": 0,
+      "userFilesUntouched": true,
+      "afterApplyTree": "030e37a9c2e0b95a08b19798426c5d843c4429c1e4b75b3b42523a1ae97074ea",
+      "originalTree": "442af29a0e5201e94b4af7df907cf172d18e4d4267fe3bbd40639cc4f48dd712"
+    },
+    "c06-modified-generated": {
+      "effects": 46,
+      "points": 47,
+      "resumeEqualsUninterrupted": true,
+      "tornResumeEqualsUninterrupted": true,
+      "rollbackAfterCrashEqualsOriginal": true,
+      "rollbackAfterTornResumeEqualsOriginal": true,
+      "rollbackEffects": 47,
+      "rollbackResumeEqualsUninterrupted": true,
+      "partialFiles": 0,
+      "userFilesUntouched": true,
+      "afterApplyTree": "b97d793d0b3faac9d3984135d26dc3fbaa629b46d2f42d9c3ee46f8a1c84c279",
+      "originalTree": "4c5bff8d3cc50481f6985d2bd3a6c990ce6ca67b5cf675d08817399b05a98957"
+    },
+    "c07-named-environments": {
+      "effects": 67,
+      "points": 68,
+      "resumeEqualsUninterrupted": true,
+      "tornResumeEqualsUninterrupted": true,
+      "rollbackAfterCrashEqualsOriginal": true,
+      "rollbackAfterTornResumeEqualsOriginal": true,
+      "rollbackEffects": 62,
+      "rollbackResumeEqualsUninterrupted": true,
+      "partialFiles": 0,
+      "userFilesUntouched": true,
+      "afterApplyTree": "7b45882e84ba3fab0ff3ba9b28ce4869fe9203f68874b8d3d0c3034bb744a963",
+      "originalTree": "c291f07f0f9274af8f2132d4470df82c3df32f9789082fb3688957ea5ac0f33e"
+    },
+    "c23-root-user-and-layers": {
+      "effects": 46,
+      "points": 47,
+      "resumeEqualsUninterrupted": true,
+      "tornResumeEqualsUninterrupted": true,
+      "rollbackAfterCrashEqualsOriginal": true,
+      "rollbackAfterTornResumeEqualsOriginal": true,
+      "rollbackEffects": 47,
+      "rollbackResumeEqualsUninterrupted": true,
+      "partialFiles": 0,
+      "userFilesUntouched": true,
+      "afterApplyTree": "babe006968d09484f798e5578224b82c33a8dd5d693a6663052a82a0ab58a3ea",
+      "originalTree": "62ae321c401d0d5a30bd6360da1c0a36a54264d1a172071eecc2ddd25cd7a4cb"
+    }
+  }
+}

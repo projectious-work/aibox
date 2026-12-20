@@ -1,0 +1,1070 @@
+{
+  "c01-minimal": {
+    "id": "c01-minimal",
+    "decisions": null,
+    "facts": {},
+    "journeys": [
+      "J-MG-01"
+    ],
+    "expect": {
+      "outcome": "succeeded"
+    },
+    "note": "aibox.toml with only the generated header keys; defaults omitted from the output"
+  },
+  "c02-full": {
+    "id": "c02-full",
+    "decisions": null,
+    "facts": {},
+    "journeys": [
+      "J-MG-02",
+      "J-MG-03"
+    ],
+    "expect": {
+      "outcome": "succeeded"
+    },
+    "note": "user, hostname, volumes, keepalive, post-create, ordered harnesses with alias, theme and prompt aliases, tools, latex, team MCP server, Dockerfile.local"
+  },
+  "c03-harness-only": {
+    "id": "c03-harness-only",
+    "decisions": null,
+    "facts": {},
+    "journeys": [
+      "J-MG-04"
+    ],
+    "expect": {
+      "outcome": "succeeded"
+    },
+    "note": "harness-only context, host-only cursor, openai alias, order"
+  },
+  "c04-processkit": {
+    "id": "c04-processkit",
+    "decisions": null,
+    "facts": {},
+    "journeys": [
+      "J-MG-05"
+    ],
+    "expect": {
+      "outcome": "succeeded"
+    },
+    "note": "processkit fork: recommendation without an invented reference; context/ and AGENTS.md untouched"
+  },
+  "c04b-processkit-owner-reference": {
+    "id": "c04b-processkit-owner-reference",
+    "decisions": {
+      "schemaVersion": "aibox.migration-decisions/v1",
+      "processkitFeature": "ghcr.io/example/processkit/processkit:1"
+    },
+    "facts": {},
+    "journeys": [
+      "J-MG-05"
+    ],
+    "expect": {
+      "outcome": "succeeded"
+    },
+    "note": "the owner supplied the Feature reference through the decisions file"
+  },
+  "c05-local-overrides": {
+    "id": "c05-local-overrides",
+    "decisions": null,
+    "facts": {},
+    "journeys": [
+      "J-MG-06"
+    ],
+    "expect": {
+      "outcome": "succeeded"
+    },
+    "note": "personal overlay: env stays in the ignored env file, mounts and servers go to the private state directory"
+  },
+  "c06-modified-generated": {
+    "id": "c06-modified-generated",
+    "decisions": null,
+    "facts": {},
+    "journeys": [
+      "J-MG-07"
+    ],
+    "expect": {
+      "outcome": "succeeded"
+    },
+    "note": "a generated definition with a key the generator never writes, a Compose override and Dockerfile.local"
+  },
+  "c07-named-environments": {
+    "id": "c07-named-environments",
+    "decisions": null,
+    "facts": {},
+    "journeys": [
+      "J-MG-08"
+    ],
+    "expect": {
+      "outcome": "succeeded"
+    },
+    "note": "two snapshots (one with an underscore), the current one equals the live files, shared is untouched"
+  },
+  "c08-audio-latex": {
+    "id": "c08-audio-latex",
+    "decisions": null,
+    "facts": {},
+    "journeys": [
+      "J-MG-09"
+    ],
+    "expect": {
+      "outcome": "succeeded"
+    },
+    "note": "audio recipe tcp-host-docker and a multi-document latex section with a preview service"
+  },
+  "c09-legacy-aliases": {
+    "id": "c09-legacy-aliases",
+    "decisions": null,
+    "facts": {},
+    "journeys": [
+      "J-MG-10"
+    ],
+    "expect": {
+      "outcome": "succeeded"
+    },
+    "note": "deprecated spellings that agree: metadata.name, appearance, ai.providers, openai, vscode, pastel-powerline"
+  },
+  "c10-conflicting-aliases": {
+    "id": "c10-conflicting-aliases",
+    "decisions": null,
+    "facts": {},
+    "journeys": [
+      "J-MG-11"
+    ],
+    "expect": {
+      "outcome": "refused",
+      "codes": [
+        "conflicting_alias"
+      ]
+    },
+    "note": "the same setting under two spellings with different values"
+  },
+  "c11-home-retain-shadow": {
+    "id": "c11-home-retain-shadow",
+    "decisions": null,
+    "facts": {},
+    "journeys": [
+      "J-MG-12"
+    ],
+    "expect": {
+      "outcome": "succeeded"
+    },
+    "note": "retain mode with v0-generated files on v1 native override paths"
+  },
+  "c12-home-new": {
+    "id": "c12-home-new",
+    "decisions": {
+      "schemaVersion": "aibox.migration-decisions/v1",
+      "home": {
+        "mode": "new-home"
+      }
+    },
+    "facts": {},
+    "journeys": [
+      "J-MG-12"
+    ],
+    "expect": {
+      "outcome": "succeeded"
+    },
+    "note": "new-home mode: a fresh named volume, the old home is left"
+  },
+  "c15-generated-clients": {
+    "id": "c15-generated-clients",
+    "decisions": null,
+    "facts": {},
+    "journeys": [
+      "J-MG-07"
+    ],
+    "expect": {
+      "outcome": "succeeded"
+    },
+    "note": "v0-generated MCP client files stay in place"
+  },
+  "c16-legacy-flat-lock": {
+    "id": "c16-legacy-flat-lock",
+    "decisions": null,
+    "facts": {},
+    "journeys": [
+      "J-MG-10"
+    ],
+    "expect": {
+      "outcome": "succeeded"
+    },
+    "note": "the v0.16 flat lock and the .aibox-version file name the pinned version"
+  },
+  "c17-all-tools": {
+    "id": "c17-all-tools",
+    "decisions": null,
+    "facts": {},
+    "journeys": [
+      "J-MG-24"
+    ],
+    "expect": {
+      "outcome": "succeeded"
+    },
+    "note": "every tool of every v0 addon selected: converted, or dropped by the tool-catalog owner decision"
+  },
+  "b01-malformed-toml": {
+    "id": "b01-malformed-toml",
+    "decisions": null,
+    "facts": {},
+    "journeys": [
+      "J-MG-14"
+    ],
+    "expect": {
+      "outcome": "refused",
+      "codes": [
+        "source_unparsable"
+      ]
+    },
+    "note": ""
+  },
+  "b02-unknown-keys": {
+    "id": "b02-unknown-keys",
+    "decisions": null,
+    "facts": {},
+    "journeys": [
+      "J-MG-14"
+    ],
+    "expect": {
+      "outcome": "refused",
+      "codes": [
+        "unknown_key"
+      ]
+    },
+    "note": ""
+  },
+  "b03-secret-in-team-env": {
+    "id": "b03-secret-in-team-env",
+    "decisions": null,
+    "facts": {},
+    "journeys": [
+      "J-MG-15"
+    ],
+    "expect": {
+      "outcome": "succeeded",
+      "codes": [
+        "secret_not_written"
+      ]
+    },
+    "note": "the credential is named as a manual finding, never written; GIT_AUTHOR_NAME is not a credential"
+  },
+  "b04-foreign-definition": {
+    "id": "b04-foreign-definition",
+    "decisions": null,
+    "facts": {},
+    "journeys": [
+      "J-MG-16"
+    ],
+    "expect": {
+      "outcome": "refused",
+      "codes": [
+        "destination_exists"
+      ]
+    },
+    "note": "a definition without the v0 header is not ours to replace"
+  },
+  "b05-unsupported-v0": {
+    "id": "b05-unsupported-v0",
+    "decisions": null,
+    "facts": {},
+    "journeys": [
+      "J-MG-17"
+    ],
+    "expect": {
+      "outcome": "failed",
+      "error": "unsupported_v0_version"
+    },
+    "note": ""
+  },
+  "b06-symlink": {
+    "id": "b06-symlink",
+    "decisions": null,
+    "facts": {
+      "kinds": {
+        ".aibox-local.toml": "symlink"
+      }
+    },
+    "journeys": [
+      "J-MG-18"
+    ],
+    "expect": {
+      "outcome": "refused",
+      "codes": [
+        "source_symlink"
+      ]
+    },
+    "note": "the symlink is injected as a fact; fixtures hold no links"
+  },
+  "b07-special-file": {
+    "id": "b07-special-file",
+    "decisions": null,
+    "facts": {
+      "kinds": {
+        "aibox.lock": "special"
+      }
+    },
+    "journeys": [
+      "J-MG-18"
+    ],
+    "expect": {
+      "outcome": "refused",
+      "codes": [
+        "source_special_file"
+      ]
+    },
+    "note": ""
+  },
+  "b08-foreign-owner": {
+    "id": "b08-foreign-owner",
+    "decisions": null,
+    "facts": {
+      "owners": {
+        "aibox.toml": 0
+      },
+      "uid": 1000
+    },
+    "journeys": [
+      "J-MG-18"
+    ],
+    "expect": {
+      "outcome": "refused",
+      "codes": [
+        "source_foreign_owner"
+      ]
+    },
+    "note": ""
+  },
+  "b09-not-v0": {
+    "id": "b09-not-v0",
+    "decisions": null,
+    "facts": {},
+    "journeys": [
+      "J-MG-17"
+    ],
+    "expect": {
+      "outcome": "failed",
+      "error": "not_a_v0_project"
+    },
+    "note": ""
+  },
+  "b10-local-env-not-ignored": {
+    "id": "b10-local-env-not-ignored",
+    "decisions": null,
+    "facts": {},
+    "journeys": [
+      "J-MG-15"
+    ],
+    "expect": {
+      "outcome": "refused",
+      "codes": [
+        "local_env_not_ignored"
+      ]
+    },
+    "note": "local values exist but .aibox-local.env is missing"
+  },
+  "b11-invalid-value": {
+    "id": "b11-invalid-value",
+    "decisions": null,
+    "facts": {},
+    "journeys": [
+      "J-MG-14"
+    ],
+    "expect": {
+      "outcome": "refused",
+      "codes": [
+        "invalid_value"
+      ]
+    },
+    "note": ""
+  },
+  "b12-environment-collision": {
+    "id": "b12-environment-collision",
+    "decisions": null,
+    "facts": {},
+    "journeys": [
+      "J-MG-19"
+    ],
+    "expect": {
+      "outcome": "refused",
+      "codes": [
+        "environment_name_collision"
+      ]
+    },
+    "note": ""
+  },
+  "b17-bad-decisions": {
+    "id": "b17-bad-decisions",
+    "decisions": {
+      "schemaVersion": "aibox.migration-decisions/v1",
+      "home": {
+        "mode": "copy-with-consent"
+      }
+    },
+    "facts": {},
+    "journeys": [
+      "J-MG-22"
+    ],
+    "expect": {
+      "outcome": "refused",
+      "codes": [
+        "decisions_invalid"
+      ]
+    },
+    "note": "there is no copy mode; a rollback choice is not a decision either"
+  },
+  "b18-home-symlink": {
+    "id": "b18-home-symlink",
+    "decisions": null,
+    "facts": {
+      "kinds": {
+        ".aibox-home": "symlink"
+      }
+    },
+    "journeys": [
+      "J-MG-12"
+    ],
+    "expect": {
+      "outcome": "refused",
+      "codes": [
+        "home_unsafe"
+      ]
+    },
+    "note": "the link is injected as a fact; fixtures hold no links"
+  },
+  "c18-home-absent": {
+    "id": "c18-home-absent",
+    "decisions": null,
+    "facts": {},
+    "journeys": [
+      "J-MG-12"
+    ],
+    "expect": {
+      "outcome": "succeeded"
+    },
+    "note": "no home yet: nothing to mount, nothing to refuse"
+  },
+  "b19-secret-mcp-env": {
+    "id": "b19-secret-mcp-env",
+    "decisions": null,
+    "facts": {},
+    "journeys": [
+      "J-MG-15"
+    ],
+    "expect": {
+      "outcome": "succeeded",
+      "codes": [
+        "mcp_env_value_manual"
+      ]
+    },
+    "note": "only the variable name goes to the managed entries"
+  },
+  "b20-source-too-large": {
+    "id": "b20-source-too-large",
+    "decisions": null,
+    "facts": {
+      "sizes": {
+        "aibox.lock": 2000000
+      }
+    },
+    "journeys": [
+      "J-MG-18"
+    ],
+    "expect": {
+      "outcome": "refused",
+      "codes": [
+        "source_too_large"
+      ]
+    },
+    "note": "the size is injected; fixtures stay small"
+  },
+  "b21-too-many-environments": {
+    "id": "b21-too-many-environments",
+    "decisions": null,
+    "facts": {},
+    "journeys": [
+      "J-MG-19"
+    ],
+    "expect": {
+      "outcome": "refused",
+      "codes": [
+        "plan_too_large"
+      ]
+    },
+    "note": ""
+  },
+  "b22-environment-name-invalid": {
+    "id": "b22-environment-name-invalid",
+    "decisions": null,
+    "facts": {},
+    "journeys": [
+      "J-MG-19"
+    ],
+    "expect": {
+      "outcome": "refused",
+      "codes": [
+        "environment_name_invalid"
+      ]
+    },
+    "note": ""
+  },
+  "b23-unsupported-output-path": {
+    "id": "b23-unsupported-output-path",
+    "decisions": null,
+    "facts": {},
+    "journeys": [
+      "J-MG-14"
+    ],
+    "expect": {
+      "outcome": "refused",
+      "codes": [
+        "unsupported_output_path"
+      ]
+    },
+    "note": ""
+  },
+  "b24-managed-entry-invalid": {
+    "id": "b24-managed-entry-invalid",
+    "decisions": null,
+    "facts": {},
+    "journeys": [
+      "J-MG-14"
+    ],
+    "expect": {
+      "outcome": "refused",
+      "codes": [
+        "managed_entries_invalid"
+      ]
+    },
+    "note": ""
+  },
+  "b25-destination-symlink": {
+    "id": "b25-destination-symlink",
+    "decisions": null,
+    "facts": {
+      "kinds": {
+        ".devcontainer": "symlink"
+      }
+    },
+    "journeys": [
+      "J-MG-16"
+    ],
+    "expect": {
+      "outcome": "refused",
+      "codes": [
+        "destination_unsafe"
+      ]
+    },
+    "note": "a linked .devcontainer is never written through; injected as a fact"
+  },
+  "c19-version-mapping": {
+    "id": "c19-version-mapping",
+    "decisions": null,
+    "facts": {},
+    "journeys": [
+      "J-MG-20"
+    ],
+    "expect": {
+      "outcome": "succeeded",
+      "codes": [
+        "tool_version_mapped"
+      ]
+    },
+    "note": "latest, a v prefix, an unknown line and an unknown release map to a v1 value with an information finding; nothing blocks"
+  },
+  "c20-secrets-everywhere": {
+    "id": "c20-secrets-everywhere",
+    "decisions": null,
+    "facts": {},
+    "journeys": [
+      "J-MG-15"
+    ],
+    "expect": {
+      "outcome": "succeeded",
+      "codes": [
+        "secret_not_written",
+        "mcp_env_value_manual"
+      ]
+    },
+    "note": "a credential in an environment value, a URL, the post-create command, MCP arguments or Dockerfile.local is never written; GIT_AUTHOR_NAME is not one"
+  },
+  "c21-volumes-and-variables": {
+    "id": "c21-volumes-and-variables",
+    "decisions": null,
+    "facts": {},
+    "journeys": [
+      "J-MG-21"
+    ],
+    "expect": {
+      "outcome": "succeeded",
+      "codes": [
+        "volume_manual",
+        "env_interpolation_manual"
+      ]
+    },
+    "note": "named volumes keep their Docker name <project>_<name>; ${VAR} becomes ${localEnv:VAR}; other interpolations are manual findings, never silently wrong"
+  },
+  "c22-personal-override-wins": {
+    "id": "c22-personal-override-wins",
+    "decisions": null,
+    "facts": {},
+    "journeys": [
+      "J-MG-06"
+    ],
+    "expect": {
+      "outcome": "succeeded",
+      "codes": [
+        "personal_override_wins"
+      ]
+    },
+    "note": "the private env file wins as in v0: the team variable of the same name is not written; *.env covers the private file"
+  },
+  "c23-root-user-and-layers": {
+    "id": "c23-root-user-and-layers",
+    "decisions": null,
+    "facts": {},
+    "journeys": [
+      "J-MG-21"
+    ],
+    "expect": {
+      "outcome": "succeeded",
+      "codes": [
+        "root_user_manual"
+      ]
+    },
+    "note": "the Template cannot create root: a manual finding, no retained-home mount; Dockerfile.local runs as root and returns to the user"
+  },
+  "c24-profile-and-install-false": {
+    "id": "c24-profile-and-install-false",
+    "decisions": null,
+    "facts": {},
+    "journeys": [
+      "J-MG-04"
+    ],
+    "expect": {
+      "outcome": "succeeded",
+      "codes": [
+        "profile_headless_runner",
+        "harness_install_false"
+      ]
+    },
+    "note": "headless-runner is information; install = false adds no Feature"
+  },
+  "c25-environment-transforms": {
+    "id": "c25-environment-transforms",
+    "decisions": null,
+    "facts": {},
+    "journeys": [
+      "J-MG-08"
+    ],
+    "expect": {
+      "outcome": "succeeded",
+      "codes": [
+        "environment_stale",
+        "secret_not_written",
+        "root_user_manual",
+        "mcp_env_value_manual"
+      ]
+    },
+    "note": "a named environment gets the same transforms as the default: secrets, volumes, user, MCP entries, audio recipe, build context ../.."
+  },
+  "b27-environment-invalid-theme": {
+    "id": "b27-environment-invalid-theme",
+    "decisions": null,
+    "facts": {},
+    "journeys": [
+      "J-MG-08"
+    ],
+    "expect": {
+      "outcome": "refused",
+      "codes": [
+        "invalid_value"
+      ]
+    },
+    "note": "an invalid snapshot theme is a blocker of the plan, not a failure during apply"
+  },
+  "c26-paths-outside-the-project": {
+    "id": "c26-paths-outside-the-project",
+    "decisions": null,
+    "facts": {
+      "kinds": {
+        ".aibox-env/work/context": "symlink"
+      }
+    },
+    "journeys": [
+      "J-MG-18"
+    ],
+    "expect": {
+      "outcome": "succeeded",
+      "codes": [
+        "input_not_read"
+      ]
+    },
+    "note": "an absolute or .. path and a linked context folder are findings; nothing outside the project is read or copied"
+  },
+  "c27-legacy-home-directory": {
+    "id": "c27-legacy-home-directory",
+    "decisions": null,
+    "facts": {},
+    "journeys": [
+      "J-MG-12"
+    ],
+    "expect": {
+      "outcome": "succeeded"
+    },
+    "note": "v0 uses the directory .root when .aibox-home does not exist"
+  },
+  "c28-atomic-group-and-mistral": {
+    "id": "c28-atomic-group-and-mistral",
+    "decisions": null,
+    "facts": {},
+    "journeys": [
+      "J-MG-20"
+    ],
+    "expect": {
+      "outcome": "succeeded",
+      "codes": [
+        "tool_group_atomic",
+        "harness_mistral_manual"
+      ]
+    },
+    "note": "a per-tool switch inside an atomic group and the legacy harness mistral are manual findings"
+  },
+  "b28-source-unreadable": {
+    "id": "b28-source-unreadable",
+    "decisions": null,
+    "facts": {
+      "unreadable": [
+        ".aibox-local.toml"
+      ]
+    },
+    "journeys": [
+      "J-MG-18"
+    ],
+    "expect": {
+      "outcome": "refused",
+      "codes": [
+        "source_unreadable"
+      ]
+    },
+    "note": "a file the user cannot read, injected as a fact (the fixture file would be readable)"
+  },
+  "b29-secret-last-resort": {
+    "id": "b29-secret-last-resort",
+    "decisions": null,
+    "facts": {},
+    "journeys": [
+      "J-MG-15"
+    ],
+    "expect": {
+      "outcome": "refused",
+      "codes": [
+        "secret_in_versioned_config"
+      ]
+    },
+    "note": "a credential-shaped value in a place without a special rule is caught by the scan of every output string; the plan names the output, never the value"
+  },
+  "c30-real-init-minimal": {
+    "id": "c30-real-init-minimal",
+    "decisions": null,
+    "facts": {},
+    "journeys": [
+      "J-MG-13"
+    ],
+    "expect": {
+      "outcome": "succeeded"
+    },
+    "note": "the files of a real `aibox init` of v0.35.7 (harness-only context)"
+  },
+  "c31-real-init-rich": {
+    "id": "c31-real-init-rich",
+    "decisions": null,
+    "facts": {},
+    "journeys": [
+      "J-MG-13"
+    ],
+    "expect": {
+      "outcome": "succeeded"
+    },
+    "note": "a real `aibox init` of v0.35.7 with two harnesses, a theme, a prompt, python and rust, user dev"
+  },
+  "c32-repo-aibox": {
+    "id": "c32-repo-aibox",
+    "decisions": null,
+    "facts": {},
+    "journeys": [
+      "J-MG-13"
+    ],
+    "expect": {
+      "outcome": "succeeded"
+    },
+    "note": "this repository's own aibox.toml and aibox.lock (0.35.4), comments removed"
+  },
+  "c14-sweep": {
+    "id": "c14-sweep",
+    "decisions": null,
+    "facts": {},
+    "journeys": [
+      "J-MG-23"
+    ],
+    "expect": {
+      "outcome": "any"
+    },
+    "note": "every configuration path of the v0 inventory with a type-shaped value; nothing may be reported as unknown"
+  },
+  "c33-version-release-line": {
+    "id": "c33-version-release-line",
+    "decisions": null,
+    "facts": {},
+    "journeys": [
+      "J-MG-20"
+    ],
+    "expect": {
+      "outcome": "succeeded",
+      "codes": [
+        "tool_version_mapped"
+      ]
+    },
+    "note": "R2-M3: a version that v1 does not list maps to the highest release of the same major and minor number, not to a newer line"
+  },
+  "c34-theme-family-keeps-mode": {
+    "id": "c34-theme-family-keeps-mode",
+    "decisions": null,
+    "facts": {},
+    "journeys": [
+      "J-MG-23"
+    ],
+    "expect": {
+      "outcome": "succeeded"
+    },
+    "note": "R2-M4: a name that is also a family is read as the family (as v0 does); the project's mode stays"
+  },
+  "c34b-theme-family-no-legacy-variant": {
+    "id": "c34b-theme-family-no-legacy-variant",
+    "decisions": null,
+    "facts": {},
+    "journeys": [
+      "J-MG-23"
+    ],
+    "expect": {
+      "outcome": "succeeded"
+    },
+    "note": "R2-M4: projectious is a family: no variant is invented"
+  },
+  "c34c-theme-concrete-name": {
+    "id": "c34c-theme-concrete-name",
+    "decisions": null,
+    "facts": {},
+    "journeys": [
+      "J-MG-23"
+    ],
+    "expect": {
+      "outcome": "succeeded"
+    },
+    "note": "R2-M4: a concrete legacy name still sets family, mode and variant"
+  },
+  "c35-continue-and-mistral": {
+    "id": "c35-continue-and-mistral",
+    "decisions": null,
+    "facts": {},
+    "journeys": [
+      "J-MG-04"
+    ],
+    "expect": {
+      "outcome": "succeeded",
+      "codes": [
+        "harness_mistral_manual"
+      ]
+    },
+    "note": "R2-M5: the v0 harness continue with a version converts (its tool is named cn); R2-m3: mistral is in neither order nor launch"
+  },
+  "b30-invalid-latex-engine": {
+    "id": "b30-invalid-latex-engine",
+    "decisions": null,
+    "facts": {},
+    "journeys": [
+      "J-MG-14"
+    ],
+    "expect": {
+      "outcome": "refused",
+      "codes": [
+        "invalid_value"
+      ]
+    },
+    "note": "R2-M6: the plan validates the whole customizations.aibox; an invalid value is a blocker of the preview, never a failure during apply"
+  },
+  "b31-invalid-user-name": {
+    "id": "b31-invalid-user-name",
+    "decisions": null,
+    "facts": {},
+    "journeys": [
+      "J-MG-14"
+    ],
+    "expect": {
+      "outcome": "refused",
+      "codes": [
+        "invalid_value"
+      ]
+    },
+    "note": "R2-m4: a user name outside [a-z_][a-z0-9_-]{0,31} is invalid_value"
+  },
+  "b32-invalid-user-name-in-snapshot": {
+    "id": "b32-invalid-user-name-in-snapshot",
+    "decisions": null,
+    "facts": {},
+    "journeys": [
+      "J-MG-08"
+    ],
+    "expect": {
+      "outcome": "refused",
+      "codes": [
+        "invalid_value"
+      ]
+    },
+    "note": "R2-m4: the same check for a snapshot"
+  },
+  "c36-credential-shapes": {
+    "id": "c36-credential-shapes",
+    "decisions": null,
+    "facts": {},
+    "journeys": [
+      "J-MG-15"
+    ],
+    "expect": {
+      "outcome": "succeeded",
+      "codes": [
+        "secret_not_written"
+      ]
+    },
+    "note": "R2-M2: the credential shapes of review r2 are named in the requirement, never written, and a host reference or a command substitution is not a credential"
+  },
+  "c37-private-values-never-versioned": {
+    "id": "c37-private-values-never-versioned",
+    "decisions": null,
+    "facts": {},
+    "journeys": [
+      "J-MG-06"
+    ],
+    "expect": {
+      "outcome": "succeeded"
+    },
+    "note": "R2-M2: a value from a private source reaches no versioned file whatever it looks like (the patterns do not decide it)"
+  },
+  "c38-gitignore-not-utf8": {
+    "id": "c38-gitignore-not-utf8",
+    "decisions": null,
+    "facts": {
+      "nonUtf8": [
+        ".gitignore"
+      ]
+    },
+    "journeys": [
+      "J-MG-18"
+    ],
+    "expect": {
+      "outcome": "succeeded",
+      "codes": [
+        "input_not_read"
+      ]
+    },
+    "note": "R2-M8: an optional input that is not valid UTF-8 is not read and nothing of it is changed (the byte is written by the checker)"
+  },
+  "c39-dockerfile-local-too-large": {
+    "id": "c39-dockerfile-local-too-large",
+    "decisions": null,
+    "facts": {
+      "sizes": {
+        ".devcontainer/Dockerfile.local": 3145728
+      }
+    },
+    "journeys": [
+      "J-MG-18"
+    ],
+    "expect": {
+      "outcome": "succeeded",
+      "codes": [
+        "input_not_read"
+      ]
+    },
+    "note": "R2-M8: an optional input larger than 1 MiB is not read; the size is injected"
+  },
+  "b33-snapshot-too-many-files": {
+    "id": "b33-snapshot-too-many-files",
+    "decisions": null,
+    "facts": {
+      "extraFiles": {
+        ".aibox-env/work/context": 4100
+      }
+    },
+    "journeys": [
+      "J-MG-19"
+    ],
+    "expect": {
+      "outcome": "refused",
+      "codes": [
+        "plan_too_large"
+      ]
+    },
+    "note": "R2-M8: a snapshot with more than 4096 files is plan_too_large, never cut silently (the files are written by the checker)"
+  },
+  "c40-retain-without-home": {
+    "id": "c40-retain-without-home",
+    "decisions": null,
+    "facts": {},
+    "journeys": [
+      "J-MG-12"
+    ],
+    "expect": {
+      "outcome": "succeeded",
+      "codes": [
+        "home_not_found"
+      ]
+    },
+    "note": "R2-m6: mode retain and no v0 home: an acknowledgement says that logins and history are lost; AIBOX_HOST_ROOT is not read (limit)"
+  },
+  "c41-mcp-env-reference-to-another-variable": {
+    "id": "c41-mcp-env-reference-to-another-variable",
+    "decisions": null,
+    "facts": {},
+    "journeys": [
+      "J-MG-06"
+    ],
+    "expect": {
+      "outcome": "succeeded",
+      "codes": [
+        "mcp_env_value_manual"
+      ]
+    },
+    "note": "R2-m2: a reference to another host variable loses the link and is reported; only a reference to the variable of the same name is kept"
+  },
+  "c42-gitignore-mode-kept": {
+    "id": "c42-gitignore-mode-kept",
+    "decisions": null,
+    "facts": {
+      "modes": {
+        ".gitignore": "0600"
+      }
+    },
+    "journeys": [
+      "J-MG-16"
+    ],
+    "expect": {
+      "outcome": "succeeded",
+      "codes": [
+        "gitignore_changed"
+      ]
+    },
+    "note": "R2-m5: a replaced file keeps its permission bits (the mode is set by the checker)"
+  },
+  "c43-command-substitution-is-no-credential": {
+    "id": "c43-command-substitution-is-no-credential",
+    "decisions": null,
+    "facts": {},
+    "journeys": [
+      "J-MG-15"
+    ],
+    "expect": {
+      "outcome": "succeeded"
+    },
+    "note": "R2-M2: a variable that is filled by a command substitution holds no credential; the file is kept whole"
+  }
+}
