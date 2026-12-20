@@ -101,5 +101,38 @@ class Coverage(unittest.TestCase):
         self.assertTrue(all(REGISTRY[j].waits for j, v in REGISTRY.items() if v.kind == "pending"))
 
 
+class HostEvidence(unittest.TestCase):
+    def test_the_expected_shape_is_not_evidence_and_a_filled_copy_is(self):
+        import tempfile
+        from mg20 import j_host
+        with tempfile.TemporaryDirectory() as d:
+            d = Path(d)
+            for jid in j_host.HOST:
+                (d / (jid + ".json")).write_text((CONTRACT.fx / "host" / (jid + ".expected.json")).read_text())
+            self.assertTrue([p for p in j_host.check_evidence(CONTRACT, d) if "zero" in p], "zero digests are refused")
+            n = 0
+            for jid in j_host.HOST:
+                doc = json.loads((d / (jid + ".json")).read_text())
+                def fill(o):
+                    nonlocal n
+                    for k, v in o.items():
+                        if isinstance(v, str) and v == "0" * 64:
+                            n += 1
+                            o[k] = "%064x" % n
+                        elif isinstance(v, dict):
+                            fill(v)
+                        elif isinstance(v, list):
+                            [fill(x) for x in v if isinstance(x, dict)]
+                fill(doc)
+                if jid == "J-MG-32":
+                    doc["steps"][1]["treeSha256After"] = doc["project"]["treeSha256Before"]
+                (d / (jid + ".json")).write_text(json.dumps(doc))
+            self.assertEqual(j_host.check_evidence(CONTRACT, d), [])
+            doc = json.loads((d / "J-MG-31.json").read_text())
+            doc["assertions"][0]["holds"] = False
+            (d / "J-MG-31.json").write_text(json.dumps(doc))
+            self.assertTrue(j_host.check_evidence(CONTRACT, d), "a failed assertion is found")
+
+
 if __name__ == "__main__":
     unittest.main()

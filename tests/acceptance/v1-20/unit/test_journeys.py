@@ -24,8 +24,9 @@ FAULTS = {
 class Journeys(unittest.TestCase):
     def test_baseline_passes(self):
         with tempfile.TemporaryDirectory(prefix="mg20-unit-") as d:
-            s = run_suite(Path(d), journeys=["J-MG-01", "J-MG-02", "J-MG-03"])
-            self.assertEqual(set(outcomes(s).values()), {"passed"}, s)
+            chosen = ["J-MG-01", "J-MG-02", "J-MG-03"]
+            s = run_suite(Path(d), journeys=chosen)
+            self.assertEqual({outcomes(s)[j] for j in chosen}, {"passed"}, s)
 
     def test_each_fault_is_found(self):
         missed = []
