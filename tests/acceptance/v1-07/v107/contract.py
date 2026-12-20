@@ -1,5 +1,5 @@
-"""Read-only access to the frozen contract spec/credential-transfer/v2/ and, where
-it builds on it, spec/settings-and-logging/v1/ and spec/native-starters/v1/.
+"""Read-only access to the frozen contract docs/specs/credential-transfer/v2/ and, where
+it builds on it, docs/specs/settings-and-logging/v1/ and docs/specs/native-starters/v1/.
 
 Every identifier, value, pattern and path the journeys use comes from here, so a
 journey never restates the catalog by hand.

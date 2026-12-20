@@ -10,7 +10,7 @@ Run it only on a disposable Docker host (a throwaway VM or a CI runner):
 It reuses the plumbing of scripts/verify-v1-11-host.py (recorded docker calls, ledger and ownership-proved cleanup, the
 test registry, the Dev Container CLI, the driver tmux server) and adds the theme journeys. Rules that carry over:
   * everything it creates is in a ledger; cleanup removes only what the ledger names and proves it owns; no forced or pruning call;
-  * out/<journey>.json is one evidence document per journey, validated against spec/workspace-theme/v1/schemas/host-evidence.schema.json
+  * out/<journey>.json is one evidence document per journey, validated against docs/specs/workspace-theme/v1/schemas/host-evidence.schema.json
     (booleans, counts and digests only) and scanned for canaries; host-run.json lists every journey with its checks;
   * a check that did not run is a failed check, never a pass; a journey without a single check is a failure ("noCheckRan");
   * on a failed check the diagnostics (the command, its exit status and the first 2000 characters of its output) go to
@@ -58,8 +58,8 @@ sys.modules["verify_v1_11_host"] = v11
 _spec.loader.exec_module(v11)
 
 REPO = v11.REPO
-SPEC = REPO / "spec/workspace-theme/v1"
-TW_SPEC = REPO / "spec/terminal-workspace/v3"
+SPEC = REPO / "docs/specs/workspace-theme/v1"
+TW_SPEC = REPO / "docs/specs/terminal-workspace/v3"
 ALL_JOURNEYS = ["J-TH-30", "J-TH-31", "J-TH-32", "J-TH-33", "J-TH-34", "J-TH-35", "J-TH-36"]
 FEATURE_IDS = ["workspace/runtime", "workspace/terminal", "workspace/theme", "ai/claude", "ai/codex", "git-ui/lazygit"]
 HUMAN_REQUIRED = {"J-TH-33": ["legibleStatusLine", "legibleSelection", "legibleGitStates", "legiblePrompt", "legibleFileTypes", "distinguishableByDecoration"],
@@ -578,7 +578,7 @@ class ThemeHost(v11.Host):
         self.gap(J, "`aibox attach` and `aibox attach --harness NAME` themselves: they need a V1-08 policy file and an aibox-labelled container; the delegated `docker exec -it CONTAINER bash` of LC-147 is run instead")
         # The repair of TW-013 acts on a link that points to nothing or to a generation that refresh owns. A link to a directory that is a real
         # generation with a changed env.sh (brokenEnv) is refused as target_not_owned: spec defect, J-TH-36 expects a repair there and TW-013 forbids it
-        # (dev-notes/V1-12-themes-prompts.md). The repair is therefore shown on a dangling link with the name of a generation.
+        # (docs/dev-notes/V1-12-themes-prompts.md). The repair is therefore shown on a dangling link with the name of a generation.
         self.sh(J, "prep_repair", f"rm -rf {gen}/broken; ln -sfn {gen}/0123456789ab {gen}/current")
         r = self.refresh()
         self.check(J, "refreshRepairs", bool(r) and r.get("outcome") in ("succeeded", "no_change"), json.dumps(r)[:300])

@@ -20,7 +20,7 @@ from dm19 import schema as JS  # noqa: E402
 
 MUT = set(filter(None, sys.argv[1].split(","))) if sys.argv[1] != "-" else set()
 ARGS = sys.argv[2:]
-SPEC = Path(os.environ.get("DM_FAKE_SPEC", str(REPO / "spec/docs-matrix/v1")))
+SPEC = Path(os.environ.get("DM_FAKE_SPEC", str(REPO / "docs/specs/docs-matrix/v1")))
 
 
 def out(obj):

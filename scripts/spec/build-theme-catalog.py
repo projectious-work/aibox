@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate the data of spec/workspace-theme/v1/catalog from the v0 line (J-TH-02).
+"""Generate the data of docs/specs/workspace-theme/v1/catalog from the v0 line (J-TH-02).
 
 Usage: build-theme-catalog.py [--ref origin/lts/v0] [--check]
 
@@ -12,7 +12,7 @@ import hashlib, json, re, subprocess, sys, tomllib
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
-OUT = REPO / "spec/workspace-theme/v1/catalog"
+OUT = REPO / "docs/specs/workspace-theme/v1/catalog"
 REF = "origin/lts/v0"
 if "--ref" in sys.argv:
     REF = sys.argv[sys.argv.index("--ref") + 1]

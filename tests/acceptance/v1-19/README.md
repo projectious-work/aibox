@@ -1,6 +1,6 @@
 # V1-19 acceptance suite (docs-matrix@v1)
 
-Black-box tests written from `spec/docs-matrix/v1/` alone. Python standard library only; Node only runs the legacy-client harness.
+Black-box tests written from `docs/specs/docs-matrix/v1/` alone. Python standard library only; Node only runs the legacy-client harness.
 
 ## Offline journeys J-DM-01 to J-DM-14
 

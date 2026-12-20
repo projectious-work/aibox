@@ -45,7 +45,7 @@ the base URL, the role and the stamp, and writes `candidate.json`.
 ## The documentation matrix
 
 The maintainer pages in the built site (`docs/maintainers/`) are the full
-reference; this is the summary. The contract is `spec/docs-matrix/v1`.
+reference; this is the summary. The contract is `docs/specs/docs-matrix/v1`.
 
 - **Manifest**: `releases.json` (schema version 2) at the site root lists each
   line's shown `releases[]` and its `hidden[]` entries (withdrawn, unlisted);
@@ -113,7 +113,7 @@ content edits.
 
 ## Content workflow
 
-1. Confirm the feature contract in `spec/<slug>/vN/` (or, for phases without
+1. Confirm the feature contract in `docs/specs/<slug>/vN/` (or, for phases without
    their own specification yet, `docs/product/v1/`) and its phase in
    `roadmap.yaml` before writing product instructions. The specification is the design source until
    an implementation phase proves the behavior.

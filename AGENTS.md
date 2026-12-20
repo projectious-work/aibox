@@ -28,10 +28,10 @@ Provider-specific files (`CLAUDE.md`, `CODEX.md`, `.cursor/rules`, …) are thin
 pointers — edit **this** file.
 
 **For structured workflows** (releases, migrations, design reviews): check
-`CONTRIBUTING.md`, `dev-notes/` and the specification under `spec/` for the
+`CONTRIBUTING.md`, `docs/dev-notes/` and the specification under `docs/specs/` for the
 documented procedure before acting. These take precedence over general
 knowledge or tool defaults. Architecture decisions are recorded as ADRs under
-[`docs/adr/`](docs/adr/).
+[`docs/adrs/`](docs/adrs/).
 
 Company standards are vendored in `.standards/` (see the generated block at
 the end of this file). Which standards apply to which part of this repository,
@@ -41,7 +41,7 @@ and the recorded deviations, are in the
 ## History: processkit archive
 
 processkit was removed from this repository's own development setup on
-2026-11-11 ([ADR 0001](docs/adr/0001-remove-processkit-from-the-development-setup.md)).
+2026-11-11 ([ADR 0001](docs/adrs/0001-remove-processkit-from-the-development-setup.md)).
 Former decisions, work items, artifacts, discussions, notes and logs are plain
 files under `archive/processkit/`. Search them with ordinary tools (`grep`,
 `rg`); they are read-only history and must not be edited or extended. Paths
@@ -207,7 +207,7 @@ Changes to `.devcontainer/` affect our development. Changes to `images/` affect 
 | `images/` | Container image build recipes published to GHCR |
 | `docs-site/` | Hugo/Docsy documentation site |
 | `archive/processkit/` | Read-only records of the former processkit setup (decisions, work items, notes, logs) |
-| `docs/adr/` | Architecture decision records |
+| `docs/adrs/` | Architecture decision records |
 | `scripts/` | Release and maintenance tooling (`maintain.sh`, `record-asciinema.sh`, …) |
 
 **Key Rust module:** `cli/src/processkit_vocab.rs` — central constants module.

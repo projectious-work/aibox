@@ -7,7 +7,7 @@ import copy
 import json
 from jsonschema import Draft202012Validator, FormatChecker
 from referencing import Registry, Resource
-from spec_paths import CREDENTIAL_TRANSFER, CREDENTIAL_TRANSFER_V2, ENVIRONMENT_LIFECYCLE, OPERATION_CORE, SETTINGS_AND_LOGGING, EXAMPLES, NATIVE_STARTERS, ROADMAP, ROADMAP_SCHEMA, TEMPLATES, TOOL_CATALOG, WORKSPACE_CUSTOMIZATION
+from spec_paths import frozen_path, CREDENTIAL_TRANSFER, CREDENTIAL_TRANSFER_V2, ENVIRONMENT_LIFECYCLE, OPERATION_CORE, SETTINGS_AND_LOGGING, EXAMPLES, NATIVE_STARTERS, ROADMAP, ROADMAP_SCHEMA, TEMPLATES, TOOL_CATALOG, WORKSPACE_CUSTOMIZATION
 
 schemas = {p.name: json.loads(p.read_text()) for p in [*OPERATION_CORE.glob("schemas/*.schema.json"), SETTINGS_AND_LOGGING / "schemas/log-event.schema.json", SETTINGS_AND_LOGGING / "schemas/process-settings.schema.json", *TOOL_CATALOG.glob("schemas/*.schema.json"), *WORKSPACE_CUSTOMIZATION.glob("schemas/*.schema.json"), ROADMAP_SCHEMA]}
 CT_VERSIONS = {"v1": CREDENTIAL_TRANSFER, "v2": CREDENTIAL_TRANSFER_V2}
@@ -271,7 +271,7 @@ assert starters["examples"]["ids"] == ["minimal", "customized", "custom-user", "
 assert starters["examples"]["bindHome"]["projectGitignore"] == [".aibox-home/", ".env", ".devcontainer/compose.local.yaml"]
 assert set((EXAMPLES / "bind-home" / ".gitignore").read_text().splitlines()) >= set(starters["examples"]["bindHome"]["projectGitignore"])
 assert all((EXAMPLES / name).is_dir() for name in starters["examples"]["ids"])
-assert (TEMPLATES.parent.parent / starters["customizationSchema"]["path"]).is_file()
+assert frozen_path(starters["customizationSchema"]["path"]).is_file()
 assert (TEMPLATES.parent.parent / starters["devcontainerCli"]["archive"]).is_file()
 for name in starters["templates"]["ids"]:
     for relative in starters["templates"]["files"]:

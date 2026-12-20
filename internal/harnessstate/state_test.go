@@ -13,7 +13,7 @@ import (
 func specDir(t *testing.T) string {
 	t.Helper()
 	_, file, _, _ := runtime.Caller(0)
-	return filepath.Join(filepath.Dir(file), "..", "..", "spec", "harness-state", "v2")
+	return filepath.Join(filepath.Dir(file), "..", "..", "docs", "specs", "harness-state", "v2")
 }
 
 func decode(t *testing.T, data []byte) any {
@@ -107,7 +107,7 @@ func TestCatalogMatchesInterfaces(t *testing.T) {
 
 func TestPinsEqualToolCatalog(t *testing.T) {
 	_, file, _, _ := runtime.Caller(0)
-	data, err := os.ReadFile(filepath.Join(filepath.Dir(file), "..", "..", "spec", "tool-catalog", "v1", "catalog", "v1-05-features.json"))
+	data, err := os.ReadFile(filepath.Join(filepath.Dir(file), "..", "..", "docs", "specs", "tool-catalog", "v1", "catalog", "v1-05-features.json"))
 	if err != nil {
 		t.Fatal(err)
 	}

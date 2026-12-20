@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# Regenerate dev-notes/V1-19-lts-v0-port.patch: the docs-matrix checker, manifest handling, deploy script, layouts,
+# Regenerate docs/dev-notes/V1-19-lts-v0-port.patch: the docs-matrix checker, manifest handling, deploy script, layouts,
 # release-menu.js and the v0 profile ported onto lts/v0 (DM-074). Nothing in lts/v0 changes; the integration owner applies
-# the patch on a branch of lts/v0:   git apply dev-notes/V1-19-lts-v0-port.patch
+# the patch on a branch of lts/v0:   git apply docs/dev-notes/V1-19-lts-v0-port.patch
 #   scripts/make-v1-19-v0-port.sh [--check]      --check fails when the committed patch is stale
 set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -27,7 +27,7 @@ for rel in ("scripts/docs-matrix", "scripts/deploy-docs.sh", "docs-site/static/j
     copy(rel)
 for name in ("docs-matrix-meta", "announcement", "edit-link", "version-banner", "version-menu"):
     copy(f"docs-site/layouts/partials/{name}.html")
-copy("spec/docs-matrix/v1/fixtures/profiles/aibox-v0.json", "docs-site/docs-matrix.json")
+copy("docs/specs/docs-matrix/v1/fixtures/profiles/aibox-v0.json", "docs-site/docs-matrix.json")
 Path("docs-site/candidate-journeys.json").write_text('[\n  {\n    "id": "init",\n    "command": ["aibox", "init"],\n    "page": "docs/overview/index.html",\n    "project": "."\n  }\n]\n')
 
 p = Path("docs-site/layouts/partials/head.html"); s = p.read_text()
@@ -223,7 +223,7 @@ chmod +x scripts/docs-matrix scripts/deploy-docs.sh scripts/build-docs.sh
 git add -A
 git -c core.fileMode=true diff --cached --binary HEAD > "${WORK}.patch"
 if [[ "${1:-}" == "--check" ]]; then
-  cmp -s "${WORK}.patch" "${PATCH}" || { echo "dev-notes/V1-19-lts-v0-port.patch is stale: run scripts/make-v1-19-v0-port.sh" >&2; rm -f "${WORK}.patch"; exit 1; }
+  cmp -s "${WORK}.patch" "${PATCH}" || { echo "docs/dev-notes/V1-19-lts-v0-port.patch is stale: run scripts/make-v1-19-v0-port.sh" >&2; rm -f "${WORK}.patch"; exit 1; }
   rm -f "${WORK}.patch"; echo "port patch is current (base ${base_commit})"
 else
   mv "${WORK}.patch" "${PATCH}"; echo "wrote ${PATCH} (base ${base_commit})"

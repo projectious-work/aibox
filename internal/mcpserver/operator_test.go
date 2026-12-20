@@ -62,7 +62,7 @@ type contractTool struct {
 func contractTools(t *testing.T) (names []string, tools []contractTool) {
 	t.Helper()
 	_, file, _, _ := runtime.Caller(0)
-	contents, err := os.ReadFile(filepath.Join(filepath.Dir(file), "..", "..", "spec", "environment-lifecycle", "v1", "interfaces.json"))
+	contents, err := os.ReadFile(filepath.Join(filepath.Dir(file), "..", "..", "docs", "specs", "environment-lifecycle", "v1", "interfaces.json"))
 	if err != nil {
 		t.Fatal(err)
 	}

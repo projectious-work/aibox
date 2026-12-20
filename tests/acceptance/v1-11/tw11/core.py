@@ -26,7 +26,7 @@ from . import schema as jschema
 
 SUITE = Path(__file__).resolve().parent.parent
 DEFAULT_REPO = SUITE.parent.parent.parent
-SPEC_REL = "spec/terminal-workspace/v3"
+SPEC_REL = "docs/specs/terminal-workspace/v3"
 SPEC_ID = "terminal-workspace@v3"
 TMUX_VERSION = "3.5a"
 TIMEOUT = 60
@@ -116,10 +116,10 @@ class Contract:
         return out
 
     def external(self, rel: str) -> Any:
-        """A file of another frozen contract below spec/ (operator-interface, settings-and-logging)."""
-        p = self.repo / "spec" / rel
+        """A file of another frozen contract below docs/specs/ (operator-interface, settings-and-logging)."""
+        p = self.repo / "docs/specs" / rel
         if not p.exists():
-            raise MissingInput(f"spec/{rel}")
+            raise MissingInput(f"docs/specs/{rel}")
         return json.loads(p.read_text(encoding="utf-8"))
 
     def validate_external(self, rel: str, instance: Any, limit: int = 8) -> list[str]:

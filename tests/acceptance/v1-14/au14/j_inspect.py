@@ -314,14 +314,14 @@ def registry_view(resp_tools: dict) -> list[dict]:
 
 
 def freeze_ok(c, rel: str) -> list[str]:
-    base = c.repo / "spec" / rel
+    base = c.repo / "docs/specs" / rel
     bad = []
     for ln in (base / "FREEZE.sha256").read_text().splitlines():
         if ln.strip():
             dg, name = ln.split(None, 1)
             p = base / name.strip().lstrip("*")
             if not p.is_file() or core.sha256_file(p) != dg:
-                bad.append(f"spec/{rel}/{name.strip()}")
+                bad.append(f"docs/specs/{rel}/{name.strip()}")
     return bad
 
 
@@ -337,7 +337,7 @@ def j11(ctx: Ctx):
     aibox = ctx.aibox()
     home = ctx.tmp("home")
     work = ctx.tmp("w")
-    oi = repo / "spec/operator-interface/v1"
+    oi = repo / "docs/specs/operator-interface/v1"
     # (a) registries
     for context in ("knowledge", "local"):
         want = json.loads((oi / f"fixtures/registry/{context}.json").read_text())
@@ -414,9 +414,9 @@ def j11(ctx: Ctx):
     for rel in ("operation-core/v1", "operator-interface/v1"):
         bad = freeze_ok(c, rel)
         ctx.check(not bad, f"{rel}: the frozen operator policy, error codes and schemas are unchanged (AU-084)", bad)
-    oc = c.repo / "spec/operation-core/v1/schemas/operator-policy.schema.json"
+    oc = c.repo / "docs/specs/operation-core/v1/schemas/operator-policy.schema.json"
     ctx.check("audio" not in oc.read_text().lower(), "the operator policy schema has no audio member")
-    for p in sorted((repo / "spec/operation-core/v1/schemas").glob("*.json")):
+    for p in sorted((repo / "docs/specs/operation-core/v1/schemas").glob("*.json")):
         ctx.check("audio" not in p.read_text().lower(), f"{p.name} holds no audio member (AU-084)")
     # (f) aibox-audio runs under a recorder of host-writing calls
     strace = ctx.tool("strace", "strace", "the recorder of host-writing system calls (J-AU-11 f)")

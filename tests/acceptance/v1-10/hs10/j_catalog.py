@@ -96,8 +96,8 @@ def j_hs_01(t: T) -> None:
     t.eq(h["order"], IDS, "harnesses.order lists the twelve ids", reqs="HS-001")
     t.eq((h["count"], h["containerCount"], h["hostOnly"]), (12, 11, ["cursor"]), "counts and host-only set", reqs=["HS-001", "HS-003"])
     by = {i["id"]: i for i in h["identities"]}
-    catalog = c.json("spec/tool-catalog/v1/catalog/v1-05-features.json", base="repo")
-    tc = c.json("spec/tool-catalog/v1/interfaces.json", base="repo")
+    catalog = c.json("docs/specs/tool-catalog/v1/catalog/v1-05-features.json", base="repo")
+    tc = c.json("docs/specs/tool-catalog/v1/interfaces.json", base="repo")
     forbidden = tc["forbiddenMetadata"]
     rows = {f["id"]: f for f in catalog["features"]}
     for hid in IDS:
@@ -209,7 +209,7 @@ def j_hs_01(t: T) -> None:
     t.check("vibe" not in al.values() and "vibe" not in json.dumps(al["mistral"].get("target", "")), "no v0 value maps to vibe", reqs="HS-004")
     t.check(by["vibe"]["v0"]["newInV1"] and by["pi"]["v0"]["newInV1"], "vibe and pi are new in v1", reqs="HS-004")
     # (d) registered environment
-    env = c.json("spec/settings-and-logging/v1/fixtures/registered-environment.json", base="repo")
+    env = c.json("docs/specs/settings-and-logging/v1/fixtures/registered-environment.json", base="repo")
     names = env["names"]
     t.check("AIBOX_AGENT_HARNESS" in names, "AIBOX_AGENT_HARNESS is registered", reqs="HS-007")
     t.eq([n for n in names if n.startswith("AIBOX_HARNESS_")], [], "no AIBOX_HARNESS_* name is registered", reqs=["HS-007", "HS-123"])

@@ -1,7 +1,7 @@
 # V1-15 support third-party content Features
 
 V1-15 implements the frozen specification `processkit-integration@v1`
-([`spec/processkit-integration/v1/`](../spec/processkit-integration/v1/), tag
+([`spec/processkit-integration/v1/`](../specs/processkit-integration/v1/), tag
 `spec/processkit-integration/v1`). Implementation commits carry
 `Spec: processkit-integration@v1` and never change `spec/`.
 

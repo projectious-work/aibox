@@ -20,7 +20,7 @@ import sys
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
-spec = json.loads((REPO / "spec/harness-state/v2/interfaces.json").read_text())
+spec = json.loads((REPO / "docs/specs/harness-state/v2/interfaces.json").read_text())
 docs = spec["docs"]
 site = Path(sys.argv[1])
 source_dir = REPO / docs["dir"]

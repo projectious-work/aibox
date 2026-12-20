@@ -1,7 +1,7 @@
 # V1-14 restore optional audio
 
 V1-14 implements the frozen specification `audio-bridge@v1`
-([`spec/audio-bridge/v1/`](../spec/audio-bridge/v1/), tag `spec/audio-bridge/v1`, frozen by #551).
+([`spec/audio-bridge/v1/`](../specs/audio-bridge/v1/), tag `spec/audio-bridge/v1`, frozen by #551).
 Implementation commits carry `Spec: audio-bridge@v1` and never change `spec/`. Wire constants
 (`aibox.audio-diagnostics/v1`, `aibox.audio-host-plan/v1`) are those of the schemas.
 

@@ -1,6 +1,6 @@
 """Reference model of docs-matrix@v1 (V1-19).
 
-A small, dependency-free model of the rules of spec/docs-matrix/v1/interfaces.json. It computes the
+A small, dependency-free model of the rules of docs/specs/docs-matrix/v1/interfaces.json. It computes the
 goldens of the fixtures and is what scripts/spec/check-docs-matrix-fixtures.py compares them with.
 Nothing in this file names a product, a site or a theme: lines, paths, base URL and channels come from
 the manifest, and every product-specific string (meta names, notices, stale patterns, repository URL)

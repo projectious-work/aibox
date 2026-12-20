@@ -30,7 +30,7 @@ if os.environ.get("LC_CTYPE") == "C.UTF-8":
     del os.environ["LC_CTYPE"]  # python's locale coercion; not part of the fake's behaviour
 BIN_DIR = "/usr/local/bin"
 BINARY = {"continue": "cn"}
-SPEC = os.path.join(REPO, "spec/harness-state/v2")
+SPEC = os.path.join(REPO, "docs/specs/harness-state/v2")
 IFACE = json.load(open(os.path.join(SPEC, "interfaces.json")))
 
 

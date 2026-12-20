@@ -16,7 +16,7 @@ import tempfile
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
-FIX = REPO / "spec/processkit-integration/v1/fixtures"
+FIX = REPO / "docs/specs/processkit-integration/v1/fixtures"
 binary = sys.argv[1]
 problems = []
 env = {"PATH": os.environ["PATH"], "HOME": tempfile.mkdtemp()}

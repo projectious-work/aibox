@@ -1,4 +1,4 @@
-"""Read-only access to the frozen contract spec/settings-and-logging/v2/.
+"""Read-only access to the frozen contract docs/specs/settings-and-logging/v2/.
 
 Every identifier, value, default, path and pattern the journeys use comes from
 here, so a journey never restates the catalog by hand.

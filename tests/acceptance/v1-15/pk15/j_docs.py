@@ -286,9 +286,9 @@ def j_pk_05(t: T) -> None:
         want = (m.group(1) if m else "").strip().rstrip(".")
         t.check(bool(want) and demo.get("expect", "").strip().rstrip(".").lower() == want.lower(), "the demo expect is the sentence of overview.md (Roadmap wording)", reqs="PK-169",
                 expected=want, actual=demo.get("expect"))
-    t.check("spec/processkit-integration/v1" in c.text("scripts/spec/spec_paths.py", base="repo") and "PROCESSKIT_INTEGRATION" in c.text("scripts/spec/spec_paths.py", base="repo"),
+    t.check("docs/specs/processkit-integration/v1" in c.text("scripts/spec/spec_paths.py", base="repo") and "PROCESSKIT_INTEGRATION" in c.text("scripts/spec/spec_paths.py", base="repo"),
             "scripts/spec/spec_paths.py registers the specification", reqs="PK-169")
-    t.check("spec/processkit-integration/v1" in c.text("scripts/spec/paths.mjs", base="repo"), "scripts/spec/paths.mjs registers the specification", reqs="PK-169")
+    t.check("docs/specs/processkit-integration/v1" in c.text("scripts/spec/paths.mjs", base="repo"), "scripts/spec/paths.mjs registers the specification", reqs="PK-169")
     # ---- product-description deltas
     delta_expect = {
         "docs/product/v1/05-acceptance.md": ["third-party Dev Container Feature", "aibox-harness merge", "fixture content Feature"],

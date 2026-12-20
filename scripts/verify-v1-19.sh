@@ -8,6 +8,7 @@
 # as the gate user. The full run, with the network-free journeys J-DM-10 to J-DM-13, is scripts/verify-v1-19-offline.sh.
 # The host journeys J-DM-30 to J-DM-33 run separately (scripts/verify-v1-19-host.py).
 set -euo pipefail
+source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/lib/frozen-spec.sh"
 
 if [[ $# -ne 0 ]]; then
   printf 'usage: %s\n' "$0" >&2
@@ -29,14 +30,11 @@ v0_base=7d5b9310d4448785498742d53f30759afda61573    # the lts/v0 commit the port
 step() { printf '\n== %s\n' "$*"; }
 
 step "frozen contract"
-(cd spec/docs-matrix/v1 && sha256sum --quiet -c FREEZE.sha256)
+(cd docs/specs/docs-matrix/v1 && sha256sum --quiet -c FREEZE.sha256)
 git rev-parse "$contract_tag^{commit}" >/dev/null
-if [[ -n "$(git diff --name-only "$contract_tag" HEAD -- spec/docs-matrix/v1)" ]]; then
-  printf 'spec/docs-matrix/v1 differs from the tag %s.\n' "$contract_tag" >&2
-  exit 1
-fi
+frozen_spec_unchanged "$contract_tag" docs-matrix/v1 || exit 1
 for schema in scripts/docs_matrix/schemas/*.json; do
-  cmp "$schema" "spec/docs-matrix/v1/schemas/$(basename "$schema")"
+  cmp "$schema" "docs/specs/docs-matrix/v1/schemas/$(basename "$schema")"
 done
 
 step "checker unit tests and fixture conformance"

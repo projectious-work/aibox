@@ -1,7 +1,7 @@
 # V1-09 expand guarded MCP and thin CLI
 
 V1-09 implements the frozen specification `operator-interface@v1`
-([`spec/operator-interface/v1/`](../spec/operator-interface/v1/)). Pull
+([`spec/operator-interface/v1/`](../specs/operator-interface/v1/)). Pull
 requests carry `Spec: operator-interface@v1` and never change `spec/`.
 
 ## What was built
@@ -63,7 +63,7 @@ requests carry `Spec: operator-interface@v1` and never change `spec/`.
 
 The host journeys J-OI-30 to J-OI-36 ran on debian-13-amd64 under OrbStack (translated amd64; Docker 26.1.5; pinned
 buildx 0.39.1, compose 5.8.1, devcontainer 0.89.0). The evidence is in
-[`evidence/v1/V1-09-046cbad8/`](../evidence/v1/V1-09-046cbad8/).
+[`evidence/v1/V1-09-046cbad8/`](../../evidence/v1/V1-09-046cbad8/).
 
 | Journey | Run 2 (`f55a4f40`, 2026-12-08) | Run 3 (`046cbad8`, 2026-12-08) |
 |---|---|---|

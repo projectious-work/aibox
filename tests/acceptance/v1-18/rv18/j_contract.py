@@ -45,8 +45,8 @@ def j01(t: T) -> None:
                 if r.exit != 0 and re.search(r"unknown revision|bad revision|ambiguous argument|not a valid (ref|object)|Needed a single revision", r.out + r.err):
                     t.missing("origin/main", "check-specs --base origin/main needs the remote branch main in this checkout", reqs="RV-124")
                     continue
-                mine = [ln for ln in (r.out + r.err).splitlines() if ln.startswith("error:") and "spec/workspace-review/" in ln]
-                t.check(not mine, "check-specs reports no error under spec/workspace-review/ (errors of other specifications are not counted)", reqs="RV-124", result=r, actual=mine[:5])
+                mine = [ln for ln in (r.out + r.err).splitlines() if ln.startswith("error:") and "docs/specs/workspace-review/" in ln]
+                t.check(not mine, "check-specs reports no error under docs/specs/workspace-review/ (errors of other specifications are not counted)", reqs="RV-124", result=r, actual=mine[:5])
             else:
                 t.check(r.exit == 0, "validate-contracts exits 0 with the checks of workspace_review_checks.py registered", reqs="RV-124", result=r)
     with t.case("schemas"):
