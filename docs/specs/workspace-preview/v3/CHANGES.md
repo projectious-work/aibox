@@ -1,6 +1,6 @@
 # workspace-preview@v3: changes from v2
 
-Version 3 corrects `workspace-preview@v2` (frozen 2026-12-20) after the independent verification round 2 of V1-13 (2026-12-20, `reviews/v113-verify-r2.md`, findings F1 to F19, and the open points of `dev-notes/V1-13-previews-latex.md`). It supersedes v2 in full: it is a complete copy, not a delta. Requirement and journey IDs are stable; no ID is retired and none is new (PV-237 keeps its ID and changes its content, see C-1). The wire formats (`aibox.preview-*/v1`, `aibox.tex-*/v1`) do not change. The changes are decisions of the integration owner under the owner's delegated approval of 2026-12-04; they are not answers of the owner, who may veto them. `workspace-preview@v3` was neither merged nor tagged when this was written; `FREEZE.sha256` is recreated after every correction of the unmerged version.
+Version 3 corrects `workspace-preview@v2` (frozen 2026-12-20) after the independent verification round 2 of V1-13 (2026-12-20, `reviews/v113-verify-r2.md`, findings F1 to F19, and the open points of `dev-notes/V1-13-previews-latex.md`). It supersedes v2 in full: it is a complete copy, not a delta. Requirement and journey IDs are stable; no ID is retired and none is new (PV-237 keeps its ID and changes its content, see C-1). The wire formats (`aibox.preview-*/v1`, `aibox.tex-*/v1`) do not change. The changes are decisions of the integration owner under the owner's delegated approval of 2026-12-04; they are not answers of the owner, who may veto them. `workspace-preview@v3` is a draft: it has no `FREEZE.sha256` and basis `architecture@v1`, which is a draft too; the integration owner freezes it after architecture@v1. It follows the layout of the specification standard: `kind = "feature"`, the free-text decisions are in `overview.md` (Decisions), and `requirements.md` has the section `## Security and data`.
 
 ## Changes
 
@@ -19,9 +19,9 @@ Outside this directory: `scripts/spec/workspace_preview_reference.py` (`parse_gi
 
 | File | Change |
 |---|---|
-| `SPEC.toml` | version, predecessor, decisions |
-| `overview.md` | version, baseline, approval |
-| `requirements.md` | PV-041, PV-074, PV-231, PV-234, PV-236, PV-237 changed; the references to `workspace-preview@v3`, `terminal-workspace@v3`, `operator-interface@v4`, `settings-and-logging@v2` |
+| `SPEC.toml` | version, predecessor, kind, basis, status draft, decisions moved to `overview.md` |
+| `overview.md` | version, baseline, approval, the section Decisions |
+| `requirements.md` | the section Security and data (new); PV-041, PV-074, PV-231, PV-234, PV-236, PV-237 changed; the references to `workspace-preview@v3`, `terminal-workspace@v3`, `operator-interface@v4`, `settings-and-logging@v2` |
 | `interfaces.json` | `catalogVersion`, `precedence`, `baseline`, `gaps` (G1, G4, G5), `terminalWorkspaceV2`, `yaziVersion`, `sandbox.processes`, `latex.lock`, `latex.clean`, `latex.build`, `executables.exit.aibox-tex`, `previewSite.image`, `feature.pinsRule`, `gitSafety` (decision, discovery, ownership, configAllowlist, `gitDirOptions`, environment, refusals, knownLimits, `prefixRelation`) |
 | `journeys.md` | J-PV-06, J-PV-08, J-PV-15, J-PV-23, J-PV-36 |
 | `fixtures/INDEX.json` | the file list |
