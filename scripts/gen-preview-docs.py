@@ -122,6 +122,8 @@ Rendered images and text are cached in `${{XDG_CACHE_HOME:-$HOME/.cache}}/aibox/
 YAZI = fm("Yazi preview controls", "The Yazi keys, preview controls and how the Yazi files reach the workspace.", 72) + f"""
 Yazi is the file manager of the terminal workspace. Its preview of every format of the [file previews](preview.md) page goes through `aibox-preview`.
 
+The terminal workspace decides whether the Yazi on the machine is the pinned one by the first `x.y.z` that `yazi --version` prints (the rule of the terminal workspace, TW-290), for the preview Feature too. A build with another name or a suffix that prints the pinned number therefore counts as the pinned Yazi; the check is a guard against a stale install, not a proof of origin.
+
 ## Keys {{#keys}}
 
 {key_rows()}

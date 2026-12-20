@@ -9,6 +9,8 @@ weight: 72
 
 Yazi is the file manager of the terminal workspace. Its preview of every format of the [file previews](preview.md) page goes through `aibox-preview`.
 
+The terminal workspace decides whether the Yazi on the machine is the pinned one by the first `x.y.z` that `yazi --version` prints (the rule of the terminal workspace, TW-290), for the preview Feature too. A build with another name or a suffix that prints the pinned number therefore counts as the pinned Yazi; the check is a guard against a stale install, not a proof of origin.
+
 ## Keys {#keys}
 
 | Keys | Action | Command |
