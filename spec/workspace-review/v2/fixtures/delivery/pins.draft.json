@@ -1,0 +1,29 @@
+{
+  "schemaVersion": "aibox.review-pins/v1",
+  "items": [
+    {
+      "name": "delta",
+      "kind": "release-archive",
+      "source": "https://github.com/dandavison/delta/releases/download/{version}/delta-{version}-{arch}-unknown-linux-{libc}.tar.gz (v0 used version 0.20.1; x86_64 musl, aarch64 gnu)",
+      "version": null,
+      "status": "unverified",
+      "sha256": {
+        "amd64": null,
+        "arm64": null
+      },
+      "check": "at the Feature build: confirm the newest release, download the archive for amd64 and arm64, compare each SHA-256 with the checksum that the producer publishes (or compute and record it from two independent downloads), record version and both values, set status verified; `delta --version` must print the version"
+    },
+    {
+      "name": "gh-dash",
+      "kind": "release-archive",
+      "source": "producer release asset of the repository dlvhdr/gh-dash for linux amd64 and arm64: confirm the repository, the asset name and that the binary runs without the gh extension host",
+      "version": null,
+      "status": "unverified",
+      "sha256": {
+        "amd64": null,
+        "arm64": null
+      },
+      "check": "at the Feature build: download both assets, compare each SHA-256 with the producer checksum file, record version and both values, run the qualification of J-RV-19 (starts without network, quits), set status verified"
+    }
+  ]
+}

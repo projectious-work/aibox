@@ -1,0 +1,19 @@
+[core]
+	pager = less -FRX
+	whitespace = fix,-indent-with-non-tab,trailing-space,cr-at-eol
+[diff]
+	algorithm = histogram
+	colorMoved = default
+	tool = vimdiff
+[merge]
+	tool = vimdiff
+	conflictstyle = zdiff3
+[alias]
+	st = status -sb
+	br = branch -vv
+	lg = log --oneline --graph --decorate --all
+	lp = log --pretty=format:'%C(yellow)%h%Creset %ad | %s%d [%an]' --date=short
+	d = diff
+	ds = diff --staged
+	last = log -1 HEAD --stat
+	aliases = config --get-regexp alias

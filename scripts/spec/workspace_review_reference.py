@@ -1,4 +1,4 @@
-"""Reference model of workspace-review@v1 (V1-18).
+"""Reference model of workspace-review@v1 and @v2 (V1-18); `render(inp, version)` is the only version-dependent function.
 
 Pure functions that compute every golden of spec/workspace-review/v1/fixtures:
 the classification of tool invocations (RV-040), the parsing of remote URLs and
@@ -19,7 +19,10 @@ from urllib.parse import quote
 # Classification (RV-040)
 # --------------------------------------------------------------------------
 
-GIT_GLOBAL_WITH_VALUE = {"-C", "-c", "--git-dir", "--work-tree", "--namespace", "--exec-path", "--super-prefix", "--config-env"}
+# git.c handle_options: these options take a value, the next argument or after `=` (`-C` and `-c` the next argument only)
+GIT_GLOBAL_LONG_WITH_VALUE = {"--git-dir", "--work-tree", "--namespace", "--super-prefix", "--config-env", "--shallow-file", "--attr-source"}
+GIT_GLOBAL_FLAGS = {"-v", "-h", "--version", "--help", "-p", "--paginate", "-P", "--no-pager", "--no-replace-objects", "--no-lazy-fetch", "--no-optional-locks",
+                    "--no-advice", "--bare", "--literal-pathspecs", "--glob-pathspecs", "--noglob-pathspecs", "--icase-pathspecs", "--html-path", "--man-path", "--info-path"}
 GIT_LOCAL = {"status", "diff", "log", "show", "add", "commit", "restore", "reset", "checkout", "switch", "branch", "merge", "rebase",
              "stash", "tag", "cherry-pick", "revert", "blame", "config", "rev-parse", "rev-list", "ls-files", "ls-tree", "cat-file",
              "describe", "shortlog", "grep", "mv", "rm", "clean", "apply", "am", "format-patch", "bisect", "worktree", "notes",
@@ -42,7 +45,9 @@ def _verdict(cls, reason):
     return {"class": cls, "reason": reason}
 
 
-GIT_PUSH_VALUE_OPTIONS = {"-o", "--push-option", "--repo", "--receive-pack", "--exec"}
+GIT_PUSH_VALUE_LONGS = ("--repo", "--receive-pack", "--exec", "--push-option")  # a value follows, in the next argument unless after `=`
+GIT_PUSH_PROGRAM_LONGS = ("--receive-pack", "--exec")
+GIT_REMOTE_VERBS = {"add", "rename", "remove", "rm", "set-head", "set-branches", "get-url", "set-url", "show", "prune", "update"}
 GH_CORE_GROUPS = {"pr", "issue", "repo", "release", "gist", "run", "workflow", "label", "secret", "variable", "cache", "ruleset", "project",
                   "codespace", "org", "ssh-key", "gpg-key", "attestation"}
 GH_AUTH_WRITE = {"login", "refresh"}
@@ -50,6 +55,8 @@ GH_AUTH_WRITE = {"login", "refresh"}
 
 HARMLESS_CONFIG = re.compile(r"^(color\.[a-z.]+|core\.quotepath)=", re.I)
 PROGRAM_OPTIONS = ("--upload-pack", "--receive-pack", "--exec", "--extcmd", "--open-files-in-pager", "--exec-path")
+CLONE_PROGRAM_OPTIONS = ("--config", "--template")
+GH_API_VALUE_SHORT = "XfFHqtp"  # the short options of gh api that take a value; a bundle ends at the first of them
 
 
 def _bundle(a, letter):
@@ -57,55 +64,120 @@ def _bundle(a, letter):
     return a.startswith("-") and not a.startswith("--") and letter in a[1:]
 
 
+def _abbrev(a, longs):
+    """True where the long option `a` (with or without =VALUE) is an exact name or a unique-prefix abbreviation that git's option parser accepts
+    for one of `longs`.  An ambiguous abbreviation is also true: git refuses it, and a class is never lower than the real effect (RV-040)."""
+    if not a.startswith("--") or a == "--":
+        return False
+    name = a.split("=", 1)[0]
+    return len(name) >= 3 and any(l.startswith(name) for l in longs)
+
+
 def _names_program(rest):
     for a in rest:
         if a == "--":
             break
-        if any(a == o or a.startswith(o + "=") for o in PROGRAM_OPTIONS):
+        if _abbrev(a, PROGRAM_OPTIONS):
             return True
     return False
+
+
+def _short_letters(a):
+    """The letters of a bundle of short options, `-uon` -> 'uon', or '' where `a` is not a bundle."""
+    return a[1:] if a.startswith("-") and not a.startswith("--") and len(a) > 1 else ""
+
+
+def _push_scan(rest):
+    """(dry, program) of the arguments of git push or send-pack: the last dry-run flag wins, an option value is never read as a flag
+    (the value of -o is the rest of its bundle or the next argument; an abbreviation of a value option skips the next argument, which
+    can only make the class higher), and a program is named by any abbreviation of --receive-pack or --exec."""
+    dry, program, k = False, False, 0
+    while k < len(rest):
+        a = rest[k]
+        if a == "--":
+            break
+        if a.startswith("--"):
+            name, eq, _ = a.partition("=")
+            if _abbrev(name, GIT_PUSH_PROGRAM_LONGS):
+                program = True
+            if _abbrev(name, GIT_PUSH_VALUE_LONGS) and not eq:
+                k += 1
+            if name == "--dry-run":
+                dry = True
+            elif _abbrev(name, ("--no-dry-run",)):
+                dry = False  # --no-dry-run and every abbreviation of it; an abbreviation of --dry-run alone sets no dry run
+        else:
+            letters = _short_letters(a)
+            for pos, ch in enumerate(letters):
+                if ch == "o":  # -o takes the rest of the bundle, or the next argument
+                    if pos == len(letters) - 1:
+                        k += 1
+                    break
+                if ch == "n":
+                    dry = True
+        k += 1
+    return dry, program
+
+
+def _remote_fetch_flag(args):
+    """remote add: -f, --fetch (or an abbreviation) before `--`; a bundle is read up to -t or -m, which take the rest as their value."""
+    for a in args:
+        if a == "--":
+            break
+        if a.startswith("--"):
+            if _abbrev(a, ("--fetch",)):
+                return True
+            continue
+        for ch in _short_letters(a):
+            if ch in "tm":
+                break
+            if ch == "f":
+                return True
+    return False
+
+
+def _before_dd(args):
+    return args[: args.index("--")] if "--" in args else args
 
 
 def classify_git(argv):
     i, config = 0, []
     while i < len(argv) and argv[i].startswith("-"):
         a = argv[i]
-        if a == "-c" and i + 1 < len(argv):
-            config.append(argv[i + 1])
-        elif a == "--config-env" and i + 1 < len(argv):
-            config.append("config-env=" + argv[i + 1])
-        elif a.startswith("--config-env="):
-            config.append(a)
-        elif a == "--exec-path" or a.startswith("--exec-path="):
+        name, eq, _ = a.partition("=")
+        if a in ("-c", "-C"):
+            if a == "-c" and i + 1 < len(argv):
+                config.append(argv[i + 1])
+            i += 2
+        elif name in GIT_GLOBAL_LONG_WITH_VALUE:
+            if name == "--config-env":
+                config.append("config-env=" + (a if eq else (argv[i + 1] if i + 1 < len(argv) else "")))
+            i += 1 if eq else 2
+        elif name == "--exec-path":
             config.append("exec-path")
-        i += 2 if a in GIT_GLOBAL_WITH_VALUE else 1
+            i += 1
+        elif a in GIT_GLOBAL_FLAGS or name == "--list-cmds":
+            i += 1
+        else:
+            return _verdict("unclassified", "unknown_global_option")
     if any(not HARMLESS_CONFIG.match(c) for c in config):
         return _verdict("unclassified", "config_override")
     if i >= len(argv):
         return _verdict("local", "no_subcommand")
     sub, rest = argv[i], argv[i + 1:]
-    if sub == "push":
-        dry, k = False, 0
-        while k < len(rest):  # the last dry-run flag wins; an option value is never a flag
-            a = rest[k]
-            if a in GIT_PUSH_VALUE_OPTIONS:
-                k += 2
-                continue
-            if a.startswith("-o") and not a.startswith("--"):
-                k += 1  # -oVALUE
-                continue
-            if a == "--dry-run" or _bundle(a, "n"):
-                dry = True
-            elif a == "--no-dry-run":
-                dry = False
-            k += 1
-        return _verdict("network_read", "push_dry_run") if dry else _verdict("network_write", "git_push")
-    if sub in GIT_WRITE:
+    if sub in ("push", "send-pack", "http-push"):
+        dry, program = _push_scan(rest)
+        if program:
+            return _verdict("unclassified", "names_a_program")
+        if sub == "push" and dry:
+            return _verdict("network_read", "push_dry_run")
         return _verdict("network_write", "git_" + sub.replace("-", "_"))
     if sub == "submodule":
         positional = [a for a in rest if not a.startswith("-")]
         if positional[:1] == ["foreach"]:
             return _verdict("unclassified", "runs_arbitrary_command")
+        if positional[:1] == ["add"]:
+            return _verdict("network_read", "submodule_add")
         return _verdict("network_read", "submodule_update") if positional[:1] == ["update"] else _verdict("local", "submodule_local")
     if sub == "rebase" and (any(_bundle(a, "x") for a in rest) or _names_program(rest)):
         return _verdict("unclassified", "runs_arbitrary_command")
@@ -117,13 +189,34 @@ def classify_git(argv):
         return _verdict("unclassified", "runs_arbitrary_command")
     if sub in ("fetch", "pull", "clone", "ls-remote") and (_names_program(rest) or any(_bundle(a, "u") for a in rest)):
         return _verdict("unclassified", "names_a_program")
-    if sub == "archive" and any(a == "--remote" or a.startswith("--remote=") for a in rest):
-        return _verdict("network_read", "archive_remote")
+    if sub == "clone" and any(_bundle(a, "c") or _abbrev(a, CLONE_PROGRAM_OPTIONS) for a in rest if a != "--"):
+        return _verdict("unclassified", "names_a_program")  # -c/--config writes configuration (a program key) into the new repository; --template copies hooks
+    if sub == "archive":
+        if _names_program(rest):
+            return _verdict("unclassified", "names_a_program")
+        if any(_abbrev(a, ("--remote",)) for a in _before_dd(rest)):
+            return _verdict("network_read", "archive_remote")
     if sub == "remote":
-        if rest[:1] == ["add"] and any(a in ("-f", "--fetch") for a in rest[1:]):
+        j = 0
+        while j < len(rest) and rest[j].startswith("-") and rest[j] != "--":  # options before the verb: -v, --verbose
+            letters = _short_letters(rest[j])
+            if _abbrev(rest[j], ("--verbose",)) or (letters and set(letters) == {"v"}):
+                j += 1
+            else:
+                return _verdict("unclassified", "unknown_remote_option")
+        verb, args = (rest[j] if j < len(rest) else None), rest[j + 1:]
+        if verb is None:
+            return _verdict("local", "remote_config")
+        if verb not in GIT_REMOTE_VERBS:
+            return _verdict("unclassified", "unknown_remote_verb")
+        if verb == "add" and _remote_fetch_flag(args):
             return _verdict("network_read", "remote_add_fetch")
-        if rest[:1] in (["update"], ["show"]) and "-n" not in rest:
-            return _verdict("network_read", "remote_" + rest[0])
+        if verb == "update" or (verb == "show" and "-n" not in _before_dd(args)):
+            return _verdict("network_read", "remote_" + verb)
+        if verb == "prune":
+            return _verdict("network_read", "remote_prune")  # also with -n/--dry-run: git still contacts the remote
+        if verb == "set-head" and any(_bundle(a, "a") or _abbrev(a, ("--auto",)) for a in _before_dd(args)):
+            return _verdict("network_read", "remote_set_head_auto")
         return _verdict("local", "remote_config")
     if sub in GIT_READ:
         return _verdict("network_read", "git_" + sub.replace("-", "_"))
@@ -181,34 +274,46 @@ def classify_gh(argv):
 
 
 def classify_gh_api(args):
-    method, has_field, i = "GET", False, 0
+    method, has_field, explicit_method = "GET", False, False
     graphql = any(a == "graphql" for a in args)
-    query, from_file, explicit_method = "", False, False
+    query, from_file, i = "", False, 0
+
+    def field(val):
+        nonlocal has_field, query, from_file
+        has_field = True
+        query += " " + val
+        if re.match(r"^query=@", val):
+            from_file = True
+
     while i < len(args):
         a = args[i]
-        if a in GH_METHOD_FLAGS and i + 1 < len(args):
-            method, explicit_method = args[i + 1].upper(), True
-            i += 2
-            continue
-        if a.startswith("--method="):
+        if a == "--":
+            break
+        if a == "--method" and i + 1 < len(args):
+            method, explicit_method, i = args[i + 1].upper(), True, i + 1
+        elif a.startswith("--method="):
             method, explicit_method = a.split("=", 1)[1].upper(), True
-        elif a.startswith("-X") and len(a) > 2:
-            method, explicit_method = a[2:].upper(), True
         elif a == "--input" or a.startswith("--input="):
             has_field, from_file = True, True
-        else:
-            val = None
-            if a in ("-f", "-F", "--field", "--raw-field") and i + 1 < len(args):
-                val, i = args[i + 1], i + 1
-            elif a.startswith(("--field=", "--raw-field=")):
-                val = a.split("=", 1)[1]
-            elif a[:2] in ("-f", "-F") and len(a) > 2 and not a.startswith("--"):
-                val = a[2:]
-            if val is not None:
-                has_field = True
-                query += " " + val
-                if re.match(r"^query=@", val):
-                    from_file = True
+        elif a in ("--field", "--raw-field") and i + 1 < len(args):
+            field(args[i + 1])
+            i += 1
+        elif a.startswith(("--field=", "--raw-field=")):
+            field(a.split("=", 1)[1])
+        elif a.startswith("-") and not a.startswith("--") and len(a) > 1:
+            # a bundle of short options: -iXPOST, -if a=b, -XPOST, -fname=value; the first value-taking letter takes the rest of the token, or the next argument
+            for pos, ch in enumerate(a[1:], 1):
+                if ch in GH_API_VALUE_SHORT:
+                    val = a[pos + 1:]
+                    if val.startswith("="):
+                        val = val[1:]  # -F=query=@FILE: pflag takes the text after the = as the value
+                    elif val == "" and i + 1 < len(args):
+                        val, i = args[i + 1], i + 1
+                    if ch == "X":
+                        method, explicit_method = val.upper(), True
+                    elif ch in "fF":
+                        field(val)
+                    break
         i += 1
     if graphql:
         if from_file:
@@ -413,7 +518,7 @@ def _check_closed(inp):
         raise ValueError("invalid_input:id")
 
 
-def render(inp):
+def render(inp, version=2):
     """inp: {delta: bool, theme: null | {...}, noColor: bool, nativeGhDash: bool}. Returns {name: text}."""
     _check_closed(inp)
     t = inp.get("theme")
@@ -457,7 +562,10 @@ def render(inp):
     pager = "delta --paging=never" if delta else ""
     l = ["# Generated by aibox (workspace-review). Do not edit; put changes in ~/.config/lazygit/config.yml.", "git:", "  autoFetch: false"]
     if delta:
-        l += ["  pagers:", f"    - pager: {pager}", "      colorArg: always"]
+        if version == 1:  # lazygit before 0.66: renamed by lazygit 0.66.2, which rewrites such a file at start (SD-12)
+            l += ["  pagers:", f"    - pager: {pager}", "      colorArg: always"]
+        else:
+            l += ["  diffRenderers:", f"    - command: {pager}", "      colorArg: always"]
     l += ["update:", "  method: never"]
     if colored:
         c = t["colors"]
@@ -512,21 +620,46 @@ def manifest(inp, files):
 # --------------------------------------------------------------------------
 
 DENY_EXACT = {"core.sshcommand", "core.gitproxy", "core.askpass", "core.alternaterefscommand", "protocol.allow"}
+# http.<var> and http.<url>.<var>: the variables by which a repository can start a program (cookie files), receive the credential of the user
+# (a proxy, a client certificate, a resolver entry, a delegation, proactive or empty authentication), or weaken its protection (no verification,
+# another CA, an older protocol version, a weaker cipher list); http.sslverify counts only where the value is false (RV-023, M5)
+DENY_HTTP = {"cookiefile", "savecookies", "sslcainfo", "sslcapath", "sslcert", "sslkey", "sslbackend", "sslcertpasswordprotected", "sslversion",
+             "sslcipherlist", "curloptresolve", "proxy", "proxyauthmethod", "delegation", "proactiveauth", "emptyauth"}
+
+
+def false_like(value):
+    """A value that git reads as false (git_parse_maybe_bool): false, no, off, an empty value or a number that is zero; None is a key without a value (true)."""
+    if value is None:
+        return False
+    v = value.strip().lower()
+    if v in ("false", "no", "off", ""):
+        return True
+    try:
+        return int(v, 0) == 0
+    except ValueError:
+        return False
 
 
 def denied_key(key, value):
     """The closed list of tasks.repositoryDenylist: True where a local or worktree value of `key` can start a program, or hand a credential to
-    something the repository chose, during a fetch.  filter.*, diff.*.command and core.fsmonitor never run during a fetch and are not listed."""
+    something the repository chose, during a fetch.  filter.*, diff.*.command and core.fsmonitor never run during a fetch and are not listed.
+    `value` is None for a key written without a value."""
     k = key.lower()
     parts = k.split(".")
     if k in DENY_EXACT:
         return True
-    if parts[0] == "credential" and parts[-1] == "helper":
-        return value != ""
-    if parts[0] == "remote" and len(parts) >= 3 and parts[-1] in ("uploadpack", "vcs"):
+    if parts[0] == "credential" and len(parts) >= 2:
+        return True  # every credential.* key and credential.<url>.*: helper, username, useHttpPath, interactive, sanitizePrompt
+    if parts[0] == "remote" and len(parts) >= 3 and parts[-1] in ("uploadpack", "vcs", "proxy", "proxyauthmethod"):
         return True
     if parts[0] == "protocol" and parts[-1] == "allow":
         return True
+    if parts[0] == "http" and len(parts) >= 2:
+        var = parts[-1]
+        if var in DENY_HTTP or var.startswith("proxyssl"):
+            return True
+        if var == "sslverify":
+            return false_like(value)
     return False
 
 
@@ -545,8 +678,8 @@ def repo_config_entries(repo):
     toks = out.split(b"\0")  # scope NUL key LF value NUL, repeated
     entries = []
     for scope, kv in zip(toks[0::2], toks[1::2]):
-        key, _, value = kv.decode().partition("\n")
-        entries.append((scope.decode(), key, value))
+        key, sep, value = kv.decode().partition("\n")
+        entries.append((scope.decode(), key, value if sep else None))  # None: a key written without a value
     return entries
 
 
@@ -677,6 +810,8 @@ def build_repo(root, spec):
             run(*op["args"], check=op.get("check", True))
         elif k == "config":
             run("config", op["key"], op["value"])
+        elif k == "config_add":
+            run("config", "--add", op["key"], op["value"])
         else:
             raise ValueError(k)
     return root
