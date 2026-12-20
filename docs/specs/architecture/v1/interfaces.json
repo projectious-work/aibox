@@ -1,0 +1,769 @@
+{
+  "catalogVersion": 1,
+  "precedence": "This file prevails over requirements.md for rules, names and lists; requirements.md prevails over overview.md and journeys.md. The live catalogue (docs/architecture/catalog.json) lists today's building blocks and is validated against this specification.",
+  "kind": "architecture",
+  "scope": {
+    "inScope": [
+      "one Go module and the executable aibox",
+      "container-local helper executables delivered by opt-in Features",
+      "tool Features and Templates as standard Dev Container packages",
+      "the embedded knowledge store",
+      "the documentation site and the version-line documentation"
+    ],
+    "outOfScope": [
+      "a daemon or control plane on the host",
+      "a container registry, scheduler, desired-state database or Dev Container compiler",
+      "a general plugin SDK, secret broker or embedded AI planner",
+      "a configuration setter or an addon package manager",
+      "a generic host shell or exec",
+      "processkit entities, ainfra provisioning, the Harness agent loop, Kaits orchestration"
+    ],
+    "v0Line": "the Rust v0 line lives in cli/ and on lts/v0; this specification does not cover it"
+  },
+  "qualityGoals": [
+    {
+      "rank": 1,
+      "characteristic": "Security (ISO/IEC 25010: confidentiality, authenticity)",
+      "scenario": "A process in the container, or a repository file, asks for a host lifecycle effect or a host credential.",
+      "measure": "No such effect or credential is delivered; the request is refused before any side effect.",
+      "requirements": [
+        "AR-006",
+        "AR-020",
+        "AR-022",
+        "AR-040"
+      ]
+    },
+    {
+      "rank": 2,
+      "characteristic": "Compatibility (interoperability, co-existence)",
+      "scenario": "A project uses the upstream Dev Container CLI directly, without the aibox executable.",
+      "measure": "The workspace builds and starts; removing aibox destroys no definition or data.",
+      "requirements": [
+        "AR-009",
+        "AR-010",
+        "AR-038"
+      ]
+    },
+    {
+      "rank": 3,
+      "characteristic": "Reliability (recoverability, fault tolerance)",
+      "scenario": "A mutating operation is interrupted or its child fails.",
+      "measure": "The operation record shows the last confirmed step and every completed or unknown effect; no step repeats blindly.",
+      "requirements": [
+        "AR-030",
+        "AR-031",
+        "AR-032"
+      ]
+    }
+  ],
+  "contexts": [
+    {
+      "id": "host",
+      "kind": "place",
+      "description": "The operating system of the human or of the operator agent. Runs aibox in the operator and knowledge contexts. The only place of the Dev Container CLI and the container engine.",
+      "runs": [
+        "aibox (operator, knowledge)",
+        "aibox-audio host check and host plan (read-only, prints a plan)"
+      ],
+      "source": "01 R-AUTHORITY; 07 Applications and processes"
+    },
+    {
+      "id": "container",
+      "kind": "place",
+      "description": "The Dev Container. Runs as the container user. Runs aibox in the local and knowledge contexts and every helper executable. Holds no host socket, host credential or operator endpoint.",
+      "runs": [
+        "aibox (local, knowledge)",
+        "aibox-tmux",
+        "aibox-agent-signal",
+        "aibox-status",
+        "aibox-theme",
+        "aibox-harness",
+        "aibox-review",
+        "aibox-audio",
+        "aibox-preview",
+        "aibox-tex",
+        "aibox-copy",
+        "aibox-pdf-server",
+        "aibox-sidebar"
+      ],
+      "source": "01 R-AUTHORITY; 13"
+    },
+    {
+      "id": "operator",
+      "kind": "authority",
+      "description": "Authority to act on a container lifecycle. A process has it only when started with an operator policy outside the repository (--policy). Not a place: the same executable is used in every place; the process placement, OS permissions and mounts decide.",
+      "runs": [
+        "aibox up, build, stop, remove, rebuild, status, doctor (operator), logs (runtime), mcp serve --context operator"
+      ],
+      "source": "07; 13; operator-interface@v4 contexts"
+    },
+    {
+      "id": "knowledge",
+      "kind": "authority",
+      "description": "Read-only default of mcp serve: embedded guides, templates, schemas and the product resource. Reads no project, runtime, policy or settings value.",
+      "runs": [
+        "aibox mcp serve (default context)"
+      ],
+      "source": "operator-interface@v4 OI-002, OI-030"
+    }
+  ],
+  "externalSystems": [
+    {
+      "id": "EX-1",
+      "name": "Dev Container CLI",
+      "use": "build, up, exec, Feature resolution; pinned, checksummed archive tools/vendor/devcontainer-cli-0.89.0.tgz",
+      "caller": "operator context only",
+      "source": "environment-lifecycle@v2 delegation"
+    },
+    {
+      "id": "EX-2",
+      "name": "Container engine (Docker or Podman)",
+      "use": "the Dev Container CLI's engine; aibox native calls only stop, remove and inspect",
+      "caller": "operator context only",
+      "source": "07 internal/runtime row; environment-lifecycle@v2"
+    },
+    {
+      "id": "EX-3",
+      "name": "OCI registries",
+      "use": "Feature and Template distribution, read by the Dev Container CLI; the manifests of the Feature references of a definition, read anonymously over HTTPS by `doctor` in the operator context when `offline` is false",
+      "caller": "Dev Container CLI; aibox doctor (operator context, online)",
+      "source": "tool-catalog@v1; doctor@v1 DR-012, DR-015"
+    },
+    {
+      "id": "EX-4",
+      "name": "Tool producer sources",
+      "use": "pinned release assets downloaded and verified by Feature install.sh at image build",
+      "caller": "Feature install.sh",
+      "source": "tool-catalog@v1; 08"
+    },
+    {
+      "id": "EX-5",
+      "name": "tmux, git, gh, lazygit, Yazi, Vim, LaTeX tools",
+      "use": "container-local tools started by the helpers with argument arrays",
+      "caller": "helpers",
+      "source": "terminal-workspace@v3; workspace-review@v2; workspace-preview@v2"
+    },
+    {
+      "id": "EX-6",
+      "name": "MCP clients",
+      "use": "operator agent and workspace agent over stdio",
+      "caller": "client starts aibox mcp serve",
+      "source": "operator-interface@v4 OI-170"
+    },
+    {
+      "id": "EX-7",
+      "name": "Content products (processkit and others)",
+      "use": "third-party Features that the Dev Container CLI installs; aibox runs no content installer",
+      "caller": "none",
+      "source": "processkit-integration@v1 PK-151"
+    }
+  ],
+  "trustBoundaries": [
+    {
+      "id": "TB-1",
+      "from": "host operator process",
+      "to": "container runtime",
+      "untrusted": "project definition, repository hooks, MCP client request",
+      "control": "operator policy outside the repository, exact root, context and operation allowlist, frozen input digest, hook review",
+      "source": "13 table row 1; environment-lifecycle@v2 LC-080, LC-081",
+      "checks": [
+        "C10"
+      ]
+    },
+    {
+      "id": "TB-2",
+      "from": "container process",
+      "to": "workspace",
+      "untrusted": "repository content, agent prompts, tool output",
+      "control": "no host socket, operator endpoint or host credential in the container; local-only operations",
+      "source": "13 table row 2; operator-interface@v4 OI-031; harness-state@v2 HS-084",
+      "checks": [
+        "C03",
+        "C08",
+        "C09",
+        "C10"
+      ]
+    },
+    {
+      "id": "TB-3",
+      "from": "workspace",
+      "to": "host filesystem",
+      "untrusted": "path strings in definitions and migration input",
+      "control": "explicit native mounts only; real paths; no traversal or symlink escape",
+      "source": "13 table row 3; credential-transfer@v2 CT-003",
+      "checks": [
+        "C10"
+      ]
+    },
+    {
+      "id": "TB-4",
+      "from": "image and Feature",
+      "to": "supply chain",
+      "untrusted": "registry tags, download scripts, package sources",
+      "control": "pinned digests and checksums, verified before install",
+      "source": "13 table row 4; tool-catalog@v1",
+      "checks": [
+        "C12",
+        "C14"
+      ]
+    },
+    {
+      "id": "TB-5",
+      "from": "CLI and MCP",
+      "to": "user and agent",
+      "untrusted": "child stdout, error text, titles and guides",
+      "control": "typed result, redaction, bounded output, no control-sequence injection",
+      "source": "13 table row 5; operation-core@v1 OPC-070",
+      "checks": [
+        "C10"
+      ]
+    }
+  ],
+  "roles": {
+    "contract": "Typed values shared by every layer; imports nothing of the module.",
+    "foundation": "Cross-cutting infrastructure of the process: paths, redaction, logging, child processes, locks and records, settings.",
+    "domain": "Domain models and rules shared by the core and the helpers; no adapter, no process start of the operator.",
+    "core": "Use cases and the operator lifecycle; the application core.",
+    "adapter-mcp": "The MCP adapter. The only importer of the MCP SDK.",
+    "adapter-cli": "The rendering of the CLI adapter (internal/output); the command line itself is in cmd/aibox.",
+    "helper-lib": "Code of the container-local helper executables.",
+    "entry-root": "cmd/aibox: the composition root of the aibox executable and its CLI adapter.",
+    "entry-helper": "cmd/aibox-*: the composition root of a helper executable.",
+    "tool": "Build tools that are not distributed.",
+    "test-support": "Code that only tests use."
+  },
+  "roleMayImport": {
+    "contract": [],
+    "foundation": [
+      "contract",
+      "foundation"
+    ],
+    "domain": [
+      "contract",
+      "foundation",
+      "domain"
+    ],
+    "core": [
+      "contract",
+      "foundation",
+      "domain",
+      "core"
+    ],
+    "adapter-mcp": [
+      "contract",
+      "foundation",
+      "domain",
+      "core"
+    ],
+    "adapter-cli": [
+      "contract",
+      "foundation"
+    ],
+    "helper-lib": [
+      "contract",
+      "foundation",
+      "domain",
+      "helper-lib"
+    ],
+    "entry-root": [
+      "contract",
+      "foundation",
+      "domain",
+      "core",
+      "adapter-mcp",
+      "adapter-cli"
+    ],
+    "entry-helper": [
+      "contract",
+      "foundation",
+      "domain",
+      "helper-lib"
+    ],
+    "tool": [
+      "contract",
+      "foundation",
+      "domain",
+      "core"
+    ],
+    "test-support": [
+      "contract",
+      "foundation",
+      "domain",
+      "core",
+      "helper-lib",
+      "test-support"
+    ]
+  },
+  "containerHelperForbiddenClosure": [
+    "internal/mcpserver",
+    "internal/lifecycle",
+    "internal/usecase",
+    "internal/operation"
+  ],
+  "networkPackages": [
+    "net",
+    "net/http",
+    "net/rpc",
+    "net/smtp",
+    "net/textproto",
+    "crypto/tls"
+  ],
+  "features": {
+    "root": "features/src",
+    "catalogFile": "docs/specs/tool-catalog/v1/catalog/v1-05-features.json",
+    "catalogOwner": "tool-catalog",
+    "rule": "A Feature directory is owned by tool-catalog when its id is an aibox-owned entry of the catalog; every other Feature directory is owned by the one specification that declares it in the latest frozen interface catalogue."
+  },
+  "machineInterfaces": [
+    {
+      "id": "MI-01",
+      "kind": "cli",
+      "owner": "operator-interface",
+      "evidence": {
+        "spec": "operator-interface",
+        "key": "cli"
+      },
+      "what": "Commands, flags, operands and contexts of the aibox command line"
+    },
+    {
+      "id": "MI-02",
+      "kind": "mcp",
+      "owner": "operator-interface",
+      "evidence": {
+        "spec": "operator-interface",
+        "key": "tools"
+      },
+      "what": "MCP tools of each context, their closed input schemas and annotations"
+    },
+    {
+      "id": "MI-03",
+      "kind": "mcp",
+      "owner": "operator-interface",
+      "evidence": {
+        "spec": "operator-interface",
+        "key": "resources"
+      },
+      "what": "MCP resources and resource templates"
+    },
+    {
+      "id": "MI-04",
+      "kind": "mcp",
+      "owner": "operator-interface",
+      "evidence": {
+        "spec": "operator-interface",
+        "key": "protocol"
+      },
+      "what": "MCP transport (stdio only), supported methods, version handling"
+    },
+    {
+      "id": "MI-05",
+      "kind": "operations",
+      "owner": "operator-interface",
+      "evidence": {
+        "spec": "operator-interface",
+        "key": "operations"
+      },
+      "what": "The operation set with CLI command, MCP tool, use case, class and contexts"
+    },
+    {
+      "id": "MI-06",
+      "kind": "schema",
+      "owner": "operation-core",
+      "evidence": {
+        "spec": "operation-core",
+        "key": "schemas"
+      },
+      "what": "Common operation request, result, record and operator-policy schemas (envelope aibox.operation-result/v1)"
+    },
+    {
+      "id": "MI-07",
+      "kind": "errors",
+      "owner": "operation-core",
+      "evidence": {
+        "spec": "operation-core",
+        "key": "errors"
+      },
+      "what": "Closed error-code catalog and outcomes"
+    },
+    {
+      "id": "MI-08",
+      "kind": "exit",
+      "owner": "operation-core",
+      "evidence": {
+        "spec": "operation-core",
+        "key": "exitCodes"
+      },
+      "what": "Exit classes 0, 2, 3, 4, 5, 6, 124, 130"
+    },
+    {
+      "id": "MI-09",
+      "kind": "state-machine",
+      "owner": "operation-core",
+      "evidence": {
+        "spec": "operation-core",
+        "key": "record"
+      },
+      "what": "Operation record states, transitions and immutable members"
+    },
+    {
+      "id": "MI-10",
+      "kind": "lock",
+      "owner": "operation-core",
+      "evidence": {
+        "spec": "operation-core",
+        "key": "lock"
+      },
+      "what": "Exact-environment advisory lock"
+    },
+    {
+      "id": "MI-11",
+      "kind": "process",
+      "owner": "operation-core",
+      "evidence": {
+        "spec": "operation-core",
+        "key": "process"
+      },
+      "what": "No-shell child runner and executable resolution"
+    },
+    {
+      "id": "MI-12",
+      "kind": "policy",
+      "owner": "environment-lifecycle",
+      "evidence": {
+        "spec": "environment-lifecycle",
+        "key": "policy"
+      },
+      "what": "Operator policy file, approvals and grants"
+    },
+    {
+      "id": "MI-13",
+      "kind": "delegation",
+      "owner": "environment-lifecycle",
+      "evidence": {
+        "spec": "environment-lifecycle",
+        "key": "delegation"
+      },
+      "what": "Argument vectors delegated to the Dev Container CLI and the runtime"
+    },
+    {
+      "id": "MI-14",
+      "kind": "settings",
+      "owner": "settings-and-logging",
+      "evidence": {
+        "spec": "settings-and-logging",
+        "key": "settings"
+      },
+      "what": "Process settings keys, layers, precedence and flags"
+    },
+    {
+      "id": "MI-15",
+      "kind": "log",
+      "owner": "settings-and-logging",
+      "evidence": {
+        "spec": "settings-and-logging",
+        "key": "logging"
+      },
+      "what": "Log event model, sinks and the plain line format"
+    },
+    {
+      "id": "MI-16",
+      "kind": "inspection",
+      "owner": "harness-state",
+      "evidence": {
+        "spec": "harness-state",
+        "key": "inspection"
+      },
+      "what": "Payload of inspect_workspace as extended by harness state"
+    },
+    {
+      "id": "MI-17",
+      "kind": "harness",
+      "owner": "harness-state",
+      "evidence": {
+        "spec": "harness-state",
+        "key": "launcher"
+      },
+      "what": "aibox-harness commands, plan, launch and merge"
+    },
+    {
+      "id": "MI-18",
+      "kind": "credentials",
+      "owner": "credential-transfer",
+      "evidence": {
+        "spec": "credential-transfer",
+        "key": "inspection"
+      },
+      "what": "Classification of credential delivery in a definition"
+    },
+    {
+      "id": "MI-19",
+      "kind": "check",
+      "owner": "doctor",
+      "evidence": {
+        "spec": "doctor",
+        "key": "result"
+      },
+      "what": "Check results and findings of check_workspace and check_environment"
+    },
+    {
+      "id": "MI-20",
+      "kind": "knowledge",
+      "owner": "guidance",
+      "evidence": {
+        "spec": "guidance",
+        "key": "catalog"
+      },
+      "what": "Guide topics, templates and the embedded store content"
+    },
+    {
+      "id": "MI-21",
+      "kind": "terminal",
+      "owner": "terminal-workspace",
+      "evidence": {
+        "spec": "terminal-workspace",
+        "key": "executables"
+      },
+      "what": "aibox-tmux, aibox-agent-signal and aibox-status commands"
+    },
+    {
+      "id": "MI-22",
+      "kind": "terminal-files",
+      "owner": "terminal-workspace",
+      "evidence": {
+        "spec": "terminal-workspace",
+        "key": "files"
+      },
+      "what": "Generated tmux, keymap and Yazi output and its pointer"
+    },
+    {
+      "id": "MI-23",
+      "kind": "local-record",
+      "owner": "terminal-workspace",
+      "evidence": {
+        "spec": "terminal-workspace",
+        "key": "record"
+      },
+      "what": "Local operation record store and the refresh_workspace steps"
+    },
+    {
+      "id": "MI-24",
+      "kind": "theme",
+      "owner": "workspace-theme",
+      "evidence": {
+        "spec": "workspace-theme",
+        "key": "executables"
+      },
+      "what": "aibox-theme commands and the choice file"
+    },
+    {
+      "id": "MI-25",
+      "kind": "preview",
+      "owner": "workspace-preview",
+      "evidence": {
+        "spec": "workspace-preview",
+        "key": "executables"
+      },
+      "what": "aibox-preview, aibox-tex, aibox-copy and aibox-pdf-server commands"
+    },
+    {
+      "id": "MI-26",
+      "kind": "review",
+      "owner": "workspace-review",
+      "evidence": {
+        "spec": "workspace-review",
+        "key": "executables"
+      },
+      "what": "aibox-review commands"
+    },
+    {
+      "id": "MI-27",
+      "kind": "sidebar",
+      "owner": "harness-sidebar",
+      "evidence": {
+        "spec": "harness-sidebar",
+        "key": "executables"
+      },
+      "what": "aibox-sidebar commands"
+    },
+    {
+      "id": "MI-28",
+      "kind": "audio",
+      "owner": "audio-bridge",
+      "evidence": {
+        "spec": "audio-bridge",
+        "key": "executable"
+      },
+      "what": "aibox-audio commands and exit codes"
+    },
+    {
+      "id": "MI-29",
+      "kind": "features",
+      "owner": "tool-catalog",
+      "evidence": {
+        "spec": "tool-catalog",
+        "key": "catalog"
+      },
+      "what": "The optional tool Feature catalog and its options"
+    },
+    {
+      "id": "MI-30",
+      "kind": "templates",
+      "owner": "native-starters",
+      "evidence": {
+        "spec": "native-starters",
+        "key": "templates"
+      },
+      "what": "Templates minimal and curated"
+    },
+    {
+      "id": "MI-31",
+      "kind": "customization",
+      "owner": "workspace-customization",
+      "evidence": {
+        "spec": "workspace-customization",
+        "key": "schema"
+      },
+      "what": "customizations.aibox schema"
+    },
+    {
+      "id": "MI-32",
+      "kind": "content-features",
+      "owner": "processkit-integration",
+      "evidence": {
+        "spec": "processkit-integration",
+        "key": "contract"
+      },
+      "what": "Contract with third-party content Features"
+    },
+    {
+      "id": "MI-33",
+      "kind": "docs",
+      "owner": "docs-matrix",
+      "evidence": {
+        "spec": "docs-matrix",
+        "key": "versions"
+      },
+      "what": "Documentation versions, channels and URLs"
+    }
+  ],
+  "adrs": [
+    "ADR-0002",
+    "ADR-0003",
+    "ADR-0005"
+  ],
+  "checks": [
+    {
+      "id": "C01",
+      "requirement": "AR-013",
+      "text": "Every directory with Go files below cmd/ and internal/ is a package of the live catalogue with a role of `roles`, and every cataloged package exists."
+    },
+    {
+      "id": "C02",
+      "requirement": "AR-014",
+      "text": "A package of the catalogue that lists a narrower `mayImport` imports only what it lists."
+    },
+    {
+      "id": "C03",
+      "requirement": "AR-015",
+      "text": "The imports of a package obey roleMayImport, whatever the catalogue lists; contract imports nothing of the module."
+    },
+    {
+      "id": "C04",
+      "requirement": "AR-016",
+      "text": "The import graph of the module has no cycle."
+    },
+    {
+      "id": "C05",
+      "requirement": "AR-017",
+      "text": "Only packages of role adapter-mcp (and test-support) import the MCP SDK."
+    },
+    {
+      "id": "C06",
+      "requirement": "AR-018",
+      "text": "internal/mcpserver imports neither a cmd package nor internal/output; no internal package imports a cmd package; cmd/aibox is the only entry that imports internal/mcpserver."
+    },
+    {
+      "id": "C07",
+      "requirement": "AR-019",
+      "text": "`package main` exists only in the packages of role entry-root, entry-helper and tool."
+    },
+    {
+      "id": "C08",
+      "requirement": "AR-020",
+      "text": "The import closure of every container helper contains none of internal/mcpserver, internal/lifecycle, internal/usecase, internal/operation and the MCP SDK."
+    },
+    {
+      "id": "C09",
+      "requirement": "AR-021",
+      "text": "The network packages (net, net/http, net/rpc, net/smtp, net/textproto, crypto/tls) that a package or an executable closure reaches are declared in the catalogue, each with `allowedBy` naming an existing requirement of a frozen feature specification."
+    },
+    {
+      "id": "C10",
+      "requirement": "AR-022",
+      "text": "Host effects stay in the operator path: internal/lifecycle is imported only by cmd/aibox and internal/mcpserver; it imports neither os/exec nor a network package; no source starts a shell (`-c`) or names a runtime socket except the files of catalogue `hostEffects`, each with a valid `allowedBy`; no adapter runs another aibox binary."
+    },
+    {
+      "id": "C11",
+      "requirement": "AR-023",
+      "text": "Every cmd directory is an executable of the catalogue, and the owner specification declares the executable and no other specification does."
+    },
+    {
+      "id": "C12",
+      "requirement": "AR-025",
+      "text": "Every Feature directory and every Template directory has exactly one owner: tool-catalog, or the one specification that declares it, or native-starters for Templates."
+    },
+    {
+      "id": "C13",
+      "requirement": "AR-026",
+      "text": "Every machine interface has one id, one owner and one evidence pointer that resolves in the latest frozen version of the owner; no two interfaces share a pointer."
+    },
+    {
+      "id": "C14",
+      "requirement": "AR-049",
+      "text": "Every direct module of go.mod is in the catalogue `dependencies`, and every usedBy package imports it."
+    },
+    {
+      "id": "C15",
+      "requirement": "AR-043",
+      "text": "Every state location of the catalogue has a unique id and an owner specification that exists; the maintainer architecture pages of AR-052 exist."
+    },
+    {
+      "id": "C17",
+      "requirement": "AR-054",
+      "text": "The decisions of the ADRs hold in the code: no non-test file of cmd/aibox imports the standard `flag` package (ADR-0002), and no file of internal/output imports a YAML module (ADR-0003)."
+    },
+    {
+      "id": "C16",
+      "requirement": "AR-001 to AR-057",
+      "text": "The requirement IDs of requirements.md are unique and at most 60; every requirement has a source and journeys that exist; every journey cites existing requirements; every requirement is cited by a journey."
+    }
+  ],
+  "checker": {
+    "script": "scripts/spec/check-architecture.py",
+    "negativeControls": "fixtures/negative-controls.json",
+    "run": "python3 scripts/spec/check-architecture.py [--self-test]",
+    "needs": "Python 3.11 standard library; no Go toolchain",
+    "existingFitnessFunctions": "internal/architecture/architecture_test.go (A1 to A5 of operator-interface@v4; needs go list)"
+  },
+  "executableOwnerKeys": [
+    "executables",
+    "executable",
+    "launcher"
+  ],
+  "templates": {
+    "root": "templates/src",
+    "owner": "native-starters"
+  },
+  "liveCatalogue": {
+    "file": "docs/architecture/catalog.json",
+    "schema": "schemas/catalog.schema.json",
+    "holds": [
+      "packages (role, narrower mayImport, declared network)",
+      "executables and their owners",
+      "host-effect exceptions",
+      "dependencies",
+      "state locations"
+    ],
+    "entryRule": "A network entry and a host-effect exception cite `allowedBy`: the requirement ID of a frozen feature specification. The checker verifies that the ID exists in that version."
+  }
+}
