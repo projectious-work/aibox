@@ -639,12 +639,15 @@ class PvHost(v11.Host):
         if not ref:
             self.check(J, "sidecarImageAvailable", False, "no image to run"); return
         cache = self.rec.work / "sidecar-cache"
-        (cache / "preview" / "pdf").mkdir(parents=True, exist_ok=True)
-        (cache / "preview" / "pdf" / "x.pdf").write_bytes(minimal_pdf())
-        (cache / "preview" / "documents.json").write_text(json.dumps({"schemaVersion": "aibox.preview-documents/v1", "documents": []}))
+        # the manifest that the server accepts (internal/pdfserver loadManifest, interfaces.json previewSite.manifest): schemaVersion
+        # `aibox.preview-site/v1` and one document whose pdf path is relative to the root (round 1 named the wrong schemaVersion, round 2 F5)
+        (cache / "preview").mkdir(parents=True, exist_ok=True)
+        (cache / "x").mkdir(parents=True, exist_ok=True)
+        (cache / "x" / "x.pdf").write_bytes(minimal_pdf())
+        (cache / "preview" / "documents.json").write_text(json.dumps({"schemaVersion": "aibox.preview-site/v1", "preferred": "x", "documents": [{"name": "x", "pdf": "x/x.pdf"}]}))
         # the server reads <root>/preview/documents.json: the root of the service is the cache directory
         name = f"aibox-pv36-{self.rec.run_id}"
-        port = 18765
+        port = 8765   # the published port of the example (examples/preview Compose file); the second project below uses 18765
         before = v11.sha(json.dumps(sorted(str(p.relative_to(cache)) for p in cache.rglob("*"))).encode())
         cp = self.sidecar_run(name, port, ref, cache)
         self.ledger.add("containers", cp.stdout.decode().strip()[:64])
@@ -656,6 +659,10 @@ class PvHost(v11.Host):
             def curl(args: str) -> str:
                 return self.rec.run(["sh", "-c", f"curl -s -o /dev/null -w '%{{http_code}}' --max-time 10 {args}"]).stdout.decode().strip()
             self.check(J, "answersOnLoopback", curl(f"http://127.0.0.1:{port}/health") == "200")
+            # the PDF is served (the manifest is the one the server accepts): the status, the type and the first bytes, from the engine host
+            body = self.rec.run(["sh", "-c", f"curl -s -D - --max-time 10 http://127.0.0.1:{port}/document.pdf | head -c 4096"]).stdout
+            self.check(J, "documentPdfIsServed", b" 200" in body.split(b"\r\n", 1)[0] + b" " and b"%PDF-" in body and b"application/pdf" in body.lower(), body[:200].decode(errors="replace"))
+            self.check(J, "viewerPageIsServed", curl(f"http://127.0.0.1:{port}/") == "200")
             # from another address of the engine host: the published port is bound to loopback only
             other = self.out("other_addr", "hostname -I 2>/dev/null | tr ' ' '\\n' | grep -v '^127\\.' | grep -E '^[0-9]+\\.' | head -1").strip()
             self.ev.at_least(J, "otherAddressFound", 1 if other else 0)
@@ -676,6 +683,27 @@ class PvHost(v11.Host):
             self.check(J, "portBoundOnLoopbackOnly", all(b.get("HostIp") == "127.0.0.1" for v in (ins["NetworkSettings"].get("Ports") or {}).values() for b in (v or [])), json.dumps(ins["NetworkSettings"].get("Ports")))
             dup = self.docker("run", "--rm", "-d", "-p", f"127.0.0.1:{port}:8765", ref, "serve", "--root", "/preview", "--port", "8765")
             self.check(J, "samePublishedPortFails", dup.returncode != 0, dup.stdout.decode(errors="replace")[-200:])
+            # a second project with another published port (18765) starts and serves its own document
+            cache2 = self.rec.work / "sidecar-cache-2"
+            (cache2 / "preview").mkdir(parents=True, exist_ok=True)
+            (cache2 / "y").mkdir(parents=True, exist_ok=True)
+            (cache2 / "y" / "y.pdf").write_bytes(minimal_pdf("second project"))
+            (cache2 / "preview" / "documents.json").write_text(json.dumps({"schemaVersion": "aibox.preview-site/v1", "preferred": "y", "documents": [{"name": "y", "pdf": "y/y.pdf"}]}))
+            cp2 = self.sidecar_run(name + "-b", 18765, ref, cache2)
+            self.ledger.add("containers", cp2.stdout.decode().strip()[:64])
+            v11.pause(2)
+            self.check(J, "secondProjectOnAnotherPortStarts", cp2.returncode == 0 and curl("http://127.0.0.1:18765/health") == "200", cp2.stdout.decode(errors="replace")[-200:])
+            self.docker("stop", "-t", "10", name + "-b")
+            # a build while connected: a viewer holds the event stream, the host replaces the PDF (the mount is read-only for the service, not for the host)
+            stream = self.rec.work / "events.out"
+            self.rec.run(["sh", "-c", f"(curl -sN --max-time 12 http://127.0.0.1:{port}/events > {shlex.quote(str(stream))} 2>/dev/null &) ; sleep 1; true"])
+            (cache / "x" / "x.pdf.new").write_bytes(minimal_pdf("rebuilt while connected"))
+            (cache / "x" / "x.pdf.new").replace(cache / "x" / "x.pdf")
+            v11.pause(4)
+            events = stream.read_text(errors="replace") if stream.exists() else ""
+            self.check(J, "revisionEventAfterABuildWhileConnected", events.count("event: revision") >= 2, events[-300:])
+            self.gap(J, "a write through the mount from the service: the image holds no shell and no program that writes, so the service cannot be asked to try; the read-only mount flag and `noFileCreatedInTheMount` are the evidence")
+            self.gap(J, "a request from inside the workspace container: the sidecar here is started by `docker run`, not by the example's Compose network, which the container would use")
             after = v11.sha(json.dumps(sorted(str(p.relative_to(cache)) for p in cache.rglob("*"))).encode())
             self.check(J, "noFileCreatedInTheMount", before == after, "the cache directory changed")
             stop = self.docker("stop", "-t", "10", name)

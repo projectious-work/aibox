@@ -1,6 +1,6 @@
 # V1-13 restore previews and LaTeX
 
-V1-13 implements the frozen specification `workspace-preview@v2` (`spec/workspace-preview/v2`, tag `spec/workspace-preview/v2`).
+V1-13 implements `workspace-preview@v3` (`spec/workspace-preview/v3`, drafted on `spec/workspace-preview-v3` after verification round 2; the tag is made by the integration owner). Versions 1 and 2 stay frozen and unchanged; the text below that says v2 describes the state before round 2.
 The specification was frozen against `terminal-workspace@v2`; version 3 (the base of this branch, implemented by V1-12) keeps
 TW-290 to TW-292 unchanged and adds only background-work attention, so every "terminal-workspace@v2" of the specification is
 read as `terminal-workspace@v3` (reading R-1). Implementation commits never change `spec/`. Branch: `feat/v1-13-impl`, based on
@@ -158,6 +158,34 @@ Mutants: 48 `R-*` mutants. The first full run caught 27 of 29 and let two surviv
 **Rig (B4).** `scripts/verify-v1-13-host-rig.sh` runs J-PV-30 to J-PV-38 in rootless Podman against real executables with Debian stand-ins for catalog tools (sqlite3, 7z, poppler, chafa, rsvg-convert, latexmk with pdflatex and lualatex). Each journey passes on the correct product and fails for one defect each (`VARIANTS`). Named gaps (`GAP_CHECKS`, result `incomplete`, never `passed`): no ffmpeg, glow, bat, resvg (J-PV-31); no tectonic Feature (J-PV-35); no port publishing under rootless Podman here, no second address, no aibox CLI or Dev Container engine, no human or port-forwarding client (J-PV-36, J-PV-37).
 
 **Spec points for the integration owner.** (1) The chafa text-mode step has no pixel check in the contract. (2) The v1 text says `image/Containerfile`; the file is `share/image/Containerfile`. (3) tectonic is an engine but no catalog Feature installs it. (4) The pinned sidecar digest is the OCI index digest of `preview-image.py`; a single-architecture `docker build` push cannot equal it. (5) Yazi version rule and `checkedArchitectures` of pins (vim is checked on arm64 only).
+
+## Verification round 2: findings, fixes, proofs
+
+Source: `reviews/v113-verify-r2.md` (F1 to F19). The specification question of the round is answered in `workspace-preview@v3` (decisions of the integration owner, delegated approval of 2026-12-04; `spec/workspace-preview/v3/CHANGES.md`). Tests first: each fix has a test that failed on the code before it.
+
+| Finding | Fix | Test |
+| --- | --- | --- |
+| F1 older processes signalled | `procctl.MarkBaseline` records the descendants (pid and start time) before the first child; `KillDescendants` never signals them, nor anything below them, and re-checks the start time before each signal; the mains call it next to `SetSubreaper` | `internal/procctl/baseline_test.go` (`TestProcessesThatExistedBeforeTheFirstChildSurvive`, `TestAProcessIsIdentifiedByIdAndStartTime`) |
+| F2 build order | `Contract.Build` builds in the order of the names given, a repeated name once at its first place | `TestBuildOrderIsTheOrderGiven` (two documents in reverse order, a repeated name, no names) |
+| F3 view and watch | `view` and `watch` handle SIGTERM, SIGHUP and SIGINT: the renderer and the pager are stopped, `tmp/view-<pid>` and `tmp/watch-<pid>` are removed, `view` exits 128+n, `watch` 0 | `pv13/round2.py` `preview_round2` (F3, X5; real signals, pid files prove that the tools started) |
+| F4 two false sentences | `yazi.md` no longer says that git runs without the global configuration (it says that it does read it, and why a filter of the user's own runs); `preview.md` says that without the socket filter the renderer runs without it and carries the finding | docs gate (`scripts/gen-preview-docs.py check`) |
+| F5 host script J-PV-36 | manifest `aibox.preview-site/v1` with one document; checks that `/document.pdf` and `/` are served; the first container uses 8765, a second project with the same port fails and one with 18765 starts and serves; a build while connected (host replaces the PDF, a second `revision` event arrives); gaps named for the write through the mount (no shell in the image) and for the request from the workspace container (no Compose network in the script's sidecar) | `scripts/verify-v1-13-host.py --selftest`; rig: the new check ids are in `GAP_CHECKS` of J-PV-36 where the published port cannot be reached |
+| F6 mutants | seven new tests, mutants `R2-X2` to `R2-X14` and `R2-F3` in `tests/acceptance/v1-13/mutants/run_mutants.py`; the m4 test now fakes `mutool` and checks that it started | `pv13/round2.py`, `pv13/hardening.py` (m4); Go: `gitsafe_test.go`, `gitsafe_pvtest_test.go` |
+| F7 Yazi version | the preview part reads the version with `ParseYaziVersion` (TW-290); the strict reader and its fixtures are gone | `TestPreviewPartReadsTheYaziVersionByTheRuleOfTheTerminalWorkspace` |
+| F8 ordinary repositories | `DecideGit` rewritten to the v3 contract: `gitdir:` links, `commondir`, `config.worktree`, families of the allowlist, `--git-dir`/`--work-tree`, `GIT_COMMON_DIR`; `core.fsmonitor` and `core.hooksPath` are allowed because `-c` overrides them | 72 goldens through real directory trees; real clones (shallow, partial), linked worktree, submodule, sparse checkout, tool keys; marker tests with negative controls |
+| F9 tmux style directories | a run of `#` before `[` is not doubled | `TestEscapeTmuxFormat`; real tmux in `round2.py` `tmux_round2` |
+| F10 pruned watch directory | `watch` makes its directory before every render | `round2.py` (F10) |
+| F11 JPEG `FF 00` | `FF 00` is skipped like a non-marker | `TestJpegFF00AfterSOIDoesNotHideTheHeader` |
+| F12 control bytes | the option text of `aibox-tex`, the editor name and every `ExitError` message are sanitized | `round2.py` (F12) |
+| F13 manifest through a linked directory | `<root>/preview` is opened with `O_NOFOLLOW|O_DIRECTORY`, the manifest with `openat` | `TestManifestIsNotReadThroughALinkedPreviewDirectory` |
+| F14 silent watch and preview | both print `aibox-tex: cache_unavailable`; `watch` emits the finding | `TestWatchWithAnUnusableCacheSaysSo` |
+| F15 lock | the wait counts against `--timeout`, one line after 2 s, `timeout` status and finding when the budget is spent, no stage and no engine; `clean` takes the lock of each selected document (30 s) and does not clean one it did not get | `TestBuildWaitForTheLockCountsAgainstTheTimeout`, `TestBuildWaitUnderTwoSecondsSaysNothingAndTheEngineGetsTheRest`, `TestCleanDoesNotCleanADocumentThatIsLocked` |
+| F16 foreign PID namespace | the scan and the baseline are made only where `/proc/self` names the process's own pid | `TestNoScanWhereProcIsNotTheOwnNamespace`, `TestRealPrivatePidNamespaceWithHostProc` |
+| F17 `latex-preview: null` | an empty service is analysed as a service without restrictions | `TestEmptyPreviewServiceIsAnalysedAsAServiceWithNoRestrictions` |
+| F18 temporary cache name | `os.CreateTemp` in the entry directory | `TestStoreImageUsesAnExclusiveTemporaryName` |
+| F19 config parser | the Go parser is a token parser like git's `config.c`; fuzz against `git config --list` | `TestParseConfigKeysAgreesWithGit` (600 random files); the Python reference was fuzzed 3 x 3000 files |
+
+**Known limits after round 2.** A child that a process of the baseline starts later (after the baseline was taken) cannot be told from the engine's own and is not stopped; where `/proc` is not the own PID namespace nothing is scanned. The host script cannot write through the mount from the service nor request from the workspace container (named gaps). `tests/acceptance/v1-13/unit` has two failures that exist before round 2 (`test_argv_equal_can_fail`, `test_summary_is_partial...`, also at `671a9231d`).
 
 ## Open work
 
