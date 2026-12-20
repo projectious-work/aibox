@@ -418,10 +418,122 @@ def tex_descendants(t: T, reqs=("PV-125", "PV-053", "PV-124")) -> None:
             t.check(dead_within([x for x in (eng, child) if x], 3), f"the engine and its descendant die with the build ({sig.name})", reqs=list(reqs), actual=(eng, child))
 
 
+# ------------------------------------------------------------------------------------------------------ aibox-tex: M1, M2, M5, M6, M7, M8, m2
+
+ENGINE = """#!/bin/sh
+for a in "$@"; do case "$a" in -outdir=*) o=${a#-outdir=};; esac; done
+mkdir -p "$o"
+%s
+"""
+PDF = "printf '%%PDF-1.4\\n%%%%EOF\\n' > \"$o/a.pdf\"; echo 'Output written'"
+
+
+def tex_edges(t: T, reqs=("PV-124", "PV-125", "PV-127", "PV-128", "PV-131", "PV-132", "PV-187", "PV-238")) -> None:
+    import json as _json
+    from .lib import Box, tex_project
+    exe = release_bin(t, "aibox-tex")
+
+    with t.case("M1: two watches started together on a fresh cache"):
+        failed = []
+        for n in range(6):
+            box, bin_, env = tex_box_release(t, f"m1-{n}")
+            sh(bin_ / "latexmk", ENGINE % PDF)
+            ps = [popen([exe, "watch", "--project", str(box.ws), "--format", "json"], env=env, cwd=box.ws) for _ in range(2)]
+            time.sleep(2.0)
+            codes = [p.poll() for p in ps]
+            if any(c is not None for c in codes):
+                failed.append((n, codes))
+            for p in ps:
+                if p.poll() is None:
+                    p.send_signal(signal.SIGTERM)
+                finish(p, 10)
+        t.check(not failed, "both watches stay running in 6 of 6 starts on a fresh cache", reqs=list(reqs), actual=failed)
+
+    with t.case("M2: two builds of one document at the same time"):
+        box, bin_, env = tex_box_release(t, "m2")
+        sh(bin_ / "latexmk", ENGINE % ("sleep 1.5; " + PDF))
+        ps = [popen([exe, "build", "--project", str(box.ws), "--format", "json"], env=env, cwd=box.ws) for _ in range(2)]
+        res = [finish(p, 60) for p in ps]
+        t.check(all(r[0] == 0 for r in res), "both builds end with exit 0 (one waits for the other's lock)", reqs=list(reqs), actual=[(r[0], r[2][:200]) for r in res])
+        pdf = box.ws / ".latex-cache" / "a" / "a.pdf"
+        t.check(pdf.exists() and pdf.read_bytes().startswith(b"%PDF-"), "the published PDF is a PDF", reqs=list(reqs))
+
+    with t.case("M5: the engine leaves a FIFO where the PDF should be"):
+        box, bin_, env = tex_box_release(t, "m5")
+        sh(bin_ / "latexmk", ENGINE % 'rm -f "$o/a.pdf"; mkfifo "$o/a.pdf"; echo done')
+        rc, out, err, secs = finish(popen([exe, "build", "--project", str(box.ws), "--format", "json"], env=env, cwd=box.ws), 30)
+        t.check(rc is not None and rc != 0 and secs < 10, "the build fails at once and does not block on the FIFO", reqs=list(reqs), actual=(rc, round(secs, 1), out[:200]))
+        pdf = box.ws / ".latex-cache" / "a" / "a.pdf"
+        t.check(not pdf.exists() or stat.S_ISREG(pdf.lstat().st_mode), "no FIFO is published as the PDF", reqs=list(reqs))
+
+    with t.case("M6: links in the cache point out of the project"):
+        box, bin_, env = tex_box_release(t, "m6")
+        sh(bin_ / "latexmk", ENGINE % PDF)
+        victims = {}
+        outside = box.root / "outside"
+        outside.mkdir()
+        for rel in (".latex-cache/logs/a.build.log", ".latex-cache/a/.a.pdf.tmp", ".latex-cache/state/a.json", ".latex-cache/preview/documents.json"):
+            v = outside / rel.replace("/", "_")
+            v.write_text("VICTIM\n")
+            victims[rel] = v
+            link = box.ws / rel
+            link.parent.mkdir(parents=True, exist_ok=True)
+            link.symlink_to(v)
+        # CONTROL: a plain write through such a link changes the file that it points to
+        probe = outside / "probe"
+        probe.write_text("VICTIM\n")
+        (outside / "probe-link").symlink_to(probe)
+        with open(outside / "probe-link", "w") as fh:
+            fh.write("changed\n")
+        t.check(probe.read_text() == "changed\n", "control: a plain write through a link changes the file it points to", reqs=list(reqs))
+        rc, out, err, secs = finish(popen([exe, "build", "--project", str(box.ws), "--format", "json"], env=env, cwd=box.ws), 60)
+        t.check(all(v.read_text() == "VICTIM\n" for v in victims.values()), "no file outside the project is changed by the build", reqs=list(reqs), actual={k: v.read_text() for k, v in victims.items()})
+
+    with t.case("M7: clean --project X with AIBOX_WORKSPACE naming another project"):
+        a, abin, aenv = tex_box_release(t, "m7a")
+        b, bbin, benv = tex_box_release(t, "m7b")
+        for bx, bb in ((a, abin), (b, bbin)):
+            sh(bb / "latexmk", ENGINE % PDF)
+        for bx, e in ((a, aenv), (b, benv)):
+            finish(popen([exe, "build", "--project", str(bx.ws), "--format", "json"], env=e, cwd=bx.ws), 60)
+        t.check((a.ws / ".latex-cache/a/a.pdf").exists() and (b.ws / ".latex-cache/a/a.pdf").exists(), "both projects hold a built PDF", reqs=list(reqs))
+        env2 = dict(benv, AIBOX_WORKSPACE=str(a.ws))
+        rc, out, err, _ = finish(popen([exe, "clean", "--all", "--deep", "--project", str(b.ws), "--format", "json"], env=env2, cwd=b.ws), 30)
+        t.check(not (b.ws / ".latex-cache/a/a.pdf").exists() and (a.ws / ".latex-cache/a/a.pdf").exists(), "the project that --project names is cleaned and the other one is not", reqs=list(reqs), actual=(rc, out[:200], err[:200]))
+
+    with t.case("M8: check with a Compose file that has no services, cannot be parsed or is missing"):
+        shipped = t.tools.repo / "features/src/workspace/preview/share/compose/latex-preview.compose.json"
+        variants = {"no-services": "name: x\n", "unparsable": "services: [\n  : :\n", "missing": None, "ok": _json.dumps({"services": {"latex-preview": _json.loads(shipped.read_text())}})}
+        for label, body in variants.items():
+            box = Box(t, label=f"m8-{label}", seccomp=None)
+            tex_project(box, {"engine": "pdflatex", "documents": [{"name": "a", "source": "a.tex"}]}, extra_def={"dockerComposeFile": "compose.yaml", "service": "latex-preview"})
+            if body is not None:
+                write(box.ws / ".devcontainer" / "compose.yaml", body)
+            env = clean_env(box.home)
+            rc, out, err, _ = finish(popen([exe, "check", "--project", str(box.ws)], env=env, cwd=box.ws), 30)
+            text = (out + err).decode("utf-8", "replace")
+            t.check("panic" not in text and "goroutine" not in text and rc != 2, f"check ({label}) does not panic", reqs=list(reqs), actual=(rc, text[:300]))
+            if label == "ok":
+                t.check("loopback" in text, "check (ok) states the exposure", reqs=list(reqs), actual=text[:400])
+            else:
+                t.check("loopback, read-only" not in text and "preview_service_absent" in text or "not determined" in text, f"check ({label}) claims no safe exposure and names the finding", reqs=list(reqs), actual=text[:400])
+
+    with t.case("m2: a cache directory that cannot be created"):
+        box, bin_, env = tex_box_release(t, "m2c")
+        sh(bin_ / "latexmk", ENGINE % PDF)
+        (box.ws / ".latex-cache").write_text("a file where the directory should be\n")
+        rc, out, err, _ = finish(popen([exe, "build", "--project", str(box.ws), "--format", "json"], env=env, cwd=box.ws), 30)
+        try:
+            doc = _json.loads(out)
+        except ValueError:
+            doc = {}
+        t.check(rc not in (None, 0) and "cache_unavailable" in [f.get("id") for f in doc.get("findings", [])], "the build names the finding cache_unavailable", reqs=list(reqs), actual=(rc, out[:300], err[:200]))
+
+
 HOOKS: dict[str, list] = {
     "J-PV-08": [git_safety],
     "J-PV-10": [tmux_edit],
     "J-PV-09": [yazi_hover],
     "J-PV-06": [preview_descendants],
-    "J-PV-15": [tex_descendants],
+    "J-PV-15": [tex_descendants, tex_edges],
 }
