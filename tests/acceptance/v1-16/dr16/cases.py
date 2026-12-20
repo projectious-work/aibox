@@ -92,9 +92,8 @@ def realize(box: Box, case: dict, ctx: Ctx, canary: str) -> Realized:
             "schemaVersion": "aibox.generation-manifest/v1", "generationId": "0123456789ab", "inputDigest": "sha256:" + "0" * 64, "distributionVersion": "1.0.0",
             "files": [{"path": "tmux/tmux.conf", "owner": "aibox", "mode": "0644", "sourceSha256": "0" * 64, "outputSha256": "0" * 64}]}))
         os.symlink("0123456789ab", gen / "current")
-    if f.get("harnessFindings"):
-        r.skips.append("harnessFindings: the harness-state@v2 input that produces each code is not named by the case (READINGS DR-R6)")
-        r.relax.add("harness.")
+    if "harnessFindings" in f:
+        realize_harness(box, set(f["harnessFindings"]), droot, r)
     s = f.get("settings")
     if s:
         inp = s.get("inputs") or {}
@@ -193,6 +192,46 @@ def add_registry_refs(box: Box, refs: list, real: "Realized") -> None:
     lp.write_text(json.dumps(lock, indent=2))
     real.relax.update({"feature.reference", "feature.manifest", "feature.options", "feature.dependencies", "feature.lock"})
     real.skips.append("registry: the references of the case that the project does not hold are added to its definition and lock file; the other feature checks are compared by shape only (READINGS DR-R10)")
+
+
+CLAUDE_FEATURE = "ghcr.io/projectious-work/aibox-features/ai/claude:1"
+
+
+def realize_harness(box: Box, codes: set, droot: Path, real: "Realized") -> None:
+    """doctor@v2 testSeams.realize.harnessFindings: the input that gives each code, by the `meaning` of the code in harness-state@v2 findings.
+    The harness `claude` is selected where installed_not_launched or binary_missing is wanted, requested where binary_missing is wanted
+    (installed_not_launched needs it not requested), `codex` is requested and not selected for launch_requested_not_installed, the home has
+    a volume unless home_not_persistent is wanted, the executable is present unless binary_missing is wanted, and DOCKER_HOST is set only for
+    runtime_endpoint_visible. Every code that is not named is absent."""
+    p = Path(box.root, ".devcontainer/devcontainer.json")
+    t = p.read_text()
+    select = bool(codes & {"installed_not_launched", "binary_missing"})
+    launch = {}
+    if "launch_requested_not_installed" in codes:
+        launch["codex"] = {"enabled": True}
+    if "binary_missing" in codes:
+        launch["claude"] = {"enabled": True}
+    if select:
+        add_registry_refs(box, [CLAUDE_FEATURE], real)
+        t = p.read_text()
+        marker = droot / "var/lib/aibox-features/ai/claude"
+        marker.parent.mkdir(parents=True, exist_ok=True)
+        marker.write_text("1\n")
+    if launch:
+        t = t.replace('"schemaVersion": "1",', '"schemaVersion": "1",\n      "harnesses": {"launch": ' + json.dumps(launch) + "},", 1)
+    t = re.sub(r'(?m)^\{\s*$', '{\n  "containerUser": "aibox",\n  "remoteUser": "aibox",', t, 1)
+    p.write_text(t)
+    if "home_not_persistent" not in codes:
+        add_mounts(box, ["source=aibox-home-${devcontainerId},target=/home/aibox,type=volume"])
+    # the executables of the container harnesses that are selected or requested, each printing its pinned version (harness-state@v2 catalog)
+    for name, pin, wanted in (("claude", "2.1.308", select and "binary_missing" not in codes), ("codex", "0.165.0", "launch_requested_not_installed" in codes)):
+        if wanted:
+            b = droot / "usr/local/bin" / name
+            b.parent.mkdir(parents=True, exist_ok=True)
+            b.write_text(f"#!/bin/sh\necho {pin}\n")
+            os.chmod(b, 0o755)
+    if "runtime_endpoint_visible" in codes:
+        box.extra_env["DOCKER_HOST"] = "unix:///run/aibox-dr-test.sock"
 
 
 def seed_running_record(box: Box, oid: str) -> None:

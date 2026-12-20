@@ -238,8 +238,8 @@ def j10(ctx: Ctx):
             continue
         fs = (doc.get("data") or {}).get("findings", [])
         failed = [f for f in fs if f["code"] == "settings.resolve" and f["status"] == "failed"]
-        ctx.check(len(failed) == 1 and failed[0]["source"] == "layer:invocation", f"{label}: one failed settings.resolve finding that names layer:invocation", [(f["status"], f["source"]) for f in fs if f["code"] == "settings.resolve"])
-        ctx.eq(r.exit, 3, f"{label}: exit 3")
+        ctx.check(len(failed) == 1 and failed[0]["source"] == "layer:invocation" and failed[0]["message"].startswith("[path_escape]"), f"{label}: one failed settings.resolve finding that names layer:invocation", [(f["status"], f["source"]) for f in fs if f["code"] == "settings.resolve"])
+        ctx.eq(r.exit, 2, f"{label}: exit 2 (the reason path_escape is of the usage class)")
         scan(ctx, label, r.out + r.err)
 
 
