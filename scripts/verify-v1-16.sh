@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Verify V1-16's offline gate (doctor@v1, guidance@v1 and operator-interface@v4): the frozen contracts are unchanged, Go
+# Verify V1-16's offline gate (doctor@v2, guidance@v2 and operator-interface@v4): the frozen contracts are unchanged, Go
 # format/vet/tests (also -race and the test build with the tag drtest), the reproducible static builds of the executable (the
 # release build and the seam build), the refusal of every AIBOX_TEST_ name by the release build, the specification and fixture
 # checks (the doctor fixtures, the guidance fixtures, the adaptation install check of the Feature harness), the embedded
@@ -10,8 +10,8 @@
 #
 # The V1-16 acceptance suite is called as
 #   tests/acceptance/v1-16/run.sh --aibox BIN --aibox-seams BIN_DRTEST --repo ROOT --evidence DIR --jobs N --uv UV --node NODE --go GO --strace STRACE
-# where BIN is the release build, BIN_DRTEST is the build with the tag drtest (the seams of doctor@v1 testSeams) and an empty
-# STRACE means that the host has no strace. The host journeys of doctor@v1 and guidance@v1 (J-DR-30 to J-DR-33 and J-GD-30 to
+# where BIN is the release build, BIN_DRTEST is the build with the tag drtest (the seams of doctor@v2 testSeams) and an empty
+# STRACE means that the host has no strace. The host journeys of doctor@v2 and guidance@v2 (J-DR-30 to J-DR-33 and J-GD-30 to
 # J-GD-32) run separately on a disposable linux/amd64 host.
 # Prerequisites: uv with the pinned package jsonschema 4.23.0 (the uv script headers; a warm uv cache for an offline run),
 # node, python3, git.
@@ -41,12 +41,12 @@ trap 'rm -rf "$tmp"' EXIT
 
 # The frozen contracts are unchanged: their checksum lists and their freeze tags.
 contract_commit="none (tags missing in this checkout)"
-for contract in doctor/v1 guidance/v1 operator-interface/v4; do
+for contract in doctor/v1 guidance/v1 doctor/v2 guidance/v2 operator-interface/v4; do
   (cd "docs/specs/$contract" && sha256sum --quiet -c FREEZE.sha256)
   if git rev-parse -q --verify "spec/${contract%/*}/${contract#*/}^{commit}" > /dev/null; then
     tag_commit="$(git rev-parse "spec/${contract%/*}/${contract#*/}^{commit}")"
     frozen_spec_unchanged "$tag_commit" "$contract" || exit 1
-    [[ "$contract" == doctor/v1 ]] && contract_commit="$tag_commit"
+    [[ "$contract" == doctor/v2 ]] && contract_commit="$tag_commit"
   fi
 done
 
@@ -71,7 +71,7 @@ go test -tags drtest ./internal/doctor/... ./internal/doctorfacts/... ./internal
 go test -race ./internal/doctor/... ./internal/doctorfacts/... ./internal/usecase/... ./internal/knowledge/...
 go mod verify
 
-# The executable: the release build twice (reproducible) and the build with the seams of doctor@v1 testSeams.
+# The executable: the release build twice (reproducible) and the build with the seams of doctor@v2 testSeams.
 for run in 1 2; do
   CGO_ENABLED=0 go build -trimpath -buildvcs=false -ldflags "-s -w -buildid=" -o "$evidence_dir/aibox.$run" ./cmd/aibox
 done
@@ -182,7 +182,7 @@ const text = name => readFileSync(join(directory, name), 'utf8');
 const pages = Number((text('hugo-build.txt').match(/Pages\s*\│?\s*(\d+)/) || [])[1]);
 const demo = JSON.parse(text('doctor-demo.json'));
 const evidence = {
-  phase: 'V1-16', verification: 'offline', specs: ['doctor@v1', 'guidance@v1', 'operator-interface@v4'], contractCommit,
+  phase: 'V1-16', verification: 'offline', specs: ['doctor@v2', 'guidance@v2', 'operator-interface@v4'], contractCommit,
   sourceCommit, startedAt, finishedAt, actor: process.env.AIBOX_VERIFY_ACTOR || 'local-verifier',
   host: {platform: process.platform, arch: process.arch, kernel: os.release()},
   executables: {aibox: {reproducible: true, builds: 2, digest: digest('aibox')}},
@@ -191,7 +191,7 @@ const evidence = {
   documentation: {command: './scripts/build-docs.sh', pages, result: 'passed'},
   acceptance: {runner: 'tests/acceptance/v1-16/run.sh', status: acceptanceStatus},
   chain: {gate: 'scripts/verify-v1-18.sh', status: chainStatus, exit: Number(chainExit)},
-  checks: ['FREEZE.sha256 and no change to docs/specs/doctor/v1, docs/specs/guidance/v1 and docs/specs/operator-interface/v4 since their tags', 'gofmt -l',
+  checks: ['FREEZE.sha256 and no change to docs/specs/doctor/v2, docs/specs/guidance/v2 and docs/specs/operator-interface/v4 since their tags', 'gofmt -l',
     'go vet ./... and with the tag drtest', 'go test ./... and with the tag drtest', 'go test -race of the doctor, use case and knowledge packages', 'go mod verify',
     'reproducible builds of aibox', 'the release build holds no test seam and refuses AIBOX_TEST_ names', 'specification, doctor fixture and guidance fixture checks',
     'adaptation install check of the Feature harness', 'embedded knowledge store is current', 'roadmap demo (aibox doctor on examples/doctor-fault)',

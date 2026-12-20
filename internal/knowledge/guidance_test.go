@@ -55,7 +55,7 @@ type guidanceSpec struct {
 func loadGuidanceSpec(t *testing.T) guidanceSpec {
 	t.Helper()
 	var spec guidanceSpec
-	readJSON(t, filepath.Join(repoRoot, "docs/specs/guidance/v1/interfaces.json"), &spec)
+	readJSON(t, filepath.Join(repoRoot, "docs/specs/guidance/v2/interfaces.json"), &spec)
 	return spec
 }
 
@@ -77,7 +77,7 @@ func guideBody(t *testing.T, g GuideSource) string {
 	return string(body)
 }
 
-// GD-002: the store source holds exactly the catalog of guidance@v1.
+// GD-002: the store source holds exactly the catalog of guidance@v2.
 func TestStoreSourceIsTheCatalog(t *testing.T) {
 	spec := loadGuidanceSpec(t)
 	m := loadManifest(t)
@@ -695,7 +695,7 @@ func TestFindingReferenceTablesAreTheRegistry(t *testing.T) {
 		}
 		return page[a+len("<!-- "+name+":begin -->\n") : b]
 	}
-	golden := repoFile(t, "docs/specs/doctor/v1/fixtures/reference-table.golden.md")
+	golden := repoFile(t, "docs/specs/doctor/v2/fixtures/reference-table.golden.md")
 	if between("registry-table") != golden {
 		t.Error("the registry table differs from fixtures/reference-table.golden.md")
 	}

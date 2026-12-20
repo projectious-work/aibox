@@ -1,6 +1,6 @@
 # V1-16: doctor and task-sized guidance (implementation track, in progress)
 
-Status: paused at the request of the coordinator (the move of `docs/specs/` to `docs/specs/` and of `docs/dev-notes/` to `docs/dev-notes/` is coming). Specs: doctor@v1, guidance@v1, operator-interface@v4.
+Status: paused at the request of the coordinator (the move of `docs/specs/` to `docs/specs/` and of `docs/dev-notes/` to `docs/dev-notes/` is coming). Specs: doctor@v2, guidance@v2, operator-interface@v4.
 
 ## 2026-12-20 Trace (done)
 
@@ -14,7 +14,7 @@ Status: paused at the request of the coordinator (the move of `docs/specs/` to `
 - D-1: case c16 golden takes the selected Feature ids as a fact (`[]`) while its project selects two Features; `feature.installed` is dropped from that one comparison in `internal/doctor/golden_test.go`.
 - D-2: static `harness.*` findings: DR-029 says passed/failed, all goldens show skipped `not_applicable` outside a container. Implemented: skipped outside the container, mirroring harness state inside.
 - D-3: `grammar.json` is derived from per-command flags only, so lifecycle commands lack the global selectors (`--project` on `status`); the retained guide authority.md used it, so its example was changed to `aibox status --format json`.
-- Container detection is `<root>/.dockerenv` only (doctor@v1 testSeams).
+- Container detection is `<root>/.dockerenv` only (doctor@v2 testSeams).
 - A settings defect without a key (unknown environment name) is named by its source.
 - `environment.drift` is realised from operation records (`CreationInput`), not an "input digest label".
 - Guides front matter `examples:` entries are `run:` and `exit:` (my reading; no runner exists yet).
@@ -26,8 +26,8 @@ origin/main (6f891ee14, #582) was merged, not rebased. The specs live in `docs/s
 
 ## 2026-12-20 Further readings and defects
 
-- Container detection: doctor@v1 testSeams says `inContainer` is "create <root>/.dockerenv" and DR-029 "present if and only if". `/run/.containerenv` (Podman) is therefore NOT read; `TestInContainerIsTheDockerenvFileAlone` fixes this. Supporting Podman needs a contract change in doctor@v2.
-- D-4 (spec conflict, open): `tests/acceptance/v1-14` J-AU-11 now compares with the registries of operator-interface@v4 (as asked). Two checks, "knowledge: no tool or resource mentions audio" and "local: ...", fail because v4 lists the guide `aibox://guides/v1/audio` (AU-084 predates guidance@v1). I did not loosen the test of the V1-14 suite. The coordinator has to decide: exempt exactly that one resource in the test, or amend AU-084. The third failed check of that journey is only the missing `--aibox-audio-test` input of my run.
+- Container detection: doctor@v2 testSeams says `inContainer` is "create <root>/.dockerenv" and DR-029 "present if and only if". `/run/.containerenv` (Podman) is therefore NOT read; `TestInContainerIsTheDockerenvFileAlone` fixes this. Supporting Podman needs a contract change in doctor@v2.
+- D-4 (spec conflict, open): `tests/acceptance/v1-14` J-AU-11 now compares with the registries of operator-interface@v4 (as asked). Two checks, "knowledge: no tool or resource mentions audio" and "local: ...", fail because v4 lists the guide `aibox://guides/v1/audio` (AU-084 predates guidance@v2). I did not loosen the test of the V1-14 suite. The coordinator has to decide: exempt exactly that one resource in the test, or amend AU-084. The third failed check of that journey is only the missing `--aibox-audio-test` input of my run.
 - The 16 findings per code, 256 files and 1 MiB limits are proven by the golden and core tests of `internal/doctor`; the adapter test covers links out of the project and a 3 MiB file.
 
 ## 2026-12-20 Tests added in this step
@@ -46,3 +46,18 @@ On the merged tree in the gate image: `go vet ./...` and `go vet -tags drtest ./
 ## 2026-12-20 Integration 1 with the acceptance suite
 
 The suite of the tests track (tests/acceptance/v1-16) was brought in and run in the gate image: 22 of 41 journeys passed at first, 37 after the corrections (suite defects in tests/acceptance/v1-16/READINGS.md, "Integration of V1-16"; product defects: definition above 1 MiB is unavailable probe_failed (DR-053), the human note about --online (DR-012), storegen without the lint for a foreign manifest, guide statements of actor, expected result and activation (GD-012), "reserved" in interfaces/resources.md). Four journeys fail on specification defects (D-1, DR-S8, GD-S5, OI-S3) and keep failing; `scripts/verify-v1-16.sh` therefore exits 1 at the suite step. The proposals are in reviews/v116-int1-triage.md of the coordinator. D-1 to D-4 stay open; D-4 (J-AU-11 of V1-14) is not touched.
+
+## 2026-12-20 doctor@v2 and guidance@v2
+
+doctor@v2 and guidance@v2 (frozen 2026-12-20, tags `spec/doctor/v2` and `spec/guidance/v2`) are decisions of the integration owner under the owner's delegated approval of 2026-12-04, not answers of the owner, who may veto them. This branch builds on them; v1 stays frozen.
+
+- Settled by v2: D-1 (c16 facts), D-2 (DR-029), DR-S1 to DR-S9, D-3, GD-S1 to GD-S5. Product changes with a test that failed before: an `unknown` credential source carries the mount source as written (`internal/doctorfacts`), a rejected invocation layer keeps a valid `--format` and `--log-format` (`internal/settings`), the lint grammar gives lifecycle commands the selector flags (`internal/knowledge`), `examples` of a guide is a list of `command` and `exit`. The c16 exception of `internal/doctor/golden_test.go` is gone.
+- OI-S3 is a reading, not a defect: OI-053 and OI-067 give `sourceDigest` to guides and schemas only, so the J-OI-05 check of the product resource was a suite defect (class b, READINGS IN-13).
+- D-4 (AU-084 against the audio guide) is untouched; the owner has been asked.
+- Still open in the suite: `harness.*` of c15 and c16 is compared by shape (READINGS "Still compared by shape").
+
+### For operator-interface@v5 (not drafted now)
+
+- **OI-S1.** Name the `--runtime-context` of a real Docker engine (the fixtures say `fake`; the host script takes `--runtime-context NAME`, default `default`).
+- **OI-S2.** `journeys.md` J-OI-02 says the local registry "lists `inspect_operation` and `refresh_workspace`" while `registry.absent` no longer holds `refresh_workspace` and the registry fixture also lists `check_workspace`; make the journey say what the fixtures say.
+- **OI-S4.** `$id` and path prefixes of operator-interface@v4 carry the former `spec` prefix; v5 carries `docs/specs`.

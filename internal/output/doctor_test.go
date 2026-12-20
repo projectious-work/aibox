@@ -8,7 +8,7 @@ import (
 	"github.com/projectious-work/aibox/internal/doctor"
 )
 
-// TestHumanDoctorSaysWhereOnlineIsMeant: doctor@v1 DR-012 asks the human projection of a local run that reports
+// TestHumanDoctorSaysWhereOnlineIsMeant: doctor@v2 DR-012 asks the human projection of a local run that reports
 // feature.lock-current as not authorized to say that --online is meant for the operator context.
 func TestHumanDoctorSaysWhereOnlineIsMeant(t *testing.T) {
 	result := func(findings ...doctor.Finding) contract.Result {

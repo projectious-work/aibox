@@ -8,7 +8,7 @@ import (
 	"github.com/projectious-work/aibox/internal/doctor"
 )
 
-// humanDoctor is the human projection of a doctor result (doctor@v1 result.human): the failed errors first,
+// humanDoctor is the human projection of a doctor result (doctor@v2 result.human): the failed errors first,
 // then the failed warnings, the failed info findings, the unavailable, the not authorized and the
 // skipped findings, and the count of the passed ones; each failed finding prints its code, its message
 // and its remediation; the exit class and the counts close the output. Its wording is not a contract.

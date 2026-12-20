@@ -115,7 +115,7 @@ def compute(o, context):
     cid = os.environ.get("DR16_CASE")
     case = {"context": context, "request": {"checks": o["check"] or None, "offline": not o["online"]}, "facts": {"inContainer": False}}
     if cid:
-        c = json.loads((REPO / "docs/specs/doctor/v1/fixtures/cases" / f"{cid}.json").read_text())
+        c = json.loads((REPO / "docs/specs/doctor/v2/fixtures/cases" / f"{cid}.json").read_text())
         case["facts"] = c["facts"]
         case["request"] = c["request"] | ({"checks": o["check"]} if o["check"] else {})
     root = o.get("--project") or os.getcwd()

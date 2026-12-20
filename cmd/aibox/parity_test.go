@@ -80,7 +80,7 @@ func TestParityLocalCasesOnTheCLI(t *testing.T) {
 	}
 }
 
-// faultProject copies the example project examples/doctor-fault (the fixture project fault of doctor@v1) below the
+// faultProject copies the example project examples/doctor-fault (the fixture project fault of doctor@v2) below the
 // harness and returns its root.
 func (h *harness) faultProject() string {
 	h.t.Helper()

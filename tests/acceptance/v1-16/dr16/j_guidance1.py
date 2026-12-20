@@ -1,4 +1,4 @@
-"""J-GD-01 to J-GD-05 (guidance@v1, offline)."""
+"""J-GD-01 to J-GD-05 (guidance@v2, offline)."""
 from __future__ import annotations
 
 import json
@@ -23,7 +23,7 @@ def g01(ctx: Ctx):
     I = C.interfaces("guidance")
     for p in sorted((C.GUI / "schemas").glob("*.json")):
         d = json.loads(p.read_text())
-        ctx.eq(d.get("$id"), f"https://github.com/projectious-work/aibox/blob/main/spec/guidance/v1/schemas/{p.name}", f"{p.name}: $id")
+        ctx.eq(d.get("$id"), f"https://github.com/projectious-work/aibox/blob/main/docs/specs/guidance/v2/schemas/{p.name}", f"{p.name}: $id")
         ctx.eq(d.get("$schema"), "https://json-schema.org/draft/2020-12/schema", f"{p.name}: Draft 2020-12")
     cat = gd.catalog()
     ctx.eq(len(cat["guides"]), 14, "the catalog golden lists 14 guides")

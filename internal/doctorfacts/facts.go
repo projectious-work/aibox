@@ -56,7 +56,7 @@ func (f *Facts) Now() time.Time {
 // Settings implements doctor.Facts.
 func (f *Facts) Settings() doctor.Settings { return f.SettingsValue }
 
-// InContainer is true if and only if <root>/.dockerenv exists (doctor@v1 testSeams).
+// InContainer is true if and only if <root>/.dockerenv exists (doctor@v2 testSeams).
 func (f *Facts) InContainer() bool {
 	if f.inContainer == nil {
 		found := false

@@ -1,4 +1,4 @@
-// Package doctor is the pure core of the read-only diagnostics of doctor@v1:
+// Package doctor is the pure core of the read-only diagnostics of doctor@v2:
 // the closed finding registry, the checks over a project tree and injected
 // facts, the ordering, the completeness flag and the exit class. It starts no
 // child process, opens no socket and writes nothing; the adapters of its

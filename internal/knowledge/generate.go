@@ -183,7 +183,7 @@ type Options struct {
 	Manifest Manifest
 	// Version is the product version without a leading v.
 	Version string
-	// Lint turns on the guide lint of guidance@v1 and its limits (the index at most 16384 bytes). The grammar is read from
+	// Lint turns on the guide lint of guidance@v2 and its limits (the index at most 16384 bytes). The grammar is read from
 	// docs/specs/operator-interface/v4/interfaces.json and the stale-claim pattern from docs-site/guide-lint.json, both under Root.
 	Lint bool
 

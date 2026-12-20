@@ -6,7 +6,7 @@ import (
 	"testing"
 )
 
-// doctor@v1 testSeams inContainer: "create <root>/.dockerenv". Nothing else (not /run/.containerenv, not cgroup
+// doctor@v2 testSeams inContainer: "create <root>/.dockerenv". Nothing else (not /run/.containerenv, not cgroup
 // names) makes a container.
 func TestInContainerIsTheDockerenvFileAlone(t *testing.T) {
 	root := t.TempDir()
@@ -20,7 +20,7 @@ func TestInContainerIsTheDockerenvFileAlone(t *testing.T) {
 		t.Fatal(err)
 	}
 	if (&Facts{Root: root}).InContainer() {
-		t.Fatal("/run/.containerenv is outside the contract of doctor@v1")
+		t.Fatal("/run/.containerenv is outside the contract of doctor@v2")
 	}
 	if err := os.WriteFile(filepath.Join(root, ".dockerenv"), nil, 0o644); err != nil {
 		t.Fatal(err)

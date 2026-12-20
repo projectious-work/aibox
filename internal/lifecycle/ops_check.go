@@ -10,7 +10,7 @@ import (
 	"github.com/projectious-work/aibox/internal/redact"
 )
 
-// checkEnvironment is check_environment of doctor@v1 (DR-011, DR-078): the
+// checkEnvironment is check_environment of doctor@v2 (DR-011, DR-078): the
 // read-only checks of the context operator. It starts only the probes of
 // readOnly.probes.operator.children, once each and in that order, takes no
 // lock, writes no record and creates no directory.

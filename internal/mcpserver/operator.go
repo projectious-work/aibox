@@ -52,7 +52,7 @@ type OperatorInput struct {
 	HomeVolume            string `json:"homeVolume,omitempty"`
 	EffectiveConfig       bool   `json:"effectiveConfig,omitempty"`
 	OperationID           string `json:"operationId,omitempty"`
-	// Checks and Offline are the members of check_environment (doctor@v1).
+	// Checks and Offline are the members of check_environment (doctor@v2).
 	Checks  []string `json:"checks,omitempty"`
 	Offline *bool    `json:"offline,omitempty"`
 }
@@ -212,7 +212,7 @@ func (deps Dependencies) call(ctx context.Context, t operatorTool, in OperatorIn
 	cfg.Events = deps.Logger.Scope(in.RequestID)
 	request := op.request(t, in)
 	if t.operation == contract.CheckEnvironment {
-		// doctor@v1 DR-062: the settings resolve diagnostically; a defect of a layer is a finding.
+		// doctor@v2 DR-062: the settings resolve diagnostically; a defect of a layer is a finding.
 		redactor := deps.Workspace.Redactor
 		if redactor == nil {
 			redactor = redact.New(nil, "")

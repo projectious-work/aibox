@@ -113,8 +113,7 @@ def oi05(ctx: Ctx):
     box, s = gd.knowledge(ctx, "oi05b")
     r, c = gd.read_text(s, "aibox://product/v1")
     ctx.check(c is not None and c["mimeType"] == "application/json" and all(k in (c.get("_meta") or {}) for k in ("productVersion", "storeVersion")), "the product resource: media type and _meta productVersion and storeVersion")
-    # SPEC DEFECT OI-S3: `read._meta` lists productVersion, storeVersion and sourceDigest without saying which reads carry them; the product resource has no source file to digest.
-    ctx.check(c is not None and "sourceDigest" in (c.get("_meta") or {}), "the product resource: _meta sourceDigest (SPEC DEFECT OI-S3: the contract does not say that the product resource has one)")
+    # Reading IN-13 (READINGS.md): OI-053 and OI-067 give `_meta.sourceDigest` to guide and schema resources only; the product resource carries productVersion and storeVersion.
     for u, mt in (("aibox://guides/v1/index", "application/json"), ("aibox://templates/v1/index", "application/json"), ("aibox://guides/v1/start", "text/markdown")):
         r, c = gd.read_text(s, u)
         ctx.check(c is not None and c["mimeType"] == mt, f"{u}: media type {mt}", c and c.get("mimeType"))

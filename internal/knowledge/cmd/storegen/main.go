@@ -67,7 +67,7 @@ func main() {
 	fmt.Printf("storegen: wrote %d files\n", len(files))
 }
 
-// lintApplies tells whether the generator runs the guide lint of guidance@v1 (GD-021). It always does for the manifest of the product. A manifest
+// lintApplies tells whether the generator runs the guide lint of guidance@v2 (GD-021). It always does for the manifest of the product. A manifest
 // that is named with --source and whose root holds no lint profile (docs-site/guide-lint.json) is a foreign store, such as the fixture store of
 // operator-interface@v4 J-OI-04, which has guides of its own and no profile: it is generated without the lint.
 func lintApplies(sourceGiven bool, root string) bool {

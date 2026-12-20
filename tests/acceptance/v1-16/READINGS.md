@@ -1,6 +1,6 @@
 # Readings of the V1-16 acceptance suite
 
-Written from `docs/specs/doctor/v1`, `docs/specs/guidance/v1` and `docs/specs/operator-interface/v4` alone (requirements, interfaces, journeys, schemas, fixtures, and the
+Written from `docs/specs/doctor/v2`, `docs/specs/guidance/v2` and `docs/specs/operator-interface/v4` alone (requirements, interfaces, journeys, schemas, fixtures, and the
 reference models and checkers in `scripts/spec`). The implementation of the phase was not read. Where the text leaves room the suite makes one reading and
 names it here; where a requirement and a fixture or journey disagree the requirement wins. A SPEC DEFECT is for the owner of the spec to close.
 
@@ -8,7 +8,7 @@ Run: `tests/acceptance/v1-16/run.sh --aibox BIN --aibox-seams BIN_DRTEST --repo 
 `--aibox-seams` is the build with tag `drtest` (the doctor test seams); `--aibox` is the release build (it must refuse every `AIBOX_TEST_` name). A journey whose
 input is missing fails with "missing input" (never a pass). Journeys that need tools of the gate image (hugo, go) fail in the developer image for that reason only.
 
-## Spec defects
+## Spec defects (of doctor@v1 and guidance@v1; corrected by doctor@v2 and guidance@v2, see the second round below)
 
 - **DR-S1 (J-DR-11 / c25 against DR-023).** `journeys.md` says the unchanged reference of c25 is "passed"; the golden of c25 holds one finding per *failing* subject (3 findings of
   `feature.lock-current`) and none for the unchanged reference. The suite follows the golden and checks that the fake registry saw the manifest request of the unchanged reference.
@@ -19,7 +19,7 @@ input is missing fails with "missing input" (never a pass). Journeys that need t
 - **DR-S4 (drift).** The contract does not say which label or record carries the input digest of a built environment, so `environment.drift` cannot be set up offline.
   It is compared by shape in the operator cases and proved by the host journey J-DR-32.
 - **DR-S5 (c11/c12/refresh-pending).** The file form of the terminal-workspace generation directory is not stated, so `workspace.refresh-pending` is compared by shape only.
-- **DR-S6.** `docs/specs/doctor/v1/SPEC.toml` still carries a header comment "Draft ... Not frozen" although the spec is frozen (cosmetic).
+- **DR-S6.** `docs/specs/doctor/v2/SPEC.toml` still carries a header comment "Draft ... Not frozen" although the spec is frozen (cosmetic).
 - **GD-S1.** `guidance/v1/fixtures/evidence/host-evidence.example.json` shows `guideCount` 16 where J-GD-32 expects the 14 guides of the catalog.
 - **GD-S2.** The front-matter member `examples` (GD-024: "the exit code of its front-matter `examples` entry") has no stated form. The suite accepts a list of `{command, exit}`
   or a map command to exit, and defaults to 0.
@@ -72,7 +72,7 @@ that the suite keeps visible as failing checks (class c):
 
 Corrections of the suite
 - **IN-1 (layout, J-OI-07, J-OI-27, stand-in).** `operator-interface@v4 interfaces.json` `store.shipped.schemas` names its files with the layout of its freeze (the prefix `spec` and a slash before the slug of the specification); the checkout has the prefix `docs/specs`. `contract.frozen_path` maps the frozen name. A frozen file is not edited (see proposal OI-S4).
-- **IN-2 (generation, c02, J-DR-04).** The file form of the generation that DR-077 needs is stated by terminal-workspace@v2 TW-010 and TW-011 (`$XDG_CONFIG_HOME/aibox/generated/<12 hex>/manifest.json`, selected by the link `generated/current`); the suite realizes `generationCurrent` that way and no longer relaxes `workspace.refresh-pending` (DR-S5 is reduced to: the probe list of doctor@v1 does not name that file).
+- **IN-2 (generation, c02, J-DR-04).** The file form of the generation that DR-077 needs is stated by terminal-workspace@v2 TW-010 and TW-011 (`$XDG_CONFIG_HOME/aibox/generated/<12 hex>/manifest.json`, selected by the link `generated/current`); the suite realizes `generationCurrent` that way and no longer relaxes `workspace.refresh-pending` (DR-S5 is reduced to: the probe list of doctor@v2 does not name that file).
 - **IN-3 (registry fake, c24, c25).** A registry that is asked for a manifest by digest answers with that digest. The fake answered the `integrity` member of the lock entry, which differs from the digest of the reference in the fixture lock of `projects/ok`, so the digest-pinned Feature `hugo` appeared changed. The golden (hugo is not a finding of c24 and c25) decides.
 - **IN-4 (order of findings with an unrealizable subject, c23).** DR-023 and `findings.order` put a finding by code, then path. The `unknown` credential source has a path that the suite cannot realize (DR-S2), so such findings are compared apart by code, status and reason, and the others in order.
 - **IN-5 (J-DR-07).** The event `doctor.finished` has the field `findings` (operator-interface@v4 `logging.events`); the check for findings on standard error removes the count and looks for finding text. YAML keys may be quoted. The unwritable sink lies inside `logging.fileSink.permittedRoot` (LOG-014; a path outside it is `path_escape`, not a degraded sink).
@@ -84,11 +84,17 @@ Corrections of the suite
 - **IN-11 (J-GD-07 operations).** The envelope of `read_logs` is validated with the schema of operator-interface@v4 (its description: it supersedes the closed payload of operation-core@v1).
 - **IN-12 (J-GD-21).** The live exemplar adapted to 99.0.0 lists that version; the project selects it for the copy.
 
-Defects of the specifications that stay as failing checks (class c; proposals in the triage file)
-- **D-1** c16 (J-DR-03): `selectedFeatureIds` `[]` against a project that selects two Features.
-- **DR-S8** c23 (J-DR-03, J-DR-11): the interrupted record has the state `running`, which is not a state of `operation-record.schema.json`.
-- **GD-S5** J-GD-20 variant `manifest-not-edited`: `recipe.golden.json` expects no `feature.manifest` finding, doctor@v1 reports `id_mismatch` for a manifest whose id differs from the directory.
-- **OI-S3** J-OI-05: the product resource and `_meta.sourceDigest`.
+## Integration of V1-16, second round (doctor@v2 and guidance@v2)
+
+doctor@v2 and guidance@v2 (frozen 2026-12-20, decisions of the integration owner under the delegated approval) correct the specification defects D-1, D-2, DR-S1 to DR-S9 and D-3, GD-S1 to GD-S5. The suite follows version 2 and no longer keeps those checks failing.
+
+- **IN-13 (J-OI-05, OI-S3, class b).** OI-053 gives `_meta` `productVersion`, `storeVersion` and `sourceDigest` to a guide resource and OI-067 gives the same members to a schema resource; no requirement gives `sourceDigest` to the product resource. The check "the product resource carries `_meta.sourceDigest`" asked for more than OI-053 and OI-067 say; it is removed, and the product resource is checked for `productVersion` and `storeVersion`. Every check of a guide or a schema resource stays.
+- **IN-14 (DR-S2, c23).** An `unknown` credential source is realized with the mount source as written (`${localEnv:AIBOX_DR_UNSET}/.config/example/c`) and compared with its path, as doctor@v2 `credentialSources` says. The relaxation of `credential.source/unknown` is gone.
+- **IN-15 (DR-S4, c23).** `environment.drift` is realized as doctor@v2 `testSeams.realize.operator.drift` says: a succeeded `start_environment` record of this environment with another `inputDigest` whose confirmed `up` effect names the container of the fake discover. The relaxation of `environment.drift` is gone.
+- **IN-16 (DR-S8, c23).** The seeded interrupted record has the state `executing` (a non-terminal state of `operation-record.schema.json`).
+- **IN-17 (DR-S9, J-DR-10).** A rejected invocation layer (a log file outside the permitted root) with `--format json`: standard output holds exactly one JSON document, one failed `settings.resolve` finding names `layer:invocation`, exit 3, in three flag orders.
+- **IN-18 (D-3, GD-S5).** The lint grammar and the variant `manifest-not-edited` are those of guidance@v2; the variant is the unedited manifest of the source, as the suite built it.
+- **Still compared by shape (DR-S3).** `harness.*` of c15 and c16 stays relaxed to shape, with the mirror property proved in J-DR-15: doctor@v2 `harnessFindings` now names the input of each code, but realizing five harness situations in one project (a container harness requested and not selected, selected and not requested, no home mount, no executable, a runtime endpoint in the environment) is not yet done in the suite.
 
 ## Operator-interface@v4 journeys that did not change, and the suite that proves them
 
@@ -99,7 +105,7 @@ where it exists, `tests/acceptance/v1-11` for the `tw:` scenarios). No host jour
 
 Rows: requirement, journeys cited by its "Verified by" column, where this deliverable covers it. "suite" = `run.sh`; "host script" = `scripts/verify-v1-16-host.py` only.
 A requirement is covered when a journey it cites is implemented; parts of a journey that need hugo or go are skipped or fail as "missing input" outside the gate image (see above).
-No requirement of doctor@v1 or guidance@v1 is without a journey. Requirements of operator-interface@v4 are covered through the journeys of this phase listed in OI-R1.
+No requirement of doctor@v2 or guidance@v2 is without a journey. Requirements of operator-interface@v4 are covered through the journeys of this phase listed in OI-R1.
 
 | Requirement | Journeys | Covered by |
 |---|---|---|

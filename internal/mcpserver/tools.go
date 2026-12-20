@@ -115,7 +115,7 @@ var refreshProps = map[string]string{
 	"operationId":         memberSchemas["operationId"],
 }
 
-// checkProps are the members of check_workspace (doctor@v1 request).
+// checkProps are the members of check_workspace (doctor@v2 request).
 var checkProps = map[string]string{
 	"requestId":           memberSchemas["requestId"],
 	"projectRoot":         memberSchemas["projectRoot"],

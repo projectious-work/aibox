@@ -22,7 +22,7 @@ import (
 	"github.com/projectious-work/aibox/internal/usecase"
 )
 
-// doctorArgs are the arguments of aibox doctor (doctor@v1 cli).
+// doctorArgs are the arguments of aibox doctor (doctor@v2 cli).
 type doctorArgs struct {
 	checks []string
 	online bool
@@ -115,7 +115,7 @@ func (h host) runDoctor(line commandLine, requestID string, loaded *settings.Loa
 }
 
 // doctorConfig is lifecycleConfig without the creation of any directory
-// (doctor@v1 DR-010): the record store is opened only where it exists, and no
+// (doctor@v2 DR-010): the record store is opened only where it exists, and no
 // lock directory is needed.
 func (h host) doctorConfig(resolved *settings.Resolved, logger interface{ FileSinkFailed() bool }, policyPath string) (lifecycle.Config, error) {
 	cfg := lifecycle.Config{Environ: h.environ, Home: resolved.Paths.Home}

@@ -14,7 +14,7 @@ import (
 	"testing"
 )
 
-// TestDoctorOnlineReachesTheTestRegistry (doctor@v1 testSeams): in a drtest build the registry host and the certificate
+// TestDoctorOnlineReachesTheTestRegistry (doctor@v2 testSeams): in a drtest build the registry host and the certificate
 // authority are replaced through the composition root; the request is anonymous and reads the manifest of each reference.
 func TestDoctorOnlineReachesTheTestRegistry(t *testing.T) {
 	var mu sync.Mutex

@@ -1,4 +1,4 @@
-"""J-DR-01 to J-DR-07 (doctor@v1, offline)."""
+"""J-DR-01 to J-DR-07 (doctor@v2, offline)."""
 from __future__ import annotations
 
 import json
@@ -41,7 +41,7 @@ def j01(ctx: Ctx):
     ctx.check(codes == D.CODES, "the code order equals the reference model")
     for p in sorted((C.DOC / "schemas").glob("*.json")):
         d = C.load(p)
-        ctx.check(d.get("$schema") == "https://json-schema.org/draft/2020-12/schema" and d.get("$id") == f"https://github.com/projectious-work/aibox/blob/main/spec/doctor/v1/schemas/{p.name}", f"schema {p.name}: draft 2020-12 and $id form")
+        ctx.check(d.get("$schema") == "https://json-schema.org/draft/2020-12/schema" and d.get("$id") == f"https://github.com/projectious-work/aibox/blob/main/docs/specs/doctor/v2/schemas/{p.name}", f"schema {p.name}: draft 2020-12 and $id form")
     produced, rem = set(), C.load(C.DOC / "fixtures/remediation.golden.json")
     for cid in C.case_ids():
         g = C.golden(cid)
@@ -149,7 +149,7 @@ def j03(ctx: Ctx):
                 seen_codes.add(f["code"]) if f["status"] != "passed" else None
                 m = re.search(r"aibox://guides/v1/([a-z-]+) for the steps\.$", f["remediation"])
                 if not (m and m.group(1) in guides):
-                    ctx.check(False, f"{cid}: remediation of {f['code']} ends with the URI of a guide of guidance@v1", f["remediation"][-120:])
+                    ctx.check(False, f"{cid}: remediation of {f['code']} ends with the URI of a guide of guidance@v2", f["remediation"][-120:])
             ctx.check(not [f for f in doc["data"]["findings"] if "processkit" in json.dumps(f).lower()], f"{cid}: no finding concerns a third-party product")
         for s in real.skips:
             ctx.skip(f"{cid}: {s.split(':')[0]}", s)

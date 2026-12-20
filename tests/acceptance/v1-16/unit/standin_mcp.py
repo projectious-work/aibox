@@ -24,7 +24,7 @@ def body_of(raw: bytes) -> str:
 
 
 def build_store(repo: Path):
-    cat = json.loads((repo / "docs/specs/guidance/v1/fixtures/catalog.golden.json").read_text())
+    cat = json.loads((repo / "docs/specs/guidance/v2/fixtures/catalog.golden.json").read_text())
     oi = json.loads((repo / "docs/specs/operator-interface/v4/interfaces.json").read_text())
     guides, templates, schemas = {}, {}, {}
     for g in cat["guides"]:
@@ -131,7 +131,7 @@ def inspect(argv, repo, digest_of):
     cid = os.environ.get("DR16_CASE")
     cfg, findings = [], []
     if cid:
-        f = json.loads((repo / "docs/specs/doctor/v1/fixtures/cases" / f"{cid}.json").read_text())["facts"]
+        f = json.loads((repo / "docs/specs/doctor/v2/fixtures/cases" / f"{cid}.json").read_text())["facts"]
         cfg = (f.get("settings") or {}).get("effectiveConfig", [])
         findings = [{"code": c} for c in f.get("harnessFindings", [])]
     env = {"schemaVersion": "aibox.operation-result/v1", "operation": "inspect_workspace", "requestId": "i1", "actors": {"initiator": "cli", "executor": "aibox"},

@@ -229,7 +229,7 @@
       "title": "Data of check_workspace and check_environment",
       "summary": "Schema of the data of the results of check_workspace and check_environment (doctor findings).",
       "appliesTo": ">=1.0.0-0 <2.0.0",
-      "source": "docs/specs/doctor/v1/schemas/check-result.schema.json"
+      "source": "docs/specs/doctor/v2/schemas/check-result.schema.json"
     },
     {
       "id": "guide-index",

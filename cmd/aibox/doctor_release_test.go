@@ -7,7 +7,7 @@ import (
 	"testing"
 )
 
-// TestDoctorSeamVariablesAreUnknownNamesInTheReleaseBuild (doctor@v1 testSeams): without the build tag drtest every
+// TestDoctorSeamVariablesAreUnknownNamesInTheReleaseBuild (doctor@v2 testSeams): without the build tag drtest every
 // AIBOX_TEST_ name is an unknown environment name, and doctor reports it as such.
 func TestDoctorSeamVariablesAreUnknownNamesInTheReleaseBuild(t *testing.T) {
 	for _, name := range []string{"AIBOX_TEST_DR_ROOT", "AIBOX_TEST_DR_NOW", "AIBOX_TEST_DR_REGISTRY_HOST", "AIBOX_TEST_DR_CA_FILE", "AIBOX_TEST_ANYTHING"} {

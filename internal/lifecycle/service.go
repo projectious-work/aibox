@@ -139,7 +139,7 @@ type Request struct {
 	EffectiveConfig bool
 	// Checks, Online and DoctorSettings are the members of check_environment:
 	// the explicit selection, the registry reads of feature.lock-current and
-	// the effective configuration resolved by the adapter (doctor@v1).
+	// the effective configuration resolved by the adapter (doctor@v2).
 	Checks         []string
 	Online         bool
 	DoctorSettings doctor.Settings

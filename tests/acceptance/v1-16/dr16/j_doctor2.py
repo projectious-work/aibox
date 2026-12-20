@@ -1,4 +1,4 @@
-"""J-DR-08 to J-DR-17 (doctor@v1, offline)."""
+"""J-DR-08 to J-DR-17 (doctor@v2, offline)."""
 from __future__ import annotations
 
 import json
@@ -220,6 +220,27 @@ def j10(ctx: Ctx):
     for bad in (["--no-such-flag"], ["--bogus-option", "x"]):
         r = box.aibox(box.doctor_argv("local") + bad)
         ctx.check(r.exit == 2 and "findings" not in r.out, f"{' '.join(bad)}: a usage error fails the command with exit 2 before doctor runs (not a finding)", (r.exit, r.out[:100]))
+    # DR-S9 (doctor@v2 DR-050, DR-062): a rejected layer is left out as a whole, but a valid --format and --log-format of the invocation still
+    # decide the rendering: with --format json standard output holds exactly one JSON document.
+    if ctx.t.hint:
+        ctx.skip("DR-S9: a rejected invocation layer keeps --format json", "the stand-in takes its facts from the case file, not from the realized settings (self-test)")
+        return
+    bad_sink = ["--log-file", "/outside-permitted-root/aibox.log"]
+    for label, first, extra in (("the rejected flag after --format", False, bad_sink), ("the rejected flag before --format", True, bad_sink), ("another valid flag beside it", False, ["--log-level", "debug"] + bad_sink)):
+        box = Box(ctx.t, "j10fmt", project="projects/ok")
+        ctx.cleanups.append(box.cleanup)
+        argv = box.doctor_argv("local", fmt="json")
+        argv = argv[:1] + extra + argv[1:] if first else argv + extra
+        r = box.aibox(argv, env=box.env())
+        label = "DR-S9, " + label
+        doc, prob = parse_envelope(r.out)
+        if not ctx.check(doc is not None, f"{label}: standard output holds exactly one JSON document although the invocation layer is rejected", (prob, r.out[:200])):
+            continue
+        fs = (doc.get("data") or {}).get("findings", [])
+        failed = [f for f in fs if f["code"] == "settings.resolve" and f["status"] == "failed"]
+        ctx.check(len(failed) == 1 and failed[0]["source"] == "layer:invocation", f"{label}: one failed settings.resolve finding that names layer:invocation", [(f["status"], f["source"]) for f in fs if f["code"] == "settings.resolve"])
+        ctx.eq(r.exit, 3, f"{label}: exit 3")
+        scan(ctx, label, r.out + r.err)
 
 
 @journey("J-DR-11")

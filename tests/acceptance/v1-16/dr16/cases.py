@@ -1,4 +1,4 @@
-"""Realize the facts of a doctor case (doctor@v1 testSeams.realize) as real files, fakes and servers; run it; compare to its golden."""
+"""Realize the facts of a doctor case (doctor@v2 testSeams.realize) as real files, fakes and servers; run it; compare to its golden."""
 from __future__ import annotations
 
 import json
@@ -119,14 +119,15 @@ def realize(box: Box, case: dict, ctx: Ctx, canary: str) -> Realized:
         if op["devcontainerCli"] == "missing":
             os.unlink(os.path.join(box.fakes, "devcontainer"))
         if op["drift"]:
-            r.skips.append("drift: the input digest that the container carries is not named in the contract (READINGS DR-R4)")
-        r.relax.add("environment.drift")
+            # doctor@v2 testSeams operator.drift (DR-S4): a record of a start_environment of this environment whose inputDigest differs from the
+            # current one and whose confirmed `up` effect names the container that the fake discover returns.
+            seed_creation_record(box, "op-drift", box.facts["containers"][0]["id"])
         for oid in op.get("interrupted") or []:
             seed_running_record(box, oid)
         mounts = []
         for i, cs in enumerate(op.get("credentialSources") or []):
             st = cs["state"]
-            rel = cs["path"].replace("~/", "")
+            rel = cs["path"].replace("~/", "") if st != "unknown" else cs["path"].split("}/", 1)[-1]
             full = Path(box.home, rel)
             if st in ("present", "unreadable"):
                 full.parent.mkdir(parents=True, exist_ok=True)
@@ -142,8 +143,8 @@ def realize(box: Box, case: dict, ctx: Ctx, canary: str) -> Realized:
                 os.mkfifo(full, 0o600)
                 r.fifo.append(str(full))
             if st == "unknown":
-                mounts.append(f"type=bind,source=${{localEnv:AIBOX_DR_UNSET_{i}}}/{rel},target=/home/aibox/{rel}")
-                r.relax.add("credential.source/unknown")
+                # doctor@v2 credentialSources (DR-S2): the subject of an `unknown` source is the mount source as written.
+                mounts.append(f"type=bind,source={cs['path']},target=/home/aibox/{rel}")
             else:
                 mounts.append(f"type=bind,source={cs['path']},target=/home/aibox/{rel}")
         if mounts:
@@ -202,8 +203,24 @@ def seed_running_record(box: Box, oid: str) -> None:
     t = "2026-12-13T11:00:00Z"
     rec = {"schemaVersion": "aibox.operation-record/v1", "operationId": oid, "requestFingerprint": "sha256:" + "0" * 64, "operation": "start_environment",
            "projectRoot": box.root, "configPath": os.path.join(box.root, ".devcontainer/devcontainer.json"), "inputDigest": "sha256:" + "0" * 64,
-           "policyDigest": "sha256:" + "0" * 64, "grantId": f"cli-{oid}", "createdAt": t, "updatedAt": t, "executor": "aibox", "state": "running",
+           "policyDigest": "sha256:" + "0" * 64, "grantId": f"cli-{oid}", "createdAt": t, "updatedAt": t, "executor": "aibox", "state": "executing",
            "lastConfirmedStep": "inspected", "resources": [], "completedEffects": [], "unknownEffects": []}
+    p = ops / f"{oid}.json"
+    p.write_text(json.dumps(rec))
+    os.chmod(p, 0o600)
+
+
+def seed_creation_record(box: Box, oid: str, container: str) -> None:
+    ops = Path(box.state, "aibox/operations")
+    ops.mkdir(parents=True, exist_ok=True)
+    os.chmod(ops.parent, 0o700)
+    os.chmod(ops, 0o700)
+    t = "2026-12-13T10:00:00Z"
+    rec = {"schemaVersion": "aibox.operation-record/v1", "operationId": oid, "requestFingerprint": "sha256:" + "1" * 64, "operation": "start_environment",
+           "projectRoot": box.root, "configPath": os.path.join(box.root, ".devcontainer/devcontainer.json"), "inputDigest": "sha256:" + "0" * 64,
+           "policyDigest": "sha256:" + "0" * 64, "grantId": f"cli-{oid}", "createdAt": t, "updatedAt": t, "executor": "aibox", "state": "succeeded",
+           "lastConfirmedStep": "verified", "resources": [], "completedEffects": [{"resource": "container:" + container, "action": "up", "status": "confirmed"}],
+           "unknownEffects": []}
     p = ops / f"{oid}.json"
     p.write_text(json.dumps(rec))
     os.chmod(p, 0o600)

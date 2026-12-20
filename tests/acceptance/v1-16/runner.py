@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
-"""V1-16 black-box acceptance suite: doctor@v1 (J-DR-01 to J-DR-17), guidance@v1 (J-GD-01 to J-GD-10, J-GD-20, J-GD-21) and the changed
+"""V1-16 black-box acceptance suite: doctor@v2 (J-DR-01 to J-DR-17), guidance@v2 (J-GD-01 to J-GD-10, J-GD-20, J-GD-21) and the changed
 journeys of operator-interface@v4 (J-OI-02, 04, 05, 07, 08, 09, 11, 23, 25, 26, 27, 37). Host journeys: scripts/verify-v1-16-host.py.
 
   tests/acceptance/v1-16/run.sh --aibox BIN --aibox-seams BIN --repo ROOT --evidence DIR [--journey ID ...] [--jobs N] [--list]
         [--uv PATH] [--node PATH] [--go PATH] [--openssl PATH] [--strace PATH] [--work-dir DIR] [--keep] [--journey-timeout S]
 
---aibox is the release build (no seam tag); --aibox-seams is the build with the tag `drtest` (doctor@v1 testSeams). A journey whose input
+--aibox is the release build (no seam tag); --aibox-seams is the build with the tag `drtest` (doctor@v2 testSeams). A journey whose input
 is not given fails with "missing input: ..." and is never counted as passed. Exit 0: every selected journey passed; 1: a journey failed;
 2: usage or infrastructure error, an unknown journey or no selected journey. Run as an ordinary user, or as root (then the product runs as uid 65534
-through setpriv, as doctor@v1 testSeams.realize requires)."""
+through setpriv, as doctor@v2 testSeams.realize requires)."""
 from __future__ import annotations
 
 import argparse
@@ -32,7 +32,7 @@ from dr16 import contract as C  # noqa: E402
 from dr16 import core  # noqa: E402
 
 OI_MINE = ["J-OI-02", "J-OI-04", "J-OI-05", "J-OI-07", "J-OI-08", "J-OI-09", "J-OI-11", "J-OI-23", "J-OI-25", "J-OI-26", "J-OI-27", "J-OI-37"]
-SPEC_ID = "doctor@v1 guidance@v1 operator-interface@v4"
+SPEC_ID = "doctor@v2 guidance@v2 operator-interface@v4"
 
 
 def load_journeys():

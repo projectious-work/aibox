@@ -8,7 +8,7 @@ import (
 	"testing"
 )
 
-const guidanceFixtures = "../../docs/specs/guidance/v1/fixtures"
+const guidanceFixtures = "../../docs/specs/guidance/v2/fixtures"
 
 func readJSON(t *testing.T, path string, into any) {
 	t.Helper()
