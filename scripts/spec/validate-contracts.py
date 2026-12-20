@@ -659,6 +659,16 @@ from spec_paths import TERMINAL_WORKSPACE_V2 as _tw2; terminal_workspace_checks.
 from spec_paths import TERMINAL_WORKSPACE_V3 as _tw3; terminal_workspace_checks.run(_tw3)
 import workspace_review_checks; workspace_review_checks.run()
 from spec_paths import WORKSPACE_REVIEW_V2 as _wr2; workspace_review_checks.run(_wr2)
+from spec_paths import REPO as _repo  # architecture@v1 (draft): the live catalogue agrees with the schema that the specification owns
+_cs = json.loads((_repo / "docs/specs/architecture/v1/schemas/catalog.schema.json").read_text())
+Draft202012Validator.check_schema(_cs)
+_cv = Draft202012Validator(_cs)
+_cat = json.loads((_repo / "docs/architecture/catalog.json").read_text())
+_cv.validate(_cat)
+_bad = copy.deepcopy(_cat); _bad["packages"][0]["role"] = 7
+assert list(_cv.iter_errors(_bad)), "catalogue schema accepts a numeric role"
+_bad = copy.deepcopy(_cat); _bad["executables"][0]["network"] = [{"package": "net/http"}]
+assert list(_cv.iter_errors(_bad)), "catalogue schema accepts a network entry without allowedBy"
 import subprocess, sys  # architecture@v1 (draft): the checker of the architecture contract, standard library only
 from spec_paths import SCRIPTS as _scripts
 for _args in ([], ["--self-test"]):

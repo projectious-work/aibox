@@ -196,18 +196,17 @@ def check_packages(cat, packages, edges, f):
         if path not in by_path:
             f.fail("C01", f"{path}: has Go files and is not in `packages`")
     for path, p in sorted(by_path.items()):
-        if p["status"] == "implemented" and path not in packages:
-            f.fail("C01", f"{path}: listed as implemented and has no Go files")
-        if p["status"] == "planned" and path in packages:
-            f.fail("C01", f"{path}: listed as planned and exists; set it to implemented")
+        if path not in packages:
+            f.fail("C01", f"{path}: is in the catalogue and has no Go files")
         if p["role"] not in cat["roleMayImport"]:
-            f.fail("C01", f"{path}: role {p['role']!r} is not in roles")
+            f.fail("C01", f"{path}: role {p['role']!r} is not a role of the specification (a new role needs a new architecture version)")
     f.run("C02")
     for path, p in sorted(by_path.items()):
-        for target in edges.get(path, []):
-            if target not in p["mayImport"]:
+        narrow = p.get("mayImport")
+        for target in edges.get(path, []) if narrow is not None else []:
+            if target not in narrow:
                 f.fail("C02", f"{path} imports {target}, which its mayImport does not list")
-        for target in p["mayImport"]:
+        for target in narrow or []:
             if target not in by_path:
                 f.fail("C02", f"{path}: mayImport names {target}, which is not a package of the catalogue")
     f.run("C03")
@@ -265,7 +264,7 @@ def check_adapters(cat, packages, edges, roles, f):
                 f.fail("C06", f"{path} imports {mcp}; only cmd/aibox starts the MCP adapter")
 
 
-def check_helpers(cat, packages, edges, roles, f):
+def check_helpers(cat, root, packages, edges, roles, f):
     """C08, C09."""
     f.run("C08")
     f.run("C09")
@@ -273,11 +272,16 @@ def check_helpers(cat, packages, edges, roles, f):
     net = set(cat["networkPackages"])
     declared = {e["source"]: e for e in cat["executables"]}
     by_path = {p["path"]: p for p in cat["packages"]}
+    for owner in [*cat["packages"], *cat["executables"]]:
+        for n in owner.get("network", []):
+            why = bad_requirement(root, n["allowedBy"])
+            if why:
+                f.fail("C09", f"{owner.get('path') or owner['name']}: network {n['package']}: {why}")
     for path, p in sorted(by_path.items()):
         used = sorted(i for i in packages.get(path, {"imports": set()})["imports"] if i in net)
         for i in used:
-            if i not in p.get("network", []):
-                f.fail("C09", f"{path} imports {i}, which its `network` does not declare")
+            if i not in {n["package"] for n in p.get("network", [])}:
+                f.fail("C09", f"{path} imports {i}, which the catalogue does not declare for it")
     for path, e in sorted(declared.items()):
         if path not in packages:
             continue
@@ -293,12 +297,12 @@ def check_helpers(cat, packages, edges, roles, f):
         used = set()
         for p in reach:
             used |= {i for i in packages.get(p, {"imports": set()})["imports"] if i in net}
-        extra = sorted(used - set(e.get("network", [])))
+        extra = sorted(used - {n["package"] for n in e.get("network", [])})
         if extra:
-            f.fail("C09", f"{e['name']} ({path}): network packages {extra} are in its closure; declared {e.get('network', [])}")
+            f.fail("C09", f"{e['name']} ({path}): network packages {extra} are in its closure; the catalogue declares {[n['package'] for n in e.get('network', [])]}")
 
 
-def check_host_effects(cat, packages, edges, f):
+def check_host_effects(cat, root, packages, edges, f):
     """C10."""
     f.run("C10")
     allowed_importers = {"cmd/aibox", "internal/mcpserver"}
@@ -310,13 +314,19 @@ def check_host_effects(cat, packages, edges, f):
     if lifecycle:
         for bad in sorted(({"os/exec"} | net) & lifecycle["imports"]):
             f.fail("C10", f"internal/lifecycle imports {bad}; it starts children through internal/process only")
-    mentions = cat["allowedMentions"]
+    mentions = {}
+    for kind, entries in cat["hostEffects"].items():
+        mentions[kind] = [e["file"] for e in entries]
+        for e in entries:
+            why = bad_requirement(root, e["allowedBy"])
+            if why:
+                f.fail("C10", f"hostEffects {kind} {e['file']}: {why}")
     for path, e in sorted(packages.items()):
         for name, text in e["files"].items():
             if SHELL_C.search(text) and name not in mentions["shellDashC"]:
-                f.fail("C10", f"{name}: starts a shell with -c; allowed only in {mentions['shellDashC']}")
+                f.fail("C10", f"{name}: starts a shell with -c; allowed only where the catalogue lists it: {mentions['shellDashC']}")
             if RUNTIME_SOCKET.search(text) and name not in mentions["runtimeSocket"]:
-                f.fail("C10", f"{name}: names a container runtime socket; allowed only in {mentions['runtimeSocket']}")
+                f.fail("C10", f"{name}: names a container runtime socket; allowed only where the catalogue lists it: {mentions['runtimeSocket']}")
     for adapter in ("cmd/aibox", "internal/mcpserver"):
         for name, text in packages.get(adapter, {"files": {}})["files"].items():
             if "os.Executable" in text and "exec.Command" in text:
@@ -329,12 +339,10 @@ def check_executables(cat, packages, roles, specs, f):
     cmd_dirs = {p for p in packages if p.startswith("cmd/")}
     declared = {e["source"]: e for e in cat["executables"]}
     for p in sorted(cmd_dirs - set(declared)):
-        f.fail("C11", f"{p}: a cmd directory that is not in `executables`")
+        f.fail("C11", f"{p}: a cmd directory that is not in the catalogue `executables`")
     for p, e in sorted(declared.items()):
-        if e["status"] == "implemented" and p not in cmd_dirs:
-            f.fail("C11", f"{e['name']}: implemented and {p} does not exist")
-        if e["status"] == "planned" and p in cmd_dirs:
-            f.fail("C11", f"{e['name']}: planned and {p} exists; set it to implemented")
+        if p not in cmd_dirs:
+            f.fail("C11", f"{e['name']}: is in the catalogue and {p} does not exist")
     claims = {}
     for slug, (n, vdir) in specs.items():
         cfile = vdir / "interfaces.json"
@@ -353,6 +361,29 @@ def check_executables(cat, packages, roles, specs, f):
             f.fail("C11", f"{e['name']}: declared by {sorted(owners) or 'no specification'}; the catalogue names exactly {e['owner']}")
 
 
+def declared_features(catalog):
+    """Feature ids that a specification declares: values of `feature` and
+    `id`, `ownedFeature.id`, and the keys of `ownedFeatures`."""
+    out = set()
+
+    def walk(o):
+        if isinstance(o, dict):
+            for k, v in o.items():
+                if k == "ownedFeatures" and isinstance(v, dict):
+                    out.update(v)
+                if k in ("feature", "id") and isinstance(v, str):
+                    out.add(v)
+                if k == "ownedFeature" and isinstance(v, dict) and isinstance(v.get("id"), str):
+                    out.add(v["id"])
+                walk(v)
+        elif isinstance(o, list):
+            for v in o:
+                walk(v)
+
+    walk(catalog)
+    return out
+
+
 def check_features(cat, root, specs, f):
     """C12."""
     f.run("C12")
@@ -364,23 +395,31 @@ def check_features(cat, root, specs, f):
         f.fail("C12", f"{feat['catalogFile']}: missing")
         return
     owned = {x["id"] for x in load_json(catalog_file)["features"] if x.get("owner") == "aibox"}
-    fixed = feat["fixedOwners"]
-    for i in sorted(owned & set(fixed)):
-        f.fail("C12", f"Feature {i} has two owners: {feat['catalogOwner']} and {fixed[i]}")
-    for i in sorted(on_disk - owned - set(fixed)):
-        f.fail("C12", f"Feature directory {i} has no owner (not in the catalog, not in fixedOwners)")
-    for i in sorted((owned | set(fixed)) - on_disk):
-        f.fail("C12", f"Feature {i} is owned and has no directory below {feat['root']}")
-    for i, slug in sorted(fixed.items()):
-        text = read(specs[slug][1] / "interfaces.json") if slug in specs else ""
-        if f'"{i}"' not in text and f"/{i}" not in text:
-            f.fail("C12", f"Feature {i}: its owner {slug} does not name it in its interface catalogue")
-    for slug in [feat["catalogOwner"], *feat["plannedOwners"].values(), *feat["templates"].values()]:
-        if slug not in specs:
-            f.fail("C12", f"owner {slug} is not a specification")
-    tdirs = {p.parent.relative_to(root).as_posix() for p in (root / "templates/src").rglob("devcontainer-template.json")} if (root / "templates/src").is_dir() else set()
-    if tdirs != set(feat["templates"]):
-        f.fail("C12", f"Template directories {sorted(tdirs)} differ from `features.templates` {sorted(feat['templates'])}")
+    declared = {}
+    for slug, (n, vdir) in specs.items():
+        if slug in ("architecture", feat["catalogOwner"]) or not (vdir / "interfaces.json").is_file():
+            continue
+        for i in declared_features(load_json(vdir / "interfaces.json")):
+            declared.setdefault(i, set()).add(slug)
+    for i in sorted(on_disk):
+        # an aibox-owned catalog entry belongs to tool-catalog; other specifications only use it
+        owners = {feat["catalogOwner"]} if i in owned else set(declared.get(i, set()))
+        if len(owners) != 1:
+            f.fail("C12", f"Feature directory {i}: {len(owners)} owners {sorted(owners)}; it needs exactly one")
+    for i in sorted(owned - on_disk):
+        f.fail("C12", f"Feature {i} is an aibox-owned catalog entry and has no directory below {feat['root']}")
+    if feat["catalogOwner"] not in specs:
+        f.fail("C12", f"owner {feat['catalogOwner']} is not a specification")
+    tmpl = cat["templates"]
+    tbase = root / tmpl["root"]
+    tdirs = {p.parent.name for p in tbase.rglob("devcontainer-template.json")} if tbase.is_dir() else set()
+    owner = specs.get(tmpl["owner"])
+    text = read(owner[1] / "interfaces.json") if owner else ""
+    for t in sorted(tdirs):
+        if f'"{t}"' not in text:
+            f.fail("C12", f"Template directory {t}: its owner {tmpl['owner']} does not name it")
+    if not owner:
+        f.fail("C12", f"Template owner {tmpl['owner']} is not a specification")
 
 
 def check_machine_interfaces(cat, specs, f):
@@ -532,16 +571,30 @@ def check_spec_files(cat, root, f):
                 f.fail("C16", f"{tb['id']}: names rule {c}, which does not exist")
 
 
+def bad_requirement(root, ref):
+    """None where `ref` ({spec: slug@vN, id}) names a requirement of that
+    version, else the reason."""
+    slug, _, n = ref["spec"].partition("@v")
+    path = root / SPECS_REL / slug / f"v{n}" / "requirements.md"
+    if not path.is_file():
+        return f"allowedBy names {ref['spec']}, which has no requirements.md"
+    if not re.search(rf"^\|\s*{re.escape(ref['id'])}\s*\|", read(path), re.M):
+        return f"allowedBy names {ref['id']}, which {ref['spec']} does not define"
+    return None
+
+
 def run_all(root):
     f = Findings()
     cat = load_json(root / SPEC_REL / "interfaces.json")
+    live = load_json(root / cat["liveCatalogue"]["file"])
+    cat.update({k: live[k] for k in ("packages", "executables", "hostEffects", "dependencies", "state")})
     packages = scan_packages(root)
     edges = internal_edges(packages)
     specs = latest_versions(root)
     by_path, roles = check_packages(cat, packages, edges, f)
     check_adapters(cat, packages, edges, roles, f)
-    check_helpers(cat, packages, edges, roles, f)
-    check_host_effects(cat, packages, edges, f)
+    check_helpers(cat, root, packages, edges, roles, f)
+    check_host_effects(cat, root, packages, edges, f)
     check_executables(cat, packages, roles, specs, f)
     check_features(cat, root, specs, f)
     check_machine_interfaces(cat, specs, f)
@@ -574,7 +627,7 @@ def report(cat, f, quiet):
 
 
 def copy_subset(root, dest):
-    keep = (("cmd", {".go"}), ("internal", {".go"}), ("features/src", {".json"}), ("templates/src", {".json"}),
+    keep = (("docs/architecture", {".json"}), ("cmd", {".go"}), ("internal", {".go"}), ("features/src", {".json"}), ("templates/src", {".json"}),
             ("docs/specs", {".json", ".md", ".toml"}), ("docs-site/content/docs/architecture", {".md"}))
     for top, suffixes in keep:
         base = root / top
@@ -584,9 +637,9 @@ def copy_subset(root, dest):
             if not path.is_file() or path.suffix not in suffixes:
                 continue
             rel = path.relative_to(root)
-            if top == "docs/specs" and path.suffix == ".toml" and path.name != "SPEC.toml":
+            if top == "docs/specs" and path.suffix == ".md" and path.name != "requirements.md" and rel.parts[2] != "architecture":
                 continue
-            if top == "docs/specs" and path.suffix == ".md" and rel.parts[2] != "architecture":
+            if top == "docs/specs" and path.suffix == ".toml" and path.name != "SPEC.toml":
                 continue
             if top == "docs/specs" and path.suffix == ".json" and path.name != "interfaces.json" and path.name != "v1-05-features.json":
                 continue

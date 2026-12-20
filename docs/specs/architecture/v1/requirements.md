@@ -7,6 +7,7 @@ Normative. Requirements use *EARS* patterns. "aibox" means the v1 Go executable 
 - `interfaces.json` prevails over this file for names, paths and lists. This file prevails over `journeys.md` and `overview.md`. `overview.md` is not normative.
 - Column **Source** names what a requirement restates. A number such as `07` is a chapter of `docs/product/v1/`; `ADR-NNNN` is `docs/adrs/NNNN-*.md`; `slug@vN ID` is a requirement or member of a frozen specification; `ARC-nnn` and `SDC-015` are company standards. Chapters are provenance, not contract, where a frozen specification covers the topic.
 - Column **Verified by** names journeys of `journeys.md`. Every requirement is verified by at least one journey, and a journey lists the requirements it covers.
+- `docs/architecture/catalog.json` is a live file, not part of the frozen version; the specification owns its schema.
 - Rules `C01` to `C17` of `interfaces.json` `checks` are run by `scripts/spec/check-architecture.py` with no Go toolchain. The Go tests of `internal/architecture` (rules A1 to A5) stay in force.
 - Where a source and the code differ, this version states the code's name and lists the difference as an open point in `overview.md`.
 - Frozen feature specifications keep their own requirements. A feature specification states the module it adds or changes and cites this one in `basis`.
@@ -46,7 +47,7 @@ aibox is not a host daemon, a container registry, a scheduler, a desired-state d
 
 ## Quality goals
 
-*arc42 section 10, ranked under ARC-069 as ISO/IEC 25010 characteristics with a quality attribute scenario each. The ranking is an editorial reading of chapters 1, 3, 13 and 18; the product chapters do not rank. See Open points.*
+*arc42 section 10, ranked under ARC-069 as ISO/IEC 25010 characteristics with a quality attribute scenario each. The ranking is an editorial reading of chapters 1, 3, 13 and 18; the product chapters do not rank. This order is a proposal; the owner may change it.*
 
 | Rank | Characteristic | Scenario (stimulus, environment, response, measure) | Requirements |
 |---|---|---|---|
@@ -62,7 +63,7 @@ arc42 section 3. Diagrams are in `overview.md` section 3.
 |---|---|---|---|
 | AR-006 | aibox shall keep the repository or workspace agent (in the container) apart from the external operator agent (on the host); authority shall come from process placement, OS permissions, mounted resources and reachable endpoints, and never from a flag or from hiding a tool. | 01 R-AUTHORITY; 13 Actors, assets and boundaries | J-AR-04, J-AR-09 |
 | AR-007 | When `mcp serve` or a command starts, aibox shall run in exactly one context, `knowledge`, `local` or `operator`; the default shall be `knowledge`, the context `operator` shall need `--policy`, and the context `local` shall have no runtime client and no policy. | operator-interface@v4 OI-002, OI-030, OI-031, OI-032 | J-AR-09 |
-| AR-008 | aibox shall offer one command line and one stdio MCP server over the same use cases, and shall open no network listener. | 01 R-CORE; 03 R-INTERFACES; operator-interface@v4 OI-170 | J-AR-06 |
+| AR-008 | The executable `aibox` shall offer one command line and one stdio MCP server over the same use cases and shall open no network listener; a helper may accept connections only where a frozen feature specification allows it and the catalogue declares it (AR-021). | 01 R-CORE; 03 R-INTERFACES; operator-interface@v4 OI-170; workspace-preview@v2 PV-009 | J-AR-06 |
 | AR-009 | aibox shall delegate Dev Container processing, build, up and exec to the public Dev Container CLI at the pinned version, and shall make native container-runtime calls only for stop, remove and inspect. | 01 R-CORE; 07 internal/runtime; environment-lifecycle@v2 `delegation` | J-AR-07, J-AR-15 |
 | AR-010 | A standard workspace shall build and start with the upstream Dev Container CLI and no aibox executable on the host, and removing the aibox executable shall destroy neither the workspace definition nor stored user data. | 01 R-INDEPENDENCE | J-AR-15 |
 | AR-011 | aibox shall read the fields it needs from native Dev Container files and shall never write a transformed replacement of them during normal operation. | 07 Applications and processes; 08 Managed output and refresh | J-AR-15 |
@@ -70,23 +71,23 @@ arc42 section 3. Diagrams are in `overview.md` section 3.
 
 ## Building blocks
 
-arc42 section 5. The packages, executables, Features and machine interfaces are in `interfaces.json`; the rules C01 to C17 are checked by `scripts/spec/check-architecture.py`.
+arc42 section 5. The rules, roles and machine interfaces are in `interfaces.json`; today's packages, executables, dependencies and state locations are in the live catalogue `docs/architecture/catalog.json` (schema `schemas/catalog.schema.json`). A new package or executable needs only a catalogue entry in the same pull request; a new role, a changed role matrix or a new kind of external system needs a new version of this specification. The rules C01 to C17 are checked by `scripts/spec/check-architecture.py`.
 
 | ID | Requirement | Source | Verified by |
 |---|---|---|---|
-| AR-013 | Every Go package under `cmd/` and `internal/` shall be listed in `packages` with one role, and every package listed as implemented shall exist. | 07 Proposed source tree (as realized, see Open points); operation-core@v1 `packages`; ARC-070 | J-AR-02, J-AR-14 |
-| AR-014 | A package shall import only the packages that its `mayImport` lists. | 07 Direction of dependencies; ARC-008, ARC-070 | J-AR-02, J-AR-14 |
-| AR-015 | A package shall import only packages whose role its role allows (`roleMayImport`); `contract` shall import no package of the module, and no core package shall import an adapter. | 07 Direction of dependencies (`contract` has no adapter dependency); operator-interface@v4 `architecture` A3; ARC-008 | J-AR-02, J-AR-14 |
+| AR-013 | Every Go package under `cmd/` and `internal/` shall be listed in the live catalogue `docs/architecture/catalog.json` with one role of `roles`, and every listed package shall exist. | 07 Proposed source tree (as realized, see Open points); operation-core@v1 `packages`; ARC-070 | J-AR-02, J-AR-14 |
+| AR-014 | Where the catalogue limits a package with `mayImport`, the package shall import only what it lists. | 07 Direction of dependencies; ARC-008, ARC-070 | J-AR-02, J-AR-14 |
+| AR-015 | A package shall import only packages whose role its role allows (`roleMayImport`), whatever the catalogue lists; `contract` shall import no package of the module, and no core package shall import an adapter. | 07 Direction of dependencies (`contract` has no adapter dependency); operator-interface@v4 `architecture` A3; ARC-008 | J-AR-02, J-AR-14 |
 | AR-016 | The import graph of the module shall have no cycle. | ARC-016 | J-AR-02, J-AR-14 |
 | AR-017 | Only the MCP adapter shall import the MCP SDK. | operator-interface@v4 OI-008, `architecture` A1; 07 Build and dependency discipline | J-AR-02, J-AR-14 |
 | AR-018 | The MCP adapter shall import neither a `cmd` package nor `internal/output`, and only `cmd/aibox` shall import the MCP adapter. | operator-interface@v4 OI-008, `architecture` A2 | J-AR-02, J-AR-14 |
 | AR-019 | `package main` shall exist only in a composition root (`entry-root`, `entry-helper`) or a build tool (`tool`). | 07 (`cmd/aibox`: process entry, adapter selection); ARC-009 | J-AR-02, J-AR-14 |
 | AR-020 | The import closure of a container helper shall contain none of `internal/mcpserver`, `internal/lifecycle`, `internal/usecase`, `internal/operation` and the MCP SDK. | 01 R-AUTHORITY; 13 Container process; harness-state@v2 HS-084; terminal-workspace@v3 TW-003 | J-AR-03, J-AR-14 |
-| AR-021 | Where a package or an executable can reach a network package, `interfaces.json` shall declare it in `network`; an undeclared network package shall be a defect. | 13 (no outbound call without opt-in); terminal-workspace@v3 TW-003, TW-119; workspace-theme@v1 TH-105 | J-AR-03, J-AR-14 |
-| AR-022 | Host effects shall stay in the operator path: only `cmd/aibox` and `internal/mcpserver` shall import `internal/lifecycle`; `internal/lifecycle` shall start children only through `internal/process`; and no source shall start a shell with `-c` or name a container runtime socket except the files of `allowedMentions`. | 01 R-AUTHORITY; 03 R-EXECUTION; 07 (no import into `runtime` from a local workspace package); operation-core@v1 OPC-070 | J-AR-04, J-AR-14 |
-| AR-023 | Every `cmd` directory shall be an executable of `executables`, and the one specification named as its owner shall declare it, and no other specification shall. | 07 (one owner per module, ARC-014); terminal-workspace@v3 TW-003; workspace-review@v2 RV-002 | J-AR-05, J-AR-14 |
+| AR-021 | Where a package or an executable reaches a network package, the catalogue shall declare it with `allowedBy`, the ID of a requirement of a frozen feature specification that allows it; an undeclared network package, or an `allowedBy` that the named version does not define, shall be a defect. | 13 (no outbound call without opt-in); terminal-workspace@v3 TW-003, TW-119; workspace-theme@v1 TH-105 | J-AR-03, J-AR-14 |
+| AR-022 | Host effects shall stay in the operator path: only `cmd/aibox` and `internal/mcpserver` shall import `internal/lifecycle`; `internal/lifecycle` shall start children only through `internal/process`; and no source shall start a shell with `-c` or name a container runtime socket except the files that the catalogue lists in `hostEffects`, each with an `allowedBy` of the same kind. | 01 R-AUTHORITY; 03 R-EXECUTION; 07 (no import into `runtime` from a local workspace package); operation-core@v1 OPC-070 | J-AR-04, J-AR-14 |
+| AR-023 | Every `cmd` directory shall be an executable of the catalogue, and the one specification named as its owner shall declare it, and no other specification shall. | 07 (one owner per module, ARC-014); terminal-workspace@v3 TW-003; workspace-review@v2 RV-002 | J-AR-05, J-AR-14 |
 | AR-024 | Each operation of `operator-interface` `operations` shall have one use-case entry point that both adapters call, and each knowledge resource shall have one entry point that only the MCP adapter calls. | operator-interface@v4 OI-009, `architecture` A4 | J-AR-06 |
-| AR-025 | Every Feature directory under `features/src` and every Template directory under `templates/src` shall have exactly one owning specification, and the owner shall name it. | 08 Feature composition contract; tool-catalog@v1 TOOL-001; native-starters@v1 NS-001; harness-state@v2 `ownedFeatures` | J-AR-05, J-AR-14 |
+| AR-025 | Every Feature directory under `features/src` and every Template directory under `templates/src` shall have exactly one owner: `tool-catalog` for an aibox-owned catalog entry, `native-starters` for a Template, otherwise the one specification that declares the Feature. | 08 Feature composition contract; tool-catalog@v1 TOOL-001; native-starters@v1 NS-001; harness-state@v2 `ownedFeatures` | J-AR-05, J-AR-14 |
 | AR-026 | Every machine interface of `machineInterfaces` shall have one id and one owning feature specification, and its evidence member shall exist in the latest version of the owner and be claimed by no other interface. | 03 R-INTERFACES, R-RESULT; ARC-014 | J-AR-05, J-AR-14 |
 | AR-027 | For an equivalent logical request the CLI and the MCP server shall return equivalent result envelopes. | 03 R-INTERFACES; operator-interface@v4 `parity` | J-AR-06 |
 | AR-028 | aibox shall register and expose an operation only when it is complete, and the registered operations shall be exactly those of `operations`. | 21 R-CODE; operator-interface@v4 OI-001, OI-006 | J-AR-06 |
@@ -125,13 +126,13 @@ arc42 section 8.
 | ID | Requirement | Source | Verified by |
 |---|---|---|---|
 | AR-042 | aibox shall resolve process settings from the layers built-in, system, user, project, environment file, environment and invocation in this order, and shall reject a value from a layer that the key does not allow instead of falling back. | 16 Configuration domains; settings-and-logging@v2 CFG-001, CFG-002, CFG-003 | J-AR-11 |
-| AR-043 | aibox shall write persistent state only at the locations of `state`, each with one owner, a data class and a retention, and shall keep no parallel desired-state store. | 07 Resource and operation state; 16 file hierarchy; 19 Local file ownership and recovery | J-AR-11, J-AR-14 |
+| AR-043 | aibox shall write persistent state only at the locations of the catalogue `state`, each with one owner, a data class and a retention, and shall keep no parallel desired-state store. | 07 Resource and operation state; 16 file hierarchy; 19 Local file ownership and recovery | J-AR-11, J-AR-14 |
 | AR-044 | The operator policy shall live outside the project root and outside repository control; a repository setting may request a privilege and shall never grant it. | 13 Actors, assets and boundaries; environment-lifecycle@v2 LC-080, LC-081 | J-AR-09 |
 | AR-045 | aibox shall keep logs apart from results and operation records, shall redact before it writes, and shall never write a log line to the MCP standard output. | 16 Semantic events, sinks and retention; 01 R-OBSERVABILITY; settings-and-logging@v2 `logging` | J-AR-11 |
 | AR-046 | Authentication tokens, provider state, audio sockets and private MCP entries shall not reach image layers, Git, telemetry, guides, logs or records. | 13 Threats and negative controls; 17 | J-AR-13 |
 | AR-047 | A destructive operation shall bind the runtime endpoint, the context, the native resource ID and the owned labels, shall never select a resource by display name or wildcard, and shall return `identity_changed` where the resource was replaced. | 03 R-RESULT, R-EXECUTION; 13 Threats and negative controls; environment-lifecycle@v2 `identity` | J-AR-07 |
 | AR-048 | `refresh` shall write only declared managed files, shall refuse a symlink, a special file, an unexpected owner or unclaimed content, and shall keep the previous generation until the reload succeeds. | 08 Managed output and refresh; 13; terminal-workspace@v3 `files` | J-AR-11 |
-| AR-049 | Every direct Go module of `go.mod` shall be listed in `dependencies` with its purpose and its users, and the official Go MCP SDK shall be the only MCP protocol implementation. | 07 Build and dependency discipline; 13 Threats (dependency review) | J-AR-12, J-AR-14 |
+| AR-049 | Every direct Go module of `go.mod` shall be listed in the catalogue `dependencies` with its purpose and its users, and the official Go MCP SDK shall be the only MCP protocol implementation. | 07 Build and dependency discipline; 13 Threats (dependency review) | J-AR-12, J-AR-14 |
 | AR-050 | `gofmt` and `go vet` shall be authoritative, and the product code shall contain no placeholder implementation or dummy data. | 21 R-CODE; ARC-019 | J-AR-12 |
 | AR-051 | aibox shall report a missing measurement as unknown and not as zero, and an error shall name the failed step, the affected resources, the completed effects and a safe next action. | 01 R-OBSERVABILITY; 03 R-RESULT | J-AR-08 |
 | AR-052 | The maintainer architecture pages under `docs-site/content/docs/architecture` shall hold arc42 context, building blocks, crosscutting concepts, decisions and risks, and each phase shall update the sections it affects. | 21 R-CODE; ARC-046 | J-AR-10, J-AR-14 |
@@ -148,7 +149,7 @@ arc42 section 9. The decisions are ADR-0002, ADR-0003 and ADR-0005.
 
 ## Risks and technical debt
 
-*arc42 section 11.* The risks and the differences between sources and code are listed in `overview.md` (sections 11 and Open points) and in `docs-site/content/docs/architecture/risks.md` (AR-052). They are not requirements.
+*arc42 section 11.* The risks and the differences between sources and code are listed in `overview.md` (section 11 and the decisions of the integration owner) and in `docs-site/content/docs/architecture/risks.md` (AR-052). They are not requirements.
 
 ## Security and data
 
@@ -164,7 +165,7 @@ arc42 section 9. The decisions are ADR-0002, ADR-0003 and ADR-0005.
 | TB-4 image and Feature to supply chain | Tampering with a download | Pinned digests and checksums, verified before install | C12, C14 |
 | TB-5 CLI and MCP to user and agent | Information disclosure, injection through child output or titles | Typed result, redaction, bounded output | C10, J-AR-13 |
 
-**Data.** `interfaces.json` `state` lists every location that aibox creates, reads or stores, with its data class (user content, configuration, authorization, non-secret operational, diagnostic redacted, generated configuration, user preference, sensitive user data, build metadata, public product content), its writer, its owner and its retention. The persistent home is sensitive user data. aibox keeps it on `remove` and deletes it only with a confirmed `--purge-home` (AR-057).
+**Data.** `docs/architecture/catalog.json` `state` lists every location that aibox creates, reads or stores, with its data class (user content, configuration, authorization, non-secret operational, diagnostic redacted, generated configuration, user preference, sensitive user data, build metadata, public product content), its writer, its owner and its retention. The persistent home is sensitive user data. aibox keeps it on `remove` and deletes it only with a confirmed `--purge-home` (AR-057).
 
 **Secrets and credentials.** aibox needs none to run. A workspace receives a credential only through the opt-in native paths of `credential-transfer@v2`; aibox implements no cryptography, no secret provider and no broker (CT-005). A credential never reaches an image layer, Git, a log, a guide or a record (AR-046).
 
@@ -175,6 +176,6 @@ arc42 section 9. The decisions are ADR-0002, ADR-0003 and ADR-0005.
 | ID | Requirement | Source | Verified by |
 |---|---|---|---|
 | AR-056 | At each trust boundary of `trustBoundaries` aibox shall apply the control that the catalogue states, and each boundary shall name the rules that check it. | 13 Actors, assets and boundaries; SDC-015 | J-AR-13 |
-| AR-057 | aibox shall give each state location of `state` a data class and a retention, and shall delete no volume, image, network or file other than the one home volume of a confirmed `--purge-home`. | environment-lifecycle@v2 `retention`; SDC-015 | J-AR-13 |
+| AR-057 | aibox shall give each state location of the catalogue `state` a data class and a retention, and shall delete no volume, image, network or file other than the one home volume of a confirmed `--purge-home`. | environment-lifecycle@v2 `retention`; SDC-015 | J-AR-13 |
 
 **Rule IDs that do not apply, with reason.** `PRF-036` rules about performance targets: this specification sets none, the limits are in `operation-core@v1` `limits` and chapter 18. Rules about multi-tenant isolation do not apply: aibox is a single-user tool.

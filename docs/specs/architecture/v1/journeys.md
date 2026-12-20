@@ -21,28 +21,28 @@ Normative. `interfaces.json` and `requirements.md` prevail over this file. A jou
 - **Kind:** offline script
 - **Covers:** AR-013, AR-014, AR-015, AR-016, AR-017, AR-018, AR-019
 - **Run:** Run `python3 scripts/spec/check-architecture.py`.
-- **Expect:** Rules C01 to C07 print `ok`. The catalogue lists every package, every import is in `mayImport` and allowed by role, no cycle, the SDK only in the MCP adapter, `package main` only in entries.
+- **Expect:** Rules C01 to C07 print `ok`. The catalogue lists every package, every import is allowed by role (and by `mayImport` where the catalogue limits it), no cycle, the SDK only in the MCP adapter, `package main` only in entries.
 
 ### J-AR-03: Container helpers hold no operator and no network reach
 
 - **Kind:** offline script
 - **Covers:** AR-020, AR-021
 - **Run:** Run the checker; read rules C08 and C09.
-- **Expect:** No helper closure contains the lifecycle, the MCP adapter, the use-case package or the SDK. The only network packages are those of `network`: `net/http` for `aibox-status` and `internal/terminal/status`, `net` for `aibox-theme` (unix socket).
+- **Expect:** No helper closure contains the lifecycle, the MCP adapter, the use-case package or the SDK. The only network packages are those of the catalogue, each with an existing `allowedBy` requirement: `net/http` for `aibox-status` and `internal/terminal/status`, `net` for `aibox-theme` (unix socket).
 
 ### J-AR-04: Host effects stay with the operator
 
 - **Kind:** offline script + frozen journeys
 - **Covers:** AR-006, AR-012, AR-022, AR-037
 - **Run:** Run the checker (rule C10). Run the offline journeys of `environment-lifecycle@v2` and `operation-core@v1` for the argument-vector runner.
-- **Expect:** Only `cmd/aibox` and `internal/mcpserver` import `internal/lifecycle`; no source starts `sh -c` or names a runtime socket outside the two allowed files; the runner refuses a relative executable and uses no shell.
+- **Expect:** Only `cmd/aibox` and `internal/mcpserver` import `internal/lifecycle`; no source starts `sh -c` or names a runtime socket outside the files of catalogue `hostEffects`; the runner refuses a relative executable and uses no shell.
 
 ### J-AR-05: One owner for each executable, Feature and machine interface
 
 - **Kind:** offline script
 - **Covers:** AR-023, AR-025, AR-026
 - **Run:** Run the checker; read rules C11, C12 and C13.
-- **Expect:** Each `cmd` directory is in `executables` and declared by exactly its owner; the 123 Feature directories split into the 117 aibox-owned entries of the tool catalog and the 6 `fixedOwners`; no machine-interface member is claimed twice.
+- **Expect:** Each `cmd` directory is in the catalogue and declared by exactly its owner; the 123 Feature directories split into the 117 aibox-owned entries of the tool catalog and 6 that exactly one specification declares; no machine-interface member is claimed twice.
 
 ### J-AR-06: Entry points, parity and the registered operations
 
@@ -116,4 +116,4 @@ Normative. `interfaces.json` and `requirements.md` prevail over this file. A jou
 
 ## Check of this specification
 
-`python3 scripts/spec/check-architecture.py` (rule C16) checks that every requirement and every journey cite each other. `python3 .standards/standards.py check-specs --base origin/main` reports no error under `docs/specs/architecture/`. `scripts/spec/validate-contracts.py` runs the checker.
+`python3 scripts/spec/check-architecture.py` (rule C16) checks that every requirement and every journey cite each other. `python3 .standards/standards.py check-specs --base origin/main` reports no error under `docs/specs/architecture/`. `scripts/spec/validate-contracts.py` runs the checker and validates the catalogue against `schemas/catalog.schema.json`.

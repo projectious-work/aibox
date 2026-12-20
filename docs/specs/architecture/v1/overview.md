@@ -51,7 +51,7 @@ Legend: person, system and external system as in the C4 model; an arrow names wh
 
 ## 5. Building blocks
 
-**Question:** which executables and deployable parts exist, and who owns each? **Level:** C4 container. **Sources:** `interfaces.json` `executables`, `features`; owners are the frozen specifications named there.
+**Question:** which executables and deployable parts exist, and who owns each? **Level:** C4 container. **Sources:** the catalogue `executables`, `interfaces.json` `features`; owners are the frozen specifications named there.
 
 ```mermaid
 C4Container
@@ -81,7 +81,7 @@ C4Container
 
 Legend: dashed or solid boundaries mark the place; "planned" is a part of a frozen specification that the code does not contain yet. Text alternative: one `aibox` executable runs on the host and in the container. Helpers exist only in the container, delivered by opt-in Features. The host copy of `aibox-audio` only reads and prints.
 
-**Question:** which Go package may import which? **Level:** C4 component of the Go module, by role. **Sources:** `interfaces.json` `packages`, `roleMayImport`; imports read from the code at the commit named above.
+**Question:** which Go package may import which? **Level:** C4 component of the Go module, by role. **Sources:** the catalogue `packages`, `interfaces.json` `roleMayImport`; imports read from the code at the commit named above.
 
 ```mermaid
 flowchart LR
@@ -149,9 +149,9 @@ flowchart LR
   out --> ct
 ```
 
-Legend: an arrow `a --> b` means package `a` imports package `b`; the diagram shows the arrows that carry meaning for the rules, not every import (the complete graph is `packages[].mayImport`). The package `contract` has no outgoing arrow. Text alternative: entries sit on top, adapters and core in the middle, foundation and the contract at the bottom; helpers use their own libraries and the domain packages, and never the core or the adapters.
+Legend: an arrow `a --> b` means package `a` imports package `b`; the diagram shows the arrows that carry meaning for the rules, not every import (the complete rule is the role matrix). The package `contract` has no outgoing arrow. Text alternative: entries sit on top, adapters and core in the middle, foundation and the contract at the bottom; helpers use their own libraries and the domain packages, and never the core or the adapters.
 
-The complete table of packages, with role, purpose and allowed imports, is `interfaces.json` `packages`. Chapter 7 proposes other package names; see Open points.
+The packages, with role and purpose, are listed in the live catalogue `docs/architecture/catalog.json`. The specification holds the roles and the role-to-role matrix; the catalogue holds today's packages. Chapter 7 proposes other package names; see Decisions of the integration owner.
 
 ## 6. Runtime view
 
@@ -182,8 +182,10 @@ sequenceDiagram
 Text alternative: the adapter hands a typed request to the use case. The use case validates, authorizes, locks, revalidates, writes a record before the child starts, runs the child, inspects the runtime and writes the final record. Nothing runs before authorization.
 
 ```mermaid
+---
+title: Operation record states (operation-core@v1 record.transitions)
+---
 stateDiagram-v2
-  title Operation record states (operation-core@v1 record.transitions)
   [*] --> validated
   validated --> authorized
   validated --> refused
@@ -259,29 +261,31 @@ The three scenarios are in `requirements.md` (Quality goals). Further qualities 
 
 ## 11. Risks and technical debt
 
-- **Names differ from chapter 7** (Open points 1). The mapping is `interfaces.json` `chapter7Mapping`.
-- **Planned parts are in frozen specifications but not in the code:** the preview and sidebar helpers, `doctor`, the migration utility (roadmap V1-13, V1-16, V1-17, V1-20). The catalogue marks them `planned`; the checker fails when one appears without an update.
+- **Names differ from chapter 7** (decision 1 below). The mapping is the catalogue `chapter7Mapping`.
+- **Planned parts are in frozen specifications but not in the code:** the preview and sidebar helpers, `doctor`, the migration utility (roadmap V1-13, V1-16, V1-17, V1-20). They have no catalogue entry until they exist; the checker fails on a `cmd` directory or package without an entry.
 - **Container helpers call `aibox`:** `aibox-theme choose` runs `aibox refresh --scope tmux`, and `internal/terminal/session` runs `aibox refresh` on reload. The frozen specifications state this; rule A5 concerns the adapters only.
-- **Network-capable helpers:** `aibox-status` (provider status, opt-in) and `aibox-theme` (unix socket only). They are declared in `network` and nowhere else may a network package appear.
+- **Network-capable helpers:** `aibox-status` (provider status, opt-in) and `aibox-theme` (unix socket only). They are declared in the catalogue, each with the requirement that allows it, and nowhere else may a network package appear.
 - **The local context is not a security boundary until V1-21** (OI-035): a host that starts it can read what the user can read.
-- **Every new Go package needs a catalogue entry.** A new package inside an existing role is a small change in a new version of this specification (SPL-006). The owner may decide to relax this to role level in `architecture@v2`.
+- **A new package or executable needs a catalogue entry** in the same pull request. A new role, a changed role matrix or a new kind of external system needs a new version of this specification.
 
 ## 12. Glossary
 
 Context: the authority under which a process runs (`knowledge`, `local`, `operator`). Operator: a human, or an agent on the host, acting under an operator policy. Helper: a container-local executable delivered by a Feature. Feature: a Dev Container Feature. Use case: one entry point of the application core. Adapter: CLI or MCP code that calls use cases.
 
-## Open points
+## Decisions of the integration owner (delegated, not the owner's answers) and points still open
 
-These are differences between sources, or between sources and the code. This version decides none of them; it states the code's names where they differ. The integration owner decides.
+The integration owner decided the following on 2026-12-20 under the owner's delegated approval. They are not answers of the owner.
 
-1. **Package names.** `docs/product/v1/07-architecture.md` (Proposed source tree) names `internal/app`, `config`, `policy`, `identity`, `devcontainer`, `runtime`, `diagnostic`, `migration`, `workspace`, `guidance`, `mcp`, `cli`. The code has `internal/usecase`, `lifecycle`, `settings`, `knowledge`, `mcpserver`, `terminal/refresh` and none of the others. Chapter 1 calls the names illustrative; chapter 7 asks for a test that rejects an import into `runtime`; no such package exists.
-2. **Stale risk page.** `docs-site/content/docs/architecture/risks.md` says there is no import-boundary test; `internal/architecture/architecture_test.go` exists (A1 to A5).
-3. **YAML dependency.** ADR-0003 says the module needs no YAML library. `go.mod` requires `go.yaml.in/yaml/v3`, imported by `internal/lifecycle` to read Compose files.
-4. **ADR path.** `operator-interface@v4` `cli.adr` and the docs-site decisions page name `docs/adr/0005-cli-command-grammar.md`; the file is `docs/adrs/0005-cli-command-grammar.md`.
-5. **Daemon.** Chapter 7 says the binaries and Feature-installed helpers "do not implement a daemon". `workspace-preview@v2` `executables.synopsis.aibox-pdf-server` has `serve`, a long-running read-only HTTP server in a Compose sidecar, loopback by default. This version reads "no daemon" as "no host daemon or control plane" (01 R-INDEPENDENCE).
-6. **Command mapping in chapter 3.** The table maps `status` and `inspect` to `inspect_environment`; `operator-interface@v4` maps `inspect` to `inspect_workspace` and `status` to `inspect_environment`, and adds `check_workspace`. The frozen specification prevails.
-7. **Product scope text.** `AGENTS.md` (About) describes the v0 scope (containers plus a processkit installer); chapter 1 describes v1. The Concept follows chapter 1.
-8. **Two architecture documents.** `docs-site/content/docs/architecture/` (maintainer pages, required by chapter 21) and this specification both describe building blocks. After the freeze one of them should cite the other as its source.
-9. **Quality ranking.** No product chapter ranks quality goals; the ranking in `requirements.md` is an editorial reading that the owner confirms or changes.
-10. **Company standards check.** `python3 .standards/standards.py check` reports "generated views stale" for `.claude/skills/*` in this worktree; this is not caused by this change.
-11. **Vocabulary of the operation sequence.** Chapter 7 gives the sequence `validated`, `authorized`, `locked`, `revalidated`, `executing`, `inspected`, `recorded`. The states of `operation-core@v1` `record` have no `locked`, `revalidated` or `recorded`, and `environment-lifecycle@v2` `record.steps` names a third list. AR-029 states the chapter 7 order and AR-030 the record states; the specifications do not say how the two map.
+1. **Package names follow the code.** Chapter 7 (Proposed source tree) names `app`, `config`, `policy`, `identity`, `devcontainer`, `runtime`, `diagnostic`, `migration`, `workspace`, `guidance`, `mcp`, `cli`. The code has `usecase`, `lifecycle`, `settings`, `knowledge`, `mcpserver`, `terminal/refresh`. The catalogue `chapter7Mapping` maps the names.
+2. **Stale risk page corrected.** `docs-site/content/docs/architecture/risks.md` no longer says that no import-boundary test exists.
+3. **ADR-0003.** `go.yaml.in/yaml/v3` is in `go.mod` and is imported by `internal/lifecycle` to read Compose files; the result encoder in `internal/output` stays hand-written. ADR-0003 carries a dated note. Rule C17 checks that `internal/output` imports no YAML module.
+4. **ADR path.** New files use `docs/adrs`. `operator-interface@v4` `cli.adr` and the docs-site decisions page name `docs/adr/`; the frozen text stays.
+5. **"No daemon"** means no host daemon and no background service that aibox starts on its own. The opt-in preview sidecar `aibox-pdf-server` is covered by its feature specification (`workspace-preview`).
+6. **Command mapping** is as in `operator-interface@v4` (`inspect` to `inspect_workspace`, `status` to `inspect_environment`, plus `check_workspace`), not as in the table of chapter 3.
+7. **Concept** follows chapter 1. `AGENTS.md` (About) still describes the v0 scope.
+8. **This specification is normative.** The docs-site architecture pages explain it and link to it by source file.
+9. **Quality order** security, compatibility, reliability is a proposal. The owner may change it.
+10. **Operation sequence.** This specification states an order of effects (AR-029). The state names belong to `operation-core@v1` `record` and to `environment-lifecycle@v2` `record.steps`; no specification maps them to the order, and none needs to.
+11. **Helpers run `aibox`** (`aibox-theme choose`, `internal/terminal/session/reload.go`). The frozen specifications state this and rule A5 concerns the adapters only. Recorded, not a violation.
+12. **Company standards check.** `python3 .standards/standards.py check` reports "generated views stale" for `.claude/skills/*` in a worktree that has no such directory; it is not caused by this specification.
+13. **Rules corrected after checking the branches that merge next** (`feat/v1-13-previews-latex`, `feat/v1-16-impl`, read-only, with catalogue entries added in a scratch copy): AR-008 now limits "no network listener" to the executable `aibox` and lets a helper accept connections where a frozen feature specification allows it (`aibox-pdf-server`, PV-009); the external system EX-3 (OCI registries) names `doctor` online reads (DR-015) as a second caller. The package `internal/doctor` has the role `contract` because the CLI renderer imports it.

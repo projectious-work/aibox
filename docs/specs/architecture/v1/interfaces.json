@@ -1,6 +1,6 @@
 {
   "catalogVersion": 1,
-  "precedence": "This file prevails over requirements.md for names, paths and lists; requirements.md prevails over overview.md and journeys.md. A difference is a defect fixed in architecture@v2.",
+  "precedence": "This file prevails over requirements.md for rules, names and lists; requirements.md prevails over overview.md and journeys.md. The live catalogue (docs/architecture/catalog.json) lists today's building blocks and is validated against this specification.",
   "kind": "architecture",
   "scope": {
     "inScope": [
@@ -125,9 +125,9 @@
     {
       "id": "EX-3",
       "name": "OCI registries",
-      "use": "Feature and Template distribution, read by the Dev Container CLI",
-      "caller": "Dev Container CLI",
-      "source": "tool-catalog@v1"
+      "use": "Feature and Template distribution, read by the Dev Container CLI; the manifests of the Feature references of a definition, read anonymously over HTTPS by `doctor` in the operator context when `offline` is false",
+      "caller": "Dev Container CLI; aibox doctor (operator context, online)",
+      "source": "tool-catalog@v1; doctor@v1 DR-012, DR-015"
     },
     {
       "id": "EX-4",
@@ -308,650 +308,11 @@
     "net/textproto",
     "crypto/tls"
   ],
-  "allowedMentions": {
-    "shellDashC": [
-      "internal/terminal/session/build.go"
-    ],
-    "runtimeSocket": [
-      "internal/harnessstate/probe.go"
-    ],
-    "note": "build.go runs fixed scripts with a harness name as an argument, never a repository string in the script; probe.go lists socket paths to report their presence (harness-state@v2)."
-  },
-  "packages": [
-    {
-      "path": "cmd/aibox",
-      "role": "entry-root",
-      "status": "implemented",
-      "owns": "Composition root and CLI adapter of the operator, local and knowledge contexts",
-      "mayImport": [
-        "internal/contract",
-        "internal/lifecycle",
-        "internal/logging",
-        "internal/mcpserver",
-        "internal/operation",
-        "internal/output",
-        "internal/project",
-        "internal/redact",
-        "internal/settings",
-        "internal/terminal/featureversion",
-        "internal/terminal/refresh",
-        "internal/usecase"
-      ]
-    },
-    {
-      "path": "cmd/aibox-agent-signal",
-      "role": "entry-helper",
-      "status": "implemented",
-      "owns": "Composition root of the helper executable aibox-agent-signal",
-      "mayImport": [
-        "internal/terminal/attention",
-        "internal/terminal/featureversion",
-        "internal/terminal/seam",
-        "internal/terminal/session",
-        "internal/terminal/sessionlog"
-      ]
-    },
-    {
-      "path": "cmd/aibox-audio",
-      "role": "entry-helper",
-      "status": "implemented",
-      "owns": "Composition root of the helper executable aibox-audio",
-      "mayImport": [
-        "internal/audiodiag"
-      ]
-    },
-    {
-      "path": "cmd/aibox-harness",
-      "role": "entry-helper",
-      "status": "implemented",
-      "owns": "Composition root of the helper executable aibox-harness",
-      "mayImport": [
-        "internal/contract",
-        "internal/harnesslaunch",
-        "internal/harnessmerge",
-        "internal/harnessstate"
-      ]
-    },
-    {
-      "path": "cmd/aibox-review",
-      "role": "entry-helper",
-      "status": "implemented",
-      "owns": "Composition root of the helper executable aibox-review",
-      "mayImport": [
-        "internal/review",
-        "internal/review/gitx",
-        "internal/review/reviewlog",
-        "internal/theme"
-      ]
-    },
-    {
-      "path": "cmd/aibox-status",
-      "role": "entry-helper",
-      "status": "implemented",
-      "owns": "Composition root of the helper executable aibox-status",
-      "mayImport": [
-        "internal/terminal/featureversion",
-        "internal/terminal/seam",
-        "internal/terminal/session",
-        "internal/terminal/status"
-      ],
-      "network": [
-        "net/http"
-      ]
-    },
-    {
-      "path": "cmd/aibox-theme",
-      "role": "entry-helper",
-      "status": "implemented",
-      "owns": "Composition root of the helper executable aibox-theme",
-      "mayImport": [
-        "internal/theme"
-      ],
-      "network": [
-        "net"
-      ]
-    },
-    {
-      "path": "cmd/aibox-tmux",
-      "role": "entry-helper",
-      "status": "implemented",
-      "owns": "Composition root of the helper executable aibox-tmux",
-      "mayImport": [
-        "internal/harnessstate",
-        "internal/terminal/featureversion",
-        "internal/terminal/plan",
-        "internal/terminal/render",
-        "internal/terminal/seam",
-        "internal/terminal/session",
-        "internal/terminal/sessionlog",
-        "internal/terminal/signals"
-      ]
-    },
-    {
-      "path": "internal/architecture",
-      "role": "test-support",
-      "status": "implemented",
-      "owns": "Fitness-function tests A1 to A5 of operator-interface@v4 (tests only)",
-      "mayImport": []
-    },
-    {
-      "path": "internal/audiobridge",
-      "role": "domain",
-      "status": "implemented",
-      "owns": "Audio bridge recognition shared by inspection and the audio helper",
-      "mayImport": []
-    },
-    {
-      "path": "internal/audiodiag",
-      "role": "helper-lib",
-      "status": "implemented",
-      "owns": "Checks and plans of aibox-audio",
-      "mayImport": [
-        "internal/audiobridge"
-      ]
-    },
-    {
-      "path": "internal/contract",
-      "role": "contract",
-      "status": "implemented",
-      "owns": "Result envelope, operation payloads, outcomes, error codes, exit-code mapping; no behaviour that reaches outside the process",
-      "mayImport": []
-    },
-    {
-      "path": "internal/credentialdelivery",
-      "role": "domain",
-      "status": "implemented",
-      "owns": "Classification of credential delivery and sensitive requests in a definition",
-      "mayImport": [
-        "internal/contract",
-        "internal/redact"
-      ]
-    },
-    {
-      "path": "internal/harnesslaunch",
-      "role": "helper-lib",
-      "status": "implemented",
-      "owns": "Launch decision and exec of a harness",
-      "mayImport": [
-        "internal/contract",
-        "internal/harnessstate"
-      ]
-    },
-    {
-      "path": "internal/harnessmerge",
-      "role": "helper-lib",
-      "status": "implemented",
-      "owns": "Merge of registrations into harness configuration files",
-      "mayImport": []
-    },
-    {
-      "path": "internal/harnessstate",
-      "role": "domain",
-      "status": "implemented",
-      "owns": "Harness catalogue, selection, state model and plan",
-      "mayImport": [
-        "internal/contract",
-        "internal/credentialdelivery"
-      ]
-    },
-    {
-      "path": "internal/inspection",
-      "role": "core",
-      "status": "implemented",
-      "owns": "Reads the native declaration and returns the inspection payload",
-      "mayImport": [
-        "internal/audiobridge",
-        "internal/contract",
-        "internal/credentialdelivery",
-        "internal/harnessstate",
-        "internal/project"
-      ]
-    },
-    {
-      "path": "internal/knowledge",
-      "role": "core",
-      "status": "implemented",
-      "owns": "Embedded knowledge store: product resource, guides, templates, schemas",
-      "mayImport": [
-        "internal/redact"
-      ]
-    },
-    {
-      "path": "internal/knowledge/cmd/storegen",
-      "role": "tool",
-      "status": "implemented",
-      "owns": "Deterministic generator of the embedded knowledge store (build tool, not distributed)",
-      "mayImport": [
-        "internal/knowledge"
-      ]
-    },
-    {
-      "path": "internal/lifecycle",
-      "role": "core",
-      "status": "implemented",
-      "owns": "Operator lifecycle: policy, identity, approval, delegation to the Dev Container CLI and the runtime, effects, records",
-      "mayImport": [
-        "internal/contract",
-        "internal/credentialdelivery",
-        "internal/logging",
-        "internal/logread",
-        "internal/operation",
-        "internal/process",
-        "internal/project",
-        "internal/redact"
-      ]
-    },
-    {
-      "path": "internal/logging",
-      "role": "foundation",
-      "status": "implemented",
-      "owns": "Semantic events, level filter, plain and JSON Lines encoders, bounded queue, stderr and file sinks",
-      "mayImport": [
-        "internal/redact"
-      ]
-    },
-    {
-      "path": "internal/logread",
-      "role": "core",
-      "status": "implemented",
-      "owns": "read_logs use case over the sources aibox, session and runtime",
-      "mayImport": [
-        "internal/contract",
-        "internal/redact"
-      ]
-    },
-    {
-      "path": "internal/mcpserver",
-      "role": "adapter-mcp",
-      "status": "implemented",
-      "owns": "MCP adapter: fixed registry, stdio lifecycle, dispatch to use-case entry points",
-      "mayImport": [
-        "internal/contract",
-        "internal/knowledge",
-        "internal/lifecycle",
-        "internal/logging",
-        "internal/logread",
-        "internal/redact",
-        "internal/settings",
-        "internal/terminal/refresh",
-        "internal/usecase"
-      ]
-    },
-    {
-      "path": "internal/operation",
-      "role": "foundation",
-      "status": "implemented",
-      "owns": "Per-environment advisory lock, durable operation records, interruption classification",
-      "mayImport": [
-        "internal/contract",
-        "internal/project"
-      ]
-    },
-    {
-      "path": "internal/output",
-      "role": "adapter-cli",
-      "status": "implemented",
-      "owns": "CLI adapter rendering: human, JSON and YAML projections of typed results",
-      "mayImport": [
-        "internal/contract",
-        "internal/redact"
-      ]
-    },
-    {
-      "path": "internal/process",
-      "role": "foundation",
-      "status": "implemented",
-      "owns": "No-shell child runner with absolute executable, bounded environment and output, process-group cancellation; executable resolution",
-      "mayImport": [
-        "internal/project"
-      ]
-    },
-    {
-      "path": "internal/project",
-      "role": "foundation",
-      "status": "implemented",
-      "owns": "Canonical project root, confined paths, input manifest and digest",
-      "mayImport": []
-    },
-    {
-      "path": "internal/redact",
-      "role": "foundation",
-      "status": "implemented",
-      "owns": "Known secrets, secret shapes and the home prefix; streaming redaction",
-      "mayImport": []
-    },
-    {
-      "path": "internal/review",
-      "role": "helper-lib",
-      "status": "implemented",
-      "owns": "Local diff, classification, credential-visibility report of aibox-review",
-      "mayImport": [
-        "internal/theme"
-      ]
-    },
-    {
-      "path": "internal/review/gitx",
-      "role": "helper-lib",
-      "status": "implemented",
-      "owns": "Safe git reader of aibox-review",
-      "mayImport": [
-        "internal/review"
-      ]
-    },
-    {
-      "path": "internal/review/reviewlog",
-      "role": "helper-lib",
-      "status": "implemented",
-      "owns": "Review log events",
-      "mayImport": [
-        "internal/logging"
-      ]
-    },
-    {
-      "path": "internal/review/reviewtest",
-      "role": "test-support",
-      "status": "implemented",
-      "owns": "Test repositories for aibox-review",
-      "mayImport": [
-        "internal/review"
-      ]
-    },
-    {
-      "path": "internal/schematest",
-      "role": "test-support",
-      "status": "implemented",
-      "owns": "Test-only checker of documents against the frozen schemas",
-      "mayImport": []
-    },
-    {
-      "path": "internal/settings",
-      "role": "foundation",
-      "status": "implemented",
-      "owns": "Layered process settings: catalog, files, environment, flags, precedence, authority",
-      "mayImport": [
-        "internal/project"
-      ]
-    },
-    {
-      "path": "internal/terminal/attention",
-      "role": "domain",
-      "status": "implemented",
-      "owns": "Attention state model of tmux windows",
-      "mayImport": []
-    },
-    {
-      "path": "internal/terminal/featureversion",
-      "role": "domain",
-      "status": "implemented",
-      "owns": "Reads the Feature marker files",
-      "mayImport": []
-    },
-    {
-      "path": "internal/terminal/localstore",
-      "role": "domain",
-      "status": "implemented",
-      "owns": "Local (container) operation record store",
-      "mayImport": [
-        "internal/contract",
-        "internal/operation"
-      ]
-    },
-    {
-      "path": "internal/terminal/plan",
-      "role": "domain",
-      "status": "implemented",
-      "owns": "Window and layout plans",
-      "mayImport": [
-        "internal/harnessstate"
-      ]
-    },
-    {
-      "path": "internal/terminal/refresh",
-      "role": "core",
-      "status": "implemented",
-      "owns": "RefreshWorkspace: validate, render, select and reload container-local UX output",
-      "mayImport": [
-        "internal/contract",
-        "internal/harnessstate",
-        "internal/inspection",
-        "internal/logging",
-        "internal/operation",
-        "internal/project",
-        "internal/settings",
-        "internal/terminal/localstore",
-        "internal/terminal/plan",
-        "internal/terminal/render",
-        "internal/terminal/seam",
-        "internal/terminal/signals",
-        "internal/theme",
-        "internal/usecase"
-      ]
-    },
-    {
-      "path": "internal/terminal/render",
-      "role": "domain",
-      "status": "implemented",
-      "owns": "Renders tmux, keymap and Yazi output from a plan",
-      "mayImport": [
-        "internal/terminal/plan"
-      ]
-    },
-    {
-      "path": "internal/terminal/seam",
-      "role": "domain",
-      "status": "implemented",
-      "owns": "Replaceable system calls of the terminal helpers (test seam)",
-      "mayImport": []
-    },
-    {
-      "path": "internal/terminal/session",
-      "role": "helper-lib",
-      "status": "implemented",
-      "owns": "tmux session, pane, title and notification handling",
-      "mayImport": [
-        "internal/terminal/attention",
-        "internal/terminal/plan",
-        "internal/terminal/render",
-        "internal/terminal/seam",
-        "internal/terminal/sessionlog"
-      ]
-    },
-    {
-      "path": "internal/terminal/sessionlog",
-      "role": "helper-lib",
-      "status": "implemented",
-      "owns": "Session log events",
-      "mayImport": [
-        "internal/logging"
-      ]
-    },
-    {
-      "path": "internal/terminal/signals",
-      "role": "domain",
-      "status": "implemented",
-      "owns": "Terminal capability signals",
-      "mayImport": []
-    },
-    {
-      "path": "internal/terminal/status",
-      "role": "helper-lib",
-      "status": "implemented",
-      "owns": "Status line segments and optional provider status",
-      "mayImport": [
-        "internal/terminal/seam"
-      ],
-      "network": [
-        "net/http"
-      ]
-    },
-    {
-      "path": "internal/theme",
-      "role": "domain",
-      "status": "implemented",
-      "owns": "Theme catalogue, resolution and selection record",
-      "mayImport": []
-    },
-    {
-      "path": "internal/usecase",
-      "role": "core",
-      "status": "implemented",
-      "owns": "InspectWorkspace and the shared Execute wrapper (time limit, cancellation, required-sink rule)",
-      "mayImport": [
-        "internal/contract",
-        "internal/inspection",
-        "internal/logging",
-        "internal/logread",
-        "internal/redact",
-        "internal/settings"
-      ]
-    }
-  ],
-  "executables": [
-    {
-      "name": "aibox",
-      "source": "cmd/aibox",
-      "status": "implemented",
-      "contexts": "operator, local, knowledge",
-      "owner": "operator-interface",
-      "network": []
-    },
-    {
-      "name": "aibox-tmux",
-      "source": "cmd/aibox-tmux",
-      "status": "implemented",
-      "contexts": "container",
-      "owner": "terminal-workspace",
-      "feature": "workspace/terminal",
-      "network": []
-    },
-    {
-      "name": "aibox-agent-signal",
-      "source": "cmd/aibox-agent-signal",
-      "status": "implemented",
-      "contexts": "container",
-      "owner": "terminal-workspace",
-      "feature": "workspace/terminal",
-      "network": []
-    },
-    {
-      "name": "aibox-status",
-      "source": "cmd/aibox-status",
-      "status": "implemented",
-      "contexts": "container",
-      "owner": "terminal-workspace",
-      "feature": "workspace/terminal",
-      "network": [
-        "net/http"
-      ],
-      "networkNote": "opt-in provider status polling only (terminal-workspace TW-003, TW-116)"
-    },
-    {
-      "name": "aibox-theme",
-      "source": "cmd/aibox-theme",
-      "status": "implemented",
-      "contexts": "container",
-      "owner": "workspace-theme",
-      "feature": "workspace/theme",
-      "network": [
-        "net"
-      ],
-      "networkNote": "dials the tmux unix socket only (workspace-theme TH-105: no network connection)"
-    },
-    {
-      "name": "aibox-harness",
-      "source": "cmd/aibox-harness",
-      "status": "implemented",
-      "contexts": "container",
-      "owner": "harness-state",
-      "feature": "workspace/runtime",
-      "network": []
-    },
-    {
-      "name": "aibox-review",
-      "source": "cmd/aibox-review",
-      "status": "implemented",
-      "contexts": "container",
-      "owner": "workspace-review",
-      "feature": "workspace/review",
-      "network": []
-    },
-    {
-      "name": "aibox-audio",
-      "source": "cmd/aibox-audio",
-      "status": "implemented",
-      "contexts": "container and host",
-      "owner": "audio-bridge",
-      "feature": "audio/diagnostics",
-      "network": []
-    },
-    {
-      "name": "aibox-preview",
-      "source": "cmd/aibox-preview",
-      "status": "planned",
-      "contexts": "container",
-      "owner": "workspace-preview",
-      "feature": "workspace/preview"
-    },
-    {
-      "name": "aibox-tex",
-      "source": "cmd/aibox-tex",
-      "status": "planned",
-      "contexts": "container",
-      "owner": "workspace-preview",
-      "feature": "workspace/preview"
-    },
-    {
-      "name": "aibox-copy",
-      "source": "cmd/aibox-copy",
-      "status": "planned",
-      "contexts": "container",
-      "owner": "workspace-preview",
-      "feature": "workspace/preview"
-    },
-    {
-      "name": "aibox-pdf-server",
-      "source": "cmd/aibox-pdf-server",
-      "status": "planned",
-      "contexts": "container (Compose sidecar)",
-      "owner": "workspace-preview",
-      "feature": "workspace/preview",
-      "networkNote": "serves read-only PDFs; loopback publication by default (workspace-preview PV-173, PV-184); planned, imports not yet checkable"
-    },
-    {
-      "name": "aibox-sidebar",
-      "source": "cmd/aibox-sidebar",
-      "status": "planned",
-      "contexts": "container",
-      "owner": "harness-sidebar",
-      "feature": "workspace/sidebar"
-    }
-  ],
-  "executableOwnerKeys": [
-    "executables",
-    "executable",
-    "launcher"
-  ],
   "features": {
     "root": "features/src",
     "catalogFile": "docs/specs/tool-catalog/v1/catalog/v1-05-features.json",
     "catalogOwner": "tool-catalog",
-    "rule": "A Feature directory is owned by tool-catalog when its id is an aibox-owned entry of the catalog; every other Feature directory is listed in fixedOwners with exactly one owner",
-    "fixedOwners": {
-      "ai/pi": "harness-state",
-      "audio/diagnostics": "audio-bridge",
-      "workspace/runtime": "harness-state",
-      "workspace/terminal": "terminal-workspace",
-      "workspace/theme": "workspace-theme",
-      "workspace/review": "workspace-review"
-    },
-    "plannedOwners": {
-      "workspace/preview": "workspace-preview",
-      "workspace/sidebar": "harness-sidebar"
-    },
-    "templates": {
-      "templates/src/minimal": "native-starters",
-      "templates/src/curated": "native-starters"
-    }
+    "rule": "A Feature directory is owned by tool-catalog when its id is an aibox-owned entry of the catalog; every other Feature directory is owned by the one specification that declares it in the latest frozen interface catalogue."
   },
   "machineInterfaces": [
     {
@@ -1285,201 +646,6 @@
       "what": "Documentation versions, channels and URLs"
     }
   ],
-  "state": [
-    {
-      "id": "ST-01",
-      "what": "Project definition (.devcontainer/devcontainer.json, Dockerfile, Compose)",
-      "location": "the project root",
-      "context": "project",
-      "writer": "the user and the Dev Container CLI; aibox never writes it in normal operation",
-      "owner": "native-starters",
-      "class": "user content",
-      "retention": "user-owned"
-    },
-    {
-      "id": "ST-02",
-      "what": "Process settings",
-      "location": "/etc/aibox/settings.json (system); ${XDG_CONFIG_HOME:-$HOME/.config}/aibox/settings.json (user)",
-      "context": "host or container",
-      "writer": "the administrator or the user; aibox reads only",
-      "owner": "settings-and-logging",
-      "class": "configuration",
-      "retention": "user-owned"
-    },
-    {
-      "id": "ST-03",
-      "what": "Operator policy",
-      "location": "${XDG_CONFIG_HOME:-$HOME/.config}/aibox/operator-policy.json or --policy PATH, outside the project root",
-      "context": "operator",
-      "writer": "the human; aibox reads only",
-      "owner": "environment-lifecycle",
-      "class": "authorization",
-      "retention": "user-owned"
-    },
-    {
-      "id": "ST-04",
-      "what": "Operator operation records and locks",
-      "location": "${XDG_STATE_HOME:-$HOME/.local/state}/aibox/operations and .../aibox/locks",
-      "context": "operator",
-      "writer": "aibox lifecycle",
-      "owner": "environment-lifecycle",
-      "class": "non-secret operational",
-      "retention": "kept; no deletion by aibox in this version"
-    },
-    {
-      "id": "ST-05",
-      "what": "Local operation records",
-      "location": "${XDG_STATE_HOME:-$HOME/.local/state}/aibox/local-operations/",
-      "context": "container",
-      "writer": "aibox refresh",
-      "owner": "terminal-workspace",
-      "class": "non-secret operational",
-      "retention": "terminal 30 days, tombstone 180 days"
-    },
-    {
-      "id": "ST-06",
-      "what": "Log file and session log",
-      "location": "setting logging.file inside the state root; ${XDG_STATE_HOME:-$HOME/.local/state}/aibox/logs/",
-      "context": "host or container",
-      "writer": "aibox and the helpers, redacted",
-      "owner": "settings-and-logging",
-      "class": "diagnostic, redacted",
-      "retention": "rotation and retention of logging settings"
-    },
-    {
-      "id": "ST-07",
-      "what": "Generated terminal and theme output",
-      "location": "${XDG_CONFIG_HOME:-$HOME/.config}/aibox/generated/<generationId>/ with pointer generated/current",
-      "context": "container",
-      "writer": "aibox refresh",
-      "owner": "terminal-workspace",
-      "class": "generated configuration",
-      "retention": "previous generation kept until reload succeeds"
-    },
-    {
-      "id": "ST-08",
-      "what": "Theme choice",
-      "location": "${XDG_STATE_HOME:-$HOME/.local/state}/aibox/theme-choice.json",
-      "context": "container",
-      "writer": "aibox-theme choose",
-      "owner": "workspace-theme",
-      "class": "user preference",
-      "retention": "until cleared"
-    },
-    {
-      "id": "ST-09",
-      "what": "Persistent home (harness login, history, caches)",
-      "location": "the home mount of the container, a project-scoped named volume or a bind mount",
-      "context": "container",
-      "writer": "the user and the harnesses",
-      "owner": "harness-state",
-      "class": "sensitive user data",
-      "retention": "kept on remove; deleted only by remove --purge-home"
-    },
-    {
-      "id": "ST-10",
-      "what": "Feature marker files",
-      "location": "/usr/local/share/aibox/<feature>/feature.json",
-      "context": "container image",
-      "writer": "the Feature install at build",
-      "owner": "tool-catalog",
-      "class": "build metadata",
-      "retention": "image lifetime"
-    },
-    {
-      "id": "ST-11",
-      "what": "Harness registrations merged into project files",
-      "location": ".mcp.json, .claude/settings.json, .cursor/*.json, .gemini/settings.json, .codex/*",
-      "context": "container",
-      "writer": "aibox-harness merge",
-      "owner": "harness-state",
-      "class": "project configuration",
-      "retention": "user-owned"
-    },
-    {
-      "id": "ST-12",
-      "what": "Embedded knowledge store",
-      "location": "inside the aibox executable",
-      "context": "any",
-      "writer": "the build (internal/knowledge/cmd/storegen)",
-      "owner": "guidance",
-      "class": "public product content",
-      "retention": "binary lifetime"
-    },
-    {
-      "id": "ST-13",
-      "what": "Sidebar and review state",
-      "location": "${XDG_STATE_HOME:-$HOME/.local/state}/aibox/sidebar/ and .../logs/review.log, sidebar.log",
-      "context": "container",
-      "writer": "aibox-sidebar (planned), aibox-review",
-      "owner": "workspace-review",
-      "class": "diagnostic, redacted",
-      "retention": "per feature specification"
-    }
-  ],
-  "dependencies": [
-    {
-      "module": "github.com/modelcontextprotocol/go-sdk",
-      "purpose": "the sole MCP protocol implementation",
-      "usedBy": [
-        "internal/mcpserver"
-      ],
-      "source": "07 Build and dependency discipline"
-    },
-    {
-      "module": "github.com/google/jsonschema-go",
-      "purpose": "JSON Schema of MCP tool inputs and test validation",
-      "usedBy": [
-        "internal/mcpserver",
-        "internal/review/reviewtest"
-      ],
-      "source": "07"
-    },
-    {
-      "module": "github.com/tailscale/hujson",
-      "purpose": "JSONC parsing of Dev Container definitions and settings",
-      "usedBy": [
-        "internal/audiobridge",
-        "internal/credentialdelivery",
-        "internal/harnessstate",
-        "internal/inspection",
-        "internal/lifecycle",
-        "internal/settings"
-      ],
-      "source": "07; 08"
-    },
-    {
-      "module": "github.com/pelletier/go-toml/v2",
-      "purpose": "TOML harness configuration files",
-      "usedBy": [
-        "internal/harnessmerge"
-      ],
-      "source": "harness-state@v2"
-    },
-    {
-      "module": "go.yaml.in/yaml/v3",
-      "purpose": "reads Compose files",
-      "usedBy": [
-        "internal/lifecycle"
-      ],
-      "source": "environment-lifecycle@v2 (open point: ADR-0003 says the module needs no YAML)"
-    }
-  ],
-  "chapter7Mapping": {
-    "note": "Chapter 7 names a proposed source tree. The code uses other names; operation-core@v1 `packages` and the maintainer documentation use the names of this catalogue. Open point of the report.",
-    "internal/app": "internal/usecase, internal/lifecycle, internal/logread, internal/knowledge, internal/terminal/refresh",
-    "internal/config": "internal/settings",
-    "internal/mcp": "internal/mcpserver",
-    "internal/cli": "cmd/aibox (cmdline.go and the command files)",
-    "internal/devcontainer": "internal/lifecycle (runtime.go, ops_build_up.go)",
-    "internal/runtime": "internal/lifecycle (runtime.go, ops_stop_remove.go)",
-    "internal/policy": "internal/lifecycle (policy.go, approval.go)",
-    "internal/identity": "internal/lifecycle (identity.go)",
-    "internal/workspace": "internal/terminal/refresh",
-    "internal/guidance": "internal/knowledge",
-    "internal/diagnostic": "planned (V1-16)",
-    "internal/migration": "planned (V1-20)"
-  },
   "adrs": [
     "ADR-0002",
     "ADR-0003",
@@ -1489,17 +655,17 @@
     {
       "id": "C01",
       "requirement": "AR-013",
-      "text": "Every directory with Go files below cmd/ and internal/ is a package of `packages` with status implemented, and every implemented package exists."
+      "text": "Every directory with Go files below cmd/ and internal/ is a package of the live catalogue with a role of `roles`, and every cataloged package exists."
     },
     {
       "id": "C02",
       "requirement": "AR-014",
-      "text": "The non-test imports of a package of this module are in its mayImport."
+      "text": "A package of the catalogue that lists a narrower `mayImport` imports only what it lists."
     },
     {
       "id": "C03",
       "requirement": "AR-015",
-      "text": "The imports of a package obey roleMayImport; contract imports nothing of the module."
+      "text": "The imports of a package obey roleMayImport, whatever the catalogue lists; contract imports nothing of the module."
     },
     {
       "id": "C04",
@@ -1529,37 +695,37 @@
     {
       "id": "C09",
       "requirement": "AR-021",
-      "text": "The network packages (net, net/http, net/rpc, net/smtp, net/textproto, crypto/tls) in the import closure of an executable are a subset of its declared network; a package outside `network` does not import one."
+      "text": "The network packages (net, net/http, net/rpc, net/smtp, net/textproto, crypto/tls) that a package or an executable closure reaches are declared in the catalogue, each with `allowedBy` naming an existing requirement of a frozen feature specification."
     },
     {
       "id": "C10",
       "requirement": "AR-022",
-      "text": "Host effects stay in the operator path: internal/lifecycle is imported only by cmd/aibox and internal/mcpserver; it imports neither os/exec nor a network package; no source starts a shell (`-c`) or names a runtime socket except the files of `allowedMentions`; no adapter runs another aibox binary."
+      "text": "Host effects stay in the operator path: internal/lifecycle is imported only by cmd/aibox and internal/mcpserver; it imports neither os/exec nor a network package; no source starts a shell (`-c`) or names a runtime socket except the files of catalogue `hostEffects`, each with a valid `allowedBy`; no adapter runs another aibox binary."
     },
     {
       "id": "C11",
       "requirement": "AR-023",
-      "text": "Every cmd directory is an executable of `executables` and every implemented executable has a cmd directory; the owner specification declares the executable and no other specification does."
+      "text": "Every cmd directory is an executable of the catalogue, and the owner specification declares the executable and no other specification does."
     },
     {
       "id": "C12",
       "requirement": "AR-025",
-      "text": "Every Feature directory and every Template directory has exactly one owner, as `features` states, and the owner specification names it."
+      "text": "Every Feature directory and every Template directory has exactly one owner: tool-catalog, or the one specification that declares it, or native-starters for Templates."
     },
     {
       "id": "C13",
       "requirement": "AR-026",
-      "text": "Every machine interface has one id, one owner and one evidence pointer that resolves in the latest version of the owner; no two interfaces share a pointer."
+      "text": "Every machine interface has one id, one owner and one evidence pointer that resolves in the latest frozen version of the owner; no two interfaces share a pointer."
     },
     {
       "id": "C14",
       "requirement": "AR-049",
-      "text": "Every direct module of go.mod is in `dependencies`, and every usedBy package imports it."
+      "text": "Every direct module of go.mod is in the catalogue `dependencies`, and every usedBy package imports it."
     },
     {
       "id": "C15",
       "requirement": "AR-043",
-      "text": "Every state location has a unique id and an owner specification that exists; the maintainer architecture pages of AR-052 exist."
+      "text": "Every state location of the catalogue has a unique id and an owner specification that exists; the maintainer architecture pages of AR-052 exist."
     },
     {
       "id": "C17",
@@ -1578,5 +744,26 @@
     "run": "python3 scripts/spec/check-architecture.py [--self-test]",
     "needs": "Python 3.11 standard library; no Go toolchain",
     "existingFitnessFunctions": "internal/architecture/architecture_test.go (A1 to A5 of operator-interface@v4; needs go list)"
+  },
+  "executableOwnerKeys": [
+    "executables",
+    "executable",
+    "launcher"
+  ],
+  "templates": {
+    "root": "templates/src",
+    "owner": "native-starters"
+  },
+  "liveCatalogue": {
+    "file": "docs/architecture/catalog.json",
+    "schema": "schemas/catalog.schema.json",
+    "holds": [
+      "packages (role, narrower mayImport, declared network)",
+      "executables and their owners",
+      "host-effect exceptions",
+      "dependencies",
+      "state locations"
+    ],
+    "entryRule": "A network entry and a host-effect exception cite `allowedBy`: the requirement ID of a frozen feature specification. The checker verifies that the ID exists in that version."
   }
 }
