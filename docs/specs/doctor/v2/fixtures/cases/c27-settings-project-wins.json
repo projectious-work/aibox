@@ -1,0 +1,43 @@
+{
+  "schemaVersion": "aibox.doctor-case/v1",
+  "id": "c27-settings-project-wins",
+  "description": "The project layer wins over the user layer; the path is relative to the project root.",
+  "context": "local",
+  "project": "projects/layers",
+  "request": {
+    "offline": true
+  },
+  "facts": {
+    "inContainer": false,
+    "settings": {
+      "effectiveConfig": [
+        {
+          "key": "workspace.theme",
+          "value": "nord",
+          "redacted": false,
+          "layer": "project",
+          "source": "<PROJECT>/.devcontainer/devcontainer.json",
+          "domain": "workspace",
+          "invocationOnly": false,
+          "overridden": [
+            {
+              "layer": "user",
+              "source": "<HOME>/.config/aibox/settings.json",
+              "value": "dracula",
+              "redacted": false
+            }
+          ]
+        }
+      ],
+      "failure": null,
+      "inputs": {
+        "userSettings": {
+          "schemaVersion": "1",
+          "workspace": {
+            "theme": "dracula"
+          }
+        }
+      }
+    }
+  }
+}

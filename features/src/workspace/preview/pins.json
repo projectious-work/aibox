@@ -1,0 +1,118 @@
+{
+  "schemaVersion": "aibox.preview-pins/v1",
+  "items": [
+    {
+      "name": "aibox-preview",
+      "kind": "built",
+      "source": "this repository at the commit of the Feature version",
+      "version": "1.0.0",
+      "status": "verified",
+      "check": "by build: sha256 of the built executable per architecture; the gate (scripts/verify-v1-13.sh) rebuilds twice and compares with this entry at every run",
+      "sha256": {
+        "amd64": "167424af441bc1585ae7efe82eccc0a0f0c4da2eed690dc375babe0cb04e1b66",
+        "arm64": "b874b25aabfe1f3babf80a9dbb249c114ab43443bbef79d60c89d920257ea4c9"
+      },
+      "checkedArchitectures": [
+        "amd64",
+        "arm64"
+      ]
+    },
+    {
+      "name": "aibox-tex",
+      "kind": "built",
+      "source": "this repository",
+      "version": "1.0.0",
+      "status": "verified",
+      "check": "by build: sha256 of the built executable per architecture; the gate (scripts/verify-v1-13.sh) rebuilds twice and compares with this entry at every run",
+      "sha256": {
+        "amd64": "50e467118a8f3f1550d31b65bb53fc1d51a250d6f7d84d1321e164ea3539cf5c",
+        "arm64": "688b0038daee60e2d735bed8eb2c72778082614c83e96319a087ee920bee27c5"
+      },
+      "checkedArchitectures": [
+        "amd64",
+        "arm64"
+      ]
+    },
+    {
+      "name": "aibox-copy",
+      "kind": "built",
+      "source": "this repository",
+      "version": "1.0.0",
+      "status": "verified",
+      "check": "by build: sha256 of the built executable per architecture; the gate (scripts/verify-v1-13.sh) rebuilds twice and compares with this entry at every run",
+      "sha256": {
+        "amd64": "cb6216a4346fae38d463017f18a0cd144ea8b34f755aff94146b6a0b0dec7b9e",
+        "arm64": "48eca7a7e5c174852d1100f843fa64e491c38ac12c76271b39cf0b2e0fa63621"
+      },
+      "checkedArchitectures": [
+        "amd64",
+        "arm64"
+      ]
+    },
+    {
+      "name": "aibox-pdf-server",
+      "kind": "built",
+      "source": "this repository",
+      "version": "1.0.0",
+      "status": "verified",
+      "check": "by build: sha256 of the built executable per architecture; the gate (scripts/verify-v1-13.sh) rebuilds twice and compares with this entry at every run",
+      "sha256": {
+        "amd64": "0a9d1366844f814b970255aff8ef8a77d9e3e39010236c024f1d2d97993782a8",
+        "arm64": "da1797d811892fd8957b74ce47d46282dd9c5c37f93e0a007667c46b7eebc185"
+      },
+      "checkedArchitectures": [
+        "amd64",
+        "arm64"
+      ]
+    },
+    {
+      "name": "yazi-assets",
+      "kind": "data",
+      "source": "share/yazi of the Feature package",
+      "version": "1.0.0",
+      "status": "verified",
+      "check": "sha256 over the sorted file hashes of the yazi directory",
+      "sha256": {
+        "any": "6f256d687f2fec2a1eb330b197b3954d6b3695cc225d5471bbd07dc79d0e8eb4"
+      },
+      "yaziPin": "26.9.1"
+    },
+    {
+      "name": "vim",
+      "kind": "debian-package",
+      "source": "package vim of the base snapshot (tool-catalog TOOL-024)",
+      "version": "2:9.1.1230-2+deb13u2",
+      "status": "verified",
+      "check": "the gate compares the version of the installed vim package with this entry (dpkg-query) on the architecture of its own image: checkedArchitectures lists the architectures a run has compared; 2:9.1.1230-2+deb13u2 is the version of the Debian trixie Packages indexes (main and security, 2026-12-19); the apt Release signatures are verified by apt at the install, not here",
+      "checkedArchitectures": [
+        "arm64"
+      ]
+    },
+    {
+      "name": "preview-sidecar-image",
+      "kind": "container-image",
+      "source": "localhost:5000/aibox-preview (test registry of tool-catalog@v1)",
+      "version": "1.0.0",
+      "status": "verified",
+      "check": "digest of the image index (linux/amd64 and linux/arm64) that the gate builds twice with SOURCE_DATE_EPOCH=0 (scripts/preview-image.py), pushes to a throwaway registry on loopback and reads back; the gate compares with this entry at every run",
+      "sha256": {
+        "any": "dee42263db8aff4d2476c06320b7fd844f14bae2c2c906d11b9fafb814274e1f"
+      },
+      "checkedArchitectures": [
+        "amd64",
+        "arm64"
+      ]
+    },
+    {
+      "name": "preview-sidecar-image-release",
+      "kind": "container-image",
+      "source": "ghcr.io/projectious-work/aibox-preview",
+      "version": null,
+      "status": "unverified",
+      "check": "digest of the image published by the V1-23 release (owner question Q5); the only item that may stay unverified",
+      "sha256": {
+        "any": null
+      }
+    }
+  ]
+}

@@ -651,6 +651,22 @@ def copy_subset(root, dest):
     shutil.copyfile(root / "go.mod", dest / "go.mod")
 
 
+# The frozen negative controls of architecture@v1 (N18, N19) address a catalogue package by its position on the day of the
+# freeze. The catalogue is live and positions move, so these positions are resolved by the path they stood for.
+FROZEN_PACKAGE_POSITIONS = {11: "internal/contract", 44: "internal/terminal/status"}
+
+
+def resolve_pointer(doc, op):
+    pointer = list(op["pointer"])
+    if op["path"] == "docs/architecture/catalog.json" and pointer[0] == "packages" and pointer[1] in FROZEN_PACKAGE_POSITIONS:
+        want = FROZEN_PACKAGE_POSITIONS[pointer[1]]
+        paths = [p["path"] for p in doc["packages"]]
+        if want not in paths:
+            raise SystemExit(f"negative control: the catalogue has no package {want!r}")
+        pointer[1] = paths.index(want)
+    return pointer
+
+
 def apply_ops(dest, ops):
     for op in ops:
         path = dest / op["path"]
@@ -670,9 +686,10 @@ def apply_ops(dest, ops):
         elif kind == "json-set":
             doc = json.loads(read(path))
             node = doc
-            for k in op["pointer"][:-1]:
+            pointer = resolve_pointer(doc, op)
+            for k in pointer[:-1]:
                 node = node[k]
-            node[op["pointer"][-1]] = op["value"]
+            node[pointer[-1]] = op["value"]
             path.write_text(json.dumps(doc, indent=2), encoding="utf-8")
         else:
             raise SystemExit(f"negative control: unknown op {kind!r}")

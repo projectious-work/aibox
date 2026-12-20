@@ -1,0 +1,123 @@
+{
+  "cases": [
+    {
+      "id": "f01-inet-socket",
+      "arch": "x86_64",
+      "nr": "socket",
+      "domain": "AF_INET",
+      "x32": false
+    },
+    {
+      "id": "f02-inet6-socket",
+      "arch": "aarch64",
+      "nr": "socket",
+      "domain": "AF_INET6",
+      "x32": false
+    },
+    {
+      "id": "f03-unix-socket",
+      "arch": "x86_64",
+      "nr": "socket",
+      "domain": "AF_UNIX",
+      "x32": false
+    },
+    {
+      "id": "f04-netlink-socket",
+      "arch": "x86_64",
+      "nr": "socket",
+      "domain": "AF_NETLINK",
+      "x32": false
+    },
+    {
+      "id": "f05-packet-socket",
+      "arch": "aarch64",
+      "nr": "socket",
+      "domain": "AF_PACKET",
+      "x32": false
+    },
+    {
+      "id": "f06-unix-socketpair",
+      "arch": "x86_64",
+      "nr": "socketpair",
+      "domain": "AF_UNIX",
+      "x32": false
+    },
+    {
+      "id": "f07-inet-socketpair",
+      "arch": "x86_64",
+      "nr": "socketpair",
+      "domain": "AF_INET",
+      "x32": false
+    },
+    {
+      "id": "f08-x32-socket",
+      "arch": "x86_64",
+      "nr": "socket",
+      "domain": "AF_INET",
+      "x32": true
+    },
+    {
+      "id": "f09-x32-unix-socket",
+      "arch": "x86_64",
+      "nr": "socket",
+      "domain": "AF_UNIX",
+      "x32": true
+    },
+    {
+      "id": "f10-x32-openat",
+      "arch": "x86_64",
+      "nr": "openat",
+      "domain": null,
+      "x32": true
+    },
+    {
+      "id": "f11-io-uring-setup",
+      "arch": "x86_64",
+      "nr": "io_uring_setup",
+      "domain": null,
+      "x32": false
+    },
+    {
+      "id": "f12-io-uring-enter",
+      "arch": "aarch64",
+      "nr": "io_uring_enter",
+      "domain": null,
+      "x32": false
+    },
+    {
+      "id": "f13-io-uring-register",
+      "arch": "x86_64",
+      "nr": "io_uring_register",
+      "domain": null,
+      "x32": false
+    },
+    {
+      "id": "f14-openat",
+      "arch": "x86_64",
+      "nr": "openat",
+      "domain": null,
+      "x32": false
+    },
+    {
+      "id": "f15-execve",
+      "arch": "aarch64",
+      "nr": "execve",
+      "domain": null,
+      "x32": false
+    },
+    {
+      "id": "f16-other-arch",
+      "arch": "i386",
+      "nr": "socket",
+      "domain": "AF_UNIX",
+      "x32": false
+    },
+    {
+      "id": "f17-arm-eabi",
+      "arch": "arm",
+      "nr": "openat",
+      "domain": null,
+      "x32": false
+    }
+  ]
+}

@@ -1,0 +1,147 @@
+{
+  "*": [
+    "--color",
+    "--env-file",
+    "--format",
+    "--help",
+    "--log-file",
+    "--log-format",
+    "--log-level",
+    "--settings-file",
+    "--timeout",
+    "--version"
+  ],
+  "attach": [
+    "--config",
+    "--harness",
+    "--no-input",
+    "--policy",
+    "--project",
+    "--request-id",
+    "--resource-id",
+    "--runtime-context"
+  ],
+  "build": [
+    "--config",
+    "--expected-input-digest",
+    "--frozen-lockfile",
+    "--no-cache",
+    "--no-frozen-lockfile",
+    "--no-input",
+    "--policy",
+    "--project",
+    "--request-id",
+    "--runtime-context",
+    "--yes"
+  ],
+  "doctor": [
+    "--check",
+    "--config",
+    "--context",
+    "--expected-input-digest",
+    "--online",
+    "--policy",
+    "--project",
+    "--request-id",
+    "--runtime-context"
+  ],
+  "help": [],
+  "inspect": [
+    "--context",
+    "--effective-config",
+    "--project",
+    "--request-id"
+  ],
+  "logs": [
+    "--config",
+    "--context",
+    "--expected-input-digest",
+    "--policy",
+    "--project",
+    "--request-id",
+    "--resource-id",
+    "--runtime-context",
+    "--since",
+    "--source",
+    "--tail"
+  ],
+  "mcp serve": [
+    "--context",
+    "--policy",
+    "--requester"
+  ],
+  "operation status": [
+    "--context",
+    "--policy",
+    "--project",
+    "--request-id"
+  ],
+  "rebuild": [
+    "--config",
+    "--expected-input-digest",
+    "--frozen-lockfile",
+    "--no-cache",
+    "--no-frozen-lockfile",
+    "--no-input",
+    "--policy",
+    "--project",
+    "--request-id",
+    "--resource-id",
+    "--runtime-context",
+    "--yes"
+  ],
+  "refresh": [
+    "--config",
+    "--expected-input-digest",
+    "--layout",
+    "--project",
+    "--request-id",
+    "--scope"
+  ],
+  "remove": [
+    "--config",
+    "--expected-input-digest",
+    "--home-volume",
+    "--no-input",
+    "--policy",
+    "--project",
+    "--purge-home",
+    "--request-id",
+    "--resource-id",
+    "--runtime-context",
+    "--yes"
+  ],
+  "status": [
+    "--config",
+    "--expected-input-digest",
+    "--no-input",
+    "--policy",
+    "--project",
+    "--request-id",
+    "--resource-id",
+    "--runtime-context"
+  ],
+  "stop": [
+    "--config",
+    "--expected-input-digest",
+    "--no-input",
+    "--policy",
+    "--project",
+    "--request-id",
+    "--resource-id",
+    "--runtime-context"
+  ],
+  "up": [
+    "--config",
+    "--expected-input-digest",
+    "--frozen-lockfile",
+    "--no-frozen-lockfile",
+    "--no-input",
+    "--policy",
+    "--project",
+    "--request-id",
+    "--runtime-context",
+    "--yes"
+  ],
+  "version": []
+}

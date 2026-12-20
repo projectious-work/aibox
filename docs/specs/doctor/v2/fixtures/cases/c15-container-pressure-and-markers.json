@@ -1,0 +1,42 @@
+{
+  "schemaVersion": "aibox.doctor-case/v1",
+  "id": "c15-container-pressure-and-markers",
+  "description": "Inside the container: thresholds exceeded, a missing theme marker, an unrendered generation and an uninstalled Feature.",
+  "context": "local",
+  "project": "projects/ws",
+  "request": {
+    "offline": true
+  },
+  "facts": {
+    "inContainer": true,
+    "markers": {
+      "terminal": {
+        "compatible": true
+      },
+      "theme": null,
+      "preview": {
+        "compatible": false
+      }
+    },
+    "generationCurrent": false,
+    "selectedFeatureIds": [
+      "local/k9s-copy",
+      "zig/zig"
+    ],
+    "installedFeatures": [
+      "zig/zig"
+    ],
+    "cgroup": {
+      "memoryMiB": 2048,
+      "oomKills": 2,
+      "processes": 40
+    },
+    "harnessFindings": [
+      "binary_missing"
+    ],
+    "settings": {
+      "effectiveConfig": [],
+      "failure": null
+    }
+  }
+}

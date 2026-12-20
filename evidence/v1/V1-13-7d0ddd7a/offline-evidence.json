@@ -1,0 +1,135 @@
+{
+  "phase": "V1-13",
+  "verification": "offline",
+  "specs": [
+    "workspace-preview@v3"
+  ],
+  "contractCommit": "2c2ad6da62ee8dfe65055387a11e724453517fcc",
+  "sourceCommit": "7d0ddd7a76e3e6bbcbab604753e26fc454fd9701",
+  "startedAt": "2026-12-20T14:04:44Z",
+  "finishedAt": "2026-12-20T14:15:45Z",
+  "actor": "claude-opus-5-5",
+  "host": {
+    "platform": "linux",
+    "arch": "arm64",
+    "kernel": "7.2.12-orbstack-00394-gbecdd6130068"
+  },
+  "executables": {
+    "aibox-preview": {
+      "reproducible": true,
+      "builds": 2,
+      "amd64Digest": "sha256:167424af441bc1585ae7efe82eccc0a0f0c4da2eed690dc375babe0cb04e1b66",
+      "arm64Digest": "sha256:b874b25aabfe1f3babf80a9dbb249c114ab43443bbef79d60c89d920257ea4c9"
+    },
+    "aibox-tex": {
+      "reproducible": true,
+      "builds": 2,
+      "amd64Digest": "sha256:50e467118a8f3f1550d31b65bb53fc1d51a250d6f7d84d1321e164ea3539cf5c",
+      "arm64Digest": "sha256:688b0038daee60e2d735bed8eb2c72778082614c83e96319a087ee920bee27c5"
+    },
+    "aibox-copy": {
+      "reproducible": true,
+      "builds": 2,
+      "amd64Digest": "sha256:cb6216a4346fae38d463017f18a0cd144ea8b34f755aff94146b6a0b0dec7b9e",
+      "arm64Digest": "sha256:48eca7a7e5c174852d1100f843fa64e491c38ac12c76271b39cf0b2e0fa63621"
+    },
+    "aibox-pdf-server": {
+      "reproducible": true,
+      "builds": 2,
+      "amd64Digest": "sha256:0a9d1366844f814b970255aff8ef8a77d9e3e39010236c024f1d2d97993782a8",
+      "arm64Digest": "sha256:da1797d811892fd8957b74ce47d46282dd9c5c37f93e0a007667c46b7eebc185"
+    }
+  },
+  "feature": {
+    "id": "workspace/preview",
+    "componentTests": "features/test/preview.test.mjs",
+    "componentTestsUseTestPins": true,
+    "packageSums": "verified",
+    "pins": "preview pins: 8 item(s), unverified: preview-sidecar-image-release",
+    "sidecarImage": {
+      "index": "sha256:dee42263db8aff4d2476c06320b7fd844f14bae2c2c906d11b9fafb814274e1f",
+      "builds": 2,
+      "sourceDateEpoch": 0,
+      "registry": "throwaway docker-registry on loopback, read back",
+      "published": false
+    },
+    "digestsFile": "digests.json",
+    "note": "the committed pins.json equals the digests this run built (executables, both architectures) and pushed (sidecar image); nothing is published to a real registry"
+  },
+  "demo": {
+    "command": "aibox refresh --project examples/preview --format json",
+    "outsideContainer": true,
+    "outcome": "refused",
+    "error": "unsupported_definition",
+    "result": "refresh-preview.json",
+    "resultDigest": "sha256:3a4a3b5caef8e8483404db79d7f409ff062ee80b03249a02eff7d2123fa85e32"
+  },
+  "documentation": {
+    "command": "./scripts/build-docs.sh",
+    "pages": 196,
+    "result": "passed",
+    "check": "scripts/spec/check-preview-docs.py"
+  },
+  "acceptance": {
+    "runner": "tests/acceptance/v1-13/run.sh",
+    "status": "ran",
+    "summary": null
+  },
+  "checks": [
+    "FREEZE.sha256 and no change to docs/specs/workspace-preview/v3 since its tag",
+    "gofmt -l",
+    "go vet ./...",
+    "go test ./...",
+    "go test -race ./...",
+    "go test -tags pvtest",
+    "go mod verify",
+    "dependency families and network packages of the four executables",
+    "reproducible builds for amd64 and arm64",
+    "no test seam in the shipped executables",
+    "specification, fixture, generated-data and documentation checks",
+    "Feature sources, component tests with a test pins file, SHA256SUMS of workspace/preview",
+    "sidecar image built twice (SOURCE_DATE_EPOCH=0), pushed to a loopback registry, committed pins.json equals the run digests",
+    "roadmap demo outside a container",
+    "v1 Hugo build and preview documentation check",
+    "V1-12 gate (with V1-10, V1-06 and V1-07)",
+    "git diff --check",
+    "no v0 source change"
+  ],
+  "notRun": [
+    "host journeys J-PV-30 to J-PV-38 (real terminal, browser, Docker; run separately on a disposable host)"
+  ],
+  "failed": [],
+  "skipped": [],
+  "artifacts": [
+    "acceptance",
+    "acceptance.txt",
+    "aibox",
+    "aibox-copy-deps.txt",
+    "aibox-copy-linux-amd64",
+    "aibox-copy-linux-arm64",
+    "aibox-linux-amd64",
+    "aibox-linux-arm64",
+    "aibox-pdf-server-deps.txt",
+    "aibox-pdf-server-linux-amd64",
+    "aibox-pdf-server-linux-arm64",
+    "aibox-preview-deps.txt",
+    "aibox-preview-linux-amd64",
+    "aibox-preview-linux-arm64",
+    "aibox-tex-deps.txt",
+    "aibox-tex-linux-amd64",
+    "aibox-tex-linux-arm64",
+    "digests.json",
+    "feature-tests.txt",
+    "hugo-build.txt",
+    "image-1",
+    "image-1.digest",
+    "image-2",
+    "image-2.digest",
+    "pins.filled.json",
+    "preview-pins.txt",
+    "refresh-preview.json",
+    "refresh-preview.stderr",
+    "registry.log",
+    "verify-v1-12.txt"
+  ]
+}

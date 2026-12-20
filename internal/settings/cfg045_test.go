@@ -18,8 +18,8 @@ import (
 // shell variable is not in the environment and is not scanned.
 var (
 	aiboxName      = regexp.MustCompile(`AIBOX_[A-Z0-9_]*[A-Z0-9_]`)
-	placesInEnv    = regexp.MustCompile(`\bexport\b|\bdeclare -x\b|set-environment|setenv|Setenv|\bENV\b|"AIBOX_[A-Z0-9_]+="|\bnew-session\b.*-e |\bnew-window\b.*-e `)
-	envPlacerTypes = map[string]bool{".sh": true, ".tmpl": true, ".conf": true, ".go": true, ".json": true}
+	placesInEnv    = regexp.MustCompile(`\bexport\b|let \$|putenv|:env\(|\bdeclare -x\b|set-environment|setenv|Setenv|\bENV\b|"AIBOX_[A-Z0-9_]+="|\bnew-session\b.*-e |\bnew-window\b.*-e `)
+	envPlacerTypes = map[string]bool{".sh": true, ".tmpl": true, ".conf": true, ".go": true, ".json": true, ".yml": true, ".yaml": true, ".lua": true, ".vim": true}
 )
 
 // themeSet finds the names that env.sh passes to __aibox_theme_set: the helper places AIBOX_THEME_LAST_<NAME> in the environment, a name that
@@ -34,6 +34,7 @@ func scanEnvironmentNames(root string, files []string) map[string][]string {
 			continue
 		}
 		inEnvObject := false // a JSON containerEnv or remoteEnv object: every member of it is placed in the environment
+		yamlEnvIndent := -1  // a YAML `environment:` block (Compose): every member of it is placed in the environment of the service
 		for number, line := range strings.Split(string(contents), "\n") {
 			where := file + ":" + itoa(number+1)
 			if filepath.Ext(file) == ".json" {
@@ -50,6 +51,23 @@ func scanEnvironmentNames(root string, files []string) map[string][]string {
 					}
 					continue
 				}
+			}
+			if ext := filepath.Ext(file); ext == ".yml" || ext == ".yaml" {
+				indent := len(line) - len(strings.TrimLeft(line, " "))
+				trimmed := strings.TrimSpace(line)
+				if yamlEnvIndent >= 0 && trimmed != "" && indent <= yamlEnvIndent {
+					yamlEnvIndent = -1
+				}
+				if yamlEnvIndent >= 0 {
+					for _, name := range aiboxName.FindAllString(line, -1) {
+						found[name] = append(found[name], where)
+					}
+					continue
+				}
+				if trimmed == "environment:" {
+					yamlEnvIndent = indent
+				}
+				continue
 			}
 			for _, m := range themeSet.FindAllStringSubmatch(line, -1) {
 				found["AIBOX_THEME_LAST_"+m[1]] = append(found["AIBOX_THEME_LAST_"+m[1]], where)
@@ -100,7 +118,8 @@ func unregisteredNames(found map[string][]string) []string {
 func TestCFG045EveryExportedNameIsRegistered(t *testing.T) {
 	root := "../.."
 	var files []string
-	for _, dir := range []string{"features/src", "internal/theme", "internal/terminal", "cmd/aibox-tmux", "cmd/aibox-theme", "cmd/aibox-agent-signal"} {
+	for _, dir := range []string{"features/src", "internal/theme", "internal/terminal", "cmd/aibox-tmux", "cmd/aibox-theme", "cmd/aibox-agent-signal",
+		"internal/preview", "internal/tex", "internal/pdfserver", "internal/previewcopy", "cmd/aibox-preview", "cmd/aibox-tex", "cmd/aibox-copy", "cmd/aibox-pdf-server", "examples/preview"} {
 		_ = filepath.WalkDir(filepath.Join(root, dir), func(path string, entry fs.DirEntry, err error) error {
 			if err != nil || entry.IsDir() {
 				return nil
@@ -174,5 +193,52 @@ func TestJCFG25ThemedWorkspaceEnvironment(t *testing.T) {
 		w = newWorld(t)
 		w.env[name] = "x"
 		w.mustReject(UnknownEnvironmentName)
+	}
+}
+
+// V1-13: the environments that the preview Feature creates (its installer and package, the Yazi and Vim files, the four executables and
+// their sandbox, the example workspace and its Compose service) place no AIBOX_ name in any environment, so aibox runs in all of them. A name
+// that a later change adds must be registered (settings-and-logging@v2) or this test fails.
+func TestCFG045PreviewFeatureEnvironmentsHoldNoUnregisteredName(t *testing.T) {
+	root := "../.."
+	var files []string
+	for _, dir := range []string{"features/src/workspace/preview", "internal/preview", "internal/tex", "internal/pdfserver", "internal/previewcopy",
+		"cmd/aibox-preview", "cmd/aibox-tex", "cmd/aibox-copy", "cmd/aibox-pdf-server", "examples/preview"} {
+		_ = filepath.WalkDir(filepath.Join(root, dir), func(path string, entry fs.DirEntry, err error) error {
+			if err != nil || entry.IsDir() || strings.HasSuffix(entry.Name(), "_test.go") || !envPlacerTypes[filepath.Ext(entry.Name())] {
+				return nil
+			}
+			rel, _ := filepath.Rel(root, path)
+			files = append(files, rel)
+			return nil
+		})
+	}
+	if len(files) < 20 {
+		t.Fatalf("the scan sees only %d files of the preview areas: it is blind", len(files))
+	}
+	if bad := unregisteredNames(scanEnvironmentNames(root, files)); len(bad) > 0 {
+		t.Fatalf("CFG-045: the preview Feature places names that are neither env names nor registered:\n%s", strings.Join(bad, "\n"))
+	}
+}
+
+// The scan reads the kinds of file that the preview Feature ships: a Compose `environment:` block, Vim `let $NAME`, Lua `setenv`.
+func TestCFG045ScannerSeesComposeVimAndLua(t *testing.T) {
+	dir := t.TempDir()
+	write := func(name, text string) {
+		t.Helper()
+		if err := os.WriteFile(filepath.Join(dir, name), []byte(text), 0o600); err != nil {
+			t.Fatal(err)
+		}
+	}
+	write("c.yml", "services:\n  a:\n    image: x\n    environment:\n      - AIBOX_PREVIEWS_X=1\n      AIBOX_THEME_ID: 2\n    command: [AIBOX_NOT_PLACED]\n")
+	write("v.vim", "let $AIBOX_VIMS_Y = '1'\nlet s:x = 'AIBOX_NOT_PLACED'\n")
+	write("l.lua", "os.setenv(\"AIBOX_LUAS_Z\", \"1\")\n")
+	found := scanEnvironmentNames(dir, []string{"c.yml", "v.vim", "l.lua"})
+	bad := unregisteredNames(found)
+	if len(bad) != 3 || !strings.HasPrefix(bad[0], "AIBOX_LUAS_Z") || !strings.HasPrefix(bad[1], "AIBOX_PREVIEWS_X") || !strings.HasPrefix(bad[2], "AIBOX_VIMS_Y") {
+		t.Fatalf("the scan must find exactly the three unregistered names: %v", bad)
+	}
+	if len(found["AIBOX_NOT_PLACED"]) != 0 {
+		t.Fatalf("names that are not placed in an environment must not be found: %v", found)
 	}
 }
