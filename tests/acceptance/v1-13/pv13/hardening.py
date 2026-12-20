@@ -293,8 +293,135 @@ def yazi_hover(t: T, reqs=("PV-231", "PV-032", "PV-079", "PV-060")) -> None:
             t.check(marker.exists(), f"control ({name}): plain git runs the program of the repository", reqs=list(reqs))
 
 
+# ------------------------------------------------------------------------------------------------------ B3, M4: descendants and parent death (PV-053, PV-125, PV-234)
+
+def plain_wait_seconds(script: Path) -> float:
+    """CONTROL: a plain pipe wait (what the product did before) holds as long as a descendant keeps the pipe."""
+    t0 = time.monotonic()
+    subprocess.run(["sh", str(script)], capture_output=True, timeout=120)
+    return time.monotonic() - t0
+
+
+def dead_within(pids: list[int], limit: float) -> bool:
+    return wait_until(lambda: not pids_alive(pids), limit, 0.1)
+
+
+def preview_descendants(t: T, reqs=("PV-053", "PV-033", "PV-234", "PV-125")) -> None:
+    exe = release_bin(t, "aibox-preview")
+    need_namespace(t, t.tmp("ns"))
+    base = t.tmp("b3p").resolve()
+    home = base / "home"
+    (home / ".cache").mkdir(parents=True)
+    ws = base / "ws"
+    ws.mkdir()
+    (ws / "a.md").write_text("# title\n")
+    fakes = base / "fakes"
+    fakes.mkdir()
+    pf, cf = base / "tool.pid", base / "child.pid"
+
+    def render_cmd(extra_env=None):
+        env = clean_env(home, extra_env)
+        return in_namespace([exe, "render", str(ws / "a.md"), "--format", "json"], fakes, env), env
+
+    with t.case("B3: a renderer that exits and leaves a descendant in a new session that holds the pipes"):
+        sh(fakes / "glow", f'echo $$ > {pf}\nsetsid sleep 8 &\necho $! > {cf}\necho "# rendered"\n')
+        sh(base / "plain.sh", f'sh {fakes}/glow\n')
+        ctrl = plain_wait_seconds(base / "plain.sh")
+        t.check(ctrl >= 7, "control: a plain wait on the pipe lasts as long as the descendant (>= 7 s)", reqs=list(reqs), actual=round(ctrl, 1))
+        cmd, env = render_cmd()
+        t0 = time.monotonic()
+        rc, out, err, secs = finish(popen(cmd, env=env, cwd=ws), 60)
+        t.check(rc == 0 and secs < 5, "the render ends within 5 s although the descendant holds the pipes", reqs=list(reqs), actual=(rc, round(secs, 1), err[:200]))
+        pid = read_pid(cf, 1)
+        t.check(pid is not None and dead_within([pid], 3), "the descendant of the renderer does not survive the render", reqs=list(reqs), actual=pid)
+
+    with t.case("B3: a renderer that hangs, with a descendant in a new session: the time limit holds"):
+        sh(fakes / "glow", f'echo $$ > {pf}\nsetsid sleep 60 &\necho $! > {cf}\nexec sleep 60\n')
+        for f in (pf, cf):
+            f.unlink(missing_ok=True)
+        cmd, env = render_cmd()
+        rc, out, err, secs = finish(popen(cmd, env=env, cwd=ws), 60)
+        t.check(rc is not None and secs < 16, "the render ends at its limit (10 s) and not when the descendant ends", reqs=list(reqs), actual=(rc, round(secs, 1)))
+        pids = [p for p in (read_pid(pf, 1), read_pid(cf, 1)) if p]
+        t.check(len(pids) == 2 and dead_within(pids, 3), "the renderer and its descendant are gone", reqs=list(reqs), actual=pids)
+
+    with t.case("M4: SIGTERM and SIGKILL of the render"):
+        for f in (pf, cf):
+            f.unlink(missing_ok=True)
+        cmd, env = render_cmd()
+        p = popen(cmd, env=env, cwd=ws)
+        tool, child = read_pid(pf), read_pid(cf)
+        t.check(tool is not None and child is not None, "the renderer started", reqs=list(reqs))
+        t0 = time.monotonic()
+        p.send_signal(signal.SIGTERM)
+        rc, out, err, secs = finish(p, 10)
+        t.check(rc == 128 + 15 and secs < 3, "SIGTERM ends the render with 143 within 3 s", reqs=list(reqs), actual=(rc, round(secs, 1)))
+        t.check(dead_within([x for x in (tool, child) if x], 3), "the renderer and its descendant die with it", reqs=list(reqs), actual=(tool, child))
+        left = [d.name for d in (home / ".cache" / "aibox" / "preview" / "tmp").glob("*")] if (home / ".cache/aibox/preview/tmp").exists() else []
+        t.eq(left, [], "no directory of the render stays below tmp/", reqs=list(reqs))
+        for f in (pf, cf):
+            f.unlink(missing_ok=True)
+        cmd, env = render_cmd()
+        p = popen(cmd, env=env, cwd=ws)
+        tool, child = read_pid(pf), read_pid(cf)
+        p.kill()
+        finish(p, 10)
+        t.check(tool is not None and dead_within([tool], 3), "SIGKILL of the render: the renderer (its child) dies with it (parent-death signal)", reqs=list(reqs), actual=tool)
+        if child:
+            kill_all([child])
+
+
+def tex_box_release(t: T, label: str):
+    """(box, env) of a project with one document `a`; the engine is a shell program on PATH (the release build searches PATH)."""
+    from .lib import Box, tex_project
+    box = Box(t, label=label, seccomp=None)
+    tex_project(box, {"engine": "pdflatex", "documents": [{"name": "a", "source": "a.tex"}]})
+    bin_ = box.root / "bin"
+    bin_.mkdir(exist_ok=True)
+    env = clean_env(box.home, {"PATH": f"{bin_}:/usr/bin:/bin"})
+    sh(bin_ / "pdflatex", "exit 0\n")      # `have` finds the engine; latexmk (the program of each case) is the one that is run
+    return box, bin_, env
+
+
+def tex_descendants(t: T, reqs=("PV-125", "PV-053", "PV-124")) -> None:
+    exe = release_bin(t, "aibox-tex")
+    box, bin_, env = tex_box_release(t, "b3t")
+    pf, cf = box.root / "eng.pid", box.root / "child.pid"
+    with t.case("B3: an engine that exits and leaves a descendant that holds the pipes"):
+        sh(bin_ / "latexmk", f'echo $$ > {pf}\nsetsid sleep 8 &\necho $! > {cf}\nexit 0\n')
+        sh(box.root / "plain.sh", f'sh {bin_}/latexmk\n')
+        ctrl = plain_wait_seconds(box.root / "plain.sh")
+        t.check(ctrl >= 7, "control: a plain wait on the pipe lasts as long as the descendant (>= 7 s)", reqs=list(reqs), actual=round(ctrl, 1))
+        cf.unlink(missing_ok=True)
+        rc, out, err, secs = finish(popen([exe, "build", "--project", str(box.ws), "--format", "json"], env=env, cwd=box.ws), 60)
+        t.check(rc is not None and secs < 5, "the build ends within 5 s although the descendant holds the pipes", reqs=list(reqs), actual=(rc, round(secs, 1)))
+        pid = read_pid(cf, 1)
+        t.check(pid is not None and dead_within([pid], 3), "the descendant of the engine does not survive the build", reqs=list(reqs), actual=pid)
+    with t.case("B3: an engine that hangs with a descendant in a new session: --timeout 10 holds"):
+        sh(bin_ / "latexmk", f'echo $$ > {pf}\nsetsid sleep 60 &\necho $! > {cf}\nexec sleep 60\n')
+        for f in (pf, cf):
+            f.unlink(missing_ok=True)
+        rc, out, err, secs = finish(popen([exe, "build", "--project", str(box.ws), "--timeout", "10", "--format", "json"], env=env, cwd=box.ws), 60)
+        t.check(rc is not None and secs < 20, "the build ends near its limit (10 s), not after the descendant", reqs=list(reqs), actual=(rc, round(secs, 1)))
+        pids = [p for p in (read_pid(pf, 1), read_pid(cf, 1)) if p]
+        t.check(len(pids) == 2 and dead_within(pids, 3), "the engine and its descendant are gone", reqs=list(reqs), actual=pids)
+    with t.case("M4: SIGHUP and SIGTERM of the build stop the engine"):
+        for sig, code in ((signal.SIGHUP, 129), (signal.SIGTERM, 143)):
+            for f in (pf, cf):
+                f.unlink(missing_ok=True)
+            p = popen([exe, "build", "--project", str(box.ws), "--timeout", "600", "--format", "json"], env=env, cwd=box.ws)
+            eng, child = read_pid(pf), read_pid(cf)
+            t.check(eng is not None, f"the engine started ({sig.name})", reqs=list(reqs))
+            p.send_signal(sig)
+            rc, out, err, secs = finish(p, 15)
+            t.check(rc == code and secs < 8, f"{sig.name} ends the build with {code}", reqs=list(reqs), actual=(rc, round(secs, 1)))
+            t.check(dead_within([x for x in (eng, child) if x], 3), f"the engine and its descendant die with the build ({sig.name})", reqs=list(reqs), actual=(eng, child))
+
+
 HOOKS: dict[str, list] = {
     "J-PV-08": [git_safety],
     "J-PV-10": [tmux_edit],
     "J-PV-09": [yazi_hover],
+    "J-PV-06": [preview_descendants],
+    "J-PV-15": [tex_descendants],
 }
