@@ -3,9 +3,9 @@
 # requires-python = ">=3.11"
 # dependencies = ["jsonschema[format]==4.23.0", "referencing==0.35.1"]
 # ///
-"""Check the contract of guidance@v2 (roadmap V1-16): schemas, fixtures, goldens and traceability.
+"""Check the contract of guidance@v2 (roadmap V1-16) and guidance@v3 (V1-20): schemas, fixtures, goldens and traceability.
 
-Usage: check-guidance-fixtures.py [check|goldens]
+Usage: check-guidance-fixtures.py [check|goldens [2|3]]   (check runs both versions; goldens writes version 3 unless 2 is named)
 
 * check (default): schemas are Draft 2020-12 with the $id of this version; the catalog validates against the store
   source schema of operator-interface@v3; every golden equals guidance_reference.py; INDEX.json lists exactly the
@@ -24,17 +24,29 @@ from pathlib import Path
 
 from jsonschema import Draft202012Validator, FormatChecker
 
-from spec_paths import GUIDANCE as ROOT, OPERATOR_INTERFACE_V4, REPO
+from spec_paths import GUIDANCE, GUIDANCE_V3, OPERATOR_INTERFACE_V4, OPERATOR_INTERFACE_V5, REPO
 import guidance_reference as G
 import doctor_reference as D
 import spec_check_common as C
 
+VERSIONS = {2: (GUIDANCE, OPERATOR_INTERFACE_V4), 3: (GUIDANCE_V3, OPERATOR_INTERFACE_V5)}
+VER = 3
+ROOT, OI = VERSIONS[VER]
 FX = ROOT / "fixtures"
 problems: list[str] = []
 
 
+def use(version):
+    """Select the version that every function below checks: its root, the operator-interface version it is built on and the catalog of the reference model."""
+    global VER, ROOT, OI, FX
+    VER = version
+    ROOT, OI = VERSIONS[version]
+    FX = ROOT / "fixtures"
+    G.set_version(version)
+
+
 def fail(msg):
-    problems.append(msg)
+    problems.append(f"guidance@v{VER}: {msg}")
 
 
 def load(rel):
@@ -46,8 +58,8 @@ def read_tree(base):
 
 
 def grammar():
-    """Per-command flags, generated from operator-interface@v4 cli (S18): the common flags apply to every command, the selectors and flags only to the commands that list them."""
-    oi = json.loads((OPERATOR_INTERFACE_V4 / "interfaces.json").read_text())
+    """Per-command flags, generated from the cli of operator-interface (v4 for guidance@v2, v5 for guidance@v3) (S18): the common flags apply to every command, the selectors and flags only to the commands that list them."""
+    oi = json.loads((OI / "interfaces.json").read_text())
     out = {"*": sorted([f["flag"] for f in oi["cli"]["commonFlags"]] + ["--help", "--version"])}
     lifecycle = [f["flag"] for f in oi["cli"]["selectorFlags"] if f["flag"] != "--context"]
     for c in oi["cli"]["commands"]:
@@ -134,7 +146,8 @@ def compute():
     return g
 
 
-def write_goldens():
+def write_goldens(version=3):
+    use(version)
     g = compute()
     for rel, data in g.items():
         p = FX / rel
@@ -144,9 +157,9 @@ def write_goldens():
 
 
 def check():
-    schemas = C.load_schemas(ROOT, "guidance", 2, fail)
+    schemas = C.load_schemas(ROOT, "guidance", VER, fail)
     C.check_index(FX, fail)
-    store = json.loads((OPERATOR_INTERFACE_V4 / "schemas/store-source.schema.json").read_text())
+    store = json.loads((OI / "schemas/store-source.schema.json").read_text())
     cat = load("catalog.golden.json")
     errs = [e.message for e in Draft202012Validator(store, format_checker=FormatChecker()).iter_errors({"schemaVersion": "aibox.store-source/v1", **cat, "schemas": []})]
     if errs:
@@ -163,13 +176,13 @@ def check():
     for code in D.CODES:
         if D.TOPIC[code] not in ids:
             fail(f"doctor code {code}: guide {D.TOPIC[code]} is not a catalog topic")
-    doc_codes = {c for t in G.NEW for c in t["doctor"]}
+    doc_codes = {c for t in G.new() for c in t["doctor"]}
     for c in doc_codes:
         if c not in D.CODES:
             fail(f"guide doctor code {c} is not a doctor code")
     for code in D.CODES:
         t = D.TOPIC[code]
-        new = {x["id"]: x for x in G.NEW}
+        new = {x["id"]: x for x in G.new()}
         if t in new and code not in new[t]["doctor"]:
             fail(f"doctor code {code} names guide {t}, which does not list it in doctorCodes")
     # goldens
@@ -300,12 +313,16 @@ if __name__ == "__main__":
         emit_live(sys.argv[2])
         sys.exit(0)
     if mode == "goldens":
-        write_goldens()
+        write_goldens(int(sys.argv[2]) if len(sys.argv) > 2 else 3)
         print("goldens written")
         sys.exit(0)
-    n = check()
+    results = []
+    for v in sorted(VERSIONS):
+        use(v)
+        results.append((v, check()))
     if problems:
         print("\n".join(problems[:60]))
         print(f"{len(problems)} problems")
         sys.exit(1)
-    print(f"guidance@v2: {n[0]} requirements, {n[1]} journeys, {n[2]} fixtures ok")
+    for v, n in results:
+        print(f"guidance@v{v}: {n[0]} requirements, {n[1]} journeys, {n[2]} fixtures ok")

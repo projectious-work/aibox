@@ -1,0 +1,1 @@
+Policy fixtures of this version are those of environment-lifecycle@v2 (fixtures/policy) plus operator-policy.logs.json, which lists read_logs, inspect_operation and inspect_environment in operations. Paths, principal, digests and the engine fingerprint are replaced by the test as in environment-lifecycle@v2 J-LC common setup. This version adds no policy member.
