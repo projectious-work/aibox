@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://github.com/projectious-work/aibox/blob/main/spec/workspace-preview/v2/schemas/preview-site.schema.json",
-  "title": "LaTeX preview manifest read by aibox-pdf-server (workspace-preview@v2)",
+  "$id": "https://github.com/projectious-work/aibox/blob/main/spec/workspace-preview/v1/schemas/preview-site.schema.json",
+  "title": "LaTeX preview manifest read by aibox-pdf-server (workspace-preview@v1)",
   "type": "object",
   "additionalProperties": false,
   "required": [

@@ -1,7 +1,7 @@
 {
   "catalogVersion": "workspace-preview@v2",
   "status": "draft",
-  "precedence": "The schemas under schemas/ prevail over this file; this file prevails over requirements.md, journeys.md and the fixtures; overview.md is not normative; the chapters of the v1 product description (workspace-preview@v2 is frozen and superseded by this version in full) and the v0 sources are provenance. A difference is a specification defect fixed in workspace-preview@v2.",
+  "precedence": "The schemas under schemas/ prevail over this file; this file prevails over requirements.md, journeys.md and the fixtures; overview.md is not normative; the chapters of the v1 product description (workspace-preview@v1 is frozen and superseded by this version in full) and the v0 sources are provenance. A difference is a specification defect fixed in workspace-preview@v2.",
   "baseline": {
     "frozen": [
       "operation-core@v1",

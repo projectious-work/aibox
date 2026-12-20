@@ -1996,7 +1996,7 @@
         "v0": "xdg-open shim printing the URL for the host browser, exit 0",
         "source": "origin/lts/v0:images/base-debian/config/bin/xdg-open.sh:1-43; images/base-debian/Dockerfile:411-416",
         "disposition": "dropped",
-        "reason": "No xdg-open shim and no BROWSER variable: workspace-preview@v2 (V0-PV-65, PV-230, owner decision Q14 of V1-13, 2026-12-13) dropped the shim because no phase owns it; the fallback is aibox-review web, which prints the URL (decision D5).",
+        "reason": "No xdg-open shim and no BROWSER variable: workspace-preview@v1 (V0-PV-65, PV-230, owner decision Q14 of V1-13, 2026-12-13) dropped the shim because no phase owns it; the fallback is aibox-review web, which prints the URL (decision D5).",
         "requirements": [
           "RV-063"
         ]

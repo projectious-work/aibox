@@ -1,6 +1,6 @@
 # Workspace preview: overview (version 2)
 
-This file is not normative. The contract is `requirements.md`, `interfaces.json`, `journeys.md`, `schemas/` and `fixtures/`. This version is **frozen** (2026-12-20) and supersedes `workspace-preview@v2` in full (a complete copy with the corrections of `CHANGES.md`; v1 stays frozen and tagged) for roadmap phase V1-13, "Restore previews and LaTeX". The owner answered every question (Q1 to Q15) on 2026-12-13, all as recommended and Q5 with option C (table below); requirements that depend on one carry a `(Qn)` marker.
+This file is not normative. The contract is `requirements.md`, `interfaces.json`, `journeys.md`, `schemas/` and `fixtures/`. This version is **frozen** (2026-12-20) and supersedes `workspace-preview@v1` in full (a complete copy with the corrections of `CHANGES.md`; v1 stays frozen and tagged) for roadmap phase V1-13, "Restore previews and LaTeX". The owner answered every question (Q1 to Q15) on 2026-12-13, all as recommended and Q5 with option C (table below); requirements that depend on one carry a `(Qn)` marker.
 
 ## Goal
 

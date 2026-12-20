@@ -15,7 +15,7 @@
       "processkit-integration@v1",
       "terminal-workspace@v2",
       "workspace-theme@v1",
-      "workspace-preview@v2",
+      "workspace-preview@v1",
       "credential-transfer@v2",
       "audio-bridge@v1",
       "native-starters@v1"
