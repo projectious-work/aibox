@@ -101,6 +101,14 @@ container (`crun: open /proc/sys/net/ipv4/ping_group_range: Read-only file syste
 by the auto-mode check, and the rig was not pursued further. The host script `verify-v1-17-host.py` was corrected by reading (private socket, `docker save`) and is
 still unproven on a host.
 
+Gate (integration owner): `scripts/verify-v1-17.sh` with the chained V1-12 gate on a clean committed tree at `4d3d99a43` (gate image, `gorun-v112.sh`):
+all V1-17 stages passed (contract checks, Go tests incl. sbtest, node tests, docs, acceptance J-SB-01 to 17: 17 of 17, host journeys not run). The chained
+V1-12 gate passed 47 of 48 journeys; **J-TH-01 failed** (`check-specs --base origin/main`: 170 errors "frozen at origin/main" in `environment-lifecycle/v2`,
+`harness-state/v2`, `workspace-review/v2`). Judgement: infrastructure, not this work. The branch is 6 commits behind `origin/main` (`3ce2b056b`), which changed
+those frozen files after the branch point; `check-specs` compares the tree with `origin/main`. It needs the branch to take `origin/main` (a decision of the
+owner; the brief forbids merges to main and forced pushes), after which the gate is to be run again. A plain rerun was not made: the failure is deterministic.
+Evidence: `/home/aibox/worktrees/ev/v117/gate1.log`.
+
 ## Open work
 
 - Host journeys J-SB-18 to J-SB-20 and the unverified premises U3, U5, U6, U8 need a disposable host (human phase); the three metric pins stay `unverified` until J-SB-19.
