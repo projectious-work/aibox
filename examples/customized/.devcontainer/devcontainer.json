@@ -8,6 +8,8 @@
 // Feature-specific options come from each selected Feature manifest, not this file.
 // Themes and prompts (Feature workspace/theme, workspace-theme@v1): the theme, mode, variant and prompt below are the choice that the
 // documentation page docs/workspace/themes explains; a change needs `aibox refresh` (docs/workspace/live-versus-rebuild).
+// Harness sidebar (Feature workspace/sidebar, harness-sidebar@v2): the Feature and workspace.sidebar.enabled below turn it on;
+// the page docs/workspace/sidebar/ explains the keys and the metrics; in version 1.0.0 every metric reads source_not_qualified.
 // Review (Feature workspace/review, workspace-review@v2): docs/workspace/review/ explains the local diff, lazygit and the optional
 // pull-request browser. The keys workspace.review.enabled and workspace.review.githubTui are inert in this version: they change no behaviour.
 {
@@ -45,7 +47,7 @@
 
   // --- Tools, environment and connectivity ---
   // Install selected, pinned Features; their own manifests define valid option keys. Valid: map of selected Feature IDs to their declared option objects.
-  "features": {"ghcr.io/devcontainers/features/hugo@sha256:15465c956810aa164c9644b6df5ca36f6cac3e7a86b7dcc474a1fb830b21c509":{"version":"0.165.0","extended":true},"ghcr.io/projectious-work/aibox-features/workspace/runtime:1":{},"ghcr.io/projectious-work/aibox-features/workspace/terminal:1":{},"ghcr.io/projectious-work/aibox-features/workspace/theme:1":{},"ghcr.io/projectious-work/aibox-features/workspace/review:1":{},"ghcr.io/projectious-work/aibox-features/git-ui/lazygit:1":{},"ghcr.io/projectious-work/aibox-features/git-ui/gh:1":{}},
+  "features": {"ghcr.io/devcontainers/features/hugo@sha256:15465c956810aa164c9644b6df5ca36f6cac3e7a86b7dcc474a1fb830b21c509":{"version":"0.165.0","extended":true},"ghcr.io/projectious-work/aibox-features/workspace/runtime:1":{},"ghcr.io/projectious-work/aibox-features/workspace/terminal:1":{},"ghcr.io/projectious-work/aibox-features/workspace/theme:1":{},"ghcr.io/projectious-work/aibox-features/workspace/sidebar:1":{},"ghcr.io/projectious-work/aibox-features/workspace/review:1":{},"ghcr.io/projectious-work/aibox-features/git-ui/lazygit:1":{},"ghcr.io/projectious-work/aibox-features/git-ui/gh:1":{}},
   // Set non-secret variables for all container processes; rebuild after changes. Valid: object with named entries.
   // "containerEnv": {"EXAMPLE":"value"},
   // Set non-secret variables for connected tools and their child processes. Valid: object with named entries.
@@ -120,17 +122,6 @@
         // Override semantic emphasis by named UI element. Valid: object with named entries.
         // Override one named semantic element. Valid: string emphasis choice supported by the renderer.
         // "emphasis_overrides": {"selected_element":"standard"},
-
-        // Configure the optional read-only harness sidebar. Valid: object.
-        // "sidebar": {
-          // Show the optional harness sidebar. Valid: true | false.
-          // "enabled": false,
-          // Set sidebar width in terminal columns. Valid: integer >= 20.
-          // "width": 20,
-          // Show explicitly unavailable metrics in the sidebar. Valid: true | false.
-          // "showUnknown": false,
-        // },
-
         // Choose the initial workspace pane layout. Valid: "dev" | "focus" | "cowork" | "ai".
         "layout": "dev",
         // Choose light, dark or automatic color mode. Valid: "auto" | "light" | "dark".
@@ -397,6 +388,16 @@
 
         // Choose a variant offered by the selected theme. Valid: JSON string; use a value supported by the owning runtime.
         "variant": "deep",
+
+        // Configure the optional read-only harness sidebar. Valid: object.
+        "sidebar": {
+          // Set sidebar width in terminal columns. Valid: integer >= 20.
+          // "width": 20,
+          // Show explicitly unavailable metrics in the sidebar. Valid: true | false.
+          // "showUnknown": false,
+          // Show the optional harness sidebar. Valid: true | false.
+          "enabled": true
+        },
 
         // Configure the optional local diff and PR-review workflow. Valid: object.
         "review": {

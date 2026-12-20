@@ -53,6 +53,11 @@
       "owns": "Composition root of the helper executable aibox-review"
     },
     {
+      "path": "cmd/aibox-sidebar",
+      "role": "entry-helper",
+      "owns": "Composition root of the helper executable aibox-sidebar"
+    },
+    {
       "path": "cmd/aibox-status",
       "role": "entry-helper",
       "owns": "Composition root of the helper executable aibox-status",
@@ -256,6 +261,16 @@
       "owns": "Layered process settings: catalog, files, environment, flags, precedence, authority"
     },
     {
+      "path": "internal/sidebar",
+      "role": "helper-lib",
+      "owns": "Harness status listing, state, metric records, ingest, layout and rendering of aibox-sidebar"
+    },
+    {
+      "path": "internal/sidebar/seam",
+      "role": "domain",
+      "owns": "Replaceable clock, tmux executable and trace of the sidebar helper (test seam, build tag sbtest)"
+    },
+    {
       "path": "internal/terminal/attention",
       "role": "domain",
       "owns": "Attention state model of tmux windows"
@@ -403,6 +418,12 @@
       "feature": "audio/diagnostics"
     },
     {
+      "name": "aibox-sidebar",
+      "source": "cmd/aibox-sidebar",
+      "owner": "harness-sidebar",
+      "feature": "workspace/sidebar"
+    },
+    {
       "name": "aibox-preview",
       "source": "cmd/aibox-preview",
       "owner": "workspace-preview",
@@ -494,6 +515,7 @@
         "internal/inspection",
         "internal/lifecycle",
         "internal/settings",
+        "internal/sidebar",
         "internal/tex"
       ],
       "source": "07; 08"
@@ -642,7 +664,7 @@
       "what": "Sidebar and review state",
       "location": "${XDG_STATE_HOME:-$HOME/.local/state}/aibox/sidebar/ and .../logs/review.log, sidebar.log",
       "context": "container",
-      "writer": "aibox-sidebar (planned), aibox-review",
+      "writer": "aibox-sidebar, aibox-review",
       "owner": "workspace-review",
       "class": "diagnostic, redacted",
       "retention": "per feature specification"

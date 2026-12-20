@@ -63,16 +63,22 @@ if not os.environ.get("FAKE_TMUX_SEGMENT"):
             else:
                 cur.append(a)
         segs.append(cur)
-        import subprocess
+        # One forked child per command instead of one new interpreter: a real tmux runs the whole list in one call, and ten
+        # interpreter starts can pass the time limit of a tmux call of the product (5 s) on a loaded machine.
         rc = 0
         for seg in segs:
             if not seg:
                 continue
-            r = subprocess.run([sys.argv[0], *glob, *seg], env=dict(os.environ, FAKE_TMUX_SEGMENT="1"))
-            rc = r.returncode
-            if rc:
+            pid = os.fork()
+            if pid == 0:
+                os.environ["FAKE_TMUX_SEGMENT"] = "1"
+                argv = [*glob, *seg]
                 break
-        sys.exit(rc)
+            rc = os.waitstatus_to_exitcode(os.waitpid(pid, 0)[1])
+            if rc:
+                sys.exit(rc)
+        else:
+            sys.exit(rc)
 try:
     S = json.load(open(SP))
 except (OSError, ValueError):

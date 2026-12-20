@@ -1,0 +1,31 @@
+#!/usr/bin/env python3
+"""STAND-IN for strace for the self-tests: runs the command; a stand-in product that would create an AF_INET socket reports it into the -o file."""
+import json, os, subprocess, sys
+a = sys.argv[1:]
+out = None
+filt = ""
+i = 0
+while i < len(a) and a[i] != "--":
+    if a[i] == "-o": out = a[i + 1]; i += 2
+    elif a[i] == "-e": filt = a[i + 1]; i += 2
+    else: i += 1
+if "-p" in a:  # attach mode: count the tmux calls the stand-in traced until the terminating signal, report them as execve lines
+    import signal, time
+    tr = os.environ.get("SBFAKE_TRACE", "")
+    n0 = len(open(tr).read().splitlines()) if tr and os.path.exists(tr) else 0
+    def fin(*_):
+        lines = open(tr).read().splitlines()[n0:] if tr and os.path.exists(tr) else []
+        with open(a[a.index("-o") + 1], "w") as f:
+            f.writelines('execve("/usr/bin/tmux", ["tmux"])\n' for l in lines if '"tmux": true' in l and '"list-panes"' in l)
+        sys.exit(0)
+    signal.signal(signal.SIGTERM, fin)
+    while True:
+        time.sleep(0.1)
+cmd = a[i + 1:] if i < len(a) and a[i] == "--" else a[i:]
+env = dict(os.environ)
+if out:
+    with open(out, "a") as f:  # the real strace lists the execve of the traced command first, where the filter names execve or the network calls
+        if "execve" in filt or "network" in filt:
+            f.write('execve("%s", %s, [...]) = 0\n' % (cmd[0], json.dumps(cmd)))
+    env["SBFAKE_STRACE_OUT"] = out
+sys.exit(subprocess.call(cmd, env=env))
