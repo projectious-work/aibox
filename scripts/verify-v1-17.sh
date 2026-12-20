@@ -13,10 +13,10 @@ fi
 
 repo_root="$(git rev-parse --show-toplevel)"
 cd "$repo_root"
-spec=spec/harness-sidebar/v1
+spec=docs/specs/harness-sidebar/v1
 
 # The frozen contracts that this version builds on are unchanged: their checksum lists.
-for dir in spec/terminal-workspace/v3 spec/harness-state/v2 spec/workspace-customization/v1 spec/operator-interface/v4 spec/workspace-theme/v1 spec/guidance/v1 spec/doctor/v1; do
+for dir in docs/specs/terminal-workspace/v3 docs/specs/harness-state/v2 docs/specs/workspace-customization/v1 docs/specs/operator-interface/v4 docs/specs/workspace-theme/v1 docs/specs/guidance/v1 docs/specs/doctor/v1; do
   (cd "$dir" && sha256sum --quiet -c FREEZE.sha256)
 done
 
@@ -31,8 +31,8 @@ uv run --script scripts/spec/check-sidebar-fixtures.py
 
 python3 .standards/standards.py check
 specs_out="$(python3 .standards/standards.py check-specs --base origin/main 2>&1 || true)"
-if grep -q "spec/harness-sidebar/" <<<"$specs_out"; then
-  printf 'check-specs reports errors under spec/harness-sidebar/:\n%s\n' "$(grep "spec/harness-sidebar/" <<<"$specs_out")" >&2
+if grep -q "docs/specs/harness-sidebar/" <<<"$specs_out"; then
+  printf 'check-specs reports errors under docs/specs/harness-sidebar/:\n%s\n' "$(grep "docs/specs/harness-sidebar/" <<<"$specs_out")" >&2
   exit 1
 fi
 node scripts/spec/validate.mjs

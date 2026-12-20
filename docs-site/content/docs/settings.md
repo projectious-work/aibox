@@ -13,7 +13,7 @@ the project's native files.
 
 This page describes the preview executable (`inspect`, `mcp serve`, `version`,
 `help`). The contract is
-[`spec/settings-and-logging/v1/`](https://github.com/projectious-work/aibox/tree/main/spec/settings-and-logging/v1).
+[`docs/specs/settings-and-logging/v1/`](https://github.com/projectious-work/aibox/tree/main/docs/specs/settings-and-logging/v1).
 
 ## Layers and precedence
 
@@ -66,7 +66,7 @@ from any layer stops it.
 ## Settings files
 
 The system and user files share one format, checked against
-[`process-settings.schema.json`](https://github.com/projectious-work/aibox/blob/main/spec/settings-and-logging/v1/schemas/process-settings.schema.json):
+[`process-settings.schema.json`](https://github.com/projectious-work/aibox/blob/main/docs/specs/settings-and-logging/v1/schemas/process-settings.schema.json):
 
 ```json
 {
@@ -131,7 +131,7 @@ event names the nearest valid name, so that a typo such as
 `AIBOX_LOGING__LEVEL` is caught. The exception is the v0 runtime identifiers
 that aibox containers set, such as `AIBOX_VERSION`, `AIBOX_LOG_LEVEL` and the
 `AIBOX_TMUX_*` family; they are ignored. The list is
-[`registered-environment.json`](https://github.com/projectious-work/aibox/blob/main/spec/settings-and-logging/v1/fixtures/registered-environment.json).
+[`registered-environment.json`](https://github.com/projectious-work/aibox/blob/main/docs/specs/settings-and-logging/v1/fixtures/registered-environment.json).
 
 Values convert strictly: booleans are exactly `true` or `false`; integers are
 base 10 without `+` or spaces; names are case-sensitive; an empty value is

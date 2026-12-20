@@ -1,7 +1,7 @@
 # aibox v1 — Software implementation specification
 
 > **Product documentation.** Moved from `spec/v1/` under issue #504. Where a
-> feature specification under [`spec/<slug>/vN/`](../../../spec/) covers a topic,
+> feature specification under [`docs/specs/<slug>/vN/`](../../specs/) covers a topic,
 > that specification is the contract and these chapters are non-normative
 > background. Path changes: [specification layout migration](../../engineering/spec-layout-migration.md).
 
@@ -63,7 +63,7 @@ The [phase ID crosswalk](phase-id-crosswalk.md) maps identifiers used before
 this sequential renumbering to their current IDs.
 
 Implementation evidence and remaining gaps belong in the
-[development logbook](../../../dev-notes/README.md), not in the target contract.
+[development logbook](../../dev-notes/README.md), not in the target contract.
 
 ### Detailed v0 evidence
 
@@ -73,7 +73,7 @@ Baseline: v0.35.0 release-line commit
 - [Configuration ledger](../../../ledger/v0-parity/configuration.md), [machine-readable rows](../../../ledger/v0-parity/configuration.json),
   [type/enum/alias declarations](../../../ledger/v0-parity/configuration-types.json),
   [default-function and Default-implementation evidence](../../../ledger/v0-parity/defaults.json),
-  [closed aibox customization schema](../../../spec/workspace-customization/v1/schemas/customization.schema.json).
+  [closed aibox customization schema](../../specs/workspace-customization/v1/schemas/customization.schema.json).
 - [Tool/dependency ledger](../../../ledger/v0-parity/addons.md), [full recipe metadata](../../../ledger/v0-parity/addons.json).
 - [Complete CLI declarations](../../../ledger/v0-parity/commands.json), [atomic action rows](../../../ledger/v0-parity/command-actions.json)
   and [argument rows](../../../ledger/v0-parity/command-arguments.json),
@@ -85,12 +85,12 @@ Baseline: v0.35.0 release-line commit
   package lists, tool pins and installation behavior outside the addon catalog.
 - [Behavioral feature source map](feature-trace.md) links each F row to primary
   v0 implementation and its v1 implementation component.
-- [Versioned operation result schema](../../../spec/operation-core/v1/schemas/operation-result.schema.json) is the
-  shared CLI/MCP envelope; [request schema](../../../spec/operation-core/v1/schemas/operation-request.schema.json)
+- [Versioned operation result schema](../../specs/operation-core/v1/schemas/operation-result.schema.json) is the
+  shared CLI/MCP envelope; [request schema](../../specs/operation-core/v1/schemas/operation-request.schema.json)
   closes common fields and operation-required selectors. Actual client checks
   and generated per-tool SDK conformance remain G04.
-- [Process settings schema](../../../spec/settings-and-logging/v1/schemas/process-settings.schema.json) and
-  [log event schema](../../../spec/settings-and-logging/v1/schemas/log-event.schema.json) define the separate bounded
+- [Process settings schema](../../specs/settings-and-logging/v1/schemas/process-settings.schema.json) and
+  [log event schema](../../specs/settings-and-logging/v1/schemas/log-event.schema.json) define the separate bounded
   configuration and diagnostic contracts; chapter 16 fixes precedence,
   authority, sinks and failure handling.
 

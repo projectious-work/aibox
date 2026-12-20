@@ -22,8 +22,8 @@ from . import schema as jschema
 
 SUITE = Path(__file__).resolve().parent.parent
 DEFAULT_REPO = SUITE.parent.parent.parent
-SPEC_REL = "spec/processkit-integration/v1"
-HS_REL = "spec/harness-state/v2"
+SPEC_REL = "docs/specs/processkit-integration/v1"
+HS_REL = "docs/specs/harness-state/v2"
 TIMEOUT = 120
 
 

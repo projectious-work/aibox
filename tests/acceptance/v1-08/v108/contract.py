@@ -11,7 +11,7 @@ import json
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[4]
-SPEC = REPO / "spec" / "environment-lifecycle" / "v2"
+SPEC = REPO / "docs" / "specs" / "environment-lifecycle" / "v2"
 FIX = SPEC / "fixtures"
 SCHEMAS = SPEC / "schemas"
 CLI_ARCHIVE = REPO / "tools" / "vendor" / "devcontainer-cli-0.89.0.tgz"

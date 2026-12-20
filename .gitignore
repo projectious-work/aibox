@@ -20,14 +20,14 @@ tmp/
 # (.aibox-local.toml [mcp]) server definitions; must not be committed.
 .mcp.json
 # Spec fixtures are frozen content, never generated client configs.
-!/spec/**/.mcp.json
+!/docs/specs/**/.mcp.json
 .cursor/mcp.json
 .gemini/settings.json
 .codex/config.toml
 .codex/hooks.json
 .continue/mcpServers/
 # Frozen specification fixtures hold files with these names; they are tracked.
-!spec/**/fixtures/**
+!docs/specs/**/fixtures/**
 
 # Rust build artifacts
 cli/target/

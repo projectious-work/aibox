@@ -11,6 +11,7 @@
 # run separately. Pass a finished acceptance run's summary.json with --acceptance-summary to record its counts;
 # the summary must name the binary this gate builds.
 set -euo pipefail
+source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/lib/frozen-spec.sh"
 
 acceptance_summary=""
 if [[ "${1:-}" == "--acceptance-summary" && -n "${2:-}" ]]; then
@@ -34,12 +35,9 @@ started_at="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
 contract_tag=spec/audio-bridge/v1
 
 # The frozen contract is unchanged: its checksum list and the freeze tag.
-(cd spec/audio-bridge/v1 && sha256sum --quiet -c FREEZE.sha256)
+(cd docs/specs/audio-bridge/v1 && sha256sum --quiet -c FREEZE.sha256)
 contract_commit="$(git rev-parse "$contract_tag^{commit}")"
-if [[ -n "$(git diff --name-only "$contract_tag" HEAD -- spec/audio-bridge/v1)" ]]; then
-  printf 'spec/audio-bridge/v1 differs from the tag %s.\n' "$contract_tag" >&2
-  exit 1
-fi
+frozen_spec_unchanged "$contract_tag" audio-bridge/v1 || exit 1
 
 unformatted="$(gofmt -l cmd internal)"
 if [[ -n "$unformatted" ]]; then
@@ -127,7 +125,7 @@ while IFS=' ' read -r fixture target server route port; do
   args=(host plan --target "$target" --server "$server" --route "$route" --format json)
   [[ "$port" == - ]] || args+=(--port "$port")
   net_run "$evidence_dir/aibox-audio" "${args[@]}" > "$evidence_dir/plan-$fixture.json"
-  cmp "$evidence_dir/plan-$fixture.json" "spec/audio-bridge/v1/fixtures/host-plan/$fixture.json"
+  cmp "$evidence_dir/plan-$fixture.json" "docs/specs/audio-bridge/v1/fixtures/host-plan/$fixture.json"
   plans=$((plans + 1))
 done <<'PLANS'
 T01-pulseaudio-tcp T01 pulseaudio tcp -
@@ -252,7 +250,7 @@ const evidence = {
   network: {method: networkMethod},
   documentation: {command: './scripts/build-docs.sh', pages, result: 'passed', check: 'scripts/spec/check-audio-docs.py'},
   v0: {current: true, check: `no change under cli/ or images/ since ${v1Base}`},
-  checks: ['FREEZE.sha256 and no change to spec/audio-bridge/v1 since its tag', 'gofmt -l', 'go vet ./... and with the audiotest tag',
+  checks: ['FREEZE.sha256 and no change to docs/specs/audio-bridge/v1 since its tag', 'gofmt -l', 'go vet ./... and with the audiotest tag',
     'go test ./... and with the audiotest tag', 'go test -race ./...', 'go mod verify', 'dependency families of aibox-audio',
     'static Linux build and macOS arm64 cross builds', 'reproducible aibox-audio builds for amd64 and arm64',
     'no test seam in the shipped binary', 'roadmap demo on examples/audio', 'host plan fixtures through the binary',

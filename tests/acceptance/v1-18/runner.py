@@ -158,7 +158,7 @@ def main(argv) -> int:
         summary["products"] = {k: {"name": os.path.basename(p), "sha256": sha256_file(p)}
                                for k, p in (("aibox_review", args.aibox_review), ("aibox_review_release", args.aibox_review_release)) if p}
         summary["frozenInputs"] = c.freeze_problems()
-        summary["readings"] = {"terminal-workspace": "spec/terminal-workspace/v3 is read where the contract names v2 (READINGS RV-R1)"}
+        summary["readings"] = {"terminal-workspace": "docs/specs/terminal-workspace/v3 is read where the contract names v2 (READINGS RV-R1)"}
         order = sorted(REGISTRY)
         selected = [j for j in order if not args.journey or j in args.journey]
         results: dict[str, dict] = {}

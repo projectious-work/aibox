@@ -29,7 +29,7 @@ def inspect(project):
 
 
 def registry(context):
-    d = json.loads((REPO / f"spec/operator-interface/v1/fixtures/registry/{context}.json").read_text())
+    d = json.loads((REPO / f"docs/specs/operator-interface/v1/fixtures/registry/{context}.json").read_text())
     out = []
     for t in d["tools"]:
         props = {k: {} for k in t["input"]["required"] + t["input"]["optional"]}

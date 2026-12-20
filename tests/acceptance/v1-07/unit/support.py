@@ -154,7 +154,7 @@ def build_repo(root: Path, *, with_docs: bool = True, with_examples: bool = True
     """A fake checkout under `root`: real spec, schemas, templates, examples, Go sources, plus
     generated credential examples and recipe pages. Returns root."""
     root.mkdir(parents=True, exist_ok=True)
-    for name in ("spec", "schemas", "templates", "docs", "cmd", "internal"):
+    for name in ("schemas", "templates", "docs", "cmd", "internal"):  # docs holds docs/specs
         if (REPO / name).exists():
             os.symlink(REPO / name, root / name)
     shutil.copy(REPO / "go.mod", root / "go.mod")
@@ -194,7 +194,7 @@ ref = importlib.util.module_from_spec(spec); spec.loader.exec_module(ref)
 MODE = os.environ.get("FAKE_MODE", "")
 LEAK = {leak!r}
 
-SPEC = os.path.join({repo!r}, "spec", "credential-transfer", "v2")
+SPEC = os.path.join({repo!r}, "docs", "specs", "credential-transfer", "v2")
 BASE = ref.load(os.path.join(SPEC, "fixtures", "classification", "devcontainer.json"))
 WANT = json.load(open(os.path.join(SPEC, "fixtures", "classification", "expected.json")))
 WRONG = json.load(open(os.path.join(SPEC, "fixtures", "classification", "wrong-types.json")))

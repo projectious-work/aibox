@@ -1,6 +1,6 @@
 # Documentation in the release process
 
-Contract: `spec/docs-matrix/v1`. Tools: `scripts/docs-matrix`, `scripts/build-docs.sh`, `scripts/deploy-docs.sh`. Reference for readers: the maintainer pages of the v1 site and `docs-site/README.md`.
+Contract: `docs/specs/docs-matrix/v1`. Tools: `scripts/docs-matrix`, `scripts/build-docs.sh`, `scripts/deploy-docs.sh`. Reference for readers: the maintainer pages of the v1 site and `docs-site/README.md`.
 
 ## Candidates
 
@@ -15,7 +15,7 @@ Contract: `spec/docs-matrix/v1`. Tools: `scripts/docs-matrix`, `scripts/build-do
 
 ## Migration
 
-Before the first schema version 2 publication, run `docs-deploy --line v1.x --migrate` (dry run first). The `lts/v0` line must carry the same tools first: apply `dev-notes/V1-19-lts-v0-port.patch` on a branch of `lts/v0` and release from it. Until then the v0 deploy script cannot publish to a schema version 2 site.
+Before the first schema version 2 publication, run `docs-deploy --line v1.x --migrate` (dry run first). The `lts/v0` line must carry the same tools first: apply `docs/dev-notes/V1-19-lts-v0-port.patch` on a branch of `lts/v0` and release from it. Until then the v0 deploy script cannot publish to a schema version 2 site.
 
 ## Recovery
 

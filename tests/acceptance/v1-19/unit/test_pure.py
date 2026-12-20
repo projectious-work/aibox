@@ -9,7 +9,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from dm19 import model as M  # noqa: E402
 from dm19 import schema as S  # noqa: E402
 
-FX = Path(__file__).resolve().parents[4] / "spec" / "docs-matrix" / "v1"
+FX = Path(__file__).resolve().parents[4] / "docs" / "specs" / "docs-matrix" / "v1"
 
 
 class Arithmetic(unittest.TestCase):

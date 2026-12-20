@@ -268,7 +268,7 @@ def j_hs_08(t: T) -> None:
         t.check(df.is_file() and harness_arg_none(df.read_text()), "the starter Dockerfile sets ARG HARNESS=none", reqs="HS-114")
         aib = (doc.get("customizations") or {}).get("aibox", {})
         t.eq(aib.get("harnesses"), d["example"]["harnesses"], "customizations.aibox.harnesses is order [claude, opencode], codex disabled", reqs="HS-114")
-        cust = c.json("spec/workspace-customization/v1/schemas/customization.schema.json", base="repo")
+        cust = c.json("docs/specs/workspace-customization/v1/schemas/customization.schema.json", base="repo")
         t.eq(js.validate(aib, cust)[:4], [], "customizations.aibox validates against the customization schema", reqs="HS-114")
         names = comment_names(cust)
         ref = repo / "examples/customized/.devcontainer/devcontainer.json"
@@ -312,4 +312,4 @@ def j_hs_08(t: T) -> None:
     t.eq(m.group(1) if m else None, "aibox inspect --context local --project examples/harnesses --format json", "the V1-10 demo run inspects examples/harnesses", reqs="HS-115")
     for rel in ("scripts/spec/spec_paths.py", "scripts/spec/paths.mjs"):
         txt = (repo / rel).read_text()
-        t.check("spec/harness-state/v2" in txt, f"{rel} registers harness-state/v2", reqs="HS-115")
+        t.check("docs/specs/harness-state/v2" in txt, f"{rel} registers harness-state/v2", reqs="HS-115")

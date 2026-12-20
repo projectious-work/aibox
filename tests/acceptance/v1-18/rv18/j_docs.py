@@ -139,7 +139,7 @@ def j17(t: T) -> None:
         low = norm(gh).lower()
         t.check("gh auth setup-git" in low and re.search(r"user step|you run|run it yourself|yourself", low) is not None, "`gh auth setup-git` is shown as a step the user takes", reqs="RV-103")
         t.check(not re.search(r"new (credential )?mode|aibox (runs|performs) .*setup-git", low), "the page adds no credential mode", reqs="RV-103")
-        modes = c.ext("spec/credential-transfer/v2/interfaces.json") if False else None
+        modes = c.ext("docs/specs/credential-transfer/v2/interfaces.json") if False else None
     with t.case("the shown commands behave as written"):
         w = Rv(t, delta=True, label="j17")
         r = w.repo("basic")

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Write the goldens of spec/workspace-theme/v1/fixtures from workspace_theme_reference.py (J-TH-01).
+"""Write the goldens of docs/specs/workspace-theme/v1/fixtures from workspace_theme_reference.py (J-TH-01).
 
 Usage: build-theme-goldens.py [--check]
 """

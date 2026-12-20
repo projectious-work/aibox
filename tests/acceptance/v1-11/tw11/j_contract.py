@@ -72,7 +72,7 @@ def j01(t: T) -> None:
     for case in c.fixture("keymap/variants.json"):
         t.eq(c.validate("keymap", case["bindings"]), [], f"keymap variant {case['id']} validates", reqs="TW-070")
     for rel in idx["valid"].get("managedEntries", []):
-        hs = repo / "spec/harness-state/v2/schemas/managed-entries.schema.json"
+        hs = repo / "docs/specs/harness-state/v2/schemas/managed-entries.schema.json"
         if hs.exists():
             errs = jschema.validate(json.loads((c.spec / rel).read_text()), json.loads(hs.read_text()), repo)
             t.eq(errs[:3], [], f"{rel} validates against harness-state@v2 managed-entries", reqs="TW-138")
@@ -88,7 +88,7 @@ def j01(t: T) -> None:
     for s in c.interfaces["v0Mapping"]["sources"]:
         t.check(os.path.basename(s) in srcs or s in srcs, f"v0Mapping source {s} appears in the inventory", reqs="TW-005")
     # hookWiring = document minus harness-state@v2 supported events (TW-139)
-    hs_if = c.json("spec/harness-state/v2/interfaces.json", base="repo")
+    hs_if = c.json("docs/specs/harness-state/v2/interfaces.json", base="repo")
     supported = {h: set(v["events"]) for h, v in hs_if["hooks"]["supported"].items()}
     doc = c.fixture("managed/aibox-attention.entries.json")
     events: dict[str, set] = {}
@@ -129,8 +129,8 @@ def j01(t: T) -> None:
         if r.exit is None or (r.exit != 0 and "origin/main" in r.err and "unknown revision" in r.err):
             t.missing("origin/main", "check-specs needs the base ref; fetch origin", reqs="TW-001")
         else:
-            bad = [ln for ln in (r.out + r.err).splitlines() if "spec/terminal-workspace/" in ln and re.search(r"error", ln, re.I)]
-            t.eq(bad[:5], [], "check-specs reports no error under spec/terminal-workspace/ (the 91 errors of two other specs are upstream)", reqs="TW-001", result=r)
+            bad = [ln for ln in (r.out + r.err).splitlines() if "docs/specs/terminal-workspace/" in ln and re.search(r"error", ln, re.I)]
+            t.eq(bad[:5], [], "check-specs reports no error under docs/specs/terminal-workspace/ (the 91 errors of two other specs are upstream)", reqs="TW-001", result=r)
 
 
 DOC_ROOT = "docs-site"
@@ -234,7 +234,7 @@ def j23(t: T) -> None:
                 if not t.tools.aibox_harness:
                     t.missing("--aibox-harness", "the merge example runs the shipped aibox-harness", reqs="TW-274")
                     continue
-                src = repo / "spec/terminal-workspace/v3/fixtures/managed/aibox-attention.entries.json"
+                src = repo / "docs/specs/terminal-workspace/v3/fixtures/managed/aibox-attention.entries.json"
                 argv = [home.exe("aibox-harness"), *argv[1:]]
                 argv = [src.as_posix() if a.startswith("/usr/local/share/aibox/") else a for a in argv]
                 argv = [a.replace("<featureVersion>", home.exe_version()) for a in argv]

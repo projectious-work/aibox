@@ -150,7 +150,7 @@ def main(argv) -> int:
         tools = Tools(repo=repo, work=work, aibox=exe_or_none(a.aibox), aibox_audio=exe_or_none(a.aibox_audio),
                       aibox_audio_test=exe_or_none(a.aibox_audio_test), go=go, hugo=hugo, uv=a.uv or which("uv"),
                       strace=which("strace"), unshare=which("unshare"))
-        summary["frozenInputs"] = c.freeze_problems() if (c.spec / "FREEZE.sha256").is_file() else {"missing": ["spec/audio-bridge/v1/FREEZE.sha256"], "changed": []}
+        summary["frozenInputs"] = c.freeze_problems() if (c.spec / "FREEZE.sha256").is_file() else {"missing": ["docs/specs/audio-bridge/v1/FREEZE.sha256"], "changed": []}
         for jid in (a.journey or offline):
             jd = REGISTRY[jid]
             rec = run_journey(jd, tools, covers.get(jid) or jd.docstring_reqs)

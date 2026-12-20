@@ -1,7 +1,7 @@
 """Contract checks of operator-interface@v1 (V1-09): schemas, fixtures, goldens, log windows, parity cases, traceability."""
 import json, re, hashlib, os
 from jsonschema import Draft202012Validator, FormatChecker
-from spec_paths import OPERATOR_INTERFACE as root, ENVIRONMENT_LIFECYCLE as LC, SETTINGS_AND_LOGGING as SL, REPO
+from spec_paths import frozen_path, OPERATOR_INTERFACE as root, ENVIRONMENT_LIFECYCLE as LC, SETTINGS_AND_LOGGING as SL, REPO
 import operator_interface_reader as oi_reader
 
 def run(root=root, v2=False):
@@ -61,7 +61,7 @@ def run(root=root, v2=False):
     # ---- error codes: agreement with the schema, operation-core and environment-lifecycle
     codes = iface["errors"]["codes"]
     assert set(codes) == set(sch["operation-result.schema.json"]["properties"]["error"]["properties"]["code"]["enum"])
-    oc = load(REPO / "spec/operation-core/v1/interfaces.json")["errors"]["codes"]
+    oc = load(REPO / "docs/specs/operation-core/v1/interfaces.json")["errors"]["codes"]
     lcc = load(LC / "interfaces.json")["errors"]["codes"]
     diff = iface["errors"]["differsFromLifecycle"]
     ctr = iface["errors"]["origin"]
@@ -137,7 +137,7 @@ def run(root=root, v2=False):
     assert pc["p19"]["compareMessage"] is False
     for bad in ("approval.path", "approval.grantId", "startedAt", "finishedAt", "actors.initiator (cli"):
         assert bad not in iface["parity"]["record"], bad
-    assert "docs/adr/0005-" in iface["cli"]["adr"] and "0004" not in json.dumps(iface) + text("requirements.md") + text("overview.md")
+    assert "docs/adr/0005-" in iface["cli"]["adr"] and "0004" not in json.dumps(iface) + text("requirements.md") + text("overview.md")  # standards-v3-paths: keep (frozen text names docs/adr/)
     assert iface["docs"]["examples"][1].endswith("--log-file demo.log --format json") and "/tmp/" not in json.dumps(iface["docs"]["examples"])
     assert "transport" in iface["protocol"]["messageLimit"] and "mcp.Transport" in iface["protocol"]["messageLimit"]["transport"]
     # ---- store: goldens regenerated from the sources by the stated rules
@@ -203,16 +203,16 @@ def run(root=root, v2=False):
     # shipped sets
     sh = iface["store"]["shipped"]
     if ver == "v4":
-        gc = load(REPO / "spec/guidance/v1/fixtures/catalog.golden.json")
+        gc = load(REPO / "docs/specs/guidance/v1/fixtures/catalog.golden.json")
         assert sh["guides"] == {g["id"]: g["source"] for g in gc["guides"]} and sh["templates"] == {t["id"]: t["source"] for t in gc["templates"]}, "store.shipped is the catalog of guidance@v1"
         assert iface["store"]["guideSectionExempt"] == ["processkit"]
     else:
         assert set(sh["guides"]) == {"start", "operations", "authority", "lifecycle"} and set(sh["templates"]) == {"minimal", "curated"}
     assert all(p.startswith("docs-site/content/docs/guides/") for p in sh["guides"].values())
     for n, p in sh["schemas"].items():
-        f = REPO / p; assert f.is_file(), p
+        f = frozen_path(p); assert f.is_file(), p
         assert f.stat().st_size <= iface["resources"]["limits"]["schemaBytes"], p
-    assert sh["schemas"]["read-logs-result"] == "spec/operator-interface/%s/schemas/operation-result.schema.json" % ver
+    assert sh["schemas"]["read-logs-result"] == "spec/operator-interface/%s/schemas/operation-result.schema.json" % ver  # standards-v3-paths: keep (frozen text)
     reserved = {x for k, v in iface["store"]["reserved"].items() if k != "V1-16 templates" for x in v}
     assert not (reserved & set(sh["guides"]))
     # ---- registries
@@ -276,7 +276,7 @@ def run(root=root, v2=False):
             else:
                 for f in sc["files"]: assert (root / f).is_file(), f
         if s.startswith("tw:"):
-            sc = load(REPO / ("spec/terminal-workspace/v2" if ver in ("v3", "v4") else "spec/terminal-workspace/v1") / "fixtures/scenarios" / f"{s[3:]}.json"); assert sc["id"] == "tw-" + s[3:], s
+            sc = load(REPO / ("docs/specs/terminal-workspace/v2" if ver in ("v3", "v4") else "docs/specs/terminal-workspace/v1") / "fixtures/scenarios" / f"{s[3:]}.json"); assert sc["id"] == "tw-" + s[3:], s
         assert s == "none" or s.split(":")[0] in ("oi", "lc", "tw"), ("unknown scenario prefix", c["id"], s)
         if s.startswith("lc:"):
             sc = load(lcdir / f"{s[3:]}.json")
@@ -347,7 +347,7 @@ def run(root=root, v2=False):
     if v2:
         prev = {"v4": "v3", "v3": "v2"}.get(ver, "v1")
         assert meta["supersedes"] == "operator-interface@" + prev and meta["version"] == int(ver[1:])
-        v1root = REPO / "spec/operator-interface" / prev
+        v1root = REPO / "docs/specs/operator-interface" / prev
         names = lambda r: {str(p.relative_to(r)) for p in r.rglob("*") if p.is_file() and p.name != "FREEZE.sha256"}
         changed = {n for n in names(root) | names(v1root) if n != "CHANGES.md" and (not (root / n).exists() or not (v1root / n).exists() or (root / n).read_bytes() != (v1root / n).read_bytes())}
         listed = text("CHANGES.md")

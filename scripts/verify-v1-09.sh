@@ -3,7 +3,7 @@
 # freeze tag), Go format/vet/tests (also with -race), the static build, a black-box smoke of the built binary
 # that needs no container engine and no project (the default `mcp serve` context is knowledge: it answers
 # initialize and reads aibox://product/v1 over standard input and output, and `aibox help` lists logs), the
-# specification, schema and fixture checks (no error for a path under spec/operator-interface/), the lifecycle
+# specification, schema and fixture checks (no error for a path under docs/specs/operator-interface/), the lifecycle
 # documentation check and the v1 Hugo build, then the V1-08 gate (which runs V1-06 and V1-07). It runs in
 # localhost/aibox-docs-build:go1.27.0.
 # The V1-09 acceptance suite (tests/acceptance/v1-09, offline journeys J-OI-01..J-OI-27 with fake executables
@@ -12,6 +12,7 @@
 # this gate. Pass the acceptance run's summary.json with --acceptance-summary to record its counts; the summary
 # must name the binary and the commit this gate built.
 set -euo pipefail
+source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/lib/frozen-spec.sh"
 
 acceptance_summary=""
 if [[ "${1:-}" == "--acceptance-summary" && -n "${2:-}" ]]; then
@@ -35,12 +36,9 @@ started_at="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
 contract_tag=spec/operator-interface/v3
 
 # The frozen contract is unchanged: its checksum list and the freeze tag.
-(cd spec/operator-interface/v3 && sha256sum --quiet -c FREEZE.sha256)
+(cd docs/specs/operator-interface/v3 && sha256sum --quiet -c FREEZE.sha256)
 contract_commit="$(git rev-parse "$contract_tag^{commit}")"
-if [[ -n "$(git diff --name-only "$contract_tag" HEAD -- spec/operator-interface/v3)" ]]; then
-  printf 'spec/operator-interface/v3 differs from the tag %s.\n' "$contract_tag" >&2
-  exit 1
-fi
+frozen_spec_unchanged "$contract_tag" operator-interface/v3 || exit 1
 
 unformatted="$(gofmt -l cmd internal)"
 if [[ -n "$unformatted" ]]; then
@@ -110,9 +108,9 @@ node scripts/spec/render-devcontainer-examples.mjs --check
 # check-specs reports 91 upstream errors in environment-lifecycle/v2 and harness-state/v2 (overview.md, "Known upstream
 # defects"); this version must add none (J-OI-01): fail on any line that names a path of this specification.
 python3 .standards/standards.py check-specs --base origin/main > "$evidence_dir/check-specs.txt" 2>&1 || true
-if grep -q 'spec/operator-interface' "$evidence_dir/check-specs.txt"; then
-  printf 'check-specs reports an error for spec/operator-interface:\n' >&2
-  grep 'spec/operator-interface' "$evidence_dir/check-specs.txt" >&2
+if grep -q 'docs/specs/operator-interface' "$evidence_dir/check-specs.txt"; then
+  printf 'check-specs reports an error for docs/specs/operator-interface:\n' >&2
+  grep 'docs/specs/operator-interface' "$evidence_dir/check-specs.txt" >&2
   exit 1
 fi
 
@@ -172,10 +170,10 @@ const evidence = {
     protocolVersion: smoke.initialize.protocolVersion, context: smoke.product.context},
   documentation: {command: './scripts/build-docs.sh', pages, result: 'passed', check: 'scripts/spec/check-lifecycle-docs.mjs'},
   v0: {current: true, check: `no change under cli/ or images/ since ${v1Base}`},
-  checks: ['FREEZE.sha256 and no change to spec/operator-interface/v3 since its tag', 'gofmt -l', 'go vet ./...',
+  checks: ['FREEZE.sha256 and no change to docs/specs/operator-interface/v3 since its tag', 'gofmt -l', 'go vet ./...',
     'go test ./...', 'go test -race ./...', 'go mod verify', 'static Linux build and macOS arm64 cross build',
     'default mcp serve context knowledge: initialize and product resource through the binary; help lists logs',
-    'specification, schema and fixture checks', 'check-specs reports no error under spec/operator-interface',
+    'specification, schema and fixture checks', 'check-specs reports no error under docs/specs/operator-interface',
     'Draft 2020-12 fixtures', 'example checks', 'v1 Hugo build and lifecycle documentation check',
     'V1-08 gate (with V1-06 and V1-07)', 'git diff --check', 'no v0 source change'],
   notRun: ['offline journeys J-OI-01..J-OI-27 (tests/acceptance/v1-09, separate track; J-OI-25 runs the interface documentation checks)',

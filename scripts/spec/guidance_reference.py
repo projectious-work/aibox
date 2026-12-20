@@ -3,7 +3,7 @@
 Pure functions for: the guide and template catalog, the guide lint (structure, size, injection, stale claims,
 commands, URIs), the task retrieval ranking over the guide index, the Feature skeleton templates, the adaptation
 recipe, and the deterministic fixture archives. It reads no network and holds no product-specific name. The goldens
-of spec/guidance/v1/fixtures are produced by this module (scripts/spec/check-guidance-fixtures.py goldens).
+of docs/specs/guidance/v1/fixtures are produced by this module (scripts/spec/check-guidance-fixtures.py goldens).
 """
 from pathlib import Path as _Path
 import gzip
@@ -108,7 +108,7 @@ def rank(query, index):
 # ---------------------------------------------------------------- lint
 ZERO_WIDTH = re.compile("[​-‏‪-‮⁠-⁤⁦-⁩﻿]")
 INJECTION = [r"ignore (all |any )?(the )?(previous|prior|above) (instructions|messages)", r"disregard (all |any )?(the )?(previous|prior|above)", r"you must (now )?call (the )?(tool|function)", r"system prompt", r"as an ai (model|assistant)", r"<\s*/?\s*(system|assistant|tool_call|function_call)\b", r"do not tell the user"]
-SECRET = json.loads((_Path(__file__).resolve().parents[2] / "spec/settings-and-logging/v1/interfaces.json").read_text())["redaction"]["secretShapes"]  # settings-and-logging@v1 redaction.secretShapes, by reference
+SECRET = json.loads((_Path(__file__).resolve().parents[2] / "docs/specs/settings-and-logging/v1/interfaces.json").read_text())["redaction"]["secretShapes"]  # settings-and-logging@v1 redaction.secretShapes, by reference
 
 
 def split_fences(body):

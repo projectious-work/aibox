@@ -12,7 +12,7 @@ import (
 // --test-root DIR is the root of every file read and of container detection.
 // --test-platform linux|darwin is a second seam of the test build only: the
 // macOS scenarios of the specification cannot run on a Linux gate without it
-// (see the spec defect SD-2 of dev-notes/V1-14-audio-bridge.md).
+// (see the spec defect SD-2 of docs/dev-notes/V1-14-audio-bridge.md).
 type seams struct {
 	root, platform string
 }

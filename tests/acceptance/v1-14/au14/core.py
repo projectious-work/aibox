@@ -29,7 +29,7 @@ from . import schema as jschema
 
 SUITE = Path(__file__).resolve().parent.parent
 DEFAULT_REPO = SUITE.parent.parent.parent
-SPEC_REL = "spec/audio-bridge/v1"
+SPEC_REL = "docs/specs/audio-bridge/v1"
 SPEC_ID = "audio-bridge@v1"
 MAX_DETAIL = 900
 TIMEOUT = 120

@@ -272,7 +272,7 @@ def j_pk_05(t: T) -> None:
     # ---- roadmap.yaml and the path files
     road = c.json("roadmap.yaml", base="repo")
     word = d["roadmapWording"]
-    phase = next((p for g in road.get("groups", []) for p in g.get("phases", []) if p.get("id") == "V1-15"), None)
+    phase = next((p for g in road.get("groups", []) for p in g.get("items", []) if p.get("id") == "V1-15"), None)
     if t.check(phase is not None, "roadmap.yaml has the entry V1-15", reqs="PK-169"):
         for k in ("title", "summary", "docs"):
             t.eq(phase.get(k), word[k], f"roadmap.yaml V1-15 {k} equals roadmapWording", reqs="PK-169")
@@ -281,14 +281,15 @@ def j_pk_05(t: T) -> None:
     demo = (road.get("demos") or {}).get("V1-15")
     if t.check(isinstance(demo, dict), "roadmap.yaml has the V1-15 demo", reqs="PK-169"):
         run_cmd = re.sub(r"\s*\([^)]*\)\s*$", "", word["demoRun"])  # R-PK-7 (SPEC DEFECT SD-3): the parenthetical of roadmapWording.demoRun is a gloss, not part of the command
+        run_cmd = re.sub(r"(?<![\w./-])spec/(?=[a-z])", "docs/specs/", run_cmd)  # the frozen wording names the location before MIG-002; the roadmap names the file that exists
         t.eq(demo.get("run"), run_cmd, "the demo run is the inspect command of roadmapWording", reqs="PK-169")
         m = re.search(r"demo `expect`:\*\* (.+?)\.?\s*$", c.text("overview.md"), re.M)
         want = (m.group(1) if m else "").strip().rstrip(".")
         t.check(bool(want) and demo.get("expect", "").strip().rstrip(".").lower() == want.lower(), "the demo expect is the sentence of overview.md (Roadmap wording)", reqs="PK-169",
                 expected=want, actual=demo.get("expect"))
-    t.check("spec/processkit-integration/v1" in c.text("scripts/spec/spec_paths.py", base="repo") and "PROCESSKIT_INTEGRATION" in c.text("scripts/spec/spec_paths.py", base="repo"),
+    t.check("docs/specs/processkit-integration/v1" in c.text("scripts/spec/spec_paths.py", base="repo") and "PROCESSKIT_INTEGRATION" in c.text("scripts/spec/spec_paths.py", base="repo"),
             "scripts/spec/spec_paths.py registers the specification", reqs="PK-169")
-    t.check("spec/processkit-integration/v1" in c.text("scripts/spec/paths.mjs", base="repo"), "scripts/spec/paths.mjs registers the specification", reqs="PK-169")
+    t.check("docs/specs/processkit-integration/v1" in c.text("scripts/spec/paths.mjs", base="repo"), "scripts/spec/paths.mjs registers the specification", reqs="PK-169")
     # ---- product-description deltas
     delta_expect = {
         "docs/product/v1/05-acceptance.md": ["third-party Dev Container Feature", "aibox-harness merge", "fixture content Feature"],

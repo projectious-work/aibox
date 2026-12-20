@@ -244,7 +244,7 @@ def j_ct_04(t: T) -> None:
     check_global_claims(t, all_text, pages)
     with t.case("schemas hold no secret-bearing member (CT-006)"):
         files = sorted(glob.glob(str(repo / "schemas" / "**" / "*.json"), recursive=True))
-        files += [str(repo / "spec" / "workspace-customization" / "v1" / "schemas" / "customization.schema.json"),
+        files += [str(repo / "docs" / "specs" / "workspace-customization" / "v1" / "schemas" / "customization.schema.json"),
                   str(CONTRACT.sl / "schemas" / "process-settings.schema.json")]
         for f in files:
             if t.require_file(Path(f)):

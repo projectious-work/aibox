@@ -1,5 +1,8 @@
 # Specification layout migration
 
+> **Later move (#575, `MIG-002`).** The directory `spec/` moved to `docs/specs/`; every `spec/...` path in this
+> record is the path of the time. Tags such as `spec/<slug>/vN` keep their names. The table below is not rewritten.
+
 Issue #504 adopts the specification layout `spec/<slug>/vN/` from the company
 standards. The first step moved everything that is not a contract out of
 `spec/v1/`. Frozen specifications keep their original paths as historical

@@ -18,7 +18,7 @@ import sys
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
-spec = json.loads((REPO / "spec/processkit-integration/v1/interfaces.json").read_text())
+spec = json.loads((REPO / "docs/specs/processkit-integration/v1/interfaces.json").read_text())
 docs = spec["docs"]
 site = Path(sys.argv[1])
 problems = []

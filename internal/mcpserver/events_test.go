@@ -243,10 +243,10 @@ func TestProtocolErrorsAndKnowledgeIDsAreRedacted(t *testing.T) {
 func TestOutputSchemasAreTheFrozenContractFiles(t *testing.T) {
 	frozen := map[string][]byte{}
 	for name, path := range map[string]string{
-		"workspace": "../../spec/harness-state/v2/schemas/operation-result.schema.json",
-		"lifecycle": "../../spec/environment-lifecycle/v2/schemas/operation-result.schema.json",
-		"logs":      "../../spec/operator-interface/v3/schemas/operation-result.schema.json",
-		"local":     "../../spec/terminal-workspace/v3/schemas/local-operation-result.schema.json",
+		"workspace": "../../docs/specs/harness-state/v2/schemas/operation-result.schema.json",
+		"lifecycle": "../../docs/specs/environment-lifecycle/v2/schemas/operation-result.schema.json",
+		"logs":      "../../docs/specs/operator-interface/v3/schemas/operation-result.schema.json",
+		"local":     "../../docs/specs/terminal-workspace/v3/schemas/local-operation-result.schema.json",
 	} {
 		b, err := os.ReadFile(path)
 		if err != nil {

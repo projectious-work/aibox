@@ -41,7 +41,7 @@ def j20(t: T) -> None:
 
     The registries of `mcp serve --context local|knowledge|operator`, parity of the CLI and MCP results, and the
     helpers' process and network trace."""
-    oi = t.c.repo / "spec" / "operator-interface" / "v2" / "fixtures" / "registry"
+    oi = t.c.repo / "docs" / "specs" / "operator-interface" / "v2" / "fixtures" / "registry"
     gold = {c: json.loads((oi / f"{c}.json").read_text()) for c in ("local", "knowledge", "operator")}
     h = standard_home(t)
     write(h.root / "policy.json", json.dumps({"schemaVersion": "aibox.operator-policy/v1"}), 0o600)
