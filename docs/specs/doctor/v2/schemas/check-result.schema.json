@@ -1,0 +1,1298 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/projectious-work/aibox/blob/main/docs/specs/doctor/v2/schemas/check-result.schema.json",
+  "title": "doctor@v2 data of check_workspace and check_environment",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "findings",
+    "complete"
+  ],
+  "properties": {
+    "findings": {
+      "type": "array",
+      "maxItems": 765,
+      "items": {
+        "$ref": "#/$defs/finding"
+      }
+    },
+    "complete": {
+      "type": "boolean"
+    }
+  },
+  "$defs": {
+    "finding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "code",
+        "severity",
+        "status",
+        "message",
+        "source",
+        "observedAt",
+        "remediation"
+      ],
+      "properties": {
+        "code": {
+          "enum": [
+            "project.definition",
+            "project.build-inputs",
+            "project.legacy-v0",
+            "settings.resolve",
+            "settings.shadowed",
+            "customization.schema",
+            "feature.reference",
+            "feature.manifest",
+            "feature.options",
+            "feature.dependencies",
+            "feature.adaptation",
+            "feature.ownership",
+            "feature.lock",
+            "feature.lock-current",
+            "assets.mount-sources",
+            "audio.delegated",
+            "harness.launch_config_invalid",
+            "harness.harness_invalid_id",
+            "harness.harness_not_in_catalog",
+            "harness.launch_requested_not_installed",
+            "harness.installed_not_launched",
+            "harness.order_entry_disabled",
+            "harness.host_only_no_pane",
+            "harness.version_unsupported",
+            "harness.home_user_unknown",
+            "harness.home_not_persistent",
+            "harness.home_not_inspected",
+            "harness.home_read_only",
+            "harness.sensitive_request_present",
+            "harness.binary_missing",
+            "harness.binary_not_executable",
+            "harness.binary_version_mismatch",
+            "harness.home_copy_present",
+            "harness.runtime_endpoint_visible",
+            "workspace.markers",
+            "workspace.refresh-pending",
+            "feature.installed",
+            "diagnostics.resource-pressure",
+            "runtime.devcontainer-cli",
+            "runtime.engine",
+            "runtime.endpoint",
+            "environment.state",
+            "environment.drift",
+            "operation.records",
+            "credential.source"
+          ]
+        },
+        "severity": {
+          "enum": [
+            "error",
+            "warning",
+            "info"
+          ]
+        },
+        "status": {
+          "enum": [
+            "passed",
+            "failed",
+            "skipped",
+            "unavailable",
+            "not_authorized"
+          ]
+        },
+        "message": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512
+        },
+        "source": {
+          "type": "string",
+          "pattern": "^(layer:(built_in|system|user|project|env_file|environment|invocation|native_override)|probe:(fs|lock|registry|marker|engine|records))$"
+        },
+        "path": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512
+        },
+        "observedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "remediation": {
+          "type": "string",
+          "pattern": "^.+ Read the guide aibox://guides/v1/[a-z][a-z0-9]*(-[a-z0-9]+)* for the steps\\.$",
+          "maxLength": 512
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "code": {
+                "const": "project.definition"
+              }
+            },
+            "required": [
+              "code"
+            ]
+          },
+          "then": {
+            "properties": {
+              "severity": {
+                "const": "error"
+              },
+              "remediation": {
+                "const": "Create or repair the Dev Container definition so that it is one valid JSON-with-comments object. Read the guide aibox://guides/v1/doctor for the steps."
+              },
+              "message": {
+                "pattern": "^\\[(ok|delegated|malformed|missing|network_not_allowed|not_applicable|not_configured|not_in_container|not_object|not_visible|offline|prerequisite_failed|probe_failed|truncated|unreadable)\\] "
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "code": {
+                "const": "project.build-inputs"
+              }
+            },
+            "required": [
+              "code"
+            ]
+          },
+          "then": {
+            "properties": {
+              "severity": {
+                "const": "error"
+              },
+              "remediation": {
+                "const": "Add the Dockerfile or Compose file that the definition names, or remove the reference. Read the guide aibox://guides/v1/doctor for the steps."
+              },
+              "message": {
+                "pattern": "^\\[(ok|delegated|missing_compose|missing_context|missing_dockerfile|network_not_allowed|not_applicable|not_configured|not_in_container|not_visible|offline|prerequisite_failed|probe_failed|truncated)\\] "
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "code": {
+                "const": "project.legacy-v0"
+              }
+            },
+            "required": [
+              "code"
+            ]
+          },
+          "then": {
+            "properties": {
+              "severity": {
+                "const": "info"
+              },
+              "remediation": {
+                "const": "Keep the old v0 files in place; aibox v1 does not read them and does not change them. Read the guide aibox://guides/v1/doctor for the steps."
+              },
+              "message": {
+                "pattern": "^\\[(ok|delegated|network_not_allowed|not_applicable|not_configured|not_in_container|not_visible|offline|prerequisite_failed|present|probe_failed|truncated)\\] "
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "code": {
+                "const": "settings.resolve"
+              }
+            },
+            "required": [
+              "code"
+            ]
+          },
+          "then": {
+            "properties": {
+              "severity": {
+                "const": "error"
+              },
+              "remediation": {
+                "const": "Correct the named setting in the layer that the finding names, then run doctor again. Read the guide aibox://guides/v1/doctor for the steps."
+              },
+              "message": {
+                "pattern": "^\\[(ok|delegated|duplicate_key|invalid_value|malformed|missing_selected_file|network_not_allowed|no_home|not_applicable|not_configured|not_in_container|not_regular_file|not_visible|null_value|offline|path_escape|prerequisite_failed|probe_failed|relative_env_file|truncated|unauthorized_source|unknown_environment_name|unknown_key|unreadable|unsupported_version|usage_error)\\] "
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "code": {
+                "const": "settings.shadowed"
+              }
+            },
+            "required": [
+              "code"
+            ]
+          },
+          "then": {
+            "properties": {
+              "severity": {
+                "const": "info"
+              },
+              "remediation": {
+                "const": "No action is needed; remove the lower-layer value if it misleads you. Read the guide aibox://guides/v1/doctor for the steps."
+              },
+              "message": {
+                "pattern": "^\\[(ok|delegated|network_not_allowed|not_applicable|not_configured|not_in_container|not_visible|offline|prerequisite_failed|probe_failed|truncated)\\] "
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "code": {
+                "const": "customization.schema"
+              }
+            },
+            "required": [
+              "code"
+            ]
+          },
+          "then": {
+            "properties": {
+              "severity": {
+                "const": "error"
+              },
+              "remediation": {
+                "const": "Edit customizations.aibox so that it matches the published schema; remove the named member or fix its value. Read the guide aibox://guides/v1/doctor for the steps."
+              },
+              "message": {
+                "pattern": "^\\[(ok|delegated|invalid|network_not_allowed|not_applicable|not_configured|not_in_container|not_visible|offline|prerequisite_failed|probe_failed|truncated)\\] "
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "code": {
+                "const": "feature.reference"
+              }
+            },
+            "required": [
+              "code"
+            ]
+          },
+          "then": {
+            "properties": {
+              "severity": {
+                "const": "error"
+              },
+              "remediation": {
+                "const": "Write each Feature reference as a registry reference or as a ./ path below the .devcontainer directory, and create the named directory. Read the guide aibox://guides/v1/features for the steps."
+              },
+              "message": {
+                "pattern": "^\\[(ok|delegated|invalid_reference|local_escape|local_missing|network_not_allowed|not_applicable|not_configured|not_in_container|not_visible|offline|prerequisite_failed|probe_failed|truncated)\\] "
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "code": {
+                "const": "feature.manifest"
+              }
+            },
+            "required": [
+              "code"
+            ]
+          },
+          "then": {
+            "properties": {
+              "severity": {
+                "const": "error"
+              },
+              "remediation": {
+                "const": "Give the project-local Feature a valid devcontainer-feature.json whose id equals its directory name and whose option defaults are in their enums. Read the guide aibox://guides/v1/features for the steps."
+              },
+              "message": {
+                "pattern": "^\\[(ok|default_outside_enum|delegated|id_mismatch|manifest_invalid|manifest_missing|network_not_allowed|not_applicable|not_configured|not_in_container|not_visible|offline|prerequisite_failed|probe_failed|truncated)\\] "
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "code": {
+                "const": "feature.options"
+              }
+            },
+            "required": [
+              "code"
+            ]
+          },
+          "then": {
+            "properties": {
+              "severity": {
+                "const": "error"
+              },
+              "remediation": {
+                "const": "Set only the options that the Feature declares, with a value of the declared type and one of the declared enum values. Read the guide aibox://guides/v1/tools for the steps."
+              },
+              "message": {
+                "pattern": "^\\[(ok|delegated|network_not_allowed|not_applicable|not_configured|not_in_container|not_visible|offline|prerequisite_failed|probe_failed|truncated|unknown_option|value_outside_enum|wrong_type)\\] "
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "code": {
+                "const": "feature.dependencies"
+              }
+            },
+            "required": [
+              "code"
+            ]
+          },
+          "then": {
+            "properties": {
+              "severity": {
+                "const": "error"
+              },
+              "remediation": {
+                "const": "Point each dependsOn entry at a registry reference or at a ./ Feature that exists, and remove cycles. Read the guide aibox://guides/v1/adapt-feature for the steps."
+              },
+              "message": {
+                "pattern": "^\\[(ok|cycle|delegated|invalid_reference|local_missing|network_not_allowed|not_applicable|not_configured|not_in_container|not_visible|offline|prerequisite_failed|probe_failed|truncated)\\] "
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "code": {
+                "const": "feature.adaptation"
+              }
+            },
+            "required": [
+              "code"
+            ]
+          },
+          "then": {
+            "properties": {
+              "severity": {
+                "const": "error"
+              },
+              "remediation": {
+                "const": "Make the version list in lib/catalog.sh, the enum in devcontainer-feature.json and the pinned digests in install.sh agree for every version and architecture. Read the guide aibox://guides/v1/adapt-feature for the steps."
+              },
+              "message": {
+                "pattern": "^\\[(ok|catalog_enum_mismatch|default_not_listed|delegated|digest_malformed|digest_missing|network_not_allowed|not_applicable|not_configured|not_in_container|not_visible|offline|prerequisite_failed|probe_failed|truncated)\\] "
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "code": {
+                "const": "feature.ownership"
+              }
+            },
+            "required": [
+              "code"
+            ]
+          },
+          "then": {
+            "properties": {
+              "severity": {
+                "const": "info"
+              },
+              "remediation": {
+                "const": "Replace the generated-file header of your copy with a note that you own the file now. Read the guide aibox://guides/v1/adapt-feature for the steps."
+              },
+              "message": {
+                "pattern": "^\\[(ok|delegated|generated_header|network_not_allowed|not_applicable|not_configured|not_in_container|not_visible|offline|prerequisite_failed|probe_failed|truncated)\\] "
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "code": {
+                "const": "feature.lock"
+              }
+            },
+            "required": [
+              "code"
+            ]
+          },
+          "then": {
+            "properties": {
+              "severity": {
+                "const": "warning"
+              },
+              "remediation": {
+                "const": "Create or refresh the Feature lock file with the pinned Dev Container CLI, review it, and commit it. Read the guide aibox://guides/v1/features for the steps."
+              },
+              "message": {
+                "pattern": "^\\[(ok|delegated|digest_mismatch|entry_missing|entry_stale|lock_malformed|lock_missing|network_not_allowed|not_applicable|not_configured|not_in_container|not_visible|offline|prerequisite_failed|probe_failed|truncated)\\] "
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "code": {
+                "const": "feature.lock-current"
+              }
+            },
+            "required": [
+              "code"
+            ]
+          },
+          "then": {
+            "properties": {
+              "severity": {
+                "const": "warning"
+              },
+              "remediation": {
+                "const": "Review the changed registry digest and refresh the Feature lock file if you accept it. Read the guide aibox://guides/v1/features for the steps."
+              },
+              "message": {
+                "pattern": "^\\[(ok|delegated|digest_changed|network_not_allowed|not_applicable|not_configured|not_in_container|not_visible|offline|prerequisite_failed|probe_failed|registry_auth_required|registry_unreachable|truncated)\\] "
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "code": {
+                "const": "assets.mount-sources"
+              }
+            },
+            "required": [
+              "code"
+            ]
+          },
+          "then": {
+            "properties": {
+              "severity": {
+                "const": "warning"
+              },
+              "remediation": {
+                "const": "Create the missing source path of the mount, or remove the mount from the definition. Read the guide aibox://guides/v1/doctor for the steps."
+              },
+              "message": {
+                "pattern": "^\\[(ok|delegated|network_not_allowed|not_applicable|not_configured|not_in_container|not_visible|offline|prerequisite_failed|probe_failed|source_missing|truncated)\\] "
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "code": {
+                "const": "audio.delegated"
+              }
+            },
+            "required": [
+              "code"
+            ]
+          },
+          "then": {
+            "properties": {
+              "severity": {
+                "const": "info"
+              },
+              "remediation": {
+                "const": "Run the audio checks of the audio helper inside the workspace; doctor reads no audio device. Read the guide aibox://guides/v1/audio for the steps."
+              },
+              "message": {
+                "pattern": "^\\[(ok|delegated|network_not_allowed|not_applicable|not_configured|not_in_container|not_visible|offline|prerequisite_failed|probe_failed|truncated)\\] "
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "code": {
+                "const": "harness.launch_config_invalid"
+              }
+            },
+            "required": [
+              "code"
+            ]
+          },
+          "then": {
+            "properties": {
+              "severity": {
+                "const": "warning"
+              },
+              "remediation": {
+                "const": "The harnesses section does not match its schema and was ignored. See the harness guide for the exact edit. Read the guide aibox://guides/v1/harnesses for the steps."
+              },
+              "message": {
+                "pattern": "^\\[(ok|delegated|network_not_allowed|not_applicable|not_configured|not_in_container|not_visible|offline|prerequisite_failed|probe_failed|reported|truncated)\\] "
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "code": {
+                "const": "harness.harness_invalid_id"
+              }
+            },
+            "required": [
+              "code"
+            ]
+          },
+          "then": {
+            "properties": {
+              "severity": {
+                "const": "warning"
+              },
+              "remediation": {
+                "const": "An identifier in the harness order or launch list is not valid. See the harness guide for the exact edit. Read the guide aibox://guides/v1/harnesses for the steps."
+              },
+              "message": {
+                "pattern": "^\\[(ok|delegated|network_not_allowed|not_applicable|not_configured|not_in_container|not_visible|offline|prerequisite_failed|probe_failed|reported|truncated)\\] "
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "code": {
+                "const": "harness.harness_not_in_catalog"
+              }
+            },
+            "required": [
+              "code"
+            ]
+          },
+          "then": {
+            "properties": {
+              "severity": {
+                "const": "warning"
+              },
+              "remediation": {
+                "const": "A harness identifier is valid but is not in the catalog. See the harness guide for the exact edit. Read the guide aibox://guides/v1/harnesses for the steps."
+              },
+              "message": {
+                "pattern": "^\\[(ok|delegated|network_not_allowed|not_applicable|not_configured|not_in_container|not_visible|offline|prerequisite_failed|probe_failed|reported|truncated)\\] "
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "code": {
+                "const": "harness.launch_requested_not_installed"
+              }
+            },
+            "required": [
+              "code"
+            ]
+          },
+          "then": {
+            "properties": {
+              "severity": {
+                "const": "warning"
+              },
+              "remediation": {
+                "const": "A requested harness has no selected Feature. See the harness guide for the exact edit. Read the guide aibox://guides/v1/harnesses for the steps."
+              },
+              "message": {
+                "pattern": "^\\[(ok|delegated|network_not_allowed|not_applicable|not_configured|not_in_container|not_visible|offline|prerequisite_failed|probe_failed|reported|truncated)\\] "
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "code": {
+                "const": "harness.installed_not_launched"
+              }
+            },
+            "required": [
+              "code"
+            ]
+          },
+          "then": {
+            "properties": {
+              "severity": {
+                "const": "info"
+              },
+              "remediation": {
+                "const": "A harness Feature is selected but not requested. See the harness guide for the exact edit. Read the guide aibox://guides/v1/harnesses for the steps."
+              },
+              "message": {
+                "pattern": "^\\[(ok|delegated|network_not_allowed|not_applicable|not_configured|not_in_container|not_visible|offline|prerequisite_failed|probe_failed|reported|truncated)\\] "
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "code": {
+                "const": "harness.order_entry_disabled"
+              }
+            },
+            "required": [
+              "code"
+            ]
+          },
+          "then": {
+            "properties": {
+              "severity": {
+                "const": "info"
+              },
+              "remediation": {
+                "const": "A harness is in the order with enabled false. See the harness guide for the exact edit. Read the guide aibox://guides/v1/harnesses for the steps."
+              },
+              "message": {
+                "pattern": "^\\[(ok|delegated|network_not_allowed|not_applicable|not_configured|not_in_container|not_visible|offline|prerequisite_failed|probe_failed|reported|truncated)\\] "
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "code": {
+                "const": "harness.host_only_no_pane"
+              }
+            },
+            "required": [
+              "code"
+            ]
+          },
+          "then": {
+            "properties": {
+              "severity": {
+                "const": "info"
+              },
+              "remediation": {
+                "const": "A host-only harness never has a pane. See the harness guide for the exact edit. Read the guide aibox://guides/v1/harnesses for the steps."
+              },
+              "message": {
+                "pattern": "^\\[(ok|delegated|network_not_allowed|not_applicable|not_configured|not_in_container|not_visible|offline|prerequisite_failed|probe_failed|reported|truncated)\\] "
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "code": {
+                "const": "harness.version_unsupported"
+              }
+            },
+            "required": [
+              "code"
+            ]
+          },
+          "then": {
+            "properties": {
+              "severity": {
+                "const": "warning"
+              },
+              "remediation": {
+                "const": "The harness version option is not the pinned version. See the harness guide for the exact edit. Read the guide aibox://guides/v1/harnesses for the steps."
+              },
+              "message": {
+                "pattern": "^\\[(ok|delegated|network_not_allowed|not_applicable|not_configured|not_in_container|not_visible|offline|prerequisite_failed|probe_failed|reported|truncated)\\] "
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "code": {
+                "const": "harness.home_user_unknown"
+              }
+            },
+            "required": [
+              "code"
+            ]
+          },
+          "then": {
+            "properties": {
+              "severity": {
+                "const": "info"
+              },
+              "remediation": {
+                "const": "The definition names no valid remote or container user. See the harness guide for the exact edit. Read the guide aibox://guides/v1/harnesses for the steps."
+              },
+              "message": {
+                "pattern": "^\\[(ok|delegated|network_not_allowed|not_applicable|not_configured|not_in_container|not_visible|offline|prerequisite_failed|probe_failed|reported|truncated)\\] "
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "code": {
+                "const": "harness.home_not_persistent"
+              }
+            },
+            "required": [
+              "code"
+            ]
+          },
+          "then": {
+            "properties": {
+              "severity": {
+                "const": "warning"
+              },
+              "remediation": {
+                "const": "No mount persists the home directory. See the harness guide for the exact edit. Read the guide aibox://guides/v1/harnesses for the steps."
+              },
+              "message": {
+                "pattern": "^\\[(ok|delegated|network_not_allowed|not_applicable|not_configured|not_in_container|not_visible|offline|prerequisite_failed|probe_failed|reported|truncated)\\] "
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "code": {
+                "const": "harness.home_not_inspected"
+              }
+            },
+            "required": [
+              "code"
+            ]
+          },
+          "then": {
+            "properties": {
+              "severity": {
+                "const": "info"
+              },
+              "remediation": {
+                "const": "The home mount cannot be read from a Compose definition. See the harness guide for the exact edit. Read the guide aibox://guides/v1/harnesses for the steps."
+              },
+              "message": {
+                "pattern": "^\\[(ok|delegated|network_not_allowed|not_applicable|not_configured|not_in_container|not_visible|offline|prerequisite_failed|probe_failed|reported|truncated)\\] "
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "code": {
+                "const": "harness.home_read_only"
+              }
+            },
+            "required": [
+              "code"
+            ]
+          },
+          "then": {
+            "properties": {
+              "severity": {
+                "const": "warning"
+              },
+              "remediation": {
+                "const": "The home mount is read-only. See the harness guide for the exact edit. Read the guide aibox://guides/v1/harnesses for the steps."
+              },
+              "message": {
+                "pattern": "^\\[(ok|delegated|network_not_allowed|not_applicable|not_configured|not_in_container|not_visible|offline|prerequisite_failed|probe_failed|reported|truncated)\\] "
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "code": {
+                "const": "harness.sensitive_request_present"
+              }
+            },
+            "required": [
+              "code"
+            ]
+          },
+          "then": {
+            "properties": {
+              "severity": {
+                "const": "warning"
+              },
+              "remediation": {
+                "const": "The definition asks for sensitive delivery. See the harness guide for the exact edit. Read the guide aibox://guides/v1/harnesses for the steps."
+              },
+              "message": {
+                "pattern": "^\\[(ok|delegated|network_not_allowed|not_applicable|not_configured|not_in_container|not_visible|offline|prerequisite_failed|probe_failed|reported|truncated)\\] "
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "code": {
+                "const": "harness.binary_missing"
+              }
+            },
+            "required": [
+              "code"
+            ]
+          },
+          "then": {
+            "properties": {
+              "severity": {
+                "const": "warning"
+              },
+              "remediation": {
+                "const": "A selected harness executable is absent. See the harness guide for the exact edit. Read the guide aibox://guides/v1/harnesses for the steps."
+              },
+              "message": {
+                "pattern": "^\\[(ok|delegated|network_not_allowed|not_applicable|not_configured|not_in_container|not_visible|offline|prerequisite_failed|probe_failed|reported|truncated)\\] "
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "code": {
+                "const": "harness.binary_not_executable"
+              }
+            },
+            "required": [
+              "code"
+            ]
+          },
+          "then": {
+            "properties": {
+              "severity": {
+                "const": "warning"
+              },
+              "remediation": {
+                "const": "A harness executable is not an executable regular file. See the harness guide for the exact edit. Read the guide aibox://guides/v1/harnesses for the steps."
+              },
+              "message": {
+                "pattern": "^\\[(ok|delegated|network_not_allowed|not_applicable|not_configured|not_in_container|not_visible|offline|prerequisite_failed|probe_failed|reported|truncated)\\] "
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "code": {
+                "const": "harness.binary_version_mismatch"
+              }
+            },
+            "required": [
+              "code"
+            ]
+          },
+          "then": {
+            "properties": {
+              "severity": {
+                "const": "warning"
+              },
+              "remediation": {
+                "const": "A harness reports a version other than its pin. See the harness guide for the exact edit. Read the guide aibox://guides/v1/harnesses for the steps."
+              },
+              "message": {
+                "pattern": "^\\[(ok|delegated|network_not_allowed|not_applicable|not_configured|not_in_container|not_visible|offline|prerequisite_failed|probe_failed|reported|truncated)\\] "
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "code": {
+                "const": "harness.home_copy_present"
+              }
+            },
+            "required": [
+              "code"
+            ]
+          },
+          "then": {
+            "properties": {
+              "severity": {
+                "const": "info"
+              },
+              "remediation": {
+                "const": "A file named like a harness executable exists in the home bin directory. See the harness guide for the exact edit. Read the guide aibox://guides/v1/harnesses for the steps."
+              },
+              "message": {
+                "pattern": "^\\[(ok|delegated|network_not_allowed|not_applicable|not_configured|not_in_container|not_visible|offline|prerequisite_failed|probe_failed|reported|truncated)\\] "
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "code": {
+                "const": "harness.runtime_endpoint_visible"
+              }
+            },
+            "required": [
+              "code"
+            ]
+          },
+          "then": {
+            "properties": {
+              "severity": {
+                "const": "warning"
+              },
+              "remediation": {
+                "const": "A container runtime endpoint is visible inside the workspace. See the harness guide for the exact edit. Read the guide aibox://guides/v1/harnesses for the steps."
+              },
+              "message": {
+                "pattern": "^\\[(ok|delegated|network_not_allowed|not_applicable|not_configured|not_in_container|not_visible|offline|prerequisite_failed|probe_failed|reported|truncated)\\] "
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "code": {
+                "const": "workspace.markers"
+              }
+            },
+            "required": [
+              "code"
+            ]
+          },
+          "then": {
+            "properties": {
+              "severity": {
+                "const": "warning"
+              },
+              "remediation": {
+                "const": "Rebuild the workspace so that the Feature markers appear, then run doctor again. Read the guide aibox://guides/v1/tmux-header for the steps."
+              },
+              "message": {
+                "pattern": "^\\[(ok|delegated|marker_incompatible|marker_missing|network_not_allowed|not_applicable|not_configured|not_in_container|not_visible|offline|prerequisite_failed|probe_failed|truncated)\\] "
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "code": {
+                "const": "workspace.refresh-pending"
+              }
+            },
+            "required": [
+              "code"
+            ]
+          },
+          "then": {
+            "properties": {
+              "severity": {
+                "const": "warning"
+              },
+              "remediation": {
+                "const": "Run `aibox refresh` inside the workspace to render the managed files. Read the guide aibox://guides/v1/tmux-header for the steps."
+              },
+              "message": {
+                "pattern": "^\\[(ok|delegated|network_not_allowed|not_applicable|not_configured|not_in_container|not_rendered|not_visible|offline|prerequisite_failed|probe_failed|truncated)\\] "
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "code": {
+                "const": "feature.installed"
+              }
+            },
+            "required": [
+              "code"
+            ]
+          },
+          "then": {
+            "properties": {
+              "severity": {
+                "const": "warning"
+              },
+              "remediation": {
+                "const": "Rebuild the workspace so that the selected Feature is installed. Read the guide aibox://guides/v1/tools for the steps."
+              },
+              "message": {
+                "pattern": "^\\[(ok|delegated|network_not_allowed|not_applicable|not_configured|not_in_container|not_installed|not_visible|offline|prerequisite_failed|probe_failed|truncated)\\] "
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "code": {
+                "const": "diagnostics.resource-pressure"
+              }
+            },
+            "required": [
+              "code"
+            ]
+          },
+          "then": {
+            "properties": {
+              "severity": {
+                "const": "warning"
+              },
+              "remediation": {
+                "const": "Stop the processes that use the named resource, or raise the threshold in customizations.aibox.diagnostics. Read the guide aibox://guides/v1/doctor for the steps."
+              },
+              "message": {
+                "pattern": "^\\[(ok|delegated|network_not_allowed|not_applicable|not_configured|not_in_container|not_visible|offline|prerequisite_failed|probe_failed|threshold_exceeded|truncated)\\] "
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "code": {
+                "const": "runtime.devcontainer-cli"
+              }
+            },
+            "required": [
+              "code"
+            ]
+          },
+          "then": {
+            "properties": {
+              "severity": {
+                "const": "error"
+              },
+              "remediation": {
+                "const": "Install the pinned Dev Container CLI launcher that the operator policy names. Read the guide aibox://guides/v1/lifecycle for the steps."
+              },
+              "message": {
+                "pattern": "^\\[(ok|delegated|missing|network_not_allowed|not_applicable|not_configured|not_in_container|not_visible|offline|prerequisite_failed|probe_failed|truncated|version_mismatch)\\] "
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "code": {
+                "const": "runtime.engine"
+              }
+            },
+            "required": [
+              "code"
+            ]
+          },
+          "then": {
+            "properties": {
+              "severity": {
+                "const": "error"
+              },
+              "remediation": {
+                "const": "Start the container engine that the operator policy names, or correct the policy. Read the guide aibox://guides/v1/lifecycle for the steps."
+              },
+              "message": {
+                "pattern": "^\\[(ok|delegated|engine_unreachable|network_not_allowed|not_applicable|not_configured|not_in_container|not_visible|offline|prerequisite_failed|probe_failed|truncated)\\] "
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "code": {
+                "const": "runtime.endpoint"
+              }
+            },
+            "required": [
+              "code"
+            ]
+          },
+          "then": {
+            "properties": {
+              "severity": {
+                "const": "error"
+              },
+              "remediation": {
+                "const": "Ask the operator to review the engine endpoint and update the policy fingerprint. Read the guide aibox://guides/v1/authority for the steps."
+              },
+              "message": {
+                "pattern": "^\\[(ok|delegated|fingerprint_changed|network_not_allowed|not_applicable|not_configured|not_in_container|not_visible|offline|prerequisite_failed|probe_failed|truncated)\\] "
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "code": {
+                "const": "environment.state"
+              }
+            },
+            "required": [
+              "code"
+            ]
+          },
+          "then": {
+            "properties": {
+              "severity": {
+                "const": "error"
+              },
+              "remediation": {
+                "const": "Inspect the environment and remove the duplicate; aibox acts on one exact environment only. Read the guide aibox://guides/v1/lifecycle for the steps."
+              },
+              "message": {
+                "pattern": "^\\[(ok|ambiguous|delegated|network_not_allowed|not_applicable|not_configured|not_in_container|not_visible|offline|prerequisite_failed|probe_failed|truncated)\\] "
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "code": {
+                "const": "environment.drift"
+              }
+            },
+            "required": [
+              "code"
+            ]
+          },
+          "then": {
+            "properties": {
+              "severity": {
+                "const": "warning"
+              },
+              "remediation": {
+                "const": "Rebuild the environment so that it matches the current definition. Read the guide aibox://guides/v1/lifecycle for the steps."
+              },
+              "message": {
+                "pattern": "^\\[(ok|delegated|input_changed|network_not_allowed|not_applicable|not_configured|not_in_container|not_visible|offline|prerequisite_failed|probe_failed|truncated)\\] "
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "code": {
+                "const": "operation.records"
+              }
+            },
+            "required": [
+              "code"
+            ]
+          },
+          "then": {
+            "properties": {
+              "severity": {
+                "const": "warning"
+              },
+              "remediation": {
+                "const": "Inspect the interrupted operation and follow its recorded next action. Read the guide aibox://guides/v1/lifecycle for the steps."
+              },
+              "message": {
+                "pattern": "^\\[(ok|delegated|interrupted|network_not_allowed|not_applicable|not_configured|not_in_container|not_visible|offline|prerequisite_failed|probe_failed|truncated)\\] "
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "code": {
+                "const": "credential.source"
+              }
+            },
+            "required": [
+              "code"
+            ]
+          },
+          "then": {
+            "properties": {
+              "severity": {
+                "const": "warning"
+              },
+              "remediation": {
+                "const": "Create the missing credential source or fix its permissions; doctor never reads or validates the secret. Read the guide aibox://guides/v1/authority for the steps."
+              },
+              "message": {
+                "pattern": "^\\[(ok|delegated|missing|network_not_allowed|not_applicable|not_configured|not_in_container|not_visible|offline|prerequisite_failed|probe_failed|truncated|unknown|unreadable)\\] "
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "passed"
+              }
+            },
+            "required": [
+              "status"
+            ]
+          },
+          "then": {
+            "properties": {
+              "message": {
+                "pattern": "^\\[ok\\] The check found no problem\\.( Key: [^ ]+\\. Winner: [a-z_]+; shadowed: [a-z_, ]+\\.)?$"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "enum": [
+                  "failed",
+                  "skipped",
+                  "unavailable",
+                  "not_authorized"
+                ]
+              }
+            },
+            "required": [
+              "status"
+            ]
+          },
+          "then": {
+            "properties": {
+              "message": {
+                "pattern": "^\\[[a-z_]+\\] "
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

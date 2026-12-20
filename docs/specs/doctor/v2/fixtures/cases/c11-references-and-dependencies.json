@@ -1,0 +1,13 @@
+{
+  "schemaVersion": "aibox.doctor-case/v1",
+  "id": "c11-references-and-dependencies",
+  "description": "Invalid references, an escaping path, a dependency cycle and a missing local dependency.",
+  "context": "local",
+  "project": "projects/deps-bad",
+  "request": {
+    "offline": true
+  },
+  "facts": {
+    "inContainer": false
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "schemaVersion": "aibox.doctor-case/v1",
+  "id": "c03-definition-missing",
+  "description": "No definition file.",
+  "context": "local",
+  "project": "projects/nodef",
+  "request": {
+    "offline": true
+  },
+  "facts": {
+    "inContainer": false
+  }
+}

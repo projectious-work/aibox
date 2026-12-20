@@ -1,0 +1,21 @@
+{
+  "schemaVersion": "aibox.doctor-case/v1",
+  "id": "c21-operator-engine-down",
+  "description": "Operator context, engine down: the dependent checks are skipped.",
+  "context": "operator",
+  "project": "projects/ok",
+  "request": {
+    "offline": true
+  },
+  "facts": {
+    "inContainer": false,
+    "operator": {
+      "devcontainerCli": "pinned",
+      "engine": "down",
+      "endpoint": "same",
+      "environments": 1,
+      "drift": false,
+      "interrupted": []
+    }
+  }
+}

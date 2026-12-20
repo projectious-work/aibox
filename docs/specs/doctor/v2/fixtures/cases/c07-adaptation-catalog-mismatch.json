@@ -1,0 +1,13 @@
+{
+  "schemaVersion": "aibox.doctor-case/v1",
+  "id": "c07-adaptation-catalog-mismatch",
+  "description": "An adapted Feature whose catalog.sh lacks a version of the manifest enum and that keeps the generated header.",
+  "context": "local",
+  "project": "projects/adapt-bad",
+  "request": {
+    "offline": true
+  },
+  "facts": {
+    "inContainer": false
+  }
+}

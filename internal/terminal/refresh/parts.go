@@ -379,7 +379,7 @@ func readSums(path string) (map[string]string, error) {
 
 var yaziToken = regexp.MustCompile(`(?:^|[^0-9.])([0-9]+\.[0-9]+\.[0-9]+)(?:$|[^0-9.])`)
 
-// ParseYaziVersion is the first <digits>.<digits>.<digits> token of the output of `yazi --version` (TW-290); "" where none.
+// ParseYaziVersion is the one rule of the version of Yazi for the preview part too (workspace-preview@v3 `yaziVersion` points here, F7): the first <digits>.<digits>.<digits> token of the output of `yazi --version` (TW-290); "" where none.
 func ParseYaziVersion(output string) string {
 	if m := yaziToken.FindStringSubmatch(output); m != nil {
 		return m[1]

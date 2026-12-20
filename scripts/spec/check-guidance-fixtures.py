@@ -3,7 +3,7 @@
 # requires-python = ">=3.11"
 # dependencies = ["jsonschema[format]==4.23.0", "referencing==0.35.1"]
 # ///
-"""Check the contract of guidance@v1 (roadmap V1-16): schemas, fixtures, goldens and traceability.
+"""Check the contract of guidance@v2 (roadmap V1-16): schemas, fixtures, goldens and traceability.
 
 Usage: check-guidance-fixtures.py [check|goldens]
 
@@ -49,8 +49,11 @@ def grammar():
     """Per-command flags, generated from operator-interface@v4 cli (S18): the common flags apply to every command, the selectors and flags only to the commands that list them."""
     oi = json.loads((OPERATOR_INTERFACE_V4 / "interfaces.json").read_text())
     out = {"*": sorted([f["flag"] for f in oi["cli"]["commonFlags"]] + ["--help", "--version"])}
+    lifecycle = [f["flag"] for f in oi["cli"]["selectorFlags"] if f["flag"] != "--context"]
     for c in oi["cli"]["commands"]:
-        out[c["name"]] = sorted({f.split()[0] for f in c["flags"] if f.startswith("--")} | {x.split()[0] for x in c.get("selectors", [])})
+        # a command takes its own `selectors`; one without that member and not version, help or mcp serve takes the selectorFlags of cli (guidance@v2 lint.grammar)
+        sel = [x.split()[0] for x in c["selectors"]] if "selectors" in c else (lifecycle if c["name"] not in ("version", "help", "mcp serve") else [])
+        out[c["name"]] = sorted({f.split()[0] for f in c["flags"] if f.startswith("--")} | set(sel))
     return dict(sorted(out.items()))
 
 
@@ -91,7 +94,7 @@ def broken_variants(src, ok_tree, prm):
     v["digests-not-added"] = t
     v["copy-missing"] = {}
     t = dict(ok_tree)
-    t["devcontainer-feature.json"] = src["devcontainer-feature.json"].replace('"id": "k9s"', '"id": "k9s-copy"')
+    t["devcontainer-feature.json"] = src["devcontainer-feature.json"]
     v["manifest-not-edited"] = t
     return v
 
@@ -141,7 +144,7 @@ def write_goldens():
 
 
 def check():
-    schemas = C.load_schemas(ROOT, "guidance", 1, fail)
+    schemas = C.load_schemas(ROOT, "guidance", 2, fail)
     C.check_index(FX, fail)
     store = json.loads((OPERATOR_INTERFACE_V4 / "schemas/store-source.schema.json").read_text())
     cat = load("catalog.golden.json")
@@ -305,4 +308,4 @@ if __name__ == "__main__":
         print("\n".join(problems[:60]))
         print(f"{len(problems)} problems")
         sys.exit(1)
-    print(f"guidance@v1: {n[0]} requirements, {n[1]} journeys, {n[2]} fixtures ok")
+    print(f"guidance@v2: {n[0]} requirements, {n[1]} journeys, {n[2]} fixtures ok")
