@@ -1958,9 +1958,38 @@ pub fn regenerate_mcp_configs(config: &AiboxConfig, project_root: &Path) -> Resu
     // Stable order across all sources.
     specs.sort_by(|a, b| a.name.cmp(&b.name));
 
+    // Extra servers that an earlier run registered and that are configured no longer (aibox.toml or .aibox-local.toml).
+    let extra: BTreeSet<String> = config
+        .mcp
+        .servers
+        .iter()
+        .chain(&config.local_mcp_servers)
+        .map(|s| s.name.clone())
+        .collect();
+    let recorded = read_registered_extra_servers(project_root);
+    let current = managed_set(&specs);
+    let removed: BTreeSet<String> = recorded.difference(&current).cloned().collect();
+    let not_removed = remove_servers_from_harness_files(project_root, &removed);
+
     if specs.is_empty() {
-        // No MCP servers from any source. Nothing to write.
-        return Ok(());
+        // No MCP servers from any source. Nothing to add; only what belongs to a removed server has to go.
+        if !removed.is_empty() {
+            if config.ai.harnesses.contains(&AiProvider::Claude) {
+                let settings_path = project_root.join(".claude/settings.local.json");
+                if settings_path.is_file()
+                    && let Err(e) = update_enabled_mcp_servers(&specs, &settings_path)
+                {
+                    output::warn(&format!(
+                        "Failed to update the enabled MCP servers in {}: {e}",
+                        settings_path.display()
+                    ));
+                }
+            }
+            if let Err(e) = generate_all_harness_permissions(project_root, config, &specs) {
+                output::warn(&format!("Failed to update the MCP permissions: {e}"));
+            }
+        }
+        return write_registered_extra_servers(project_root, &not_removed);
     }
 
     // Validate that all mandatory MCP servers were collected. A mandatory skill
@@ -2005,7 +2034,10 @@ pub fn regenerate_mcp_configs(config: &AiboxConfig, project_root: &Path) -> Resu
     // emitting a broken config is the failure mode we never want again.
     validate_script_paths(&specs, project_root)?;
 
-    let mut managed = managed_set(&specs);
+    // Recorded before the files are written, so that a run that stops halfway is cleaned up by the next one.
+    write_registered_extra_servers(project_root, &extra.union(&not_removed).cloned().collect())?;
+
+    let mut managed = current;
     if config.processkit_enabled() {
         managed.extend(granular_processkit_managed);
         managed.insert("processkit-aggregate-mcp".to_string());
@@ -2112,6 +2144,124 @@ pub fn regenerate_mcp_configs(config: &AiboxConfig, project_root: &Path) -> Resu
         ));
     }
 
+    Ok(())
+}
+
+/// Names of the extra MCP servers (`aibox.toml`, `.aibox-local.toml`) that aibox wrote into the files of the
+/// harnesses. The harness files do not say who wrote an entry, so without this record a removed server looks like
+/// one that the user added by hand. Only names are stored; `.aibox/` is ignored by Git, as the harness files are.
+const REGISTERED_EXTRA_SERVERS: &str = ".aibox/mcp-extra-servers.json";
+
+/// A missing or unreadable record counts as empty: then nothing is removed.
+fn read_registered_extra_servers(project_root: &Path) -> BTreeSet<String> {
+    fs::read_to_string(project_root.join(REGISTERED_EXTRA_SERVERS))
+        .ok()
+        .and_then(|body| serde_json::from_str(&body).ok())
+        .unwrap_or_default()
+}
+
+fn write_registered_extra_servers(project_root: &Path, names: &BTreeSet<String>) -> Result<()> {
+    let path = project_root.join(REGISTERED_EXTRA_SERVERS);
+    if names.is_empty() {
+        return match fs::remove_file(&path) {
+            Err(e) if e.kind() != std::io::ErrorKind::NotFound => {
+                Err(e).with_context(|| format!("failed to remove {}", path.display()))
+            }
+            _ => Ok(()),
+        };
+    }
+    if let Some(parent) = path.parent() {
+        fs::create_dir_all(parent)
+            .with_context(|| format!("failed to create {}", parent.display()))?;
+    }
+    fs::write(&path, serde_json::to_string_pretty(names)?)
+        .with_context(|| format!("failed to write {}", path.display()))
+}
+
+/// Remove the servers `names` from the files of all harnesses, also of harnesses that are disabled by now. A file
+/// without such an entry is not written. Returns the names that could not be removed everywhere; the next run tries again.
+fn remove_servers_from_harness_files(
+    project_root: &Path,
+    names: &BTreeSet<String>,
+) -> BTreeSet<String> {
+    let mut failed = BTreeSet::new();
+    if names.is_empty() {
+        return failed;
+    }
+    let mut report = |path: &Path, result: Result<()>| {
+        if let Err(e) = result {
+            output::warn(&format!(
+                "Could not remove old MCP servers from {}: {e:#}",
+                path.display()
+            ));
+            failed.extend(names.iter().cloned());
+        }
+    };
+    for (file, key) in [
+        (".mcp.json", "mcpServers"),
+        (".cursor/mcp.json", "mcpServers"),
+        (".gemini/settings.json", "mcpServers"),
+        (".continue/config.json", "tools"), // the approval mode of each server
+    ] {
+        let path = project_root.join(file);
+        report(&path, remove_servers_from_json(&path, key, names));
+    }
+    let path = project_root.join(".codex/config.toml");
+    report(&path, remove_servers_from_codex_toml(&path, names));
+    let dir = project_root.join(".continue/mcpServers");
+    for entry in fs::read_dir(&dir).into_iter().flatten().flatten() {
+        let path = entry.path();
+        // Compared with the names in the folder: a server name never becomes a path here.
+        let ours = path
+            .file_name()
+            .and_then(|f| f.to_str())
+            .and_then(|f| f.strip_suffix(".json"))
+            .is_some_and(|stem| names.contains(stem));
+        if ours {
+            report(&path, fs::remove_file(&path).map_err(Into::into));
+        }
+    }
+    failed
+}
+
+fn remove_servers_from_json(path: &Path, key: &str, names: &BTreeSet<String>) -> Result<()> {
+    if !path.is_file() {
+        return Ok(());
+    }
+    let body = fs::read_to_string(path)?;
+    if body.trim().is_empty() {
+        return Ok(());
+    }
+    let mut top: serde_json::Map<String, serde_json::Value> = serde_json::from_str(&body)?;
+    let Some(servers) = top.get_mut(key).and_then(|v| v.as_object_mut()) else {
+        return Ok(());
+    };
+    let before = servers.len();
+    servers.retain(|name, _| !names.contains(name));
+    if servers.len() != before {
+        fs::write(path, serde_json::to_string_pretty(&top)?)?;
+    }
+    Ok(())
+}
+
+fn remove_servers_from_codex_toml(path: &Path, names: &BTreeSet<String>) -> Result<()> {
+    if !path.is_file() {
+        return Ok(());
+    }
+    let mut doc: toml_edit::DocumentMut = fs::read_to_string(path)?.parse()?;
+    let Some(servers) = doc
+        .get_mut("mcp_servers")
+        .and_then(|v| v.as_table_like_mut())
+    else {
+        return Ok(());
+    };
+    let before = servers.len();
+    for name in names {
+        servers.remove(name);
+    }
+    if servers.len() != before {
+        fs::write(path, doc.to_string())?;
+    }
     Ok(())
 }
 
@@ -3597,6 +3747,106 @@ args = ["server.js"]
             ".mcp.json must contain 'processkit-skill-gate'; got: {}",
             body
         );
+    }
+
+    fn config_with_extra_servers(team: &[&str], personal: &[&str]) -> AiboxConfig {
+        use crate::config::{AiHarness, ExtraMcpServer};
+        let server = |name: &&str| ExtraMcpServer {
+            name: name.to_string(),
+            command: "npx".to_string(),
+            args: vec![name.to_string()],
+            env: BTreeMap::new(),
+        };
+        let mut config = crate::config::test_config();
+        config.ai.harnesses = vec![
+            AiHarness::Claude,
+            AiHarness::Codex,
+            AiHarness::Cursor,
+            AiHarness::Gemini,
+            AiHarness::Continue,
+        ];
+        config.mcp.servers = team.iter().map(server).collect();
+        config.local_mcp_servers = personal.iter().map(server).collect();
+        config
+    }
+
+    /// The files that name the server `name`.
+    fn files_with_server(root: &Path, name: &str) -> Vec<&'static str> {
+        [
+            ".mcp.json",
+            ".cursor/mcp.json",
+            ".gemini/settings.json",
+            ".codex/config.toml",
+            ".continue/mcpServers/gone.json",
+            ".claude/settings.local.json",
+        ]
+        .into_iter()
+        .filter(|f| fs::read_to_string(root.join(f)).is_ok_and(|body| body.contains(name)))
+        .collect()
+    }
+
+    #[test]
+    fn a_removed_extra_server_leaves_the_files_of_all_harnesses() {
+        // Another server stays; the last server goes; a personal server goes.
+        for (team, personal, team_after) in [
+            (vec!["gone", "stays"], vec![], vec!["stays"]),
+            (vec!["gone"], vec![], vec![]),
+            (vec!["stays"], vec!["gone"], vec!["stays"]),
+        ] {
+            let tmp = TempDir::new().unwrap();
+            let root = tmp.path();
+            fs::create_dir(root.join(".claude")).unwrap();
+            regenerate_mcp_configs(&config_with_extra_servers(&team, &personal), root).unwrap();
+            assert_eq!(files_with_server(root, "gone").len(), 6);
+            regenerate_mcp_configs(&config_with_extra_servers(&team_after, &[]), root).unwrap();
+            assert_eq!(files_with_server(root, "gone"), Vec::<&str>::new());
+            if !team_after.is_empty() {
+                assert!(files_with_server(root, "stays").len() >= 5);
+            }
+        }
+    }
+
+    #[test]
+    fn a_server_added_by_hand_is_never_removed() {
+        let tmp = TempDir::new().unwrap();
+        let root = tmp.path();
+        let by_hand = |name: &str| {
+            let path = root.join(".mcp.json");
+            let mut v: serde_json::Value =
+                serde_json::from_str(&fs::read_to_string(&path).unwrap()).unwrap();
+            v["mcpServers"][name] = serde_json::json!({"command": "own"});
+            fs::write(&path, v.to_string()).unwrap();
+        };
+        let command = |name: &str| {
+            let v: serde_json::Value =
+                serde_json::from_str(&fs::read_to_string(root.join(".mcp.json")).unwrap()).unwrap();
+            v["mcpServers"][name]["command"].as_str().map(String::from)
+        };
+        regenerate_mcp_configs(&config_with_extra_servers(&["gone"], &[]), root).unwrap();
+        by_hand("handmade");
+        regenerate_mcp_configs(&config_with_extra_servers(&[], &[]), root).unwrap();
+        assert_eq!(command("gone"), None);
+        assert_eq!(command("handmade").as_deref(), Some("own"));
+        // The name belongs to the user from now on.
+        by_hand("gone");
+        regenerate_mcp_configs(&config_with_extra_servers(&[], &[]), root).unwrap();
+        regenerate_mcp_configs(&config_with_extra_servers(&["stays"], &[]), root).unwrap();
+        assert_eq!(command("gone").as_deref(), Some("own"));
+    }
+
+    #[test]
+    fn a_removal_that_fails_is_tried_again() {
+        let tmp = TempDir::new().unwrap();
+        let root = tmp.path();
+        regenerate_mcp_configs(&config_with_extra_servers(&["gone"], &[]), root).unwrap();
+        let file = root.join(".cursor/mcp.json");
+        let good = fs::read_to_string(&file).unwrap();
+        fs::write(&file, "{ broken").unwrap();
+        regenerate_mcp_configs(&config_with_extra_servers(&[], &[]), root).unwrap();
+        assert_eq!(fs::read_to_string(&file).unwrap(), "{ broken");
+        fs::write(&file, good).unwrap();
+        regenerate_mcp_configs(&config_with_extra_servers(&[], &[]), root).unwrap();
+        assert_eq!(files_with_server(root, "gone"), Vec::<&str>::new());
     }
 
     #[test]
