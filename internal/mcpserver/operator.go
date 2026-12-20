@@ -9,7 +9,11 @@ import (
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 	"github.com/projectious-work/aibox/internal/contract"
+	"github.com/projectious-work/aibox/internal/doctor/seam"
+	"github.com/projectious-work/aibox/internal/doctorfacts"
 	"github.com/projectious-work/aibox/internal/lifecycle"
+	"github.com/projectious-work/aibox/internal/redact"
+	"github.com/projectious-work/aibox/internal/settings"
 )
 
 // Operator is the fixed configuration of the operator context of mcp serve
@@ -48,6 +52,9 @@ type OperatorInput struct {
 	HomeVolume            string `json:"homeVolume,omitempty"`
 	EffectiveConfig       bool   `json:"effectiveConfig,omitempty"`
 	OperationID           string `json:"operationId,omitempty"`
+	// Checks and Offline are the members of check_environment (doctor@v1).
+	Checks  []string `json:"checks,omitempty"`
+	Offline *bool    `json:"offline,omitempty"`
 }
 
 // operatorTool is one row of mcp.tools.
@@ -58,8 +65,10 @@ type operatorTool struct {
 	readOnly    bool
 	destructive bool
 	idempotent  bool
-	required    []string
-	optional    []string
+	// openWorld is true for the one tool that may read a registry (check_environment).
+	openWorld bool
+	required  []string
+	optional  []string
 }
 
 const (
@@ -95,6 +104,10 @@ var operatorTools = []operatorTool{
 		description: "Read the state of an environment: its resources, input digest and retained data. It starts no operation.",
 		required:    []string{"requestId", "projectRoot", "runtimeContext"},
 		optional:    []string{"configPath", "expectedInputDigest", "resourceId", "effectiveConfig"}},
+	{name: "check_environment", operation: contract.CheckEnvironment, readOnly: true, idempotent: true, openWorld: true,
+		description: "Run the read-only checks of one project and its environment through the operator context and return their findings; findings are data, the call changes nothing.",
+		required:    []string{"requestId", "projectRoot", "runtimeContext"},
+		optional:    []string{"checks", "configPath", "expectedInputDigest", "offline"}},
 	{name: "inspect_operation", operation: contract.InspectOperation, readOnly: true, idempotent: true,
 		description: "Read a durable operation record of a project by its operation ID.",
 		required:    []string{"requestId", "projectRoot", "operationId"}},
@@ -116,6 +129,8 @@ var memberSchemas = map[string]string{
 	"homeVolume":            `{"type":"string","pattern":"` + homeVolumePattern + `"}`,
 	"effectiveConfig":       `{"type":"boolean","default":false}`,
 	"operationId":           `{"type":"string","pattern":"` + idPatternText + `"}`,
+	"checks":                `{"type":"array","items":{"type":"string","pattern":"` + idPatternText + `"},"maxItems":64}`,
+	"offline":               `{"type":"boolean"}`,
 }
 
 // inputSchema is the closed object schema of one tool; remove_environment
@@ -145,7 +160,7 @@ func (t operatorTool) inputSchema() json.RawMessage {
 }
 
 func (t operatorTool) tool() *mcp.Tool {
-	openWorld := false // closedWorld: every tool acts only on the policy runtime
+	openWorld := t.openWorld // closedWorld: every tool but check_environment acts only on the policy runtime
 	destructive := t.destructive
 	return &mcp.Tool{
 		Name: t.name, Description: t.description, InputSchema: t.inputSchema(),
@@ -167,6 +182,7 @@ func (op *Operator) request(t operatorTool, in OperatorInput) lifecycle.Request 
 		ExpectedInputDigest: in.ExpectedInputDigest, ResourceID: in.ResourceID,
 		FrozenLockfile: frozen, NoCache: in.NoCache, AcknowledgeDisruption: in.AcknowledgeDisruption,
 		PurgeHome: in.PurgeHome, HomeVolume: in.HomeVolume, EffectiveConfig: in.EffectiveConfig, OperationID: in.OperationID,
+		Checks: in.Checks,
 	}
 }
 
@@ -194,5 +210,21 @@ func (deps Dependencies) call(ctx context.Context, t operatorTool, in OperatorIn
 	}
 	cfg := op.Config
 	cfg.Events = deps.Logger.Scope(in.RequestID)
-	return *lifecycle.New(cfg).Execute(ctx, op.request(t, in))
+	request := op.request(t, in)
+	if t.operation == contract.CheckEnvironment {
+		// doctor@v1 DR-062: the settings resolve diagnostically; a defect of a layer is a finding.
+		redactor := deps.Workspace.Redactor
+		if redactor == nil {
+			redactor = redact.New(nil, "")
+		}
+		diagnostic := deps.Settings.ResolveDiagnostic(settings.ReadProject(in.ProjectRoot))
+		if diagnostic.Fatal != nil {
+			return contract.InvalidRequestResult(in.RequestID, lifecycle.InitiatorMCP, "the settings were rejected: "+string(diagnostic.Fatal.Reason))
+		}
+		request.DoctorSettings = doctorfacts.SettingsOf(diagnostic, redactor, in.ProjectRoot)
+		request.Online = in.Offline != nil && !*in.Offline || in.Offline == nil && !diagnostic.Resolved.Flag(settings.DiagnosticsOffline)
+		cfg.Redactor, cfg.Clock = redactor, seam.Now
+		cfg.Registry = doctorfacts.Registry{HostOverride: seam.RegistryHost(), Roots: seam.Roots()}.States
+	}
+	return *lifecycle.New(cfg).Execute(ctx, request)
 }

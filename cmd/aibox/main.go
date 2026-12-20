@@ -166,6 +166,9 @@ func run(h host) int {
 	case line.command == commandOperationStatus && line.opContext == "local":
 		return h.runLocalOperationStatus(line, requestID, loaded, redactor)
 	}
+	if line.command == commandDoctor {
+		return h.runDoctor(line, requestID, loaded, redactor)
+	}
 	if line.command == commandLogs && line.logs.context == "local" {
 		return h.runLogsLocal(line, requestID, loaded, redactor)
 	}
@@ -186,7 +189,7 @@ func (h host) reject(line commandLine, requestID string, rejection *settings.Rej
 	if !line.logLevelOff {
 		logging.WriteRejection(h.stderr, format, requestID, rejection.Fields(), redactor, h.now())
 	}
-	if (line.command == commandInspect || line.command == commandLogs || (isLifecycle(line.command) && line.command != commandAttach)) && (line.envelopeFormat != "" || line.valueError) {
+	if (line.command == commandInspect || line.command == commandDoctor || line.command == commandLogs || (isLifecycle(line.command) && line.command != commandAttach)) && (line.envelopeFormat != "" || line.valueError) {
 		format := line.envelopeFormat
 		if format == "" {
 			format = output.Human
