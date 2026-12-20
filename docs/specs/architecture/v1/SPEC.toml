@@ -1,8 +1,9 @@
-# Draft. Not frozen: the integration owner reviews and freezes it (SPL-037).
+# Frozen 2026-12-20 by the integration owner under the owner's delegated approval of 2026-12-04. The owner may veto;
+# the order of the quality goals is a proposal.
 slug = "architecture"
 kind = "architecture"                  # also covers the concept (SPL-005): see requirements.md `## Concept`
 version = 1
-status = "draft"
+status = "frozen"
 basis = []                             # empty: it covers the concept itself
 roadmap = []
 issues = []

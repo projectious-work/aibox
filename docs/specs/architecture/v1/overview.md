@@ -1,6 +1,10 @@
 # Architecture: overview
 
-Not normative. `requirements.md`, `interfaces.json` and `journeys.md` are the contract. This is the first version (`architecture@v1`, draft). It covers the concept as well (SPL-005) and has no `basis`. It follows *arc42* and draws *C4-Diagrams* as text (Mermaid). Every diagram names its question, its sources and a text alternative. The code was read at commit `6f891ee14` (main).
+Not normative. `requirements.md`, `interfaces.json` and `journeys.md` are the contract. This is the first version (`architecture@v1`). It covers the concept as well (SPL-005) and has no `basis`. It follows *arc42* and draws *C4-Diagrams* as text (Mermaid). Every diagram names its question, its sources and a text alternative. The code was read at commit `6f891ee14` (main).
+
+## Approval
+
+Frozen 2026-12-20 by the integration owner under the owner's delegated approval of 2026-12-04. It is not an answer of the owner, who may veto it; the order of the quality goals in particular is a proposal.
 
 ## 1. Introduction and goals
 
