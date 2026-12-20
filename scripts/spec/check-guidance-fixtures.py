@@ -194,7 +194,7 @@ def check():
             fail(f"query {c['id']}: top result {q[c['id']][0]} not {c['expect']}")
     # S19: the guide pattern covers the docs-matrix pattern
     import re as _re
-    dm = json.loads((REPO / "spec/docs-matrix/v1/fixtures/profiles/aibox.json").read_text())["stale"]["textPattern"]
+    dm = json.loads((REPO / "docs/specs/docs-matrix/v1/fixtures/profiles/aibox.json").read_text())["stale"]["textPattern"]
     gp = load("guides/profile.json")["stale"]["textPattern"]
     for sample in ("aibox.toml", "aibox sync", "aibox apply", "run aibox sync now", "x:aibox apply", "(aibox sync)", "$aibox apply --yes", "cat aibox.toml"):
         if not _re.search(dm, sample) or not _re.search(gp, sample):

@@ -36,7 +36,7 @@ def parity_view(doc: dict, request_id: str, parity: dict) -> dict:
 
 
 def parity_rules(t) -> dict:
-    p = t.c.json("spec/operator-interface/v2/interfaces.json", base="repo")["parity"]
+    p = t.c.json("docs/specs/operator-interface/v2/interfaces.json", base="repo")["parity"]
     return {"compare": p["compare"], "ignored": p["ignored"]}
 
 

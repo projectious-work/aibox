@@ -8,7 +8,7 @@ Run it only on a disposable Docker host (a throwaway VM or a CI runner):
     python3 -I scripts/verify-v1-15-host.py --selftest [--selftest-case clean|forbidden-calls|leftover|canary|rmi-by-id|publish-all]
 
 What it does, and does not do
-  * It builds the fixture projects of spec/processkit-integration/v1/fixtures with the pinned Dev Container
+  * It builds the fixture projects of docs/specs/processkit-integration/v1/fixtures with the pinned Dev Container
     CLI (0.89.0): `read-configuration`, `build`, `up`, and native `docker exec`. No aibox lifecycle command is
     used (V1-08 is absent). The aibox-owned Features are published to a local test registry first.
   * Cleanup removes only resources that this run created and can prove: a container whose full ID is in the
@@ -57,7 +57,7 @@ from pk15 import schema as js  # noqa: E402
 from pk15.canary import new_canary, scan_bytes, scanner_self_test  # noqa: E402
 from pk15.j_merge import markers  # noqa: E402
 
-SPEC = REPO / "spec" / "processkit-integration" / "v1"
+SPEC = REPO / "docs" / "specs" / "processkit-integration" / "v1"
 FIX = SPEC / "fixtures"
 ALL_JOURNEYS = ["J-PK-06", "J-PK-07"]
 CLI_VERSION = "0.89.0"

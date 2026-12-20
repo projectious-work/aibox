@@ -18,7 +18,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
 MAINTAIN = ROOT / "scripts/maintain.sh"
-PORT = ROOT / "dev-notes/V1-19-lts-v0-port.patch"
+PORT = ROOT / "docs/dev-notes/V1-19-lts-v0-port.patch"
 VERSION, TAG = "1.1.0-alpha.1", "v1.1.0-alpha.1"
 STEPS = "e2e,docs-check,tag,github-release,docs"
 TOOLS = ("aarch64-unknown-linux-gnu", "x86_64-unknown-linux-gnu")

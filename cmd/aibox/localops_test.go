@@ -87,7 +87,7 @@ func TestLogsSessionLocalMatchesR17(t *testing.T) {
 	var scenario struct {
 		Lines []string `json:"lines"`
 	}
-	raw, err := os.ReadFile("../../spec/terminal-workspace/v3/fixtures/scenarios/session-log.json")
+	raw, err := os.ReadFile("../../docs/specs/terminal-workspace/v3/fixtures/scenarios/session-log.json")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -97,7 +97,7 @@ func TestLogsSessionLocalMatchesR17(t *testing.T) {
 		t.Fatalf("exit %d %s %s", code, h.stdout.String(), h.stderr.String())
 	}
 	got := h.result()
-	want := readJSONFile(t, "../../spec/operator-interface/v4/fixtures/results/r17-logs-session-succeeded.json")
+	want := readJSONFile(t, "../../docs/specs/operator-interface/v4/fixtures/results/r17-logs-session-succeeded.json")
 	normalize := func(m map[string]any) {
 		m["inputDigest"] = ""
 		m["target"].(map[string]any)["workspaceRoot"] = ""
@@ -118,7 +118,7 @@ func TestLogsSessionOperatorMatchesR16(t *testing.T) {
 	if code != 2 {
 		t.Fatalf("exit %d", code)
 	}
-	got, want := h.result(), readJSONFile(t, "../../spec/operator-interface/v4/fixtures/results/r16-logs-operator-session.json")
+	got, want := h.result(), readJSONFile(t, "../../docs/specs/operator-interface/v4/fixtures/results/r16-logs-operator-session.json")
 	if !reflect.DeepEqual(got, want) {
 		t.Fatalf("got %v\nwant %v", got, want)
 	}
@@ -128,7 +128,7 @@ func TestLogsRuntimeInLocalMatchesR10(t *testing.T) {
 	h := newHarness(t)
 	code := h.run("logs", "--context", "local", "--source", "runtime", "--resource-id", strings.Repeat("c", 64), "--project", h.project, "--format", "json", "--request-id", "oi-r10")
 	got := h.result()
-	want := readJSONFile(t, "../../spec/operator-interface/v4/fixtures/results/r10-logs-invalid-input-wrong-context.json")
+	want := readJSONFile(t, "../../docs/specs/operator-interface/v4/fixtures/results/r10-logs-invalid-input-wrong-context.json")
 	delete(got, "requestId")
 	delete(want, "requestId")
 	if code != 2 || !reflect.DeepEqual(got, want) {
@@ -171,7 +171,7 @@ func readJSONFile(t *testing.T, path string) map[string]any {
 
 // fixtureResult is a result of terminal-workspace@v3 fixtures/results with the identity of the call.
 func fixtureResult(name, requestID, initiator string) contract.Result {
-	raw, err := os.ReadFile("../../spec/terminal-workspace/v3/fixtures/results/" + name)
+	raw, err := os.ReadFile("../../docs/specs/terminal-workspace/v3/fixtures/results/" + name)
 	if err != nil {
 		panic(err)
 	}

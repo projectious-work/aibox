@@ -1,6 +1,6 @@
 # Readings of processkit-integration@v1 by the V1-15 tests
 
-The suite follows `spec/processkit-integration/v1`. Requirement text beats fixtures; where they disagree the tests follow the requirement and a SPEC DEFECT entry records it. Where the text is exact the tests follow it and no entry appears here.
+The suite follows `docs/specs/processkit-integration/v1`. Requirement text beats fixtures; where they disagree the tests follow the requirement and a SPEC DEFECT entry records it. Where the text is exact the tests follow it and no entry appears here.
 
 ## Readings
 

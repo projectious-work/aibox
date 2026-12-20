@@ -8,7 +8,7 @@ import assert from "node:assert/strict";
 
 const root = path.resolve(process.argv[2] || ".");
 const script = fs.readFileSync(path.join(root, "docs-site/static/js/release-menu.js"), "utf8");
-const manifest = JSON.parse(fs.readFileSync(path.join(root, "spec/docs-matrix/v1/fixtures/manifests/m03-matrix.json"), "utf8"));
+const manifest = JSON.parse(fs.readFileSync(path.join(root, "docs/specs/docs-matrix/v1/fixtures/manifests/m03-matrix.json"), "utf8"));
 
 const el = (tag) => { const o = { tag, children: [], attrs: {}, dataset: {}, href: "", className: "", _t: "", appendChild(c) { this.children.push(c); return c; },
   setAttribute(k, v) { this.attrs[k] = v; }, removeAttribute(k) { delete this.attrs[k]; }, addEventListener() {},

@@ -8,7 +8,7 @@ weight: 40
 
 Architecture decisions follow the ADR structure by Michael Nygard: context,
 decision, consequences. New decisions are recorded in
-[`docs/adr/`](https://github.com/projectious-work/aibox/tree/main/docs/adr).
+[`docs/adrs/`](https://github.com/projectious-work/aibox/tree/main/docs/adr).
 Decisions made before 2026-11-11 are the `DEC-*` records in
 [`archive/processkit/decisions/`](https://github.com/projectious-work/aibox/tree/main/archive/processkit/decisions);
 they are read-only. The record is authoritative; the one-line summaries below
@@ -35,11 +35,11 @@ notes cite. A later phase adds the decisions it relies on.
 
 | Decision | Summary |
 |---|---|
-| [ADR 0002](https://github.com/projectious-work/aibox/blob/main/docs/adr/0002-replace-the-standard-flag-parser.md) | Replace the standard `flag` package with a small parser driven by the contract's flag table, so that repeated flags, positional arguments and flags on the wrong command are `usage_error` and aibox controls all usage output (V1-06). |
-| [ADR 0003](https://github.com/projectious-work/aibox/blob/main/docs/adr/0003-hand-written-yaml-encoder.md) | Write the YAML result with a small hand-written encoder of block YAML whose scalars are JSON scalars, instead of adding a YAML dependency (V1-06, decision D7 of the contract). |
+| [ADR 0002](https://github.com/projectious-work/aibox/blob/main/docs/adrs/0002-replace-the-standard-flag-parser.md) | Replace the standard `flag` package with a small parser driven by the contract's flag table, so that repeated flags, positional arguments and flags on the wrong command are `usage_error` and aibox controls all usage output (V1-06). |
+| [ADR 0003](https://github.com/projectious-work/aibox/blob/main/docs/adrs/0003-hand-written-yaml-encoder.md) | Write the YAML result with a small hand-written encoder of block YAML whose scalars are JSON scalars, instead of adding a YAML dependency (V1-06, decision D7 of the contract). |
 
 The settings-and-logging contract itself records 21 decisions (D1 to D21) in
-[its overview](https://github.com/projectious-work/aibox/blob/main/spec/settings-and-logging/v1/overview.md),
+[its overview](https://github.com/projectious-work/aibox/blob/main/docs/specs/settings-and-logging/v1/overview.md),
 among them the human default format (D6), the log directory as the only
 permitted place of the log file (D8), the narrowed project layer (D13) and
 `operation_record_unavailable` for a failed required sink (D16).

@@ -243,10 +243,10 @@ func TestProtocolErrorsAndKnowledgeIDsAreRedacted(t *testing.T) {
 func TestOutputSchemasAreTheFrozenContractFiles(t *testing.T) {
 	frozen := map[string][]byte{}
 	for name, path := range map[string]string{
-		"workspace": "../../spec/harness-state/v2/schemas/operation-result.schema.json",
-		"lifecycle": "../../spec/environment-lifecycle/v2/schemas/operation-result.schema.json",
-		"logs":      "../../spec/operator-interface/v4/schemas/operation-result.schema.json",
-		"local":     "../../spec/terminal-workspace/v3/schemas/local-operation-result.schema.json",
+		"workspace": "../../docs/specs/harness-state/v2/schemas/operation-result.schema.json",
+		"lifecycle": "../../docs/specs/environment-lifecycle/v2/schemas/operation-result.schema.json",
+		"logs":      "../../docs/specs/operator-interface/v4/schemas/operation-result.schema.json",
+		"local":     "../../docs/specs/terminal-workspace/v3/schemas/local-operation-result.schema.json",
 	} {
 		b, err := os.ReadFile(path)
 		if err != nil {
@@ -276,7 +276,7 @@ func TestOutputSchemasAreTheFrozenContractFiles(t *testing.T) {
 			expected := want[name]
 			if name == "check_workspace" || name == "check_environment" {
 				// doctor@v1: the envelope of operation-core@v1 with the check-result data schema.
-				operationCore, err := os.ReadFile("../../spec/operation-core/v1/schemas/operation-result.schema.json")
+				operationCore, err := os.ReadFile("../../docs/specs/operation-core/v1/schemas/operation-result.schema.json")
 				if err != nil || !bytes.Equal(operationCoreResultSchema, operationCore) {
 					t.Fatal("the embedded operation-core envelope differs from the frozen contract file")
 				}

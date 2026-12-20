@@ -68,7 +68,7 @@ func TestHookInputReplay(t *testing.T) {
 	if err != nil {
 		t.Skip("tmux is not installed")
 	}
-	raw, err := os.ReadFile("../../spec/terminal-workspace/v3/fixtures/attention/hook-input-cases.json")
+	raw, err := os.ReadFile("../../docs/specs/terminal-workspace/v3/fixtures/attention/hook-input-cases.json")
 	if err != nil {
 		t.Fatal(err)
 	}

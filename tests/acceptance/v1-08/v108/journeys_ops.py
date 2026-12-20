@@ -19,7 +19,7 @@ def oi_registry(context):
     registries that environment-lifecycle@v2 named; that later contract governs the lists, see READINGS R-OI-REG)."""
     from pathlib import Path
     root = Path(__file__).resolve().parents[4]
-    doc = json.loads((root / "spec/operator-interface/v1/fixtures/registry" / f"{context}.json").read_text())
+    doc = json.loads((root / "docs/specs/operator-interface/v1/fixtures/registry" / f"{context}.json").read_text())
     return sorted(t["name"] for t in doc["tools"])
 from . import safety, schema
 from .framework import Ctx, journey
@@ -697,7 +697,7 @@ def j17(ctx: Ctx):
     ctx.check(len(lines) == 1 and o.env is not None and o.res.out.endswith("\n"), "step 1: stdout is exactly one envelope line", o.res.out[:200])
     evs = [json.loads(l) for l in o.res.err.splitlines() if l.strip()]
     ctx.check(evs and all(isinstance(e, dict) for e in evs), "step 1: every stderr line is a jsonl event")
-    log_schema = C.REPO / "spec" / "settings-and-logging" / "v1" / "schemas" / "log-event.schema.json"
+    log_schema = C.REPO / "docs" / "specs" / "settings-and-logging" / "v1" / "schemas" / "log-event.schema.json"
     from .schema import Validator
     lv = Validator(C.load(log_schema))
     bad = [e for e in evs if lv.errors(e)]

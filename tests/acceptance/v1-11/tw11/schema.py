@@ -74,7 +74,10 @@ class Validator:
         if url not in self._docs:
             if not url.startswith(ID_PREFIX) or self.repo is None:
                 raise UnsupportedKeyword(f"$ref {url}")
-            p = self.repo / url[len(ID_PREFIX):]
+            rel = url[len(ID_PREFIX):]
+            if rel.startswith("spec/"):   # the $id of a frozen schema names the location before MIG-002
+                rel = "docs/specs/" + rel[len("spec/"):]
+            p = self.repo / rel
             if not p.is_file():
                 raise UnsupportedKeyword(f"$ref {url}: {p} does not exist")
             self._docs[url] = json.loads(p.read_text(encoding="utf-8"))

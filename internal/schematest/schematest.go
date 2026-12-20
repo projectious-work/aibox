@@ -23,17 +23,30 @@ type Schema struct {
 	root map[string]any
 }
 
+// FrozenPath resolves a path as a frozen version writes it ("spec/" plus slug and version,
+// the location before the move to docs/specs, MIG-002) to the file in this
+// repository. Frozen versions are byte-identical, so their text keeps the old
+// prefix; this is the one place that maps it.
+func FrozenPath(p string) string {
+	_, file, _, _ := runtime.Caller(0)
+	root := filepath.Join(filepath.Dir(file), "..", "..")
+	if rest, ok := strings.CutPrefix(p, "spec/"); ok {
+		p = "docs/specs/" + rest
+	}
+	return filepath.Join(root, filepath.FromSlash(p))
+}
+
 // ContractPath returns the path of a file of the frozen contract.
 func ContractPath(name string) string {
 	_, file, _, _ := runtime.Caller(0)
-	return filepath.Join(filepath.Dir(file), "..", "..", "spec", "settings-and-logging", "v1", name)
+	return filepath.Join(filepath.Dir(file), "..", "..", "docs", "specs", "settings-and-logging", "v1", name)
 }
 
 // CredentialTransferPath returns the path of a file of the frozen
 // credential-transfer@v2 contract.
 func CredentialTransferPath(name string) string {
 	_, file, _, _ := runtime.Caller(0)
-	return filepath.Join(filepath.Dir(file), "..", "..", "spec", "credential-transfer", "v2", name)
+	return filepath.Join(filepath.Dir(file), "..", "..", "docs", "specs", "credential-transfer", "v2", name)
 }
 
 // Load reads a schema of the frozen settings-and-logging@v1 contract, for
@@ -46,7 +59,7 @@ func Load(name string) (*Schema, error) {
 // contract.
 func HarnessStatePath(name string) string {
 	_, file, _, _ := runtime.Caller(0)
-	return filepath.Join(filepath.Dir(file), "..", "..", "spec", "harness-state", "v2", name)
+	return filepath.Join(filepath.Dir(file), "..", "..", "docs", "specs", "harness-state", "v2", name)
 }
 
 // LoadResult reads the result schema in force for inspect and

@@ -127,7 +127,7 @@ def j_hs_02(t: T) -> None:
     stripped = {k: v for k, v in hs.items() if k not in ("$schema", "$id", "title")}
     t.eq(embedded, stripped, "the embedded harnessState equals harness-state.schema.json without $schema, $id and title", reqs="HS-091")
     t.eq(len(list(find_key(opres, "harnessState"))), 1, "harnessState appears once in the result schema", reqs="HS-091")
-    ct = c.json("spec/credential-transfer/v2/schemas/operation-result.schema.json", base="repo")
+    ct = c.json("docs/specs/credential-transfer/v2/schemas/operation-result.schema.json", base="repo")
     diffs = tree_diff(opres, ct)
     allowed = {"$.$id: differs", "$.title: differs", "$.$defs.inspect_workspace.properties.harnessState: only in the new schema"}
     t.eq(sorted(set(diffs) - allowed), [], "the result schema differs from credential-transfer@v2 only by $id, title and harnessState", reqs="HS-091")
@@ -136,16 +136,16 @@ def j_hs_02(t: T) -> None:
     req = opres["$defs"]["inspect_workspace"].get("required", [])
     t.check("harnessState" not in req, "harnessState is optional in the schema", reqs="HS-090")
     # (d) no new member for harness selection, launch, state, MCP, hooks or permissions
-    cust = c.json("spec/workspace-customization/v1/schemas/customization.schema.json", base="repo")
+    cust = c.json("docs/specs/workspace-customization/v1/schemas/customization.schema.json", base="repo")
     aibox_schema = cust["properties"]["harnesses"] if "harnesses" in cust.get("properties", {}) else None
     t.eq(aibox_schema, EXPECTED_HARNESSES_SCHEMA, "customizations.aibox.harnesses keeps exactly order and launch.<name>.enabled", reqs="HS-007")
     t.eq(sorted(cust.get("properties", {})), sorted(set(cust.get("properties", {}))), "customization members are listed once", reqs="HS-007")
     extra = [k for k in cust.get("properties", {}) if any(w in k.lower() for w in HARNESS_WORDS) and k != "harnesses"]
     t.eq(extra, [], "customization schema adds no other harness member", reqs="HS-007")
-    ps = c.json("spec/settings-and-logging/v1/schemas/process-settings.schema.json", base="repo")
+    ps = c.json("docs/specs/settings-and-logging/v1/schemas/process-settings.schema.json", base="repo")
     names = list(find_key_names(ps))
     t.eq([n for n in names if any(w in n.lower() for w in HARNESS_WORDS)], [], "process settings schema has no harness, launch, MCP, hook or permission member", reqs="HS-007")
-    sl = c.json("spec/settings-and-logging/v1/interfaces.json", base="repo")
+    sl = c.json("docs/specs/settings-and-logging/v1/interfaces.json", base="repo")
     keys = [k["key"] if isinstance(k, dict) else k for k in sl["settings"]["keys"]]
     t.eq([k for k in keys if any(w in k.lower() for w in HARNESS_WORDS)], [], "settings keys include no harness member", reqs="HS-007")
     # (e) negative cases

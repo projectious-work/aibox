@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""V1-19 host and network journeys J-DM-30 to J-DM-33 of spec/docs-matrix/v1.
+"""V1-19 host and network journeys J-DM-30 to J-DM-33 of docs/specs/docs-matrix/v1.
 
 Every network or publishing step needs an explicit option; nothing here ever pushes to the real `gh-pages` branch.
 
@@ -42,7 +42,7 @@ from dm19 import model as M  # noqa: E402
 from dm19 import schema as JS  # noqa: E402
 from dm19.mcp import MCPSession, structured  # noqa: E402
 
-SPEC = REPO / "spec" / "docs-matrix" / "v1"
+SPEC = REPO / "docs" / "specs" / "docs-matrix" / "v1"
 REAL_REPO = re.compile(r"github\.com[:/]projectious-work/aibox(\.git)?/?$", re.I)
 JOURNEYS = ("J-DM-30", "J-DM-31", "J-DM-32", "J-DM-33")
 FACTS = ["archiveTreeSha256Matches", "menuCandidateMatches", "v0PreservedAfterV1Deploy", "v1PreservedAfterV0Deploy", "noJavascriptMenuComplete",
@@ -636,7 +636,7 @@ def j33(args, out, state):
     sess.close()
     if doc and mdoc:
         from dm19.j_candidate import parity_view
-        par = json.loads((REPO / "spec/operator-interface/v2/interfaces.json").read_text())["parity"]
+        par = json.loads((REPO / "docs/specs/operator-interface/v2/interfaces.json").read_text())["parity"]
         j.check(parity_view(doc, doc.get("requestId") or "<none>", par) == parity_view(mdoc, "j-dm-33", par), "the MCP result equals the CLI result by parity.compare")
     else:
         j.check(False, "both the CLI and the MCP result exist")

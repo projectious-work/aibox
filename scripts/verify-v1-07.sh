@@ -11,6 +11,7 @@
 # record its counts in evidence.json; the summary must name the binary this gate
 # builds. The host journeys J-CT-10 to J-CT-24 are not part of this gate.
 set -euo pipefail
+source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/lib/frozen-spec.sh"
 
 acceptance_summary=""
 if [[ "${1:-}" == "--acceptance-summary" && -n "${2:-}" ]]; then
@@ -34,19 +35,13 @@ started_at="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
 contract_tag=spec/credential-transfer/v2
 
 # The frozen contract is unchanged: its checksum list and the freeze tag.
-(cd spec/credential-transfer/v2 && sha256sum --quiet -c FREEZE.sha256)
+(cd docs/specs/credential-transfer/v2 && sha256sum --quiet -c FREEZE.sha256)
 contract_commit="$(git rev-parse "$contract_tag^{commit}")"
-if [[ -n "$(git diff --name-only "$contract_tag" HEAD -- spec/credential-transfer/v2)" ]]; then
-  printf 'spec/credential-transfer/v2 differs from the tag %s.\n' "$contract_tag" >&2
-  exit 1
-fi
+frozen_spec_unchanged "$contract_tag" credential-transfer/v2 || exit 1
 
 # credential-transfer@v1 stays frozen too.
-(cd spec/credential-transfer/v1 && sha256sum --quiet -c FREEZE.sha256)
-if [[ -n "$(git diff --name-only spec/credential-transfer/v1 HEAD -- spec/credential-transfer/v1)" ]]; then
-  printf 'spec/credential-transfer/v1 differs from its tag.\n' >&2
-  exit 1
-fi
+(cd docs/specs/credential-transfer/v1 && sha256sum --quiet -c FREEZE.sha256)
+frozen_spec_unchanged spec/credential-transfer/v1 credential-transfer/v1 || exit 1
 
 unformatted="$(gofmt -l cmd internal)"
 if [[ -n "$unformatted" ]]; then
@@ -130,7 +125,7 @@ const evidence = {
   credentialInspect: {script: 'scripts/spec/check-credential-inspect.py', projects: inspected.cases.length, failed: inspected.failed},
   documentation: {command: './scripts/build-docs.sh', pages, result: 'passed'},
   v0: {current: true, check: `no change under cli/ or images/ since ${v1Base}`},
-  checks: ['FREEZE.sha256 and no change to spec/credential-transfer/v2 since its tag', 'gofmt -l', 'go vet ./...',
+  checks: ['FREEZE.sha256 and no change to docs/specs/credential-transfer/v2 since its tag', 'gofmt -l', 'go vet ./...',
     'go test ./...', 'go test -race ./...', 'go mod verify', 'static Linux build and macOS arm64 cross build',
     'roadmap demo with --effective-config', 'credential examples and fixtures against their goldens through the binary',
     'recipe pages, snippets and examples', 'specification and example checks', 'Draft 2020-12 fixtures',

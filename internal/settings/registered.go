@@ -1,4 +1,4 @@
-// Code derived from spec/settings-and-logging/v2/fixtures/registered-environment.json
+// Code derived from docs/specs/settings-and-logging/v2/fixtures/registered-environment.json
 // (settings-and-logging@v2 registers AIBOX_THEME_ and AIBOX_FZF_BASE, CFG-045).
 // The drift test in drift_test.go fails when the two differ.
 

@@ -1,0 +1,44 @@
+{
+  "cases": [
+    {
+      "id": "b01-dark",
+      "selectionJson": "{\"effectiveMode\": \"dark\"}"
+    },
+    {
+      "id": "b02-light",
+      "selectionJson": "{\"effectiveMode\": \"light\", \"mode\": \"auto\"}"
+    },
+    {
+      "id": "b03-absent",
+      "selectionJson": null
+    },
+    {
+      "id": "b04-not-json",
+      "selectionJson": "not json"
+    },
+    {
+      "id": "b05-other-value",
+      "selectionJson": "{\"effectiveMode\": \"sepia\"}"
+    },
+    {
+      "id": "b06-array",
+      "selectionJson": "[1,2]"
+    },
+    {
+      "id": "b07-missing-member",
+      "selectionJson": "{\"mode\": \"light\"}"
+    },
+    {
+      "id": "b08-empty",
+      "selectionJson": ""
+    },
+    {
+      "id": "b09-null-mode",
+      "selectionJson": "{\"effectiveMode\": null}"
+    },
+    {
+      "id": "b10-light-upper",
+      "selectionJson": "{\"effectiveMode\": \"Light\"}"
+    }
+  ]
+}

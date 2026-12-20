@@ -7,7 +7,7 @@ import copy
 import json
 from jsonschema import Draft202012Validator, FormatChecker
 from referencing import Registry, Resource
-from spec_paths import CREDENTIAL_TRANSFER, CREDENTIAL_TRANSFER_V2, ENVIRONMENT_LIFECYCLE, OPERATION_CORE, SETTINGS_AND_LOGGING, EXAMPLES, NATIVE_STARTERS, ROADMAP, ROADMAP_SCHEMA, TEMPLATES, TOOL_CATALOG, WORKSPACE_CUSTOMIZATION
+from spec_paths import frozen_path, CREDENTIAL_TRANSFER, CREDENTIAL_TRANSFER_V2, ENVIRONMENT_LIFECYCLE, OPERATION_CORE, SETTINGS_AND_LOGGING, EXAMPLES, NATIVE_STARTERS, ROADMAP, ROADMAP_SCHEMA, TEMPLATES, TOOL_CATALOG, WORKSPACE_CUSTOMIZATION
 
 schemas = {p.name: json.loads(p.read_text()) for p in [*OPERATION_CORE.glob("schemas/*.schema.json"), SETTINGS_AND_LOGGING / "schemas/log-event.schema.json", SETTINGS_AND_LOGGING / "schemas/process-settings.schema.json", *TOOL_CATALOG.glob("schemas/*.schema.json"), *WORKSPACE_CUSTOMIZATION.glob("schemas/*.schema.json"), ROADMAP_SCHEMA]}
 CT_VERSIONS = {"v1": CREDENTIAL_TRANSFER, "v2": CREDENTIAL_TRANSFER_V2}
@@ -105,25 +105,25 @@ invalid_demo = copy.deepcopy(roadmap)
 invalid_demo["demos"]["V1-03"]["run"] = ""
 check("roadmap.schema.json", invalid_demo, False)
 missing_completion_commit = copy.deepcopy(roadmap)
-missing_completion_commit["groups"][0]["phases"][2].pop("implementationCommit")
+missing_completion_commit["groups"][0]["items"][2].pop("implementationCommit")
 check("roadmap.schema.json", missing_completion_commit, False)
 missing_completion_evidence = copy.deepcopy(roadmap)
-missing_completion_evidence["groups"][0]["phases"][2].pop("evidence")
+missing_completion_evidence["groups"][0]["items"][2].pop("evidence")
 check("roadmap.schema.json", missing_completion_evidence, False)
 released_without_release = copy.deepcopy(roadmap)
-released_without_release["groups"][0]["phases"][2]["status"] = "released"
+released_without_release["groups"][0]["items"][2]["status"] = "released"
 check("roadmap.schema.json", released_without_release, False)
 former_status = copy.deepcopy(roadmap)
-former_status["groups"][0]["phases"][2]["status"] = "shipped"
+former_status["groups"][0]["items"][2]["status"] = "shipped"
 check("roadmap.schema.json", former_status, False)
 released_done = copy.deepcopy(released_without_release)
-released_done["groups"][0]["phases"][2]["release"] = "v1.0.0-alpha.1"
+released_done["groups"][0]["items"][2]["release"] = "v1.0.0-alpha.1"
 check("roadmap.schema.json", released_done)
 missing_completion_note = copy.deepcopy(roadmap)
-missing_completion_note["groups"][0]["phases"][2].pop("devNote")
+missing_completion_note["groups"][0]["items"][2].pop("devNote")
 check("roadmap.schema.json", missing_completion_note, False)
 legacy_completion = copy.deepcopy(roadmap)
-legacy_completion["groups"][0]["phases"][2]["implementationStatus"] = "done"
+legacy_completion["groups"][0]["items"][2]["implementationStatus"] = "done"
 check("roadmap.schema.json", legacy_completion, False)
 check("customization.schema.json", dict(schemaVersion="1", latex=dict(preview=dict(document="overview"))))
 native_features = json.loads((TOOL_CATALOG / "fixtures/v1-05-native-features.json").read_text())
@@ -271,7 +271,7 @@ assert starters["examples"]["ids"] == ["minimal", "customized", "custom-user", "
 assert starters["examples"]["bindHome"]["projectGitignore"] == [".aibox-home/", ".env", ".devcontainer/compose.local.yaml"]
 assert set((EXAMPLES / "bind-home" / ".gitignore").read_text().splitlines()) >= set(starters["examples"]["bindHome"]["projectGitignore"])
 assert all((EXAMPLES / name).is_dir() for name in starters["examples"]["ids"])
-assert (TEMPLATES.parent.parent / starters["customizationSchema"]["path"]).is_file()
+assert frozen_path(starters["customizationSchema"]["path"]).is_file()
 assert (TEMPLATES.parent.parent / starters["devcontainerCli"]["archive"]).is_file()
 for name in starters["templates"]["ids"]:
     for relative in starters["templates"]["files"]:

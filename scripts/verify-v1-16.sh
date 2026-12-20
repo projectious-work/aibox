@@ -16,6 +16,7 @@
 # Prerequisites: uv with the pinned package jsonschema 4.23.0 (the uv script headers; a warm uv cache for an offline run),
 # node, python3, git.
 set -euo pipefail
+source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/lib/frozen-spec.sh"
 
 skip_chain=0
 while [[ $# -gt 0 ]]; do
@@ -41,20 +42,17 @@ trap 'rm -rf "$tmp"' EXIT
 # The frozen contracts are unchanged: their checksum lists and their freeze tags.
 contract_commit="none (tags missing in this checkout)"
 for contract in doctor/v1 guidance/v1 operator-interface/v4; do
-  (cd "spec/$contract" && sha256sum --quiet -c FREEZE.sha256)
+  (cd "docs/specs/$contract" && sha256sum --quiet -c FREEZE.sha256)
   if git rev-parse -q --verify "spec/${contract%/*}/${contract#*/}^{commit}" > /dev/null; then
     tag_commit="$(git rev-parse "spec/${contract%/*}/${contract#*/}^{commit}")"
-    if [[ -n "$(git diff --name-only "$tag_commit" HEAD -- "spec/$contract")" ]]; then
-      printf 'spec/%s changed since its tag.\n' "$contract" >&2
-      exit 1
-    fi
+    frozen_spec_unchanged "$tag_commit" "$contract" || exit 1
     [[ "$contract" == doctor/v1 ]] && contract_commit="$tag_commit"
   fi
 done
 
 python3 .standards/standards.py check
 specs_out="$(python3 .standards/standards.py check-specs --base origin/main 2>&1 || true)"
-if grep -E '^error: spec/(doctor|guidance|operator-interface/v4)/' <<<"$specs_out"; then
+if grep -E '^error: docs/specs/(doctor|guidance|operator-interface/v4)/' <<<"$specs_out"; then
   printf 'check-specs reports errors under the specs of V1-16.\n' >&2; exit 1
 fi
 known="$(grep -cE '^error: ' <<<"$specs_out" || true)"
@@ -193,7 +191,7 @@ const evidence = {
   documentation: {command: './scripts/build-docs.sh', pages, result: 'passed'},
   acceptance: {runner: 'tests/acceptance/v1-16/run.sh', status: acceptanceStatus},
   chain: {gate: 'scripts/verify-v1-18.sh', status: chainStatus, exit: Number(chainExit)},
-  checks: ['FREEZE.sha256 and no change to spec/doctor/v1, spec/guidance/v1 and spec/operator-interface/v4 since their tags', 'gofmt -l',
+  checks: ['FREEZE.sha256 and no change to docs/specs/doctor/v1, docs/specs/guidance/v1 and docs/specs/operator-interface/v4 since their tags', 'gofmt -l',
     'go vet ./... and with the tag drtest', 'go test ./... and with the tag drtest', 'go test -race of the doctor, use case and knowledge packages', 'go mod verify',
     'reproducible builds of aibox', 'the release build holds no test seam and refuses AIBOX_TEST_ names', 'specification, doctor fixture and guidance fixture checks',
     'adaptation install check of the Feature harness', 'embedded knowledge store is current', 'roadmap demo (aibox doctor on examples/doctor-fault)',

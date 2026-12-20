@@ -1,0 +1,232 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "bundle-v1.schema.json",
+  "title": "Standards bundle manifest (standards/bundle.toml)",
+  "description": "Names the bundle, its always-on standards, skill groups, procedure skills, limits, and anchor catalog. The generator reads every such value from this file.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "bundle",
+    "anchors",
+    "limits",
+    "skill"
+  ],
+  "properties": {
+    "schema": {
+      "const": 1,
+      "x-rule": "must be 1"
+    },
+    "bundle": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "title",
+        "owner",
+        "source",
+        "marker",
+        "generator"
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]*$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "pattern": "^[^\\n\\r]+$"
+        },
+        "owner": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "pattern": "^[^\\n\\r]+$"
+        },
+        "source": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^[^\\n\\r]+$"
+        },
+        "marker": {
+          "type": "string",
+          "pattern": "^[A-Z][A-Z0-9_]*$"
+        },
+        "generator": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "pattern": "^[^\\n\\r]+$"
+        }
+      }
+    },
+    "anchors": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "catalog"
+      ],
+      "properties": {
+        "catalog": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^[^\\n\\r]+$"
+        }
+      }
+    },
+    "limits": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "always_on_words",
+        "description_words",
+        "briefing_words",
+        "long_briefing_words",
+        "long_briefing"
+      ],
+      "properties": {
+        "always_on_words": {
+          "type": "integer",
+          "minimum": 1,
+          "x-rule": "must be positive"
+        },
+        "description_words": {
+          "type": "integer",
+          "minimum": 1,
+          "x-rule": "must be positive"
+        },
+        "briefing_words": {
+          "type": "integer",
+          "minimum": 1,
+          "x-rule": "must be positive"
+        },
+        "long_briefing_words": {
+          "type": "integer",
+          "minimum": 1,
+          "x-rule": "must be positive"
+        },
+        "long_briefing": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^(?!/)(?!.*(?:^|/)\\.\\.(?:/|$))[^\\n]+$",
+            "x-rule": "relative path without .."
+          }
+        }
+      }
+    },
+    "always_on": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "heading",
+          "file"
+        ],
+        "properties": {
+          "heading": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^[^\\n\\r]+$"
+          },
+          "file": {
+            "type": "string",
+            "pattern": "^(?!/)(?!.*(?:^|/)\\.\\.(?:/|$))[^\\n]+$",
+            "x-rule": "relative path without .."
+          }
+        }
+      }
+    },
+    "skill": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name",
+          "description",
+          "files"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "pattern": "^s-[a-z0-9]+(-[a-z0-9]+)*$",
+            "x-rule": "names start with s-"
+          },
+          "description": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^[^\\n\\r]+$"
+          },
+          "files": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string",
+              "pattern": "^(?!/)(?!.*(?:^|/)\\.\\.(?:/|$))[^\\n]+$",
+              "x-rule": "relative path without .."
+            },
+            "x-rule": "at least one"
+          }
+        }
+      }
+    },
+    "procedure": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name",
+          "description",
+          "file",
+          "section"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "pattern": "^s-[a-z0-9]+(-[a-z0-9]+)*$",
+            "x-rule": "names start with s-"
+          },
+          "description": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^[^\\n\\r]+$"
+          },
+          "file": {
+            "type": "string",
+            "pattern": "^(?!/)(?!.*(?:^|/)\\.\\.(?:/|$))[^\\n]+$",
+            "x-rule": "relative path without .."
+          },
+          "section": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^[^\\n\\r]+$"
+          },
+          "subsection": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^[^\\n\\r]+$"
+          }
+        }
+      }
+    },
+    "on_demand": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "array",
+        "minItems": 1,
+        "items": {
+          "type": "string",
+          "pattern": "^(?!/)(?!.*(?:^|/)\\.\\.(?:/|$))[^\\n]+$",
+          "x-rule": "relative path without .."
+        }
+      }
+    }
+  }
+}

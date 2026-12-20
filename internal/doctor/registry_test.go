@@ -109,14 +109,14 @@ func TestExitCasesMatchTheGolden(t *testing.T) {
 }
 
 func TestCustomizationSchemaCopyIsCurrent(t *testing.T) {
-	want, _ := os.ReadFile("../../spec/workspace-customization/v1/schemas/customization.schema.json")
+	want, _ := os.ReadFile("../../docs/specs/workspace-customization/v1/schemas/customization.schema.json")
 	if string(want) != string(customizationSchemaText) {
 		t.Fatal("internal/doctor/customization.schema.json differs from the specification")
 	}
 }
 
 func TestCatalogCopyIsCurrent(t *testing.T) {
-	spec := readJSON(t, "../../spec/tool-catalog/v1/catalog/v1-05-features.json").(map[string]any)
+	spec := readJSON(t, "../../docs/specs/tool-catalog/v1/catalog/v1-05-features.json").(map[string]any)
 	if spec["registry"] != catalog.Registry {
 		t.Fatal("registry differs")
 	}

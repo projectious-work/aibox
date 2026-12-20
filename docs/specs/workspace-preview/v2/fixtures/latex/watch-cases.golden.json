@@ -1,0 +1,165 @@
+{
+  "schedules": {
+    "w01-single-save": [
+      {
+        "start": 0,
+        "end": 2000,
+        "reason": "initial",
+        "status": "ok",
+        "publishedBuild": 0
+      },
+      {
+        "start": 11000,
+        "end": 13000,
+        "reason": "change",
+        "status": "ok",
+        "publishedBuild": 1
+      }
+    ],
+    "w02-burst": [
+      {
+        "start": 0,
+        "end": 2000,
+        "reason": "initial",
+        "status": "ok",
+        "publishedBuild": 0
+      },
+      {
+        "start": 12000,
+        "end": 14000,
+        "reason": "change",
+        "status": "ok",
+        "publishedBuild": 1
+      }
+    ],
+    "w03-save-during-build": [
+      {
+        "start": 0,
+        "end": 3000,
+        "reason": "initial",
+        "status": "ok",
+        "publishedBuild": 0
+      },
+      {
+        "start": 3000,
+        "end": 5000,
+        "reason": "change",
+        "status": "ok",
+        "publishedBuild": 1
+      }
+    ],
+    "w04-two-saves-apart": [
+      {
+        "start": 0,
+        "end": 1000,
+        "reason": "initial",
+        "status": "ok",
+        "publishedBuild": 0
+      },
+      {
+        "start": 6000,
+        "end": 7000,
+        "reason": "change",
+        "status": "ok",
+        "publishedBuild": 1
+      },
+      {
+        "start": 21000,
+        "end": 22000,
+        "reason": "change",
+        "status": "ok",
+        "publishedBuild": 2
+      }
+    ],
+    "w05-failing-then-fixed": [
+      {
+        "start": 0,
+        "end": 1000,
+        "reason": "initial",
+        "status": "ok",
+        "publishedBuild": 0
+      },
+      {
+        "start": 6000,
+        "end": 7000,
+        "reason": "change",
+        "status": "fail",
+        "publishedBuild": 0
+      },
+      {
+        "start": 13000,
+        "end": 14000,
+        "reason": "change",
+        "status": "ok",
+        "publishedBuild": 2
+      }
+    ],
+    "w06-ignored-cache-change": [
+      {
+        "start": 0,
+        "end": 1000,
+        "reason": "initial",
+        "status": "ok",
+        "publishedBuild": 0
+      }
+    ],
+    "w07-on-tick": [
+      {
+        "start": 0,
+        "end": 1000,
+        "reason": "initial",
+        "status": "ok",
+        "publishedBuild": 0
+      },
+      {
+        "start": 6000,
+        "end": 7000,
+        "reason": "change",
+        "status": "ok",
+        "publishedBuild": 1
+      }
+    ],
+    "w08-just-after-tick": [
+      {
+        "start": 0,
+        "end": 1000,
+        "reason": "initial",
+        "status": "ok",
+        "publishedBuild": 0
+      },
+      {
+        "start": 6500,
+        "end": 7500,
+        "reason": "change",
+        "status": "ok",
+        "publishedBuild": 1
+      }
+    ],
+    "w09-fail-initial": [
+      {
+        "start": 0,
+        "end": 500,
+        "reason": "initial",
+        "status": "fail",
+        "publishedBuild": null
+      },
+      {
+        "start": 5000,
+        "end": 5500,
+        "reason": "change",
+        "status": "ok",
+        "publishedBuild": 1
+      }
+    ]
+  },
+  "watchSets": {
+    "ws1": [
+      "docs/chapter.tex",
+      "docs/overview.tex",
+      "docs/refs.bib"
+    ],
+    "ws2-no-fls": [
+      "a.tex"
+    ]
+  }
+}

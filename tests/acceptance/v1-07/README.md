@@ -1,6 +1,6 @@
 # V1-07 acceptance tests (credential-transfer@v2)
 
-Black-box tests from `spec/credential-transfer/v1` only.
+Black-box tests from `docs/specs/credential-transfer/v1` only.
 
 ## Offline journeys J-CT-01 to J-CT-06
 

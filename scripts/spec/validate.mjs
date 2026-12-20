@@ -86,7 +86,7 @@ function schemaCheck(value,schema,at='$',rootSchema=schema){
 }
 schemaCheck(roadmap,roadmapSchema);
 const incompleteDone=structuredClone(roadmap);
-const completedPhase=incompleteDone.groups.flatMap(group=>group.phases).find(phase=>phase.status==='done');
+const completedPhase=incompleteDone.groups.flatMap(group=>group.items).find(phase=>phase.status==='done');
 assert(completedPhase,'Missing completed roadmap fixture');
 delete completedPhase.implementationCommit;
 let rejectedIncompleteDone=false;
@@ -148,7 +148,7 @@ for(const invalid of [
 ]){let rejected=false;try{schemaCheck(invalid,logEventSchema);}catch{rejected=true;}assert(rejected,'Log event negative fixture accepted');}
 // Full Draft 2020-12 metaschema, conditional/union and format validation is
 // performed by validate-contracts.py using the maintained jsonschema library.
-const phases=roadmap.groups.flatMap(x=>x.phases),ids=new Set(phases.map(x=>x.id));
+const phases=roadmap.groups.flatMap(x=>x.items),ids=new Set(phases.map(x=>x.id));
 assert(new Set(roadmap.groups.map(x=>x.id)).size===roadmap.groups.length,'Duplicate roadmap group');
 assert(ids.size===phases.length,'Duplicate phase');
 const demoIds=new Set(Object.keys(roadmap.demos));
@@ -194,7 +194,7 @@ function dependsOn(id,ancestor,seen=new Set()){
  seen.add(id);
  return (byId.get(id).dependencies??[]).some(dep=>dep===ancestor||dependsOn(dep,ancestor,seen));
 }
-assert(roadmap.groups[0].phases.some(p=>p.id==='V1-02'),'Shared documentation build must be a foundation phase');
+assert(roadmap.groups[0].items.some(p=>p.id==='V1-02'),'Shared documentation build must be a foundation phase');
 for(const id of ids)if(!['V1-01','V1-02'].includes(id))
  assert(dependsOn(id,'V1-02'),`Phase ${id} can start before the shared documentation build`);
 for(const id of ids)if(!['V1-01','V1-02','V1-03'].includes(id))

@@ -12,6 +12,7 @@
 # Pass the acceptance run's summary.json with --acceptance-summary to record its
 # counts; the summary must name the binary this gate builds.
 set -euo pipefail
+source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/lib/frozen-spec.sh"
 
 acceptance_summary=""
 if [[ "${1:-}" == "--acceptance-summary" && -n "${2:-}" ]]; then
@@ -35,12 +36,9 @@ started_at="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
 contract_tag=spec/environment-lifecycle/v2
 
 # The frozen contract is unchanged: its checksum list and the freeze tag.
-(cd spec/environment-lifecycle/v2 && sha256sum --quiet -c FREEZE.sha256)
+(cd docs/specs/environment-lifecycle/v2 && sha256sum --quiet -c FREEZE.sha256)
 contract_commit="$(git rev-parse "$contract_tag^{commit}")"
-if [[ -n "$(git diff --name-only "$contract_tag" HEAD -- spec/environment-lifecycle/v2)" ]]; then
-  printf 'spec/environment-lifecycle/v2 differs from the tag %s.\n' "$contract_tag" >&2
-  exit 1
-fi
+frozen_spec_unchanged "$contract_tag" environment-lifecycle/v2 || exit 1
 
 unformatted="$(gofmt -l cmd internal)"
 if [[ -n "$unformatted" ]]; then
@@ -134,7 +132,7 @@ const evidence = {
     outcome: smoke.outcome, errorCode: smoke.error && smoke.error.code},
   documentation: {command: './scripts/build-docs.sh', pages, result: 'passed', check: 'scripts/spec/check-lifecycle-docs.mjs'},
   v0: {current: true, check: `no change under cli/ or images/ since ${v1Base}`},
-  checks: ['FREEZE.sha256 and no change to spec/environment-lifecycle/v2 since its tag', 'gofmt -l', 'go vet ./...',
+  checks: ['FREEZE.sha256 and no change to docs/specs/environment-lifecycle/v2 since its tag', 'gofmt -l', 'go vet ./...',
     'go test ./...', 'go test -race ./...', 'go mod verify', 'static Linux build and macOS arm64 cross build',
     'lifecycle commands registered and refusal without a policy through the binary',
     'specification, schema and fixture checks', 'Draft 2020-12 fixtures', 'example checks',

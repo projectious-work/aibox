@@ -1,6 +1,6 @@
 """Reference model for audio-bridge@v1 (non-normative).
 
-It implements the rules of spec/audio-bridge/v1/interfaces.json (`inspection`,
+It implements the rules of docs/specs/audio-bridge/v1/interfaces.json (`inspection`,
 `diagnostics.container`, `diagnostics.host`) so that the golden fixtures are
 derived, not hand-written. The Go implementation of V1-14 is checked against
 the same fixtures. The rules, not this file, are the contract.

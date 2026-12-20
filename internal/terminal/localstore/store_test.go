@@ -16,7 +16,7 @@ import (
 	"github.com/projectious-work/aibox/internal/operation"
 )
 
-const fixtures = "../../../spec/terminal-workspace/v3/fixtures/"
+const fixtures = "../../../docs/specs/terminal-workspace/v3/fixtures/"
 
 func openTemp(t *testing.T) *Store {
 	t.Helper()

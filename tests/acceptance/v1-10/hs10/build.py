@@ -12,8 +12,8 @@ from pathlib import Path
 
 from .core import MissingInput, Result, run, sha256_file
 
-SKIP_DIRS = {".git", "cli", "docs-site", "archive", "evidence", "node_modules", "target", "tests", "spec",
-             "ledger", "docs", "images", "addons", "templates", "assets", "dev-notes", "release-notes"}
+SKIP_DIRS = {".git", "cli", "docs-site", "archive", "evidence", "node_modules", "target", "tests",
+             "ledger", "docs", "images", "addons", "templates", "assets", "release-notes"}  # docs holds docs/specs and docs/dev-notes
 BUILD_FLAGS = ["build", "-trimpath", "-buildvcs=false", "-ldflags", "-s -w -buildid=", "-o"]
 PACKAGE = "./cmd/aibox-harness"
 

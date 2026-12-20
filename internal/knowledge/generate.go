@@ -184,7 +184,7 @@ type Options struct {
 	// Version is the product version without a leading v.
 	Version string
 	// Lint turns on the guide lint of guidance@v1 and its limits (the index at most 16384 bytes). The grammar is read from
-	// spec/operator-interface/v4/interfaces.json and the stale-claim pattern from docs-site/guide-lint.json, both under Root.
+	// docs/specs/operator-interface/v4/interfaces.json and the stale-claim pattern from docs-site/guide-lint.json, both under Root.
 	Lint bool
 
 	profile *lintProfile

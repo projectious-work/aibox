@@ -121,8 +121,12 @@ function walk(directory, found = []) {
   return found;
 }
 let scanned = 0;
-const roots = ['docs', 'docs-site/content', 'examples', 'spec/credential-transfer/v2/fixtures'].map(name => path.join(at.repo, name));
-for (const file of roots.flatMap(root => walk(root))) {
+const roots = ['docs', 'docs-site/content', 'examples', 'docs/specs/credential-transfer/v2/fixtures'].map(name => path.join(at.repo, name));
+const frozenSpecs = path.join(at.repo, 'docs/specs') + path.sep;
+const credentialFixtures = path.join(at.repo, 'docs/specs/credential-transfer/v2/fixtures') + path.sep;
+for (const file of new Set(roots.flatMap(root => walk(root)))) {
+  // Frozen versions moved below docs/ (MIG-002): the scan set is what it was, `docs` without specs/ plus that one fixture directory.
+  if (file.startsWith(frozenSpecs) && !file.startsWith(credentialFixtures)) continue;
   if (/\.(png|jpg|jpeg|gif|webp|ico|woff2?|gz|zip|wheel|whl)$/i.test(file)) continue;
   const text = readFileSync(file, 'utf8');
   scanned += 1;

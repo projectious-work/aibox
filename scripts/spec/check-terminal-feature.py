@@ -25,7 +25,7 @@ from pathlib import Path
 from jsonschema import Draft202012Validator, FormatChecker
 
 REPO = Path(__file__).resolve().parents[2]
-SPEC = REPO / "spec/terminal-workspace/v1"
+SPEC = REPO / "docs/specs/terminal-workspace/v1"
 FEATURE = REPO / "features/src/workspace/terminal"
 require_verified = "--require-verified" in sys.argv[1:]
 problems = []

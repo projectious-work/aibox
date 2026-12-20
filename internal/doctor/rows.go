@@ -1,4 +1,4 @@
-// Code generated from the registry of doctor@v1 (spec/doctor/v1/interfaces.json registry.checks); the test TestRegistryMatchesGolden compares it with fixtures/registry.golden.json.
+// Code generated from the registry of doctor@v1 (docs/specs/doctor/v1/interfaces.json registry.checks); the test TestRegistryMatchesGolden compares it with fixtures/registry.golden.json.
 
 package doctor
 

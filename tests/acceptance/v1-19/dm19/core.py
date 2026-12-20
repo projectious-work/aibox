@@ -21,7 +21,7 @@ from .model import sha256_file
 
 SUITE = Path(__file__).resolve().parent.parent
 DEFAULT_REPO = SUITE.parent.parent.parent
-SPEC_REL = "spec/docs-matrix/v1"
+SPEC_REL = "docs/specs/docs-matrix/v1"
 TIMEOUT = 180
 
 

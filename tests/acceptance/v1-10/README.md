@@ -1,6 +1,6 @@
 # V1-10 acceptance tests (harness-state@v2)
 
-Black-box tests written from the frozen specification `spec/harness-state/v2` (supersedes v1)
+Black-box tests written from the frozen specification `docs/specs/harness-state/v2` (supersedes v1)
 (requirements HS-001 to HS-128, journeys J-HS-01 to J-HS-17). They never read the
 product code. The only test seams are the ones the specification defines:
 `aibox-harness-test` (build tag `harnesstest`) with `--test-bin-dir`, `--test-home` and

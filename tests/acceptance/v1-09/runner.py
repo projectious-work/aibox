@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """V1-09 black-box acceptance suite (offline journeys J-OI-01 to J-OI-27).
 
-Runs the offline journeys of spec/operator-interface/v3/journeys.md against a built aibox
+Runs the offline journeys of docs/specs/operator-interface/v3/journeys.md against a built aibox
 executable: the CLI, and `aibox mcp serve` over standard input and output with a raw JSON-RPC
 client, with the fake `devcontainer` and runtime executables of environment-lifecycle@v2 extended
 by the scenarios `oi:*`. The host journeys J-OI-30 to J-OI-36 are driven by

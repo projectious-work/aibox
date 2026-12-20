@@ -11,7 +11,7 @@ import {
   aptLog, errorLines, featureCopy, installedPackages, installedVersion, makeContainer, repoRoot, runFeature, snapshot, writeFile,
 } from './harness.mjs';
 
-const spec = JSON.parse(readFileSync(join(repoRoot, 'spec/audio-bridge/v1/interfaces.json'), 'utf8'));
+const spec = JSON.parse(readFileSync(join(repoRoot, 'docs/specs/audio-bridge/v1/interfaces.json'), 'utf8'));
 const digest = (text) => createHash('sha256').update(text).digest('hex');
 
 describe('audio/voice', () => {

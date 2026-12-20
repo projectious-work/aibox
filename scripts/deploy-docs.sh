@@ -5,7 +5,7 @@
 #                          [--candidate RECORD] [--yes] [--dry-run]
 #
 # One script per source line (this one for the line of docs-site/docs-matrix.json; the lts/v0 copy implements the same contract).
-# The logic is scripts/docs-matrix deploy; read dev-notes/V1-19-docs-matrix.md and docs-site/README.md before using it.
+# The logic is scripts/docs-matrix deploy; read docs/dev-notes/V1-19-docs-matrix.md and docs-site/README.md before using it.
 # Environment: SITE_BASE_URL (must equal the siteBase of the published manifest), PAGES_BRANCH (default gh-pages), PAGES_REMOTE
 # (default origin; a git remote name, path or URL, including a local bare repository).
 # Exit: 0 published, nothing to change or dry run passed; 1 refused (nothing published); 2 usage error.

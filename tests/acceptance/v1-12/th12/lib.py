@@ -25,9 +25,9 @@ from tw11.core import (ABSENT, InfrastructureError, Journey, MissingInput, Resul
 from tw11.sandbox import Home  # noqa: E402
 from tw11 import seams as twseams  # noqa: E402
 
-SPEC_REL = "spec/workspace-theme/v1"
+SPEC_REL = "docs/specs/workspace-theme/v1"
 SPEC_ID = "workspace-theme@v1"
-TW_SPEC = "spec/terminal-workspace/v3"
+TW_SPEC = "docs/specs/terminal-workspace/v3"
 FEAT = "ghcr.io/projectious-work/aibox-features/"
 TERMINAL = FEAT + "workspace/terminal:1"
 THEME = FEAT + "workspace/theme:1"
@@ -44,7 +44,7 @@ BUILD_TAGS = "twtest thtest"
 
 
 class ThemeContract:
-    """Read access to spec/workspace-theme/v1 (and to the files of terminal-workspace@v3 that the journeys name)."""
+    """Read access to docs/specs/workspace-theme/v1 (and to the files of terminal-workspace@v3 that the journeys name)."""
 
     def __init__(self, repo: Path):
         self.repo = Path(repo)
@@ -128,7 +128,7 @@ class ThTools(Tools):
     starship: str | None = None
     powerkit: str | None = None
     theme_contract: ThemeContract | None = None
-    v0_ref: str = "origin/lts/v0"
+    v0_ref: str = "7d5b9310d4448785498742d53f30759afda61573"    # the commit of workspace-theme@v1 sources.v0Commit; lts/v0 itself moves
 
     def __post_init__(self):
         super().__post_init__()

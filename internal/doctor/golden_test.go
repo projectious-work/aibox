@@ -10,7 +10,7 @@ import (
 	"time"
 )
 
-const fixtures = "../../spec/doctor/v1/fixtures"
+const fixtures = "../../docs/specs/doctor/v1/fixtures"
 
 type caseFile struct {
 	ID      string `json:"id"`
@@ -163,7 +163,7 @@ func TestCasesMatchTheGoldens(t *testing.T) {
 			}
 			res := Run(req, NewOSProject(root), caseFacts{c})
 			if c.ID == "c16-harness-mirror" {
-				// Spec defect D-1 (dev-notes/V1-16-doctor-guidance.md): the golden of c16 gives feature.installed as
+				// Spec defect D-1 (docs/dev-notes/V1-16-doctor-guidance.md): the golden of c16 gives feature.installed as
 				// skipped because the reference model takes the selected Features as a fact, while the project of the
 				// case selects two Features that a derivation from the definition cannot ignore (c02 and c15 name
 				// them for the same project). The other 36 findings are compared.
