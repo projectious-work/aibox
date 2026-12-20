@@ -27,6 +27,7 @@ This guide applies to aibox 1.x. Doctor checks one project and, in the operator 
    aibox doctor --context local --project examples/doctor-fault --format json
    ```
 
+   For your own project, run the same command from its root: `aibox doctor --context local --project . --format json`.
 2. Read `data.findings`. Each finding has a `code`, a `severity` (`error`, `warning` or `info`), a `status` (`passed`, `failed`, `skipped`, `unavailable` or `not_authorized`), a `message` that starts with its reason in brackets, the layer or probe in `source`, an optional `path` and a `remediation` that names a guide.
 3. Start with the failed findings of severity `error`, then the failed warnings. The codes of this guide and their fixes are: `project.definition` (make the file one valid JSON-with-comments object), `project.build-inputs` (add the Dockerfile or Compose file that the definition names, or remove the reference), `customization.schema` (edit `customizations.aibox` until it matches the schema), `settings.resolve` (correct the named setting in the layer that the finding names), `assets.mount-sources` (create the missing source of a bind mount, or remove the mount) and `diagnostics.resource-pressure` (stop the process that uses the resource, or raise the threshold in `customizations.aibox.diagnostics`).
 4. Read the information findings only for context. `project.legacy-v0` says that old v0 files exist and are not read; keep them. `settings.shadowed` lists a key that two layers set, the winning layer and the layers it shadows; no action is needed.
