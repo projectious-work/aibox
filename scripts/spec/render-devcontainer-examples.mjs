@@ -321,7 +321,7 @@ function render(flavor) {
       '// Themes and prompts (Feature workspace/theme, workspace-theme@v1): the theme, mode, variant and prompt below are the choice that the',
       '// documentation page docs/workspace/themes explains; a change needs `aibox refresh` (docs/workspace/live-versus-rebuild).',
       '// Harness sidebar (Feature workspace/sidebar, harness-sidebar@v2): the Feature and workspace.sidebar.enabled below turn it on;',
-      '// the page docs/workspace/sidebar/ explains the keys, the metrics and the one step you take to see them.',
+      '// the page docs/workspace/sidebar/ explains the keys and the metrics; in version 1.0.0 every metric reads source_not_qualified.',
       '// Review (Feature workspace/review, workspace-review@v2): docs/workspace/review/ explains the local diff, lazygit and the optional',
       '// pull-request browser. The keys workspace.review.enabled and workspace.review.githubTui are inert in this version: they change no behaviour.',
     ] : []),
