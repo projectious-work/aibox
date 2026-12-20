@@ -26,6 +26,9 @@ def main(role: str, sdir: str, launcher: str) -> None:
     out, code = None, 0
     if role == "devcontainer":
         if args == ["--version"]:
+            if f["devcontainerCli"] == "crashed":
+                sys.stderr.write("devcontainer: crashed\n")
+                sys.exit(1)
             out = {"pinned": "0.89.0", "other": "0.88.0"}.get(f["devcontainerCli"], "0.89.0") + "\n"
     else:
         a = args
@@ -35,8 +38,14 @@ def main(role: str, sdir: str, launcher: str) -> None:
                 sys.exit(1)
             out = f["engineId"] + "\n"
         elif a == ["context", "inspect", "--format", "{{.Endpoints.docker.Host}}"]:
+            if f.get("endpointUnreadable"):
+                sys.stderr.write("context inspect: cannot read the context\n")
+                sys.exit(1)
             out = f["endpoint"] + "\n"
         elif a[:3] == ["ps", "-a", "--no-trunc"] and a[-2:] == ["--format", "{{.ID}}"]:
+            if f.get("environmentsUnreadable"):
+                sys.stderr.write("ps: cannot list the containers\n")
+                sys.exit(1)
             out = "".join(c["id"] + "\n" for c in f["containers"])
         elif a[:3] == ["inspect", "--type", "container"] and len(a) == 4:
             c = next((c for c in f["containers"] if c["id"] == a[3]), None)

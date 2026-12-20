@@ -24,8 +24,14 @@ class Realized:
         self.cred_paths: dict = {}
         self.extra_argv: list = []
         self.fifo: list = []
+        self.restore: list = []             # directories whose mode 0000 is undone before the box is removed
 
     def stop(self):
+        for d in self.restore:
+            try:
+                os.chmod(d, 0o700)
+            except OSError:
+                pass
         if self.registry:
             self.registry.stop()
 
@@ -77,13 +83,27 @@ def realize(box: Box, case: dict, ctx: Ctx, canary: str) -> Realized:
         p = droot / "var/lib/aibox-features" / fid
         p.parent.mkdir(parents=True, exist_ok=True)
         p.write_text("1\n")
+    if f.get("inContainer") and f.get("ownContainer", True) is not False:
+        # doctor@v3 testSeams.realize.ownContainer: <root>/workspaces/<basename of the project root> is a link to the project root
+        (droot / "workspaces").mkdir(parents=True, exist_ok=True)
+        os.symlink(box.root, droot / "workspaces" / os.path.basename(box.root))
+    for fid in f.get("selectedFeatureIds") or []:
+        if fid.startswith("local/"):
+            # DR-077: a project-local Feature has an install record only where it holds lib/aibox-feature.sh (the fixture holds the manifest only)
+            lib = Path(box.root, ".devcontainer/features", fid.split("/", 1)[1], "lib")
+            lib.mkdir(parents=True, exist_ok=True)
+            (lib / "aibox-feature.sh").write_text("# library of the aibox Features (a stand-in of the case)\n")
     if f.get("cgroup") is not None:
         cg = droot / "sys/fs/cgroup"
         cg.mkdir(parents=True, exist_ok=True)
         c = f["cgroup"]
-        (cg / "memory.current").write_text(f"{c['memoryMiB'] * 1048576}\n")
-        (cg / "memory.events").write_text(f"low 0\nhigh 0\nmax 0\noom 0\noom_kill {c['oomKills']}\n")
-        (cg / "pids.current").write_text(f"{c['processes']}\n")
+        # a member that is null: the file is absent (oomKills: the memory.events file has no oom_kill line)
+        if c.get("memoryMiB") is not None:
+            (cg / "memory.current").write_text(f"{c['memoryMiB'] * 1048576}\n")
+        events = "low 0\nhigh 0\nmax 0\noom 0\n" + (f"oom_kill {c['oomKills']}\n" if c.get("oomKills") is not None else "")
+        (cg / "memory.events").write_text(events)
+        if c.get("processes") is not None:
+            (cg / "pids.current").write_text(f"{c['processes']}\n")
     if f.get("generationCurrent"):
         # terminal-workspace@v2 TW-010/TW-011: $XDG_CONFIG_HOME/aibox/generated/<12 hex>/manifest.json, selected by the symbolic link generated/current
         gen = Path(box.home, ".config/aibox/generated")
@@ -112,15 +132,26 @@ def realize(box: Box, case: dict, ctx: Ctx, canary: str) -> Realized:
         box.facts["devcontainerCli"] = op["devcontainerCli"]
         box.facts["engine"] = op["engine"]
         box.facts["endpointChanged"] = op["endpoint"] == "changed"
+        box.facts["endpointUnreadable"] = op["endpoint"] == "unreadable"
+        box.facts["environmentsUnreadable"] = op["environments"] == "unreadable"
         cfg = os.path.join(box.root, ".devcontainer/devcontainer.json")
         box.facts["containers"] = [{"id": f"{i + 1:x}" * 64, "labels": {"devcontainer.local_folder": box.root, "devcontainer.config_file": cfg}}
-                                   for i in range(op["environments"])]
+                                   for i in range(op["environments"] if isinstance(op["environments"], int) else 1)]
         if op["devcontainerCli"] == "missing":
             os.unlink(os.path.join(box.fakes, "devcontainer"))
-        if op["drift"]:
-            # doctor@v3 testSeams operator.drift (DR-S4): a record of a start_environment of this environment whose inputDigest differs from the
-            # current one and whose confirmed `up` effect names the container that the fake discover returns.
-            seed_creation_record(box, "op-drift", box.facts["containers"][0]["id"])
+        if op.get("creationRecord", True) is not False and box.facts["containers"] and not op["environments"] == "unreadable":
+            # doctor@v3 testSeams operator.drift (DR-S4): a record of a start_environment of this environment whose inputDigest differs (drift) or
+            # equals (no drift) the current one and whose confirmed `up` effect names the container that the fake discover returns.
+            seed_creation_record(box, "op-drift", box.facts["containers"][0]["id"], None if op["drift"] else current_digest(box))
+        if op.get("records") == "unreadable":
+            # the record store directory has mode 0000 (a case run as an unprivileged user)
+            ops = Path(box.state, "aibox/operations")
+            ops.mkdir(parents=True, exist_ok=True)
+            os.chmod(ops.parent, 0o700)
+            if os.geteuid() == 0 and not box.dropped:
+                r.skips.append("records: unreadable cannot be realized as root without setpriv")
+            os.chmod(ops, 0o000)
+            r.restore.append(str(ops))
         for oid in op.get("interrupted") or []:
             seed_running_record(box, oid)
         mounts = []
@@ -164,7 +195,7 @@ def realize(box: Box, case: dict, ctx: Ctx, canary: str) -> Realized:
             digests[repo_path(ref)] = dg
         if "registry" in f:
             for ref, st in f["registry"].items():
-                states[repo_path(ref)] = {"unreachable": "unreachable", "auth_required": "auth_required", "changed": "changed", "same": "same"}[st]
+                states[repo_path(ref)] = st
                 digests.setdefault(repo_path(ref), "sha256:" + "a" * 64)
         else:
             for ref in f["registryChanged"]:
@@ -249,14 +280,21 @@ def seed_running_record(box: Box, oid: str) -> None:
     os.chmod(p, 0o600)
 
 
-def seed_creation_record(box: Box, oid: str, container: str) -> None:
+def current_digest(box: Box) -> str:
+    """The input digest that inspect_workspace gives for the project of the box (operation-core@v1; doctor@v3 DR-052)."""
+    res = box.aibox(["inspect", "--context", "local", "--project", box.root, "--format", "json"], env=box.env())
+    doc, _ = parse_envelope(res.out)
+    return (doc or {}).get("inputDigest") or (doc or {}).get("data", {}).get("inputDigest") or "sha256:" + "0" * 64
+
+
+def seed_creation_record(box: Box, oid: str, container: str, digest: str | None = None) -> None:
     ops = Path(box.state, "aibox/operations")
     ops.mkdir(parents=True, exist_ok=True)
     os.chmod(ops.parent, 0o700)
     os.chmod(ops, 0o700)
     t = "2026-12-13T10:00:00Z"
     rec = {"schemaVersion": "aibox.operation-record/v1", "operationId": oid, "requestFingerprint": "sha256:" + "1" * 64, "operation": "start_environment",
-           "projectRoot": box.root, "configPath": os.path.join(box.root, ".devcontainer/devcontainer.json"), "inputDigest": "sha256:" + "0" * 64,
+           "projectRoot": box.root, "configPath": os.path.join(box.root, ".devcontainer/devcontainer.json"), "inputDigest": digest or "sha256:" + "0" * 64,
            "policyDigest": "sha256:" + "0" * 64, "grantId": f"cli-{oid}", "createdAt": t, "updatedAt": t, "executor": "aibox", "state": "succeeded",
            "lastConfirmedStep": "verified", "resources": [], "completedEffects": [{"resource": "container:" + container, "action": "up", "status": "confirmed"}],
            "unknownEffects": []}
