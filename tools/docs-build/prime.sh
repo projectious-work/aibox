@@ -37,7 +37,7 @@ if [[ -n "${v0_base}" ]] && git -C "${ROOT_DIR}" cat-file -e "${v0_base}^{commit
   trap 'rm -rf "${v0_dir:-}" "${out:-}"' EXIT
   git clone -q --no-hardlinks "${ROOT_DIR}" "${v0_dir}/v0"
   git -C "${v0_dir}/v0" checkout -q "${v0_base}"
-  git -C "${v0_dir}/v0" apply "${ROOT_DIR}/dev-notes/V1-19-lts-v0-port.patch"
+  git -C "${v0_dir}/v0" apply "${ROOT_DIR}/docs/dev-notes/V1-19-lts-v0-port.patch"
   (cd "${v0_dir}/v0/docs-site" && npm ci --no-audit --no-fund >/dev/null)
 fi
 

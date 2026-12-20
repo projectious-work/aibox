@@ -6,7 +6,7 @@
 set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 BASE="${V0_BASE:-origin/lts/v0}"
-PATCH="${ROOT}/dev-notes/V1-19-lts-v0-port.patch"
+PATCH="${ROOT}/docs/dev-notes/V1-19-lts-v0-port.patch"
 WORK="$(mktemp -d)"
 trap 'rm -rf "${WORK}"' EXIT
 base_commit="$(git -C "${ROOT}" rev-parse "${BASE}^{commit}")"

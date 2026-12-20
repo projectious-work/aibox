@@ -133,6 +133,9 @@ def fix_links(rel: str, text: str) -> str:
     return LINK.sub(sub, text)
 
 
+VAR_DEVNOTES = re.compile(r"(\$\{\w+\}/|\$\w+/)dev-notes/")  # "${ROOT}/dev-notes/" in code
+
+
 def fix_text(text: str, ambiguous: list, rel: str) -> str:
     out = []
     for n, line in enumerate(text.split("\n"), 1):
@@ -153,6 +156,8 @@ def fix_text(text: str, ambiguous: list, rel: str) -> str:
         if not md:
             line = R1B_SLASH.sub(lambda m: f"{m[1]}docs{m[1]} / {m[1]}specs{m[1]}{m[2]}", line)
             line = R1B_COMMA.sub(lambda m: f"{m[1]}docs{m[1]}, {m[1]}specs{m[1]}{m[2]}", line)
+        if not md:
+            line = VAR_DEVNOTES.sub(r"\1docs/dev-notes/", line)
         for rx_md, rx_code, rep in R2:
             line = (rx_md if md else rx_code).sub(rep, line)
         out.append(line)

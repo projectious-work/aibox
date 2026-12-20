@@ -71,7 +71,7 @@ V0_BASE="$v0_base" scripts/make-v1-19-v0-port.sh --check
 v0_dir="$evidence_dir/v0-port"
 git clone -q --no-hardlinks . "$v0_dir"
 git -C "$v0_dir" checkout -q "$v0_base"
-git -C "$v0_dir" apply "$repo_root/dev-notes/V1-19-lts-v0-port.patch"
+git -C "$v0_dir" apply "$repo_root/docs/dev-notes/V1-19-lts-v0-port.patch"
 git -C "$v0_dir" add -A
 git -C "$v0_dir" -c user.name=gate -c user.email=gate@localhost commit -qm "port applied"
 
