@@ -18,13 +18,15 @@ aibox-review web --branch feature/login
 aibox-review web --commit 1a2b3c4
 ```
 
-| Kind | URL |
-|---|---|
-| `--repo` | `https://HOST/OWNER/REPO` |
-| `--branch NAME` | `https://HOST/OWNER/REPO/tree/NAME` |
-| `--pr NUMBER` | `https://HOST/OWNER/REPO/pull/NUMBER` |
-| `--compare BASE HEAD` | `https://HOST/OWNER/REPO/compare/BASE...HEAD` |
-| `--commit SHA` | `https://HOST/OWNER/REPO/commit/SHA` |
+Each kind gives this URL:
+
+```text
+--repo                https://HOST/OWNER/REPO
+--branch NAME         https://HOST/OWNER/REPO/tree/NAME
+--pr NUMBER           https://HOST/OWNER/REPO/pull/NUMBER
+--compare BASE HEAD   https://HOST/OWNER/REPO/compare/BASE...HEAD
+--commit SHA          https://HOST/OWNER/REPO/commit/SHA
+```
 
 The text form is exactly one line, the URL. `--format json` prints `aibox.review-web/v1` with the host, owner, repo, kind, `url` and `remoteHadCredentials`. The URL is `https` only, with a lower-case host and no userinfo, port, query or fragment; ref segments are percent-encoded per segment with `/` kept; the number is an integer from 1 to 999999999 and a SHA is 7 to 40 lower-case hexadecimal characters. An invalid argument gives `invalid_input` (exit 3) and prints nothing on standard output.
 
