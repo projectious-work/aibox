@@ -1,0 +1,25 @@
+{
+  "description": "Parsing of tmux list-panes -s -F (tmux.listPanes.format); fields are separated by TAB.",
+  "cases": [
+    {
+      "id": "two-rows",
+      "text": "%1\t@1\t120\t40\t4242\t0\tclaude\tharness\tclaude\tworking\t1795999995\topus-4\t\n%2\t@1\t120\t40\t4242\t0\tbash\tshell\t\t\t\t\t\n"
+    },
+    {
+      "id": "short-line-dropped",
+      "text": "%1\t@1\t120\t40\t4242\t0\tclaude\n%2\t@1\t120\t40\t4242\t0\tbash\tshell\t\t\t\t\t\n"
+    },
+    {
+      "id": "bad-pane-id",
+      "text": "x1\t@1\t120\t40\t4242\t0\tbash\tshell\t\t\t\t\t\n"
+    },
+    {
+      "id": "bad-numbers",
+      "text": "%3\t@1\tabc\t-4\t4242\t1\tbash\tharness\tcodex\t\t\t\t\n"
+    },
+    {
+      "id": "empty",
+      "text": ""
+    }
+  ]
+}

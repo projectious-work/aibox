@@ -1,0 +1,437 @@
+{
+  "description": "Rendering of a snapshot (SB-080 to SB-089); width 4 is the collapsed form. Version 2 adds the widths 1 to 3 (SB-084: below 4 columns every line is cut to the width).",
+  "cases": [
+    {
+      "id": "three-harnesses-4",
+      "snapshot": "three-harnesses",
+      "width": 4,
+      "height": 60,
+      "color": false,
+      "selected": 0
+    },
+    {
+      "id": "three-harnesses-20",
+      "snapshot": "three-harnesses",
+      "width": 20,
+      "height": 60,
+      "color": false,
+      "selected": 0
+    },
+    {
+      "id": "three-harnesses-30",
+      "snapshot": "three-harnesses",
+      "width": 30,
+      "height": 60,
+      "color": false,
+      "selected": 0
+    },
+    {
+      "id": "three-harnesses-60",
+      "snapshot": "three-harnesses",
+      "width": 60,
+      "height": 60,
+      "color": false,
+      "selected": 0
+    },
+    {
+      "id": "shared-account-4",
+      "snapshot": "shared-account",
+      "width": 4,
+      "height": 60,
+      "color": false,
+      "selected": 0
+    },
+    {
+      "id": "shared-account-20",
+      "snapshot": "shared-account",
+      "width": 20,
+      "height": 60,
+      "color": false,
+      "selected": 0
+    },
+    {
+      "id": "shared-account-30",
+      "snapshot": "shared-account",
+      "width": 30,
+      "height": 60,
+      "color": false,
+      "selected": 0
+    },
+    {
+      "id": "shared-account-60",
+      "snapshot": "shared-account",
+      "width": 60,
+      "height": 60,
+      "color": false,
+      "selected": 0
+    },
+    {
+      "id": "stale-and-expired-4",
+      "snapshot": "stale-and-expired",
+      "width": 4,
+      "height": 60,
+      "color": false,
+      "selected": 0
+    },
+    {
+      "id": "stale-and-expired-20",
+      "snapshot": "stale-and-expired",
+      "width": 20,
+      "height": 60,
+      "color": false,
+      "selected": 0
+    },
+    {
+      "id": "stale-and-expired-30",
+      "snapshot": "stale-and-expired",
+      "width": 30,
+      "height": 60,
+      "color": false,
+      "selected": 0
+    },
+    {
+      "id": "stale-and-expired-60",
+      "snapshot": "stale-and-expired",
+      "width": 60,
+      "height": 60,
+      "color": false,
+      "selected": 0
+    },
+    {
+      "id": "hide-unknown-4",
+      "snapshot": "hide-unknown",
+      "width": 4,
+      "height": 60,
+      "color": false,
+      "selected": 0
+    },
+    {
+      "id": "hide-unknown-20",
+      "snapshot": "hide-unknown",
+      "width": 20,
+      "height": 60,
+      "color": false,
+      "selected": 0
+    },
+    {
+      "id": "hide-unknown-30",
+      "snapshot": "hide-unknown",
+      "width": 30,
+      "height": 60,
+      "color": false,
+      "selected": 0
+    },
+    {
+      "id": "hide-unknown-60",
+      "snapshot": "hide-unknown",
+      "width": 60,
+      "height": 60,
+      "color": false,
+      "selected": 0
+    },
+    {
+      "id": "stopped-and-error-4",
+      "snapshot": "stopped-and-error",
+      "width": 4,
+      "height": 60,
+      "color": false,
+      "selected": 0
+    },
+    {
+      "id": "stopped-and-error-20",
+      "snapshot": "stopped-and-error",
+      "width": 20,
+      "height": 60,
+      "color": false,
+      "selected": 0
+    },
+    {
+      "id": "stopped-and-error-30",
+      "snapshot": "stopped-and-error",
+      "width": 30,
+      "height": 60,
+      "color": false,
+      "selected": 0
+    },
+    {
+      "id": "stopped-and-error-60",
+      "snapshot": "stopped-and-error",
+      "width": 60,
+      "height": 60,
+      "color": false,
+      "selected": 0
+    },
+    {
+      "id": "text-hostile-and-wide-4",
+      "snapshot": "text-hostile-and-wide",
+      "width": 4,
+      "height": 60,
+      "color": false,
+      "selected": 0
+    },
+    {
+      "id": "text-hostile-and-wide-20",
+      "snapshot": "text-hostile-and-wide",
+      "width": 20,
+      "height": 60,
+      "color": false,
+      "selected": 0
+    },
+    {
+      "id": "text-hostile-and-wide-30",
+      "snapshot": "text-hostile-and-wide",
+      "width": 30,
+      "height": 60,
+      "color": false,
+      "selected": 0
+    },
+    {
+      "id": "text-hostile-and-wide-60",
+      "snapshot": "text-hostile-and-wide",
+      "width": 60,
+      "height": 60,
+      "color": false,
+      "selected": 0
+    },
+    {
+      "id": "no-panes-4",
+      "snapshot": "no-panes",
+      "width": 4,
+      "height": 60,
+      "color": false,
+      "selected": 0
+    },
+    {
+      "id": "no-panes-20",
+      "snapshot": "no-panes",
+      "width": 20,
+      "height": 60,
+      "color": false,
+      "selected": 0
+    },
+    {
+      "id": "no-panes-30",
+      "snapshot": "no-panes",
+      "width": 30,
+      "height": 60,
+      "color": false,
+      "selected": 0
+    },
+    {
+      "id": "no-panes-60",
+      "snapshot": "no-panes",
+      "width": 60,
+      "height": 60,
+      "color": false,
+      "selected": 0
+    },
+    {
+      "id": "unqualified-source-4",
+      "snapshot": "unqualified-source",
+      "width": 4,
+      "height": 60,
+      "color": false,
+      "selected": 0
+    },
+    {
+      "id": "unqualified-source-20",
+      "snapshot": "unqualified-source",
+      "width": 20,
+      "height": 60,
+      "color": false,
+      "selected": 0
+    },
+    {
+      "id": "unqualified-source-30",
+      "snapshot": "unqualified-source",
+      "width": 30,
+      "height": 60,
+      "color": false,
+      "selected": 0
+    },
+    {
+      "id": "unqualified-source-60",
+      "snapshot": "unqualified-source",
+      "width": 60,
+      "height": 60,
+      "color": false,
+      "selected": 0
+    },
+    {
+      "id": "row-cap-4",
+      "snapshot": "row-cap",
+      "width": 4,
+      "height": 60,
+      "color": false,
+      "selected": 0
+    },
+    {
+      "id": "row-cap-20",
+      "snapshot": "row-cap",
+      "width": 20,
+      "height": 60,
+      "color": false,
+      "selected": 0
+    },
+    {
+      "id": "row-cap-30",
+      "snapshot": "row-cap",
+      "width": 30,
+      "height": 60,
+      "color": false,
+      "selected": 0
+    },
+    {
+      "id": "row-cap-60",
+      "snapshot": "row-cap",
+      "width": 60,
+      "height": 60,
+      "color": false,
+      "selected": 0
+    },
+    {
+      "id": "collection-failed-4",
+      "snapshot": "collection-failed",
+      "width": 4,
+      "height": 60,
+      "color": false,
+      "selected": 0
+    },
+    {
+      "id": "collection-failed-30",
+      "snapshot": "collection-failed",
+      "width": 30,
+      "height": 60,
+      "color": false,
+      "selected": 0
+    },
+    {
+      "id": "shell-handoff-and-exit-error-4",
+      "snapshot": "shell-handoff-and-exit-error",
+      "width": 4,
+      "height": 60,
+      "color": false,
+      "selected": 0
+    },
+    {
+      "id": "shell-handoff-and-exit-error-30",
+      "snapshot": "shell-handoff-and-exit-error",
+      "width": 30,
+      "height": 60,
+      "color": false,
+      "selected": 0
+    },
+    {
+      "id": "per-metric-pins-4",
+      "snapshot": "per-metric-pins",
+      "width": 4,
+      "height": 60,
+      "color": false,
+      "selected": 0
+    },
+    {
+      "id": "per-metric-pins-30",
+      "snapshot": "per-metric-pins",
+      "width": 30,
+      "height": 60,
+      "color": false,
+      "selected": 0
+    },
+    {
+      "id": "collection-failed-30-short-selected-last",
+      "snapshot": "collection-failed",
+      "width": 30,
+      "height": 8,
+      "color": false,
+      "selected": 1
+    },
+    {
+      "id": "collection-failed-4-short",
+      "snapshot": "collection-failed",
+      "width": 4,
+      "height": 2,
+      "color": false,
+      "selected": 0
+    },
+    {
+      "id": "three-harnesses-4-height-1",
+      "snapshot": "three-harnesses",
+      "width": 4,
+      "height": 1,
+      "color": false,
+      "selected": 0
+    },
+    {
+      "id": "three-harnesses-30-height-2",
+      "snapshot": "three-harnesses",
+      "width": 30,
+      "height": 2,
+      "color": false,
+      "selected": 0
+    },
+    {
+      "id": "three-harnesses-30-short",
+      "snapshot": "three-harnesses",
+      "width": 30,
+      "height": 12,
+      "color": false,
+      "selected": 0
+    },
+    {
+      "id": "three-harnesses-30-short-selected-last",
+      "snapshot": "three-harnesses",
+      "width": 30,
+      "height": 12,
+      "color": false,
+      "selected": 2
+    },
+    {
+      "id": "three-harnesses-4-short",
+      "snapshot": "three-harnesses",
+      "width": 4,
+      "height": 3,
+      "color": false,
+      "selected": 0
+    },
+    {
+      "id": "three-harnesses-30-color",
+      "snapshot": "three-harnesses",
+      "width": 30,
+      "height": 60,
+      "color": true,
+      "selected": 1
+    },
+    {
+      "id": "stopped-and-error-4-color",
+      "snapshot": "stopped-and-error",
+      "width": 4,
+      "height": 60,
+      "color": true,
+      "selected": 0
+    },
+    {
+      "id": "three-harnesses-1",
+      "snapshot": "three-harnesses",
+      "width": 1,
+      "height": 10,
+      "color": false,
+      "selected": 0
+    },
+    {
+      "id": "three-harnesses-2",
+      "snapshot": "three-harnesses",
+      "width": 2,
+      "height": 10,
+      "color": false,
+      "selected": 0
+    },
+    {
+      "id": "three-harnesses-3",
+      "snapshot": "three-harnesses",
+      "width": 3,
+      "height": 10,
+      "color": false,
+      "selected": 0
+    }
+  ]
+}
