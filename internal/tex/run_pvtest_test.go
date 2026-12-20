@@ -186,3 +186,20 @@ func TestCleanDoesNotCleanADocumentThatIsLocked(t *testing.T) {
 		t.Fatal("the stage stayed")
 	}
 }
+
+// F14 (PV-238): watch with a cache directory that cannot be used says so and emits the finding cache_unavailable.
+func TestWatchWithAnUnusableCacheSaysSo(t *testing.T) {
+	p, ws := project(t, "latexmk")
+	fakeBin(t, okEngine)
+	_ = os.WriteFile(filepath.Join(ws, ".latex-cache"), []byte("a file, not a directory"), 0o644)
+	r := NewRunner(p)
+	var notes []string
+	r.Notice = func(s string) { notes = append(notes, s) }
+	var got []Result
+	if code := r.Watch("a", func(res Result) { got = append(got, res) }); code != 1 {
+		t.Fatalf("exit %d", code)
+	}
+	if len(notes) == 0 || !strings.Contains(notes[0], "cache_unavailable") || len(got) != 1 || len(got[0].Findings) != 1 || got[0].Findings[0].ID != "cache_unavailable" {
+		t.Fatalf("notes %q result %+v", notes, got)
+	}
+}

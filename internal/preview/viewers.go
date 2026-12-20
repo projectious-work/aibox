@@ -303,6 +303,7 @@ func (r *Runner) Watch(args []string, stdout, stderr io.Writer) error {
 	filter := r.FilterAvailable()
 	out := filepath.Join(dir, "frame.png")
 	render := func() bool {
+		_ = os.MkdirAll(dir, 0o700) // another render may have pruned an old directory below tmp/ (cache pruning)
 		_ = os.Remove(out)
 		_, oc, _ := r.runTool(spec.argv(abs, out, page), nil, root, dir, 20*time.Second, 20, 1<<20, filter)
 		if oc != "ok" {
@@ -393,7 +394,7 @@ func (r *Runner) Edit(args []string) error {
 	if !ok {
 		p, err := exec.LookPath(argv[0])
 		if err != nil {
-			return &ExitError{1, "editor not found: " + argv[0]}
+			return &ExitError{1, "editor not found: " + SanitizePath(argv[0])}
 		}
 		bin = p
 	}
@@ -539,7 +540,29 @@ func humanSize(v int64) string {
 
 // escapeTmuxFormat doubles every `#` of a value that tmux expands as a format (display-popup -d): `#(cmd)` in a
 // directory name would otherwise run cmd (hz-tmux-format-dir).
-func escapeTmuxFormat(s string) string { return strings.ReplaceAll(s, "#", "##") }
+func escapeTmuxFormat(s string) string {
+	// a run of `#` before `[` is a style, which tmux keeps as it is (doubling it would change the directory); every
+	// other `#` is doubled
+	var b strings.Builder
+	for i := 0; i < len(s); {
+		if s[i] != '#' {
+			b.WriteByte(s[i])
+			i++
+			continue
+		}
+		j := i
+		for j < len(s) && s[j] == '#' {
+			j++
+		}
+		if j < len(s) && s[j] == '[' {
+			b.WriteString(s[i:j])
+		} else {
+			b.WriteString(strings.Repeat("#", 2*(j-i)))
+		}
+		i = j
+	}
+	return b.String()
+}
 
 // SanitizePath is the text form of a path that a file system controls (sandbox.sanitizer.paths): class data, cut at
 // 1024 bytes.

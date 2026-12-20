@@ -51,7 +51,17 @@ var pdfPathRe = regexp.MustCompile(`^(?:[A-Za-z0-9_.-]+/)*[A-Za-z0-9_.-]+\.pdf$`
 // loadManifest reads <root>/preview/documents.json (at most 65536 bytes) and keeps the last valid one.
 func (s *Server) loadManifest() {
 	// a regular file that is not reached through a symbolic link, opened without blocking (PV-236, M12)
-	f, err := os.OpenFile(filepath.Join(s.Root, "preview", "documents.json"), os.O_RDONLY|syscall.O_NOFOLLOW|syscall.O_NONBLOCK, 0)
+	// the directory <root>/preview is opened without following a link too (F13), the file relative to it
+	var f *os.File
+	dfd, err := syscall.Open(filepath.Join(s.Root, "preview"), syscall.O_RDONLY|syscall.O_DIRECTORY|syscall.O_NOFOLLOW|syscall.O_CLOEXEC, 0)
+	if err == nil {
+		fd, oerr := syscall.Openat(dfd, "documents.json", syscall.O_RDONLY|syscall.O_NOFOLLOW|syscall.O_NONBLOCK|syscall.O_CLOEXEC, 0)
+		_ = syscall.Close(dfd)
+		err = oerr
+		if oerr == nil {
+			f = os.NewFile(uintptr(fd), "documents.json")
+		}
+	}
 	if err == nil {
 		if fi, serr := f.Stat(); serr != nil || !fi.Mode().IsRegular() {
 			f.Close()

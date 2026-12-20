@@ -254,3 +254,19 @@ func TestBuildOrderIsTheOrderGiven(t *testing.T) {
 		}
 	}
 }
+
+// F17 (previewSite.exposure): a service that is named but empty (`latex-preview:` with no value) is a service that
+// restricts nothing, not an absent one: the rules of an unrestricted service fire.
+func TestEmptyPreviewServiceIsAnalysedAsAServiceWithNoRestrictions(t *testing.T) {
+	got := Exposure(map[string]any{"services": map[string]any{ServiceName: nil}}, ".", ".latex-cache")
+	has := map[string]bool{}
+	for _, id := range got {
+		has[id] = true
+	}
+	if has["preview_service_absent"] || !has["preview_image_unpinned"] || !has["preview_user_root"] || !has["preview_rootfs_writable"] {
+		t.Fatalf("%v", got)
+	}
+	if abs := Exposure(map[string]any{"services": map[string]any{"other": map[string]any{}}}, ".", ".latex-cache"); len(abs) != 1 || abs[0] != "preview_service_absent" {
+		t.Fatalf("control: an absent service: %v", abs)
+	}
+}

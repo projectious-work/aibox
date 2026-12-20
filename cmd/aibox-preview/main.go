@@ -140,7 +140,7 @@ func finish(err error, stderr io.Writer) int {
 	}
 	var ee *preview.ExitError
 	if errors.As(err, &ee) {
-		fmt.Fprintln(stderr, "aibox-preview: "+ee.Msg)
+		fmt.Fprintln(stderr, "aibox-preview: "+preview.SanitizePath(ee.Msg))
 		return ee.Code
 	}
 	fmt.Fprintln(stderr, "aibox-preview: internal failure")

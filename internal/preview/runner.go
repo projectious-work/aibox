@@ -522,9 +522,16 @@ func (r *Runner) storeImage(c *Cache, key string, res Result) {
 	if err != nil {
 		return
 	}
-	tmp := filepath.Join(c.Root, "e", "."+key+".json.tmp")
-	if os.WriteFile(tmp, b, 0o600) == nil {
-		_ = os.Rename(tmp, filepath.Join(c.Root, "e", key+".json"))
+	// a temporary name of its own (exclusive create), so that two writers of one key do not share a file
+	f, err := os.CreateTemp(filepath.Join(c.Root, "e"), "."+key+".json.tmp-*")
+	if err != nil {
+		return
+	}
+	tmp := f.Name()
+	_, werr := f.Write(b)
+	if cerr := f.Close(); werr != nil || cerr != nil || os.Chmod(tmp, 0o600) != nil ||
+		os.Rename(tmp, filepath.Join(c.Root, "e", key+".json")) != nil {
+		_ = os.Remove(tmp)
 	}
 }
 

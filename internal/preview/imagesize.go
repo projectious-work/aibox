@@ -43,7 +43,7 @@ func imageDims(b []byte, ext string) (uint32, uint32, bool) {
 				continue
 			}
 			m := b[i+1]
-			if m == 0xFF {
+			if m == 0xFF || m == 0x00 { // fill byte, or a stuffed zero: not a marker, and not a length to skip by
 				i++
 				continue
 			}

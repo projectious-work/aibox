@@ -334,6 +334,13 @@ func (r *Runner) Watch(name string, emit func(Result)) int {
 		}
 	}()
 	if r.Prepare() != nil {
+		// a cache directory that cannot be used is a finding, not a silent exit (PV-238)
+		r.note("aibox-tex: cache_unavailable")
+		res := base("watch")
+		eng := r.V.Engine
+		res.Engine, res.Status, res.Exit = &eng, "failed", 1
+		res.Findings = []Finding{{ErrCacheNA}}
+		emit(res)
 		return 1
 	}
 	plan := r.C.MakePlan(r.V, name, r.P.Workspace)

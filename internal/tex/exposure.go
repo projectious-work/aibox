@@ -124,9 +124,13 @@ func truthy(v any) bool {
 // both absolute).
 func Exposure(compose map[string]any, composeDir, cacheDir string) []string {
 	services, _ := compose["services"].(map[string]any)
-	svc, ok := services[ServiceName].(map[string]any)
-	if !ok {
+	raw, named := services[ServiceName]
+	svc, ok := raw.(map[string]any)
+	if !named || (raw != nil && !ok) {
 		return []string{"preview_service_absent"}
+	}
+	if raw == nil { // `latex-preview:` without a value: a service that restricts nothing
+		svc = map[string]any{}
 	}
 	f := map[string]bool{}
 	cache := path.Clean(cacheDir)

@@ -13,7 +13,7 @@ weight: 74
 
 ## Watch preview {#watch-preview}
 
-`aibox-preview watch FILE` (alias `pdf-watch`) re-renders a PDF, SVG or EPS file in the terminal whenever it changes: it polls the file every 250 ms, waits until it is readable and stable and draws it with `timg`. It needs `mutool` (PDF), `resvg` (SVG) or `gs` (EPS) and `timg`; `--once` renders once. A format that cannot be watched exits 2. SIGINT and SIGTERM remove the temporary files and exit 0.
+`aibox-preview watch FILE` (alias `pdf-watch`) re-renders a PDF, SVG or EPS file in the terminal whenever it changes: it polls the file every 250 ms, waits until it is readable and stable and draws it with `timg`. It needs `mutool` (PDF), `resvg` (SVG) or `gs` (EPS) and `timg`; `--once` renders once. A format that cannot be watched exits 2. SIGINT, SIGTERM and SIGHUP stop a running renderer, remove the temporary directory and exit 0. `aibox-preview view` ends the same way with 128 plus the signal (130, 143, 129) and also stops its pager.
 
 ## chafa and timg {#chafa-and-timg}
 

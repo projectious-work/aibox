@@ -150,3 +150,30 @@ func TestLogTextRemovesControls(t *testing.T) {
 		t.Fatal("not cut")
 	}
 }
+
+// F13 (filesystem.reads): the manifest is not read through a symbolic link at <root>/preview (the directory), as it is not
+// read through a link at documents.json.
+func TestManifestIsNotReadThroughALinkedPreviewDirectory(t *testing.T) {
+	root := t.TempDir()
+	other := t.TempDir()
+	_ = os.MkdirAll(filepath.Join(root, "a"), 0o755)
+	_ = os.WriteFile(filepath.Join(root, "a", "a.pdf"), []byte("%PDF-1.4\n%%EOF\n"), 0o644)
+	_ = os.WriteFile(filepath.Join(other, "documents.json"), []byte(`{"schemaVersion":"aibox.preview-site/v1","preferred":"a","documents":[{"name":"a","pdf":"a/a.pdf"}]}`), 0o644)
+	if err := os.Symlink(other, filepath.Join(root, "preview")); err != nil {
+		t.Fatal(err)
+	}
+	s := New(root, nil, io.Discard)
+	s.loadManifest()
+	if len(s.man.Docs) != 0 {
+		t.Fatalf("the manifest was read through the linked directory: %+v", s.man)
+	}
+	// control: the same manifest in a real directory is read
+	_ = os.Remove(filepath.Join(root, "preview"))
+	_ = os.MkdirAll(filepath.Join(root, "preview"), 0o755)
+	b, _ := os.ReadFile(filepath.Join(other, "documents.json"))
+	_ = os.WriteFile(filepath.Join(root, "preview", "documents.json"), b, 0o644)
+	s.loadManifest()
+	if len(s.man.Docs) != 1 {
+		t.Fatalf("control: %+v", s.man)
+	}
+}

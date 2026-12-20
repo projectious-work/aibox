@@ -113,7 +113,7 @@ func run(argv []string) int {
 	}
 	o, err := parse(args[1:])
 	if err != nil {
-		fmt.Fprintln(os.Stderr, "aibox-tex:", err)
+		fmt.Fprintln(os.Stderr, "aibox-tex:", preview.SanitizePath(err.Error())) // the option text is the caller's: no control byte reaches the terminal (PV-232)
 		return 2
 	}
 	switch cmd {
@@ -250,6 +250,7 @@ func run(argv []string) int {
 			return 2
 		}
 		if r.Prepare() != nil {
+			fmt.Fprintln(os.Stderr, "aibox-tex: cache_unavailable") // the finding of `build` (PV-238), not a silent exit
 			return 1
 		}
 		_ = r.WriteManifest()
