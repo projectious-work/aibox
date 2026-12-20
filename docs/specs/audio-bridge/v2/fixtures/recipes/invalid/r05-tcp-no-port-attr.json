@@ -1,0 +1,26 @@
+{
+  "schemaVersion": "aibox.audio-recipe/v1",
+  "id": "tcp-host-docker",
+  "route": "tcp",
+  "cells": [
+    "T01",
+    "T02",
+    "T03"
+  ],
+  "devcontainer": {
+    "containerEnv": {
+      "PULSE_SERVER": "tcp:host.docker.internal:4714",
+      "AUDIODRIVER": "pulseaudio"
+    },
+    "runArgs": [],
+    "mounts": [
+      "source=${localWorkspaceFolder}/.devcontainer/audio/asound.conf,target=/etc/asound.conf,type=bind,readonly"
+    ]
+  },
+  "files": [
+    {
+      "path": ".devcontainer/audio/asound.conf",
+      "fixture": "recipes/asound.conf"
+    }
+  ]
+}

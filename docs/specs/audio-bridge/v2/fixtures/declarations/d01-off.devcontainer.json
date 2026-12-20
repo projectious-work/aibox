@@ -1,0 +1,7 @@
+{
+  "name": "minimal",
+  "image": "mcr.microsoft.com/devcontainers/base:debian-13",
+  "features": {
+    "ghcr.io/projectious-work/aibox-features/node/node:1": {}
+  }
+}

@@ -1,0 +1,67 @@
+{
+  "schemaVersion": "aibox.audio-host-plan/v1",
+  "target": "T05",
+  "server": "pulseaudio",
+  "route": "socket",
+  "port": null,
+  "execution": "never",
+  "verified": false,
+  "unverifiedUntil": "V1-22",
+  "exposure": {
+    "listener": "unix_socket",
+    "authentication": "unix_peer",
+    "reachableBy": "processes of your user id that can open the socket, including container processes with the mount",
+    "capabilities": [
+      "play",
+      "record"
+    ]
+  },
+  "steps": [
+    {
+      "id": "check-server",
+      "kind": "discover",
+      "title": "Confirm that a PulseAudio protocol server runs for your user and creates its socket.",
+      "argv": [
+        "ls",
+        "-l",
+        "${XDG_RUNTIME_DIR}/pulse/native"
+      ],
+      "file": null,
+      "changesHost": false,
+      "scope": "none",
+      "undoes": null,
+      "executedByAibox": false
+    },
+    {
+      "id": "check-uid",
+      "kind": "discover",
+      "title": "Confirm that your user id equals the id of the container user (1000 in the aibox starters).",
+      "argv": [
+        "id",
+        "-u"
+      ],
+      "file": null,
+      "changesHost": false,
+      "scope": "none",
+      "undoes": null,
+      "executedByAibox": false
+    },
+    {
+      "id": "verify-host",
+      "kind": "verify",
+      "title": "Check the host (read-only).",
+      "argv": [
+        "aibox-audio",
+        "host",
+        "check",
+        "--route",
+        "socket"
+      ],
+      "file": null,
+      "changesHost": false,
+      "scope": "none",
+      "undoes": null,
+      "executedByAibox": false
+    }
+  ]
+}
