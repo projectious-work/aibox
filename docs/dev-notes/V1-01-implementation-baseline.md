@@ -7,7 +7,7 @@
 - **Accepted baseline:** [v1 specification](../product/v1/README.md) after PR #463;
   v0 parity snapshot `9061bf76d2a1f6ac3c7093d8c605bcc4de7eddf6`.
 
-## Behavior and boundaries
+## 2026-09-28 Behavior and boundaries
 
 PR [#464](https://github.com/projectious-work/aibox/pull/464) added the
 reproducible v0 configuration, addon, command, asset, environment and
@@ -20,7 +20,7 @@ extrapolating behavior from configuration schemas. The prior v1 Docsy build
 is historical pre-migration evidence, not the current documentation stack.
 These choices avoid presenting unimplemented behavior as available.
 
-## Validation and consequences
+## 2026-09-28 Validation and consequences
 
 The source commit, commands, counts and limitations are in
 [baseline evidence](../../evidence/v1/baseline-evidence.md). `node

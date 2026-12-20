@@ -10,7 +10,7 @@ Status: integrated on `feat/v1-14-audio-bridge` (the implementation, the accepta
 verification round 1 applied). The host run (J-AU-30 to J-AU-35 and J-AU-37) is still to do, on a disposable
 linux/amd64 machine. The roadmap status of V1-14 is not changed by this note.
 
-## Plan
+## 2026-12-12 Plan
 
 | Step | Delivery | Where |
 |---|---|---|
@@ -27,7 +27,7 @@ Not delivered by this track, by design: the host copy as a release asset (V1-23,
 `converter` (V1-20), the guide topic and `doctor` check (V1-16). The roadmap demo path was already changed
 to `examples/audio` by the freeze.
 
-## Trace
+## 2026-12-12 Trace
 
 | Requirement | Code | Test |
 |---|---|---|
@@ -65,7 +65,7 @@ to `examples/audio` by the freeze.
 | AU-120 to AU-125 (host evidence and journeys) | host copy built by the host run from the commit | `scripts/verify-v1-14-host.py` (tests track) |
 | AU-140 (coherence) | none | `check-audio-fixtures.py`, `check-specs` (no error under `spec/audio-bridge/`) |
 
-## Implementation readings
+## 2026-12-12 Implementation readings
 
 1. `--test-root` is prefixed to every absolute path that is read, to the path that `~` expands to (its
    value is `HOME`), to the glob for the ALSA plugin and to the container markers. Server addresses
@@ -96,7 +96,7 @@ to `examples/audio` by the freeze.
 11. The gate runs `tests/acceptance/v1-14/run.sh --aibox P --aibox-audio P --aibox-audio-test P --evidence DIR`
     when that file exists and no `--acceptance-summary` is given (the option names of the suite; aligned at integration).
 
-## Spec defects found
+## 2026-12-12 Spec defects found
 
 | ID | Defect | What this version does |
 |---|---|---|
@@ -138,7 +138,7 @@ read by the implementation track and need no behaviour from the suite beyond the
 - SD-13: `diagnostics.causes` expects `name_not_resolved` for an unresolvable host name, but real libpulse may report "Connection refused". Settle the needles after the host smoke run, or resolve the name in `aibox-audio` itself only if a lookup by the helper is accepted (AU-063 forbids it now); otherwise drop the cause.
 - SD-14: `hostRun` and J-AU-35 should state which `default.pa` the private server and the `persistence` check share (`HOME/.config/pulse/default.pa`), so that `ready` is reachable by construction.
 
-## Logbook
+## 2026-12-12 Logbook
 
 - Go 1.27 runs only in `localhost/aibox-docs-build:go1.27.0`; `go test ./...`, `go test -tags audiotest ./cmd/aibox-audio`
   and the gate ran through `gorun.sh` and `phase-gate.sh`.

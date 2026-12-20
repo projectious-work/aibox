@@ -5,7 +5,7 @@ deltas are done here) and `operator-interface@v3` (re-pointed from v2; v4 belong
 Implementation commits never change `spec/`. Branch: `feat/v1-12-impl` (implementation track; the acceptance suite
 `tests/acceptance/v1-12` is written by a separate track and was not read here).
 
-## Plan and status
+## 2026-12-19 Plan and status
 
 | Package | Delivery | Where | Status |
 |---|---|---|---|
@@ -14,7 +14,7 @@ Implementation commits never change `spec/`. Branch: `feat/v1-12-impl` (implemen
 | WP3 | opt-in Feature `workspace/theme`, verified Starship pin, shell init, example | `features/src/workspace/theme`, `features/test/theme.test.mjs`, `examples/customized` | done |
 | WP4 | documentation, generated gallery and prompt tables, offline gate, this note | `docs-site/content/docs/workspace`, `scripts/spec/build-theme-docs.py`, `scripts/spec/check-theme-docs.py`, `scripts/verify-v1-12.sh` | done |
 
-## Requirement trace
+## 2026-12-19 Requirement trace
 
 | Requirement | Code | Test |
 |---|---|---|
@@ -36,7 +36,7 @@ Implementation commits never change `spec/`. Branch: `feat/v1-12-impl` (implemen
 | TH-049, TH-074, TH-110 to TH-112 | `docs-site/content/docs/workspace/*.md` | `scripts/spec/check-theme-docs.py` |
 | TW-302 (docs) | `attention.md#background` | `check-terminal-docs.py` |
 
-## Readings
+## 2026-12-19 Readings
 
 - **R-1 status rows.** `status-format[0]` and `[1]` follow the v3 golden exactly (`#{?narrow,LEFT,LEFT+right}`); the V1-11 work-around `wideForm` was removed.
 - **R-2 tmux `-u`.** Every tmux client of the helpers (`refresh/tmuxops.go`, `session/start.go`) passes `-u`: without it a non-UTF-8 locale makes tmux 3.5a replace TAB and non-ASCII by `_`. No argv golden fixes an invocation without `-u`, so this is not a spec defect. Test: `TestRealTmuxOutputIsUTF8UnderCLocale` (LC_ALL=C).
@@ -48,7 +48,7 @@ Implementation commits never change `spec/`. Branch: `feat/v1-12-impl` (implemen
 - **R-8 preview assets.** The test seam `AIBOX_TEST_TW_PREVIEW_MARKER_ROOT` (twtest) replaces the preview root; in a twtest build the assets must be owned by the running user, because a test cannot create root-owned files (`seam.AssetOwner`).
 - **R-9 `requires`.** `workspace/theme` lists `workspace/terminal` as `installsAfter` only (a soft order, `optionalAfter` of the catalog row): `requiresMeaning` says the installer does not enforce it.
 
-## Spec defects
+## 2026-12-19 Spec defects
 
 - **SD-1 (TH-048, `emphasis.roleRule` against `fixtures/emphasis/cases.json` and `fixtures/render`).** The requirement and the rule say that the authored `attributes` of a variant enter the role attributes; the Python reference (`workspace_theme_reference.py` `role_attrs(..., authored=None)`) and every golden render without them. The goldens win in the code (the digest of every render case depends on it). The variant `attributes` member is read and validated but does not change the output. **Decision of the integration owner:** keep the goldens; the contradiction between `emphasis.roleRule` and the goldens is recorded here for workspace-theme@v2, which must either change the rule or regenerate the goldens (and the Python reference).
 - **SD-2 (`interfaces.json errors.choice_invalid` against `schemas/theme-status.schema.json`).** The text says that `status` reports `choiceIgnored`; the status schema closes the top level without such a member. The JSON stays valid against the schema; the text form of `status` prints "choice file: ignored".
@@ -59,7 +59,7 @@ Implementation commits never change `spec/`. Branch: `feat/v1-12-impl` (implemen
 - **SD-7 (`operator-interface@v3` `interfaces.json` `parity` against terminal-workspace).** It names the `tw:` scenarios of terminal-workspace@v2; v3 has the same bytes, and the V1-09 suite now reads them from v3.
 - **SD-8 (`check-specs`).** `check-specs --base origin/main` reports 91 errors in the frozen `CHANGES.md` of environment-lifecycle@v2 and harness-state@v2; `overview.md` calls them upstream (READINGS TH-R17).
 
-## Round 2: findings of the independent verification
+## 2026-12-19 Round 2: findings of the independent verification
 
 Decisions are those of the integration owner. Each fix has a test that fails without it.
 
@@ -71,7 +71,7 @@ Decisions are those of the integration owner. Each fix has a test that fails wit
 - **Minor findings.** (1) `;` message and (2) separator value in a pane path: the tmux backend escapes a trailing `;` as `\;` and splits with a limit; (3) race between refresh and a signal: `evaluate` settles in up to three passes and the done-to-idle step is a conditional `if-shell -F` on state and timestamp (`ExpirePane`); (4) the chooser shows only the `aibox: ` reason and doubles `#` (display-message expands formats); (5) rollback resets the palette of the failed generation; (6) the bashrc block of an earlier version is replaced; (7) `init.sh` re-sources `env.sh` at the next prompt (tested by switching `current`); (8) the session log is read in J-TW-10; (9) J-TH-11 counts only `aibox` calls. `Clean` also removes U+241F (the unit separator of the pane format), a deviation from "control characters only" that keeps a value from splitting a record.
 - The V1-11 fake tmux gained `if-shell -F`, the `;` rule of `cmd_parse_from_arguments` and `#{==:}`/`#{&&:}`.
 
-## Round 3: closing the findings of the last verification round
+## 2026-12-19 Round 3: closing the findings of the last verification round
 
 Decisions are those of the integration owner. Each fix has a test that fails without it (mutant runs are in the logbook).
 
@@ -89,11 +89,11 @@ Decisions are those of the integration owner. Each fix has a test that fails wit
 - **Minor 7.** A `current` that is no link to a generation (a regular file, a link outside `generated`, a name that is no generation) is refused with `target_not_owned` as before, but the message says "remove <link> and run refresh again" and `nextAction` is `manual_recovery`. A generation whose files changed stays `edit_configuration` (TW-013).
 - **Minor 8.** The round 2 bullet M3, M4 carries the correction above.
 
-## Third-party pins
+## 2026-12-19 Third-party pins
 
 Starship 1.28.0 (`features/src/workspace/theme/pins.json`, status `verified`): both musl archives (`x86_64` and `aarch64`) of the release `v1.28.0` were downloaded on 2026-12-19 from `github.com/starship/starship/releases`; the SHA-256 of each equals the content of the `.sha256` file that the producer publishes next to the archive (`fbb1a6b1…0e04` amd64, `d29296fa…a499` arm64). The checksum comes from the same release page: there is no independent signature. The pins of `workspace/terminal` (tmux, Yazi, lnav, PowerKit and three plugins) are unchanged and remain `unverified`; they were not touched by V1-12 and need the Feature build (TW-022).
 
-## Logbook
+## 2026-12-19 Logbook
 
 1. Moved the readers of `terminal-workspace` and `operator-interface` to v3; status-format golden; tmux `-u`.
 2. Background work of a Claude pane (TW-300, TW-301); `@aibox_role` (TW-051); terminal signals (TW-283).
@@ -108,7 +108,7 @@ Starship 1.28.0 (`features/src/workspace/theme/pins.json`, status `verified`): b
 
 9. Integration round 3 (the findings of the last verification round; image `localhost/aibox-docs-build:v112`, `ACCEPTANCE_JOBS=3`). Candidate 1acfa498 (the last code commit; later commits change this file only). Three runs of `scripts/verify-v1-12.sh` failed for the sandbox, not the code, and stay on record: the sandbox allows 1200 tasks in all (`/sys/fs/cgroup/pids.max`) and other sessions held about 1100 (stale `claude 3600` helper trees of V1-17 sidebar tests), so `go test` and the journeys that compile from an empty cache failed with "resource temporarily unavailable" (`logs/v112-r3-gate12-run1-pids-exhausted.log`, `-run2-...`, and `-run3-p3-...` with `GOFLAGS=-p=3`, which also failed J-TH-13, J-TH-16 and J-TW-04 for the same reason; J-TH-13 and J-TH-16 pass alone). After the other sessions ended and the count fell to about 200, one run of each gate on 1acfa498: `verify-v1-12.sh` exit 0 (48 of 48 journeys), `verify-v1-11.sh` exit 0, `verify-v1-09.sh` exit 0, `verify-v1-06.sh` exit 0. Harness unit tests: V1-11 47 OK and V1-12 34 OK in the gate image; V1-06 46 OK with the host Python 3.14 (in the gate image, Python 3.13 cannot import the namespace package of the vendored `ruamel.yaml` wheel: one error in `test_yaml_1_2_parser`, a limit of that Python and not of this round). `--selftest` of both host scripts: ok (V1-12 with 21 variants). `scripts/verify-v1-12-host-rig.sh` on the final code: J-TH-30, 32 and 35 pass, J-TH-31 and J-TH-36 are `incomplete` (all their checks pass, their named gaps stay), the three variants fail their named check. Mutants that fail the new tests: expiry without the `_updated` comparison (real tmux), a settle on the state only, an expiry error that returns, an observer without the kinds of `install.sh`, an `install.sh` that drops the rest of a damaged bashrc, a CFG-045 scan without `containerEnv`, the old attention sentence (docs check).
 
-## Open work
+## 2026-12-19 Open work
 
 - `scripts/verify-v1-12-host.py` has been run against the real release binaries in a Podman container (`scripts/verify-v1-12-host-rig.sh`, round 3), not on a Docker host with the Dev Container CLI and the built Features: a first run on a disposable host may still show a difference there. A host run cannot exit 0 while J-TH-31 and J-TH-36 have named gaps (below).
 - The host journeys J-TH-30 to J-TH-36, J-TW-24 to J-TW-26 and the premises U1 to U6 and P1 need a disposable host (human phase). Premise U5 (PowerKit reads the custom theme at its first start) needs `--powerkit`; the pinned PowerKit is not in the gate image.

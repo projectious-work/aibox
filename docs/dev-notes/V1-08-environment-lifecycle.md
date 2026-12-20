@@ -8,7 +8,7 @@ Implementation pull requests carry `Spec: environment-lifecycle@v2` and never
 change `spec/`. Other sections of this note are added by the other work
 packages of the implementation track.
 
-## Implementation readings
+## 2026-12-09 Implementation readings
 
 Where the frozen requirement text is silent or leaves a choice, the product
 makes a reading. v2 carries the former deviations of the fixtures and goldens
@@ -54,7 +54,7 @@ requirements that v2 left unchanged.
 | R-LC-080-resolved-parents | LC-080, OPC-083 | none | The ownership and mode walk over the parents of the policy starts at the symbolic-link-resolved directory, so a link cannot hide a writable real ancestor. |
 | R-LC-182-target-of-partial | LC-182, `r13` | `s11` | A cancelled or partial result whose confirmed effects include `up` of a container names that container as `target.resourceId`. |
 
-## WP2: runtime adapter, identity, record and lock (API for the operations layer)
+## 2026-12-09 WP2: runtime adapter, identity, record and lock (API for the operations layer)
 
 Files: `runtime.go` (fixed argv, closed child environment, probes, native
 effects, `build`/`up`), `identity.go` (inspect parsing, `Probe`, `Discover`,
@@ -63,7 +63,7 @@ replay, record queries), `mutation.go` (lock, `BeginMutation`, N-b). A failure
 that a step reports to the flow is a `*refusal` (read it with `RefusalFor`);
 a record that cannot be saved is a `*SaveError`.
 
-## WP3a: the application core (API for the CLI and the MCP adapter)
+## 2026-12-09 WP3a: the application core (API for the CLI and the MCP adapter)
 
 Files: `service.go` (Config, Request, Service, the flow up to the policy and the
 discovery), `approval.go` (CLI invocation and confirmation, MCP grant, retained
@@ -78,7 +78,7 @@ resolution, digest binding, approval, replay, sink gate, lock and record,
 effects, `Finish`. `Attach(ctx, AttachRequest, AttachIO)` is the human-only
 command: it takes no lock, saves no record and returns the child's exit status.
 
-## WP3b: the CLI and MCP adapters
+## 2026-12-09 WP3b: the CLI and MCP adapters
 
 Files: `cmd/aibox/lifeflags.go` (the lifecycle flag table, `extraFlags`, kept
 apart from the settings-and-logging `flagTable` that a drift test compares),
@@ -90,7 +90,7 @@ The `Confirmer` is set only where stdin and stderr are terminals; MCP never
 sets it. `host.seams` replaces the runner, the executable resolution and the
 record store in tests.
 
-## WP4: documentation, the offline gate and this note
+## 2026-12-09 WP4: documentation, the offline gate and this note
 
 Files: `docs-site/content/docs/lifecycle/` (six pages with the anchors of
 `docs.sections`), `scripts/spec/check-lifecycle-docs.mjs` (J-LC-26: pages,
@@ -103,13 +103,13 @@ and Dev Container CLI executables come only from `executables` of the operator
 policy (`ResolveExecutable`), and the Compose executable from
 `executables.compose`.
 
-## Dependencies
+## 2026-12-09 Dependencies
 
 | Module | Version | Purpose | Review |
 |---|---|---|---|
 | `go.yaml.in/yaml/v3` | v3.0.4 (`go.sum` pins it) | `composeyaml.go` parses the Compose files into a node tree, so that aibox can classify them without running Compose (LC-334 to LC-336): the node API gives duplicate-key detection, tags, anchors and merge keys, which the standard library cannot offer and which a local YAML parser would reimplement with more risk. | Licensed MIT and Apache-2.0 (the maintained fork of `gopkg.in/yaml.v3`, same code). No dependency beyond a test-only `gopkg.in/check.v1`, so no transitive weight in the binary. Pure Go, no cgo (static build). Input is bounded before parsing (size, nesting and alias limits in `composeyaml.go`), tags other than the core schema are refused and nothing is executed. Reviewed against the supply-chain standard (`.standards/software-supply-chain.md`, dependency policy); advisories are re-checked at every upgrade. |
 
-## Inventory and trace
+## 2026-12-09 Inventory and trace
 
 **J** is a black-box journey of `journeys.md`; **C** is a component test in the
 package named. Offline journeys run in the test track with fake executables;
@@ -133,7 +133,7 @@ host journeys (J-LC-25 and above, marked host) run on the host track.
 | LC-310 to LC-319 (purge of the home volume) | WP3a `purge.go`, `ops_stop_remove.go`; WP3b `--purge-home` and the typed confirmation | J-LC-27, J-LC-41 |
 | LC-330 to LC-358 (Compose environments, `attach --harness`) | WP1 `compose.go`, `composeyaml.go`, `composeanalyze.go`; WP2 `identity.go`; WP3a `ops_*.go`, `attach.go` | J-LC-28 to J-LC-30, J-LC-42 |
 
-## Logbook
+## 2026-12-09 Logbook
 
 | Date | Entry |
 |---|---|

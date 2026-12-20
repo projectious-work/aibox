@@ -13,7 +13,7 @@ tests (`tests/acceptance/v1-10`), the host run (J-HS-10 to J-HS-17) and the
 verification are separate tracks. The roadmap status of V1-10 is not changed by
 this note.
 
-## Plan
+## 2026-12-09 Plan
 
 | Step | Delivery | Where |
 |---|---|---|
@@ -32,7 +32,7 @@ The branch started from the freeze commit, which lacked the V1-07 implementation
 `feat/v1-07-impl` was merged first (commit 1) because V1-10 extends its
 `credentialdelivery` and `inspect` code.
 
-## Trace
+## 2026-12-09 Trace
 
 | Requirement | Code | Test |
 |---|---|---|
@@ -47,7 +47,7 @@ The branch started from the freeze commit, which lacked the V1-07 implementation
 | HS-106, HS-110, HS-112, HS-113, HS-085 (docs) | `docs-site/content/docs/harnesses` | `check-harness-docs.py` |
 | HS-123 (no seam in the shipped binary) | `seams_prod.go`, `seams_tagged.go` | `TestShippedBinary*`, gate string check |
 
-## Implementation readings
+## 2026-12-09 Implementation readings
 
 - Probe `binaryPresent` and `binaryVersionMatches` are added for container harnesses; for the host-only `cursor` entry neither member is present, with or without `--probe` (SD-2 of harness-state@v2; before the move `binaryPresent` was `false` because the v1 probed schema required it, see "Spec defects" 2).
 - The warning detail texts, the path and format placeholders for `unsupported` elements and the meaning of the order of `owners` are not fixed by the spec; the implementation uses short closed texts, the native path of the harness (or the empty string) and the sorted owner names.
@@ -61,7 +61,7 @@ The branch started from the freeze commit, which lacked the V1-07 implementation
 
 - Older suites validate `inspect` with the in-force schema (D17, same supersession mechanism as V1-07 D11): `RESULT_SCHEMA` of tests/acceptance/v1-06, the result-schema constants and labels of tests/acceptance/v1-07 (including the CT-093 check) and `scripts/verify-v1-03.sh` point to `spec/harness-state/v1/schemas/operation-result.schema.json`. Only schema paths and labels changed; the home-made validators of both suites gained `uniqueItems`, which that schema uses.
 
-## Spec defects found
+## 2026-12-09 Spec defects found
 
 1. `merge-result.schema.json` limits `files[].harness` to the harnesses with a native target, yet HS-031 and J-HS-06 (g) require an `unsupported` element for `aider`, `copilot`, `opencode`, `hermes`, `tau` and `vibe`. The gate validates the schema only for supported harnesses.
 2. The probed `harness-state` schema requires `binaryPresent` for `cursor` while the text confines it to container harnesses.
@@ -70,7 +70,7 @@ The branch started from the freeze commit, which lacked the V1-07 implementation
 5. The frozen manifest listed fifteen files that `.gitignore` hid (fixed by the integration owner).
 6. (SD-6) `example.features` lacks `node/node`, which `ai/codex` and `ai/pi` require; read as in "Implementation readings", fix in harness-state@v2.
 
-## Logbook
+## 2026-12-09 Logbook
 
 - 2026-12-05 merged `feat/v1-07-impl`; catalog, projection, goldens.
 - 2026-12-05 inspect wiring; schematest gained `uniqueItems`.

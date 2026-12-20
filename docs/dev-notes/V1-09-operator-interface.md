@@ -4,7 +4,7 @@ V1-09 implements the frozen specification `operator-interface@v1`
 ([`spec/operator-interface/v1/`](../specs/operator-interface/v1/)). Pull
 requests carry `Spec: operator-interface@v1` and never change `spec/`.
 
-## What was built
+## 2026-12-09 What was built
 
 - `internal/mcpserver/transport.go`: the stdio transport on the SDK's
   `jsonrpc.DecodeMessage` and `EncodeMessage`; protocol versions 2025-06-18
@@ -27,7 +27,7 @@ requests carry `Spec: operator-interface@v1` and never change `spec/`.
   registry collision, file-access and socket recorders. The shipped binary
   refuses the variable names like any unknown `AIBOX_` name.
 
-## Implementation readings
+## 2026-12-09 Implementation readings
 
 | Reading | Requirement | Fixture | Decision |
 |---|---|---|---|
@@ -54,12 +54,12 @@ requests carry `Spec: operator-interface@v1` and never change `spec/`.
 | R-OI-appliesto | OI-055 | none | An `appliesTo` that does not parse, or a product version it excludes, fails the load of a store item when the product version is a semantic version; a product version that is not semver (a test build) is not checked. Build metadata (`+meta`) is accepted. |
 
 
-## Not covered by the product tests
+## 2026-12-09 Not covered by the product tests
 
 - Operator transcripts t28 to t30 are not driven end to end; `shutdown_test.go`
   and the lifecycle goldens cover their behaviour.
 
-## Host evidence
+## 2026-12-09 Host evidence
 
 The host journeys J-OI-30 to J-OI-36 ran on debian-13-amd64 under OrbStack (translated amd64; Docker 26.1.5; pinned
 buildx 0.39.1, compose 5.8.1, devcontainer 0.89.0). The evidence is in

@@ -5,7 +5,7 @@
   conformance and release acceptance pending; roadmap status is `in_progress`.
 - **Reader:** documentation maintainers, release operators and reviewers.
 
-## Behavior, decisions and boundaries
+## 2026-09-28 Behavior, decisions and boundaries
 
 PR [#464](https://github.com/projectious-work/aibox/pull/464) moved the v1
 preview to the pinned `brand-theme-hugo-vanilla` Hugo module. PR
@@ -19,7 +19,7 @@ Docsy and the brand theme in parallel. V1-02 does not publish alpha/beta
 snapshots; that is V1-19, with exact candidate and release checks. A local
 build is not proof that published pages match a release artifact.
 
-## Validation and consequences
+## 2026-09-28 Validation and consequences
 
 [Documentation foundation evidence](../../evidence/v1/docs-foundation-evidence.md)
 records the merge commits and local builds. On 2026-09-27, Hugo Extended

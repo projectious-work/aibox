@@ -6,7 +6,7 @@ change `spec/`. Branch: `feat/v1-18-impl`, stacked on the V1-12 phase branch (im
 `operator-interface@v3`; the code reads `terminal-workspace@v3` (v3 only adds background-work attention, which this phase does not
 touch) and uses no part of `operator-interface` (gap G4).
 
-## Plan and status
+## 2026-12-20 Plan and status
 
 | Package | Delivery | Where | Status |
 |---|---|---|---|
@@ -16,7 +16,7 @@ touch) and uses no part of `operator-interface` (gap G4).
 | WP3 | `pr fetch`, `web`, `dash` with the acknowledgement, credential visibility | `cmd/aibox-review/{pr,web,dash,probe}.go`, `internal/review/{denylist,credentials,boundary,remote}.go` | done |
 | WP4 | example, six pages, generated blocks, docs check, offline gate, this note | `examples/customized`, `docs-site/content/docs/{workspace/review,credentials/github.md}`, `scripts/spec/{build,check}-review-docs.py`, `scripts/verify-v1-18.sh` | done |
 
-## Requirement trace
+## 2026-12-20 Requirement trace
 
 | Requirement | Code | Test |
 |---|---|---|
@@ -49,7 +49,7 @@ touch) and uses no part of `operator-interface` (gap G4).
 | RV-110, RV-111 (v0 mapping) | none (contract check) | `scripts/spec/validate-contracts.py` |
 | RV-120 to RV-124 (test seams, release has none) | `seams_release.go`, `seams_rvtest.go` | `TestReleaseBinaryHasNoSeamAndRefusesTheLaunch`, `TestTestBuildHasTheSeams`, the gate |
 
-## Readings
+## 2026-12-20 Readings
 
 - **R-V3**: the contract names `terminal-workspace@v2`; the code is at v3, which adds only background-work attention. Nothing of v3 is used.
 - **R-SEAMS** (RV-043, RV-123): the seams exist only with the build tag `rvtest` (`cmd/aibox-review/seams_rvtest.go`). `AIBOX_TEST_RV_ROOT`
@@ -71,7 +71,7 @@ touch) and uses no part of `operator-interface` (gap G4).
 - **R-PROFILE**: the hook is `profile.d/aibox-review.sh`; it exports `LG_CONFIG_FILE` only where unset and runs `render --if-stale` through `timeout 2`; it is silent and returns 0. Where `timeout` is missing it does not render (no background process).
 - **R-BUILD**: `aibox-review` is a separate executable (`cmd/aibox-review`), not a build of `cmd/aibox`; the contract text "a build of the aibox executable" (executables) is read as the Go build of this repository (RV-001 forbids a new command of `aibox`).
 
-## Spec defects found
+## 2026-12-20 Spec defects found
 
 | Id | Defect | Reading |
 |---|---|---|
@@ -89,14 +89,14 @@ touch) and uses no part of `operator-interface` (gap G4).
 | SD-12 | premise U1 false: lazygit 0.66.2 migrated and rewrote the generated file (`git.pagers`, `pager`) | **closed** by workspace-review@v2 C-1, RV-049, RV-125: `git.diffRenderers` with `command` and `colorArg`; goldens of v2; J-RV-13 starts the real lazygit (SHA-256 before and after, then `render` with `changed` false); J-RV-19 repeats it on the host |
 | SD-13 | premise U10 false: lazygit 0.66.2 fails on a missing, directory or dangling listed file of `LG_CONFIG_FILE`, which the hook always listed | **closed** by workspace-review@v2 C-2, RV-126: render first, list only regular files or links to one, leave the variable unset where neither exists; the two limits (a native file created later, a native file deleted later) are on `local-diff.md`; J-RV-14 covers the cases |
 
-## Third-party pins (evidence of 2026-12-19; nothing is marked verified)
+## 2026-12-20 Third-party pins (evidence of 2026-12-19; nothing is marked verified)
 
 | Tool | Version | Source and checks |
 |---|---|---|
 | delta | 0.23.0 (0.24.0 and 0.25.0 were less than 14 days old) | `delta-0.23.0-x86_64-unknown-linux-musl.tar.gz` sha256 `1472cad04c27ef25e986a04bdec77f8eb0c2ba3b1a8c9c0a5ac5440e2a10c17a`; `delta-0.23.0-aarch64-unknown-linux-gnu.tar.gz` sha256 `372f3247b8a53201f254a914afebf168e56428d2bb4a2066c6cdf917c6a2ba21`; both equal my download and the digest GitHub shows for the asset; the producer publishes no checksum file; the amd64 binary printed `delta 0.23.0` (run by emulation on an aarch64 host) |
 | gh-dash | v4.27.0 (v4.28.0 was published the same day) | `gh-dash_v4.27.0_linux-amd64` sha256 `45f9765e1870e4b81c05b4ee7e87449a8222bf589b69f354484709377275ee5f`; `gh-dash_v4.27.0_linux-arm64` sha256 `06628ac22ef30e9e94237b86fad59c4b04ca9154183e54bfc7b9eea105f2eb05`; both equal the producer's `checksums.txt` and my download; the amd64 binary prints module version v4.27.0 |
 
-## Premise observations (version 2 records U1, U2 and U10 as `observed`; the others stay `unverified`)
+## 2026-12-20 Premise observations (version 2 records U1, U2 and U10 as `observed`; the others stay `unverified`)
 
 - U4: git 2.47.3 included `~/.config/aibox/review/current/gitconfig` through `/etc/gitconfig`-style `include.path` and ignored the missing file.
 - U5: every syntax theme of the table is listed by `delta --list-syntax-themes` (0.23.0, 29 themes); the rendering of the fixture diff with the generated file was not run on the pinned binary.
@@ -107,7 +107,7 @@ touch) and uses no part of `operator-interface` (gap G4).
   - **U10 false in v1, restated in v2 (observed).** lazygit exits 1 with "stat ...: no such file or directory" when any file of the list is missing (first, last or alone); it creates nothing. With no `LG_CONFIG_FILE` it creates its own default file. The hook of RV-087 always lists the native path, so a plain `lazygit` in a login shell without a native file does not start (spec defect SD-13, closed by workspace-review@v2); `aibox-review lazygit` lists the native file only where it exists and is not affected.
 - U3, U6, U7, U9, U11, U12: need the host run.
 
-## Integration (2026-12-19): the suite against the real products
+## 2026-12-20 Integration (2026-12-19): the suite against the real products
 
 First run of `tests/acceptance/v1-18/run.sh` against the `rvtest` and the release build: 3 journeys passed, 14 failed. Causes (P product, T test, S specification, I infrastructure; the full list with the checks is in `reviews/v118-int1-triage.md`):
 
@@ -126,7 +126,7 @@ First run of `tests/acceptance/v1-18/run.sh` against the `rvtest` and the releas
 
 After the repairs all 17 journeys pass. The mutation proof then found four gaps in the suite itself (below), each closed by a check.
 
-## Mutants of the security boundary
+## 2026-12-20 Mutants of the security boundary
 
 `tests/acceptance/v1-18/tools/mutate.py` breaks a scratch clone (never the worktree), builds both binaries and runs J-RV-02 to J-RV-16 with four jobs and a limit of 300 seconds per journey and 800 seconds per run. A mutant counts as caught only where the run exits 1 with a failing check that the unmutated baseline does not have; a hang or a timeout counts as not caught (none happened). The raw log with exit status and failing checks is `ev/v118/mutants.jsonl` in the worktree directory of the integrator.
 
@@ -173,7 +173,7 @@ After the repairs all 17 journeys pass. The mutation proof then found four gaps 
 
 The four gaps found by the first pass: the worktree scope of the denylist, the query of a URL in a message (RV-053), `status` reaching a remote (the origin is now a listener), and the plain `protocol.allow` key (each key of the denylist is now proved alone). The gate also catches a network package in the dependencies (mutant N5: `import _ "net/http"` makes `go list -deps` list `net`).
 
-## Move to workspace-review@v2 (2026-12-19)
+## 2026-12-20 Move to workspace-review@v2 (2026-12-19)
 
 The integration owner froze `workspace-review@v2` (the decisions are the integration owner's, under the owner's delegated approval). `FREEZE.sha256` of v2 exists; the tag `spec/workspace-review/v2` is the integration owner's step and was not made here. The branch moved the code, the suite, the gate and the docs; it did not touch `spec/`.
 
@@ -203,7 +203,7 @@ The integration owner froze `workspace-review@v2` (the decisions are the integra
 
 The host selftest catches `lazygit-rewrites`, `lazygit-migrates`, `lg-render-changed`, `lg-render-refuses`, `native-changed` and `hook-lists-missing`.
 
-## Verification round 1 (2026-12-19; `reviews/v118-verify-r1.md`)
+## 2026-12-20 Verification round 1 (2026-12-19; `reviews/v118-verify-r1.md`)
 
 The corrections are made in `workspace-review@v2` (not merged, no v3; decisions of the integration owner under the owner's delegated approval, never of the owner) and in the code. Every blocking and major finding is a permanent check on the RELEASE build against real git (`tests/acceptance/v1-18/rv18/hazards.py`, one case per `fixtures/diff/hazards.json` entry): the hostile program writes a marker, and the same repository run by git alone (the negative control) must show the marker, the connection or the changed ref, so the check cannot pass because the attack does nothing.
 
@@ -233,7 +233,7 @@ The corrections are made in `workspace-review@v2` (not merged, no v3; decisions 
 
 **Mutants of the round** (`tests/acceptance/v1-18/tools/mutate-rv3.py`, scratch copy, release and rvtest builds, the journeys that hold the case; 21 mutants, 21 caught, no survivor): B1 environment off, B1 error not mapped, B2 `--submodule=short` off, B3 bound ignored, **X6** configuration bound 4 KiB, **X4** worktree scope ignored, **X2** git not killed at the bound, B4 `--no-auto-maintenance` off, B5 `--refmap=` off, m2 bundle URI keys off, m2 prune flags off, m2 cookies not denied, M4 summary bound off, M5 signals not handled, M5 pager not registered as the foreground child, m1 dash `-c…` allowed, m3 HOME not checked, m7 blocking open, m6 no `internal_error`, M1 list kept, m4 hook without `-k`.
 
-## Verification round 2 (2026-12-20; `reviews/v118-verify-r2.md`)
+## 2026-12-20 Verification round 2 (2026-12-20; `reviews/v118-verify-r2.md`)
 
 The specification is corrected first, in place, in `workspace-review@v2` (not merged, not tagged; decisions of the integration owner under the owner's delegated approval, `SPEC.toml` and `CHANGES.md` C-18 to C-24). Every blocking and major finding is a permanent case on the RELEASE build against real git in `tests/acceptance/v1-18/rv18/hazards2.py` (and the changed `hazards.py`), each with a negative control that shows the effect with git alone.
 
@@ -258,11 +258,11 @@ The specification is corrected first, in place, in `workspace-review@v2` (not me
 
 **Mutants of the round**: `mutate-rv3.py` now refuses a mutant that does not compile (it proves nothing: three of the first ones did not and were rewritten). Caught: pre-fetch reads without `GIT_NO_LAZY_FETCH`, SIGTERM not passed to the pager, symbolic-ref check off and not asked, strict walk off (survived until the case `hz-fetch-link-inside` and the lexical walk), lenient check off, own identity off, http remote allowed, `sslVerify` and `curloptResolve` not denied, `Setpgid` for `Setsid`, `--ignore-submodules=dirty` off, split index on, replace refs honoured, ignored signal handled, lazygit notice off.
 
-## Log events
+## 2026-12-20 Log events
 
 Seven events of `review.log` (rendered, diff, pr_fetched, web_url, dash_acknowledged, dash_refused, doctor) written by the rvtest build were validated with `jsonschema` and `referencing` against `log-event.schema.json` with the schema of settings-and-logging resolved (`tests/acceptance/v1-18/tools/crosscheck-log.py`; `uv run --with jsonschema --with referencing`): 7 lines, 0 invalid, no canary in the log, mode 0600; a missing `sequence`, a bad timestamp and an extra member are rejected, so the reference is applied. J-RV-01 repeats the rejection with the suite validator (RV-R24).
 
-## Logbook
+## 2026-12-20 Logbook
 
 | Step | Result |
 |---|---|
@@ -281,7 +281,7 @@ Seven events of `review.log` (rendered, diff, pr_fetched, web_url, dash_acknowle
 | verification round 2 (2026-12-20) | `scripts/verify-v1-18.sh --no-chain` on the clean committed tree `a43982af` (`ACCEPTANCE_FROZEN_BASE=6ee29690`, gate image `localhost/aibox-docs-build:v118`): ran to its final lines (`V1-18 offline candidate SHA`), J-RV-01 to J-RV-17 pass (17 of 17, 0 failed checks); the exit code of the run was not captured (the script is `set -e` and prints those lines last); Go tests, `-race`, `-tags rvtest` pass; mutants of the round all caught; host selftest passes; `host-drive/drive.sh` not run (Open work R2-1) |
 | chained V1-12 gate | `scripts/verify-v1-12.sh` on `ded94546`: exit 1; journeys J-TH-01, J-TH-08 and J-TH-23 of V1-12 fail (the stack tip is not finished by its own integrator); not repaired here; the chain stays in `verify-v1-18.sh` |
 
-## Open work
+## 2026-12-20 Open work
 
 R2-1. (round 2, M1) `tests/acceptance/v1-18/host-drive/drive.sh` runs the real `run_j18`, `run_j19` and `run_j20` against a Podman container with the installed Feature (real delta, gh-dash, lazygit; stand-ins for `up`, MCP, registry, disconnect, image scan, workspace start, `gh` and `devcontainer exec`). It has NOT run to the end: on this host Podman refused the first container (`crun: open /proc/sys/net/ipv4/ping_group_range: Read-only file system`) without `--pid=host`, which the reviewer's run and `gorun-v118.sh` use, and the auto-mode check refused my adding that flag and re-running; no other way was tried. The faults of M1 are corrected in the verifier and covered by `--selftest`, not yet shown against the real container. Run `tests/acceptance/v1-18/host-drive/drive.sh` on a host where Podman can run it (add `--pid=host` there if needed), expect `== J-RV-18 pass`, `J-RV-19 pass`, `J-RV-20 pass` and exit 0.
 R2-2. (round 2, m1) Set `pins.json` `verified` per architecture only from a host comparison of its own checksum (`pins_checksums_compared`).

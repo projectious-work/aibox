@@ -2,7 +2,7 @@
 
 Implementation track of roadmap phase V1-19 against the frozen contract `spec/docs-matrix/v1` (tag `spec/docs-matrix/v1`). Branch `feat/v1-19-impl`. The acceptance suite (`tests/acceptance/v1-19/`) and the host script (`scripts/verify-v1-19-host.py`) belong to the tests track and are not touched here.
 
-## Plan
+## 2026-12-19 Plan
 
 1. Checker `scripts/docs-matrix` (Python package `scripts/docs_matrix/`): every command of `interfaces.json` `checker`, a schema validator, the guard, the archive check, the matcher. Done; 226 of 226 spec fixture checks equal the oracle (`scripts/docs_matrix/conformance.py`).
 2. Site profile `docs-site/docs-matrix.json`, line config `docs-site/docs-matrix-lines.json`, schema 2 manifest in the build, `candidate.json` stamp, `data-candidate-id`, All releases page, `release-menu.js` for schema 2 only. Done.
@@ -17,7 +17,7 @@ Implementation track of roadmap phase V1-19 against the frozen contract `spec/do
 
 Python 3 standard library only. The gate image already has `python3` and the spec's reference model (`scripts/spec/docs_matrix_reference.py`) and the fixtures are Python, so the checker can be compared with the oracle line by line; there is no new toolchain or dependency to pin or download (the gate runs without a network), `uv` is not needed at run time, and the release scripts are already Bash with Python helpers. Go would have needed a second module for a docs-only tool and the Go gate has no HTML parser dependency by design. The JSON Schema keywords the schemas use are checked by `jsonschema_lite.py`, which raises on a keyword it does not know instead of ignoring it (fail closed); the schema files are byte copies of the spec's, compared by the gate.
 
-## Trace
+## 2026-12-19 Trace
 
 | Requirement | Code | Test |
 |-------------|------|------|
@@ -50,7 +50,7 @@ Python 3 standard library only. The gate image already has `python3` and the spe
 | DM-093 generic tools | no product, line, base or theme constant in `scripts/docs_matrix/*.py` (profile and manifest only); theme module and version are read from `go.mod` | conformance (`m05-generic`) |
 | DM-094 self-checking fixtures | `scripts/spec/check-docs-matrix-fixtures.py` | gate |
 
-## Implementation readings
+## 2026-12-19 Implementation readings
 
 - A missing `releases.json` on the remote head is refused (exit 1); the spec says "previous manifest (or none)" but defines no initial manifest (see defect 6).
 - The v0 current root carries no stamp: the stamp roles are `archive` and `preview-root` only.
@@ -68,7 +68,7 @@ Python 3 standard library only. The gate image already has `python3` and the spe
 - The MCP half of the demo needs no product code: `aibox mcp serve` exists; the host journey uses it unchanged.
 - The theme hooks the repository used (`body-end`, `head-end`) did not exist in theme v0.3.4; `release-menu.js` is now loaded from `scripts-end`.
 
-## Spec defects found
+## 2026-12-19 Spec defects found
 
 1. **Containment scan versus the oracle.** The text of DM-025 names specific files, the oracle scans every `.txt` and `.json`. The theme's font licence files (`fonts/licenses/*.txt`) contain external URLs, and the Atom and `xhtml` namespace URIs of Hugo's default sitemap and RSS templates are external URLs too. Handled by narrowing the scan to the names the text lists (`.xml`, `.md`, `llms.txt`, `index.json`, `robots.txt`) and by own sitemap and RSS templates without those namespaces. The fixtures agree with both readings.
 2. **`reference_escapes_archive` and external links (verdict: the contract forbids them).** DM-026 lets a page reference only the tree itself, a fragment, a mail link or a link below the repository URL; `interfaces.json` `archive.pageRules.references` ends "Everything else, including a root-relative path or a ../ path that resolves outside the base path, another archive or another line, is reference_escapes_archive", and the oracle (`scripts/spec/docs_matrix_reference.py`) flags every absolute URL of another host the same way. DM-025 and the containment scan add that Markdown projections, `index.json`, the feeds and `llms.txt` hold no absolute URL outside the base URL and the repository URL, so an external URL cannot even be written in page text that reaches the search index. An ordinary external link in prose (arc42, c4model, OpenBao, a status endpoint) and a link to the repository root without the trailing slash therefore fail, and a documentation page names such a host as text without a scheme. The fixtures do not cover an external host, so the strict reading comes from the requirement text and the oracle alone; **Owner's decision of 2026-12-19: archived documentation pages must not link to other websites, and docs-matrix@v1 stays as frozen on this point.** Addresses of other sites stay plain text in archives; there is no proposal to change this in a later contract version. Unchanged: commands in code stay exactly as written, and the current v0 site, which is not an archive, keeps its links. The v1 content names hosts as text (commit e818a2ab); the lts/v0 port does the same by a link render hook, a scheme-stripping partial for the Markdown projections, the search index and the feed, and a caption-only `asciinema` shortcode (the player came from a CDN); it also resolves slash-leading image destinations against the base path.
@@ -82,7 +82,7 @@ Python 3 standard library only. The gate image already has `python3` and the spe
 10. **J-DM-31 on a schema version 1 branch.** The journey expects both release dry runs "migrated in staging", but the migration and a release are separate runs and `--migrate` exists for the preview line only; on today's branch the harness dry-runs the migration and records that the rest needs a schema version 2 head (READINGS R-17).
 11. **DM-040 against Print pages and redirects.** "Every page of both lines" holds the dropdown, but the current v0 site keeps the theme's Print pages and list redirects, which have none; the `/blog/` redirect page is rendered with the dropdown, the others are named differences (READINGS R-14).
 
-## Logbook
+## 2026-12-19 Logbook
 
 - Checker and conformance: 226 of 226 spec fixtures equal the oracle.
 - `matrix_check.py`: 28 of 28 checks (alpha, beta, preview root, v0 current site with the port patch).

@@ -8,7 +8,7 @@ Frozen baseline `9061bf76d2a1f6ac3c7093d8c605bcc4de7eddf6`: **98 rows; 4 source-
 
 Qualification is source/OCI review, not runtime validation. Disabled Features must be omitted on a clean base and absence checked after rebuild. Community registry membership is discovery evidence only.
 
-## Qualified upstream rows
+## 2026-10-29 Qualified upstream rows
 
 | Row | Exact Feature | Options |
 |---|---|---|
@@ -19,7 +19,7 @@ Qualification is source/OCI review, not runtime validation. Disabled Features mu
 
 Publishers: Dev Container Spec Maintainers. Exact OCI manifest digests and frozen source URLs are in the JSON. Hugo preserves actual `0.165.0` extended pin despite blank declaration.
 
-## Full unresolved review
+## 2026-10-29 Full unresolved review
 
 Every listed row needs an owner retain/remove decision. The route sketches below predate the grouped-Feature decision: references to a native Dockerfile describe candidate installation inputs, not the final project-facing route. Retained capabilities are installed inside first-party Features. Tightly coupled groups are one Feature without subtool routes or an `all` bundle; semantic groups expose independently selectable tool Features and a versioned `all` bundle. `audio-voice` and `data-preview` are the respective examples; other group boundaries await review. Each offered tool version needs a producer-documented route for each declared distro/release/architecture cell, or an exact-version-tested official distro package fallback. No public Feature index submission is planned yet. No proposed installer has been implemented.
 
@@ -320,7 +320,7 @@ Every listed row needs an owner retain/remove decision. The route sketches below
 
 **Decision:** Choose retain with the proposed native route, a reviewed upstream exception where listed, or remove for each row in this group.
 
-## Evidence and limitations
+## 2026-10-29 Evidence and limitations
 
 - [Official/community registry](https://containers.dev/features), used only for publisher attribution and candidate discovery.
 - [Frozen official Feature source](https://github.com/devcontainers/features/tree/9640551520736897481d83e92082186e4d812d50/src), install scripts and metadata inspected.

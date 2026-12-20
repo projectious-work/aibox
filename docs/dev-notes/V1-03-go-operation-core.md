@@ -17,7 +17,7 @@ are preserved in this repository. The roadmap records `status: done`
 (Done — awaiting release). It becomes `shipped` only when a named release has
 published-artifact evidence.
 
-## Implemented and boundaries
+## 2026-09-28 Implemented and boundaries
 
 The initial Go slice adds a common result envelope and CLI exit classes,
 canonical project-file containment, and a no-shell child runner with an
@@ -42,7 +42,7 @@ resolver is not yet wired to an operator policy or runtime-specific observer,
 so the runner MUST NOT run mutating lifecycle work.
 Path checks do not remove symlink races; callers must revalidate under a lock.
 
-## Validation and documentation
+## 2026-09-28 Validation and documentation
 
 For an exact candidate checkpoint, run `./scripts/verify-v1-03.sh` from the
 repository root. It builds Linux and macOS arm64 Go binaries, executes the
@@ -85,7 +85,7 @@ inspects `examples/minimal`; its successful result binds the native
 declaration digest and reports runtime state as unknown. No host authority or
 v1 runtime compatibility claim is exposed by this slice.
 
-## Completion boundary and later phases
+## 2026-09-30 Completion boundary and later phases
 
 V1-03's executable acceptance boundary is the source-built read-only Go CLI
 and stdio MCP tool: version/help, local inspection of the minimal native example,

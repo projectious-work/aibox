@@ -7,7 +7,7 @@ Implementation commits never change `spec/`. Status: merged on `feat/v1-11-termi
 verification round 1 fixed (B-1..B-3, W-1..W-6, H-1..H-7). The host run (J-TW-24 to J-TW-26)
 is a human phase and waits for the pins (H-8, "Unverified pins").
 
-## Plan
+## 2026-12-15 Plan
 
 | Step | Delivery | Where |
 |---|---|---|
@@ -21,7 +21,7 @@ is a human phase and waits for the pins (H-8, "Unverified pins").
 | 8 | Documentation pages, docs check, v0-change notes, `examples/customized` | `docs-site/content/docs/workspace`, `scripts/spec/check-terminal-docs.py`, `examples` |
 | 9 | Offline gate | `scripts/verify-v1-11.sh`, `scripts/spec/check-terminal-feature.py` |
 
-## Trace
+## 2026-12-15 Trace
 
 ### operator-interface@v2 adapters
 
@@ -134,7 +134,7 @@ is a human phase and waits for the pins (H-8, "Unverified pins").
 | roadmap demo | examples/customized (render script + validator) | validate-examples.mjs, render --check |
 | gate | scripts/verify-v1-11.sh | n/a |
 
-## Implementation readings
+## 2026-12-15 Implementation readings
 
 ### operator-interface@v2 adapters
 
@@ -207,7 +207,7 @@ is a human phase and waits for the pins (H-8, "Unverified pins").
 - R10 the demo in the gate runs `aibox refresh` outside a container and expects exit 4 refused unsupported_definition (OI v2 g27 / TW-019); the running-workspace demo is the host journey.
 - R11 the gate's acceptance call convention is `run.sh --aibox PATH --evidence DIR`, a guess; the integration owner adjusts when tests/acceptance/v1-11 exists.
 
-## Spec defects (reconciled)
+## 2026-12-15 Spec defects (reconciled)
 
 Two lists were kept, one per track: the implementation track's (`D-`, `TW-`, `D1..D9` entries of the earlier sections of this note) and the tests track's (`SD-1` to `SD-21` of `tests/acceptance/v1-11/READINGS.md`, `R-V2-*` of `tests/acceptance/v1-09/READINGS.md`). They are merged here: one entry per defect, with the reading both tracks follow. The frozen order of precedence (`requirements.md:7`) decides each conflict: schemas, then `interfaces.json`, then requirements, journeys and fixtures. The reading of every entry names the source that ranks higher; where two requirements conflict and no schema or `interfaces.json` entry decides, the reading is stated as a reading and the owner's decision is named. The sources are named as `impl` and `tests`. Entries marked **v2** are listed again under "For terminal-workspace@v2 and operator-interface@v3".
 
@@ -291,7 +291,7 @@ terminal-workspace@v2: SD-02 (fixture marker name), SD-03, SD-04 and SD-06 to SD
 
 operator-interface@v3: SD-55 (define the seams of steps C-2..C-8 and C-11).
 
-## Not done and unverified pins
+## 2026-12-15 Not done and unverified pins
 
 ### operator-interface@v2 adapters
 
@@ -329,7 +329,7 @@ H-8 (open, a prerequisite of the host session): every item of `features/src/work
 
 tmux (3.5a-3, apt-cache policy), yazi, lnav, powerkit, vim-tmux-navigator, tmux-sensible, tmux-yank: status unverified, version/commit/sha256 null, check steps as in the draft.
 
-## Logbook
+## 2026-12-15 Logbook
 
 - 2026-12-12 five parallel tracks (OI v2 adapters, refresh and store, render, helpers, delivery) on `feat/v1-11-impl`; integration fixes: refresh called with `--config`, `@aibox_session_layout` set by `aibox-tmux session`, `os/user` removed from the refresh service (CFG-024).
 - The gate image has no tmux: the tmux tests skip there and the gate prints `BLOCKED: tmux 3.5a missing in gate image` (TW-202). They were run against tmux 3.5a in a throwaway container.
@@ -339,7 +339,7 @@ tmux (3.5a-3, apt-cache policy), yazi, lnav, powerkit, vim-tmux-navigator, tmux-
 - Gate V1-11 offline: 23 of 23 journeys (20 offline, 3 offline-tmux); V1-09 suite as uid 65534: 28 of 28 (J-OI-37 included).
 - 2026-12-13 verification round 1 (`v111-verify-r1.md`): B-1 `aibox-tmux session` falls back to the user's shell with `AIBOX_TMUX_AUTOSTART=0` and one notice (J-TW-13 runs it against a tmux that cannot start); B-2 TW-093 as `#{client_width}` conditionals (SD-31); B-3 `file:` paths per `files.base` (SD-05); H-1..H-7 in the host harness with planted regressions in `--selftest` (H-6 computes leftovers as after minus before, removes by every tag; a leftover fails the run); W-1..W-6 and all 12 `or True` checks made real or deleted with a READINGS entry (R-QUOTA-PLUGIN); SD list corrected (SD-41, SD-45 withdrawn, SD-47 a product defect; SD-54, SD-55 added).
 
-## Deviations and open items (verification round 2)
+## 2026-12-15 Deviations and open items (verification round 2)
 
 - F-1 fixed: `aibox-tmux session` with an unknown layout, an unsafe drop-in or an invalid session name exits 2 (`session.LayoutError`), lists the four layouts and starts no shell; only a failure to start tmux falls back to the shell (TW-021).
 - F-2 fixed: `session.killed` carries `session`; `refresh.started {scope}` and `refresh.completed {outcome, changed}` are logged around the refresh that the helper runs itself.

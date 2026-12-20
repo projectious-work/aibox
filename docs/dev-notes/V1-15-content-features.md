@@ -17,7 +17,7 @@ The offline gate and the acceptance suite (J-PK-01..05) pass; the host journeys 
 (`scripts/verify-v1-15-host.py`) run separately on a linux/amd64 Docker host. The verification round 1
 findings are fixed (see the Logbook). The roadmap status of V1-15 is not changed by this note.
 
-## Plan
+## 2026-12-12 Plan
 
 | Step | Delivery | Where |
 |---|---|---|
@@ -31,7 +31,7 @@ No code of `aibox-harness` changes: the merge already accepts any owner name of
 the pattern (HS owner, PK-166) and the fixtures of the spec show the third-party
 behaviour (`check-processkit-fixtures.py`).
 
-## Trace
+## 2026-12-12 Trace
 
 | Requirement | Code, docs or test |
 |---|---|
@@ -53,7 +53,7 @@ behaviour (`check-processkit-fixtures.py`).
 | PK-140 (fixtures reproduce) | `check-processkit-fixtures.py check` in the gate |
 | PK-141, PK-142 (host journeys J-PK-06, J-PK-07) | `scripts/verify-v1-15-host.py` of the tests track; not run here |
 
-## Implementation readings
+## 2026-12-12 Implementation readings
 
 - The generator required the six sections of `store.guideSections` for every guide of the manifest, while `docs.pages` gives the guide `processkit` eight sections of its own. `guideSectionNote` binds only the shipped guides. A guide of the manifest may now carry an optional `sections` list that replaces the six; the four shipped guides leave it out.
 - The headings of the guide are the section ids with hyphens (`owner-and-merge`), as the headings of the shipped guides are, so that Hugo gives the anchors the spec asks for and the stored body is the source verbatim. The other pages use readable headings with explicit anchors (`## Owner name {#owner-name}`).
@@ -64,7 +64,7 @@ behaviour (`check-processkit-fixtures.py`).
 - The gate builds `aibox` and `aibox-harness` and calls `tests/acceptance/v1-15/run.sh --aibox PATH --aibox-harness PATH --evidence DIR`, the options of the suite (runner.py).
 - The gate runs `check-processkit-fixtures.py check` and not `goldens`: regeneration would rewrite frozen files of `spec/`.
 
-## Spec defects found
+## 2026-12-12 Spec defects found
 
 Reconciled across the implementation track (impl) and the tests track (tests). The spec is frozen and was not edited; each entry gives the reading both tracks follow.
 
@@ -84,14 +84,14 @@ Reconciled across the implementation track (impl) and the tests track (tests). T
 
 SD-5 of the implementation track (no check that the store equals the page) is withdrawn: it is not a defect, and `storegen --check` is the gate's way to show it. The numbering of the tests track maps as SD-1 to SD-7, SD-2 to SD-8, SD-3 to SD-9 and SD-4 to SD-1.
 
-## For v2
+## 2026-12-12 For v2
 
 - operator-interface@v3 (v2 is frozen and repeats the gap): state that a guide may declare its own `sections` (SD-1); move `processkit` from `store.reserved` to `store.shipped` with its section list and regenerate the registry goldens (SD-2).
 - processkit-integration@v2: name `--context local` in J-PK-02 (c) (SD-6); state the heading text of the guide and the file name of the recipe (SD-3, SD-4); fix the stale PK ids (SD-7); exempt the line that documents the identifier in `examples/` (SD-8); drop the demo gloss (SD-9); give U1 a field in the host evidence (SD-12) and say that the cleanup removes the run's volume (SD-11).
 - terminal-workspace@v2: replace the processkit-only segments by a generic content-Feature segment (SD-10).
 - harness-state@v3 (gap G1): a `status` for entries so that CF-9 no longer needs `--dry-run`.
 
-## Logbook
+## 2026-12-12 Logbook
 
 | Date | Step |
 |---|---|

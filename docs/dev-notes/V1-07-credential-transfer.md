@@ -11,7 +11,7 @@ tests, the host run and verification are separate tracks. The cycle is the one i
 chapter 21 of the v1 product description (development cycle steps 3 to 10). The
 roadmap status of V1-07 is not changed by this note.
 
-## What the phase delivers
+## 2026-12-09 What the phase delivers
 
 `build`, `up` and `exec` stay with the native tools until V1-08, and chapter 17
 forbids aibox to implement cryptography, a provider API or a broker. So V1-07
@@ -31,7 +31,7 @@ driven by `scripts/verify-v1-07-host.py`, which is not part of this track. D6/D1
 (the BuildKit branch) and D9 (the `env-var` status) are decided by that run, so
 the recipe pages state both outcomes.
 
-## Roles
+## 2026-12-09 Roles
 
 | Role | Actor |
 |---|---|
@@ -41,7 +41,7 @@ the recipe pages state both outcomes.
 | Acceptance-test track | A fresh agent session with no conversation history, on `test/v1-07-credential-transfer`; the implementation track does not read it |
 | Designated reviewer | `sage`, a separate agent session that gets only the contract, this note and the repository |
 
-## Plan and waves
+## 2026-12-09 Plan and waves
 
 The implementation track works test-first (R-TESTSTYLE) and follows the contract,
 not the acceptance tests.
@@ -95,7 +95,7 @@ not the acceptance tests.
 | The result schema drifting between the Go types, the Python harness validator and the frozen file | One schema file; the Go tests, the harness and the gate all read it, and the harness validator fails on any keyword it does not know |
 | `env-var` status and the BuildKit branch are decided by the first host run | The pages state both outcomes and say the decision is pending |
 
-## Inventory and trace
+## 2026-12-09 Inventory and trace
 
 **J** is a black-box journey of `journeys.md`; **C** is a component test on the
 implementation track. Journeys J-CT-10 to J-CT-24 run on the host track.
@@ -129,7 +129,7 @@ implementation track. Journeys J-CT-10 to J-CT-24 run on the host track.
 No requirement is `not applicable`, `blocked` or `deferred` beyond what the
 contract places in later phases (overview, "Out of scope") and the host journeys.
 
-## Version 2 (credential-transfer@v2)
+## 2026-12-09 Version 2 (credential-transfer@v2)
 
 v2 fixes the gaps that independent verification found (`spec/credential-transfer/v2/CHANGES.md`); v1 stays frozen. The implementation now follows v2 and the gate checks both freezes.
 
@@ -142,7 +142,7 @@ v2 fixes the gaps that independent verification found (`spec/credential-transfer
 
 The D11 schema re-pointing now names the v2 result schema (`internal/schematest`, `verify-v1-03.sh`, the V1-06 harness constant). Amended readings: 1 (scalar scope members are `unrecognized`, now in the contract), 2 (still the tokenizer text), 6 (v2 states the object-form rules: `readOnly` is `read_only` only for JSON `true`, other types give `read_write`), 7 and 9 unchanged; reading 4 is now in `workspaceMountNote` only for rule 1, and a volume `workspaceMount` still keeps `named_volume_mount`.
 
-## Implementation readings
+## 2026-12-09 Implementation readings
 
 The contract is ambiguous or inconsistent at the points below. Each reading is
 the one the code follows; none changes the contract. They are for the verifier.
@@ -204,7 +204,7 @@ the one the code follows; none changes the contract. They are for the verifier.
     check uses the `jsonschema` and `referencing` versions already pinned by
     `scripts/spec/validate-contracts.py`.
 
-## Logbook
+## 2026-12-09 Logbook
 
 | Date | Entry |
 |---|---|

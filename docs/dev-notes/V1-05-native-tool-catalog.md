@@ -11,7 +11,7 @@ the first contract commit `34d06da0cf42d73ff05971c7235ae1324d7e768a`
 (DEC-20261029_1515-ShinySpire). The acceptance-test and implementation tracks
 continue from that commit.
 
-## Baseline
+## 2026-10-29 Baseline
 
 - Specification base: `v1.x-dev` at `9cdcbcbe` (R-CYCLE from PR #496).
 - Phase: V1-05, restore the complete optional tool catalog.
@@ -34,7 +34,7 @@ continue from that commit.
   - DEC-20261029_1409-DaringTrail: review resolutions for runtime
     dependencies, Debian versions, version counts and approved deviations.
 
-## Contract contents
+## 2026-10-29 Contract contents
 
 | Artifact | Role |
 |---|---|
@@ -61,7 +61,7 @@ change does not become a false contract failure. The
 [gap review](V1-05-gap-review.md) is the pre-decision input and is superseded
 by the catalog.
 
-## Inventory and trace
+## 2026-10-29 Inventory and trace
 
 | Requirement | Planned work | Evidence | Verification |
 |---|---|---|---|
@@ -72,7 +72,7 @@ by the catalog.
 | AC-TOOLS | Every `AC-TOOLS/*` item in chapter 5 | Acceptance test results on both targets | Black-box acceptance tests |
 | Chapter 8 census obligations 1–5 | Census traceability, compatibility notes, isolation and side-effect checks | Catalog and selection table | `AC-TOOLS/trace`, `AC-TOOLS/isolated`, `AC-TOOLS/side-effects` |
 
-## Plan
+## 2026-10-29 Plan
 
 Implementation track waves, in dependency order. Paths are owned by the
 implementation track unless noted.
@@ -91,7 +91,7 @@ contract commit, owns `tests/acceptance/v1-05/`, and covers every
 `feat/v1-05-tool-features` and may reuse PR #493's inspection code where it
 matches the contract.
 
-## Review
+## 2026-10-29 Review
 
 Designated reviewer: TeamMember `sage` (agent), model `claude-opus-5-5`,
 provider Anthropic. `route_task` proposed no TeamMember for this review.
@@ -125,7 +125,7 @@ findings against the baseline:
   without enforcing it. If integration shows otherwise, the failure is a
   contract defect under R-CYCLE step 8.
 
-## Contract amendment 1
+## 2026-10-29 Contract amendment 1
 
 Both tracks reported contract questions after the freeze. Classified as
 contract defects under R-CYCLE step 8 and fixed in amendment 1:
@@ -156,7 +156,7 @@ Tests Q10 (MCP inspection), Q14 (requires target) and the implementation's
 error-code mapping for apt update and tool-internal downloads follow the
 existing contract and need no change.
 
-## Contract amendment 2
+## 2026-10-29 Contract amendment 2
 
 | Source | Defect | Change |
 |---|---|---|
@@ -175,7 +175,7 @@ no blocking findings. Its notes are applied: the exempt-command sentence covers
 `baseline.provides` and `alsoProvides`, chapter 4 marks glow as new, and
 `COMPAT-V0-REQUIRES` no longer lists the removed rich row.
 
-## Contract amendment 3
+## 2026-10-31 Contract amendment 3
 
 The nested Podman light pass on `debian-13-arm64` found two smoke commands that
 cannot pass with any correct implementation (DEC-20261031_1743-MightyRaven):
@@ -200,7 +200,7 @@ states the evidence precisely. Integration must regenerate the catalog reference
 when it moves onto this commit, and changes the page's wording so that a note
 may record behaviour unchanged from v0.
 
-## Contract amendment 4
+## 2026-10-31 Contract amendment 4
 
 The owner asked for shorter AC-TOOLS runs (DEC-20261031_1856-CuriousBeacon). A
 full target planned 466 builds, 322 of them expected failures that mostly
@@ -239,7 +239,7 @@ notes are applied in `3d93aa7e`. The owner approved the amendment and froze it a
 The departure from DEC-20261031_1856-CuriousBeacon's LaTeX reuse awaits the
 owner's acknowledgement or a new decision (verification finding N2). The owner acknowledged it on 2026-11-15; N2 is closed (logbook).
 
-## Integration loop
+## 2026-11-05 Integration loop
 
 All runs used rootless Podman 5.4.2 on `debian-13-arm64`, nested in the aibox
 development container (hostname `aibox`, Linux `aarch64`, OrbStack kernel
@@ -287,7 +287,7 @@ with the demo's observed output
 and the MCP parity transcript
 [`offline-92b1f7d1-mcp-parity.txt`](../../evidence/v1/V1-05-fbd178d6/offline-92b1f7d1-mcp-parity.txt).
 
-## Host handoff: debian-13-amd64
+## 2026-11-05 Host handoff: debian-13-amd64
 
 Chapter 14 requires a human-authorized operator for host gates. Acceptance needs
 a sampled run on `debian-13-amd64`; it is also the first run on Docker.
@@ -339,7 +339,7 @@ covers every amd64 download, hash, package and install path and the Docker
 engine, but not CPU-specific behaviour. The owner accepted this evidence for the
 `debian-13-amd64` cell on 2026-11-15 (logbook).
 
-## Logbook
+## 2026-11-05 Logbook
 
 | Date | Entry |
 |---|---|

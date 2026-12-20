@@ -7,7 +7,7 @@ The verified implementation commit is
 implementation commit cover only evidence, documentation, and host-verifier
 progress messages. The starter and Go implementation files are identical.
 
-## Scope
+## 2026-10-01 Scope
 
 V1-04 defines minimal and curated native Dev Container starters, persistent
 home storage, custom-user and bind-mounted-home examples, and the ownership
@@ -15,7 +15,7 @@ boundary between native configuration, Features, and aibox workspace UX. It
 retains the V1-03 read-only Go CLI and MCP inspection journey. It does not add
 container lifecycle operations to aibox.
 
-## Candidate implementation
+## 2026-10-01 Candidate implementation
 
 - Source Templates live at `templates/src/minimal` and
   `templates/src/curated`. The local renderer applies Template options and
@@ -29,7 +29,7 @@ container lifecycle operations to aibox.
   aligns the image user, remote user, home path and mount.
 - User guidance is in the [native workspace starter guide](../../docs-site/content/docs/native-starters.md).
 
-## Verification record
+## 2026-10-01 Verification record
 
 | Check | Result |
 |---|---|
@@ -48,7 +48,7 @@ passing runs remain in the owner-retained host evidence directories
 record each log's digest. The host script uses a checked-in, checksummed Dev
 Container CLI archive and a temporary checksummed Node runtime, without npm.
 
-## Completion boundary
+## 2026-10-01 Completion boundary
 
 The local acceptance boundary is met by the two direct upstream host runs,
 source and rendered Template checks, read-only Go CLI/MCP parity, and v1 Hugo

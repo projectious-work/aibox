@@ -9,7 +9,7 @@ carry `Spec: settings-and-logging@v1` and never change `spec/`.
 Status: plan reviewed; tracks starting. The cycle is the one in chapter 21 of the v1 product
 description (development cycle steps 3 to 10).
 
-## Roles
+## 2026-12-04 Roles
 
 | Role | Actor |
 |---|---|
@@ -24,7 +24,7 @@ commit that adds this note. That commit holds the frozen contract unchanged.
 The phase branch squash-merges into `main` when every acceptance test passes
 and verification is closed.
 
-## Inventory and trace
+## 2026-12-04 Inventory and trace
 
 Every normative requirement of the contract, with the work that delivers it
 and how it is verified. **J** is a black-box journey from `journeys.md` on the
@@ -49,7 +49,7 @@ reason the contract gives. Requirement levels are the contract's.
 No requirement is `not applicable`, `blocked` or `deferred` beyond what the
 contract itself places in later phases (overview, "Out of scope").
 
-## Plan
+## 2026-12-04 Plan
 
 ### Waves
 
@@ -217,7 +217,7 @@ The demo line in `scripts/verify-v1-05.sh` stays as it is.
 | YAML without a dependency (D7) | Block YAML whose scalars are JSON scalars; the tests track checks it with the vendored YAML 1.2 parser |
 | Root journeys depend on rootless Podman in the development container | Required, never skipped; unavailability blocks the gate and is reported to the owner |
 
-## Logbook
+## 2026-12-04 Logbook
 
 | Date | Entry |
 |---|---|
