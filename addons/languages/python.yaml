@@ -14,9 +14,9 @@ groups:
   release: release
 
 # As of aibox v0.16.5 (DEC-036), python3 (Debian Trixie default, 3.13.x)
-# and uv (0.13.5 from ghcr.io/astral-sh/uv) are unconditionally present
+# and uv (0.14.0 from ghcr.io/astral-sh/uv) are unconditionally present
 # in the base-debian image. This addon now provides ADDITIONAL Python
-# tooling beyond that minimum: alternative Python versions (3.12, 3.14),
+# tooling beyond that minimum: alternative Python versions (3.12, 3.14, 3.15),
 # poetry, pdm, and the recommended skills below.
 
 skills:
@@ -29,7 +29,7 @@ tools:
     description: "Python interpreter runtime for applications and scripts"
     default_enabled: true
     default_version: "3.14"
-    supported_versions: ["3.12", "3.13", "3.14"]
+    supported_versions: ["3.12", "3.13", "3.14", "3.15"]
   - name: uv
     description: "Fast Python package manager and virtual environment tool"
     default_enabled: true
@@ -73,7 +73,7 @@ runtime: |
       && rm -rf /var/lib/apt/lists/*
   {% endif %}
 
-  {% if tools.uv.version != "0.13.5" %}
+  {% if tools.uv.version != "0.14.0" %}
   COPY --from=ghcr.io/astral-sh/uv:{{ tools.uv.version }} /uv /usr/local/bin/uv
   COPY --from=ghcr.io/astral-sh/uv:{{ tools.uv.version }} /uvx /usr/local/bin/uvx
   {% endif %}

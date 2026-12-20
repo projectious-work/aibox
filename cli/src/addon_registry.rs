@@ -192,6 +192,26 @@ mod tests {
         let uv = addon.tools.iter().find(|t| t.name == "uv").unwrap();
         assert!(uv.supported_versions.contains(&"0.14.0"));
         assert_eq!(uv.default_version, "0.14.0");
+        assert!(py.supported_versions.contains(&"3.15"));
+    }
+
+    /// The python addon skips its own uv only for the version that the base
+    /// image already holds. After a bump of the base image alone, a project
+    /// that selects the old version would silently get the new one.
+    #[test]
+    fn python_addon_skips_exactly_the_uv_of_the_base_image() {
+        let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("..");
+        let dockerfile =
+            std::fs::read_to_string(root.join("images/base-debian/Dockerfile")).unwrap();
+        let base = dockerfile
+            .split_once("COPY --from=ghcr.io/astral-sh/uv:")
+            .and_then(|(_, rest)| rest.split_whitespace().next())
+            .unwrap();
+        let addon = std::fs::read_to_string(root.join("addons/languages/python.yaml")).unwrap();
+        assert!(
+            addon.contains(&format!("{{% if tools.uv.version != \"{base}\" %}}")),
+            "the python addon does not compare with uv {base} of the base image"
+        );
     }
 
     #[test]

@@ -37,6 +37,11 @@ dependency to its latest stable release.
 - The optional PowerKit `git` segment (`elements.git`, off by default; the
   default `forge` segment was not affected) runs `git status` through the
   helper in new images.
+- **Broken screenshots in the documentation.** The four terminal examples of
+  the Themes page used root-relative image links that skipped the base path of
+  the published site (including the versioned ones). The image hook of the site
+  now resolves them below the base path, for every page; `scripts/check-docs-images.py`
+  checks a built site.
 
 Checked and not changed: the PowerKit `forge` and `github` segments,
 `aibox-agent-signal` and the Yazi status bar branch read only
@@ -69,14 +74,6 @@ does not expand.
   defensive mode on and `-init /dev/null`, so neither the file nor your
   `~/.sqliterc` can change or run anything in the listing. The listing looks as
   before. Your own `sqlite3` sessions still read `~/.sqliterc`.
-
-## Fixed
-
-- **Broken screenshots in the documentation.** The four terminal examples of
-  the Themes page used root-relative image links that skipped the base path of
-  the published site (including the versioned ones). The image hook of the site
-  now resolves them below the base path, for every page; `scripts/check-docs-images.py`
-  checks a built site.
 
 ## Tool updates
 
@@ -132,7 +129,8 @@ Worth knowing:
 - **Ansible 15** moves to ansible-core 2.22.
 - **Puppeteer** stays on the 25 line because Mermaid CLI 12.2.0 requires it
   (`peerDependencies: ^25`).
-- **Python** stays 3.14: uv's catalogue could not be checked for 3.15 here.
+- **Python 3.15** can be selected; the default stays 3.14, so that a rebuild does
+  not move a project to another Python line by itself.
 - Rust crates: `cargo update` plus dirs 7, serial_test 4, ntest 0.10 and
   vt100 0.18. minijinja stays on 2.x; version 3 changes the template
   semantics and needs its own review.

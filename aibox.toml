@@ -341,7 +341,7 @@ pnpm = { version = "12.30.1" } # Fast disk-efficient Node package manager; defau
 
 # Languages/python — Python runtime with uv, poetry, or pdm
 [addons.python.tools]
-python = { version = "3.14" } # Python interpreter runtime for applications and scripts; default on; options: {}, { enabled = true|false }, { version = "3.12" | "3.13" | "3.14" (default) or "latest" }
+python = { version = "3.14" } # Python interpreter runtime for applications and scripts; default on; options: {}, { enabled = true|false }, { version = "3.12" | "3.13" | "3.14" (default) | "3.15" or "latest" }
 uv = { version = "0.14.0" } # Fast Python package manager and virtual environment tool; default on; options: {}, { enabled = true|false }, { version = "0.7" | "0.11.10" | "0.11.11" | "0.11.15" | "0.11.19" | "0.11.26" | "0.12.0" | "0.12.5" | "0.12.20" | "0.13.5" | "0.14.0" (default) or "latest" }
 # pip = { enabled = true } # Python package installer for pip-based projects; default off; options: {}, { enabled = true|false }, { version = "x.y.z" or "latest" }
 # poetry = { enabled = true } # Python dependency and packaging workflow manager; default off; options: {}, { enabled = true|false }, { version = "1.8" | "2.0" | "2.4.1" | "2.5.1" | "2.5.3" (default) or "latest" }
