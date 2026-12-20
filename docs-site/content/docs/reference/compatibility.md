@@ -12,6 +12,7 @@ below shows the minimum compatible processkit version for each aibox release.
 
 | aibox version | Min. processkit | Notes |
 |--------------|-----------------|-------|
+| 0.35.8 | v0.28.8 | the images ship fzf 0.75.0 instead of 0.76.0, which contains a library with a known, fixable vulnerability; otherwise as 0.35.7 |
 | 0.35.7 | v0.28.8 | untrusted directories start no program in Yazi and tmux; the tab title keeps its dot while Claude's background work runs; curated tools updated |
 | 0.35.6 | v0.28.8 | harness-only projects keep no processkit hooks, MCP servers or permissions; `aibox apply` removes those left by earlier versions |
 | 0.35.5 | v0.28.8 | Mermaid images build again: the browser install fetches the apt package lists first |
