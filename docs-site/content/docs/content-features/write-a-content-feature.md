@@ -18,7 +18,7 @@ Choose one owner name that matches `^[a-z][a-z0-9-]{0,31}$` and is your own. The
 
 Run `aibox-harness merge --source FILE --project DIR --kind all --format json` from the `postCreateCommand` declared in `devcontainer-feature.json`, never from `install.sh`: the project is not mounted while the image builds. DIR is the working directory of the lifecycle command, which is the workspace folder, or a `--project` argument of a manual run. Declare `installsAfter` for `ghcr.io/projectious-work/aibox-features/workspace/runtime`, which delivers `aibox-harness`. Registration at container creation is an act of the user who added the Feature.
 
-Running the registration again with nothing changed changes no file. A detach call is the same merge with a source of your owner that holds `mcpServers: []` and `hooks: []`; a status call is the same merge with `--dry-run`. The fixture Feature `pkfix` in `spec/processkit-integration/v1/fixtures/project/.devcontainer/pkfix` is a complete example.
+Running the registration again with nothing changed changes no file. A detach call is the same merge with a source of your owner that holds `mcpServers: []` and `hooks: []`; a status call is the same merge with `--dry-run`. The fixture Feature `pkfix` in `docs/specs/processkit-integration/v1/fixtures/project/.devcontainer/pkfix` is a complete example.
 
 ## The harnesses member {#harness-member}
 

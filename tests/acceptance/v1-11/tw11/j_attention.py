@@ -354,7 +354,7 @@ def j11(t: T) -> None:
     pane lifecycle (a fake harness that exits 0, 1 and is missing)."""
     c = t.c
     doc = c.fixture("managed/aibox-attention.entries.json")
-    schema_path = t.tools.repo / "spec/harness-state/v2/schemas/managed-entries.schema.json"
+    schema_path = t.tools.repo / "docs/specs/harness-state/v2/schemas/managed-entries.schema.json"
     from . import schema as js
     t.eq(js.validate(doc, json.loads(schema_path.read_text()), t.tools.repo)[:3], [], "the document validates against harness-state@v2 managed-entries", reqs="TW-138")
     integ = c.interfaces["attention"]["integrations"]
@@ -381,7 +381,7 @@ def j11(t: T) -> None:
             t.check(False, "the merge prints JSON", reqs="TW-138", result=r)
             res = None
         if res:
-            t.eq(js.validate(res, json.loads((t.tools.repo / "spec/harness-state/v2/schemas/merge-result.schema.json").read_text())), [], "the merge result validates", reqs="TW-139")
+            t.eq(js.validate(res, json.loads((t.tools.repo / "docs/specs/harness-state/v2/schemas/merge-result.schema.json").read_text())), [], "the merge result validates", reqs="TW-139")
             by_name = {hk["name"]: hk for hk in doc["hooks"]}
             skipped: dict[str, set] = {}
             added: dict[str, set] = {}

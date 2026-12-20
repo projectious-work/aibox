@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""scripts/docs-matrix: checker, guard and deployment of the documentation matrix (docs-matrix@v1). See dev-notes/V1-19-docs-matrix.md."""
+"""scripts/docs-matrix: checker, guard and deployment of the documentation matrix (docs-matrix@v1). See docs/dev-notes/V1-19-docs-matrix.md."""
 import os
 import sys
 

@@ -11,12 +11,12 @@ import re
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[4]
-SPEC = REPO / "spec" / "operator-interface" / "v3"
+SPEC = REPO / "docs" / "specs" / "operator-interface" / "v3"
 FIX = SPEC / "fixtures"
 SCHEMAS = SPEC / "schemas"
-LC_SPEC = REPO / "spec" / "environment-lifecycle" / "v2"
+LC_SPEC = REPO / "docs" / "specs" / "environment-lifecycle" / "v2"
 LC_FIX = LC_SPEC / "fixtures"
-SL_SPEC = REPO / "spec" / "settings-and-logging" / "v1"
+SL_SPEC = REPO / "docs" / "specs" / "settings-and-logging" / "v1"
 EXAMPLE_MINIMAL = REPO / "examples" / "minimal"
 
 
@@ -155,9 +155,9 @@ def schema(name: str) -> dict:
 
 
 # -- terminal-workspace@v3: the `tw:` scenarios, results and schemas that operator-interface@v3 refers to (J-OI-37) ---
-TW_SPEC = REPO / "spec" / "terminal-workspace" / "v3"
+TW_SPEC = REPO / "docs" / "specs" / "terminal-workspace" / "v3"
 TW_FIX = TW_SPEC / "fixtures"
-OC_SPEC = REPO / "spec" / "operation-core" / "v1"
+OC_SPEC = REPO / "docs" / "specs" / "operation-core" / "v1"
 
 
 def tw_scenario(name: str) -> dict:

@@ -96,8 +96,8 @@ def j_hs_01(t: T) -> None:
     t.eq(h["order"], IDS, "harnesses.order lists the twelve ids", reqs="HS-001")
     t.eq((h["count"], h["containerCount"], h["hostOnly"]), (12, 11, ["cursor"]), "counts and host-only set", reqs=["HS-001", "HS-003"])
     by = {i["id"]: i for i in h["identities"]}
-    catalog = c.json("spec/tool-catalog/v1/catalog/v1-05-features.json", base="repo")
-    tc = c.json("spec/tool-catalog/v1/interfaces.json", base="repo")
+    catalog = c.json("docs/specs/tool-catalog/v1/catalog/v1-05-features.json", base="repo")
+    tc = c.json("docs/specs/tool-catalog/v1/interfaces.json", base="repo")
     forbidden = tc["forbiddenMetadata"]
     rows = {f["id"]: f for f in catalog["features"]}
     for hid in IDS:
@@ -140,7 +140,7 @@ def j_hs_01(t: T) -> None:
             bad = [v for v in node["options"]["version"]["enum"] if semver_tuple(v) < (22, 19, 0)]
             t.eq(bad, [], "every node/node version satisfies engines >=22.19.0", reqs="HS-121")
         # newest registered tool-catalog version has no ai/pi row
-        versions = sorted((p for p in (c.repo / "spec" / "tool-catalog").glob("v*") if p.is_dir()),
+        versions = sorted((p for p in (c.repo / "docs" / "specs" / "tool-catalog").glob("v*") if p.is_dir()),
                           key=lambda p: int(p.name[1:]))
         if t.check(bool(versions), "a tool-catalog version is registered", reqs="HS-121"):
             newest = versions[-1]
@@ -209,7 +209,7 @@ def j_hs_01(t: T) -> None:
     t.check("vibe" not in al.values() and "vibe" not in json.dumps(al["mistral"].get("target", "")), "no v0 value maps to vibe", reqs="HS-004")
     t.check(by["vibe"]["v0"]["newInV1"] and by["pi"]["v0"]["newInV1"], "vibe and pi are new in v1", reqs="HS-004")
     # (d) registered environment
-    env = c.json("spec/settings-and-logging/v1/fixtures/registered-environment.json", base="repo")
+    env = c.json("docs/specs/settings-and-logging/v1/fixtures/registered-environment.json", base="repo")
     names = env["names"]
     t.check("AIBOX_AGENT_HARNESS" in names, "AIBOX_AGENT_HARNESS is registered", reqs="HS-007")
     t.eq([n for n in names if n.startswith("AIBOX_HARNESS_")], [], "no AIBOX_HARNESS_* name is registered", reqs=["HS-007", "HS-123"])

@@ -43,7 +43,7 @@ import types
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
-SPEC = REPO / "spec" / "operator-interface" / "v1"
+SPEC = REPO / "docs" / "specs" / "operator-interface" / "v1"
 SUITE = REPO / "tests" / "acceptance" / "v1-09"
 V108_SCRIPT = REPO / "scripts" / "verify-v1-08-host.py"
 SPEC_ID = "operator-interface@v1"
@@ -586,7 +586,7 @@ def j31(j, st):
 def schema_result_errors(which: str, doc) -> list[str]:
     import v108.schema as S
     p = (SPEC / "schemas" / "operation-result.schema.json") if which == "operation-result" else \
-        REPO / "spec" / "harness-state" / "v2" / "schemas" / "operation-result.schema.json"  # in force once V1-10 is implemented
+        REPO / "docs" / "specs" / "harness-state" / "v2" / "schemas" / "operation-result.schema.json"  # in force once V1-10 is implemented
     sch = json.loads(p.read_text())
     S.REGISTRY.by_id.setdefault(sch["$id"], sch)
     return S.Validator(sch).errors(doc)

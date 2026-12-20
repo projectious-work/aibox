@@ -28,7 +28,7 @@ The build step only.
 
 ## Prerequisites
 
-Check first: `docker buildx version >/dev/null || { echo "missing prerequisite: docker buildx" >&2; exit 1; }`; if it is missing, stop and use neither another mode nor a plaintext copy. A BuildKit-enabled Docker on `linux/amd64` with `docker buildx`, the secret in a host variable `<NAME>` (or a file you name), and a Dockerfile that declares the secret with `RUN --mount=type=secret,id=<SECRET_NAME>`. The fixture [`buildkit-project`](https://github.com/projectious-work/aibox/tree/main/spec/credential-transfer/v2/fixtures/buildkit-project) shows the Dockerfile with `required=true`, so the build fails and produces no image when the secret is not supplied.
+Check first: `docker buildx version >/dev/null || { echo "missing prerequisite: docker buildx" >&2; exit 1; }`; if it is missing, stop and use neither another mode nor a plaintext copy. A BuildKit-enabled Docker on `linux/amd64` with `docker buildx`, the secret in a host variable `<NAME>` (or a file you name), and a Dockerfile that declares the secret with `RUN --mount=type=secret,id=<SECRET_NAME>`. The fixture [`buildkit-project`](https://github.com/projectious-work/aibox/tree/main/docs/specs/credential-transfer/v2/fixtures/buildkit-project) shows the Dockerfile with `required=true`, so the build fails and produces no image when the secret is not supplied.
 
 ## Review card
 

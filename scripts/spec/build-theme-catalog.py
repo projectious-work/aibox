@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate the data of spec/workspace-theme/v1/catalog from the v0 line (J-TH-02).
+"""Generate the data of docs/specs/workspace-theme/v1/catalog from the v0 line (J-TH-02).
 
 Usage: build-theme-catalog.py [--ref COMMIT] [--check]
 
@@ -14,7 +14,7 @@ from pathlib import Path
 import v0_baseline
 
 REPO = Path(__file__).resolve().parents[2]
-OUT = REPO / "spec/workspace-theme/v1/catalog"
+OUT = REPO / "docs/specs/workspace-theme/v1/catalog"
 REF = v0_baseline.COMMIT    # the recorded commit, not the moving tip
 LABEL = "origin/lts/v0"
 if "--ref" in sys.argv:

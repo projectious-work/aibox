@@ -23,7 +23,7 @@ from pathlib import Path
 
 SPEC_ID = "environment-lifecycle@v2"
 REPO = Path(__file__).resolve().parent.parent
-SPEC = REPO / "spec" / "environment-lifecycle" / "v2"
+SPEC = REPO / "docs" / "specs" / "environment-lifecycle" / "v2"
 SUITE = REPO / "tests" / "acceptance" / "v1-08"
 TOOLS_LOCK = SUITE / "host-tools.lock"
 JOURNEYS = {f"J-LC-{n}": t for n, t in {

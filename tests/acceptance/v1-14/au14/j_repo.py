@@ -98,8 +98,8 @@ def j01(ctx: Ctx):
     r = run([uv, "run", "--script", "scripts/spec/check-audio-fixtures.py"], env=env, cwd=repo, timeout=600)
     ctx.check(r.exit == 0 and "ok" in r.out, "the fixture checker of the specification passes", r.describe())
     r = run(["python3", ".standards/standards.py", "check-specs", "--base", "origin/main"], env=env, cwd=repo, timeout=300)
-    errs = [l for l in (r.out + r.err).splitlines() if "spec/audio-bridge/" in l and l.startswith("error")]
-    ctx.check(r.exit is not None and not errs, "check-specs reports no error for a path under spec/audio-bridge/", errs[:5] or r.describe())
+    errs = [l for l in (r.out + r.err).splitlines() if "docs/specs/audio-bridge/" in l and l.startswith("error")]
+    ctx.check(r.exit is not None and not errs, "check-specs reports no error for a path under docs/specs/audio-bridge/", errs[:5] or r.describe())
     # an independent re-check of the schemas and the fixtures with this suite's validator
     names = sorted(p.name for p in (c.spec / "schemas").glob("*.schema.json"))
     ctx.check(len(names) == 6, "six schemas exist", names)
@@ -134,12 +134,12 @@ def j01(ctx: Ctx):
                   f"v0Disposition {it['item'][:40]!r} cites existing requirements with a disposition and a reason", it.get("reqs"))
     fp = c.freeze_problems()
     ctx.check(not fp["missing"] and not fp["changed"], "FREEZE.sha256 matches the files (the contract is frozen)", fp)
-    g = run(["git", "ls-files", "--", "spec/audio-bridge"], env=env, cwd=repo)
-    tracked = sorted(x[len("spec/audio-bridge/v1/"):] for x in g.out.split() if x.startswith("spec/audio-bridge/v1/"))
+    g = run(["git", "ls-files", "--", "docs/specs/audio-bridge"], env=env, cwd=repo)
+    tracked = sorted(x[len("docs/specs/audio-bridge/v1/"):] for x in g.out.split() if x.startswith("docs/specs/audio-bridge/v1/"))
     disk = sorted(str(p.relative_to(c.spec)) for p in c.spec.rglob("*") if p.is_file())
     ctx.check(g.exit == 0 and tracked == disk, "tracked files equal files on disk", sorted(set(tracked) ^ set(disk))[:6])
-    st = run(["git", "status", "--porcelain", "--ignored", "--", "spec/audio-bridge"], env=env, cwd=repo)
-    ctx.check(st.exit == 0 and st.out.strip() == "", "nothing under spec/audio-bridge is ignored or untracked", st.out[:200])
+    st = run(["git", "status", "--porcelain", "--ignored", "--", "docs/specs/audio-bridge"], env=env, cwd=repo)
+    ctx.check(st.exit == 0 and st.out.strip() == "", "nothing under docs/specs/audio-bridge is ignored or untracked", st.out[:200])
 
 
 # ---- J-AU-03
@@ -309,7 +309,7 @@ def j05(ctx: Ctx):
         text = "\n".join(p.read_text(errors="replace") for p in vdir.rglob("*") if p.is_file())
         ctx.check("aibox-audio" not in text, "aibox-audio is not in audio/voice (AU-051)")
         # the catalog row
-        cat = json.loads((repo / "spec/tool-catalog/v1/catalog/v1-05-features.json").read_text())
+        cat = json.loads((repo / "docs/specs/tool-catalog/v1/catalog/v1-05-features.json").read_text())
         rows = json.dumps(cat)
         ctx.check(all(p in rows for p in feat["packages"]), "the tool-catalog entry names the four packages (AU-004)")
         box = Box(ctx, "voice")

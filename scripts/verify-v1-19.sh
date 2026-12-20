@@ -8,6 +8,7 @@
 # as the gate user. The full run, with the network-free journeys J-DM-10 to J-DM-13, is scripts/verify-v1-19-offline.sh.
 # The host journeys J-DM-30 to J-DM-33 run separately (scripts/verify-v1-19-host.py).
 set -euo pipefail
+source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/lib/frozen-spec.sh"
 
 if [[ $# -ne 0 ]]; then
   printf 'usage: %s\n' "$0" >&2
@@ -29,14 +30,11 @@ v0_base=7d5b9310d4448785498742d53f30759afda61573    # the lts/v0 commit the port
 step() { printf '\n== %s\n' "$*"; }
 
 step "frozen contract"
-(cd spec/docs-matrix/v1 && sha256sum --quiet -c FREEZE.sha256)
+(cd docs/specs/docs-matrix/v1 && sha256sum --quiet -c FREEZE.sha256)
 git rev-parse "$contract_tag^{commit}" >/dev/null
-if [[ -n "$(git diff --name-only "$contract_tag" HEAD -- spec/docs-matrix/v1)" ]]; then
-  printf 'spec/docs-matrix/v1 differs from the tag %s.\n' "$contract_tag" >&2
-  exit 1
-fi
+frozen_spec_unchanged "$contract_tag" docs-matrix/v1 || exit 1
 for schema in scripts/docs_matrix/schemas/*.json; do
-  cmp "$schema" "spec/docs-matrix/v1/schemas/$(basename "$schema")"
+  cmp "$schema" "docs/specs/docs-matrix/v1/schemas/$(basename "$schema")"
 done
 
 step "checker unit tests and fixture conformance"
@@ -73,7 +71,7 @@ V0_BASE="$v0_base" scripts/make-v1-19-v0-port.sh --check
 v0_dir="$evidence_dir/v0-port"
 git clone -q --no-hardlinks . "$v0_dir"
 git -C "$v0_dir" checkout -q "$v0_base"
-git -C "$v0_dir" apply "$repo_root/dev-notes/V1-19-lts-v0-port.patch"
+git -C "$v0_dir" apply "$repo_root/docs/dev-notes/V1-19-lts-v0-port.patch"
 git -C "$v0_dir" add -A
 git -C "$v0_dir" -c user.name=gate -c user.email=gate@localhost commit -qm "port applied"
 
@@ -124,6 +122,8 @@ CGO_ENABLED=0 go build -trimpath -o "$suite_aibox" ./cmd/aibox
 v0_port_commit="$(git -C "$v0_dir" rev-parse HEAD)"
 suite_repo="$evidence_dir/suite-repo"
 git clone -q --no-hardlinks . "$suite_repo"
+# In the clone, origin/main would be the local branch main of this checkout, which may be old. J-DM-01 means the published main.
+git -C "$suite_repo" fetch -q "$repo_root" '+refs/remotes/origin/main:refs/remotes/origin/main'
 git -C "$suite_repo" fetch -q "$v0_dir" "$v0_port_commit:refs/heads/v0-port"
 suite_args=(--docs-matrix scripts/docs-matrix --aibox "$suite_aibox" --evidence "$evidence_dir/acceptance" --repo "$suite_repo" --lts0-commit "$v0_port_commit"
   --node "$(command -v node)" --hugo "$(command -v hugo)" --go "$(command -v go)" --npm "$(command -v npm)")

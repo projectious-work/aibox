@@ -19,10 +19,10 @@ import (
 	"github.com/projectious-work/aibox/internal/review"
 )
 
-// Spec returns the path of a file of spec/workspace-review/v2.
+// Spec returns the path of a file of docs/specs/workspace-review/v2.
 func Spec(rel string) string {
 	_, file, _, _ := runtime.Caller(0)
-	return filepath.Join(filepath.Dir(file), "..", "..", "..", "spec", "workspace-review", "v2", rel)
+	return filepath.Join(filepath.Dir(file), "..", "..", "..", "docs", "specs", "workspace-review", "v2", rel)
 }
 
 // RepoRoot is the root of the repository that holds this package.

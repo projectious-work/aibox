@@ -88,8 +88,8 @@ builder: |
   # install-tl-unx.tar.gz itself is not provided by the TeX Live project
   # on the mirror — pin integrity is provided by the immutable mirror URL
   # and TLS transport (HTTPS).
-  # TODO(sec): add a pinned sha256sum check once tug.org publishes per-release
-  # hashes at the mirror path.
+  # Known gap: no pinned sha256sum check, because tug.org publishes no
+  # per-release hashes at the mirror path.
   ARG CTAN_MIRROR=https://texlive.info/historic/systems/texlive/2025/tlnet-final
   RUN mkdir -p /tmp/texlive-installer && cd /tmp/texlive-installer \
       && wget -q "${CTAN_MIRROR}/install-tl-unx.tar.gz" \

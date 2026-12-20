@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Fixture conformance of scripts/docs-matrix against every fixture of spec/docs-matrix/v1 (J-DM-01 to J-DM-09, J-DM-14 c).
+"""Fixture conformance of scripts/docs-matrix against every fixture of docs/specs/docs-matrix/v1 (J-DM-01 to J-DM-09, J-DM-14 c).
 
 Every case is run through the executable, never through the library, and compared with its golden. Usage:
-  python3 scripts/docs_matrix/conformance.py [--spec spec/docs-matrix/v1] [--checker scripts/docs-matrix]
+  python3 scripts/docs_matrix/conformance.py [--spec docs/specs/docs-matrix/v1] [--checker scripts/docs-matrix]
 Prints one line per group and a total; exits 1 on any difference."""
 from __future__ import annotations
 
@@ -182,7 +182,7 @@ def run_all(checker: Path, spec: Path) -> Run:
 def main() -> int:
     root = Path(__file__).resolve().parents[2]
     ap = argparse.ArgumentParser()
-    ap.add_argument("--spec", default=str(root / "spec/docs-matrix/v1"))
+    ap.add_argument("--spec", default=str(root / "docs/specs/docs-matrix/v1"))
     ap.add_argument("--checker", default=str(root / "scripts/docs-matrix"))
     a = ap.parse_args()
     t = run_all(Path(a.checker), Path(a.spec))

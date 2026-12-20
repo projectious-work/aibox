@@ -10,10 +10,10 @@ import (
 	"testing"
 )
 
-// The contract cannot be embedded (go:embed cannot reach spec/), so the
+// The contract cannot be embedded (go:embed cannot reach docs/specs/), so the
 // catalog is compiled into Go. These drift tests read the frozen contract at
 // test time and fail on any difference.
-const contractDir = "../../spec/settings-and-logging/v2"
+const contractDir = "../../docs/specs/settings-and-logging/v2"
 
 func readContract(t *testing.T, name string, target any) {
 	t.Helper()

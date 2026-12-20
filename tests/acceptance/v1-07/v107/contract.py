@@ -1,5 +1,5 @@
-"""Read-only access to the frozen contract spec/credential-transfer/v2/ and, where
-it builds on it, spec/settings-and-logging/v1/ and spec/native-starters/v1/.
+"""Read-only access to the frozen contract docs/specs/credential-transfer/v2/ and, where
+it builds on it, docs/specs/settings-and-logging/v1/ and docs/specs/native-starters/v1/.
 
 Every identifier, value, pattern and path the journeys use comes from here, so a
 journey never restates the catalog by hand.
@@ -20,10 +20,10 @@ SPEC_ID = "credential-transfer@v2"
 class Contract:
     def __init__(self, repo: Path = REPO):
         self.repo = repo
-        self.spec = repo / "spec" / "credential-transfer" / "v2"
-        self.sl = repo / "spec" / "settings-and-logging" / "v1"
-        self.ns = repo / "spec" / "native-starters" / "v1"
-        self.hs = repo / "spec" / "harness-state" / "v1"
+        self.spec = repo / "docs" / "specs" / "credential-transfer" / "v2"
+        self.sl = repo / "docs" / "specs" / "settings-and-logging" / "v1"
+        self.ns = repo / "docs" / "specs" / "native-starters" / "v1"
+        self.hs = repo / "docs" / "specs" / "harness-state" / "v1"
 
     # --- files ------------------------------------------------------------
     @cached_property

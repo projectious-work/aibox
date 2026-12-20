@@ -6,18 +6,18 @@
   "additionalProperties": false,
   "required": ["schemaVersion", "groups", "demos"],
   "properties": {
-    "schemaVersion": {"const": "aibox.spec-roadmap/v1"},
+    "schemaVersion": {"const": 1},
     "currentFocus": {"type": "string", "pattern": "^V1-[0-9]{2}$"},
     "demos": {"type": "object", "additionalProperties": {"$ref": "#/$defs/demo"}},
     "groups": {
       "type": "array", "minItems": 1,
       "items": {"type": "object", "additionalProperties": false,
-        "required": ["id", "title", "phases"],
+        "required": ["id", "title", "items"],
         "properties": {
           "id": {"type": "string", "minLength": 1},
           "title": {"type": "string", "minLength": 1},
           "note": {"type": "string", "minLength": 1},
-          "phases": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/phase"}}
+          "items": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/phase"}}
         }}
     }
   },
@@ -41,6 +41,7 @@
       "required": ["id", "title", "summary", "status", "docs"],
       "properties": {
         "id": {"type": "string", "pattern": "^V1-[0-9]{2}$"},
+        "kind": {"enum": ["feature", "phase"]},
         "title": {"type": "string", "minLength": 1},
         "summary": {"type": "string", "minLength": 1},
         "docs": {"type": "string", "minLength": 1},
@@ -52,12 +53,13 @@
         "specs": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"type": "string", "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*@v[1-9][0-9]*$"}},
         "issues": {"type": "array", "items": {"type": "string"}},
         "decisions": {"type": "array", "items": {"type": "string"}},
-        "devNote": {"type": "string", "minLength": 1},
+        "devNote": {"type": "string", "pattern": "^docs/dev-notes/[^/]+\\.md$"},
         "release": {"type": "string", "minLength": 1},
         "evidence": {"type": "array", "minItems": 1, "items": {"type": "string"}},
         "rationale": {"type": "string"}
       },
       "allOf": [
+        {"if": {"properties": {"status": {"enum": ["in_progress", "done", "released"]}}}, "then": {"required": ["specs"]}},
         {"if": {"properties": {"status": {"enum": ["done", "released"]}}}, "then": {"required": ["devNote", "evidence", "implementationCommit"]}},
         {"if": {"properties": {"status": {"const": "released"}}}, "then": {"required": ["devNote", "release", "evidence", "implementationCommit"]}},
         {"if": {"properties": {"status": {"const": "cancelled"}}}, "then": {"required": ["rationale"]}}

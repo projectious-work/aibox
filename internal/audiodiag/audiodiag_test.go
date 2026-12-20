@@ -15,7 +15,7 @@ import (
 func specDir(t *testing.T) string {
 	t.Helper()
 	_, file, _, _ := runtime.Caller(0)
-	return filepath.Join(filepath.Dir(file), "..", "..", "spec", "audio-bridge", "v1")
+	return filepath.Join(filepath.Dir(file), "..", "..", "docs", "specs", "audio-bridge", "v1")
 }
 
 func canonical(t *testing.T, data []byte) any {

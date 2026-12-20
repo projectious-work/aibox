@@ -1,6 +1,6 @@
 """Reference model of workspace-theme@v1 (stdlib only).
 
-It computes, from spec/workspace-theme/v1/catalog and the rules of interfaces.json,
+It computes, from docs/specs/workspace-theme/v1/catalog and the rules of interfaces.json,
 every golden of the fixtures: selection, emphasis, contrast, rendered consumer
 files, liveness and chooser menus. A Go implementation is compared to the goldens,
 not to this code. Run `python3 workspace_theme_reference.py --write` to rewrite goldens.

@@ -8,7 +8,7 @@ import (
 	"testing"
 )
 
-const dir = "../../../spec/terminal-workspace/v3/fixtures/signals/"
+const dir = "../../../docs/specs/terminal-workspace/v3/fixtures/signals/"
 
 func read(t *testing.T, name string) Signals {
 	t.Helper()

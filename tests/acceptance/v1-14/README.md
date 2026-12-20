@@ -1,6 +1,6 @@
 # V1-14 acceptance suite: audio-bridge@v1
 
-Black-box tests written from the frozen contract `spec/audio-bridge/v1/` (tag `spec/audio-bridge/v1`) alone. They use the
+Black-box tests written from the frozen contract `docs/specs/audio-bridge/v1/` (tag `spec/audio-bridge/v1`) alone. They use the
 CLI, the binaries, files and the spec's fakes; they read no product source except where a journey says so (J-AU-11 d).
 
 ## Offline journeys J-AU-01 to J-AU-15

@@ -29,7 +29,7 @@ func TestCatalogCounts(t *testing.T) {
 	}
 }
 
-// TestEmbeddedCatalogEqualsTheSpec: the embedded catalog is byte-equal to spec/workspace-theme/v1/catalog (TH-014).
+// TestEmbeddedCatalogEqualsTheSpec: the embedded catalog is byte-equal to docs/specs/workspace-theme/v1/catalog (TH-014).
 func TestEmbeddedCatalogEqualsTheSpec(t *testing.T) {
 	for _, rel := range CatalogFiles() {
 		want, err := os.ReadFile(specRoot + "catalog/" + rel)
@@ -294,7 +294,7 @@ func TestFeatureMatching(t *testing.T) {
 			TagMajor  *int   `json:"tagMajor"`
 		} `json:"rows"`
 	}
-	data, err := os.ReadFile("../../spec/terminal-workspace/v3/fixtures/refresh/theme-feature-match.json")
+	data, err := os.ReadFile("../../docs/specs/terminal-workspace/v3/fixtures/refresh/theme-feature-match.json")
 	if err != nil {
 		t.Fatal(err)
 	}

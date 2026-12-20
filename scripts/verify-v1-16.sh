@@ -11,7 +11,7 @@ tmp="$(mktemp -d "${TMPDIR:-/tmp}/aibox-v1-16.XXXXXX")"
 trap 'rm -rf "$tmp"' EXIT
 python3 .standards/standards.py check
 specs_out="$(python3 .standards/standards.py check-specs --base origin/main 2>&1 || true)"
-if grep -E '^error: spec/(doctor|guidance|operator-interface/v4)/' <<<"$specs_out"; then
+if grep -E '^error: docs/specs/(doctor|guidance|operator-interface/v4)/' <<<"$specs_out"; then
   printf 'check-specs reports errors under the specs of V1-16.\n' >&2; exit 1
 fi
 known="$(grep -cE '^error: ' <<<"$specs_out" || true)"

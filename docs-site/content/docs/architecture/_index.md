@@ -28,7 +28,7 @@ are named where they will change a part, and are marked **Planned**.
 The specification in
 [`docs/product/v1/`](https://github.com/projectious-work/aibox/tree/main/docs/product/v1)
 and the feature specifications under
-[`spec/`](https://github.com/projectious-work/aibox/tree/main/spec)
+[`docs/specs/`](https://github.com/projectious-work/aibox/tree/main/docs/specs)
 is the design source; these pages summarize it and show how far the code has
 realized it. Where a page and the specification differ, the specification
 wins and the page is out of date. Each roadmap phase updates the sections it

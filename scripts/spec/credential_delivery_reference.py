@@ -1,6 +1,6 @@
 """Reference classifier for credential-transfer@v2 (non-normative).
 
-It implements the rules of spec/credential-transfer/v2/interfaces.json
+It implements the rules of docs/specs/credential-transfer/v2/interfaces.json
 `inspection.credentialDelivery` so that the golden fixtures are derived, not
 hand-written. The Go implementation of V1-07 is checked against the same
 fixtures. The rules, not this file, are the contract. It reproduces every golden of

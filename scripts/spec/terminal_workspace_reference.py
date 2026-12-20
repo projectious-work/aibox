@@ -1,7 +1,7 @@
 """Reference model of terminal-workspace@v1 (V1-11).
 
 It computes, from the rules of the specification, the values that the goldens of
-spec/terminal-workspace/v1/fixtures hold: session plans, resolved status layouts,
+docs/specs/terminal-workspace/v1/fixtures hold: session plans, resolved status layouts,
 effective tmux options, the title preview, the attention aggregate, the keymap and the
 retention decision of the local record store. It is not the product (Go); it is the
 evidence that the goldens follow the stated rules, and `terminal_workspace_checks.py`
@@ -18,8 +18,8 @@ from pathlib import Path
 
 NARROW_CONDITIONALS = False
 BACKGROUND_WORK = False  # terminal-workspace@v3 TW-300, TW-301
-ROOT = Path(__file__).resolve().parents[2] / "spec/terminal-workspace/v1"
-DEFAULT_BINDINGS = Path(__file__).resolve().parents[2] / "spec/terminal-workspace/v1/fixtures/render/tmux-default-bindings.json"
+ROOT = Path(__file__).resolve().parents[2] / "docs/specs/terminal-workspace/v1"
+DEFAULT_BINDINGS = Path(__file__).resolve().parents[2] / "docs/specs/terminal-workspace/v1/fixtures/render/tmux-default-bindings.json"
 
 # harness-state@v2 catalog order and binaries (interfaces.json harnesses.identities)
 CATALOG = [("claude", "claude", "container"), ("codex", "codex", "container"), ("gemini", "gemini", "container"),
