@@ -326,7 +326,7 @@ class Box:
             cmd = tmux_cmd(a)
             rest = a[a.index(cmd) + 1:] if cmd in a else []
             if cmd == "set-option":
-                names = [x for x in rest if x.startswith("@")]
+                names = [x for x in rest if re.match(r"@[A-Za-z_]", x)]  # an option name; a window id such as @1 is a target
                 flags = [x for x in rest if x.startswith("-")]
                 ok = (names == ["@aibox_sidebar_state"] and "-g" not in flags and "-w" not in flags and "-s" not in flags and "-p" not in flags) or \
                      (names == ["@aibox_role"] and "-p" in flags and rest[-1:] == ["sidebar"])
