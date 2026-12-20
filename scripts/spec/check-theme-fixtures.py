@@ -25,6 +25,7 @@ from pathlib import Path
 from jsonschema import Draft202012Validator, FormatChecker
 from referencing import Registry, Resource
 
+import v0_baseline
 from spec_paths import REPO, WORKSPACE_THEME as ROOT, SCRIPTS
 import workspace_theme_reference as ref
 
@@ -355,21 +356,21 @@ for ex in ("examples/customized/.devcontainer/devcontainer.json",):
     pass
 
 # ---- v0 provenance (J-TH-02)
-want_v0 = "--v0" in sys.argv or subprocess.run(["git", "rev-parse", "--verify", "-q", "origin/lts/v0"], cwd=REPO, capture_output=True).returncode == 0
+want_v0 = "--v0" in sys.argv or v0_baseline.available()
 if want_v0:
     r = subprocess.run([sys.executable, str(SCRIPTS / "build-theme-catalog.py"), "--check"], capture_output=True, text=True, cwd=REPO)
     if r.returncode:
         fail("catalog differs from the v0 sources: " + (r.stdout + r.stderr).strip()[:300])
     src = themes["source"]
     for f in src["files"]:
-        blob = subprocess.run(["git", "rev-parse", f"{src['ref']}:{f['path']}"], capture_output=True, text=True, cwd=REPO).stdout.strip()
+        blob = subprocess.run(["git", "rev-parse", f"{src['commit']}:{f['path']}"], capture_output=True, text=True, cwd=REPO).stdout.strip()
         if blob != f["gitBlob"]:
             fail(f"v0 blob of {f['path']} changed")
-    n = len(subprocess.run(["git", "ls-tree", "--name-only", src["ref"], "docs-site/static/img/themes/variants/"], capture_output=True, text=True, cwd=REPO).stdout.split())
+    n = len(subprocess.run(["git", "ls-tree", "--name-only", src["commit"], "docs-site/static/img/themes/variants/"], capture_output=True, text=True, cwd=REPO).stdout.split())
     if n - 1 != 76:  # manifest.json is the extra file
         fail(f"v0 gallery screenshot count {n - 1} != 76")
 else:
-    print("note: origin/lts/v0 not found; provenance (J-TH-02) not run", file=sys.stderr)
+    print("note: the v0 baseline commit is not in this clone; provenance (J-TH-02) not run", file=sys.stderr)
 
 if problems:
     print("\n".join(problems))

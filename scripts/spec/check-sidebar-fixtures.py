@@ -11,7 +11,7 @@ Usage: check-sidebar-fixtures.py [check|goldens]
   ones are rejected; every golden equals harness_sidebar_reference.py; INDEX.json lists exactly the files under
   fixtures/; requirements and journeys cite each other; the interface catalog agrees with the frozen
   terminal-workspace@v3, harness-state@v2 and workspace-customization@v1; the keys of the snippet collide with
-  no key of terminal-workspace@v3; the v0 inventory cites existing requirements and, where origin/lts/v0
+  no key of terminal-workspace@v3; the v0 inventory cites existing requirements and, where the v0 baseline commit
   resolves, the git blob of each source; the rendering holds no escape sequence outside the allowed set; no
   canary reaches a golden; the status in SPEC.toml agrees with the presence of FREEZE.sha256.
 * goldens: regenerate the golden files and INDEX.json from the reference model.
@@ -25,6 +25,7 @@ import sys
 from jsonschema import Draft202012Validator, FormatChecker
 from referencing import Registry, Resource
 
+import v0_baseline
 from spec_paths import HARNESS_SIDEBAR as ROOT, REPO, TERMINAL_WORKSPACE_V3 as TW, HARNESS_STATE as HS, WORKSPACE_CUSTOMIZATION as WC, SETTINGS_AND_LOGGING as SL
 import harness_sidebar_reference as ref
 
@@ -293,17 +294,16 @@ def check():
             fail(f"{p.relative_to(REPO)}: holds a secret-like string")
 
     # v0 sources
-    res = subprocess.run(["git", "-C", str(REPO), "rev-parse", "--verify", "-q", "origin/lts/v0"], capture_output=True, text=True)
-    v0_ok = res.returncode == 0
+    v0_ok = v0_baseline.available()
+    if I["v0Mapping"]["commit"] != v0_baseline.COMMIT:
+        fail("v0Mapping.commit differs from the v0 baseline")
     for src in I["v0Mapping"]["sources"]:
         if not re.fullmatch(r"[0-9a-f]{40}", src["blob"]):
             fail(f"v0 blob of {src['path']} malformed")
         if v0_ok:
-            r = subprocess.run(["git", "-C", str(REPO), "rev-parse", f"origin/lts/v0:{src['path']}"], capture_output=True, text=True)
-            if r.stdout.strip() != src["blob"]:
-                fail(f"v0 blob of {src['path']} differs: {r.stdout.strip()}")
-    if v0_ok and subprocess.run(["git", "-C", str(REPO), "rev-parse", "origin/lts/v0"], capture_output=True, text=True).stdout.strip() != I["v0Mapping"]["commit"]:
-        fail("v0 commit differs from origin/lts/v0")
+            got = v0_baseline.blob(src["path"])
+            if got != src["blob"]:
+                fail(f"v0 blob of {src['path']} differs: {got}")
 
     # traceability
     req = (ROOT / "requirements.md").read_text()

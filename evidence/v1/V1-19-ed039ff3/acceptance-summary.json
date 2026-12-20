@@ -1,0 +1,275 @@
+{
+  "spec": "docs-matrix@v1",
+  "commit": "ed039ff38f7051d21d2eb0942b8334ebc56b0afb",
+  "started": "2026-12-19T23:58:01Z",
+  "journeys": [
+    {
+      "journey": "J-DM-01",
+      "covers": [
+        "DM-094"
+      ],
+      "outcome": "passed",
+      "checksPassed": 11,
+      "checksFailed": 0,
+      "durationSeconds": 2.545
+    },
+    {
+      "journey": "J-DM-02",
+      "covers": [
+        "DM-001",
+        "DM-002"
+      ],
+      "outcome": "passed",
+      "checksPassed": 56,
+      "checksFailed": 0,
+      "durationSeconds": 1.25
+    },
+    {
+      "journey": "J-DM-03",
+      "covers": [
+        "DM-003",
+        "DM-010",
+        "DM-011",
+        "DM-012",
+        "DM-013",
+        "DM-014",
+        "DM-015",
+        "DM-016",
+        "DM-018",
+        "DM-030",
+        "DM-091",
+        "DM-093"
+      ],
+      "outcome": "passed",
+      "checksPassed": 155,
+      "checksFailed": 0,
+      "durationSeconds": 1.899
+    },
+    {
+      "journey": "J-DM-04",
+      "covers": [
+        "DM-004",
+        "DM-021",
+        "DM-022"
+      ],
+      "outcome": "passed",
+      "checksPassed": 30,
+      "checksFailed": 0,
+      "durationSeconds": 0.728
+    },
+    {
+      "journey": "J-DM-05",
+      "covers": [
+        "DM-006",
+        "DM-007",
+        "DM-084"
+      ],
+      "outcome": "passed",
+      "checksPassed": 28,
+      "checksFailed": 0,
+      "durationSeconds": 0.403
+    },
+    {
+      "journey": "J-DM-06",
+      "covers": [
+        "DM-003",
+        "DM-014",
+        "DM-015",
+        "DM-040",
+        "DM-041",
+        "DM-042",
+        "DM-043",
+        "DM-044",
+        "DM-045",
+        "DM-046",
+        "DM-091"
+      ],
+      "outcome": "passed",
+      "checksPassed": 206,
+      "checksFailed": 0,
+      "durationSeconds": 0.791
+    },
+    {
+      "journey": "J-DM-07",
+      "covers": [
+        "DM-007",
+        "DM-020",
+        "DM-021",
+        "DM-022",
+        "DM-023",
+        "DM-024",
+        "DM-025",
+        "DM-026",
+        "DM-027",
+        "DM-028",
+        "DM-030",
+        "DM-045",
+        "DM-093"
+      ],
+      "outcome": "passed",
+      "checksPassed": 98,
+      "checksFailed": 0,
+      "durationSeconds": 1.75
+    },
+    {
+      "journey": "J-DM-08",
+      "covers": [
+        "DM-008",
+        "DM-013",
+        "DM-014",
+        "DM-017",
+        "DM-018",
+        "DM-019",
+        "DM-029",
+        "DM-060",
+        "DM-061",
+        "DM-062",
+        "DM-063",
+        "DM-064",
+        "DM-065",
+        "DM-066",
+        "DM-067",
+        "DM-068",
+        "DM-074",
+        "DM-078",
+        "DM-091",
+        "DM-093"
+      ],
+      "outcome": "passed",
+      "checksPassed": 382,
+      "checksFailed": 0,
+      "durationSeconds": 5.907
+    },
+    {
+      "journey": "J-DM-09",
+      "covers": [
+        "DM-050"
+      ],
+      "outcome": "passed",
+      "checksPassed": 10,
+      "checksFailed": 0,
+      "durationSeconds": 0.257
+    },
+    {
+      "journey": "J-DM-10",
+      "covers": [
+        "DM-008",
+        "DM-010",
+        "DM-017",
+        "DM-018",
+        "DM-053",
+        "DM-029",
+        "DM-030",
+        "DM-064",
+        "DM-065",
+        "DM-067",
+        "DM-070",
+        "DM-071",
+        "DM-072",
+        "DM-073",
+        "DM-074",
+        "DM-076",
+        "DM-077",
+        "DM-078",
+        "DM-085",
+        "DM-090"
+      ],
+      "outcome": "passed",
+      "checksPassed": 516,
+      "checksFailed": 0,
+      "durationSeconds": 331.216
+    },
+    {
+      "journey": "J-DM-11",
+      "covers": [
+        "DM-005",
+        "DM-020",
+        "DM-026",
+        "DM-027",
+        "DM-028",
+        "DM-031",
+        "DM-032",
+        "DM-033",
+        "DM-080",
+        "DM-085"
+      ],
+      "outcome": "passed",
+      "checksPassed": 60,
+      "checksFailed": 0,
+      "durationSeconds": 16.071
+    },
+    {
+      "journey": "J-DM-12",
+      "covers": [
+        "DM-010",
+        "DM-025",
+        "DM-033",
+        "DM-040",
+        "DM-047",
+        "DM-051",
+        "DM-080"
+      ],
+      "outcome": "passed",
+      "checksPassed": 59,
+      "checksFailed": 0,
+      "durationSeconds": 1.879
+    },
+    {
+      "journey": "J-DM-13",
+      "covers": [
+        "DM-073",
+        "DM-074",
+        "DM-085",
+        "DM-090",
+        "DM-092"
+      ],
+      "outcome": "passed",
+      "checksPassed": 62,
+      "checksFailed": 0,
+      "durationSeconds": 0.774
+    },
+    {
+      "journey": "J-DM-14",
+      "covers": [
+        "DM-052",
+        "DM-053",
+        "DM-046",
+        "DM-048"
+      ],
+      "outcome": "passed",
+      "checksPassed": 105,
+      "checksFailed": 0,
+      "durationSeconds": 5.317
+    }
+  ],
+  "partial": false,
+  "gateMode": "gate",
+  "lts0Commit": "7ab28700a497b6d9e434b33c2bd34259d77458e5",
+  "gateImageDigest": "sha256:27ee007b9841e2864df0d088130cd0397dffb8c89b4000443aa6d7be2c771d33",
+  "docsMatrix": {
+    "name": "docs-matrix",
+    "sha256": "d08f11e62334d7a0ff7fcb124228c663cceb4b908acd2b4590098d94b47fe404"
+  },
+  "aibox": {
+    "name": "aibox",
+    "sha256": "21ce0adda6802859402fe4cd8e6a8a7e3b10d4b25c31c82eada46c9e6ae0288d"
+  },
+  "hugo": "hugo v0.167.0-3fff6fb5c267dacb26280c78dbe8c344054249c8+extended linux/arm64 BuildDate=2026-09-28T14:50:38Z VendorInfo=gohugoio",
+  "tools": {
+    "node": "v26.13.0",
+    "go": "go version go1.27.0 linux/arm64",
+    "git": "git version 2.47.3",
+    "jq": "jq-1.7"
+  },
+  "frozenInputs": {
+    "missing": [],
+    "changed": []
+  },
+  "counts": {
+    "passed": 14,
+    "failed": 0,
+    "not_run": 0,
+    "total": 14
+  },
+  "finished": "2026-12-20T00:04:12Z"
+}

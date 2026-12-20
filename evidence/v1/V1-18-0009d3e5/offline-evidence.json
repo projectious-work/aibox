@@ -1,0 +1,92 @@
+{
+  "phase": "V1-18",
+  "verification": "offline",
+  "specs": [
+    "workspace-review@v2"
+  ],
+  "contractCommit": "b842bab6fb61120f58d3c82e279135f772d225be",
+  "sourceCommit": "0009d3e5db1a501c403739db1809cf7f07517ded",
+  "startedAt": "2026-12-20T09:11:09Z",
+  "finishedAt": "2026-12-20T09:12:35Z",
+  "actor": "claude-opus-5-5",
+  "host": {
+    "platform": "linux",
+    "arch": "arm64",
+    "kernel": "7.2.12-orbstack-00394-gbecdd6130068"
+  },
+  "executables": {
+    "aibox-review": {
+      "reproducible": true,
+      "builds": 2,
+      "amd64Digest": "sha256:2753fda6bd598f32cea84943b7a7f13384ffcc103346cc42b58a97997cb81696",
+      "arm64Digest": "sha256:cd132c36c48d297a55d25afd789d713b22ee86e4155cf23995a448260f8ce1e2"
+    }
+  },
+  "feature": {
+    "id": "workspace/review",
+    "componentTests": "features/test/review.test.mjs",
+    "testPinsFile": true,
+    "packageSums": "verified",
+    "packagedPinsRefusedWhileUnverified": true,
+    "note": "third-party pins are verified at the release host run (RV-003); the offline gate builds with a test pins file"
+  },
+  "demo": {
+    "command": "aibox-review doctor --format json",
+    "localDiffReady": true,
+    "prReviewOptional": true,
+    "fallbackAvailable": true,
+    "result": "doctor-demo.json",
+    "resultDigest": "sha256:0f7cd4077f13cc44ce8b5bfce83f17c27df7f0af36a34ef992d132cdaf8ff253"
+  },
+  "documentation": {
+    "command": "./scripts/build-docs.sh",
+    "pages": 184,
+    "result": "passed",
+    "check": "scripts/spec/check-review-docs.py"
+  },
+  "acceptance": {
+    "runner": "tests/acceptance/v1-18/run.sh",
+    "status": "ran"
+  },
+  "chain": {
+    "gate": "scripts/verify-v1-12.sh",
+    "status": "skipped",
+    "exit": 0
+  },
+  "checks": [
+    "FREEZE.sha256 and no change to spec/workspace-review/v1 and v2 since their tags",
+    "gofmt -l",
+    "go vet ./... and with the tag rvtest",
+    "go test ./... and with the tag rvtest",
+    "go test -race of aibox-review and internal/review",
+    "go mod verify",
+    "dependency families of aibox-review and no network package",
+    "reproducible builds of aibox-review for amd64 and arm64",
+    "no test seam in the shipped helper",
+    "specification, example and contract checks",
+    "Feature sources, component tests with a test pins file, SHA256SUMS of workspace/review",
+    "embedded knowledge store is current",
+    "roadmap demo (aibox-review doctor in a clean home)",
+    "v1 Hugo build and review documentation check",
+    "git diff --check",
+    "no v0 source change"
+  ],
+  "notRun": [
+    "host journeys J-RV-18 to J-RV-20 (a disposable linux/amd64 host with Docker; the real pins are verified there)"
+  ],
+  "failed": [],
+  "skipped": [],
+  "artifacts": [
+    "acceptance",
+    "acceptance.txt",
+    "aibox-review-deps.txt",
+    "aibox-review-linux-amd64",
+    "aibox-review-linux-arm64",
+    "aibox-review.native",
+    "doctor-demo.json",
+    "doctor-demo.stderr",
+    "feature-tests.txt",
+    "hugo-build.txt",
+    "storegen"
+  ]
+}
