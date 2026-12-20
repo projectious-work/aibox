@@ -497,6 +497,9 @@ def shutil_rm(p):
     shutil.rmtree(p, ignore_errors=True) if os.path.isdir(p) and not os.path.islink(p) else (os.unlink(p) if os.path.lexists(p) else None)
 
 
+PROBE_CODES = {"binary_missing", "binary_not_executable", "binary_version_mismatch", "home_copy_present", "runtime_endpoint_visible"}
+
+
 @journey("J-DR-15")
 def j15(ctx: Ctx):
     ctx.need(ctx.t.aibox_seams, "--aibox-seams")
@@ -512,6 +515,8 @@ def j15(ctx: Ctx):
         for f in doc["data"]["findings"]:
             if f["code"].startswith("harness."):
                 c = f["code"][8:]
+                if c in PROBE_CODES:
+                    continue    # IN-20: the probe codes come from the probe of the container (harness-state@v2 probe findings); inspect without --probe has none
                 if c in codes:
                     ctx.check(f["status"] == "failed", f"{cid}: {f['code']} is failed because inspect reports it", f["status"])
                 else:
