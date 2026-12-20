@@ -10,7 +10,7 @@ from pathlib import Path
 from . import contract as C
 from . import gd
 from .box import Box
-from .core import Ctx, journey, run, parse_envelope, envelope_errors
+from .core import shared_site, Ctx, journey, run, parse_envelope, envelope_errors
 from . import mcpx
 
 FIX = None
@@ -246,8 +246,7 @@ def oi25(ctx: Ctx):
         ctx.check(any(g["source"] == p for p in pages), f"docs.pages names the guide page {g['source']}")
     import shutil
     ctx.need(shutil.which("hugo"), "hugo (build-docs.sh needs the gate image)")
-    dest = Path(ctx.t.work, "oi25-site")
-    r = run(["bash", str(C.REPO / "scripts/build-docs.sh"), "--destination", str(dest)], env={**os.environ}, cwd=str(C.REPO), timeout=1200)
+    r, dest = shared_site(ctx, C.REPO)
     ctx.check(r.exit == 0, "the site builds with no broken link", (r.out + r.err)[-400:])
 
 

@@ -13,7 +13,7 @@ from . import contract as C
 from .box import Box
 from .cases import compare_findings, new_case_box, case_argv, run_case, add_mounts, seed_running_record, Realized, realize, add_registry_refs, repo_path
 from .regfake import Registry, make_pki
-from .core import Ctx, journey, run, parse_envelope, check_result_errors, envelope_errors, snap_diff, schema_errors
+from .core import shared_site, Ctx, journey, run, parse_envelope, check_result_errors, envelope_errors, snap_diff, schema_errors
 from .j_doctor1 import canary, scan, tree_state, stall, check_envelope
 from . import mcpx
 
@@ -744,7 +744,6 @@ def j17(ctx: Ctx):
             ctx.eq(r.exit, 2 if "doctor-fault" in proj else 0, f"example `{cmd}` exits as documented")
     import shutil
     ctx.need(shutil.which("hugo"), "hugo (scripts/build-docs.sh needs the gate image: hugo, go and npm)")
-    dest = Path(ctx.t.work, "site")
-    r = run(["bash", str(C.REPO / "scripts/build-docs.sh"), "--destination", str(dest)], env={**os.environ, "DOCS_BUILD_OFFLINE": "1"}, cwd=str(C.REPO), timeout=1200)
+    r, dest = shared_site(ctx, C.REPO)
     ctx.check(r.exit == 0, "the v1 site builds", (r.out + r.err)[-500:])
     ctx.skip("an altered registry fails the build", "the generated table is checked above against the golden; rebuilding an altered copy needs a second full site build (READINGS DR-R9)")

@@ -7,6 +7,7 @@ import os
 import signal
 import stat
 import subprocess
+import threading
 import time
 import traceback
 from dataclasses import dataclass, field
@@ -254,3 +255,20 @@ def envelope_errors(env) -> list[str]:
     for p in (C.OC / "schemas").glob("operation-result*.json"):
         return schema_errors(p, env)
     return schema_errors(C.OI / "schemas/operation-result.schema.json", env)
+
+
+# ---- the documentation site, built once for every journey that needs it (no concurrent builds in one tree) ---------------------------------
+_SITE_LOCK = threading.Lock()
+_SITE: dict = {}
+
+
+def shared_site(ctx: "Ctx", repo: Path) -> tuple["Res", Path]:
+    """Build the v1 site once for the whole run (J-DR-17, J-GD-10, J-OI-25): the journeys wait for one another and share the result.
+    Two builds in one tree write the same intermediate directories."""
+    with _SITE_LOCK:
+        if "res" not in _SITE:
+            dest = Path(ctx.t.work, "site-shared")
+            _SITE["dest"] = dest
+            _SITE["res"] = run(["bash", str(repo / "scripts/build-docs.sh"), "--destination", str(dest)], env={**os.environ, "DOCS_BUILD_OFFLINE": "1"},
+                               cwd=str(repo), timeout=1200)
+    return _SITE["res"], _SITE["dest"]

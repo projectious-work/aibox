@@ -61,3 +61,48 @@ doctor@v2 and guidance@v2 (frozen 2026-12-20, tags `spec/doctor/v2` and `spec/gu
 - **OI-S1.** Name the `--runtime-context` of a real Docker engine (the fixtures say `fake`; the host script takes `--runtime-context NAME`, default `default`).
 - **OI-S2.** `journeys.md` J-OI-02 says the local registry "lists `inspect_operation` and `refresh_workspace`" while `registry.absent` no longer holds `refresh_workspace` and the registry fixture also lists `check_workspace`; make the journey say what the fixtures say.
 - **OI-S4.** `$id` and path prefixes of operator-interface@v4 carry the former `spec` prefix; v5 carries `docs/specs`.
+
+## 2026-12-20 doctor@v3 (Part B: the product and the suite follow the verification report)
+
+doctor@v3 (tag `spec/doctor/v3`) is a decision of the integration owner under the delegated approval of 2026-12-04, not an answer of the owner. The independent verification (`v116-verify-r1`) found blockers, majors, minors and 25 surviving mutants. The rule that governs all corrections: **what doctor did not look at or could not read is `unavailable` or `skipped` with the true reason, never `passed`.** Each product change below has a test that failed on `b408af242` (the head before this step) and passes now; the baseline was checked in a copy of that tree.
+
+| Finding | Change | Test that failed before |
+|---|---|---|
+| F1 | `feature.dependencies`: three-colour search that visits each Feature once (40 Features with every dependency took minutes) | `internal/doctor` TestDependenciesAreLinear, TestCycleIsFoundOnce |
+| F2 | `internal/jsonc`: one depth check (limit 10000, in one place) before every parse of JSON with comments, 9 sites including `inspect_workspace` | eight `deep_test.go` files (stack overflow), `internal/jsonc/jsonc_test.go` |
+| F3, F4 | a probe that cannot be read is `unavailable`, not `passed`: manifests, catalog, install files, records, metrics, `oom_kill` | `findings_test.go` (unexamined manifest, unreadable catalog, unread metric) |
+| F5 | `feature.lock-current` never passes: nothing compared is `skipped` | TestLockCurrentNeverPasses |
+| F6, F17 | each probe, child process and registry request has its own 5 second bound, the run goes on and the findings made are kept; a request is not started where the remaining time is shorter than its bound | `cmd/aibox/doctor_probes_test.go` (hung probes), `registry_v3_test.go` (slow registries) |
+| F7 | `Facts.OwnContainer` and the `feature.installed` rule of DR-077: only where the record is defined and only in the container of this project | TestInstalledOnlyWhereDefined, facts tests |
+| F8 | the same, in `golden_test.go` through the stand-in of `lib/aibox-feature.sh` | goldens c02, c15, c35 |
+| F9 | registry client: https only, no redirect with userinfo or to another host, at most 2 redirects, no Referer, TLS 1.2 or later, manifest 64 KiB, digest and schema checked, proxy variables read on each call | `registry_v3_test.go` (one test for each registry-client mutant) |
+| F10 | token flow: one anonymous token for each reference after a 401 with a Bearer challenge; realm on the same host, https, no userinfo, scope pull on the repository, 16 KiB, in memory, never logged; foreign realm is `registry_auth_required`; one retry | `TestTwoReferencesOfOneRegistryEachHaveTheirOwnToken`, token refusal table, suite journey J-DR-12 (two public references of one registry, each with its own token) |
+| F11 to F16 | build inputs at the top level and in `build`, `source` and `src` in a mount, a dangling link, a control character in a path is `<invalid>`, sibling prefix of the project root, a file counted once, the record store opened with `O_NONBLOCK`, a damaged record counted | `findings_test.go`, `osproject_test.go`, `record_fifo_test.go` |
+| F13, F14, F18 | a reference with `..` is invalid; JSONC in a local manifest is accepted as the Dev Container CLI accepts it; the Dev Container CLI is checked in `tools/vendor` | `findings_test.go` |
+| F19 | guide texts: `audio.delegated` is `skipped delegated`; `feature.installed` outside a container is `unavailable not_in_container`; the JSON of doctor is in the order of the registry and only the human form sorts | store regenerated, J-GD-02/05/08, J-OI-07 |
+| F20 | guide lint: autolinks before raw HTML, reference links, continuation lines, command prefixes | `internal/knowledge/lint_test.go` |
+| F21 | suite: J-DR-05 runs each case under strace (writes, changes of the file system, credential files, network), the time bound is judged as stated (500 ms plus the cost of a trivial process measured at the same moment), the five feature codes of c15, c16 and c25 are compared by status and reason, the site is built once for J-DR-17, J-GD-10 and J-OI-25 | `tests/acceptance/v1-16/dr16/straced.py` |
+| F22 | the two walks of redaction are one (`doctorfacts.Redact`) | `internal/usecase/doctor_test.go` |
+| F24 | architecture pages and `docs/architecture/catalog.json` name the doctor, its registry client and `internal/jsonc` (AR-052) | `check-architecture.py` and its self-test |
+
+### Mutants of the review (25 survivors)
+
+Killed by a test that fails when the mutation is applied by hand: m04, m09 (thresholds at the edge), m06 (local escape), m11 (pinned digest), m13, m14 (sibling prefix), m15, m16 (customization schema), m17 (a credential FIFO is never opened), m21, m23, m24, m25, m26, m28, m29, m30 (`settings` order, selection defects, rejected layer left out), m31 (every hidden character), m33 (link to a directory), m34 (human order), m36 (redaction of `check_workspace`), m38 (an endpoint that is not `unix://`), m39 (drift judged only with a known creation record), m41 (digest of a project without a definition).
+Equivalent: **m12.** A prior `Lstat` of the same path has refused every link and every other type, so the open that the mutation changes can only open a regular file; there is no window to exploit that a test could reach, as the path cannot change type between two calls of one run without another writer, and the read-only rule of doctor already treats a changed tree as a changed input.
+A tool that applies each mutation mechanically was not built; the table is by hand, each line checked by reverting the change in a scratch copy of the tree.
+
+### Deviations from the reference model and from the goldens, to be settled in doctor@v4
+
+- `feature.lock-current` where nothing was compared and nothing failed is `skipped not_applicable` in the product; the reference model says `passed`. DR-023 and the principle above conflict; no golden covers it.
+- `feature.options` with nothing checked is `not_applicable` (golden c33), where a strict reading of DR-072 asks for `prerequisite_failed`; the product follows the golden.
+- `runtime.engine` may say `unresponsive` (a probe that reached its bound); the reference model knows only `up` and `down`.
+- The reference model and the product share the assumptions of the same author; the independent check is the suite and the goldens of the spec, not the reference model.
+- doctor@v3 says in words that the probe codes of a container come from the probe (IN-20), and the stall journey no longer expects exit 124: with `--timeout` shorter than the probe bound no probe is started, with the default every probe is bounded by itself, so the run answers `succeeded` with the findings made. 124 stays the answer where the use case itself overruns; that is covered by the tests of `usecase.Execute` and not by a journey (DR-044 has two sentences that do not meet).
+
+### For operator-interface@v5 (F23, recorded, no product change)
+
+With an unknown key in the user settings file the CLI doctor reports `settings.resolve` failed, while `aibox mcp serve` does not start, so `check_workspace` cannot report it. The v4 contract gives the diagnostic resolution to the command doctor only. v5 should say whether the MCP server starts with a defective settings file.
+
+### Left for the next version of the guidance contract
+
+The guide lint still does not look at inline commands outside code fences, at fences without a language, and at injection phrases that span lines; the contract says so for none of them yet.

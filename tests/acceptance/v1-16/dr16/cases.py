@@ -365,8 +365,11 @@ def compare_findings(actual: list, golden: list, relax: set) -> list[str]:
     for i, (a, g) in enumerate(zip(actual, golden)):
         reason = (g.get("message") or "").split("]")[0].lstrip("[")
         if _relaxed(g["code"], reason, relax):
-            if a["severity"] != g["severity"] or a["observedAt"] != g["observedAt"] or a["remediation"] != g["remediation"]:
-                diffs.append(f"[{i}] {g['code']}: severity, observedAt or remediation differ (relaxed code)")
+            # a relaxed code differs from the golden in its subject only (the message text and the path): code, severity, status, reason, source,
+            # observedAt and remediation are compared (doctor@v3 F21: the five feature codes are compared by what they say, not by their shape)
+            a_reason = (a.get("message") or "").split("]")[0].lstrip("[")
+            if any(a[k] != g[k] for k in ("severity", "status", "source", "observedAt", "remediation")) or a_reason != reason:
+                diffs.append(f"[{i}] {g['code']}: severity, status, source, reason, observedAt or remediation differ (relaxed code): run {a['status']} {a_reason} golden {g['status']} {reason}")
             continue
         if a != g:
             ks = [k for k in sorted(set(a) | set(g)) if a.get(k) != g.get(k)]

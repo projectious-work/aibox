@@ -10,7 +10,7 @@ from pathlib import Path
 from . import contract as C
 from . import gd
 from .box import Box
-from .core import Ctx, journey, run, parse_envelope, envelope_errors, check_result_errors
+from .core import shared_site, Ctx, journey, run, parse_envelope, envelope_errors, check_result_errors
 from . import mcpx
 from .j_doctor1 import scan
 
@@ -215,8 +215,7 @@ def g10(ctx: Ctx):
         ctx.check(t_["id"] in t, f"resources.md lists the template {t_['id']}")
     import shutil as sh
     ctx.need(sh.which("hugo"), "hugo (the v1 site build needs the gate image)")
-    dest = Path(ctx.t.work, "site")
-    r = run(["bash", str(C.REPO / "scripts/build-docs.sh"), "--destination", str(dest)], env={**os.environ}, cwd=str(C.REPO), timeout=1200)
+    r, dest = shared_site(ctx, C.REPO)
     ctx.check(r.exit == 0, "the v1 site builds with links and headings checked", (r.out + r.err)[-400:])
     for pth in dest.rglob("llms.txt"):
         txt = pth.read_text()
