@@ -56,7 +56,13 @@ class Correct(unittest.TestCase):
             fails = {j: [f["check"][:120] for f in r["failures"][:3]] for j, r in recs.items() if r["outcome"] != "passed"}
             # J-SB-01 needs `uv` with the packages of the checker and J-SB-10 the real aibox: those two sub-checks are reported, not hidden
             fails.pop("J-SB-01", None) if all("uv" in x or "check-sidebar" in x for x in fails.get("J-SB-01", [])) else None
-            self.assertEqual({k: v for k, v in fails.items() if k != "J-SB-10"}, {}, cp.stderr[-1500:])
+            # J-SB-10 and J-SB-12 need the real aibox and aibox-tmux (a real session of the four layouts); the stand-in of aibox-tmux only reloads.
+            # Their sub-checks end as "missing input", never as a pass; every other check of both journeys must pass with the stand-in.
+            for j in ("J-SB-10", "J-SB-12"):
+                if j in recs:
+                    other = [f["check"] for f in recs[j]["failures"] if not f["check"].startswith("missing input")]
+                    self.assertEqual(other, [], j)
+            self.assertEqual({k: v for k, v in fails.items() if k not in ("J-SB-10", "J-SB-12")}, {}, cp.stderr[-1500:])
             self.assertEqual(summ["counts"]["not_run"], 3)
 
 

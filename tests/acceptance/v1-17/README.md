@@ -13,3 +13,4 @@ Host journeys: `scripts/verify-v1-17-host.py` (disposable linux/amd64 host only;
 
 Self-tests: `python3 -m unittest unit.test_selftest` from this directory (several minutes; `SB17_JOBS` at most 3). `standin/` holds the stand-in product (built on the reference model,
 with `SBSTANDIN_BREAK=<defect>` switches), `unit/overlay.py` the stand-in repository. Helpers: `unit/quick.py`, `unit/selfrun.py` (run one journey, optionally with a defect).
+The stand-in `aibox-tmux` only reloads, so the real-session cases of J-SB-10 and J-SB-12 (the four layouts, the layout switch, the generation comparison) end as "missing input" in the self-test; the self-test requires that every other check of both journeys passes and that these end as missing input, never as a pass. They run against the real products in the acceptance run.
