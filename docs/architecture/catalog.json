@@ -574,6 +574,14 @@
       "source": "harness-state@v2"
     },
     {
+      "module": "golang.org/x/sys",
+      "purpose": "Terminal modes and signals of the sidebar pane process",
+      "usedBy": [
+        "cmd/aibox-sidebar"
+      ],
+      "source": "harness-sidebar@v2"
+    },
+    {
       "module": "go.yaml.in/yaml/v3",
       "purpose": "reads Compose files",
       "usedBy": [
