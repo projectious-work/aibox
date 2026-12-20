@@ -11,7 +11,6 @@
     "counts",
     "coverage",
     "decisions",
-    "destination",
     "environments",
     "findings",
     "home",
@@ -100,7 +99,7 @@
         },
         "files": {
           "type": "array",
-          "maxItems": 64,
+          "maxItems": 512,
           "items": {
             "type": "object",
             "additionalProperties": false,
@@ -146,35 +145,13 @@
         }
       }
     },
-    "destination": {
-      "type": "object",
-      "additionalProperties": false,
-      "required": [
-        "mode",
-        "root"
-      ],
-      "properties": {
-        "root": {
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 4096
-        },
-        "mode": {
-          "enum": [
-            "in_place",
-            "new_tree"
-          ]
-        }
-      }
-    },
     "decisions": {
       "type": "object",
       "additionalProperties": false,
       "required": [
         "digest",
         "home",
-        "processkitFeature",
-        "rollback"
+        "processkitFeature"
       ],
       "properties": {
         "home": {
@@ -187,19 +164,8 @@
             "mode": {
               "enum": [
                 "retain",
-                "copy-with-consent",
                 "new-home"
               ]
-            },
-            "source": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 4096
-            },
-            "destination": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 4096
             }
           }
         },
@@ -208,24 +174,6 @@
             "string",
             "null"
           ]
-        },
-        "rollback": {
-          "type": "object",
-          "additionalProperties": false,
-          "required": [
-            "overwrite"
-          ],
-          "properties": {
-            "overwrite": {
-              "type": "array",
-              "items": {
-                "type": "string",
-                "minLength": 1,
-                "maxLength": 4096
-              },
-              "uniqueItems": true
-            }
-          }
         },
         "digest": {
           "type": "string",
@@ -237,14 +185,14 @@
       "type": "object",
       "additionalProperties": false,
       "required": [
-        "copy",
+        "directory",
         "entries",
         "generated",
         "mode",
+        "mounts",
         "present",
         "sensitive",
         "shadow",
-        "source",
         "target",
         "user"
       ],
@@ -252,14 +200,14 @@
         "mode": {
           "enum": [
             "retain",
-            "copy-with-consent",
             "new-home"
           ]
         },
-        "source": {
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 4096
+        "directory": {
+          "enum": [
+            ".aibox-home",
+            ".root"
+          ]
         },
         "target": {
           "type": "string",
@@ -322,36 +270,26 @@
             "maxLength": 4096
           }
         },
-        "copy": {
-          "anyOf": [
-            {
-              "type": "null"
-            },
-            {
-              "type": "object",
-              "additionalProperties": false,
-              "required": [
-                "bytes",
-                "destination",
-                "files"
-              ],
-              "properties": {
-                "files": {
-                  "type": "integer",
-                  "minimum": 0
-                },
-                "bytes": {
-                  "type": "integer",
-                  "minimum": 0
-                },
-                "destination": {
-                  "type": "string",
-                  "minLength": 1,
-                  "maxLength": 4096
-                }
+        "mounts": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "entry",
+              "readOnly"
+            ],
+            "properties": {
+              "entry": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 4096
+              },
+              "readOnly": {
+                "type": "boolean"
               }
             }
-          ]
+          }
         }
       }
     },
@@ -382,7 +320,8 @@
               "dockerfile",
               "starter",
               "recipe",
-              "managed-entries"
+              "managed-entries",
+              "gitignore"
             ]
           },
           "sha256": {
@@ -406,7 +345,10 @@
             }
           },
           "mode": {
-            "const": "0644"
+            "enum": [
+              "0644",
+              "0755"
+            ]
           },
           "before": {
             "anyOf": [
@@ -616,8 +558,8 @@
       "type": "object",
       "additionalProperties": false,
       "required": [
+        "movesAside",
         "pinnedV0",
-        "removes",
         "restores"
       ],
       "properties": {
@@ -635,7 +577,7 @@
             "maxLength": 4096
           }
         },
-        "removes": {
+        "movesAside": {
           "type": "array",
           "items": {
             "type": "string",
@@ -649,16 +591,9 @@
       "type": "object",
       "additionalProperties": false,
       "required": [
-        "mode",
         "steps"
       ],
       "properties": {
-        "mode": {
-          "enum": [
-            "in_place",
-            "new_tree"
-          ]
-        },
         "steps": {
           "const": [
             "lock",
@@ -667,7 +602,6 @@
             "backup",
             "stage",
             "validate",
-            "home",
             "activate",
             "verify",
             "commit"
@@ -688,23 +622,30 @@
           "items": {
             "enum": [
               "authority_request",
-              "behaviour_changed",
+              "backup_may_hold_private_data",
               "compose_override_manual",
               "credential_helper_manual",
+              "env_interpolation_manual",
               "environment_stale",
               "gateway_manual",
               "generated_file_edited",
+              "gitignore_changed",
               "harness_mistral_manual",
               "home_credentials_retained",
               "home_shadow",
+              "input_not_read",
               "latex_preview_manual",
               "local_mcp_manual",
               "local_mounts_manual",
+              "mcp_env_value_manual",
               "processkit_recommendation",
               "purge_not_carried",
+              "root_user_manual",
+              "secret_not_written",
               "tool_group_atomic",
               "tool_removed",
-              "v0_version_unknown"
+              "v0_version_unknown",
+              "volume_manual"
             ]
           },
           "uniqueItems": true
@@ -726,22 +667,21 @@
         "status",
         "message",
         "source",
-        "observedAt",
         "remediation"
       ],
       "properties": {
         "code": {
           "enum": [
             "authority_request",
-            "behaviour_changed",
+            "backup_may_hold_private_data",
+            "changed_during_apply",
             "compose_override_manual",
             "conflicting_alias",
             "credential_helper_manual",
             "decisions_invalid",
             "destination_exists",
-            "destination_not_empty",
             "destination_unsafe",
-            "edited_after_migration",
+            "env_interpolation_manual",
             "environment_converted",
             "environment_name_collision",
             "environment_name_invalid",
@@ -749,38 +689,44 @@
             "gateway_manual",
             "generated_file_edited",
             "generated_file_replaced",
+            "gitignore_changed",
+            "harness_install_false",
             "harness_mistral_manual",
             "home_credentials_retained",
-            "home_entry_skipped",
             "home_shadow",
-            "home_too_large",
             "home_unsafe",
+            "input_not_read",
             "invalid_value",
+            "kept_in_rolled_back",
             "latex_preview_manual",
             "local_env_not_ignored",
             "local_mcp_manual",
             "local_mounts_manual",
             "managed_entries_invalid",
-            "no_change",
+            "mcp_env_value_manual",
+            "migration_in_progress",
+            "personal_override_wins",
             "plan_too_large",
             "processkit_recommendation",
+            "profile_headless_runner",
             "purge_not_carried",
-            "runtime_unavailable",
+            "root_user_manual",
             "secret_in_versioned_config",
+            "secret_not_written",
             "source_foreign_owner",
             "source_special_file",
             "source_symlink",
             "source_too_large",
             "source_unparsable",
+            "source_unreadable",
             "tool_group_atomic",
             "tool_removed",
-            "tool_version_defaulted",
-            "tool_version_unsupported",
+            "tool_version_mapped",
             "unknown_key",
             "unsupported_output_path",
-            "v0_container_running",
-            "v0_files_kept",
-            "v0_version_unknown"
+            "v0_defaults_not_carried",
+            "v0_version_unknown",
+            "volume_manual"
           ]
         },
         "severity": {
@@ -813,10 +759,6 @@
           "type": "string",
           "minLength": 1,
           "maxLength": 512
-        },
-        "observedAt": {
-          "type": "string",
-          "format": "date-time"
         },
         "remediation": {
           "type": "string",
@@ -854,7 +796,7 @@
           "if": {
             "properties": {
               "code": {
-                "const": "behaviour_changed"
+                "const": "backup_may_hold_private_data"
               }
             },
             "required": [
@@ -870,7 +812,32 @@
                 "const": "failed"
               },
               "remediation": {
-                "const": "The v0 behaviour differs in v1 as the message names; the confirmation acknowledges it."
+                "const": "The backups in the state directory hold the replaced files and can hold private data; remove them when you no longer need the rollback."
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "code": {
+                "const": "changed_during_apply"
+              }
+            },
+            "required": [
+              "code"
+            ]
+          },
+          "then": {
+            "properties": {
+              "severity": {
+                "const": "error"
+              },
+              "status": {
+                "const": "failed"
+              },
+              "remediation": {
+                "const": "A file changed after the plan; nothing was overwritten. Resume after you restore it, or roll back."
               }
             }
           }
@@ -995,32 +962,7 @@
                 "const": "failed"
               },
               "remediation": {
-                "const": "The destination file exists and differs; move it away or choose another destination."
-              }
-            }
-          }
-        },
-        {
-          "if": {
-            "properties": {
-              "code": {
-                "const": "destination_not_empty"
-              }
-            },
-            "required": [
-              "code"
-            ]
-          },
-          "then": {
-            "properties": {
-              "severity": {
-                "const": "error"
-              },
-              "status": {
-                "const": "failed"
-              },
-              "remediation": {
-                "const": "Choose the project itself or an empty directory as the destination."
+                "const": "The output file exists, is not a v0-generated file and differs; move it away, then preview again."
               }
             }
           }
@@ -1045,7 +987,7 @@
                 "const": "failed"
               },
               "remediation": {
-                "const": "A destination path is a symbolic link, a special file or leaves the destination root."
+                "const": "An output path is a symbolic link, a special file or leaves the project root."
               }
             }
           }
@@ -1054,7 +996,7 @@
           "if": {
             "properties": {
               "code": {
-                "const": "edited_after_migration"
+                "const": "env_interpolation_manual"
               }
             },
             "required": [
@@ -1064,13 +1006,13 @@
           "then": {
             "properties": {
               "severity": {
-                "const": "error"
+                "const": "warning"
               },
               "status": {
                 "const": "failed"
               },
               "remediation": {
-                "const": "Restore the file by hand, or list its path in decisions.rollback.overwrite to accept losing the edit (its bytes are saved first)."
+                "const": "The value uses a Compose interpolation without an equivalent; it is not written, add it by hand."
               }
             }
           }
@@ -1254,6 +1196,56 @@
           "if": {
             "properties": {
               "code": {
+                "const": "gitignore_changed"
+              }
+            },
+            "required": [
+              "code"
+            ]
+          },
+          "then": {
+            "properties": {
+              "severity": {
+                "const": "warning"
+              },
+              "status": {
+                "const": "failed"
+              },
+              "remediation": {
+                "const": "The two lines that v0 added for the generated definition are removed from .gitignore so that the project can commit its definition."
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "code": {
+                "const": "harness_install_false"
+              }
+            },
+            "required": [
+              "code"
+            ]
+          },
+          "then": {
+            "properties": {
+              "severity": {
+                "const": "info"
+              },
+              "status": {
+                "const": "passed"
+              },
+              "remediation": {
+                "const": "v0 installed nothing for this harness; no Feature is added."
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "code": {
                 "const": "harness_mistral_manual"
               }
             },
@@ -1295,32 +1287,7 @@
                 "const": "failed"
               },
               "remediation": {
-                "const": "The retained home carries private keys and logins as in v0; use mode new-home and the transfer recipes to end that."
-              }
-            }
-          }
-        },
-        {
-          "if": {
-            "properties": {
-              "code": {
-                "const": "home_entry_skipped"
-              }
-            },
-            "required": [
-              "code"
-            ]
-          },
-          "then": {
-            "properties": {
-              "severity": {
-                "const": "info"
-              },
-              "status": {
-                "const": "passed"
-              },
-              "remediation": {
-                "const": "A link or special file was not copied."
+                "const": "The retained home mounts private keys (read-only) and harness logins as v0 did; use mode new-home to end that."
               }
             }
           }
@@ -1345,32 +1312,7 @@
                 "const": "failed"
               },
               "remediation": {
-                "const": "A v0-generated home file lies on a v1 native override path and would switch off the generated v1 file; remove it by hand or choose copy-with-consent."
-              }
-            }
-          }
-        },
-        {
-          "if": {
-            "properties": {
-              "code": {
-                "const": "home_too_large"
-              }
-            },
-            "required": [
-              "code"
-            ]
-          },
-          "then": {
-            "properties": {
-              "severity": {
-                "const": "error"
-              },
-              "status": {
-                "const": "failed"
-              },
-              "remediation": {
-                "const": "Use mode retain, or reduce the home below 4096 files and 1 GiB."
+                "const": "A v0-generated home file lies on a path that the v1 theme, prompt or terminal files use; with mode retain the v1 theme and prompt can stay without effect. Remove the file by hand."
               }
             }
           }
@@ -1395,7 +1337,32 @@
                 "const": "failed"
               },
               "remediation": {
-                "const": "The home source is missing, a link or not a directory; choose another source."
+                "const": "The v0 home is a link, a special file or not a directory; fix it, then preview again."
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "code": {
+                "const": "input_not_read"
+              }
+            },
+            "required": [
+              "code"
+            ]
+          },
+          "then": {
+            "properties": {
+              "severity": {
+                "const": "warning"
+              },
+              "status": {
+                "const": "failed"
+              },
+              "remediation": {
+                "const": "The path is absolute, leaves the project, is a link or a special file; it was not read and nothing of it is converted."
               }
             }
           }
@@ -1421,6 +1388,31 @@
               },
               "remediation": {
                 "const": "Correct the value so that v0 and the v1 schema accept it."
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "code": {
+                "const": "kept_in_rolled_back"
+              }
+            },
+            "required": [
+              "code"
+            ]
+          },
+          "then": {
+            "properties": {
+              "severity": {
+                "const": "info"
+              },
+              "status": {
+                "const": "passed"
+              },
+              "remediation": {
+                "const": "The file was moved with its content to the folder named in the message instead of being deleted or overwritten."
               }
             }
           }
@@ -1470,7 +1462,7 @@
                 "const": "failed"
               },
               "remediation": {
-                "const": "Make .aibox-local.env exist and list it in .gitignore, then preview again."
+                "const": "Make the local env file exist and list it in .gitignore, then preview again."
               }
             }
           }
@@ -1554,7 +1546,57 @@
           "if": {
             "properties": {
               "code": {
-                "const": "no_change"
+                "const": "mcp_env_value_manual"
+              }
+            },
+            "required": [
+              "code"
+            ]
+          },
+          "then": {
+            "properties": {
+              "severity": {
+                "const": "warning"
+              },
+              "status": {
+                "const": "failed"
+              },
+              "remediation": {
+                "const": "Only the variable name of the MCP server goes to the managed entries; set the value in your environment."
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "code": {
+                "const": "migration_in_progress"
+              }
+            },
+            "required": [
+              "code"
+            ]
+          },
+          "then": {
+            "properties": {
+              "severity": {
+                "const": "error"
+              },
+              "status": {
+                "const": "failed"
+              },
+              "remediation": {
+                "const": "Another migration of this project is in progress; resume it with its digest or roll it back first."
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "code": {
+                "const": "personal_override_wins"
               }
             },
             "required": [
@@ -1570,7 +1612,7 @@
                 "const": "passed"
               },
               "remediation": {
-                "const": "Every output already equals the plan."
+                "const": "A personal value replaces the team value of the same variable, as in v0."
               }
             }
           }
@@ -1629,6 +1671,31 @@
           "if": {
             "properties": {
               "code": {
+                "const": "profile_headless_runner"
+              }
+            },
+            "required": [
+              "code"
+            ]
+          },
+          "then": {
+            "properties": {
+              "severity": {
+                "const": "info"
+              },
+              "status": {
+                "const": "passed"
+              },
+              "remediation": {
+                "const": "v0 used the profile only for a warning; the project stays interactive in v1."
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "code": {
                 "const": "purge_not_carried"
               }
             },
@@ -1654,7 +1721,7 @@
           "if": {
             "properties": {
               "code": {
-                "const": "runtime_unavailable"
+                "const": "root_user_manual"
               }
             },
             "required": [
@@ -1664,13 +1731,13 @@
           "then": {
             "properties": {
               "severity": {
-                "const": "error"
+                "const": "warning"
               },
               "status": {
                 "const": "failed"
               },
               "remediation": {
-                "const": "Mode copy-with-consent needs the container engine to prove that the v0 container is stopped."
+                "const": "The Template cannot create the user root; the project runs as the Template user and the old home is not mounted."
               }
             }
           }
@@ -1695,7 +1762,32 @@
                 "const": "failed"
               },
               "remediation": {
-                "const": "Move the value into .aibox-local.toml (v0) or an ignored file; migration never copies a secret into a versioned file."
+                "const": "A converted value looks like a credential; move it to an ignored file in v0, then preview again."
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "code": {
+                "const": "secret_not_written"
+              }
+            },
+            "required": [
+              "code"
+            ]
+          },
+          "then": {
+            "properties": {
+              "severity": {
+                "const": "warning"
+              },
+              "status": {
+                "const": "failed"
+              },
+              "remediation": {
+                "const": "The value looks like a credential and is not written; put it in an ignored env file or your credential store."
               }
             }
           }
@@ -1829,6 +1921,31 @@
           "if": {
             "properties": {
               "code": {
+                "const": "source_unreadable"
+              }
+            },
+            "required": [
+              "code"
+            ]
+          },
+          "then": {
+            "properties": {
+              "severity": {
+                "const": "error"
+              },
+              "status": {
+                "const": "failed"
+              },
+              "remediation": {
+                "const": "Make the named file readable by the user who runs the migration."
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "code": {
                 "const": "tool_group_atomic"
               }
             },
@@ -1879,7 +1996,7 @@
           "if": {
             "properties": {
               "code": {
-                "const": "tool_version_defaulted"
+                "const": "tool_version_mapped"
               }
             },
             "required": [
@@ -1895,32 +2012,7 @@
                 "const": "passed"
               },
               "remediation": {
-                "const": "The v0 default version is not offered; the Feature default applies."
-              }
-            }
-          }
-        },
-        {
-          "if": {
-            "properties": {
-              "code": {
-                "const": "tool_version_unsupported"
-              }
-            },
-            "required": [
-              "code"
-            ]
-          },
-          "then": {
-            "properties": {
-              "severity": {
-                "const": "error"
-              },
-              "status": {
-                "const": "failed"
-              },
-              "remediation": {
-                "const": "Choose a version that the v1 Feature offers or remove the explicit version."
+                "const": "The v0 version is not offered by v1; the version in the message applies."
               }
             }
           }
@@ -1979,32 +2071,7 @@
           "if": {
             "properties": {
               "code": {
-                "const": "v0_container_running"
-              }
-            },
-            "required": [
-              "code"
-            ]
-          },
-          "then": {
-            "properties": {
-              "severity": {
-                "const": "error"
-              },
-              "status": {
-                "const": "failed"
-              },
-              "remediation": {
-                "const": "Stop the v0 container, then preview again."
-              }
-            }
-          }
-        },
-        {
-          "if": {
-            "properties": {
-              "code": {
-                "const": "v0_files_kept"
+                "const": "v0_defaults_not_carried"
               }
             },
             "required": [
@@ -2020,7 +2087,7 @@
                 "const": "passed"
               },
               "remediation": {
-                "const": "The v0 files stay in place until you remove them."
+                "const": "v0 set default variables, editor extensions, a diagnostics sidecar and an init process; none is carried."
               }
             }
           }
@@ -2046,6 +2113,31 @@
               },
               "remediation": {
                 "const": "No lock or .aibox-version names the v0 version; rollback restores the files but cannot name the version to run."
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "code": {
+                "const": "volume_manual"
+              }
+            },
+            "required": [
+              "code"
+            ]
+          },
+          "then": {
+            "properties": {
+              "severity": {
+                "const": "warning"
+              },
+              "status": {
+                "const": "failed"
+              },
+              "remediation": {
+                "const": "The mount cannot be converted exactly (named volume or an interpolation that devcontainer.json has no form for); add it by hand."
               }
             }
           }

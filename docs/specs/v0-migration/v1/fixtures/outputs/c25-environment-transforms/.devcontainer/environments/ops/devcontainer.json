@@ -1,0 +1,59 @@
+{
+  "name": "envx",
+  "build": {
+    "dockerfile": "../../Dockerfile",
+    "context": "../..",
+    "args": {
+      "HARNESS": "none",
+      "USERNAME": "aibox"
+    }
+  },
+  "containerUser": "aibox",
+  "remoteUser": "aibox",
+  "workspaceFolder": "/workspace",
+  "workspaceMount": "source=${localWorkspaceFolder},target=/workspace,type=bind",
+  "mounts": [
+    "source=aibox_opsdata,target=/ops,type=volume",
+    "source=${localWorkspaceFolder}/.devcontainer/audio/asound.conf,target=/etc/asound.conf,type=bind,readonly"
+  ],
+  "features": {
+    "ghcr.io/projectious-work/aibox-features/ai/claude:1": {},
+    "ghcr.io/projectious-work/aibox-features/audio/diagnostics:1": {},
+    "ghcr.io/projectious-work/aibox-features/audio/voice:1": {},
+    "ghcr.io/projectious-work/aibox-features/workspace/preview:1": {},
+    "ghcr.io/projectious-work/aibox-features/workspace/runtime:1": {},
+    "ghcr.io/projectious-work/aibox-features/workspace/terminal:1": {
+      "configPath": "/workspace/.devcontainer/environments/ops/devcontainer.json"
+    },
+    "ghcr.io/projectious-work/aibox-features/workspace/theme:1": {}
+  },
+  "containerEnv": {
+    "AUDIODRIVER": "pulseaudio",
+    "MODE": "ops",
+    "PULSE_SERVER": "tcp:host.docker.internal:4714"
+  },
+  "portsAttributes": {
+    "4714": {
+      "onAutoForward": "ignore"
+    }
+  },
+  "customizations": {
+    "aibox": {
+      "schemaVersion": "1",
+      "workspace": {
+        "theme": "nord",
+        "mode": "dark"
+      },
+      "harnesses": {
+        "order": [
+          "claude"
+        ],
+        "launch": {
+          "claude": {
+            "enabled": true
+          }
+        }
+      }
+    }
+  }
+}

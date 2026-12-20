@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/projectious-work/aibox/blob/main/docs/specs/v0-migration/v1/schemas/interrupts.schema.json",
-  "title": "v0-migration@v1 interruption table: every durable effect, resume and rollback",
+  "title": "v0-migration@v1 interruption table: every durable effect of apply and of rollback, clean and torn",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -20,13 +20,16 @@
         "required": [
           "afterApplyTree",
           "effects",
-          "homeCanaryUnchanged",
           "originalTree",
           "partialFiles",
           "points",
           "resumeEqualsUninterrupted",
-          "rollbackEqualsOriginal",
-          "tornResumeEqualsUninterrupted"
+          "rollbackAfterCrashEqualsOriginal",
+          "rollbackAfterTornResumeEqualsOriginal",
+          "rollbackEffects",
+          "rollbackResumeEqualsUninterrupted",
+          "tornResumeEqualsUninterrupted",
+          "userFilesUntouched"
         ],
         "properties": {
           "effects": {
@@ -43,13 +46,23 @@
           "tornResumeEqualsUninterrupted": {
             "const": true
           },
-          "rollbackEqualsOriginal": {
+          "rollbackAfterCrashEqualsOriginal": {
+            "const": true
+          },
+          "rollbackAfterTornResumeEqualsOriginal": {
+            "const": true
+          },
+          "rollbackEffects": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "rollbackResumeEqualsUninterrupted": {
             "const": true
           },
           "partialFiles": {
             "const": 0
           },
-          "homeCanaryUnchanged": {
+          "userFilesUntouched": {
             "const": true
           },
           "afterApplyTree": {

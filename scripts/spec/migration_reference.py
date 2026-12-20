@@ -7,7 +7,9 @@ caller owns. The goldens of docs/specs/v0-migration/v1/fixtures are produced by 
 (scripts/spec/check-v0-migration-fixtures.py goldens). It holds no product-specific name beyond the contract.
 """
 import copy
+import errno
 import hashlib
+import zlib
 import json
 import os
 import re
@@ -28,15 +30,15 @@ UX_FEATURES = ["workspace/runtime", "workspace/terminal", "workspace/theme", "wo
 SUPPORTED_V0 = "0.35"
 LIMITS = {"sourceFileBytes": 1 << 20, "environments": 64, "findings": 1000, "outputs": 256, "managedEntries": 64, "homeFiles": 4096, "homeBytes": 1 << 30,
           "environmentFiles": 4096, "decisionsBytes": 65536}
-STEPS = ["lock", "revalidate", "record", "backup", "stage", "validate", "home", "activate", "verify", "commit"]
+STEPS = ["lock", "revalidate", "record", "backup", "stage", "validate", "activate", "verify", "commit"]
 CATALOG = json.loads((V0_MIGRATION / "catalog/v0-mapping.json").read_text()) if (V0_MIGRATION / "catalog/v0-mapping.json").is_file() else K.build()
 ROWS = {r["id"]: r for r in CATALOG["rows"]}
 THEME_ROWS = {r["path"]: r["to"] for r in CATALOG["rows"] if r["kind"] == "theme"}
 CUSTOM = json.loads((WORKSPACE_CUSTOMIZATION / "schemas/customization.schema.json").read_text())
 CUSTOM_V = jsonschema.Draft202012Validator(CUSTOM)
-SECRET_NAME = re.compile(r"(?i)(token|secret|passw(or)?d|passwd|api[_-]?key|credential|private[_-]?key|auth)")
-SECRET_VALUE = re.compile(r"(gh[pousr]_[A-Za-z0-9]{20,}|sk-[A-Za-z0-9_-]{16,}|AKIA[0-9A-Z]{16}|-----BEGIN [A-Z ]*PRIVATE KEY-----|xox[abp]-[A-Za-z0-9-]{10,})")
-NAME_OK = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$")
+SECRET_NAME = re.compile(r"(?i)(token|secret|passw(or)?d|passwd|api[_-]?key|private[_-]?key|credential|auth[_-]?(token|key|secret)|authorization)")
+SECRET_VALUE = re.compile(r"(gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|glpat-[A-Za-z0-9_-]{10,}|sk-[A-Za-z0-9_-]{16,}|AKIA[0-9A-Z]{16}|-----BEGIN [A-Z ]*PRIVATE KEY-----|xox[abp]-[A-Za-z0-9-]{10,}"
+                          r"|://[^/\s:@]+:[^/\s@]+@|(?i:(password|passwd|token|secret|api[_-]?key))\s*[=:]\s*[^\s\"']+)")
 SAFE_ENV = re.compile(r"^[A-Za-z0-9_-]{1,64}$")
 
 
@@ -56,6 +58,7 @@ def pretty(obj):
 SEV = {"blocker": ("error", "failed"), "acknowledge": ("warning", "failed"), "info": ("info", "passed")}
 FINDINGS = {  # code: (class, remediation)
     "source_unparsable": ("blocker", "Fix the TOML syntax of the named file in the v0 project, then preview again."),
+    "source_unreadable": ("blocker", "Make the named file readable by the user who runs the migration."),
     "source_symlink": ("blocker", "Replace the symbolic link by the regular file it points to; migration never follows links."),
     "source_special_file": ("blocker", "Replace the special file by a regular file or remove it."),
     "source_foreign_owner": ("blocker", "Run migration as the owner of the project files, or change the owner."),
@@ -64,22 +67,18 @@ FINDINGS = {  # code: (class, remediation)
     "invalid_value": ("blocker", "Correct the value so that v0 and the v1 schema accept it."),
     "conflicting_alias": ("blocker", "Keep one spelling of the setting and remove the others, then preview again."),
     "unsupported_output_path": ("blocker", "Set the v0 path back to the standard v1 path or move the file by hand."),
-    "tool_version_unsupported": ("blocker", "Choose a version that the v1 Feature offers or remove the explicit version."),
-    "secret_in_versioned_config": ("blocker", "Move the value into .aibox-local.toml (v0) or an ignored file; migration never copies a secret into a versioned file."),
-    "local_env_not_ignored": ("blocker", "Make .aibox-local.env exist and list it in .gitignore, then preview again."),
-    "destination_exists": ("blocker", "The destination file exists and differs; move it away or choose another destination."),
-    "destination_not_empty": ("blocker", "Choose the project itself or an empty directory as the destination."),
-    "destination_unsafe": ("blocker", "A destination path is a symbolic link, a special file or leaves the destination root."),
+    "secret_in_versioned_config": ("blocker", "A converted value looks like a credential; move it to an ignored file in v0, then preview again."),
+    "local_env_not_ignored": ("blocker", "Make the local env file exist and list it in .gitignore, then preview again."),
+    "destination_exists": ("blocker", "The output file exists, is not a v0-generated file and differs; move it away, then preview again."),
+    "destination_unsafe": ("blocker", "An output path is a symbolic link, a special file or leaves the project root."),
     "environment_name_collision": ("blocker", "Rename one of the colliding environments in v0 so that their v1 names differ."),
     "environment_name_invalid": ("blocker", "Rename the environment in v0 to letters, digits, hyphen and underscore."),
-    "home_unsafe": ("blocker", "The home source is missing, a link or not a directory; choose another source."),
-    "home_too_large": ("blocker", "Use mode retain, or reduce the home below 4096 files and 1 GiB."),
-    "runtime_unavailable": ("blocker", "Mode copy-with-consent needs the container engine to prove that the v0 container is stopped."),
-    "v0_container_running": ("blocker", "Stop the v0 container, then preview again."),
+    "home_unsafe": ("blocker", "The v0 home is a link, a special file or not a directory; fix it, then preview again."),
     "decisions_invalid": ("blocker", "Correct the decisions file against its schema."),
     "managed_entries_invalid": ("blocker", "Correct the MCP server entry in v0 (name pattern, command, argument bounds)."),
     "plan_too_large": ("blocker", "Reduce the project inputs below the limits of the plan."),
-    "edited_after_migration": ("blocker", "Restore the file by hand, or list its path in decisions.rollback.overwrite to accept losing the edit (its bytes are saved first)."),
+    "migration_in_progress": ("blocker", "Another migration of this project is in progress; resume it with its digest or roll it back first."),
+    "changed_during_apply": ("blocker", "A file changed after the plan; nothing was overwritten. Resume after you restore it, or roll back."),
     "v0_version_unknown": ("acknowledge", "No lock or .aibox-version names the v0 version; rollback restores the files but cannot name the version to run."),
     "authority_request": ("acknowledge", "Set the policy in the harness itself; v1 grants nothing from a project value."),
     "gateway_manual": ("acknowledge", "The publisher's Feature owns the launch arguments of its gateway."),
@@ -93,27 +92,42 @@ FINDINGS = {  # code: (class, remediation)
     "harness_mistral_manual": ("acknowledge", "Add the Python SDK to your project dependencies; vibe is not inferred."),
     "tool_group_atomic": ("acknowledge", "The group installs as a whole; per-tool switches of v0 are not preserved."),
     "tool_removed": ("acknowledge", "The tool has no v1 Feature by owner decision; install it by a native step if you need it."),
-    "tool_version_defaulted": ("info", "The v0 default version is not offered; the Feature default applies."),
-    "home_credentials_retained": ("acknowledge", "The retained home carries private keys and logins as in v0; use mode new-home and the transfer recipes to end that."),
-    "home_shadow": ("acknowledge", "A v0-generated home file lies on a v1 native override path and would switch off the generated v1 file; remove it by hand or choose copy-with-consent."),
-    "home_entry_skipped": ("info", "A link or special file was not copied."),
+    "secret_not_written": ("acknowledge", "The value looks like a credential and is not written; put it in an ignored env file or your credential store."),
+    "mcp_env_value_manual": ("acknowledge", "Only the variable name of the MCP server goes to the managed entries; set the value in your environment."),
+    "input_not_read": ("acknowledge", "The path is absolute, leaves the project, is a link or a special file; it was not read and nothing of it is converted."),
+    "volume_manual": ("acknowledge", "The mount cannot be converted exactly (named volume or an interpolation that devcontainer.json has no form for); add it by hand."),
+    "env_interpolation_manual": ("acknowledge", "The value uses a Compose interpolation without an equivalent; it is not written, add it by hand."),
+    "root_user_manual": ("acknowledge", "The Template cannot create the user root; the project runs as the Template user and the old home is not mounted."),
+    "gitignore_changed": ("acknowledge", "The two lines that v0 added for the generated definition are removed from .gitignore so that the project can commit its definition."),
+    "backup_may_hold_private_data": ("acknowledge", "The backups in the state directory hold the replaced files and can hold private data; remove them when you no longer need the rollback."),
+    "home_credentials_retained": ("acknowledge", "The retained home mounts private keys (read-only) and harness logins as v0 did; use mode new-home to end that."),
+    "home_shadow": ("acknowledge", "A v0-generated home file lies on a path that the v1 theme, prompt or terminal files use; with mode retain the v1 theme and prompt can stay without effect. Remove the file by hand."),
     "generated_file_replaced": ("info", "A v0-generated file is replaced after a backup; rollback restores it byte for byte."),
     "generated_file_edited": ("acknowledge", "The v0-generated file holds content that the generator never writes; it survives only in the backup."),
-    "behaviour_changed": ("acknowledge", "The v0 behaviour differs in v1 as the message names; the confirmation acknowledges it."),
     "environment_stale": ("acknowledge", "The snapshot of the current environment differs from the live files; the live files win."),
     "environment_converted": ("info", "A named environment becomes a native definition."),
-    "v0_files_kept": ("info", "The v0 files stay in place until you remove them."),
-    "no_change": ("info", "Every output already equals the plan."),
+    "tool_version_mapped": ("info", "The v0 version is not offered by v1; the version in the message applies."),
+    "harness_install_false": ("info", "v0 installed nothing for this harness; no Feature is added."),
+    "profile_headless_runner": ("info", "v0 used the profile only for a warning; the project stays interactive in v1."),
+    "personal_override_wins": ("info", "A personal value replaces the team value of the same variable, as in v0."),
+    "v0_defaults_not_carried": ("info", "v0 set default variables, editor extensions, a diagnostics sidecar and an init process; none is carried."),
+    "kept_in_rolled_back": ("info", "The file was moved with its content to the folder named in the message instead of being deleted or overwritten."),
 }
+NOTE_FIELDS = ("code", "severity", "status", "message", "source", "path", "remediation")
 
 
-def finding(code, reason, path=None, source="plan"):
+def finding(code, reason, path=None, source="plan", detail=None):
     cls, rem = FINDINGS[code]
     sev, st = SEV[cls]
-    f = {"code": code, "severity": sev, "status": st, "message": f"[{reason}] {code.replace('_', ' ')}", "source": source, "observedAt": OBSERVED_AT, "remediation": rem}
+    f = {"code": code, "severity": sev, "status": st, "message": f"[{reason}] {code.replace('_', ' ')}" + (f": {detail}" if detail else ""), "source": source, "remediation": rem}
     if path:
         f["path"] = path
     return f
+
+
+def timed(f):
+    """The envelope adds the time; the plan holds none, so that the digest is stable."""
+    return {**f, "observedAt": OBSERVED_AT}
 
 
 def klass(f):
@@ -122,6 +136,8 @@ def klass(f):
 
 # ------------------------------------------------------------------ source reading
 class Src:
+    """Reads below the project root only: every component is checked with lstat, the file is opened with O_NOFOLLOW."""
+
     def __init__(self, root, facts):
         self.root = Path(root)
         self.facts = facts
@@ -130,33 +146,83 @@ class Src:
         self.sources = {}
 
     def kind(self, rel):
-        inj = self.facts.get("kinds", {}).get(rel)
-        if inj:
-            return inj
-        try:
-            st = os.lstat(self.root / rel)
-        except FileNotFoundError:
-            return "missing"
-        m = st.st_mode
-        return "symlink" if stat.S_ISLNK(m) else "dir" if stat.S_ISDIR(m) else "file" if stat.S_ISREG(m) else "special"
+        parts0 = Path(rel).parts
+        for i in range(1, len(parts0) + 1):
+            inj = self.facts.get("kinds", {}).get("/".join(parts0[:i]))
+            if inj:
+                return inj
+        if rel.startswith("/") or ".." in Path(rel).parts:
+            return "outside"
+        cur = self.root
+        parts = Path(rel).parts
+        for i, part in enumerate(parts):
+            cur = cur / part
+            try:
+                m = os.lstat(cur).st_mode
+            except FileNotFoundError:
+                return "missing"
+            if stat.S_ISLNK(m):
+                return "symlink"
+            last = i == len(parts) - 1
+            if not last and not stat.S_ISDIR(m):
+                return "special"
+            if last:
+                return "dir" if stat.S_ISDIR(m) else "file" if stat.S_ISREG(m) else "special"
+        return "dir"
 
     def owner_ok(self, rel):
         return self.facts.get("owners", {}).get(rel, self.uid) == self.uid
+
+    def _open(self, rel):
+        fd = os.open(self.root / rel, os.O_RDONLY | os.O_NOFOLLOW)
+        with os.fdopen(fd, "rb") as f:
+            return f.read()
+
+    def read_bytes(self, rel):
+        """The bytes of an optional input (None when it is absent or not safe to read); the caller reports."""
+        if self.kind(rel) != "file" or not self.owner_ok(rel):
+            return None
+        try:
+            return self._open(rel)
+        except OSError:
+            return None
 
     def read(self, rel, secret=False):
         k = self.kind(rel)
         if k == "missing":
             return None
-        if k != "file" or not self.owner_ok(rel) or self.facts.get("sizes", {}).get(rel, (self.root / rel).stat().st_size) > LIMITS["sourceFileBytes"]:
-            code = {"symlink": "source_symlink", "special": "source_special_file", "dir": "source_special_file"}.get(k)
+        unreadable = rel in self.facts.get("unreadable", [])
+        if k != "file" or not self.owner_ok(rel) or unreadable or self.facts.get("sizes", {}).get(rel, (self.root / rel).stat().st_size) > LIMITS["sourceFileBytes"]:
+            code = {"symlink": "source_symlink", "special": "source_special_file", "dir": "source_special_file", "outside": "source_special_file"}.get(k)
             if code is None:
-                code = "source_foreign_owner" if not self.owner_ok(rel) else "source_too_large"
+                code = "source_unreadable" if unreadable else "source_foreign_owner" if not self.owner_ok(rel) else "source_too_large"
             self.findings.append(finding(code, k if code != "source_too_large" else "size", rel, "v0:" + rel))
             self.sources[rel] = {"path": rel, "kind": k, "sha256": None, "digest": "unread"}
             return None
-        data = (self.root / rel).read_bytes()
+        try:
+            data = self._open(rel)
+        except OSError:
+            self.findings.append(finding("source_unreadable", "open", rel, "v0:" + rel))
+            self.sources[rel] = {"path": rel, "kind": "file", "sha256": None, "digest": "unread"}
+            return None
         self.sources[rel] = {"path": rel, "kind": "file", "size": len(data),
                              **({"sha256": None, "digest": "structure:" + self._structure(rel, data)} if secret else {"sha256": sha(data)})}
+        return data.decode("utf-8", "replace")
+
+    def read_optional(self, rel, key, findings):
+        """An input that the configuration names (a path): absolute, `..`, link, special file or foreign owner are reported and never read."""
+        k = self.kind(rel)
+        if k == "missing":
+            return None
+        if k != "file" or not self.owner_ok(rel):
+            findings.append(finding("input_not_read", k if k != "file" else "foreign owner", key, "v0:aibox.toml"))
+            return None
+        try:
+            data = self._open(rel)
+        except OSError:
+            findings.append(finding("input_not_read", "unreadable", key, "v0:aibox.toml"))
+            return None
+        self.sources[rel] = {"path": rel, "kind": "file", "size": len(data), "sha256": sha(data)}
         return data.decode("utf-8", "replace")
 
     @staticmethod
@@ -182,6 +248,12 @@ def _trie():
             for tok in r["path"].split(".")[:-1]:
                 parent = parent.setdefault("*" if tok.replace("[]", "").startswith("{") else tok.replace("[]", ""), {})
             parent.setdefault(a, {})
+    h = root["ai"].get("harnesses", {})
+    if "enabled" in h:
+        h.setdefault("enable", h["enabled"])  # v0 `#[serde(alias = "enable")]`
+    status = root["customization"]["tmux"]["status"]
+    if "model_providers" in status:
+        status.setdefault("model-providers", status["model_providers"])  # the key that v0 itself writes
     root.setdefault("appearance", root["customization"])
     root.setdefault("process", {"packages": {}})
     root["aibox"].setdefault("name", {})
@@ -210,7 +282,7 @@ def unknown_keys(table, node=None, prefix=""):
 
 
 def _name(s):
-    return s if re.fullmatch(r"[A-Za-z0-9_.\[\]-]{1,128}", s) else "<invalid-name>"
+    return s if re.fullmatch(r"[A-Za-z0-9_.\[\]/:-]{1,128}", s) else "<invalid-name>"
 
 
 def get(d, path, default=None):
@@ -258,6 +330,7 @@ def harness_state(cfg, findings):
         for f in ("enabled", "install", "version"):
             if f in v:
                 d[f] = v[f]
+        d.setdefault("install", False)
         if v.get("enabled") is True and h not in harnesses:
             harnesses.append(h)
         elif v.get("enabled") is False and h in harnesses:
@@ -386,12 +459,13 @@ def tool_effective(e, lock, findings, owned):
     for h in e["harnesses"]:
         if h in ("cursor", "mistral"):
             continue
+        d = e["harness_detail"].get(h)
+        if d is not None and not d.get("install"):
+            findings.append(finding("harness_install_false", "v0 installs nothing for this harness", _name(f"ai.harnesses.{h}.install"), "v0:aibox.toml"))
+            continue
         a = sel.setdefault(f"ai-{h}", {})
-        d = e["harness_detail"].get(h, {})
-        if d.get("install") is False and h in e["harness_detail"] and "install" in d and not d["install"] and False:
-            pass
-        if d.get("version"):
-            a.setdefault("tools", {}).setdefault(h if h != "continue" else "continue", {"version": d["version"]})
+        if d and d.get("version"):
+            a.setdefault("tools", {}).setdefault(h, {"version": d["version"]})
     if e["audio"]["enabled"] and e["audio"]["install"]:
         sel.setdefault("audio-voice", {})
     queue = list(sel)
@@ -436,17 +510,14 @@ def tool_effective(e, lock, findings, owned):
             explicit = ent.get("version")
             lockv = (lock or {}).get("addons", {}).get("tools", {}).get(tool)
             if row["versionEnum"]:
-                if explicit:
-                    if pick_version(explicit, row["versionEnum"]):
-                        opts["version"] = pick_version(explicit, row["versionEnum"])
-                    else:
-                        findings.append(finding("tool_version_unsupported", "not in enum", row["id"], "v1:tool-catalog@v1"))
-                elif lockv and pick_version(lockv, row["versionEnum"]):
-                    opts["version"] = pick_version(lockv, row["versionEnum"])
-                elif row["versionDefault"] != dv:
-                    findings.append(finding("tool_version_defaulted", "default differs", row["id"], "v1:tool-catalog@v1"))
+                want = explicit or lockv
+                if want:
+                    new, old = pick_line(want, row["versionEnum"], row["versionDefault"])
+                    opts["version"] = new
+                    if old is not None:
+                        findings.append(finding("tool_version_mapped", "not offered by v1", row["id"], "v1:tool-catalog@v1", f"{clean_text(str(old))} -> {clean_text(new)}"))
             elif explicit and explicit != row["fixedOptions"].get("version"):
-                findings.append(finding("tool_version_unsupported", "no version option", row["id"], "v1:tool-catalog@v1"))
+                findings.append(finding("tool_version_mapped", "no version option", row["id"], "v1:tool-catalog@v1", f"{clean_text(str(explicit))} -> fixed by the Feature"))
     return features, sel
 
 
@@ -476,28 +547,122 @@ def workspace_section(e, findings):
         tm["status"]["mode"] = "extended"
     elif st == "hidden":
         tm["status"]["mode"] = "disabled"
+    stt = tm.get("status")
+    if isinstance(stt, dict) and "model-providers" in stt:
+        stt.setdefault("model_providers", stt.pop("model-providers"))
     if "session_name" in tm and not tm["session_name"]:
         del tm["session_name"]
     return ws
 
 
-def mcp_entries(servers, findings, secret_ok_path):
-    entries, pass_env = [], set()
+TEMPLATE = REPO / "templates/src/minimal"
+DIGEST_EXCLUDED = ["planId", "confirmation.digest"]  # the only members that the digest leaves out; the plan holds no time value
+GITIGNORE_V0_LINES = [".devcontainer/Dockerfile", ".devcontainer/devcontainer.json"]
+V0_HOME_ENTRIES = [(".ssh", True), (".vim", False), (".config", False), (".cache", False), (".inputrc", False), (".local", False), (".tmux", False)]
+HARNESS_DIRS = {"claude": ".claude", "codex": ".codex", "gemini": ".gemini", "aider": ".aider", "continue": ".continue", "cursor": ".cursor", "copilot": ".copilot", "opencode": ".opencode", "hermes": ".hermes", "tau": ".tau"}
+
+
+def template_file(rel):
+    p = TEMPLATE / ".devcontainer" / rel
+    return p.read_text(), ("0755" if os.access(p, os.X_OK) and (p.stat().st_mode & 0o111) else "0644")
+
+
+def clean_text(s, n=40):
+    return s if re.fullmatch(r"[A-Za-z0-9._+-]{1,%d}" % n, s) else "<unrepresentable>"
+
+
+def compose_project(name):
+    """v0 sanitize_compose_project_name: lower-case alphanumerics, runs of anything else become one hyphen, trimmed; empty gives `aibox`."""
+    out = re.sub(r"[^a-z0-9]+", "-", str(name).lower()).strip("-")
+    return out or "aibox"
+
+
+def conv_interp(s):
+    """Compose interpolation to Dev Container variables: `${VAR}` and `$VAR` become `${localEnv:VAR}`, `$$` a literal `$`; any other form is None."""
+    if "$" not in s:
+        return s
+    out, i = [], 0
+    while i < len(s):
+        c = s[i]
+        if c != "$":
+            out.append(c)
+            i += 1
+            continue
+        m = re.match(r"\$\{([A-Za-z_][A-Za-z0-9_]*)\}", s[i:])
+        m2 = re.match(r"\$([A-Za-z_][A-Za-z0-9_]*)", s[i:])
+        if s[i:i + 2] == "$$":
+            out.append("$")
+            i += 2
+        elif m:
+            out.append("${localEnv:%s}" % m.group(1))
+            i += m.end()
+        elif m2:
+            out.append("${localEnv:%s}" % m2.group(1))
+            i += m2.end()
+        else:
+            return None
+    return "".join(out)
+
+
+def pick_line(v, enum, default):
+    """The v1 value for a v0 version: the exact line, else the highest of the same major, else the v1 default; `latest` is the default."""
+    s = str(v).strip()
+    if s in ("latest", ""):
+        return default, "latest"
+    stripped = s[1:] if s[:1] in "vV" and s[1:2].isdigit() else s
+    hit = pick_version(stripped, enum)
+    if hit:
+        return hit, None if stripped == s else s
+    major = stripped.split(".")[0]
+    same = [x for x in enum if x.split(".")[0] == major]
+    if same:
+        return max(same, key=lambda x: [int(t) if t.isdigit() else 0 for t in x.split(".")]), s
+    return default, s
+
+
+def gitignored(gi, rel):
+    """Does a .gitignore of simple patterns (names, globs, anchored paths, directory suffix) ignore the file `rel`? Negations and nested ignore files are not modelled."""
+    import fnmatch
+    hit = False
+    for line in gi.splitlines():
+        t = line.strip()
+        if not t or t.startswith("#"):
+            continue
+        neg = t.startswith("!")
+        t = t.lstrip("!").rstrip("/")
+        anchored = t.startswith("/") or "/" in t
+        pat = t.lstrip("/")
+        ok = fnmatch.fnmatchcase(rel, pat) if anchored else any(fnmatch.fnmatchcase(part, pat) for part in rel.split("/"))
+        ok = ok or (anchored and fnmatch.fnmatchcase(rel, pat + "/*"))
+        if ok:
+            hit = not neg
+    return hit
+
+
+def mcp_entries(servers, findings, label, prefix=""):
+    """Managed entries: the names of the environment variables only; a literal value, or any argument that looks like a credential, is never written."""
+    entries, bad = [], False
     for s in servers:
-        ent = {"name": s.get("name", ""), "command": s.get("command", "")}
+        nm = str(s.get("name", ""))
+        ent = {"name": nm, "command": s.get("command", "")}
         if s.get("args"):
             ent["args"] = list(s["args"])
-        names = sorted((s.get("env") or {}).keys())
+        if SECRET_VALUE.search(canon([ent["command"], ent.get("args", [])])):
+            findings.append(finding("secret_not_written", "mcp command or arguments", _name(f"{prefix}mcp.servers.{nm}"), "v0:aibox.toml"))
+            continue
+        env = s.get("env") or {}
+        names = sorted(env)
         if names:
             ent["envPassthrough"] = names
-        pass_env.update(names)
+        if any(not re.fullmatch(r"\$\{?[A-Z_][A-Z0-9_]*\}?", str(v)) for v in env.values() if v not in (None, "")):
+            findings.append(finding("mcp_env_value_manual", "literal value", _name(f"{prefix}mcp.servers.{nm}.env"), "v0:aibox.toml"))
         if len(names) > 32 or not all(re.fullmatch(r"[A-Z_][A-Z0-9_]{0,63}", n) for n in names):
-            findings.append(finding("managed_entries_invalid", "env names", secret_ok_path))
-        if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_-]{0,63}", ent["name"]) or not ent["command"] or len(ent["command"]) > 512 or len(ent.get("args", [])) > 64:
-            findings.append(finding("managed_entries_invalid", "entry", secret_ok_path))
+            findings.append(finding("managed_entries_invalid", "env names", label))
+        if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_-]{0,63}", nm) or not ent["command"] or len(ent["command"]) > 512 or len(ent.get("args", [])) > 64:
+            findings.append(finding("managed_entries_invalid", "entry", label))
         entries.append(ent)
     if len(entries) > LIMITS["managedEntries"]:
-        findings.append(finding("managed_entries_invalid", "count", secret_ok_path))
+        findings.append(finding("managed_entries_invalid", "count", label))
     return {"schemaVersion": "aibox.managed-entries/v1", "owner": "migration", "mcpServers": sorted(entries, key=lambda x: x["name"])}
 
 
@@ -510,35 +675,68 @@ def home_path(user):
     return "/root" if user == "root" else f"/home/{user}"
 
 
-def mount_string(vol):
-    src = vol["source"]
+def convert_volume(v, project, findings, label):
+    """A v0 extra volume to a mount string, or None (a manual finding): bind, named volume `<project>_<name>`, `${VAR}` to `${localEnv:VAR}`."""
+    if not isinstance(v, dict) or not isinstance(v.get("source"), str) or not isinstance(v.get("target"), str):
+        findings.append(finding("volume_manual", "not a source/target pair", label, "v0:aibox.toml"))
+        return None
+    src, tgt = conv_interp(v["source"]), conv_interp(v["target"])
+    if src is None or tgt is None or "," in src + tgt or SECRET_VALUE.search(v["source"] + v["target"]):
+        findings.append(finding("volume_manual", "interpolation or characters without an equivalent", label, "v0:aibox.toml"))
+        return None
+    ro = ",readonly" if v.get("read_only") else ""
     if src.startswith("~"):
-        src = "${localEnv:HOME}" + src[1:]
-    elif not src.startswith("/"):
-        src = "${localWorkspaceFolder}/.devcontainer/" + src
-    return f"source={src},target={vol['target']},type=bind" + (",readonly" if vol.get("read_only") else "")
+        return f"source=${{localEnv:HOME}}{src[1:]},target={tgt},type=bind{ro}"
+    if src.startswith("/") or src.startswith("${localEnv:"):
+        return f"source={src},target={tgt},type=bind{ro}"
+    if src.startswith("./") or src.startswith("../") or src in (".", ".."):
+        rel = src[2:] if src.startswith("./") else src
+        return f"source=${{localWorkspaceFolder}}/.devcontainer/{rel},target={tgt},type=bind{ro}"
+    if re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.-]*", src):
+        return f"source={project}_{src},target={tgt},type=volume{ro}"
+    findings.append(finding("volume_manual", "source form unknown", label, "v0:aibox.toml"))
+    return None
 
 
-def definition(e, features, ws, decisions, env_name=None, ctx=None):
-    up = "../../" if env_name else ""
-    d = {"name": e["name"], "build": {"dockerfile": up + "Dockerfile", "context": ".." if env_name else "."}, "containerUser": e["user"], "remoteUser": e["user"],
-         "workspaceFolder": "/workspace", "workspaceMount": "source=${localWorkspaceFolder},target=/workspace,type=bind"}
-    home = home_path(e["user"])
+def definition(e, features, ws, decisions, findings, env_name=None, ctx=None):
+    ctx = ctx or {}
+    lab = f"env.{env_name}." if env_name else ""
+    root_user = e["user"] == "root"
+    user = "aibox" if root_user else e["user"]
+    d = {"name": e["name"] if not SECRET_VALUE.search(str(e["name"])) else "migrated-project",
+         "build": {"dockerfile": "../../Dockerfile" if env_name else "Dockerfile", "context": "../.." if env_name else ".", "args": {"HARNESS": "none", "USERNAME": user}},
+         "containerUser": user, "remoteUser": user, "workspaceFolder": "/workspace", "workspaceMount": "source=${localWorkspaceFolder},target=/workspace,type=bind"}
+    home = home_path(user)
     mode = decisions["home"]["mode"]
-    if mode == "retain":
-        mounts = [f"source={ctx['homeSource']},target={home},type=bind"]
-    elif mode == "copy-with-consent":
-        mounts = [f"source={decisions['home']['destination']},target={home},type=bind"]
-    else:
+    if mode == "retain" and not root_user:
+        mounts = [f"source=${{localWorkspaceFolder}}/{ctx['homeDir']}/{ent},target={home}/{ent},type=bind" + (",readonly" if ro else "") for ent, ro in ctx.get("homeMounts", [])]
+    elif mode == "new-home" and not root_user:
         mounts = [f"source=aibox-home-${{devcontainerId}},target={home},type=volume"]
-    mounts += [mount_string(v) for v in e["volumes"]]
+    else:
+        mounts = []
+    project = compose_project(e["cfg"].get("container", {}).get("name", "aibox")) if isinstance(e.get("cfg"), dict) else "aibox"
+    for i, v in enumerate(e["volumes"]):
+        m = convert_volume(v, project, findings, _name(f"{lab}container.extra_volumes[{i}]"))
+        if m:
+            mounts.append(m)
     a = e["audio"]
     run = []
     if e["hostname"] and e["hostname"] != "aibox" or e["hostname"] == "aibox" and ctx.get("hostnameExplicit"):
         run.append(f"--hostname={e['hostname']}")
     if ctx.get("localEnv"):
         run.append(f"--env-file=${{localWorkspaceFolder}}/{ctx['localEnv']}")
-    cenv = {k: v for k, v in e["env"].items() if not is_secret(k, v)}
+    cenv = {}
+    for k, v in e["env"].items():
+        if not isinstance(v, str) or not SAFE_ENV.fullmatch(k):
+            findings.append(finding("env_interpolation_manual", "not a string value or name", _name(f"{lab}container.environment.{k}"), "v0:aibox.toml"))
+        elif is_secret(k, v):
+            findings.append(finding("secret_not_written", "environment value", _name(f"{lab}container.environment.{k}"), "v0:aibox.toml"))
+        elif k in ctx.get("localEnvNames", ()):
+            findings.append(finding("personal_override_wins", "same variable in the private overlay", _name(f"{lab}container.environment.{k}"), "v0:.aibox-local.toml"))
+        elif (c := conv_interp(v)) is None:
+            findings.append(finding("env_interpolation_manual", "interpolation form", _name(f"{lab}container.environment.{k}"), "v0:aibox.toml"))
+        else:
+            cenv[k] = c
     ports = {}
     if a["enabled"]:
         cenv["PULSE_SERVER"] = a["pulse_server"]
@@ -547,9 +745,7 @@ def definition(e, features, ws, decisions, env_name=None, ctx=None):
         if re.fullmatch(r"tcp:[^:]+:(\d+)", a["pulse_server"]):
             ports[a["pulse_server"].rsplit(":", 1)[1]] = {"onAutoForward": "ignore"}
     d["mounts"] = mounts
-    fe = {}
-    for ref in sorted(features):
-        fe[ref] = features[ref]
+    fe = {ref: features[ref] for ref in sorted(features)}
     for u in UX_FEATURES:
         opts = {}
         if u == "workspace/terminal" and env_name:
@@ -566,8 +762,12 @@ def definition(e, features, ws, decisions, env_name=None, ctx=None):
         d["containerEnv"] = dict(sorted(cenv.items()))
     if run:
         d["runArgs"] = run
-    if e["post_create"] is not None:
-        d["postCreateCommand"] = e["post_create"]
+    pc = e["post_create"]
+    if pc is not None:
+        if isinstance(pc, str) and SECRET_VALUE.search(pc):
+            findings.append(finding("secret_not_written", "post create command", _name(f"{lab}container.lifecycle.post_create_command"), "v0:aibox.toml"))
+        else:
+            d["postCreateCommand"] = pc
     if e["keepalive"]:
         d["postStartCommand"] = {"keepalive": "nohup bash -c 'while true; do nslookup example.com > /dev/null 2>&1; sleep 120; done' > /dev/null 2>&1 &"}
     if ports:
@@ -585,8 +785,9 @@ def definition(e, features, ws, decisions, env_name=None, ctx=None):
             hs["launch"] = dict(sorted(launch.items()))
         aib["harnesses"] = hs
     lx = {k: v for k, v in e["latex"].items() if k in ("cache_dir", "documents", "engine", "options")}
-    if (e["latex"].get("preview") or {}).get("document"):
-        lx["preview"] = {"document": e["latex"]["preview"]["document"]}
+    pv = (e["latex"].get("preview") or {}).get("document")
+    if pv:
+        lx["preview"] = {"document": pv}
     if lx:
         aib["latex"] = lx
     if e["thresholds"]:
@@ -596,12 +797,14 @@ def definition(e, features, ws, decisions, env_name=None, ctx=None):
 
 
 def is_secret(name, value):
-    return bool(SECRET_NAME.search(name) or (isinstance(value, str) and SECRET_VALUE.search(value)))
+    if isinstance(value, str) and re.fullmatch(r"\$\{?[A-Za-z_][A-Za-z0-9_]*\}?", value):
+        return False  # a reference to a variable of the host, not a value
+    return bool(value) and bool(SECRET_NAME.search(name) or (isinstance(value, str) and SECRET_VALUE.search(value)))
 
 
 # ------------------------------------------------------------------ the plan
 def load_decisions(raw, findings):
-    d = {"home": {"mode": "retain"}, "processkitFeature": None, "rollback": {"overwrite": []}}
+    d = {"home": {"mode": "retain"}, "processkitFeature": None}
     if raw is None:
         return d
     try:
@@ -609,23 +812,16 @@ def load_decisions(raw, findings):
     except ValueError:
         findings.append(finding("decisions_invalid", "json", "decisions"))
         return d
-    ok = isinstance(j, dict) and j.get("schemaVersion") == "aibox.migration-decisions/v1" and set(j) <= {"schemaVersion", "home", "processkitFeature", "rollback"}
+    ok = isinstance(j, dict) and j.get("schemaVersion") == "aibox.migration-decisions/v1" and set(j) <= {"schemaVersion", "home", "processkitFeature"}
     h = j.get("home", {}) if ok else {}
-    ok = ok and isinstance(h, dict) and set(h) <= {"mode", "source", "destination"} and h.get("mode", "retain") in ("retain", "copy-with-consent", "new-home")
-    if ok and h.get("mode") == "copy-with-consent":
-        ok = bool(h.get("destination", "").startswith("/")) and ".." not in h.get("destination", "")
-    if ok and h.get("source") is not None:
-        ok = h["source"].startswith("/") and ".." not in h["source"]
+    ok = ok and isinstance(h, dict) and set(h) <= {"mode"} and h.get("mode", "retain") in ("retain", "new-home")
     pk = j.get("processkitFeature") if ok else None
     ok = ok and (pk is None or bool(re.fullmatch(r"[a-z0-9.-]+(:[0-9]+)?/[a-z0-9._/-]+([:@][A-Za-z0-9._:-]+)?", pk)))
-    rb = j.get("rollback", {}) if ok else {}
-    ok = ok and isinstance(rb, dict) and set(rb) <= {"overwrite"} and all(isinstance(x, str) and not x.startswith("/") and ".." not in x for x in rb.get("overwrite", []))
     if not ok:
         findings.append(finding("decisions_invalid", "schema", "decisions"))
         return d
-    d["home"] = {"mode": h.get("mode", "retain"), **{k: h[k] for k in ("source", "destination") if k in h}}
+    d["home"] = {"mode": h.get("mode", "retain")}
     d["processkitFeature"] = pk
-    d["rollback"] = {"overwrite": sorted(rb.get("overwrite", []))}
     return d
 
 
@@ -659,50 +855,99 @@ def parse_lock(src, findings):
     return lock
 
 
-def home_scan(src, home_rel_abs, lock, facts, findings, decisions):
-    """The v0 home: top-level entries, credential-bearing entries, v0-generated files and their state."""
-    root = Path(home_rel_abs)
-    info = {"present": False, "entries": [], "sensitive": [], "shadow": [], "generated": [], "files": 0, "bytes": 0, "skipped": []}
-    if not root.is_dir() or root.is_symlink():
+SHADOW_PATHS = (".config/starship.toml", ".config/yazi", ".config/tmux/tmux.conf", ".config/lnav/config.json")
+
+
+def home_scan(src, home_dir, lock, findings):
+    """The v0 home without walking it: the top-level names, the files that the lock lists as generated (looked at one by one, links never followed)
+    and the kind of every entry that v0 could mount (runtime_home.rs)."""
+    info = {"present": False, "entries": [], "sensitive": [], "shadow": [], "generated": [], "cand": {}}
+    if src.kind(home_dir) != "dir":
         return info
     info["present"] = True
+    info["entries"] = sorted(os.listdir(src.root / home_dir))
     gen = ((lock or {}).get("runtime_home") or {}).get("files", {}) or {}
-    shadow_paths = (".config/starship.toml", ".config/yazi", ".config/tmux/tmux.conf", ".config/lnav/config.json")
-    for p in sorted(root.rglob("*")):
-        rel = p.relative_to(root).as_posix()
-        if p.is_symlink() or not (p.is_file() or p.is_dir()):
-            info["skipped"].append(rel)
-            continue
-        if p.is_file():
-            info["files"] += 1
-            info["bytes"] += p.stat().st_size
-            if rel in gen:
-                same = "sha256:" + gen[rel] == sha(p.read_bytes())
-                info["generated"].append({"path": rel, "state": "unmodified" if same else "modified"})
-    if facts.get("homeStats"):
-        info["files"], info["bytes"] = facts["homeStats"]["files"], facts["homeStats"]["bytes"]
-    info["entries"] = sorted(c.name for c in root.iterdir())
+    for rel in sorted(gen):
+        if src.kind(f"{home_dir}/{rel}") == "file":
+            same = "sha256:" + gen[rel] == sha(src._open(f"{home_dir}/{rel}"))
+            info["generated"].append({"path": rel, "state": "unmodified" if same else "modified"})
     info["sensitive"] = [x for x in (".ssh", ".claude.json", ".claude", ".codex", ".gemini") if x in info["entries"]]
     for g in info["generated"]:
-        if any(g["path"] == s or g["path"].startswith(s + "/") for s in shadow_paths):
+        if any(g["path"] == s or g["path"].startswith(s + "/") for s in SHADOW_PATHS):
             info["shadow"].append(g["path"])
     info["shadow"] = sorted(set(info["shadow"]))
+    cands = [x for x, _ in V0_HOME_ENTRIES] + list(HARNESS_DIRS.values()) + [".claude.json", ".asoundrc", ".cargo/registry", ".cargo/git"]
+    info["cand"] = {c: src.kind(f"{home_dir}/{c}") for c in cands}
     return info
 
 
-def plan(root, case):
-    """The plan of `aibox migrate preview`: returns {"plan": {...}} or {"error": {...}}."""
+def bounded_walk(src, rel, findings, limit):
+    """The regular files below a directory of the project, without following links: [(relative path, bytes)]; links and special files become findings."""
+    out = []
+    stack = [rel]
+    while stack:
+        cur = stack.pop()
+        try:
+            names = sorted(os.listdir(src.root / cur))
+        except OSError:
+            findings.append(finding("input_not_read", "directory not listable", cur, "v0:" + cur))
+            continue
+        for n in names:
+            r = f"{cur}/{n}"
+            k = src.kind(r)
+            if k == "dir":
+                stack.append(r)
+            elif k == "file" and src.owner_ok(r):
+                if len(out) < limit:
+                    out.append(r)
+            else:
+                findings.append(finding("input_not_read", "link, special file or foreign owner", r, "v0:" + rel))
+    return sorted(out)
+
+
+def validate_ws(ws, findings, label):
+    for er in list(CUSTOM_V.iter_errors({"schemaVersion": "1", "workspace": ws}))[:8]:
+        findings.append(finding("invalid_value", "schema", _name(label + "customization." + ".".join(str(x) for x in list(er.path)[1:])), "v0:aibox.toml"))
+
+
+def home_mounts(e, sel, info, findings, home_dir):
+    """The entries that v0 mounted for this configuration (runtime_home.rs), as `{entry, readOnly}`; only entries that exist and are not links."""
+    want = list(V0_HOME_ENTRIES)
+    want += [(HARNESS_DIRS[h], False) for h in e["harnesses"] if h in HARNESS_DIRS]
+    if "claude" in e["harnesses"]:
+        want.append((".claude.json", False))
+    if e["audio"]["enabled"]:
+        want.append((".asoundrc", False))
+    if "rust" in sel:
+        want += [(".cargo/registry", False), (".cargo/git", False)]
+    out, seen = [], set()
+    for ent, ro in want:
+        if ent in seen:
+            continue
+        seen.add(ent)
+        k = info["cand"].get(ent)
+        if k in ("file", "dir"):
+            out.append((ent, ro))
+        elif k in ("symlink", "special", "outside"):
+            findings.append(finding("input_not_read", "home entry is a link or special file; not mounted", f"{home_dir}/{ent}", "v0:" + home_dir))
+    return out
+
+
+def foreign_open(state, planid):
+    base = Path(state) / "migrations" if state else None
+    return [d.name for d in sorted(base.glob("mg-*")) if d.name != planid and journal_state(state, d.name) in ("in_progress", "rolling_back", "damaged")] if base and base.is_dir() else []
+
+
+def plan(root, case, state=None):
+    """The plan of `aibox migrate preview`: returns {"plan": {...}} or {"error": {...}}. In place only; `state` (read only) shows an open journal of another plan."""
     facts = case.get("facts", {})
     src = Src(root, facts)
     findings = src.findings
     display = case.get("root", "/ROOT")
-    dest_rel = case.get("destination", ".")
-    in_place = dest_rel in (".", "")
-    dest = Path(root) if in_place else Path(case["destinationDir"])
     decisions = load_decisions(case.get("decisions"), findings)
     toml_text = src.read("aibox.toml")
     if toml_text is None and "aibox.toml" not in src.sources:
-        return {"error": {"code": "not_a_v0_project", "category": "invalid_input", "message": "The source root has no aibox.toml.", "retryable": False, "nextAction": "edit_configuration"}}
+        return {"error": {"code": "not_a_v0_project", "category": "invalid_input", "message": "The project root has no aibox.toml.", "retryable": False, "nextAction": "edit_configuration"}}
     cfg = {}
     if toml_text is not None:
         try:
@@ -727,8 +972,6 @@ def plan(root, case):
         findings.append(finding("v0_version_unknown", "no lock", "aibox.lock", "v0:aibox.lock"))
     for k in unknown_keys(cfg):
         findings.append(finding("unknown_key", "not in v0", _name(k), "v0:aibox.toml"))
-    for k in unknown_keys({"local": local}, TRIE, "") if False else []:
-        pass
     allowed_local = {"container": {"environment", "extra_volumes"}, "mcp": {"servers", "gateway", "permissions"}}
     for k, v in local.items():
         if k not in allowed_local:
@@ -738,38 +981,27 @@ def plan(root, case):
                 if kk not in allowed_local[k]:
                     findings.append(finding("unknown_key", "not in v0", _name(f".aibox-local.toml:{k}.{kk}"), "v0:.aibox-local.toml"))
     e = resolve(cfg, lock, findings)
-    # explicit values that v0 would also refuse
-    lc = e["customization"]
     ws = workspace_section(e, findings)
-    errs = list(CUSTOM_V.iter_errors({"schemaVersion": "1", "workspace": ws}))
-    for er in errs[:8]:
-        findings.append(finding("invalid_value", "schema", _name("customization." + ".".join(str(x) for x in list(er.path)[1:])), "v0:aibox.toml"))
+    validate_ws(ws, findings, "")
     for p in ("devcontainer_json", "dockerfile"):
         want = {"devcontainer_json": ".devcontainer/devcontainer.json", "dockerfile": ".devcontainer/Dockerfile"}[p]
         if e["paths"][p] != want:
             findings.append(finding("unsupported_output_path", p, "container.paths." + p, "v0:aibox.toml"))
-    # secrets in versioned config
-    for k, v in e["env"].items():
-        if is_secret(k, v):
-            findings.append(finding("secret_in_versioned_config", "container.environment", _name("container.environment." + k), "v0:aibox.toml"))
-    for s in e["mcp_servers"]:
-        for k, v in (s.get("env") or {}).items():
-            if v and not re.fullmatch(r"\$\{?[A-Z_][A-Z0-9_]*\}?", str(v)) and is_secret(k, v):
-                findings.append(finding("secret_in_versioned_config", "mcp env", _name(f"mcp.servers.{s.get('name', '?')}.env.{k}"), "v0:aibox.toml"))
-    # local env reference
-    local_env = None
-    lenv = (local.get("container") or {}).get("environment") or {}
+    # personal overlay: the private env file is referenced, never copied
+    local_env, lenv = None, (local.get("container") or {}).get("environment") or {}
     if lenv:
         lrel = e["paths"]["local_env"]
+        k = src.kind(lrel)
         gi = src.read(".gitignore") or ""
-        if src.kind(lrel) == "file" and lrel in [x.strip() for x in gi.splitlines()]:
+        if k != "file":
+            findings.append(finding("local_env_not_ignored" if k == "missing" else "input_not_read", "missing" if k == "missing" else k, "container.paths.local_env", "v0:.aibox-local.toml"))
+        elif not gitignored(gi, lrel):
+            findings.append(finding("local_env_not_ignored", "not ignored", lrel, "v0:.aibox-local.toml"))
+        else:
             local_env = lrel
             src.sources[lrel] = {"path": lrel, "kind": "file", "sha256": None, "digest": "structure:" + hashlib.sha256(canon(sorted(lenv)).encode()).hexdigest()[:32]}
-        else:
-            findings.append(finding("local_env_not_ignored", "missing or not ignored", lrel, "v0:.aibox-local.toml"))
     touched = []
     features, sel = tool_effective(e, lock, findings, touched)
-    # processkit and other reports
     ai = cfg.get("ai", {})
     report = []
     for code, cond, path in (
@@ -779,50 +1011,55 @@ def plan(root, case):
         ("latex_preview_manual", bool((e["latex"].get("preview") or {}).keys() - {"document"}), "latex.preview"),
         ("credential_helper_manual", get(cfg, "integrations.github.credential_helper") is not None, "integrations.github.credential_helper"),
         ("purge_not_carried", get(cfg, "apply.purge_disabled_harness_state") is True or get(cfg, "apply.preserve_disabled_harness_state") is False, "apply"),
-        ("harness_mistral_manual", "mistral" in e["harnesses"] or "mistral" in (ai.get("harness") or {}) or any(isinstance(x, dict) and x.get("harness") == "mistral" for x in ai.get("harnesses", [])), "ai.harnesses")):
+        ("harness_mistral_manual", "mistral" in e["harnesses"] or "mistral" in (ai.get("harness") or {}) or any(isinstance(x, dict) and x.get("harness") == "mistral" for x in ai.get("harnesses", [])), "ai.harnesses"),
+        ("profile_headless_runner", get(cfg, "aibox.profile") == "headless-runner", "aibox.profile"),
+        ("root_user_manual", e["user"] == "root", "container.user"),
+        ("v0_defaults_not_carried", True, "container")):
         if cond:
             report.append(finding(code, "v0 value reported", path, "v0:aibox.toml"))
-    if src.kind(e["paths"]["docker_compose_override"]) == "file":
-        report.append(finding("compose_override_manual", "file present", e["paths"]["docker_compose_override"], "v0:" + e["paths"]["docker_compose_override"]))
+    cpath = e["paths"]["docker_compose_override"]
+    kk = src.kind(cpath)
+    if kk == "file":
+        report.append(finding("compose_override_manual", "file present", "container.paths.docker_compose_override", "v0:" + cpath))
+    elif kk != "missing":
+        report.append(finding("input_not_read", kk, "container.paths.docker_compose_override", "v0:aibox.toml"))
     local_mounts = (local.get("container") or {}).get("extra_volumes") or []
     if local_mounts:
         report.append(finding("local_mounts_manual", "personal mounts", ".aibox-local.toml", "v0:.aibox-local.toml"))
     local_servers = (local.get("mcp") or {}).get("servers") or []
     if local_servers:
         report.append(finding("local_mcp_manual", "personal servers", ".aibox-local.toml", "v0:.aibox-local.toml"))
-    if e["audio"]["enabled"] is False and (cfg.get("audio") or {}).get("install") is True:
-        pass
-    report.append(finding("behaviour_changed", "profile and theme auto", "aibox.profile / customization.mode", "v1:workspace-theme@v1")) if (get(cfg, "customization.mode") == "auto" or get(cfg, "appearance.mode") == "auto") else None
-    findings.extend(x for x in report if x)
-    # home
-    home_rel = ".aibox-home" if src.kind(".aibox-home") != "missing" or src.kind(".root") == "missing" else ".root"
-    hs = decisions["home"].get("source") or str(Path(root) / home_rel)
-    hs_display = hs.replace(str(root), display) if hs.startswith(str(root)) else hs
-    hscan = home_scan(src, hs, lock, facts, findings, decisions)
-    if decisions["home"]["mode"] == "retain" and not hscan["present"]:
-        findings.append(finding("home_unsafe", "absent", ".aibox-home", "v0:.aibox-home"))
-    if hscan["sensitive"] and decisions["home"]["mode"] != "new-home":
-        findings.append(finding("home_credentials_retained", "personal state", ".aibox-home", "v0:.aibox-home"))
-    for sp in hscan["shadow"]:
-        if decisions["home"]["mode"] != "copy-with-consent" and any(g["path"] == sp and g["state"] == "unmodified" for g in hscan["generated"]) and decisions["home"]["mode"] == "retain":
-            findings.append(finding("home_shadow", "v0 generated file on a v1 override path", ".aibox-home/" + sp, "v0:.aibox-home"))
-    if decisions["home"]["mode"] == "copy-with-consent":
-        if hscan["files"] > LIMITS["homeFiles"] or hscan["bytes"] > LIMITS["homeBytes"]:
-            findings.append(finding("home_too_large", "limit", ".aibox-home", "v0:.aibox-home"))
-        if Path(decisions["home"].get("destination", "/")).exists():
-            findings.append(finding("destination_exists", "home copy target exists", "home.destination", "dest:home"))
-        eng = facts.get("engine")
-        if eng is None:
-            findings.append(finding("runtime_unavailable", "no engine", ".aibox-home", "runtime"))
-        elif eng.get("running"):
-            findings.append(finding("v0_container_running", "running", ".aibox-home", "runtime"))
-        for s in hscan["skipped"]:
-            findings.append(finding("home_entry_skipped", "link or special file", ".aibox-home/" + s, "v0:.aibox-home"))
+    findings.extend(report)
+    # home (retained in place, or a new empty one)
+    home_dir = ".aibox-home" if src.kind(".aibox-home") != "missing" or src.kind(".root") == "missing" else ".root"
+    hk = src.kind(home_dir)
+    if hk in ("symlink", "special", "file", "outside"):
+        findings.append(finding("home_unsafe", hk, home_dir, "v0:" + home_dir))
+        hscan = {"present": False, "entries": [], "sensitive": [], "shadow": [], "generated": [], "cand": {}}
+    else:
+        hscan = home_scan(src, home_dir, lock, findings)
+    retain = decisions["home"]["mode"] == "retain"
+    if retain and hscan["sensitive"]:
+        findings.append(finding("home_credentials_retained", "personal state", home_dir, "v0:" + home_dir))
+    if retain:
+        for sp in hscan["shadow"]:
+            if any(g["path"] == sp and g["state"] == "unmodified" for g in hscan["generated"]):
+                findings.append(finding("home_shadow", "v0 generated file on a v1 override path", f"{home_dir}/{sp}", "v0:" + home_dir))
+    mounts_default = home_mounts(e, sel, hscan, findings, home_dir) if retain else []
+    hostname_explicit = get(cfg, "container.hostname") is not None
+    ctx = {"homeDir": home_dir, "homeMounts": mounts_default, "localEnv": local_env, "hostnameExplicit": hostname_explicit, "localEnvNames": set(lenv)}
     # named environments
-    envs = []
+    envs, outputs, env_defs, safe = [], [], [], {}
     names = []
     if src.kind(".aibox-env") == "dir":
-        names = sorted(c.name for c in (Path(root) / ".aibox-env").iterdir() if c.is_dir() and not c.is_symlink() and c.name != "shared")
+        for n in sorted(os.listdir(src.root / ".aibox-env")):
+            k = src.kind(f".aibox-env/{n}")
+            if k == "dir":
+                names.append(n)
+            elif k in ("symlink", "special"):
+                findings.append(finding("input_not_read", k, _name(f".aibox-env/{n}"), "v0:.aibox-env"))
+    elif src.kind(".aibox-env") in ("symlink", "special", "file"):
+        findings.append(finding("input_not_read", src.kind(".aibox-env"), ".aibox-env", "v0:.aibox-env"))
     cur = None
     st = src.read(".aibox-env/state.toml")
     if st is not None:
@@ -833,15 +1070,12 @@ def plan(root, case):
     if len(names) > LIMITS["environments"]:
         findings.append(finding("plan_too_large", "environments", ".aibox-env", "v0:.aibox-env"))
         names = []
-    safe = {}
-    outputs = []
-    env_defs = []
     for n in names:
         if not SAFE_ENV.fullmatch(n):
             findings.append(finding("environment_name_invalid", "pattern", _name(".aibox-env/" + n), "v0:.aibox-env"))
             continue
-        sn = n.lower().replace("_", "-")
-        safe.setdefault(sn, []).append(n)
+        safe.setdefault(n.lower().replace("_", "-"), []).append(n)
+    audio_any = e["audio"]["enabled"]
     for sn, ns in sorted(safe.items()):
         if len(ns) > 1:
             findings.append(finding("environment_name_collision", "same v1 name", f".aibox-env/{ns[0]} | .aibox-env/{ns[1]}", "v0:.aibox-env"))
@@ -852,14 +1086,15 @@ def plan(root, case):
             continue
         for k in unknown_keys(ecfg):
             findings.append(finding("unknown_key", "not in v0", _name(f".aibox-env/{n}/aibox.toml:{k}"), f"v0:.aibox-env/{n}/aibox.toml"))
-        ef = []
-        ee = resolve(ecfg, lock, ef)
-        findings.extend(x for x in ef if x["code"] != "conflicting_alias" or True)
-        efeat, _ = tool_effective(ee, lock, findings, touched)
+        ee = resolve(ecfg, lock, findings)
+        efeat, esel = tool_effective(ee, lock, findings, touched)
         ews = workspace_section(ee, findings)
-        env_ctx = {"homeSource": hs_display, "localEnv": local_env}
-        d = definition(ee, efeat, ews, decisions, sn, env_ctx)
-        text = pretty(d)
+        validate_ws(ews, findings, f"env.{n}.")
+        if ee["user"] == "root":
+            findings.append(finding("root_user_manual", "snapshot", _name(f".aibox-env/{n}"), "v0:aibox.toml"))
+        ectx = {**ctx, "homeMounts": home_mounts(ee, esel, hscan, findings, home_dir) if retain else [], "hostnameExplicit": get(ecfg, "container.hostname") is not None}
+        d = definition(ee, efeat, ews, decisions, findings, sn, ectx)
+        audio_any = audio_any or ee["audio"]["enabled"]
         stale = False
         if n == cur:
             stale = sha(src.read(f".aibox-env/{n}/aibox.toml") or "") != src.sources.get("aibox.toml", {}).get("sha256")
@@ -867,111 +1102,125 @@ def plan(root, case):
                 findings.append(finding("environment_stale", "current snapshot differs from the live files", f".aibox-env/{n}", "v0:.aibox-env"))
         priv = []
         for sub in ("AGENTS.md", "CLAUDE.md"):
-            if src.kind(f".aibox-env/{n}/{sub}") == "file":
-                priv.append({"path": f".aibox-env/{n}/{sub}", "sha256": sha((Path(root) / f".aibox-env/{n}/{sub}").read_bytes()), "mode": file_mode(Path(root) / f".aibox-env/{n}/{sub}")})
-        cdir = Path(root) / f".aibox-env/{n}/context"
-        nfiles = 0
-        if cdir.is_dir():
-            for p in sorted(cdir.rglob("*")):
-                if p.is_file() and not p.is_symlink():
-                    nfiles += 1
-                    priv.append({"path": p.relative_to(root).as_posix(), "sha256": sha(p.read_bytes()), "mode": file_mode(p)})
+            r = f".aibox-env/{n}/{sub}"
+            if src.kind(r) == "file":
+                priv.append({"path": r, "sha256": sha(src._open(r)), "mode": file_mode(src.root / r)})
+            elif src.kind(r) != "missing":
+                findings.append(finding("input_not_read", src.kind(r), _name(r), "v0:.aibox-env"))
+        cdir = f".aibox-env/{n}/context"
+        ck = src.kind(cdir)
+        if ck == "dir":
+            for r in bounded_walk(src, cdir, findings, LIMITS["environmentFiles"]):
+                priv.append({"path": r, "sha256": sha(src._open(r)), "mode": file_mode(src.root / r)})
+        elif ck != "missing":
+            findings.append(finding("input_not_read", ck, _name(cdir), "v0:.aibox-env"))
         envs.append({"name": n, "safeName": sn, "current": n == cur, "stale": stale, "definition": f".devcontainer/environments/{sn}/devcontainer.json", "snapshotFiles": len(priv)})
-        outputs.append({"path": f".devcontainer/environments/{sn}/devcontainer.json", "kind": "definition", "text": text, "rows": ["ENV:.aibox-env/<name>/aibox.toml"]})
+        outputs.append({"path": f".devcontainer/environments/{sn}/devcontainer.json", "kind": "definition", "text": pretty(d), "rows": ["ENV:.aibox-env/<name>/aibox.toml"]})
+        if ee["mcp_servers"]:
+            outputs.append({"path": f".devcontainer/aibox-migration/managed-entries.{sn}.json", "kind": "managed-entries", "text": pretty(mcp_entries(ee["mcp_servers"], findings, "mcp.servers", f"env.{n}.")), "rows": ["CFG:mcp.servers[].name"]})
         env_defs.append({"environment": n, "destination": f".devcontainer/environments/{sn}/devcontainer.json", "files": priv})
-        findings.append(finding("environment_converted", "snapshot", f".aibox-env/{n}", "v0:.aibox-env"))
-    # default definition and base files
-    ctx = {"homeSource": hs_display if decisions["home"]["mode"] != "retain" or True else "", "localEnv": local_env, "hostnameExplicit": get(cfg, "container.hostname") is not None}
-    d = definition(e, features, ws, decisions, None, ctx)
-    ctx_home = "${localWorkspaceFolder}/" + home_rel if hs == str(Path(root) / home_rel) else hs
-    d["mounts"][0] = d["mounts"][0].replace(hs_display, ctx_home) if decisions["home"]["mode"] == "retain" else d["mounts"][0]
-    for env_out in outputs:
-        env_out["text"] = env_out["text"].replace(hs_display, ctx_home)
+        findings.append(finding("environment_converted", "snapshot", _name(f".aibox-env/{n}"), "v0:.aibox-env"))
+    d = definition(e, features, ws, decisions, findings, None, ctx)
     outputs.insert(0, {"path": ".devcontainer/devcontainer.json", "kind": "definition", "text": pretty(d), "rows": ["GEN:.devcontainer/devcontainer.json"]})
-    dockerfile = starter_dockerfile(e["user"])
-    dl = src.read(e["paths"]["dockerfile_local"])
+    dockerfile, _ = template_file("Dockerfile")
+    dl = src.read_optional(e["paths"]["dockerfile_local"], "container.paths.dockerfile_local", findings)
     if dl and dl.strip():
-        dockerfile += "\n# Project-specific layers (from Dockerfile.local, migrated verbatim)\n" + dl.rstrip("\n") + "\n"
+        if SECRET_VALUE.search(dl):
+            findings.append(finding("secret_not_written", "Dockerfile.local", "container.paths.dockerfile_local", "v0:aibox.toml"))
+        else:
+            dockerfile += "\n# Project-specific layers (from Dockerfile.local, run as root as in v0)\nUSER root\n" + dl.rstrip("\n") + "\nUSER ${USERNAME}\n"
     outputs.append({"path": ".devcontainer/Dockerfile", "kind": "dockerfile", "text": dockerfile, "rows": ["GEN:.devcontainer/Dockerfile"]})
-    outputs.append({"path": ".devcontainer/install-tools.sh", "kind": "starter", "text": STARTER_INSTALL, "rows": []})
-    outputs.append({"path": ".devcontainer/.gitignore", "kind": "starter", "text": "*.env\ncompose.local.yaml\n", "rows": []})
-    if e["audio"]["enabled"]:
+    for rel, kind in (("install-tools.sh", "starter"), (".gitignore", "starter")):
+        text, mode = template_file(rel)
+        outputs.append({"path": ".devcontainer/" + rel, "kind": kind, "text": text, "rows": [], "mode": mode})
+    if audio_any:
         outputs.append({"path": ".devcontainer/audio/asound.conf", "kind": "recipe", "text": (AUDIO_BRIDGE / "fixtures/recipes/asound.conf").read_text(), "rows": ["CFG:audio.enabled"]})
-    mentries = mcp_entries(e["mcp_servers"], findings, "mcp.servers") if e["mcp_servers"] else None
-    if mentries:
-        outputs.append({"path": ".devcontainer/aibox-migration/managed-entries.json", "kind": "managed-entries", "text": pretty(mentries), "rows": ["CFG:mcp.servers[].name"]})
+    if e["mcp_servers"]:
+        outputs.append({"path": ".devcontainer/aibox-migration/managed-entries.json", "kind": "managed-entries", "text": pretty(mcp_entries(e["mcp_servers"], findings, "mcp.servers")), "rows": ["CFG:mcp.servers[].name"]})
+    gi_text = src.read_optional(".gitignore", ".gitignore", findings)
+    gi_new = None
+    if gi_text is not None:
+        lines = gi_text.split("\n")
+        kept = [l for l in lines if l.strip() not in GITIGNORE_V0_LINES]
+        if kept != lines:
+            gi_new = "\n".join(kept)
+            findings.append(finding("gitignore_changed", "v0 generated-file lines", ".gitignore", "v0:.gitignore"))
+            outputs.append({"path": ".gitignore", "kind": "gitignore", "text": gi_new, "rows": [], "mode": file_mode(src.root / ".gitignore")})
     private = []
     if local_servers:
-        private.append({"path": "private/managed-entries.local.json", "text": pretty(mcp_entries(local_servers, findings, ".aibox-local.toml")), "rows": ["CFG:local.mcp.servers[].name"]})
+        private.append({"path": "private/managed-entries.local.json", "text": pretty(mcp_entries(local_servers, findings, ".aibox-local.toml", "local.")), "rows": ["CFG:local.mcp.servers[].name"]})
     if local_mounts:
-        private.append({"path": "private/local-mounts.json", "text": pretty({"schemaVersion": "aibox.migration-local-mounts/v1", "mounts": [mount_string(v) for v in local_mounts]}), "rows": ["CFG:local.container.extra_volumes[].source"]})
+        pm = [convert_volume(v, compose_project(get(cfg, "container.name", "aibox")), findings, f"local.container.extra_volumes[{i}]") for i, v in enumerate(local_mounts)]
+        private.append({"path": "private/local-mounts.json", "text": pretty({"schemaVersion": "aibox.migration-local-mounts/v1", "mounts": [m for m in pm if m]}), "rows": ["CFG:local.container.extra_volumes[].source"]})
     for ed in env_defs:
         private.append({"path": f"private/export/{ed['environment']}.json", "text": pretty({"schemaVersion": "aibox.migration-export/v1", "environment": ed["environment"], "destination": ed["destination"], "files": ed["files"]}), "rows": ["ENV:.aibox-env/<name>/context"]})
-    # destination state
-    dstate = []
+    # the state of every output in the project
     for o in outputs:
         rel = o["path"]
-        ds = Src(dest, facts)
-        k = ds.kind(rel)
-        parent = Path(rel).parent
-        unsafe = any(ds.kind(str(Path(*Path(rel).parts[:i + 1]))) in ("symlink", "special") for i in range(len(Path(rel).parts) - 1))
+        k = src.kind(rel)
         o["sha256"] = sha(o["text"])
-        o["before"] = sha((dest / rel).read_bytes()) if k == "file" and not unsafe else None
-        if unsafe or k in ("symlink", "special", "dir"):
-            findings.append(finding("destination_unsafe", k if not unsafe else "parent", rel, "dest:" + rel))
+        o.setdefault("mode", "0644")
+        o["before"] = sha(src._open(rel)) if k == "file" else None
+        if k in ("symlink", "special", "dir", "outside"):
+            findings.append(finding("destination_unsafe", k, rel, "dest:" + rel))
             o["action"] = "blocked"
         elif k == "missing":
             o["action"] = "create"
         else:
-            cur_text = (dest / rel).read_text(errors="replace")
-            if sha(cur_text) == o["sha256"]:
+            cur_text = src._open(rel).decode("utf-8", "replace")
+            if o["before"] == o["sha256"]:
                 o["action"] = "unchanged"
-            elif in_place and v0_generated(cur_text) and rel in (".devcontainer/devcontainer.json", ".devcontainer/Dockerfile"):
+            elif o["kind"] == "gitignore" or (v0_generated(cur_text) and rel in (".devcontainer/devcontainer.json", ".devcontainer/Dockerfile")):
                 o["action"] = "replace"
-                findings.append(finding("generated_file_replaced", "v0 header", rel, "v0:" + rel))
+                if o["kind"] != "gitignore":
+                    findings.append(finding("generated_file_replaced", "v0 header", rel, "v0:" + rel))
                 if rel.endswith("devcontainer.json") and edited_definition(cur_text):
                     findings.append(finding("generated_file_edited", "unknown top-level key", rel, "v0:" + rel))
             else:
                 o["action"] = "blocked"
-                findings.append(finding("destination_exists", "not v0-generated" if in_place else "not empty", rel, "dest:" + rel))
-    if not in_place and dest.exists() and any(dest.iterdir()):
-        findings.append(finding("destination_not_empty", "other content", ".", "dest:."))
+                findings.append(finding("destination_exists", "not v0-generated", rel, "dest:" + rel))
+    if any(o["action"] == "replace" for o in outputs) or private:
+        findings.append(finding("backup_may_hold_private_data", "backups and private notes", "state", "plan"))
+    for o in outputs + [{"path": p["path"], "text": p["text"]} for p in private]:
+        if SECRET_VALUE.search(o["text"]):
+            findings.append(finding("secret_in_versioned_config", "last-resort scan of an output", _name(o["path"]), "plan"))
     if len(outputs) > LIMITS["outputs"] or len(findings) > LIMITS["findings"]:
         findings[:] = findings[:LIMITS["findings"] - 1] + [finding("plan_too_large", "limit", None)]
-    for o in outputs:
-        o["mode"] = "0644"
-    findings = dedupe(findings)
     present = sorted(present_ids(cfg, local)) + sorted(set(touched))
-    rows = []
-    for rid in present:
-        r = ROWS[rid]
-        rows.append({"id": rid, "disposition": r["disposition"]})
-    blockers = [f for f in findings if klass(f) == "blocker"]
-    ack = sorted({f["code"] for f in findings if klass(f) == "acknowledge"})
-    body = {
-        "schemaVersion": "aibox.migration-plan/v1", "contract": CONTRACT, "v0Commit": K.COMMIT,
-        "v0": {"configSchema": get(cfg, "aibox.config_schema", "1.0.0"), "apiVersion": cfg.get("apiVersion", "aibox.projectious.work/v1"), "kind": cfg.get("kind", "AiboxProject"),
-               "pinnedVersion": pinned, "imageVersion": e["image_version"], "lockShape": "absent" if lock is None else "flat" if "aibox" not in (lock or {}) else "sectioned"},
-        "source": {"root": display, "files": sorted(src.sources.values(), key=lambda x: x["path"])},
-        "destination": {"root": display if in_place else case.get("destinationDisplay", "/DEST"), "mode": "in_place" if in_place else "new_tree"},
-        "decisions": {**decisions, "digest": sha(canon(decisions))},
-        "home": {"mode": decisions["home"]["mode"], "source": hs_display if hs.startswith(str(root)) else hs, "target": home_path(e["user"]), "user": e["user"],
-                 "present": hscan["present"], "entries": hscan["entries"], "sensitive": hscan["sensitive"], "generated": hscan["generated"], "shadow": hscan["shadow"],
-                 "copy": ({"files": hscan["files"], "bytes": hscan["bytes"], "destination": decisions["home"].get("destination")} if decisions["home"]["mode"] == "copy-with-consent" else None)},
-        "outputs": [{k: v for k, v in o.items() if k != "text"} for o in sorted(outputs, key=lambda x: x["path"])],
-        "privateOutputs": [{"path": p["path"], "sha256": sha(p["text"]), "mode": "0600", "rows": p["rows"]} for p in sorted(private, key=lambda x: x["path"])],
-        "environments": envs,
-        "coverage": {"catalogRows": len(CATALOG["rows"]), "presentRows": len(rows), "byDisposition": {d: sum(1 for r in rows if r["disposition"] == d) for d in K.DISPOSITIONS}, "rows": rows},
-        "findings": findings,
-        "counts": {"blockers": len(blockers), "acknowledgements": len(ack), "create": sum(o["action"] == "create" for o in outputs), "replace": sum(o["action"] == "replace" for o in outputs),
-                   "unchanged": sum(o["action"] == "unchanged" for o in outputs)},
-        "rollback": {"pinnedV0": pinned, "restores": sorted(o["path"] for o in outputs if o["action"] == "replace"), "removes": sorted(o["path"] for o in outputs if o["action"] == "create")},
-        "activation": {"mode": "in_place" if in_place else "new_tree", "steps": STEPS},
-        "confirmation": {"acknowledges": ack},
-    }
-    digest = sha(canon(body))
-    body["confirmation"]["digest"] = digest
-    body["planId"] = "mg-" + digest[7:27]
+    rows = [{"id": rid, "disposition": ROWS[rid]["disposition"]} for rid in present]
+
+    def build(fs):
+        fs = dedupe(fs)
+        blockers = [f for f in fs if klass(f) == "blocker"]
+        ack = sorted({f["code"] for f in fs if klass(f) == "acknowledge"})
+        body = {
+            "schemaVersion": "aibox.migration-plan/v1", "contract": CONTRACT, "v0Commit": K.COMMIT,
+            "v0": {"configSchema": get(cfg, "aibox.config_schema", "1.0.0"), "apiVersion": cfg.get("apiVersion", "aibox.projectious.work/v1"), "kind": cfg.get("kind", "AiboxProject"),
+                   "pinnedVersion": pinned, "imageVersion": e["image_version"], "lockShape": "absent" if lock is None else "flat" if "aibox" not in (lock or {}) else "sectioned"},
+            "source": {"root": display, "files": sorted(src.sources.values(), key=lambda x: x["path"])},
+            "decisions": {**decisions, "digest": sha(canon(decisions))},
+            "home": {"mode": decisions["home"]["mode"], "directory": home_dir, "target": home_path("aibox" if e["user"] == "root" else e["user"]), "user": e["user"], "present": hscan["present"],
+                     "entries": hscan["entries"], "sensitive": hscan["sensitive"], "generated": hscan["generated"], "shadow": hscan["shadow"],
+                     "mounts": [{"entry": m, "readOnly": ro} for m, ro in mounts_default]},
+            "outputs": [{k: v for k, v in o.items() if k != "text"} for o in sorted(outputs, key=lambda x: x["path"])],
+            "privateOutputs": [{"path": p["path"], "sha256": sha(p["text"]), "mode": "0600", "rows": p["rows"]} for p in sorted(private, key=lambda x: x["path"])],
+            "environments": envs,
+            "coverage": {"catalogRows": len(CATALOG["rows"]), "presentRows": len(rows), "byDisposition": {x: sum(1 for r in rows if r["disposition"] == x) for x in K.DISPOSITIONS}, "rows": rows},
+            "findings": fs,
+            "counts": {"blockers": len(blockers), "acknowledgements": len(ack), "create": sum(o["action"] == "create" for o in outputs), "replace": sum(o["action"] == "replace" for o in outputs),
+                       "unchanged": sum(o["action"] == "unchanged" for o in outputs)},
+            "rollback": {"pinnedV0": pinned, "restores": sorted(o["path"] for o in outputs if o["action"] == "replace"), "movesAside": sorted(o["path"] for o in outputs if o["action"] == "create")},
+            "activation": {"steps": STEPS},
+            "confirmation": {"acknowledges": ack},
+        }
+        digest = sha(canon(body))  # `planId` and `confirmation.digest` are not yet members; they are the only two that the digest leaves out
+        body["confirmation"]["digest"] = digest
+        body["planId"] = "mg-" + digest[7:27]
+        return body
+    body = build(findings)
+    other = foreign_open(state, body["planId"])
+    if other:
+        body = build(findings + [finding("migration_in_progress", "open journal of another plan", "state", "runtime")])
     return {"plan": body, "_texts": {o["path"]: o["text"] for o in outputs}, "_private": {p["path"]: p["text"] for p in private}}
 
 
@@ -999,32 +1248,21 @@ def edited_definition(text):
         return True
 
 
-STARTER_INSTALL = "#!/bin/sh\n# Native starter (minimal, harness none): the harness is a Feature in devcontainer.json.\nset -eu\nexit 0\n"
-
-
-def starter_dockerfile(user):
-    return ("# Native starter: this file is project-owned after migration.\n"
-            "FROM debian:trixie-slim@sha256:a99cfc517144bc59b1978475ec53b46ecabec7e43635402ee5b77cc54cd1b20a\n"
-            f"ARG USERNAME={user}\nARG HARNESS=none\n"
-            "COPY install-tools.sh /tmp/install-tools.sh\n"
-            "RUN sh /tmp/install-tools.sh \"$HARNESS\" && rm /tmp/install-tools.sh \\\n"
-            "    && useradd --create-home --uid 1000 --shell /bin/bash \"$USERNAME\"\n"
-            "ENV HOME=/home/${USERNAME}\nUSER ${USERNAME}\nCMD [\"sleep\", \"infinity\"]\n")
-
-
 # ------------------------------------------------------------------ results
-def envelope(op, outcome, plan_doc=None, error=None, request="req-1", activated=False, conflicts=None, manifest=None, evidence=None, effects=None):
+def envelope(op, outcome, plan_doc=None, error=None, request="req-1", activated=False, conflicts=None, manifest=None, evidence=None, changed=None, completed=None, unknown=None):
     base = {"schemaVersion": "aibox.operation-result/v1", "operation": op, "requestId": request, "actors": {"initiator": "cli", "executor": "operator"},
-            "outcome": outcome, "changedResources": [], "warnings": [], "evidence": evidence or []}
+            "outcome": outcome, "changedResources": changed or [], "warnings": [], "evidence": evidence or []}
     if plan_doc:
         base["target"] = {"scope": "operator", "workspaceRoot": plan_doc["source"]["root"]}
         base["inputDigest"] = plan_doc["confirmation"]["digest"]
         base["data"] = {"planId": plan_doc["planId"], "manifest": manifest or f"/STATE/aibox/migrations/{plan_doc['planId']}/manifest.json",
-                        "conflicts": conflicts if conflicts is not None else plan_doc["findings"], "activated": activated}
+                        "conflicts": [timed(f) for f in (conflicts if conflicts is not None else plan_doc["findings"])], "activated": activated}
     if error:
         base["error"] = error
-    if effects:
-        base["completedEffects"], base["unknownEffects"] = effects
+    if completed is not None:
+        base["completedEffects"] = completed
+    if unknown is not None:
+        base["unknownEffects"] = unknown
     return base
 
 
@@ -1034,7 +1272,8 @@ def preview_result(res, js="none"):
     p = res["plan"]
     ev = evidence_lines(p, js)
     if p["counts"]["blockers"]:
-        err = {"code": "migration_conflict", "category": "incompatible", "message": f"The plan has {p['counts']['blockers']} blocking finding(s).", "retryable": False, "nextAction": "edit_configuration"}
+        code = "recovery_required" if any(f["code"] == "migration_in_progress" for f in p["findings"]) else "migration_conflict"
+        err = {"code": code, "category": "incompatible", "message": f"The plan has {p['counts']['blockers']} blocking finding(s).", "retryable": False, "nextAction": "inspect_operation" if code == "recovery_required" else "edit_configuration"}
         return envelope("migrate_preview", "refused", p, err, evidence=ev)
     return envelope("migrate_preview", "succeeded", p, evidence=ev)
 
@@ -1043,10 +1282,11 @@ def evidence_lines(p, js="none"):
     out = [f"output {o['action']} {o['path']} {o['sha256']}" for o in p["outputs"]]
     out += [f"private {o['path']} {o['sha256']}" for o in p["privateOutputs"]]
     out += [f"environment {e['name']} -> {e['definition']}" for e in p["environments"]]
-    out.append(f"home {p['home']['mode']} {p['home']['source']} -> {p['home']['target']}")
+    out.append(f"home {p['home']['mode']} {p['home']['directory']} -> {p['home']['target']}")
     out.append("coverage " + canon(p["coverage"]["byDisposition"]))
     out.append("acknowledges " + ",".join(p["confirmation"]["acknowledges"]))
     out.append("digest " + p["confirmation"]["digest"])
+    out.append("planId " + p["planId"])
     out.append("journal " + js)
     return out[:1000]
 
@@ -1066,8 +1306,64 @@ def exit_class(env):
     return 5
 
 
-# ------------------------------------------------------------------ apply, journal, interruption, rollback
+# ------------------------------------------------------------------ the journal (shared by apply and rollback)
+def jline(rec):
+    body = canon(rec)
+    return f"{len(body.encode())} {zlib.crc32(body.encode()):08x} {body}\n"
+
+
+def parse_jline(line):
+    """The record of one journal line, or None when the line is torn or damaged (length or checksum differ)."""
+    try:
+        n, crc, body = line.rstrip("\n").split(" ", 2)
+        if len(body.encode()) != int(n) or f"{zlib.crc32(body.encode()):08x}" != crc:
+            return None
+        return json.loads(body)
+    except ValueError:
+        return None
+
+
+def read_journal(path):
+    """(records, valid_bytes, damaged): the valid prefix; a torn or damaged last line ends it (`damaged` is True only when a later valid line follows)."""
+    recs, good, damaged = [], 0, False
+    p = Path(path)
+    if not p.is_file():
+        return recs, 0, False
+    data = p.read_bytes()
+    pos = 0
+    for raw in data.split(b"\n")[:-1] if data.endswith(b"\n") else data.split(b"\n"):
+        end = pos + len(raw) + 1
+        rec = parse_jline(raw.decode("utf-8", "replace") + "\n") if end <= len(data) else None
+        if rec is None:
+            if end < len(data) and any(parse_jline(x.decode("utf-8", "replace") + "\n") for x in data[end:].split(b"\n") if x):
+                damaged = True
+            break
+        recs.append(rec)
+        good = end
+        pos = end
+    return recs, good, damaged
+
+
+def segment(recs):
+    """Records since the last `begin`: a plan that was rolled back can be applied again."""
+    idx = [i for i, r in enumerate(recs) if r["event"] == "begin"]
+    return recs[idx[-1]:] if idx else []
+
+
+def journal_state(state, planid):
+    recs, _, damaged = read_journal(Path(state) / "migrations" / planid / "journal.jsonl")
+    ev = [r["event"] for r in segment(recs)]
+    if damaged:
+        return "damaged"
+    if not ev:
+        return "none"
+    last = ev[-1]
+    return "rolled_back" if last == "rollback_done" else "committed" if last == "committed" else "rolling_back" if any(x.startswith("rollback_") for x in ev) else "in_progress"
+
+
+# ------------------------------------------------------------------ evidence helpers
 def tree_hash(root, skip=()):
+    """Files (with their permission bits) and links of a tree; directories are not part of it (the migration never deletes one, so an empty one that it made may remain)."""
     h = hashlib.sha256()
     for p in sorted(Path(root).rglob("*")):
         rel = p.relative_to(root).as_posix()
@@ -1077,319 +1373,4 @@ def tree_hash(root, skip=()):
             h.update(b"L\0" + rel.encode() + b"\0" + os.readlink(p).encode())
         elif p.is_file():
             h.update(b"F\0" + rel.encode() + b"\0" + ("%o" % (p.stat().st_mode & 0o777)).encode() + b"\0" + p.read_bytes())
-        elif p.is_dir():
-            h.update(b"D\0" + rel.encode())
     return h.hexdigest()
-
-
-class Crash(Exception):
-    pass
-
-
-class Run:
-    """One apply/rollback over real directories. `crash_after` counts durable effects; the model dies after that many."""
-
-    def __init__(self, dest, state, pl, texts, private, decisions, crash_after=None, torn=False, real_root=None):
-        self.real_root = real_root
-        self.dest, self.state, self.pl, self.texts, self.private = Path(dest), Path(state), pl, texts, private
-        self.decisions = decisions
-        self.crash_after, self.torn, self.n = crash_after, torn, 0
-        self.mdir = self.state / "migrations" / pl["planId"]
-        self.clock = 0
-
-    def effect(self):
-        if self.crash_after is not None and self.n >= self.crash_after:
-            raise Crash()
-        self.n += 1
-
-    def now(self):
-        self.clock += 1
-        return f"2026-12-20T12:00:{self.clock:02d}Z"
-
-    def write(self, path, data, mode=0o644):
-        self.effect_pre = self.crash_after is not None and self.n >= self.crash_after
-        path.parent.mkdir(parents=True, exist_ok=True)
-        tmp = path.with_name(path.name + ".aibox-tmp")
-        if self.effect_pre:
-            if self.torn:
-                tmp.write_bytes(data[: len(data) // 2])
-            raise Crash()
-        tmp.write_bytes(data)
-        os.chmod(tmp, mode)
-        os.replace(tmp, path)
-        self.n += 1
-
-    def journal(self, event, **kw):
-        if self.crash_after is not None and self.n >= self.crash_after:
-            if self.torn:
-                fd = os.open(self.mdir / "journal.jsonl", os.O_WRONLY | os.O_APPEND | os.O_CREAT, 0o600)
-                with os.fdopen(fd, "ab") as f:
-                    f.write(b'{"seq":')
-            raise Crash()
-        rec = {"seq": len(read_journal(self.mdir / "journal.jsonl")) + 1, "event": event, "at": self.now(), **kw}
-        self.mdir.mkdir(parents=True, exist_ok=True, mode=0o700)
-        fd = os.open(self.mdir / "journal.jsonl", os.O_WRONLY | os.O_APPEND | os.O_CREAT, 0o600)
-        with os.fdopen(fd, "ab") as f:
-            f.write((canon(rec) + "\n").encode())
-            f.flush()
-            os.fsync(f.fileno())
-        self.n += 1
-
-    def records(self):
-        return segment(read_journal(self.mdir / "journal.jsonl"))
-
-    # the effects of apply, in order
-    def apply(self):
-        pl, d = self.pl, self.dest
-        recs = self.records()
-        if recs and recs[-1]["event"] == "rolled_back":
-            recs = []
-        if any(r["event"] == "committed" for r in recs):
-            return "no_change"
-        done = {(r["event"], r.get("path")) for r in recs}
-        if not recs:
-            self.write(self.mdir / "manifest.json", pretty(pl).encode(), 0o600)
-            self.journal("begin", planDigest=pl["confirmation"]["digest"])
-        stage = d / f".aibox-stage-{pl['planId']}"
-        outs = [o for o in pl["outputs"] if o["action"] in ("create", "replace")]
-        for o in outs:
-            if o["action"] == "replace" and ("backup", o["path"]) not in done:
-                data = (d / o["path"]).read_bytes()
-                self.write(self.mdir / "backup" / o["path"], data, 0o600)
-                self.journal("backup", path=o["path"], sha256=sha(data), mode="0%o" % ((d / o["path"]).stat().st_mode & 0o777))
-        for p in pl["privateOutputs"]:
-            if not (self.mdir / p["path"]).is_file():
-                self.write(self.mdir / p["path"], self.private[p["path"]].encode(), 0o600)
-        for o in outs:
-            f = stage / o["path"]
-            if not f.is_file() or sha(f.read_bytes()) != o["sha256"]:
-                self.write(f, self.texts[o["path"]].encode())
-        if ("validated", None) not in done:
-            validate_staged(stage, outs, self.texts)
-            self.journal("validated")
-        if pl["home"]["copy"] and ("home", None) not in done:
-            self.copy_home()
-            self.journal("home", path=None)
-        for o in outs:
-            tgt = d / o["path"]
-            if tgt.is_file() and sha(tgt.read_bytes()) == o["sha256"]:
-                continue
-            self.effect()
-            tgt.parent.mkdir(parents=True, exist_ok=True)
-            os.replace(stage / o["path"], tgt)
-            self.journal("activated", path=o["path"], sha256=o["sha256"])
-        for o in outs:
-            assert sha((d / o["path"]).read_bytes()) == o["sha256"]
-        self.journal("verified")
-        shutil.rmtree(stage, ignore_errors=True)
-        self.journal("committed")
-        return "succeeded"
-
-    def copy_home(self):
-        hm = self.pl["home"]
-        src = Path(hm["source"].replace(self.pl["source"]["root"], str(self.real_root)))
-        dst = Path(hm["copy"]["destination"])
-        gen = {g["path"] for g in hm["generated"] if g["state"] == "unmodified"}
-        for p in sorted(src.rglob("*")):
-            rel = p.relative_to(src).as_posix()
-            if p.is_symlink() or rel in gen or rel == ".ssh" or rel.startswith(".ssh/"):
-                continue
-            if p.is_dir():
-                (dst / rel).mkdir(parents=True, exist_ok=True)
-            elif p.is_file():
-                self.write(dst / rel, p.read_bytes(), p.stat().st_mode & 0o777)
-                assert sha((dst / rel).read_bytes()) == sha(p.read_bytes())
-
-    def rollback(self):
-        pl, d = self.pl, self.dest
-        recs = self.records()
-        if not recs:
-            return {"outcome": "failed", "code": "plan_not_found", "conflicts": []}
-        if any(r["event"] == "rolled_back" for r in recs):
-            return {"outcome": "no_change", "conflicts": []}
-        backups = {r["path"]: r for r in recs if r["event"] == "backup"}
-        conflicts = []
-        committed = any(r["event"] in ("activated", "committed") for r in recs)
-        for o in pl["outputs"]:
-            tgt = d / o["path"]
-            if o["action"] not in ("create", "replace") or not tgt.exists():
-                continue
-            cur = sha(tgt.read_bytes())
-            before = o["before"]
-            if cur not in (o["sha256"], before) and o["path"] not in self.decisions["rollback"]["overwrite"]:
-                conflicts.append(finding("edited_after_migration", "digest differs from plan and backup", o["path"], "dest:" + o["path"]))
-        if conflicts:
-            return {"outcome": "refused", "conflicts": conflicts}
-        for o in pl["outputs"]:
-            tgt = d / o["path"]
-            if o["action"] == "create" and tgt.exists():
-                if sha(tgt.read_bytes()) != o["sha256"]:
-                    self.write(self.mdir / "rollback-saved" / o["path"], tgt.read_bytes(), 0o600)
-                self.effect()
-                tgt.unlink()
-                prune_empty(tgt.parent, d)
-            elif o["action"] == "replace" and o["path"] in backups:
-                cur = sha(tgt.read_bytes())
-                if cur == o["before"]:
-                    continue
-                if cur != o["sha256"]:
-                    self.write(self.mdir / "rollback-saved" / o["path"], tgt.read_bytes(), 0o600)
-                data = (self.mdir / "backup" / o["path"]).read_bytes()
-                self.write(tgt, data, int(backups[o["path"]]["mode"], 8))
-        if pl["home"]["copy"]:
-            dst = Path(pl["home"]["copy"]["destination"])
-            if dst.exists():
-                self.effect()
-                shutil.rmtree(dst)
-        for p in d.glob(".aibox-stage-*"):
-            self.effect()
-            shutil.rmtree(p, ignore_errors=True)
-        for p in list(d.rglob("*.aibox-tmp")):
-            p.unlink()
-        self.journal("rolled_back")
-        return {"outcome": "succeeded", "conflicts": []}
-
-
-def read_journal(path):
-    """The records of a journal; a torn last line (a crash during the append) ends the list."""
-    out = []
-    if Path(path).is_file():
-        for line in Path(path).read_text().splitlines():
-            try:
-                out.append(json.loads(line))
-            except ValueError:
-                break
-    return out
-
-
-def segment(recs):
-    """Records since the last `begin`: a plan that was rolled back can be applied again."""
-    idx = [i for i, r in enumerate(recs) if r["event"] == "begin"]
-    return recs[idx[-1]:] if idx else []
-
-
-def prune_empty(p, stop):
-    while p != stop and p.is_dir() and not any(p.iterdir()):
-        p.rmdir()
-        p = p.parent
-
-
-def validate_staged(stage, outs, texts):
-    for o in outs:
-        if o["kind"] in ("definition",):
-            d = json.loads(texts[o["path"]])
-            errs = list(CUSTOM_V.iter_errors(d["customizations"]["aibox"]))
-            assert not errs, errs[0].message
-            assert "build" in d and "image" not in d
-            assert (stage / o["path"]).is_file()
-    for o in outs:
-        if o["kind"] == "definition":
-            ref = json.loads(texts[o["path"]])["build"]["dockerfile"]
-            base = (stage / o["path"]).parent
-            target = (base / ref)
-            names = {Path(x["path"]).as_posix() for x in outs}
-            assert (target.resolve().relative_to(stage.resolve()).as_posix() in names), "dockerfile reference"
-
-
-def recover_state(dest, state, planid):
-    """The reconcile step before a resume or a rollback: remove torn temporary files; a torn journal line is ignored by records()."""
-    for p in list(Path(dest).rglob("*.aibox-tmp")) + list((Path(state) / "migrations" / planid).rglob("*.aibox-tmp")):
-        p.unlink()
-
-
-# ------------------------------------------------------------------ the operations (apply and rollback requests)
-def journal_state(state, planid):
-    ev = [r["event"] for r in segment(read_journal(Path(state) / "migrations" / planid / "journal.jsonl"))]
-    return "none" if not ev else "rolled_back" if "rolled_back" in ev else "committed" if "committed" in ev else "in_progress"
-
-
-def other_in_progress(state, planid, dest_display):
-    base = Path(state) / "migrations"
-    for d in sorted(base.glob("mg-*")) if base.is_dir() else []:
-        if d.name != planid and journal_state(state, d.name) == "in_progress":
-            m = json.loads((d / "manifest.json").read_text()) if (d / "manifest.json").is_file() else {}
-            if m.get("destination", {}).get("root") == dest_display:
-                return d.name
-    return None
-
-
-def err(code, category, message, next_action, retryable=False):
-    return {"code": code, "category": category, "message": message, "retryable": retryable, "nextAction": next_action}
-
-
-def resume_conflicts(manifest, now, dest):
-    """What a resume must hold: the sources and the content of every output are those of the confirmed plan, every file is in its before or after state."""
-    out = []
-    if manifest["source"]["files"] != now["source"]["files"] or manifest["decisions"] != now["decisions"]:
-        out.append("source")
-    if [(o["path"], o["sha256"]) for o in manifest["outputs"]] != [(o["path"], o["sha256"]) for o in now["outputs"]] or manifest["privateOutputs"] != now["privateOutputs"]:
-        out.append("source")
-    if out:
-        return out
-    for o in manifest["outputs"]:
-        f = Path(dest) / o["path"]
-        cur = sha(f.read_bytes()) if f.is_file() else None
-        if o["action"] in ("create", "replace") and cur not in (o["sha256"], o["before"]):
-            out.append(o["path"])
-    return out
-
-
-def apply_op(root, case, state, digest, planid=None, crash_after=None, torn=False, request="req-2"):
-    """`migrate_apply`: returns (envelope, run or None). A crash raises Crash after the durable effects it counted."""
-    res = plan(root, case)
-    if "error" in res:
-        return envelope("migrate_apply", "failed", error=res["error"], request=request), None
-    p = res["plan"]
-    pid = "mg-" + digest[7:27]
-    if planid is not None and planid != pid:
-        return envelope("migrate_apply", "failed", error=err("plan_not_found", "invalid_input", "No plan with that identifier is recorded for this project.", "inspect_operation"), request=request), None
-    js = journal_state(state, pid)
-    dest = Path(case["destinationDir"]) if p["destination"]["mode"] == "new_tree" else Path(root)
-    if js in ("in_progress", "committed"):
-        manifest = json.loads((Path(state) / "migrations" / pid / "manifest.json").read_text())
-        if js == "committed":
-            bad = [o["path"] for o in manifest["outputs"] if o["action"] in ("create", "replace") and not (dest / o["path"]).is_file() or
-                   o["action"] in ("create", "replace") and sha((dest / o["path"]).read_bytes()) != o["sha256"]]
-            if bad:
-                return envelope("migrate_apply", "refused", manifest, err("migration_conflict", "incompatible", f"{len(bad)} migrated file(s) changed after the migration.", "edit_configuration"), conflicts=[finding("edited_after_migration", "digest differs from plan", x, "dest:" + x) for x in bad], request=request), None
-            return envelope("migrate_apply", "no_change", manifest, activated=True, request=request), None
-        bad = resume_conflicts(manifest, p, dest)
-        if bad == ["source"]:
-            return envelope("migrate_apply", "failed", error=err("input_changed", "invalid_input", "A source file changed since the plan; the plan cannot be resumed.", "retry_with_new_input"), request=request), None
-        if bad:
-            return envelope("migrate_apply", "refused", manifest, err("migration_conflict", "incompatible", f"{len(bad)} file(s) are neither in their before nor in their planned state.", "inspect_operation"), conflicts=[finding("edited_after_migration", "neither before nor planned", x, "dest:" + x) for x in bad], request=request), None
-        run = Run(dest, state, manifest, res["_texts"], res["_private"], manifest["decisions"], crash_after, torn, real_root=root)
-        recover_state(dest, state, pid)
-        run.apply()
-        return envelope("migrate_apply", "succeeded", manifest, activated=True, request=request), run
-    if digest != p["confirmation"]["digest"]:
-        return envelope("migrate_apply", "failed", error=err("input_changed", "invalid_input", "The confirmed digest differs from the plan of the current sources.", "retry_with_new_input"), request=request), None
-    if p["counts"]["blockers"]:
-        return envelope("migrate_apply", "refused", p, err("migration_conflict", "incompatible", f"The plan has {p['counts']['blockers']} blocking finding(s).", "edit_configuration"), request=request), None
-    other = other_in_progress(state, p["planId"], p["destination"]["root"])
-    if other:
-        return envelope("migrate_apply", "refused", p, err("recovery_required", "incompatible", f"Plan {other} is in progress for this destination; resume or roll it back first.", "inspect_operation"), request=request), None
-    if not p["counts"]["create"] and not p["counts"]["replace"] and not p["privateOutputs"] and not p["home"]["copy"]:
-        return envelope("migrate_apply", "no_change", p, activated=True, request=request), None
-    dest.mkdir(parents=True, exist_ok=True)
-    run = Run(dest, state, p, res["_texts"], res["_private"], p["decisions"], crash_after, torn, real_root=root)
-    recover_state(dest, state, p["planId"])
-    run.apply()
-    return envelope("migrate_apply", "succeeded", p, activated=True, request=request), run
-
-
-def rollback_from_manifest(root, state, planid, dest, decisions, crash_after=None, torn=False, request="req-3", real_root=None):
-    mp = Path(state) / "migrations" / planid / "manifest.json"
-    if not mp.is_file():
-        return envelope("migrate_rollback", "failed", error=err("plan_not_found", "invalid_input", "No plan with that identifier is recorded for this project.", "inspect_operation"), request=request), None
-    pl = json.loads(mp.read_text())
-    if journal_state(state, planid) == "none":
-        return envelope("migrate_rollback", "no_change", pl, request=request), None
-    recover_state(dest, state, planid)
-    run = Run(dest, state, pl, {}, {}, decisions, crash_after, torn, real_root=root)
-    r = run.rollback()
-    if r["outcome"] == "refused":
-        return envelope("migrate_rollback", "refused", pl, err("migration_conflict", "incompatible", f"{len(r['conflicts'])} file(s) changed after the migration; nothing was restored.", "edit_configuration"), conflicts=dedupe(r["conflicts"]), request=request), run
-    if r["outcome"] == "no_change":
-        return envelope("migrate_rollback", "no_change", pl, request=request), run
-    return envelope("migrate_rollback", "succeeded", pl, request=request, activated=False), run

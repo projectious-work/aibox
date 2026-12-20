@@ -1,0 +1,1820 @@
+{
+  "c01-minimal": {
+    "outcome": "succeeded",
+    "exit": 0,
+    "planId": "mg-23e2476ff8e7b51c5877",
+    "digest": "sha256:23e2476ff8e7b51c5877c54636ce9887492689935e4a5356f67301cb431c080b",
+    "counts": {
+      "blockers": 0,
+      "acknowledgements": 3,
+      "create": 2,
+      "replace": 3,
+      "unchanged": 0
+    },
+    "blockers": [],
+    "acknowledges": [
+      "backup_may_hold_private_data",
+      "gitignore_changed",
+      "home_credentials_retained"
+    ],
+    "findingsAbout": [],
+    "outputs": {
+      ".devcontainer/.gitignore": "create",
+      ".devcontainer/Dockerfile": "replace",
+      ".devcontainer/devcontainer.json": "replace",
+      ".devcontainer/install-tools.sh": "create",
+      ".gitignore": "replace"
+    }
+  },
+  "c02-full": {
+    "outcome": "succeeded",
+    "exit": 0,
+    "planId": "mg-9ce795d8dfadc359b7e7",
+    "digest": "sha256:9ce795d8dfadc359b7e73ca76f62f0e8d2a1bfea1e72b70f6f69d1f545e1f8bf",
+    "counts": {
+      "blockers": 0,
+      "acknowledgements": 3,
+      "create": 3,
+      "replace": 3,
+      "unchanged": 0
+    },
+    "blockers": [],
+    "acknowledges": [
+      "backup_may_hold_private_data",
+      "gitignore_changed",
+      "home_credentials_retained"
+    ],
+    "findingsAbout": [],
+    "outputs": {
+      ".devcontainer/.gitignore": "create",
+      ".devcontainer/Dockerfile": "replace",
+      ".devcontainer/aibox-migration/managed-entries.json": "create",
+      ".devcontainer/devcontainer.json": "replace",
+      ".devcontainer/install-tools.sh": "create",
+      ".gitignore": "replace"
+    }
+  },
+  "c03-harness-only": {
+    "outcome": "succeeded",
+    "exit": 0,
+    "planId": "mg-606983cdcb089158cb5e",
+    "digest": "sha256:606983cdcb089158cb5eab7b236c4c999a40e248a8612dcf325feaa016ec17dd",
+    "counts": {
+      "blockers": 0,
+      "acknowledgements": 4,
+      "create": 2,
+      "replace": 3,
+      "unchanged": 0
+    },
+    "blockers": [],
+    "acknowledges": [
+      "backup_may_hold_private_data",
+      "gitignore_changed",
+      "home_credentials_retained",
+      "processkit_recommendation"
+    ],
+    "findingsAbout": [],
+    "outputs": {
+      ".devcontainer/.gitignore": "create",
+      ".devcontainer/Dockerfile": "replace",
+      ".devcontainer/devcontainer.json": "replace",
+      ".devcontainer/install-tools.sh": "create",
+      ".gitignore": "replace"
+    }
+  },
+  "c04-processkit": {
+    "outcome": "succeeded",
+    "exit": 0,
+    "planId": "mg-f1b4418a02f14ad3694f",
+    "digest": "sha256:f1b4418a02f14ad3694f19ebe52ddf4b26808188904f23dd21aef1f5d43d9d15",
+    "counts": {
+      "blockers": 0,
+      "acknowledgements": 4,
+      "create": 2,
+      "replace": 3,
+      "unchanged": 0
+    },
+    "blockers": [],
+    "acknowledges": [
+      "backup_may_hold_private_data",
+      "gitignore_changed",
+      "home_credentials_retained",
+      "processkit_recommendation"
+    ],
+    "findingsAbout": [],
+    "outputs": {
+      ".devcontainer/.gitignore": "create",
+      ".devcontainer/Dockerfile": "replace",
+      ".devcontainer/devcontainer.json": "replace",
+      ".devcontainer/install-tools.sh": "create",
+      ".gitignore": "replace"
+    }
+  },
+  "c04b-processkit-owner-reference": {
+    "outcome": "succeeded",
+    "exit": 0,
+    "planId": "mg-b0213f840c4b6395d7d4",
+    "digest": "sha256:b0213f840c4b6395d7d4bd245d0a3dc9912df255c307fe802823bf6ab9e0a8ad",
+    "counts": {
+      "blockers": 0,
+      "acknowledgements": 4,
+      "create": 2,
+      "replace": 3,
+      "unchanged": 0
+    },
+    "blockers": [],
+    "acknowledges": [
+      "backup_may_hold_private_data",
+      "gitignore_changed",
+      "home_credentials_retained",
+      "processkit_recommendation"
+    ],
+    "findingsAbout": [],
+    "outputs": {
+      ".devcontainer/.gitignore": "create",
+      ".devcontainer/Dockerfile": "replace",
+      ".devcontainer/devcontainer.json": "replace",
+      ".devcontainer/install-tools.sh": "create",
+      ".gitignore": "replace"
+    }
+  },
+  "c05-local-overrides": {
+    "outcome": "succeeded",
+    "exit": 0,
+    "planId": "mg-81853a54297016eee981",
+    "digest": "sha256:81853a54297016eee981e41fe946a669005b3803d4651ed725b09612456c5e7f",
+    "counts": {
+      "blockers": 0,
+      "acknowledgements": 6,
+      "create": 2,
+      "replace": 3,
+      "unchanged": 0
+    },
+    "blockers": [],
+    "acknowledges": [
+      "backup_may_hold_private_data",
+      "gitignore_changed",
+      "home_credentials_retained",
+      "local_mcp_manual",
+      "local_mounts_manual",
+      "mcp_env_value_manual"
+    ],
+    "findingsAbout": [],
+    "outputs": {
+      ".devcontainer/.gitignore": "create",
+      ".devcontainer/Dockerfile": "replace",
+      ".devcontainer/devcontainer.json": "replace",
+      ".devcontainer/install-tools.sh": "create",
+      ".gitignore": "replace"
+    }
+  },
+  "c06-modified-generated": {
+    "outcome": "succeeded",
+    "exit": 0,
+    "planId": "mg-488b3ed4811a5e57a176",
+    "digest": "sha256:488b3ed4811a5e57a176b2d5dccf4c041b3633ff1f6b9916dc76ea53e7e7a6ff",
+    "counts": {
+      "blockers": 0,
+      "acknowledgements": 5,
+      "create": 2,
+      "replace": 3,
+      "unchanged": 0
+    },
+    "blockers": [],
+    "acknowledges": [
+      "backup_may_hold_private_data",
+      "compose_override_manual",
+      "generated_file_edited",
+      "gitignore_changed",
+      "home_credentials_retained"
+    ],
+    "findingsAbout": [],
+    "outputs": {
+      ".devcontainer/.gitignore": "create",
+      ".devcontainer/Dockerfile": "replace",
+      ".devcontainer/devcontainer.json": "replace",
+      ".devcontainer/install-tools.sh": "create",
+      ".gitignore": "replace"
+    }
+  },
+  "c07-named-environments": {
+    "outcome": "succeeded",
+    "exit": 0,
+    "planId": "mg-86e0e5fe8e5e8da5cd7d",
+    "digest": "sha256:86e0e5fe8e5e8da5cd7de648e28ac52062059b94350d10e7e309add519c77534",
+    "counts": {
+      "blockers": 0,
+      "acknowledgements": 3,
+      "create": 4,
+      "replace": 3,
+      "unchanged": 0
+    },
+    "blockers": [],
+    "acknowledges": [
+      "backup_may_hold_private_data",
+      "gitignore_changed",
+      "home_credentials_retained"
+    ],
+    "findingsAbout": [],
+    "outputs": {
+      ".devcontainer/.gitignore": "create",
+      ".devcontainer/Dockerfile": "replace",
+      ".devcontainer/devcontainer.json": "replace",
+      ".devcontainer/environments/research-2/devcontainer.json": "create",
+      ".devcontainer/environments/work/devcontainer.json": "create",
+      ".devcontainer/install-tools.sh": "create",
+      ".gitignore": "replace"
+    }
+  },
+  "c08-audio-latex": {
+    "outcome": "succeeded",
+    "exit": 0,
+    "planId": "mg-75865465a5dd815dd73d",
+    "digest": "sha256:75865465a5dd815dd73d4c3306b6b28cdc4caeb927f184c4811a3951e1363e01",
+    "counts": {
+      "blockers": 0,
+      "acknowledgements": 4,
+      "create": 3,
+      "replace": 3,
+      "unchanged": 0
+    },
+    "blockers": [],
+    "acknowledges": [
+      "backup_may_hold_private_data",
+      "gitignore_changed",
+      "home_credentials_retained",
+      "latex_preview_manual"
+    ],
+    "findingsAbout": [],
+    "outputs": {
+      ".devcontainer/.gitignore": "create",
+      ".devcontainer/Dockerfile": "replace",
+      ".devcontainer/audio/asound.conf": "create",
+      ".devcontainer/devcontainer.json": "replace",
+      ".devcontainer/install-tools.sh": "create",
+      ".gitignore": "replace"
+    }
+  },
+  "c09-legacy-aliases": {
+    "outcome": "succeeded",
+    "exit": 0,
+    "planId": "mg-dfca9195c7b1ad39e648",
+    "digest": "sha256:dfca9195c7b1ad39e6489f62becd4823859cc01fab1760002c9ec90fff10c728",
+    "counts": {
+      "blockers": 0,
+      "acknowledgements": 3,
+      "create": 2,
+      "replace": 3,
+      "unchanged": 0
+    },
+    "blockers": [],
+    "acknowledges": [
+      "backup_may_hold_private_data",
+      "gitignore_changed",
+      "home_credentials_retained"
+    ],
+    "findingsAbout": [],
+    "outputs": {
+      ".devcontainer/.gitignore": "create",
+      ".devcontainer/Dockerfile": "replace",
+      ".devcontainer/devcontainer.json": "replace",
+      ".devcontainer/install-tools.sh": "create",
+      ".gitignore": "replace"
+    }
+  },
+  "c10-conflicting-aliases": {
+    "outcome": "refused",
+    "exit": 6,
+    "planId": "mg-0f1dbcb473b773d8238e",
+    "digest": "sha256:0f1dbcb473b773d8238e3263fdcad5dd592c063c2f0ce3fd45b32fd46f8ad5d4",
+    "counts": {
+      "blockers": 2,
+      "acknowledgements": 3,
+      "create": 3,
+      "replace": 3,
+      "unchanged": 0
+    },
+    "blockers": [
+      "conflicting_alias"
+    ],
+    "acknowledges": [
+      "backup_may_hold_private_data",
+      "gitignore_changed",
+      "home_credentials_retained"
+    ],
+    "findingsAbout": [
+      {
+        "code": "conflicting_alias",
+        "path": "aibox.project_name | metadata.name"
+      },
+      {
+        "code": "conflicting_alias",
+        "path": "audio | container.audio"
+      }
+    ],
+    "outputs": {
+      ".devcontainer/.gitignore": "create",
+      ".devcontainer/Dockerfile": "replace",
+      ".devcontainer/audio/asound.conf": "create",
+      ".devcontainer/devcontainer.json": "replace",
+      ".devcontainer/install-tools.sh": "create",
+      ".gitignore": "replace"
+    }
+  },
+  "c11-home-retain-shadow": {
+    "outcome": "succeeded",
+    "exit": 0,
+    "planId": "mg-8bfce07b2053c09e96a6",
+    "digest": "sha256:8bfce07b2053c09e96a6f9f5a6fbccfce3cbb7271cd461f400e2dd5f98cbd063",
+    "counts": {
+      "blockers": 0,
+      "acknowledgements": 4,
+      "create": 2,
+      "replace": 3,
+      "unchanged": 0
+    },
+    "blockers": [],
+    "acknowledges": [
+      "backup_may_hold_private_data",
+      "gitignore_changed",
+      "home_credentials_retained",
+      "home_shadow"
+    ],
+    "findingsAbout": [],
+    "outputs": {
+      ".devcontainer/.gitignore": "create",
+      ".devcontainer/Dockerfile": "replace",
+      ".devcontainer/devcontainer.json": "replace",
+      ".devcontainer/install-tools.sh": "create",
+      ".gitignore": "replace"
+    }
+  },
+  "c12-home-new": {
+    "outcome": "succeeded",
+    "exit": 0,
+    "planId": "mg-2253dbe722c3276cf5c9",
+    "digest": "sha256:2253dbe722c3276cf5c9341e486113d5716b6b33da448c76f5333237d5a0b825",
+    "counts": {
+      "blockers": 0,
+      "acknowledgements": 2,
+      "create": 2,
+      "replace": 3,
+      "unchanged": 0
+    },
+    "blockers": [],
+    "acknowledges": [
+      "backup_may_hold_private_data",
+      "gitignore_changed"
+    ],
+    "findingsAbout": [],
+    "outputs": {
+      ".devcontainer/.gitignore": "create",
+      ".devcontainer/Dockerfile": "replace",
+      ".devcontainer/devcontainer.json": "replace",
+      ".devcontainer/install-tools.sh": "create",
+      ".gitignore": "replace"
+    }
+  },
+  "c15-generated-clients": {
+    "outcome": "succeeded",
+    "exit": 0,
+    "planId": "mg-1af8d61fffe880897aaf",
+    "digest": "sha256:1af8d61fffe880897aaf1c2bd1f7047ed4d185a2cbff5107c38f958cb880beef",
+    "counts": {
+      "blockers": 0,
+      "acknowledgements": 3,
+      "create": 2,
+      "replace": 3,
+      "unchanged": 0
+    },
+    "blockers": [],
+    "acknowledges": [
+      "backup_may_hold_private_data",
+      "gitignore_changed",
+      "home_credentials_retained"
+    ],
+    "findingsAbout": [],
+    "outputs": {
+      ".devcontainer/.gitignore": "create",
+      ".devcontainer/Dockerfile": "replace",
+      ".devcontainer/devcontainer.json": "replace",
+      ".devcontainer/install-tools.sh": "create",
+      ".gitignore": "replace"
+    }
+  },
+  "c16-legacy-flat-lock": {
+    "outcome": "succeeded",
+    "exit": 0,
+    "planId": "mg-eb2251219a4f910c9c74",
+    "digest": "sha256:eb2251219a4f910c9c7480d5874324cc3365425bb5a70ebb302b4fccf0b8d30e",
+    "counts": {
+      "blockers": 0,
+      "acknowledgements": 4,
+      "create": 2,
+      "replace": 3,
+      "unchanged": 0
+    },
+    "blockers": [],
+    "acknowledges": [
+      "backup_may_hold_private_data",
+      "gitignore_changed",
+      "home_credentials_retained",
+      "processkit_recommendation"
+    ],
+    "findingsAbout": [],
+    "outputs": {
+      ".devcontainer/.gitignore": "create",
+      ".devcontainer/Dockerfile": "replace",
+      ".devcontainer/devcontainer.json": "replace",
+      ".devcontainer/install-tools.sh": "create",
+      ".gitignore": "replace"
+    }
+  },
+  "c17-all-tools": {
+    "outcome": "succeeded",
+    "exit": 0,
+    "planId": "mg-639e7192f7e930c98bdb",
+    "digest": "sha256:639e7192f7e930c98bdbe71f36bf3de5e6d78df9ecdf2740226136a98468f019",
+    "counts": {
+      "blockers": 0,
+      "acknowledgements": 3,
+      "create": 4,
+      "replace": 1,
+      "unchanged": 0
+    },
+    "blockers": [],
+    "acknowledges": [
+      "backup_may_hold_private_data",
+      "gitignore_changed",
+      "tool_removed"
+    ],
+    "findingsAbout": [],
+    "outputs": {
+      ".devcontainer/.gitignore": "create",
+      ".devcontainer/Dockerfile": "create",
+      ".devcontainer/devcontainer.json": "create",
+      ".devcontainer/install-tools.sh": "create",
+      ".gitignore": "replace"
+    }
+  },
+  "b01-malformed-toml": {
+    "outcome": "refused",
+    "exit": 6,
+    "planId": "mg-c98ac47f049bafe2ec9b",
+    "digest": "sha256:c98ac47f049bafe2ec9b22bc4abc911be5daea0ce1b3f01079a2b9fd13b74c69",
+    "counts": {
+      "blockers": 1,
+      "acknowledgements": 3,
+      "create": 2,
+      "replace": 3,
+      "unchanged": 0
+    },
+    "blockers": [
+      "source_unparsable"
+    ],
+    "acknowledges": [
+      "backup_may_hold_private_data",
+      "gitignore_changed",
+      "home_credentials_retained"
+    ],
+    "findingsAbout": [
+      {
+        "code": "source_unparsable",
+        "path": "aibox.toml:1"
+      }
+    ],
+    "outputs": {
+      ".devcontainer/.gitignore": "create",
+      ".devcontainer/Dockerfile": "replace",
+      ".devcontainer/devcontainer.json": "replace",
+      ".devcontainer/install-tools.sh": "create",
+      ".gitignore": "replace"
+    }
+  },
+  "b02-unknown-keys": {
+    "outcome": "refused",
+    "exit": 6,
+    "planId": "mg-155653b4a156c74f19d0",
+    "digest": "sha256:155653b4a156c74f19d0e944350d9c46184cecdd9232213c7164d14dfcd4e236",
+    "counts": {
+      "blockers": 2,
+      "acknowledgements": 3,
+      "create": 2,
+      "replace": 3,
+      "unchanged": 0
+    },
+    "blockers": [
+      "unknown_key"
+    ],
+    "acknowledges": [
+      "backup_may_hold_private_data",
+      "gitignore_changed",
+      "home_credentials_retained"
+    ],
+    "findingsAbout": [
+      {
+        "code": "unknown_key",
+        "path": "container.hostnme"
+      },
+      {
+        "code": "unknown_key",
+        "path": "telemetry"
+      }
+    ],
+    "outputs": {
+      ".devcontainer/.gitignore": "create",
+      ".devcontainer/Dockerfile": "replace",
+      ".devcontainer/devcontainer.json": "replace",
+      ".devcontainer/install-tools.sh": "create",
+      ".gitignore": "replace"
+    }
+  },
+  "b03-secret-in-team-env": {
+    "outcome": "succeeded",
+    "exit": 0,
+    "planId": "mg-9ec44e13195f68f5d129",
+    "digest": "sha256:9ec44e13195f68f5d12945b2fac9adee86255d08e8779204ae1f47e8715ab9cd",
+    "counts": {
+      "blockers": 0,
+      "acknowledgements": 4,
+      "create": 2,
+      "replace": 3,
+      "unchanged": 0
+    },
+    "blockers": [],
+    "acknowledges": [
+      "backup_may_hold_private_data",
+      "gitignore_changed",
+      "home_credentials_retained",
+      "secret_not_written"
+    ],
+    "findingsAbout": [
+      {
+        "code": "secret_not_written",
+        "path": "container.environment.GITHUB_TOKEN"
+      }
+    ],
+    "outputs": {
+      ".devcontainer/.gitignore": "create",
+      ".devcontainer/Dockerfile": "replace",
+      ".devcontainer/devcontainer.json": "replace",
+      ".devcontainer/install-tools.sh": "create",
+      ".gitignore": "replace"
+    }
+  },
+  "b04-foreign-definition": {
+    "outcome": "refused",
+    "exit": 6,
+    "planId": "mg-53f1add15d21f07c8de3",
+    "digest": "sha256:53f1add15d21f07c8de3b1439b6472413cff814bfa0e57f90d35649a7c89f4cf",
+    "counts": {
+      "blockers": 1,
+      "acknowledgements": 3,
+      "create": 2,
+      "replace": 2,
+      "unchanged": 0
+    },
+    "blockers": [
+      "destination_exists"
+    ],
+    "acknowledges": [
+      "backup_may_hold_private_data",
+      "gitignore_changed",
+      "home_credentials_retained"
+    ],
+    "findingsAbout": [
+      {
+        "code": "destination_exists",
+        "path": ".devcontainer/devcontainer.json"
+      }
+    ],
+    "outputs": {
+      ".devcontainer/.gitignore": "create",
+      ".devcontainer/Dockerfile": "replace",
+      ".devcontainer/devcontainer.json": "blocked",
+      ".devcontainer/install-tools.sh": "create",
+      ".gitignore": "replace"
+    }
+  },
+  "b05-unsupported-v0": {
+    "outcome": "failed",
+    "exit": 4,
+    "error": "unsupported_v0_version"
+  },
+  "b06-symlink": {
+    "outcome": "refused",
+    "exit": 6,
+    "planId": "mg-dee8846cf6253bfc1dfd",
+    "digest": "sha256:dee8846cf6253bfc1dfd294ef331df83f03e3889dd4350874d7c5bcfb4197024",
+    "counts": {
+      "blockers": 1,
+      "acknowledgements": 3,
+      "create": 2,
+      "replace": 3,
+      "unchanged": 0
+    },
+    "blockers": [
+      "source_symlink"
+    ],
+    "acknowledges": [
+      "backup_may_hold_private_data",
+      "gitignore_changed",
+      "home_credentials_retained"
+    ],
+    "findingsAbout": [
+      {
+        "code": "source_symlink",
+        "path": ".aibox-local.toml"
+      }
+    ],
+    "outputs": {
+      ".devcontainer/.gitignore": "create",
+      ".devcontainer/Dockerfile": "replace",
+      ".devcontainer/devcontainer.json": "replace",
+      ".devcontainer/install-tools.sh": "create",
+      ".gitignore": "replace"
+    }
+  },
+  "b07-special-file": {
+    "outcome": "refused",
+    "exit": 6,
+    "planId": "mg-e1b854623a6c4372edf2",
+    "digest": "sha256:e1b854623a6c4372edf2ccb4c07a12deb15d839718759c25ec7ac9cc8e44c00e",
+    "counts": {
+      "blockers": 1,
+      "acknowledgements": 4,
+      "create": 2,
+      "replace": 3,
+      "unchanged": 0
+    },
+    "blockers": [
+      "source_special_file"
+    ],
+    "acknowledges": [
+      "backup_may_hold_private_data",
+      "gitignore_changed",
+      "home_credentials_retained",
+      "v0_version_unknown"
+    ],
+    "findingsAbout": [
+      {
+        "code": "source_special_file",
+        "path": "aibox.lock"
+      }
+    ],
+    "outputs": {
+      ".devcontainer/.gitignore": "create",
+      ".devcontainer/Dockerfile": "replace",
+      ".devcontainer/devcontainer.json": "replace",
+      ".devcontainer/install-tools.sh": "create",
+      ".gitignore": "replace"
+    }
+  },
+  "b08-foreign-owner": {
+    "outcome": "refused",
+    "exit": 6,
+    "planId": "mg-9d1b09ddcb3aec98635c",
+    "digest": "sha256:9d1b09ddcb3aec98635ca522994cdbe17e87e3482fa71b607a60182f1f1fa205",
+    "counts": {
+      "blockers": 1,
+      "acknowledgements": 3,
+      "create": 2,
+      "replace": 3,
+      "unchanged": 0
+    },
+    "blockers": [
+      "source_foreign_owner"
+    ],
+    "acknowledges": [
+      "backup_may_hold_private_data",
+      "gitignore_changed",
+      "home_credentials_retained"
+    ],
+    "findingsAbout": [
+      {
+        "code": "source_foreign_owner",
+        "path": "aibox.toml"
+      }
+    ],
+    "outputs": {
+      ".devcontainer/.gitignore": "create",
+      ".devcontainer/Dockerfile": "replace",
+      ".devcontainer/devcontainer.json": "replace",
+      ".devcontainer/install-tools.sh": "create",
+      ".gitignore": "replace"
+    }
+  },
+  "b09-not-v0": {
+    "outcome": "failed",
+    "exit": 2,
+    "error": "not_a_v0_project"
+  },
+  "b10-local-env-not-ignored": {
+    "outcome": "refused",
+    "exit": 6,
+    "planId": "mg-3e4eba9cf3f156b9ef8f",
+    "digest": "sha256:3e4eba9cf3f156b9ef8f2e4e240b556f69b526fc2e24e0372582a4afb74a3f58",
+    "counts": {
+      "blockers": 1,
+      "acknowledgements": 3,
+      "create": 2,
+      "replace": 3,
+      "unchanged": 0
+    },
+    "blockers": [
+      "local_env_not_ignored"
+    ],
+    "acknowledges": [
+      "backup_may_hold_private_data",
+      "gitignore_changed",
+      "home_credentials_retained"
+    ],
+    "findingsAbout": [
+      {
+        "code": "local_env_not_ignored",
+        "path": "container.paths.local_env"
+      }
+    ],
+    "outputs": {
+      ".devcontainer/.gitignore": "create",
+      ".devcontainer/Dockerfile": "replace",
+      ".devcontainer/devcontainer.json": "replace",
+      ".devcontainer/install-tools.sh": "create",
+      ".gitignore": "replace"
+    }
+  },
+  "b11-invalid-value": {
+    "outcome": "refused",
+    "exit": 6,
+    "planId": "mg-74c5d4c40723b9c6454a",
+    "digest": "sha256:74c5d4c40723b9c6454a8e6f595af351801eb078016b947037e49ad355b2f7f4",
+    "counts": {
+      "blockers": 2,
+      "acknowledgements": 3,
+      "create": 2,
+      "replace": 3,
+      "unchanged": 0
+    },
+    "blockers": [
+      "invalid_value"
+    ],
+    "acknowledges": [
+      "backup_may_hold_private_data",
+      "gitignore_changed",
+      "home_credentials_retained"
+    ],
+    "findingsAbout": [
+      {
+        "code": "invalid_value",
+        "path": "customization.layout"
+      },
+      {
+        "code": "invalid_value",
+        "path": "customization.theme"
+      }
+    ],
+    "outputs": {
+      ".devcontainer/.gitignore": "create",
+      ".devcontainer/Dockerfile": "replace",
+      ".devcontainer/devcontainer.json": "replace",
+      ".devcontainer/install-tools.sh": "create",
+      ".gitignore": "replace"
+    }
+  },
+  "b12-environment-collision": {
+    "outcome": "refused",
+    "exit": 6,
+    "planId": "mg-e6a0400134516a8a6e24",
+    "digest": "sha256:e6a0400134516a8a6e24d0662d6da5d3cdb34fc28bac35e15c3089d86acfcd44",
+    "counts": {
+      "blockers": 1,
+      "acknowledgements": 3,
+      "create": 2,
+      "replace": 3,
+      "unchanged": 0
+    },
+    "blockers": [
+      "environment_name_collision"
+    ],
+    "acknowledges": [
+      "backup_may_hold_private_data",
+      "gitignore_changed",
+      "home_credentials_retained"
+    ],
+    "findingsAbout": [
+      {
+        "code": "environment_name_collision",
+        "path": ".aibox-env/Work_1 | .aibox-env/work-1"
+      }
+    ],
+    "outputs": {
+      ".devcontainer/.gitignore": "create",
+      ".devcontainer/Dockerfile": "replace",
+      ".devcontainer/devcontainer.json": "replace",
+      ".devcontainer/install-tools.sh": "create",
+      ".gitignore": "replace"
+    }
+  },
+  "b17-bad-decisions": {
+    "outcome": "refused",
+    "exit": 6,
+    "planId": "mg-e307e65893c6199b5548",
+    "digest": "sha256:e307e65893c6199b5548792d0d694b44605e2ef52d870d2abecdef9494040f0f",
+    "counts": {
+      "blockers": 1,
+      "acknowledgements": 3,
+      "create": 2,
+      "replace": 3,
+      "unchanged": 0
+    },
+    "blockers": [
+      "decisions_invalid"
+    ],
+    "acknowledges": [
+      "backup_may_hold_private_data",
+      "gitignore_changed",
+      "home_credentials_retained"
+    ],
+    "findingsAbout": [
+      {
+        "code": "decisions_invalid",
+        "path": "decisions"
+      }
+    ],
+    "outputs": {
+      ".devcontainer/.gitignore": "create",
+      ".devcontainer/Dockerfile": "replace",
+      ".devcontainer/devcontainer.json": "replace",
+      ".devcontainer/install-tools.sh": "create",
+      ".gitignore": "replace"
+    }
+  },
+  "b18-home-symlink": {
+    "outcome": "refused",
+    "exit": 6,
+    "planId": "mg-1eea9adbfc5980dccdda",
+    "digest": "sha256:1eea9adbfc5980dccdda08f726a39948e12f92577887f27e2eabe82cd5b53810",
+    "counts": {
+      "blockers": 1,
+      "acknowledgements": 2,
+      "create": 2,
+      "replace": 3,
+      "unchanged": 0
+    },
+    "blockers": [
+      "home_unsafe"
+    ],
+    "acknowledges": [
+      "backup_may_hold_private_data",
+      "gitignore_changed"
+    ],
+    "findingsAbout": [
+      {
+        "code": "home_unsafe",
+        "path": ".aibox-home"
+      }
+    ],
+    "outputs": {
+      ".devcontainer/.gitignore": "create",
+      ".devcontainer/Dockerfile": "replace",
+      ".devcontainer/devcontainer.json": "replace",
+      ".devcontainer/install-tools.sh": "create",
+      ".gitignore": "replace"
+    }
+  },
+  "c18-home-absent": {
+    "outcome": "succeeded",
+    "exit": 0,
+    "planId": "mg-6514c804a0b79da8ef4c",
+    "digest": "sha256:6514c804a0b79da8ef4c4713acd01628f42a4f314ccf104b53321c3fd597c695",
+    "counts": {
+      "blockers": 0,
+      "acknowledgements": 2,
+      "create": 2,
+      "replace": 3,
+      "unchanged": 0
+    },
+    "blockers": [],
+    "acknowledges": [
+      "backup_may_hold_private_data",
+      "gitignore_changed"
+    ],
+    "findingsAbout": [],
+    "outputs": {
+      ".devcontainer/.gitignore": "create",
+      ".devcontainer/Dockerfile": "replace",
+      ".devcontainer/devcontainer.json": "replace",
+      ".devcontainer/install-tools.sh": "create",
+      ".gitignore": "replace"
+    }
+  },
+  "b19-secret-mcp-env": {
+    "outcome": "succeeded",
+    "exit": 0,
+    "planId": "mg-449923f6e3bdde8337b0",
+    "digest": "sha256:449923f6e3bdde8337b0d0eb2ad952695591e4931fa90560b108d0f50cefcd7a",
+    "counts": {
+      "blockers": 0,
+      "acknowledgements": 4,
+      "create": 3,
+      "replace": 3,
+      "unchanged": 0
+    },
+    "blockers": [],
+    "acknowledges": [
+      "backup_may_hold_private_data",
+      "gitignore_changed",
+      "home_credentials_retained",
+      "mcp_env_value_manual"
+    ],
+    "findingsAbout": [
+      {
+        "code": "mcp_env_value_manual",
+        "path": "mcp.servers.svc.env"
+      }
+    ],
+    "outputs": {
+      ".devcontainer/.gitignore": "create",
+      ".devcontainer/Dockerfile": "replace",
+      ".devcontainer/aibox-migration/managed-entries.json": "create",
+      ".devcontainer/devcontainer.json": "replace",
+      ".devcontainer/install-tools.sh": "create",
+      ".gitignore": "replace"
+    }
+  },
+  "b20-source-too-large": {
+    "outcome": "refused",
+    "exit": 6,
+    "planId": "mg-430c74937b2f0c7deec9",
+    "digest": "sha256:430c74937b2f0c7deec9fcbb04e1918b3673fa07a6949f7a6979f253139f866f",
+    "counts": {
+      "blockers": 1,
+      "acknowledgements": 4,
+      "create": 2,
+      "replace": 3,
+      "unchanged": 0
+    },
+    "blockers": [
+      "source_too_large"
+    ],
+    "acknowledges": [
+      "backup_may_hold_private_data",
+      "gitignore_changed",
+      "home_credentials_retained",
+      "v0_version_unknown"
+    ],
+    "findingsAbout": [
+      {
+        "code": "source_too_large",
+        "path": "aibox.lock"
+      }
+    ],
+    "outputs": {
+      ".devcontainer/.gitignore": "create",
+      ".devcontainer/Dockerfile": "replace",
+      ".devcontainer/devcontainer.json": "replace",
+      ".devcontainer/install-tools.sh": "create",
+      ".gitignore": "replace"
+    }
+  },
+  "b21-too-many-environments": {
+    "outcome": "refused",
+    "exit": 6,
+    "planId": "mg-5e716d36169c42f6d731",
+    "digest": "sha256:5e716d36169c42f6d731f7c68c2bf95a7d8f4fd3868fb4363952c44da19d72ed",
+    "counts": {
+      "blockers": 1,
+      "acknowledgements": 3,
+      "create": 2,
+      "replace": 3,
+      "unchanged": 0
+    },
+    "blockers": [
+      "plan_too_large"
+    ],
+    "acknowledges": [
+      "backup_may_hold_private_data",
+      "gitignore_changed",
+      "home_credentials_retained"
+    ],
+    "findingsAbout": [
+      {
+        "code": "plan_too_large",
+        "path": ".aibox-env"
+      }
+    ],
+    "outputs": {
+      ".devcontainer/.gitignore": "create",
+      ".devcontainer/Dockerfile": "replace",
+      ".devcontainer/devcontainer.json": "replace",
+      ".devcontainer/install-tools.sh": "create",
+      ".gitignore": "replace"
+    }
+  },
+  "b22-environment-name-invalid": {
+    "outcome": "refused",
+    "exit": 6,
+    "planId": "mg-85a6212ce147d9b597f8",
+    "digest": "sha256:85a6212ce147d9b597f8e7eef1e82b89f9e264603075f6917d75a74bf920b0b9",
+    "counts": {
+      "blockers": 1,
+      "acknowledgements": 3,
+      "create": 2,
+      "replace": 3,
+      "unchanged": 0
+    },
+    "blockers": [
+      "environment_name_invalid"
+    ],
+    "acknowledges": [
+      "backup_may_hold_private_data",
+      "gitignore_changed",
+      "home_credentials_retained"
+    ],
+    "findingsAbout": [
+      {
+        "code": "environment_name_invalid",
+        "path": "<invalid-name>"
+      }
+    ],
+    "outputs": {
+      ".devcontainer/.gitignore": "create",
+      ".devcontainer/Dockerfile": "replace",
+      ".devcontainer/devcontainer.json": "replace",
+      ".devcontainer/install-tools.sh": "create",
+      ".gitignore": "replace"
+    }
+  },
+  "b23-unsupported-output-path": {
+    "outcome": "refused",
+    "exit": 6,
+    "planId": "mg-dc04deb2fe7c65507b8c",
+    "digest": "sha256:dc04deb2fe7c65507b8c7c8e4778f2d0cf82c4026f3d7ec0bdf6bcacbeee21ce",
+    "counts": {
+      "blockers": 1,
+      "acknowledgements": 3,
+      "create": 2,
+      "replace": 3,
+      "unchanged": 0
+    },
+    "blockers": [
+      "unsupported_output_path"
+    ],
+    "acknowledges": [
+      "backup_may_hold_private_data",
+      "gitignore_changed",
+      "home_credentials_retained"
+    ],
+    "findingsAbout": [
+      {
+        "code": "unsupported_output_path",
+        "path": "container.paths.dockerfile"
+      }
+    ],
+    "outputs": {
+      ".devcontainer/.gitignore": "create",
+      ".devcontainer/Dockerfile": "replace",
+      ".devcontainer/devcontainer.json": "replace",
+      ".devcontainer/install-tools.sh": "create",
+      ".gitignore": "replace"
+    }
+  },
+  "b24-managed-entry-invalid": {
+    "outcome": "refused",
+    "exit": 6,
+    "planId": "mg-73405ef1a31af0a27cc6",
+    "digest": "sha256:73405ef1a31af0a27cc6f19b0687ee8f498e2c3bd3027cac1713328bb708d09f",
+    "counts": {
+      "blockers": 1,
+      "acknowledgements": 3,
+      "create": 3,
+      "replace": 3,
+      "unchanged": 0
+    },
+    "blockers": [
+      "managed_entries_invalid"
+    ],
+    "acknowledges": [
+      "backup_may_hold_private_data",
+      "gitignore_changed",
+      "home_credentials_retained"
+    ],
+    "findingsAbout": [
+      {
+        "code": "managed_entries_invalid",
+        "path": "mcp.servers"
+      }
+    ],
+    "outputs": {
+      ".devcontainer/.gitignore": "create",
+      ".devcontainer/Dockerfile": "replace",
+      ".devcontainer/aibox-migration/managed-entries.json": "create",
+      ".devcontainer/devcontainer.json": "replace",
+      ".devcontainer/install-tools.sh": "create",
+      ".gitignore": "replace"
+    }
+  },
+  "b25-destination-symlink": {
+    "outcome": "refused",
+    "exit": 6,
+    "planId": "mg-c390a670c9cd3e9acd67",
+    "digest": "sha256:c390a670c9cd3e9acd674b2e7ef1c9d661693b2d2c41147dcae6e829bfdd6953",
+    "counts": {
+      "blockers": 4,
+      "acknowledgements": 4,
+      "create": 0,
+      "replace": 1,
+      "unchanged": 0
+    },
+    "blockers": [
+      "destination_unsafe"
+    ],
+    "acknowledges": [
+      "backup_may_hold_private_data",
+      "gitignore_changed",
+      "home_credentials_retained",
+      "input_not_read"
+    ],
+    "findingsAbout": [
+      {
+        "code": "destination_unsafe",
+        "path": ".devcontainer/.gitignore"
+      },
+      {
+        "code": "destination_unsafe",
+        "path": ".devcontainer/Dockerfile"
+      },
+      {
+        "code": "destination_unsafe",
+        "path": ".devcontainer/devcontainer.json"
+      },
+      {
+        "code": "destination_unsafe",
+        "path": ".devcontainer/install-tools.sh"
+      }
+    ],
+    "outputs": {
+      ".devcontainer/.gitignore": "blocked",
+      ".devcontainer/Dockerfile": "blocked",
+      ".devcontainer/devcontainer.json": "blocked",
+      ".devcontainer/install-tools.sh": "blocked",
+      ".gitignore": "replace"
+    }
+  },
+  "c19-version-mapping": {
+    "outcome": "succeeded",
+    "exit": 0,
+    "planId": "mg-4d7d4d468b7df6554b42",
+    "digest": "sha256:4d7d4d468b7df6554b420d6e871c543d41f3c92fda9730f86112148ce7b264fc",
+    "counts": {
+      "blockers": 0,
+      "acknowledgements": 3,
+      "create": 2,
+      "replace": 3,
+      "unchanged": 0
+    },
+    "blockers": [],
+    "acknowledges": [
+      "backup_may_hold_private_data",
+      "gitignore_changed",
+      "home_credentials_retained"
+    ],
+    "findingsAbout": [
+      {
+        "code": "tool_version_mapped",
+        "path": "ADDON:ai-codex/codex"
+      },
+      {
+        "code": "tool_version_mapped",
+        "path": "ADDON:node/node"
+      },
+      {
+        "code": "tool_version_mapped",
+        "path": "ADDON:node/pnpm"
+      },
+      {
+        "code": "tool_version_mapped",
+        "path": "ADDON:python/python"
+      },
+      {
+        "code": "tool_version_mapped",
+        "path": "ADDON:python/uv"
+      },
+      {
+        "code": "tool_version_mapped",
+        "path": "ADDON:rust/rustc"
+      }
+    ],
+    "outputs": {
+      ".devcontainer/.gitignore": "create",
+      ".devcontainer/Dockerfile": "replace",
+      ".devcontainer/devcontainer.json": "replace",
+      ".devcontainer/install-tools.sh": "create",
+      ".gitignore": "replace"
+    }
+  },
+  "c20-secrets-everywhere": {
+    "outcome": "succeeded",
+    "exit": 0,
+    "planId": "mg-5760009416664fd6bb04",
+    "digest": "sha256:5760009416664fd6bb041f4dfcf81c02eff7a55cc22c0dd137d255fbae28a1cb",
+    "counts": {
+      "blockers": 0,
+      "acknowledgements": 5,
+      "create": 3,
+      "replace": 3,
+      "unchanged": 0
+    },
+    "blockers": [],
+    "acknowledges": [
+      "backup_may_hold_private_data",
+      "gitignore_changed",
+      "home_credentials_retained",
+      "mcp_env_value_manual",
+      "secret_not_written"
+    ],
+    "findingsAbout": [
+      {
+        "code": "mcp_env_value_manual",
+        "path": "mcp.servers.ok.env"
+      },
+      {
+        "code": "secret_not_written",
+        "path": "container.environment.DATABASE_URL"
+      },
+      {
+        "code": "secret_not_written",
+        "path": "container.lifecycle.post_create_command"
+      },
+      {
+        "code": "secret_not_written",
+        "path": "container.paths.dockerfile_local"
+      },
+      {
+        "code": "secret_not_written",
+        "path": "mcp.servers.svc"
+      }
+    ],
+    "outputs": {
+      ".devcontainer/.gitignore": "create",
+      ".devcontainer/Dockerfile": "replace",
+      ".devcontainer/aibox-migration/managed-entries.json": "create",
+      ".devcontainer/devcontainer.json": "replace",
+      ".devcontainer/install-tools.sh": "create",
+      ".gitignore": "replace"
+    }
+  },
+  "c21-volumes-and-variables": {
+    "outcome": "succeeded",
+    "exit": 0,
+    "planId": "mg-4494e75463675cea0539",
+    "digest": "sha256:4494e75463675cea0539d6958b7dca1a945bbfa28ab0b95732a1ab035dea8d78",
+    "counts": {
+      "blockers": 0,
+      "acknowledgements": 5,
+      "create": 2,
+      "replace": 3,
+      "unchanged": 0
+    },
+    "blockers": [],
+    "acknowledges": [
+      "backup_may_hold_private_data",
+      "env_interpolation_manual",
+      "gitignore_changed",
+      "home_credentials_retained",
+      "volume_manual"
+    ],
+    "findingsAbout": [
+      {
+        "code": "env_interpolation_manual",
+        "path": "container.environment.FALLBACK"
+      },
+      {
+        "code": "volume_manual",
+        "path": "container.extra_volumes[1]"
+      }
+    ],
+    "outputs": {
+      ".devcontainer/.gitignore": "create",
+      ".devcontainer/Dockerfile": "replace",
+      ".devcontainer/devcontainer.json": "replace",
+      ".devcontainer/install-tools.sh": "create",
+      ".gitignore": "replace"
+    }
+  },
+  "c22-personal-override-wins": {
+    "outcome": "succeeded",
+    "exit": 0,
+    "planId": "mg-07d8fc489151697d103a",
+    "digest": "sha256:07d8fc489151697d103af61c1336f5c85032e30dddb484c1ff658f53081ef799",
+    "counts": {
+      "blockers": 0,
+      "acknowledgements": 3,
+      "create": 2,
+      "replace": 3,
+      "unchanged": 0
+    },
+    "blockers": [],
+    "acknowledges": [
+      "backup_may_hold_private_data",
+      "gitignore_changed",
+      "home_credentials_retained"
+    ],
+    "findingsAbout": [
+      {
+        "code": "personal_override_wins",
+        "path": "container.environment.APP_ENV"
+      }
+    ],
+    "outputs": {
+      ".devcontainer/.gitignore": "create",
+      ".devcontainer/Dockerfile": "replace",
+      ".devcontainer/devcontainer.json": "replace",
+      ".devcontainer/install-tools.sh": "create",
+      ".gitignore": "replace"
+    }
+  },
+  "c23-root-user-and-layers": {
+    "outcome": "succeeded",
+    "exit": 0,
+    "planId": "mg-26d837c9a6c70f68ca8d",
+    "digest": "sha256:26d837c9a6c70f68ca8d1c35e3254d9b9658e03a0a11edb3ec379ac36a83a8b0",
+    "counts": {
+      "blockers": 0,
+      "acknowledgements": 4,
+      "create": 2,
+      "replace": 3,
+      "unchanged": 0
+    },
+    "blockers": [],
+    "acknowledges": [
+      "backup_may_hold_private_data",
+      "gitignore_changed",
+      "home_credentials_retained",
+      "root_user_manual"
+    ],
+    "findingsAbout": [
+      {
+        "code": "root_user_manual",
+        "path": "container.user"
+      }
+    ],
+    "outputs": {
+      ".devcontainer/.gitignore": "create",
+      ".devcontainer/Dockerfile": "replace",
+      ".devcontainer/devcontainer.json": "replace",
+      ".devcontainer/install-tools.sh": "create",
+      ".gitignore": "replace"
+    }
+  },
+  "c24-profile-and-install-false": {
+    "outcome": "succeeded",
+    "exit": 0,
+    "planId": "mg-9d93c6ff931eff33c818",
+    "digest": "sha256:9d93c6ff931eff33c81882ed279eebb720b61cca32bfa04202c7d741fda1cca4",
+    "counts": {
+      "blockers": 0,
+      "acknowledgements": 3,
+      "create": 2,
+      "replace": 3,
+      "unchanged": 0
+    },
+    "blockers": [],
+    "acknowledges": [
+      "backup_may_hold_private_data",
+      "gitignore_changed",
+      "home_credentials_retained"
+    ],
+    "findingsAbout": [
+      {
+        "code": "harness_install_false",
+        "path": "ai.harnesses.claude.install"
+      },
+      {
+        "code": "profile_headless_runner",
+        "path": "aibox.profile"
+      }
+    ],
+    "outputs": {
+      ".devcontainer/.gitignore": "create",
+      ".devcontainer/Dockerfile": "replace",
+      ".devcontainer/devcontainer.json": "replace",
+      ".devcontainer/install-tools.sh": "create",
+      ".gitignore": "replace"
+    }
+  },
+  "c25-environment-transforms": {
+    "outcome": "succeeded",
+    "exit": 0,
+    "planId": "mg-3dc32561f29998b24d04",
+    "digest": "sha256:3dc32561f29998b24d0444c5d2a2174dfc579b81eecf3cc3b22e036eb6aae3e8",
+    "counts": {
+      "blockers": 0,
+      "acknowledgements": 7,
+      "create": 5,
+      "replace": 3,
+      "unchanged": 0
+    },
+    "blockers": [],
+    "acknowledges": [
+      "backup_may_hold_private_data",
+      "environment_stale",
+      "gitignore_changed",
+      "home_credentials_retained",
+      "mcp_env_value_manual",
+      "root_user_manual",
+      "secret_not_written"
+    ],
+    "findingsAbout": [
+      {
+        "code": "environment_stale",
+        "path": ".aibox-env/ops"
+      },
+      {
+        "code": "mcp_env_value_manual",
+        "path": "env.ops.mcp.servers.ops.env"
+      },
+      {
+        "code": "root_user_manual",
+        "path": ".aibox-env/ops"
+      },
+      {
+        "code": "secret_not_written",
+        "path": "env.ops.container.environment.OPS_TOKEN"
+      }
+    ],
+    "outputs": {
+      ".devcontainer/.gitignore": "create",
+      ".devcontainer/Dockerfile": "replace",
+      ".devcontainer/aibox-migration/managed-entries.ops.json": "create",
+      ".devcontainer/audio/asound.conf": "create",
+      ".devcontainer/devcontainer.json": "replace",
+      ".devcontainer/environments/ops/devcontainer.json": "create",
+      ".devcontainer/install-tools.sh": "create",
+      ".gitignore": "replace"
+    }
+  },
+  "b27-environment-invalid-theme": {
+    "outcome": "refused",
+    "exit": 6,
+    "planId": "mg-fa932498d47ea3dd37cd",
+    "digest": "sha256:fa932498d47ea3dd37cd3658c5476ddd674e23828fc5d069e838aa93fa2951e4",
+    "counts": {
+      "blockers": 1,
+      "acknowledgements": 7,
+      "create": 5,
+      "replace": 3,
+      "unchanged": 0
+    },
+    "blockers": [
+      "invalid_value"
+    ],
+    "acknowledges": [
+      "backup_may_hold_private_data",
+      "environment_stale",
+      "gitignore_changed",
+      "home_credentials_retained",
+      "mcp_env_value_manual",
+      "root_user_manual",
+      "secret_not_written"
+    ],
+    "findingsAbout": [
+      {
+        "code": "invalid_value",
+        "path": "env.ops.customization.theme"
+      }
+    ],
+    "outputs": {
+      ".devcontainer/.gitignore": "create",
+      ".devcontainer/Dockerfile": "replace",
+      ".devcontainer/aibox-migration/managed-entries.ops.json": "create",
+      ".devcontainer/audio/asound.conf": "create",
+      ".devcontainer/devcontainer.json": "replace",
+      ".devcontainer/environments/ops/devcontainer.json": "create",
+      ".devcontainer/install-tools.sh": "create",
+      ".gitignore": "replace"
+    }
+  },
+  "c26-paths-outside-the-project": {
+    "outcome": "succeeded",
+    "exit": 0,
+    "planId": "mg-885367a0e43b6ccf1e37",
+    "digest": "sha256:885367a0e43b6ccf1e373df8b8a904f7f3969b46b00efdddbefc5a00c52cf13b",
+    "counts": {
+      "blockers": 0,
+      "acknowledgements": 4,
+      "create": 3,
+      "replace": 3,
+      "unchanged": 0
+    },
+    "blockers": [],
+    "acknowledges": [
+      "backup_may_hold_private_data",
+      "gitignore_changed",
+      "home_credentials_retained",
+      "input_not_read"
+    ],
+    "findingsAbout": [
+      {
+        "code": "input_not_read",
+        "path": ".aibox-env/work/context"
+      },
+      {
+        "code": "input_not_read",
+        "path": "container.paths.docker_compose_override"
+      },
+      {
+        "code": "input_not_read",
+        "path": "container.paths.dockerfile_local"
+      }
+    ],
+    "outputs": {
+      ".devcontainer/.gitignore": "create",
+      ".devcontainer/Dockerfile": "replace",
+      ".devcontainer/devcontainer.json": "replace",
+      ".devcontainer/environments/work/devcontainer.json": "create",
+      ".devcontainer/install-tools.sh": "create",
+      ".gitignore": "replace"
+    }
+  },
+  "c27-legacy-home-directory": {
+    "outcome": "succeeded",
+    "exit": 0,
+    "planId": "mg-d6299ae982fe5f8ffe73",
+    "digest": "sha256:d6299ae982fe5f8ffe7374ff5cf6628cbbafa546ac08aa7d0b5fc350996da334",
+    "counts": {
+      "blockers": 0,
+      "acknowledgements": 3,
+      "create": 2,
+      "replace": 3,
+      "unchanged": 0
+    },
+    "blockers": [],
+    "acknowledges": [
+      "backup_may_hold_private_data",
+      "gitignore_changed",
+      "home_credentials_retained"
+    ],
+    "findingsAbout": [],
+    "outputs": {
+      ".devcontainer/.gitignore": "create",
+      ".devcontainer/Dockerfile": "replace",
+      ".devcontainer/devcontainer.json": "replace",
+      ".devcontainer/install-tools.sh": "create",
+      ".gitignore": "replace"
+    }
+  },
+  "c28-atomic-group-and-mistral": {
+    "outcome": "succeeded",
+    "exit": 0,
+    "planId": "mg-0d85d837c01aa94b4a4e",
+    "digest": "sha256:0d85d837c01aa94b4a4e5f6401d389d9ee0a1c12edc6f32fbadaf92e5a7c5e9a",
+    "counts": {
+      "blockers": 0,
+      "acknowledgements": 5,
+      "create": 2,
+      "replace": 3,
+      "unchanged": 0
+    },
+    "blockers": [],
+    "acknowledges": [
+      "backup_may_hold_private_data",
+      "gitignore_changed",
+      "harness_mistral_manual",
+      "home_credentials_retained",
+      "tool_group_atomic"
+    ],
+    "findingsAbout": [
+      {
+        "code": "harness_mistral_manual",
+        "path": "ai.harnesses"
+      },
+      {
+        "code": "tool_group_atomic",
+        "path": "ADDON:supply-chain/cosign"
+      },
+      {
+        "code": "tool_group_atomic",
+        "path": "ADDON:supply-chain/gitleaks"
+      },
+      {
+        "code": "tool_group_atomic",
+        "path": "ADDON:supply-chain/grype"
+      },
+      {
+        "code": "tool_group_atomic",
+        "path": "ADDON:supply-chain/osv-scanner"
+      }
+    ],
+    "outputs": {
+      ".devcontainer/.gitignore": "create",
+      ".devcontainer/Dockerfile": "replace",
+      ".devcontainer/devcontainer.json": "replace",
+      ".devcontainer/install-tools.sh": "create",
+      ".gitignore": "replace"
+    }
+  },
+  "b28-source-unreadable": {
+    "outcome": "refused",
+    "exit": 6,
+    "planId": "mg-8ac4ac414c661335c8bd",
+    "digest": "sha256:8ac4ac414c661335c8bd3a6fbc8ee3719f347890b5d130018c1a25f7eaadfa1c",
+    "counts": {
+      "blockers": 1,
+      "acknowledgements": 3,
+      "create": 2,
+      "replace": 3,
+      "unchanged": 0
+    },
+    "blockers": [
+      "source_unreadable"
+    ],
+    "acknowledges": [
+      "backup_may_hold_private_data",
+      "gitignore_changed",
+      "home_credentials_retained"
+    ],
+    "findingsAbout": [
+      {
+        "code": "source_unreadable",
+        "path": ".aibox-local.toml"
+      }
+    ],
+    "outputs": {
+      ".devcontainer/.gitignore": "create",
+      ".devcontainer/Dockerfile": "replace",
+      ".devcontainer/devcontainer.json": "replace",
+      ".devcontainer/install-tools.sh": "create",
+      ".gitignore": "replace"
+    }
+  },
+  "b29-secret-last-resort": {
+    "outcome": "refused",
+    "exit": 6,
+    "planId": "mg-5a9a182fb94952f024e3",
+    "digest": "sha256:5a9a182fb94952f024e37847a317f7c573074478b705f4baab2ad01230468150",
+    "counts": {
+      "blockers": 1,
+      "acknowledgements": 3,
+      "create": 2,
+      "replace": 3,
+      "unchanged": 0
+    },
+    "blockers": [
+      "secret_in_versioned_config"
+    ],
+    "acknowledges": [
+      "backup_may_hold_private_data",
+      "gitignore_changed",
+      "home_credentials_retained"
+    ],
+    "findingsAbout": [
+      {
+        "code": "secret_in_versioned_config",
+        "path": ".devcontainer/devcontainer.json"
+      }
+    ],
+    "outputs": {
+      ".devcontainer/.gitignore": "create",
+      ".devcontainer/Dockerfile": "replace",
+      ".devcontainer/devcontainer.json": "replace",
+      ".devcontainer/install-tools.sh": "create",
+      ".gitignore": "replace"
+    }
+  },
+  "c30-real-init-minimal": {
+    "outcome": "succeeded",
+    "exit": 0,
+    "planId": "mg-6e25cf3604e112d4f5da",
+    "digest": "sha256:6e25cf3604e112d4f5daeb65e0d50d28f0a4bb3d683c372b2fc7bcc72050adf5",
+    "counts": {
+      "blockers": 0,
+      "acknowledgements": 7,
+      "create": 2,
+      "replace": 3,
+      "unchanged": 0
+    },
+    "blockers": [],
+    "acknowledges": [
+      "authority_request",
+      "backup_may_hold_private_data",
+      "compose_override_manual",
+      "credential_helper_manual",
+      "gitignore_changed",
+      "latex_preview_manual",
+      "processkit_recommendation"
+    ],
+    "findingsAbout": [],
+    "outputs": {
+      ".devcontainer/.gitignore": "create",
+      ".devcontainer/Dockerfile": "replace",
+      ".devcontainer/devcontainer.json": "replace",
+      ".devcontainer/install-tools.sh": "create",
+      ".gitignore": "replace"
+    }
+  },
+  "c31-real-init-rich": {
+    "outcome": "succeeded",
+    "exit": 0,
+    "planId": "mg-1ccd82eecff7fb559e2b",
+    "digest": "sha256:1ccd82eecff7fb559e2bbe53baf72c4099834e8a709c03c774671be74f0d481a",
+    "counts": {
+      "blockers": 0,
+      "acknowledgements": 7,
+      "create": 2,
+      "replace": 3,
+      "unchanged": 0
+    },
+    "blockers": [],
+    "acknowledges": [
+      "authority_request",
+      "backup_may_hold_private_data",
+      "compose_override_manual",
+      "credential_helper_manual",
+      "gitignore_changed",
+      "latex_preview_manual",
+      "processkit_recommendation"
+    ],
+    "findingsAbout": [],
+    "outputs": {
+      ".devcontainer/.gitignore": "create",
+      ".devcontainer/Dockerfile": "replace",
+      ".devcontainer/devcontainer.json": "replace",
+      ".devcontainer/install-tools.sh": "create",
+      ".gitignore": "replace"
+    }
+  },
+  "c32-repo-aibox": {
+    "outcome": "succeeded",
+    "exit": 0,
+    "planId": "mg-fe248174445f59e5fe78",
+    "digest": "sha256:fe248174445f59e5fe7816a790dbf7f4c912b73ee9d5e1e72707ae5cc234da0a",
+    "counts": {
+      "blockers": 0,
+      "acknowledgements": 7,
+      "create": 5,
+      "replace": 1,
+      "unchanged": 0
+    },
+    "blockers": [],
+    "acknowledges": [
+      "authority_request",
+      "backup_may_hold_private_data",
+      "credential_helper_manual",
+      "gitignore_changed",
+      "latex_preview_manual",
+      "processkit_recommendation",
+      "tool_removed"
+    ],
+    "findingsAbout": [],
+    "outputs": {
+      ".devcontainer/.gitignore": "create",
+      ".devcontainer/Dockerfile": "create",
+      ".devcontainer/audio/asound.conf": "create",
+      ".devcontainer/devcontainer.json": "create",
+      ".devcontainer/install-tools.sh": "create",
+      ".gitignore": "replace"
+    }
+  },
+  "c14-sweep": {
+    "outcome": "refused",
+    "exit": 6,
+    "planId": "mg-e99f023bcd8d198dc8e3",
+    "digest": "sha256:e99f023bcd8d198dc8e394302f5e1c8943beb63a30cd6ef45c2524e06b8d4840",
+    "counts": {
+      "blockers": 8,
+      "acknowledgements": 11,
+      "create": 6,
+      "replace": 1,
+      "unchanged": 0
+    },
+    "blockers": [
+      "invalid_value",
+      "local_env_not_ignored",
+      "unsupported_output_path"
+    ],
+    "acknowledges": [
+      "authority_request",
+      "backup_may_hold_private_data",
+      "credential_helper_manual",
+      "gateway_manual",
+      "gitignore_changed",
+      "latex_preview_manual",
+      "local_mcp_manual",
+      "local_mounts_manual",
+      "mcp_env_value_manual",
+      "processkit_recommendation",
+      "purge_not_carried"
+    ],
+    "findingsAbout": [],
+    "outputs": {
+      ".devcontainer/.gitignore": "create",
+      ".devcontainer/Dockerfile": "create",
+      ".devcontainer/aibox-migration/managed-entries.json": "create",
+      ".devcontainer/audio/asound.conf": "create",
+      ".devcontainer/devcontainer.json": "create",
+      ".devcontainer/install-tools.sh": "create",
+      ".gitignore": "replace"
+    }
+  }
+}

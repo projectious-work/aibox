@@ -1,6 +1,8 @@
 {
   "schemaVersion": "aibox.migration-coverage/v1",
-  "unexercised": [],
+  "unexercised": [
+    "HOME:.root"
+  ],
   "byKind": {
     "addon": {
       "rows": 98,
@@ -23,7 +25,7 @@
       "exercised": 12
     },
     "home": {
-      "rows": 22,
+      "rows": 23,
       "exercised": 22
     },
     "layout": {
@@ -52,11 +54,16 @@
       "c02-full"
     ],
     "CFG:addons.{addon}.tools.{key}.enabled": [
-      "c02-full"
+      "c02-full",
+      "c19-version-mapping",
+      "c28-atomic-group-and-mistral",
+      "c32-repo-aibox"
     ],
     "CFG:addons.{addon}.tools.{key}.version": [
-      "b14-tool-version",
-      "c02-full"
+      "c02-full",
+      "c19-version-mapping",
+      "c31-real-init-rich",
+      "c32-repo-aibox"
     ],
     "CFG:agents.canonical": [
       "c14-sweep"
@@ -65,10 +72,16 @@
       "c14-sweep"
     ],
     "CFG:ai.agents.canonical": [
-      "c14-sweep"
+      "c14-sweep",
+      "c30-real-init-minimal",
+      "c31-real-init-rich",
+      "c32-repo-aibox"
     ],
     "CFG:ai.agents.provider_mode": [
-      "c14-sweep"
+      "c14-sweep",
+      "c30-real-init-minimal",
+      "c31-real-init-rich",
+      "c32-repo-aibox"
     ],
     "CFG:ai.execution.{harness}.approval": [
       "c14-sweep"
@@ -80,13 +93,22 @@
       "c14-sweep"
     ],
     "CFG:ai.execution.approval": [
-      "c14-sweep"
+      "c14-sweep",
+      "c30-real-init-minimal",
+      "c31-real-init-rich",
+      "c32-repo-aibox"
     ],
     "CFG:ai.execution.filesystem": [
-      "c14-sweep"
+      "c14-sweep",
+      "c30-real-init-minimal",
+      "c31-real-init-rich",
+      "c32-repo-aibox"
     ],
     "CFG:ai.execution.network": [
-      "c14-sweep"
+      "c14-sweep",
+      "c30-real-init-minimal",
+      "c31-real-init-rich",
+      "c32-repo-aibox"
     ],
     "CFG:ai.harness_order": [
       "c02-full",
@@ -116,19 +138,40 @@
       "c03-harness-only",
       "c09-legacy-aliases",
       "c14-sweep",
-      "c15-generated-clients"
+      "c15-generated-clients",
+      "c19-version-mapping",
+      "c23-root-user-and-layers",
+      "c24-profile-and-install-false",
+      "c28-atomic-group-and-mistral",
+      "c30-real-init-minimal",
+      "c31-real-init-rich",
+      "c32-repo-aibox"
     ],
     "CFG:ai.harnesses[].enabled": [
-      "c02-full"
+      "c02-full",
+      "c24-profile-and-install-false"
     ],
     "CFG:ai.harnesses[].harness": [
-      "c02-full"
+      "c02-full",
+      "c19-version-mapping",
+      "c24-profile-and-install-false",
+      "c30-real-init-minimal",
+      "c31-real-init-rich",
+      "c32-repo-aibox"
     ],
     "CFG:ai.harnesses[].install": [
-      "c02-full"
+      "c02-full",
+      "c19-version-mapping",
+      "c24-profile-and-install-false",
+      "c30-real-init-minimal",
+      "c31-real-init-rich",
+      "c32-repo-aibox"
     ],
     "CFG:ai.harnesses[].version": [
-      "c02-full"
+      "c02-full",
+      "c19-version-mapping",
+      "c24-profile-and-install-false",
+      "c32-repo-aibox"
     ],
     "CFG:ai.mcp.gateway.host": [
       "c14-sweep"
@@ -179,7 +222,10 @@
       "c14-sweep"
     ],
     "CFG:ai.model_providers": [
-      "c14-sweep"
+      "c14-sweep",
+      "c30-real-init-minimal",
+      "c31-real-init-rich",
+      "c32-repo-aibox"
     ],
     "CFG:ai.providers": [
       "c09-legacy-aliases",
@@ -194,12 +240,8 @@
       "b10-local-env-not-ignored",
       "b11-invalid-value",
       "b12-environment-collision",
-      "b13-destination-not-empty",
-      "b14-tool-version",
-      "b15-copy-running",
-      "b16-copy-no-engine",
       "b17-bad-decisions",
-      "b18-home-absent",
+      "b18-home-symlink",
       "b19-secret-mcp-env",
       "b20-source-too-large",
       "b21-too-many-environments",
@@ -207,7 +249,9 @@
       "b23-unsupported-output-path",
       "b24-managed-entry-invalid",
       "b25-destination-symlink",
-      "b26-home-too-large",
+      "b27-environment-invalid-theme",
+      "b28-source-unreadable",
+      "b29-secret-last-resort",
       "c01-minimal",
       "c02-full",
       "c03-harness-only",
@@ -221,11 +265,21 @@
       "c10-conflicting-aliases",
       "c11-home-retain-shadow",
       "c12-home-new",
-      "c13-home-copy",
       "c14-sweep",
       "c15-generated-clients",
       "c16-legacy-flat-lock",
-      "c17-all-tools"
+      "c17-all-tools",
+      "c18-home-absent",
+      "c19-version-mapping",
+      "c20-secrets-everywhere",
+      "c21-volumes-and-variables",
+      "c22-personal-override-wins",
+      "c23-root-user-and-layers",
+      "c24-profile-and-install-false",
+      "c25-environment-transforms",
+      "c26-paths-outside-the-project",
+      "c27-legacy-home-directory",
+      "c28-atomic-group-and-mistral"
     ],
     "CFG:aibox.config_schema": [
       "b02-unknown-keys",
@@ -236,12 +290,8 @@
       "b10-local-env-not-ignored",
       "b11-invalid-value",
       "b12-environment-collision",
-      "b13-destination-not-empty",
-      "b14-tool-version",
-      "b15-copy-running",
-      "b16-copy-no-engine",
       "b17-bad-decisions",
-      "b18-home-absent",
+      "b18-home-symlink",
       "b19-secret-mcp-env",
       "b20-source-too-large",
       "b21-too-many-environments",
@@ -249,7 +299,9 @@
       "b23-unsupported-output-path",
       "b24-managed-entry-invalid",
       "b25-destination-symlink",
-      "b26-home-too-large",
+      "b27-environment-invalid-theme",
+      "b28-source-unreadable",
+      "b29-secret-last-resort",
       "c01-minimal",
       "c02-full",
       "c03-harness-only",
@@ -263,11 +315,21 @@
       "c10-conflicting-aliases",
       "c11-home-retain-shadow",
       "c12-home-new",
-      "c13-home-copy",
       "c14-sweep",
       "c15-generated-clients",
       "c16-legacy-flat-lock",
-      "c17-all-tools"
+      "c17-all-tools",
+      "c18-home-absent",
+      "c19-version-mapping",
+      "c20-secrets-everywhere",
+      "c21-volumes-and-variables",
+      "c22-personal-override-wins",
+      "c23-root-user-and-layers",
+      "c24-profile-and-install-false",
+      "c25-environment-transforms",
+      "c26-paths-outside-the-project",
+      "c27-legacy-home-directory",
+      "c28-atomic-group-and-mistral"
     ],
     "CFG:aibox.profile": [
       "b02-unknown-keys",
@@ -278,12 +340,8 @@
       "b10-local-env-not-ignored",
       "b11-invalid-value",
       "b12-environment-collision",
-      "b13-destination-not-empty",
-      "b14-tool-version",
-      "b15-copy-running",
-      "b16-copy-no-engine",
       "b17-bad-decisions",
-      "b18-home-absent",
+      "b18-home-symlink",
       "b19-secret-mcp-env",
       "b20-source-too-large",
       "b21-too-many-environments",
@@ -291,7 +349,9 @@
       "b23-unsupported-output-path",
       "b24-managed-entry-invalid",
       "b25-destination-symlink",
-      "b26-home-too-large",
+      "b27-environment-invalid-theme",
+      "b28-source-unreadable",
+      "b29-secret-last-resort",
       "c01-minimal",
       "c02-full",
       "c03-harness-only",
@@ -305,11 +365,24 @@
       "c10-conflicting-aliases",
       "c11-home-retain-shadow",
       "c12-home-new",
-      "c13-home-copy",
       "c14-sweep",
       "c15-generated-clients",
       "c16-legacy-flat-lock",
-      "c17-all-tools"
+      "c17-all-tools",
+      "c18-home-absent",
+      "c19-version-mapping",
+      "c20-secrets-everywhere",
+      "c21-volumes-and-variables",
+      "c22-personal-override-wins",
+      "c23-root-user-and-layers",
+      "c24-profile-and-install-false",
+      "c25-environment-transforms",
+      "c26-paths-outside-the-project",
+      "c27-legacy-home-directory",
+      "c28-atomic-group-and-mistral",
+      "c30-real-init-minimal",
+      "c31-real-init-rich",
+      "c32-repo-aibox"
     ],
     "CFG:aibox.project_name": [
       "b02-unknown-keys",
@@ -320,12 +393,8 @@
       "b10-local-env-not-ignored",
       "b11-invalid-value",
       "b12-environment-collision",
-      "b13-destination-not-empty",
-      "b14-tool-version",
-      "b15-copy-running",
-      "b16-copy-no-engine",
       "b17-bad-decisions",
-      "b18-home-absent",
+      "b18-home-symlink",
       "b19-secret-mcp-env",
       "b20-source-too-large",
       "b21-too-many-environments",
@@ -333,7 +402,9 @@
       "b23-unsupported-output-path",
       "b24-managed-entry-invalid",
       "b25-destination-symlink",
-      "b26-home-too-large",
+      "b27-environment-invalid-theme",
+      "b28-source-unreadable",
+      "b29-secret-last-resort",
       "c01-minimal",
       "c02-full",
       "c03-harness-only",
@@ -346,17 +417,33 @@
       "c10-conflicting-aliases",
       "c11-home-retain-shadow",
       "c12-home-new",
-      "c13-home-copy",
       "c14-sweep",
       "c15-generated-clients",
       "c16-legacy-flat-lock",
-      "c17-all-tools"
+      "c17-all-tools",
+      "c18-home-absent",
+      "c19-version-mapping",
+      "c20-secrets-everywhere",
+      "c21-volumes-and-variables",
+      "c22-personal-override-wins",
+      "c23-root-user-and-layers",
+      "c24-profile-and-install-false",
+      "c25-environment-transforms",
+      "c26-paths-outside-the-project",
+      "c27-legacy-home-directory",
+      "c28-atomic-group-and-mistral",
+      "c30-real-init-minimal",
+      "c31-real-init-rich",
+      "c32-repo-aibox"
     ],
     "CFG:aibox.version": [
       "c14-sweep"
     ],
     "CFG:apiVersion": [
-      "c14-sweep"
+      "c14-sweep",
+      "c30-real-init-minimal",
+      "c31-real-init-rich",
+      "c32-repo-aibox"
     ],
     "CFG:apply.preserve_disabled_harness_state": [
       "c14-sweep"
@@ -365,19 +452,31 @@
       "c14-sweep"
     ],
     "CFG:audio.backend": [
-      "c14-sweep"
+      "c14-sweep",
+      "c30-real-init-minimal",
+      "c31-real-init-rich",
+      "c32-repo-aibox"
     ],
     "CFG:audio.enabled": [
+      "b27-environment-invalid-theme",
       "c08-audio-latex",
       "c10-conflicting-aliases",
-      "c14-sweep"
+      "c14-sweep",
+      "c25-environment-transforms",
+      "c30-real-init-minimal",
+      "c31-real-init-rich",
+      "c32-repo-aibox"
     ],
     "CFG:audio.install": [
-      "c14-sweep"
+      "c14-sweep",
+      "c30-real-init-minimal",
+      "c31-real-init-rich",
+      "c32-repo-aibox"
     ],
     "CFG:audio.pulse_server": [
       "c08-audio-latex",
-      "c14-sweep"
+      "c14-sweep",
+      "c32-repo-aibox"
     ],
     "CFG:container.audio.backend": [
       "c14-sweep"
@@ -398,29 +497,45 @@
       "c02-full",
       "c05-local-overrides",
       "c07-named-environments",
-      "c14-sweep"
+      "c14-sweep",
+      "c20-secrets-everywhere",
+      "c21-volumes-and-variables",
+      "c22-personal-override-wins"
     ],
     "CFG:container.extra_volumes[].read_only": [
       "c02-full",
-      "c14-sweep"
+      "c14-sweep",
+      "c21-volumes-and-variables"
     ],
     "CFG:container.extra_volumes[].source": [
       "c02-full",
-      "c14-sweep"
+      "c14-sweep",
+      "c21-volumes-and-variables"
     ],
     "CFG:container.extra_volumes[].target": [
       "c02-full",
-      "c14-sweep"
+      "c14-sweep",
+      "c21-volumes-and-variables"
     ],
     "CFG:container.hostname": [
+      "b29-secret-last-resort",
       "c02-full",
-      "c14-sweep"
+      "c14-sweep",
+      "c30-real-init-minimal",
+      "c31-real-init-rich",
+      "c32-repo-aibox"
     ],
     "CFG:container.image.base": [
-      "c14-sweep"
+      "c14-sweep",
+      "c30-real-init-minimal",
+      "c31-real-init-rich",
+      "c32-repo-aibox"
     ],
     "CFG:container.image.version": [
-      "c14-sweep"
+      "c14-sweep",
+      "c30-real-init-minimal",
+      "c31-real-init-rich",
+      "c32-repo-aibox"
     ],
     "CFG:container.keepalive": [
       "c02-full",
@@ -436,30 +551,55 @@
       "c14-sweep"
     ],
     "CFG:container.name": [
-      "c14-sweep"
+      "c14-sweep",
+      "c21-volumes-and-variables",
+      "c30-real-init-minimal",
+      "c31-real-init-rich",
+      "c32-repo-aibox"
     ],
     "CFG:container.paths.devcontainer_json": [
-      "c14-sweep"
+      "c14-sweep",
+      "c30-real-init-minimal",
+      "c31-real-init-rich",
+      "c32-repo-aibox"
     ],
     "CFG:container.paths.docker_compose": [
-      "c14-sweep"
+      "c14-sweep",
+      "c30-real-init-minimal",
+      "c31-real-init-rich",
+      "c32-repo-aibox"
     ],
     "CFG:container.paths.docker_compose_override": [
-      "c14-sweep"
+      "c14-sweep",
+      "c26-paths-outside-the-project",
+      "c30-real-init-minimal",
+      "c31-real-init-rich",
+      "c32-repo-aibox"
     ],
     "CFG:container.paths.dockerfile": [
       "b23-unsupported-output-path",
-      "c14-sweep"
+      "c14-sweep",
+      "c30-real-init-minimal",
+      "c31-real-init-rich",
+      "c32-repo-aibox"
     ],
     "CFG:container.paths.dockerfile_local": [
-      "c14-sweep"
+      "c14-sweep",
+      "c26-paths-outside-the-project",
+      "c30-real-init-minimal",
+      "c31-real-init-rich",
+      "c32-repo-aibox"
     ],
     "CFG:container.paths.local_env": [
-      "c14-sweep"
+      "c14-sweep",
+      "c30-real-init-minimal",
+      "c31-real-init-rich",
+      "c32-repo-aibox"
     ],
     "CFG:container.post_create_command": [
       "c02-full",
-      "c14-sweep"
+      "c14-sweep",
+      "c20-secrets-everywhere"
     ],
     "CFG:container.resource_thresholds.memory_mib_warn": [
       "c02-full",
@@ -477,13 +617,20 @@
     ],
     "CFG:container.user": [
       "c02-full",
-      "c14-sweep"
+      "c14-sweep",
+      "c23-root-user-and-layers",
+      "c30-real-init-minimal",
+      "c31-real-init-rich",
+      "c32-repo-aibox"
     ],
     "CFG:context.mode": [
       "c03-harness-only",
       "c04-processkit",
       "c04b-processkit-owner-reference",
-      "c14-sweep"
+      "c14-sweep",
+      "c30-real-init-minimal",
+      "c31-real-init-rich",
+      "c32-repo-aibox"
     ],
     "CFG:context.packages": [
       "c04-processkit",
@@ -495,29 +642,47 @@
     ],
     "CFG:customization.emphasis": [
       "c02-full",
-      "c14-sweep"
+      "c14-sweep",
+      "c30-real-init-minimal",
+      "c31-real-init-rich",
+      "c32-repo-aibox"
     ],
     "CFG:customization.emphasis_overrides": [
-      "c14-sweep"
+      "c14-sweep",
+      "c30-real-init-minimal",
+      "c31-real-init-rich",
+      "c32-repo-aibox"
     ],
     "CFG:customization.layout": [
       "b11-invalid-value",
       "c02-full",
-      "c14-sweep"
+      "c14-sweep",
+      "c30-real-init-minimal",
+      "c31-real-init-rich",
+      "c32-repo-aibox"
     ],
     "CFG:customization.mode": [
-      "c14-sweep"
+      "c14-sweep",
+      "c30-real-init-minimal",
+      "c31-real-init-rich",
+      "c32-repo-aibox"
     ],
     "CFG:customization.prompt": [
       "c02-full",
       "c09-legacy-aliases",
-      "c14-sweep"
+      "c14-sweep",
+      "c30-real-init-minimal",
+      "c31-real-init-rich",
+      "c32-repo-aibox"
     ],
     "CFG:customization.theme": [
       "b11-invalid-value",
       "c02-full",
       "c09-legacy-aliases",
-      "c14-sweep"
+      "c14-sweep",
+      "c30-real-init-minimal",
+      "c31-real-init-rich",
+      "c32-repo-aibox"
     ],
     "CFG:customization.tmux.layout": [
       "c14-sweep"
@@ -535,23 +700,41 @@
       "c14-sweep"
     ],
     "CFG:customization.tmux.notifications.enabled": [
-      "c14-sweep"
+      "c14-sweep",
+      "c30-real-init-minimal",
+      "c31-real-init-rich",
+      "c32-repo-aibox"
     ],
     "CFG:customization.tmux.notifications.include-message": [
-      "c14-sweep"
+      "c14-sweep",
+      "c30-real-init-minimal",
+      "c31-real-init-rich",
+      "c32-repo-aibox"
     ],
     "CFG:customization.tmux.notifications.protocol": [
-      "c14-sweep"
+      "c14-sweep",
+      "c30-real-init-minimal",
+      "c31-real-init-rich",
+      "c32-repo-aibox"
     ],
     "CFG:customization.tmux.notifications.states": [
-      "c14-sweep"
+      "c14-sweep",
+      "c30-real-init-minimal",
+      "c31-real-init-rich",
+      "c32-repo-aibox"
     ],
     "CFG:customization.tmux.prefix": [
       "c02-full",
-      "c14-sweep"
+      "c14-sweep",
+      "c30-real-init-minimal",
+      "c31-real-init-rich",
+      "c32-repo-aibox"
     ],
     "CFG:customization.tmux.session_name": [
-      "c14-sweep"
+      "c14-sweep",
+      "c30-real-init-minimal",
+      "c31-real-init-rich",
+      "c32-repo-aibox"
     ],
     "CFG:customization.tmux.status.elements.aibox": [
       "c14-sweep"
@@ -638,71 +821,133 @@
       "c14-sweep"
     ],
     "CFG:customization.tmux.status.forge.github-hosts": [
-      "c14-sweep"
+      "c14-sweep",
+      "c30-real-init-minimal",
+      "c31-real-init-rich",
+      "c32-repo-aibox"
     ],
     "CFG:customization.tmux.status.labels.aibox-ai": [
-      "c14-sweep"
+      "c14-sweep",
+      "c30-real-init-minimal",
+      "c31-real-init-rich",
+      "c32-repo-aibox"
     ],
     "CFG:customization.tmux.status.labels.aibox-log": [
-      "c14-sweep"
+      "c14-sweep",
+      "c30-real-init-minimal",
+      "c31-real-init-rich",
+      "c32-repo-aibox"
     ],
     "CFG:customization.tmux.status.labels.aibox-mcp": [
-      "c14-sweep"
+      "c14-sweep",
+      "c32-repo-aibox"
     ],
     "CFG:customization.tmux.status.labels.aibox-mig": [
-      "c14-sweep"
+      "c14-sweep",
+      "c32-repo-aibox"
     ],
     "CFG:customization.tmux.status.labels.aibox-oom": [
-      "c14-sweep"
+      "c14-sweep",
+      "c30-real-init-minimal",
+      "c31-real-init-rich",
+      "c32-repo-aibox"
     ],
     "CFG:customization.tmux.status.labels.aibox-proc": [
-      "c14-sweep"
+      "c14-sweep",
+      "c30-real-init-minimal",
+      "c31-real-init-rich",
+      "c32-repo-aibox"
     ],
     "CFG:customization.tmux.status.labels.cloud": [
-      "c14-sweep"
+      "c14-sweep",
+      "c30-real-init-minimal",
+      "c31-real-init-rich",
+      "c32-repo-aibox"
     ],
     "CFG:customization.tmux.status.labels.cloud-aws": [
-      "c14-sweep"
+      "c14-sweep",
+      "c30-real-init-minimal",
+      "c31-real-init-rich",
+      "c32-repo-aibox"
     ],
     "CFG:customization.tmux.status.labels.cloud-azure": [
-      "c14-sweep"
+      "c14-sweep",
+      "c30-real-init-minimal",
+      "c31-real-init-rich",
+      "c32-repo-aibox"
     ],
     "CFG:customization.tmux.status.labels.cloud-gcp": [
-      "c14-sweep"
+      "c14-sweep",
+      "c30-real-init-minimal",
+      "c31-real-init-rich",
+      "c32-repo-aibox"
     ],
     "CFG:customization.tmux.status.labels.cloud-multi": [
-      "c14-sweep"
+      "c14-sweep",
+      "c30-real-init-minimal",
+      "c31-real-init-rich",
+      "c32-repo-aibox"
     ],
     "CFG:customization.tmux.status.labels.kubernetes": [
-      "c14-sweep"
+      "c14-sweep",
+      "c30-real-init-minimal",
+      "c31-real-init-rich",
+      "c32-repo-aibox"
     ],
     "CFG:customization.tmux.status.labels.netspeed": [
-      "c14-sweep"
+      "c14-sweep",
+      "c30-real-init-minimal",
+      "c31-real-init-rich",
+      "c32-repo-aibox"
     ],
     "CFG:customization.tmux.status.labels.netspeed-download": [
-      "c14-sweep"
+      "c14-sweep",
+      "c30-real-init-minimal",
+      "c31-real-init-rich",
+      "c32-repo-aibox"
     ],
     "CFG:customization.tmux.status.labels.netspeed-upload": [
-      "c14-sweep"
+      "c14-sweep",
+      "c30-real-init-minimal",
+      "c31-real-init-rich",
+      "c32-repo-aibox"
     ],
     "CFG:customization.tmux.status.labels.uptime": [
-      "c14-sweep"
+      "c14-sweep",
+      "c30-real-init-minimal",
+      "c31-real-init-rich",
+      "c32-repo-aibox"
     ],
     "CFG:customization.tmux.status.layout.line1-left": [
-      "c14-sweep"
+      "c14-sweep",
+      "c30-real-init-minimal",
+      "c31-real-init-rich",
+      "c32-repo-aibox"
     ],
     "CFG:customization.tmux.status.layout.line1-right": [
-      "c14-sweep"
+      "c14-sweep",
+      "c30-real-init-minimal",
+      "c31-real-init-rich",
+      "c32-repo-aibox"
     ],
     "CFG:customization.tmux.status.layout.line2-left": [
-      "c14-sweep"
+      "c14-sweep",
+      "c30-real-init-minimal",
+      "c31-real-init-rich",
+      "c32-repo-aibox"
     ],
     "CFG:customization.tmux.status.layout.line2-right": [
-      "c14-sweep"
+      "c14-sweep",
+      "c30-real-init-minimal",
+      "c31-real-init-rich",
+      "c32-repo-aibox"
     ],
     "CFG:customization.tmux.status.mode": [
       "c02-full",
-      "c14-sweep"
+      "c14-sweep",
+      "c30-real-init-minimal",
+      "c31-real-init-rich",
+      "c32-repo-aibox"
     ],
     "CFG:customization.tmux.status.model_providers.admin-usage-enabled": [
       "c14-sweep"
@@ -765,31 +1010,58 @@
       "c14-sweep"
     ],
     "CFG:customization.tmux.status.refresh.aibox-metrics-cache-ttl-seconds": [
-      "c14-sweep"
+      "c14-sweep",
+      "c30-real-init-minimal",
+      "c31-real-init-rich",
+      "c32-repo-aibox"
     ],
     "CFG:customization.tmux.status.refresh.cloud-cache-ttl-seconds": [
-      "c14-sweep"
+      "c14-sweep",
+      "c30-real-init-minimal",
+      "c31-real-init-rich",
+      "c32-repo-aibox"
     ],
     "CFG:customization.tmux.status.refresh.github-cache-ttl-seconds": [
-      "c14-sweep"
+      "c14-sweep",
+      "c30-real-init-minimal",
+      "c31-real-init-rich",
+      "c32-repo-aibox"
     ],
     "CFG:customization.tmux.status.refresh.interval-seconds": [
-      "c14-sweep"
+      "c14-sweep",
+      "c30-real-init-minimal",
+      "c31-real-init-rich",
+      "c32-repo-aibox"
     ],
     "CFG:customization.tmux.status.refresh.kubernetes-cache-ttl-seconds": [
-      "c14-sweep"
+      "c14-sweep",
+      "c30-real-init-minimal",
+      "c31-real-init-rich",
+      "c32-repo-aibox"
     ],
     "CFG:customization.tmux.status.refresh.netspeed-cache-ttl-seconds": [
-      "c14-sweep"
+      "c14-sweep",
+      "c30-real-init-minimal",
+      "c31-real-init-rich",
+      "c32-repo-aibox"
     ],
     "CFG:customization.tmux.status.separators.edge-style": [
-      "c14-sweep"
+      "c14-sweep",
+      "c30-real-init-minimal",
+      "c31-real-init-rich",
+      "c32-repo-aibox"
     ],
     "CFG:customization.tmux.status.separators.elements-spacing": [
-      "c14-sweep"
+      "c14-sweep",
+      "c30-real-init-minimal",
+      "c31-real-init-rich",
+      "c32-repo-aibox"
     ],
     "CFG:customization.tmux.status.separators.style": [
-      "c14-sweep"
+      "c14-sweep",
+      "c30-real-init-minimal",
+      "c31-real-init-rich",
+      "c32-repo-aibox"
     ],
     "CFG:customization.tmux.theme_switch.confirm-restart-tuis": [
       "c14-sweep"
@@ -807,43 +1079,82 @@
       "c14-sweep"
     ],
     "CFG:customization.tmux.title.agent-style": [
-      "c14-sweep"
+      "c14-sweep",
+      "c30-real-init-minimal",
+      "c31-real-init-rich",
+      "c32-repo-aibox"
     ],
     "CFG:customization.tmux.title.directory-style": [
-      "c14-sweep"
+      "c14-sweep",
+      "c30-real-init-minimal",
+      "c31-real-init-rich",
+      "c32-repo-aibox"
     ],
     "CFG:customization.tmux.title.done-ttl-seconds": [
-      "c14-sweep"
+      "c14-sweep",
+      "c30-real-init-minimal",
+      "c31-real-init-rich",
+      "c32-repo-aibox"
     ],
     "CFG:customization.tmux.title.enabled": [
-      "c14-sweep"
+      "c14-sweep",
+      "c30-real-init-minimal",
+      "c31-real-init-rich",
+      "c32-repo-aibox"
     ],
     "CFG:customization.tmux.title.format": [
-      "c14-sweep"
+      "c14-sweep",
+      "c30-real-init-minimal",
+      "c31-real-init-rich",
+      "c32-repo-aibox"
     ],
     "CFG:customization.tmux.title.max-length": [
-      "c14-sweep"
+      "c14-sweep",
+      "c30-real-init-minimal",
+      "c31-real-init-rich",
+      "c32-repo-aibox"
     ],
     "CFG:customization.tmux.title.message-max-length": [
-      "c14-sweep"
+      "c14-sweep",
+      "c30-real-init-minimal",
+      "c31-real-init-rich",
+      "c32-repo-aibox"
     ],
     "CFG:customization.tmux.title.repository-style": [
-      "c14-sweep"
+      "c14-sweep",
+      "c30-real-init-minimal",
+      "c31-real-init-rich",
+      "c32-repo-aibox"
     ],
     "CFG:customization.tmux.title.states.done": [
-      "c14-sweep"
+      "c14-sweep",
+      "c30-real-init-minimal",
+      "c31-real-init-rich",
+      "c32-repo-aibox"
     ],
     "CFG:customization.tmux.title.states.error": [
-      "c14-sweep"
+      "c14-sweep",
+      "c30-real-init-minimal",
+      "c31-real-init-rich",
+      "c32-repo-aibox"
     ],
     "CFG:customization.tmux.title.states.idle": [
-      "c14-sweep"
+      "c14-sweep",
+      "c30-real-init-minimal",
+      "c31-real-init-rich",
+      "c32-repo-aibox"
     ],
     "CFG:customization.tmux.title.states.question": [
-      "c14-sweep"
+      "c14-sweep",
+      "c30-real-init-minimal",
+      "c31-real-init-rich",
+      "c32-repo-aibox"
     ],
     "CFG:customization.tmux.title.states.working": [
-      "c14-sweep"
+      "c14-sweep",
+      "c30-real-init-minimal",
+      "c31-real-init-rich",
+      "c32-repo-aibox"
     ],
     "CFG:customization.variant": [
       "c14-sweep"
@@ -857,14 +1168,23 @@
       "c14-sweep"
     ],
     "CFG:integrations.github.credential_helper": [
-      "c14-sweep"
+      "c14-sweep",
+      "c30-real-init-minimal",
+      "c31-real-init-rich",
+      "c32-repo-aibox"
     ],
     "CFG:kind": [
-      "c14-sweep"
+      "c14-sweep",
+      "c30-real-init-minimal",
+      "c31-real-init-rich",
+      "c32-repo-aibox"
     ],
     "CFG:latex.cache_dir": [
       "c02-full",
-      "c14-sweep"
+      "c14-sweep",
+      "c30-real-init-minimal",
+      "c31-real-init-rich",
+      "c32-repo-aibox"
     ],
     "CFG:latex.documents[].name": [
       "c02-full",
@@ -884,17 +1204,29 @@
     "CFG:latex.engine": [
       "c02-full",
       "c08-audio-latex",
-      "c14-sweep"
+      "c14-sweep",
+      "c30-real-init-minimal",
+      "c31-real-init-rich",
+      "c32-repo-aibox"
     ],
     "CFG:latex.options": [
       "c08-audio-latex",
-      "c14-sweep"
+      "c14-sweep",
+      "c30-real-init-minimal",
+      "c31-real-init-rich",
+      "c32-repo-aibox"
     ],
     "CFG:latex.preview.allow_public": [
-      "c14-sweep"
+      "c14-sweep",
+      "c30-real-init-minimal",
+      "c31-real-init-rich",
+      "c32-repo-aibox"
     ],
     "CFG:latex.preview.bind": [
-      "c14-sweep"
+      "c14-sweep",
+      "c30-real-init-minimal",
+      "c31-real-init-rich",
+      "c32-repo-aibox"
     ],
     "CFG:latex.preview.document": [
       "c02-full",
@@ -903,19 +1235,29 @@
     ],
     "CFG:latex.preview.enabled": [
       "c08-audio-latex",
-      "c14-sweep"
+      "c14-sweep",
+      "c30-real-init-minimal",
+      "c31-real-init-rich",
+      "c32-repo-aibox"
     ],
     "CFG:latex.preview.engine": [
-      "c14-sweep"
+      "c14-sweep",
+      "c30-real-init-minimal",
+      "c31-real-init-rich",
+      "c32-repo-aibox"
     ],
     "CFG:latex.preview.port": [
       "c08-audio-latex",
-      "c14-sweep"
+      "c14-sweep",
+      "c30-real-init-minimal",
+      "c31-real-init-rich",
+      "c32-repo-aibox"
     ],
     "CFG:local.container.environment": [
       "b10-local-env-not-ignored",
       "c05-local-overrides",
-      "c14-sweep"
+      "c14-sweep",
+      "c22-personal-override-wins"
     ],
     "CFG:local.container.extra_volumes[].read_only": [
       "c14-sweep"
@@ -1019,24 +1361,28 @@
     ],
     "CFG:mcp.servers[].args": [
       "c02-full",
-      "c14-sweep"
+      "c14-sweep",
+      "c20-secrets-everywhere"
     ],
     "CFG:mcp.servers[].command": [
       "b19-secret-mcp-env",
       "b24-managed-entry-invalid",
       "c02-full",
-      "c14-sweep"
+      "c14-sweep",
+      "c20-secrets-everywhere"
     ],
     "CFG:mcp.servers[].env": [
       "b19-secret-mcp-env",
       "c02-full",
-      "c14-sweep"
+      "c14-sweep",
+      "c20-secrets-everywhere"
     ],
     "CFG:mcp.servers[].name": [
       "b19-secret-mcp-env",
       "b24-managed-entry-invalid",
       "c02-full",
-      "c14-sweep"
+      "c14-sweep",
+      "c20-secrets-everywhere"
     ],
     "CFG:metadata.name": [
       "c09-legacy-aliases",
@@ -1075,7 +1421,9 @@
       "c14-sweep"
     ],
     "CFG:security.acknowledge_seccomp_unconfined": [
-      "c14-sweep"
+      "c14-sweep",
+      "c31-real-init-rich",
+      "c32-repo-aibox"
     ],
     "CFG:skills.exclude": [
       "c14-sweep"
@@ -1097,12 +1445,8 @@
       "b10-local-env-not-ignored",
       "b11-invalid-value",
       "b12-environment-collision",
-      "b13-destination-not-empty",
-      "b14-tool-version",
-      "b15-copy-running",
-      "b16-copy-no-engine",
       "b17-bad-decisions",
-      "b18-home-absent",
+      "b18-home-symlink",
       "b19-secret-mcp-env",
       "b20-source-too-large",
       "b21-too-many-environments",
@@ -1110,7 +1454,9 @@
       "b23-unsupported-output-path",
       "b24-managed-entry-invalid",
       "b25-destination-symlink",
-      "b26-home-too-large",
+      "b27-environment-invalid-theme",
+      "b28-source-unreadable",
+      "b29-secret-last-resort",
       "c01-minimal",
       "c02-full",
       "c03-harness-only",
@@ -1124,10 +1470,23 @@
       "c10-conflicting-aliases",
       "c11-home-retain-shadow",
       "c12-home-new",
-      "c13-home-copy",
       "c14-sweep",
       "c15-generated-clients",
-      "c17-all-tools"
+      "c17-all-tools",
+      "c18-home-absent",
+      "c19-version-mapping",
+      "c20-secrets-everywhere",
+      "c21-volumes-and-variables",
+      "c22-personal-override-wins",
+      "c23-root-user-and-layers",
+      "c24-profile-and-install-false",
+      "c25-environment-transforms",
+      "c26-paths-outside-the-project",
+      "c27-legacy-home-directory",
+      "c28-atomic-group-and-mistral",
+      "c30-real-init-minimal",
+      "c31-real-init-rich",
+      "c32-repo-aibox"
     ],
     "LOCK:aibox.synced_at": [
       "b01-malformed-toml",
@@ -1141,12 +1500,8 @@
       "b10-local-env-not-ignored",
       "b11-invalid-value",
       "b12-environment-collision",
-      "b13-destination-not-empty",
-      "b14-tool-version",
-      "b15-copy-running",
-      "b16-copy-no-engine",
       "b17-bad-decisions",
-      "b18-home-absent",
+      "b18-home-symlink",
       "b19-secret-mcp-env",
       "b20-source-too-large",
       "b21-too-many-environments",
@@ -1154,7 +1509,9 @@
       "b23-unsupported-output-path",
       "b24-managed-entry-invalid",
       "b25-destination-symlink",
-      "b26-home-too-large",
+      "b27-environment-invalid-theme",
+      "b28-source-unreadable",
+      "b29-secret-last-resort",
       "c01-minimal",
       "c02-full",
       "c03-harness-only",
@@ -1168,22 +1525,38 @@
       "c10-conflicting-aliases",
       "c11-home-retain-shadow",
       "c12-home-new",
-      "c13-home-copy",
       "c14-sweep",
       "c15-generated-clients",
-      "c17-all-tools"
+      "c17-all-tools",
+      "c18-home-absent",
+      "c19-version-mapping",
+      "c20-secrets-everywhere",
+      "c21-volumes-and-variables",
+      "c22-personal-override-wins",
+      "c23-root-user-and-layers",
+      "c24-profile-and-install-false",
+      "c25-environment-transforms",
+      "c26-paths-outside-the-project",
+      "c27-legacy-home-directory",
+      "c28-atomic-group-and-mistral",
+      "c30-real-init-minimal",
+      "c31-real-init-rich",
+      "c32-repo-aibox"
     ],
     "LOCK:processkit.source": [
       "c04-processkit",
-      "c04b-processkit-owner-reference"
+      "c04b-processkit-owner-reference",
+      "c32-repo-aibox"
     ],
     "LOCK:processkit.version": [
       "c04-processkit",
-      "c04b-processkit-owner-reference"
+      "c04b-processkit-owner-reference",
+      "c32-repo-aibox"
     ],
     "LOCK:processkit.src_path": [
       "c04-processkit",
-      "c04b-processkit-owner-reference"
+      "c04b-processkit-owner-reference",
+      "c32-repo-aibox"
     ],
     "LOCK:processkit.branch": [
       "c04-processkit",
@@ -1195,15 +1568,18 @@
     ],
     "LOCK:processkit.release_asset_sha256": [
       "c04-processkit",
-      "c04b-processkit-owner-reference"
+      "c04b-processkit-owner-reference",
+      "c32-repo-aibox"
     ],
     "LOCK:processkit.installed_at": [
       "c04-processkit",
-      "c04b-processkit-owner-reference"
+      "c04b-processkit-owner-reference",
+      "c32-repo-aibox"
     ],
     "LOCK:processkit.processkit_install_hash": [
       "c04-processkit",
-      "c04b-processkit-owner-reference"
+      "c04b-processkit-owner-reference",
+      "c32-repo-aibox"
     ],
     "LOCK:processkit.mcp_config_hash": [
       "c04-processkit",
@@ -1221,12 +1597,8 @@
       "b10-local-env-not-ignored",
       "b11-invalid-value",
       "b12-environment-collision",
-      "b13-destination-not-empty",
-      "b14-tool-version",
-      "b15-copy-running",
-      "b16-copy-no-engine",
       "b17-bad-decisions",
-      "b18-home-absent",
+      "b18-home-symlink",
       "b19-secret-mcp-env",
       "b20-source-too-large",
       "b21-too-many-environments",
@@ -1234,7 +1606,9 @@
       "b23-unsupported-output-path",
       "b24-managed-entry-invalid",
       "b25-destination-symlink",
-      "b26-home-too-large",
+      "b27-environment-invalid-theme",
+      "b28-source-unreadable",
+      "b29-secret-last-resort",
       "c01-minimal",
       "c02-full",
       "c03-harness-only",
@@ -1248,10 +1622,21 @@
       "c10-conflicting-aliases",
       "c11-home-retain-shadow",
       "c12-home-new",
-      "c13-home-copy",
       "c14-sweep",
       "c15-generated-clients",
-      "c17-all-tools"
+      "c17-all-tools",
+      "c18-home-absent",
+      "c19-version-mapping",
+      "c20-secrets-everywhere",
+      "c21-volumes-and-variables",
+      "c22-personal-override-wins",
+      "c23-root-user-and-layers",
+      "c24-profile-and-install-false",
+      "c25-environment-transforms",
+      "c26-paths-outside-the-project",
+      "c27-legacy-home-directory",
+      "c28-atomic-group-and-mistral",
+      "c32-repo-aibox"
     ],
     "LOCK:addons.tools.{tool}": [
       "b01-malformed-toml",
@@ -1265,12 +1650,8 @@
       "b10-local-env-not-ignored",
       "b11-invalid-value",
       "b12-environment-collision",
-      "b13-destination-not-empty",
-      "b14-tool-version",
-      "b15-copy-running",
-      "b16-copy-no-engine",
       "b17-bad-decisions",
-      "b18-home-absent",
+      "b18-home-symlink",
       "b19-secret-mcp-env",
       "b20-source-too-large",
       "b21-too-many-environments",
@@ -1278,7 +1659,9 @@
       "b23-unsupported-output-path",
       "b24-managed-entry-invalid",
       "b25-destination-symlink",
-      "b26-home-too-large",
+      "b27-environment-invalid-theme",
+      "b28-source-unreadable",
+      "b29-secret-last-resort",
       "c01-minimal",
       "c02-full",
       "c03-harness-only",
@@ -1292,10 +1675,21 @@
       "c10-conflicting-aliases",
       "c11-home-retain-shadow",
       "c12-home-new",
-      "c13-home-copy",
       "c14-sweep",
       "c15-generated-clients",
-      "c17-all-tools"
+      "c17-all-tools",
+      "c18-home-absent",
+      "c19-version-mapping",
+      "c20-secrets-everywhere",
+      "c21-volumes-and-variables",
+      "c22-personal-override-wins",
+      "c23-root-user-and-layers",
+      "c24-profile-and-install-false",
+      "c25-environment-transforms",
+      "c26-paths-outside-the-project",
+      "c27-legacy-home-directory",
+      "c28-atomic-group-and-mistral",
+      "c32-repo-aibox"
     ],
     "LOCK:addons.previous_selection.{addon}": [
       "b01-malformed-toml",
@@ -1309,12 +1703,8 @@
       "b10-local-env-not-ignored",
       "b11-invalid-value",
       "b12-environment-collision",
-      "b13-destination-not-empty",
-      "b14-tool-version",
-      "b15-copy-running",
-      "b16-copy-no-engine",
       "b17-bad-decisions",
-      "b18-home-absent",
+      "b18-home-symlink",
       "b19-secret-mcp-env",
       "b20-source-too-large",
       "b21-too-many-environments",
@@ -1322,7 +1712,9 @@
       "b23-unsupported-output-path",
       "b24-managed-entry-invalid",
       "b25-destination-symlink",
-      "b26-home-too-large",
+      "b27-environment-invalid-theme",
+      "b28-source-unreadable",
+      "b29-secret-last-resort",
       "c01-minimal",
       "c02-full",
       "c03-harness-only",
@@ -1336,10 +1728,21 @@
       "c10-conflicting-aliases",
       "c11-home-retain-shadow",
       "c12-home-new",
-      "c13-home-copy",
       "c14-sweep",
       "c15-generated-clients",
-      "c17-all-tools"
+      "c17-all-tools",
+      "c18-home-absent",
+      "c19-version-mapping",
+      "c20-secrets-everywhere",
+      "c21-volumes-and-variables",
+      "c22-personal-override-wins",
+      "c23-root-user-and-layers",
+      "c24-profile-and-install-false",
+      "c25-environment-transforms",
+      "c26-paths-outside-the-project",
+      "c27-legacy-home-directory",
+      "c28-atomic-group-and-mistral",
+      "c32-repo-aibox"
     ],
     "LOCK:runtime_home.generated_at": [
       "b01-malformed-toml",
@@ -1353,12 +1756,8 @@
       "b10-local-env-not-ignored",
       "b11-invalid-value",
       "b12-environment-collision",
-      "b13-destination-not-empty",
-      "b14-tool-version",
-      "b15-copy-running",
-      "b16-copy-no-engine",
       "b17-bad-decisions",
-      "b18-home-absent",
+      "b18-home-symlink",
       "b19-secret-mcp-env",
       "b20-source-too-large",
       "b21-too-many-environments",
@@ -1366,7 +1765,9 @@
       "b23-unsupported-output-path",
       "b24-managed-entry-invalid",
       "b25-destination-symlink",
-      "b26-home-too-large",
+      "b27-environment-invalid-theme",
+      "b28-source-unreadable",
+      "b29-secret-last-resort",
       "c01-minimal",
       "c02-full",
       "c03-harness-only",
@@ -1380,10 +1781,21 @@
       "c10-conflicting-aliases",
       "c11-home-retain-shadow",
       "c12-home-new",
-      "c13-home-copy",
       "c14-sweep",
       "c15-generated-clients",
-      "c17-all-tools"
+      "c17-all-tools",
+      "c18-home-absent",
+      "c19-version-mapping",
+      "c20-secrets-everywhere",
+      "c21-volumes-and-variables",
+      "c22-personal-override-wins",
+      "c23-root-user-and-layers",
+      "c24-profile-and-install-false",
+      "c25-environment-transforms",
+      "c26-paths-outside-the-project",
+      "c27-legacy-home-directory",
+      "c28-atomic-group-and-mistral",
+      "c32-repo-aibox"
     ],
     "LOCK:runtime_home.files.{path}": [
       "b01-malformed-toml",
@@ -1397,12 +1809,8 @@
       "b10-local-env-not-ignored",
       "b11-invalid-value",
       "b12-environment-collision",
-      "b13-destination-not-empty",
-      "b14-tool-version",
-      "b15-copy-running",
-      "b16-copy-no-engine",
       "b17-bad-decisions",
-      "b18-home-absent",
+      "b18-home-symlink",
       "b19-secret-mcp-env",
       "b20-source-too-large",
       "b21-too-many-environments",
@@ -1410,7 +1818,9 @@
       "b23-unsupported-output-path",
       "b24-managed-entry-invalid",
       "b25-destination-symlink",
-      "b26-home-too-large",
+      "b27-environment-invalid-theme",
+      "b28-source-unreadable",
+      "b29-secret-last-resort",
       "c01-minimal",
       "c02-full",
       "c03-harness-only",
@@ -1424,10 +1834,21 @@
       "c10-conflicting-aliases",
       "c11-home-retain-shadow",
       "c12-home-new",
-      "c13-home-copy",
       "c14-sweep",
       "c15-generated-clients",
-      "c17-all-tools"
+      "c17-all-tools",
+      "c18-home-absent",
+      "c19-version-mapping",
+      "c20-secrets-everywhere",
+      "c21-volumes-and-variables",
+      "c22-personal-override-wins",
+      "c23-root-user-and-layers",
+      "c24-profile-and-install-false",
+      "c25-environment-transforms",
+      "c26-paths-outside-the-project",
+      "c27-legacy-home-directory",
+      "c28-atomic-group-and-mistral",
+      "c32-repo-aibox"
     ],
     "LOCK:harnesses.recorded_at": [
       "b01-malformed-toml",
@@ -1441,12 +1862,8 @@
       "b10-local-env-not-ignored",
       "b11-invalid-value",
       "b12-environment-collision",
-      "b13-destination-not-empty",
-      "b14-tool-version",
-      "b15-copy-running",
-      "b16-copy-no-engine",
       "b17-bad-decisions",
-      "b18-home-absent",
+      "b18-home-symlink",
       "b19-secret-mcp-env",
       "b20-source-too-large",
       "b21-too-many-environments",
@@ -1454,7 +1871,9 @@
       "b23-unsupported-output-path",
       "b24-managed-entry-invalid",
       "b25-destination-symlink",
-      "b26-home-too-large",
+      "b27-environment-invalid-theme",
+      "b28-source-unreadable",
+      "b29-secret-last-resort",
       "c01-minimal",
       "c02-full",
       "c03-harness-only",
@@ -1468,10 +1887,21 @@
       "c10-conflicting-aliases",
       "c11-home-retain-shadow",
       "c12-home-new",
-      "c13-home-copy",
       "c14-sweep",
       "c15-generated-clients",
-      "c17-all-tools"
+      "c17-all-tools",
+      "c18-home-absent",
+      "c19-version-mapping",
+      "c20-secrets-everywhere",
+      "c21-volumes-and-variables",
+      "c22-personal-override-wins",
+      "c23-root-user-and-layers",
+      "c24-profile-and-install-false",
+      "c25-environment-transforms",
+      "c26-paths-outside-the-project",
+      "c27-legacy-home-directory",
+      "c28-atomic-group-and-mistral",
+      "c32-repo-aibox"
     ],
     "LOCK:harnesses.previous_selection": [
       "b01-malformed-toml",
@@ -1485,12 +1915,8 @@
       "b10-local-env-not-ignored",
       "b11-invalid-value",
       "b12-environment-collision",
-      "b13-destination-not-empty",
-      "b14-tool-version",
-      "b15-copy-running",
-      "b16-copy-no-engine",
       "b17-bad-decisions",
-      "b18-home-absent",
+      "b18-home-symlink",
       "b19-secret-mcp-env",
       "b20-source-too-large",
       "b21-too-many-environments",
@@ -1498,7 +1924,9 @@
       "b23-unsupported-output-path",
       "b24-managed-entry-invalid",
       "b25-destination-symlink",
-      "b26-home-too-large",
+      "b27-environment-invalid-theme",
+      "b28-source-unreadable",
+      "b29-secret-last-resort",
       "c01-minimal",
       "c02-full",
       "c03-harness-only",
@@ -1512,10 +1940,21 @@
       "c10-conflicting-aliases",
       "c11-home-retain-shadow",
       "c12-home-new",
-      "c13-home-copy",
       "c14-sweep",
       "c15-generated-clients",
-      "c17-all-tools"
+      "c17-all-tools",
+      "c18-home-absent",
+      "c19-version-mapping",
+      "c20-secrets-everywhere",
+      "c21-volumes-and-variables",
+      "c22-personal-override-wins",
+      "c23-root-user-and-layers",
+      "c24-profile-and-install-false",
+      "c25-environment-transforms",
+      "c26-paths-outside-the-project",
+      "c27-legacy-home-directory",
+      "c28-atomic-group-and-mistral",
+      "c32-repo-aibox"
     ],
     "LOCK:legacy.flat": [
       "c16-legacy-flat-lock"
@@ -1537,12 +1976,8 @@
       "b10-local-env-not-ignored",
       "b11-invalid-value",
       "b12-environment-collision",
-      "b13-destination-not-empty",
-      "b14-tool-version",
-      "b15-copy-running",
-      "b16-copy-no-engine",
       "b17-bad-decisions",
-      "b18-home-absent",
+      "b18-home-symlink",
       "b19-secret-mcp-env",
       "b20-source-too-large",
       "b21-too-many-environments",
@@ -1550,7 +1985,9 @@
       "b23-unsupported-output-path",
       "b24-managed-entry-invalid",
       "b25-destination-symlink",
-      "b26-home-too-large",
+      "b27-environment-invalid-theme",
+      "b28-source-unreadable",
+      "b29-secret-last-resort",
       "c01-minimal",
       "c02-full",
       "c03-harness-only",
@@ -1563,18 +2000,33 @@
       "c10-conflicting-aliases",
       "c11-home-retain-shadow",
       "c12-home-new",
-      "c13-home-copy",
       "c14-sweep",
       "c15-generated-clients",
       "c16-legacy-flat-lock",
-      "c17-all-tools"
+      "c17-all-tools",
+      "c18-home-absent",
+      "c20-secrets-everywhere",
+      "c21-volumes-and-variables",
+      "c22-personal-override-wins",
+      "c23-root-user-and-layers",
+      "c25-environment-transforms",
+      "c26-paths-outside-the-project",
+      "c27-legacy-home-directory",
+      "c28-atomic-group-and-mistral",
+      "c30-real-init-minimal",
+      "c31-real-init-rich",
+      "c32-repo-aibox"
     ],
     "ADDON:ai-codex/codex": [
       "c02-full",
       "c03-harness-only",
       "c09-legacy-aliases",
       "c15-generated-clients",
-      "c17-all-tools"
+      "c17-all-tools",
+      "c19-version-mapping",
+      "c24-profile-and-install-false",
+      "c31-real-init-rich",
+      "c32-repo-aibox"
     ],
     "ADDON:ai-continue/cn": [
       "c15-generated-clients",
@@ -1602,28 +2054,40 @@
       "c17-all-tools"
     ],
     "ADDON:audio-voice/sox": [
+      "b27-environment-invalid-theme",
       "c08-audio-latex",
       "c10-conflicting-aliases",
       "c14-sweep",
-      "c17-all-tools"
+      "c17-all-tools",
+      "c25-environment-transforms",
+      "c32-repo-aibox"
     ],
     "ADDON:audio-voice/sox-pulse": [
+      "b27-environment-invalid-theme",
       "c08-audio-latex",
       "c10-conflicting-aliases",
       "c14-sweep",
-      "c17-all-tools"
+      "c17-all-tools",
+      "c25-environment-transforms",
+      "c32-repo-aibox"
     ],
     "ADDON:audio-voice/pulseaudio-utils": [
+      "b27-environment-invalid-theme",
       "c08-audio-latex",
       "c10-conflicting-aliases",
       "c14-sweep",
-      "c17-all-tools"
+      "c17-all-tools",
+      "c25-environment-transforms",
+      "c32-repo-aibox"
     ],
     "ADDON:audio-voice/alsa-pulse": [
+      "b27-environment-invalid-theme",
       "c08-audio-latex",
       "c10-conflicting-aliases",
       "c14-sweep",
-      "c17-all-tools"
+      "c17-all-tools",
+      "c25-environment-transforms",
+      "c32-repo-aibox"
     ],
     "ADDON:browser-testing/playwright": [
       "c17-all-tools"
@@ -1671,7 +2135,8 @@
       "c17-all-tools"
     ],
     "ADDON:docs-docusaurus/docusaurus": [
-      "c17-all-tools"
+      "c17-all-tools",
+      "c32-repo-aibox"
     ],
     "ADDON:docs-hugo/hugo": [
       "c17-all-tools"
@@ -1689,10 +2154,12 @@
       "c17-all-tools"
     ],
     "ADDON:git-ui/gh": [
-      "c17-all-tools"
+      "c17-all-tools",
+      "c32-repo-aibox"
     ],
     "ADDON:git-ui/lazygit": [
-      "c17-all-tools"
+      "c17-all-tools",
+      "c32-repo-aibox"
     ],
     "ADDON:go/go": [
       "c02-full",
@@ -1789,14 +2256,22 @@
       "c03-harness-only",
       "c09-legacy-aliases",
       "c15-generated-clients",
-      "c17-all-tools"
+      "c17-all-tools",
+      "c19-version-mapping",
+      "c24-profile-and-install-false",
+      "c31-real-init-rich",
+      "c32-repo-aibox"
     ],
     "ADDON:node/pnpm": [
       "c02-full",
       "c03-harness-only",
       "c09-legacy-aliases",
       "c15-generated-clients",
-      "c17-all-tools"
+      "c17-all-tools",
+      "c19-version-mapping",
+      "c24-profile-and-install-false",
+      "c31-real-init-rich",
+      "c32-repo-aibox"
     ],
     "ADDON:node/yarn": [
       "c17-all-tools"
@@ -1805,49 +2280,64 @@
       "c17-all-tools"
     ],
     "ADDON:preview-archive/chafa": [
-      "c17-all-tools"
+      "c17-all-tools",
+      "c32-repo-aibox"
     ],
     "ADDON:preview-archive/librsvg": [
-      "c17-all-tools"
+      "c17-all-tools",
+      "c32-repo-aibox"
     ],
     "ADDON:preview-archive/poppler": [
-      "c17-all-tools"
+      "c17-all-tools",
+      "c32-repo-aibox"
     ],
     "ADDON:preview-archive/timg": [
-      "c17-all-tools"
+      "c17-all-tools",
+      "c32-repo-aibox"
     ],
     "ADDON:preview-archive/mupdf": [
-      "c17-all-tools"
+      "c17-all-tools",
+      "c32-repo-aibox"
     ],
     "ADDON:preview-archive/entr": [
-      "c17-all-tools"
+      "c17-all-tools",
+      "c32-repo-aibox"
     ],
     "ADDON:preview-archive/p7zip": [
-      "c17-all-tools"
+      "c17-all-tools",
+      "c32-repo-aibox"
     ],
     "ADDON:preview-archive/resvg": [
-      "c17-all-tools"
+      "c17-all-tools",
+      "c32-repo-aibox"
     ],
     "ADDON:preview-enhanced/ffmpeg": [
-      "c17-all-tools"
+      "c17-all-tools",
+      "c32-repo-aibox"
     ],
     "ADDON:preview-enhanced/ghostscript": [
-      "c17-all-tools"
+      "c17-all-tools",
+      "c32-repo-aibox"
     ],
     "ADDON:preview-enhanced/rich": [
-      "c17-all-tools"
+      "c17-all-tools",
+      "c32-repo-aibox"
     ],
     "ADDON:python/python": [
-      "b14-tool-version",
       "c02-full",
       "c07-named-environments",
-      "c17-all-tools"
+      "c17-all-tools",
+      "c19-version-mapping",
+      "c31-real-init-rich",
+      "c32-repo-aibox"
     ],
     "ADDON:python/uv": [
-      "b14-tool-version",
       "c02-full",
       "c07-named-environments",
-      "c17-all-tools"
+      "c17-all-tools",
+      "c19-version-mapping",
+      "c31-real-init-rich",
+      "c32-repo-aibox"
     ],
     "ADDON:python/pip": [
       "c17-all-tools"
@@ -1866,38 +2356,57 @@
     ],
     "ADDON:rust/rustc": [
       "c02-full",
-      "c17-all-tools"
+      "c17-all-tools",
+      "c19-version-mapping",
+      "c31-real-init-rich",
+      "c32-repo-aibox"
     ],
     "ADDON:rust/clippy": [
       "c02-full",
-      "c17-all-tools"
+      "c17-all-tools",
+      "c19-version-mapping",
+      "c31-real-init-rich",
+      "c32-repo-aibox"
     ],
     "ADDON:rust/rustfmt": [
       "c02-full",
-      "c17-all-tools"
+      "c17-all-tools",
+      "c19-version-mapping",
+      "c31-real-init-rich",
+      "c32-repo-aibox"
     ],
     "ADDON:rust/cargo-audit": [
       "c02-full",
-      "c17-all-tools"
+      "c17-all-tools",
+      "c19-version-mapping",
+      "c31-real-init-rich",
+      "c32-repo-aibox"
     ],
     "ADDON:rust/x86_64-cross": [
       "c02-full",
-      "c17-all-tools"
+      "c17-all-tools",
+      "c19-version-mapping",
+      "c31-real-init-rich",
+      "c32-repo-aibox"
     ],
     "ADDON:supply-chain/gitleaks": [
-      "c17-all-tools"
+      "c17-all-tools",
+      "c28-atomic-group-and-mistral"
     ],
     "ADDON:supply-chain/osv-scanner": [
-      "c17-all-tools"
+      "c17-all-tools",
+      "c28-atomic-group-and-mistral"
     ],
     "ADDON:supply-chain/syft": [
       "c17-all-tools"
     ],
     "ADDON:supply-chain/grype": [
-      "c17-all-tools"
+      "c17-all-tools",
+      "c28-atomic-group-and-mistral"
     ],
     "ADDON:supply-chain/cosign": [
-      "c17-all-tools"
+      "c17-all-tools",
+      "c28-atomic-group-and-mistral"
     ],
     "ADDON:typst/typst": [
       "c17-all-tools"
@@ -2225,11 +2734,16 @@
     ],
     "LOCAL:.aibox-local.toml": [
       "b10-local-env-not-ignored",
+      "b28-source-unreadable",
       "c05-local-overrides",
-      "c14-sweep"
+      "c14-sweep",
+      "c22-personal-override-wins"
     ],
     "LOCAL:.aibox-local.env": [
-      "c05-local-overrides"
+      "c05-local-overrides",
+      "c22-personal-override-wins",
+      "c30-real-init-minimal",
+      "c31-real-init-rich"
     ],
     "GEN:.devcontainer/devcontainer.json": [
       "b01-malformed-toml",
@@ -2243,12 +2757,8 @@
       "b10-local-env-not-ignored",
       "b11-invalid-value",
       "b12-environment-collision",
-      "b13-destination-not-empty",
-      "b14-tool-version",
-      "b15-copy-running",
-      "b16-copy-no-engine",
       "b17-bad-decisions",
-      "b18-home-absent",
+      "b18-home-symlink",
       "b19-secret-mcp-env",
       "b20-source-too-large",
       "b21-too-many-environments",
@@ -2256,7 +2766,9 @@
       "b23-unsupported-output-path",
       "b24-managed-entry-invalid",
       "b25-destination-symlink",
-      "b26-home-too-large",
+      "b27-environment-invalid-theme",
+      "b28-source-unreadable",
+      "b29-secret-last-resort",
       "c01-minimal",
       "c02-full",
       "c03-harness-only",
@@ -2270,9 +2782,21 @@
       "c10-conflicting-aliases",
       "c11-home-retain-shadow",
       "c12-home-new",
-      "c13-home-copy",
       "c15-generated-clients",
-      "c16-legacy-flat-lock"
+      "c16-legacy-flat-lock",
+      "c18-home-absent",
+      "c19-version-mapping",
+      "c20-secrets-everywhere",
+      "c21-volumes-and-variables",
+      "c22-personal-override-wins",
+      "c23-root-user-and-layers",
+      "c24-profile-and-install-false",
+      "c25-environment-transforms",
+      "c26-paths-outside-the-project",
+      "c27-legacy-home-directory",
+      "c28-atomic-group-and-mistral",
+      "c30-real-init-minimal",
+      "c31-real-init-rich"
     ],
     "GEN:.devcontainer/Dockerfile": [
       "b01-malformed-toml",
@@ -2286,12 +2810,8 @@
       "b10-local-env-not-ignored",
       "b11-invalid-value",
       "b12-environment-collision",
-      "b13-destination-not-empty",
-      "b14-tool-version",
-      "b15-copy-running",
-      "b16-copy-no-engine",
       "b17-bad-decisions",
-      "b18-home-absent",
+      "b18-home-symlink",
       "b19-secret-mcp-env",
       "b20-source-too-large",
       "b21-too-many-environments",
@@ -2299,7 +2819,9 @@
       "b23-unsupported-output-path",
       "b24-managed-entry-invalid",
       "b25-destination-symlink",
-      "b26-home-too-large",
+      "b27-environment-invalid-theme",
+      "b28-source-unreadable",
+      "b29-secret-last-resort",
       "c01-minimal",
       "c02-full",
       "c03-harness-only",
@@ -2313,9 +2835,21 @@
       "c10-conflicting-aliases",
       "c11-home-retain-shadow",
       "c12-home-new",
-      "c13-home-copy",
       "c15-generated-clients",
-      "c16-legacy-flat-lock"
+      "c16-legacy-flat-lock",
+      "c18-home-absent",
+      "c19-version-mapping",
+      "c20-secrets-everywhere",
+      "c21-volumes-and-variables",
+      "c22-personal-override-wins",
+      "c23-root-user-and-layers",
+      "c24-profile-and-install-false",
+      "c25-environment-transforms",
+      "c26-paths-outside-the-project",
+      "c27-legacy-home-directory",
+      "c28-atomic-group-and-mistral",
+      "c30-real-init-minimal",
+      "c31-real-init-rich"
     ],
     "GEN:.devcontainer/docker-compose.yml": [
       "b01-malformed-toml",
@@ -2329,12 +2863,8 @@
       "b10-local-env-not-ignored",
       "b11-invalid-value",
       "b12-environment-collision",
-      "b13-destination-not-empty",
-      "b14-tool-version",
-      "b15-copy-running",
-      "b16-copy-no-engine",
       "b17-bad-decisions",
-      "b18-home-absent",
+      "b18-home-symlink",
       "b19-secret-mcp-env",
       "b20-source-too-large",
       "b21-too-many-environments",
@@ -2342,7 +2872,9 @@
       "b23-unsupported-output-path",
       "b24-managed-entry-invalid",
       "b25-destination-symlink",
-      "b26-home-too-large",
+      "b27-environment-invalid-theme",
+      "b28-source-unreadable",
+      "b29-secret-last-resort",
       "c01-minimal",
       "c02-full",
       "c03-harness-only",
@@ -2356,16 +2888,34 @@
       "c10-conflicting-aliases",
       "c11-home-retain-shadow",
       "c12-home-new",
-      "c13-home-copy",
       "c15-generated-clients",
-      "c16-legacy-flat-lock"
+      "c16-legacy-flat-lock",
+      "c18-home-absent",
+      "c19-version-mapping",
+      "c20-secrets-everywhere",
+      "c21-volumes-and-variables",
+      "c22-personal-override-wins",
+      "c23-root-user-and-layers",
+      "c24-profile-and-install-false",
+      "c25-environment-transforms",
+      "c26-paths-outside-the-project",
+      "c27-legacy-home-directory",
+      "c28-atomic-group-and-mistral",
+      "c30-real-init-minimal",
+      "c31-real-init-rich"
     ],
     "GEN:.devcontainer/docker-compose.override.yml": [
-      "c06-modified-generated"
+      "c06-modified-generated",
+      "c30-real-init-minimal",
+      "c31-real-init-rich"
     ],
     "GEN:.devcontainer/Dockerfile.local": [
       "c02-full",
-      "c06-modified-generated"
+      "c06-modified-generated",
+      "c20-secrets-everywhere",
+      "c23-root-user-and-layers",
+      "c30-real-init-minimal",
+      "c31-real-init-rich"
     ],
     "GEN:.aibox-version": [
       "c16-legacy-flat-lock"
@@ -2383,7 +2933,8 @@
       "c15-generated-clients"
     ],
     "GEN:.codex/hooks.json": [
-      "c15-generated-clients"
+      "c15-generated-clients",
+      "c31-real-init-rich"
     ],
     "GEN:.continue/mcpServers": [
       "c15-generated-clients"
@@ -2403,12 +2954,8 @@
       "b10-local-env-not-ignored",
       "b11-invalid-value",
       "b12-environment-collision",
-      "b13-destination-not-empty",
-      "b14-tool-version",
-      "b15-copy-running",
-      "b16-copy-no-engine",
       "b17-bad-decisions",
-      "b18-home-absent",
+      "b18-home-symlink",
       "b19-secret-mcp-env",
       "b20-source-too-large",
       "b21-too-many-environments",
@@ -2416,7 +2963,9 @@
       "b23-unsupported-output-path",
       "b24-managed-entry-invalid",
       "b25-destination-symlink",
-      "b26-home-too-large",
+      "b27-environment-invalid-theme",
+      "b28-source-unreadable",
+      "b29-secret-last-resort",
       "c01-minimal",
       "c02-full",
       "c03-harness-only",
@@ -2430,26 +2979,45 @@
       "c10-conflicting-aliases",
       "c11-home-retain-shadow",
       "c12-home-new",
-      "c13-home-copy",
       "c15-generated-clients",
-      "c16-legacy-flat-lock"
+      "c16-legacy-flat-lock",
+      "c18-home-absent",
+      "c19-version-mapping",
+      "c20-secrets-everywhere",
+      "c21-volumes-and-variables",
+      "c22-personal-override-wins",
+      "c23-root-user-and-layers",
+      "c24-profile-and-install-false",
+      "c25-environment-transforms",
+      "c26-paths-outside-the-project",
+      "c27-legacy-home-directory",
+      "c28-atomic-group-and-mistral",
+      "c30-real-init-minimal",
+      "c31-real-init-rich"
     ],
     "GEN:CLAUDE.md": [
       "c04-processkit",
-      "c04b-processkit-owner-reference"
+      "c04b-processkit-owner-reference",
+      "c30-real-init-minimal",
+      "c31-real-init-rich"
     ],
     "GEN:context": [
       "c04-processkit",
       "c04b-processkit-owner-reference"
     ],
     "ENV:.aibox-env/state.toml": [
-      "c07-named-environments"
+      "b27-environment-invalid-theme",
+      "c07-named-environments",
+      "c25-environment-transforms"
     ],
     "ENV:.aibox-env/<name>/aibox.toml": [
       "b12-environment-collision",
       "b21-too-many-environments",
       "b22-environment-name-invalid",
-      "c07-named-environments"
+      "b27-environment-invalid-theme",
+      "c07-named-environments",
+      "c25-environment-transforms",
+      "c26-paths-outside-the-project"
     ],
     "ENV:.aibox-env/<name>/AGENTS.md": [
       "c07-named-environments"
@@ -2458,9 +3026,12 @@
       "c07-named-environments"
     ],
     "ENV:.aibox-env/<name>/context": [
-      "c07-named-environments"
+      "b27-environment-invalid-theme",
+      "c07-named-environments",
+      "c25-environment-transforms",
+      "c26-paths-outside-the-project"
     ],
-    "ENV:.aibox-env/shared": [
+    "ENV:context/shared": [
       "c07-named-environments"
     ],
     "HOME:.ssh": [
@@ -2475,11 +3046,8 @@
       "b10-local-env-not-ignored",
       "b11-invalid-value",
       "b12-environment-collision",
-      "b13-destination-not-empty",
-      "b14-tool-version",
-      "b15-copy-running",
-      "b16-copy-no-engine",
       "b17-bad-decisions",
+      "b18-home-symlink",
       "b19-secret-mcp-env",
       "b20-source-too-large",
       "b21-too-many-environments",
@@ -2487,7 +3055,9 @@
       "b23-unsupported-output-path",
       "b24-managed-entry-invalid",
       "b25-destination-symlink",
-      "b26-home-too-large",
+      "b27-environment-invalid-theme",
+      "b28-source-unreadable",
+      "b29-secret-last-resort",
       "c01-minimal",
       "c02-full",
       "c03-harness-only",
@@ -2501,9 +3071,17 @@
       "c10-conflicting-aliases",
       "c11-home-retain-shadow",
       "c12-home-new",
-      "c13-home-copy",
       "c15-generated-clients",
-      "c16-legacy-flat-lock"
+      "c16-legacy-flat-lock",
+      "c19-version-mapping",
+      "c20-secrets-everywhere",
+      "c21-volumes-and-variables",
+      "c22-personal-override-wins",
+      "c23-root-user-and-layers",
+      "c24-profile-and-install-false",
+      "c25-environment-transforms",
+      "c26-paths-outside-the-project",
+      "c28-atomic-group-and-mistral"
     ],
     "HOME:.claude.json": [
       "b01-malformed-toml",
@@ -2517,11 +3095,8 @@
       "b10-local-env-not-ignored",
       "b11-invalid-value",
       "b12-environment-collision",
-      "b13-destination-not-empty",
-      "b14-tool-version",
-      "b15-copy-running",
-      "b16-copy-no-engine",
       "b17-bad-decisions",
+      "b18-home-symlink",
       "b19-secret-mcp-env",
       "b20-source-too-large",
       "b21-too-many-environments",
@@ -2529,7 +3104,9 @@
       "b23-unsupported-output-path",
       "b24-managed-entry-invalid",
       "b25-destination-symlink",
-      "b26-home-too-large",
+      "b27-environment-invalid-theme",
+      "b28-source-unreadable",
+      "b29-secret-last-resort",
       "c01-minimal",
       "c02-full",
       "c03-harness-only",
@@ -2543,14 +3120,21 @@
       "c10-conflicting-aliases",
       "c11-home-retain-shadow",
       "c12-home-new",
-      "c13-home-copy",
       "c15-generated-clients",
-      "c16-legacy-flat-lock"
+      "c16-legacy-flat-lock",
+      "c19-version-mapping",
+      "c20-secrets-everywhere",
+      "c21-volumes-and-variables",
+      "c22-personal-override-wins",
+      "c23-root-user-and-layers",
+      "c24-profile-and-install-false",
+      "c25-environment-transforms",
+      "c26-paths-outside-the-project",
+      "c28-atomic-group-and-mistral"
     ],
     "HOME:.asoundrc": [
       "c11-home-retain-shadow",
-      "c12-home-new",
-      "c13-home-copy"
+      "c12-home-new"
     ],
     "HOME:.config": [
       "b01-malformed-toml",
@@ -2564,11 +3148,8 @@
       "b10-local-env-not-ignored",
       "b11-invalid-value",
       "b12-environment-collision",
-      "b13-destination-not-empty",
-      "b14-tool-version",
-      "b15-copy-running",
-      "b16-copy-no-engine",
       "b17-bad-decisions",
+      "b18-home-symlink",
       "b19-secret-mcp-env",
       "b20-source-too-large",
       "b21-too-many-environments",
@@ -2576,7 +3157,9 @@
       "b23-unsupported-output-path",
       "b24-managed-entry-invalid",
       "b25-destination-symlink",
-      "b26-home-too-large",
+      "b27-environment-invalid-theme",
+      "b28-source-unreadable",
+      "b29-secret-last-resort",
       "c01-minimal",
       "c02-full",
       "c03-harness-only",
@@ -2590,99 +3173,90 @@
       "c10-conflicting-aliases",
       "c11-home-retain-shadow",
       "c12-home-new",
-      "c13-home-copy",
       "c15-generated-clients",
-      "c16-legacy-flat-lock"
+      "c16-legacy-flat-lock",
+      "c19-version-mapping",
+      "c20-secrets-everywhere",
+      "c21-volumes-and-variables",
+      "c22-personal-override-wins",
+      "c23-root-user-and-layers",
+      "c24-profile-and-install-false",
+      "c25-environment-transforms",
+      "c26-paths-outside-the-project",
+      "c28-atomic-group-and-mistral"
     ],
     "HOME:.cache": [
       "c11-home-retain-shadow",
-      "c12-home-new",
-      "c13-home-copy"
+      "c12-home-new"
     ],
     "HOME:.local": [
       "c11-home-retain-shadow",
-      "c12-home-new",
-      "c13-home-copy"
+      "c12-home-new"
     ],
     "HOME:.vim": [
       "c11-home-retain-shadow",
-      "c12-home-new",
-      "c13-home-copy"
+      "c12-home-new"
     ],
     "HOME:.inputrc": [
       "c11-home-retain-shadow",
-      "c12-home-new",
-      "c13-home-copy"
+      "c12-home-new"
     ],
     "HOME:.tmux": [
       "c11-home-retain-shadow",
-      "c12-home-new",
-      "c13-home-copy"
+      "c12-home-new"
     ],
     "HOME:.cargo/git": [
       "c11-home-retain-shadow",
-      "c12-home-new",
-      "c13-home-copy"
+      "c12-home-new"
     ],
     "HOME:.cargo/registry": [
       "c11-home-retain-shadow",
-      "c12-home-new",
-      "c13-home-copy"
+      "c12-home-new"
     ],
     "HOME:.claude": [
       "c11-home-retain-shadow",
-      "c12-home-new",
-      "c13-home-copy"
+      "c12-home-new"
     ],
     "HOME:.codex": [
       "c11-home-retain-shadow",
-      "c12-home-new",
-      "c13-home-copy"
+      "c12-home-new"
     ],
     "HOME:.gemini": [
       "c11-home-retain-shadow",
-      "c12-home-new",
-      "c13-home-copy"
+      "c12-home-new"
     ],
     "HOME:.aider": [
       "c11-home-retain-shadow",
-      "c12-home-new",
-      "c13-home-copy"
+      "c12-home-new"
     ],
     "HOME:.continue": [
       "c11-home-retain-shadow",
-      "c12-home-new",
-      "c13-home-copy"
+      "c12-home-new"
     ],
     "HOME:.cursor": [
       "c11-home-retain-shadow",
-      "c12-home-new",
-      "c13-home-copy"
+      "c12-home-new"
     ],
     "HOME:.copilot": [
       "c11-home-retain-shadow",
-      "c12-home-new",
-      "c13-home-copy"
+      "c12-home-new"
     ],
     "HOME:.opencode": [
       "c11-home-retain-shadow",
-      "c12-home-new",
-      "c13-home-copy"
+      "c12-home-new"
     ],
     "HOME:.hermes": [
       "c11-home-retain-shadow",
-      "c12-home-new",
-      "c13-home-copy"
+      "c12-home-new"
     ],
     "HOME:.tau": [
       "c11-home-retain-shadow",
-      "c12-home-new",
-      "c13-home-copy"
+      "c12-home-new"
     ],
+    "HOME:.root": [],
     "HOME:generated": [
       "c11-home-retain-shadow",
-      "c12-home-new",
-      "c13-home-copy"
+      "c12-home-new"
     ]
   }
 }

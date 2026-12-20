@@ -1,0 +1,124 @@
+{
+  "schemaVersion": "aibox.operation-result/v1",
+  "operation": "migrate_preview",
+  "requestId": "req-1",
+  "actors": {
+    "initiator": "cli",
+    "executor": "operator"
+  },
+  "outcome": "refused",
+  "changedResources": [],
+  "warnings": [],
+  "evidence": [
+    "output create .devcontainer/.gitignore sha256:5b5fc6af46aa33f202482c61fb0046b563ce822924400c8f41702e64ef157563",
+    "output replace .devcontainer/Dockerfile sha256:9669613995a9143586a259ff92ed362e9ae669dc8ba035117137c387d7649fac",
+    "output replace .devcontainer/devcontainer.json sha256:ee645f542ca5c3b1472b520f768df0f333352c5b75c33b638b1d62d45fa135e6",
+    "output create .devcontainer/install-tools.sh sha256:77f28b5e8f2c458d2854d4be42651ebe397e55a478eaedd9b38afb1aba7e302c",
+    "output replace .gitignore sha256:2e27afb59de79d06c979cc342c56f466288811848f2c1a1332d99da629d553a0",
+    "home retain .aibox-home -> /home/aibox",
+    "coverage {\"converted\":3,\"dropped\":2,\"kept\":0,\"manual\":0}",
+    "acknowledges backup_may_hold_private_data,gitignore_changed,home_credentials_retained",
+    "digest sha256:155653b4a156c74f19d0e944350d9c46184cecdd9232213c7164d14dfcd4e236",
+    "planId mg-155653b4a156c74f19d0",
+    "journal none"
+  ],
+  "target": {
+    "scope": "operator",
+    "workspaceRoot": "/ROOT"
+  },
+  "inputDigest": "sha256:155653b4a156c74f19d0e944350d9c46184cecdd9232213c7164d14dfcd4e236",
+  "data": {
+    "planId": "mg-155653b4a156c74f19d0",
+    "manifest": "/STATE/aibox/migrations/mg-155653b4a156c74f19d0/manifest.json",
+    "conflicts": [
+      {
+        "code": "unknown_key",
+        "severity": "error",
+        "status": "failed",
+        "message": "[not in v0] unknown key",
+        "source": "v0:aibox.toml",
+        "remediation": "Remove or correct the key in aibox.toml, or move the setting to its v0 section; migration copies no unknown key.",
+        "path": "container.hostnme",
+        "observedAt": "2026-12-20T12:00:00Z"
+      },
+      {
+        "code": "unknown_key",
+        "severity": "error",
+        "status": "failed",
+        "message": "[not in v0] unknown key",
+        "source": "v0:aibox.toml",
+        "remediation": "Remove or correct the key in aibox.toml, or move the setting to its v0 section; migration copies no unknown key.",
+        "path": "telemetry",
+        "observedAt": "2026-12-20T12:00:00Z"
+      },
+      {
+        "code": "backup_may_hold_private_data",
+        "severity": "warning",
+        "status": "failed",
+        "message": "[backups and private notes] backup may hold private data",
+        "source": "plan",
+        "remediation": "The backups in the state directory hold the replaced files and can hold private data; remove them when you no longer need the rollback.",
+        "path": "state",
+        "observedAt": "2026-12-20T12:00:00Z"
+      },
+      {
+        "code": "gitignore_changed",
+        "severity": "warning",
+        "status": "failed",
+        "message": "[v0 generated-file lines] gitignore changed",
+        "source": "v0:.gitignore",
+        "remediation": "The two lines that v0 added for the generated definition are removed from .gitignore so that the project can commit its definition.",
+        "path": ".gitignore",
+        "observedAt": "2026-12-20T12:00:00Z"
+      },
+      {
+        "code": "home_credentials_retained",
+        "severity": "warning",
+        "status": "failed",
+        "message": "[personal state] home credentials retained",
+        "source": "v0:.aibox-home",
+        "remediation": "The retained home mounts private keys (read-only) and harness logins as v0 did; use mode new-home to end that.",
+        "path": ".aibox-home",
+        "observedAt": "2026-12-20T12:00:00Z"
+      },
+      {
+        "code": "generated_file_replaced",
+        "severity": "info",
+        "status": "passed",
+        "message": "[v0 header] generated file replaced",
+        "source": "v0:.devcontainer/Dockerfile",
+        "remediation": "A v0-generated file is replaced after a backup; rollback restores it byte for byte.",
+        "path": ".devcontainer/Dockerfile",
+        "observedAt": "2026-12-20T12:00:00Z"
+      },
+      {
+        "code": "generated_file_replaced",
+        "severity": "info",
+        "status": "passed",
+        "message": "[v0 header] generated file replaced",
+        "source": "v0:.devcontainer/devcontainer.json",
+        "remediation": "A v0-generated file is replaced after a backup; rollback restores it byte for byte.",
+        "path": ".devcontainer/devcontainer.json",
+        "observedAt": "2026-12-20T12:00:00Z"
+      },
+      {
+        "code": "v0_defaults_not_carried",
+        "severity": "info",
+        "status": "passed",
+        "message": "[v0 value reported] v0 defaults not carried",
+        "source": "v0:aibox.toml",
+        "remediation": "v0 set default variables, editor extensions, a diagnostics sidecar and an init process; none is carried.",
+        "path": "container",
+        "observedAt": "2026-12-20T12:00:00Z"
+      }
+    ],
+    "activated": false
+  },
+  "error": {
+    "code": "migration_conflict",
+    "category": "incompatible",
+    "message": "The plan has 2 blocking finding(s).",
+    "retryable": false,
+    "nextAction": "edit_configuration"
+  }
+}

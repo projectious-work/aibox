@@ -1,0 +1,50 @@
+{
+  "name": "vols",
+  "build": {
+    "dockerfile": "Dockerfile",
+    "context": ".",
+    "args": {
+      "HARNESS": "none",
+      "USERNAME": "aibox"
+    }
+  },
+  "containerUser": "aibox",
+  "remoteUser": "aibox",
+  "workspaceFolder": "/workspace",
+  "workspaceMount": "source=${localWorkspaceFolder},target=/workspace,type=bind",
+  "mounts": [
+    "source=${localWorkspaceFolder}/.aibox-home/.ssh,target=/home/aibox/.ssh,type=bind,readonly",
+    "source=${localWorkspaceFolder}/.aibox-home/.config,target=/home/aibox/.config,type=bind",
+    "source=${localWorkspaceFolder}/.aibox-home/.claude.json,target=/home/aibox/.claude.json,type=bind",
+    "source=${localEnv:DATA_DIR}/x,target=/x,type=bind",
+    "source=my-project-1_pgdata,target=/var/lib/pg,type=volume,readonly",
+    "source=${localWorkspaceFolder}/.devcontainer/local,target=/l,type=bind,readonly",
+    "source=/abs/dir,target=/a,type=bind"
+  ],
+  "features": {
+    "ghcr.io/projectious-work/aibox-features/ai/claude:1": {},
+    "ghcr.io/projectious-work/aibox-features/workspace/preview:1": {},
+    "ghcr.io/projectious-work/aibox-features/workspace/runtime:1": {},
+    "ghcr.io/projectious-work/aibox-features/workspace/terminal:1": {},
+    "ghcr.io/projectious-work/aibox-features/workspace/theme:1": {}
+  },
+  "containerEnv": {
+    "PLAIN": "x$y",
+    "WORK": "${localEnv:HOME}/work"
+  },
+  "customizations": {
+    "aibox": {
+      "schemaVersion": "1",
+      "harnesses": {
+        "order": [
+          "claude"
+        ],
+        "launch": {
+          "claude": {
+            "enabled": true
+          }
+        }
+      }
+    }
+  }
+}

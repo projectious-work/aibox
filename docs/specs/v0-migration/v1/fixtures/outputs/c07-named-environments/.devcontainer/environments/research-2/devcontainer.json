@@ -2,14 +2,19 @@
   "name": "envs",
   "build": {
     "dockerfile": "../../Dockerfile",
-    "context": ".."
+    "context": "../..",
+    "args": {
+      "HARNESS": "none",
+      "USERNAME": "aibox"
+    }
   },
   "containerUser": "aibox",
   "remoteUser": "aibox",
   "workspaceFolder": "/workspace",
   "workspaceMount": "source=${localWorkspaceFolder},target=/workspace,type=bind",
   "mounts": [
-    "source=${localWorkspaceFolder}/.aibox-home,target=/home/aibox,type=bind"
+    "source=${localWorkspaceFolder}/.aibox-home/.ssh,target=/home/aibox/.ssh,type=bind,readonly",
+    "source=${localWorkspaceFolder}/.aibox-home/.config,target=/home/aibox/.config,type=bind"
   ],
   "features": {
     "ghcr.io/projectious-work/aibox-features/ai/gemini:1": {},

@@ -1,9 +1,0 @@
-[aibox]
-config_schema = "1.0.0"
-project_name = "leak"
-profile = "human-dev"
-base = "debian"
-
-[container.environment]
-GITHUB_TOKEN = "ghp_CANARYAIBOXTEAMTOKEN0004XXXX"
-APP_ENV = "dev"

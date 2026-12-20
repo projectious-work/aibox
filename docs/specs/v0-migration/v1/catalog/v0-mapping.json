@@ -9,7 +9,7 @@
   "env": 6,
   "gen": 16,
   "harness": 12,
-  "home": 22,
+  "home": 23,
   "layout": 4,
   "local": 2,
   "lock": 20,
@@ -298,7 +298,7 @@
     "line": 791
    },
    "disposition": "converted",
-   "target": "`features` entry of the harness Feature `ai/<id>` and its option `version`",
+   "target": "`features` entry of the harness Feature `ai/<id>` and its option `version` (`install = false`: no Feature, `harness_install_false`)",
    "transform": "harness_feature",
    "reason": "harness-state@v2 v0Mapping.rowGroups.selection; installation is independent of launch"
   },
@@ -313,7 +313,7 @@
     "line": 793
    },
    "disposition": "converted",
-   "target": "`features` entry of the harness Feature `ai/<id>` and its option `version`",
+   "target": "`features` entry of the harness Feature `ai/<id>` and its option `version` (`install = false`: no Feature, `harness_install_false`)",
    "transform": "harness_feature",
    "reason": "harness-state@v2 v0Mapping.rowGroups.selection; installation is independent of launch"
   },
@@ -373,7 +373,7 @@
     "line": 848
    },
    "disposition": "converted",
-   "target": "`features` entry of the harness Feature `ai/<id>` and its option `version`",
+   "target": "`features` entry of the harness Feature `ai/<id>` and its option `version` (`install = false`: no Feature, `harness_install_false`)",
    "transform": "harness_feature",
    "reason": "harness-state@v2 v0Mapping.rowGroups.selection; installation is independent of launch"
   },
@@ -388,7 +388,7 @@
     "line": 848
    },
    "disposition": "converted",
-   "target": "`features` entry of the harness Feature `ai/<id>` and its option `version`",
+   "target": "`features` entry of the harness Feature `ai/<id>` and its option `version` (`install = false`: no Feature, `harness_install_false`)",
    "transform": "harness_feature",
    "reason": "harness-state@v2 v0Mapping.rowGroups.selection; installation is independent of launch"
   },
@@ -677,7 +677,7 @@
     "line": 177
    },
    "disposition": "converted",
-   "target": "`.devcontainer/Dockerfile` of the starter template `minimal` (Debian, pinned by digest)",
+   "target": "the Template Dockerfile of `minimal` (Debian, pinned by digest), unchanged",
    "transform": "base_image",
    "reason": "the only v0 base is debian (BaseImage); the starter Dockerfile pins it"
   },
@@ -994,7 +994,7 @@
     "line": 155
    },
    "disposition": "converted",
-   "target": "`.devcontainer/Dockerfile` of the starter template `minimal` (Debian, pinned by digest)",
+   "target": "the Template Dockerfile of `minimal` (Debian, pinned by digest), unchanged",
    "transform": "base_image",
    "reason": "the only v0 base is debian (BaseImage); the starter Dockerfile pins it"
   },
@@ -1146,7 +1146,7 @@
     "line": 278
    },
    "disposition": "converted",
-   "target": "layers appended verbatim to the migrated `.devcontainer/Dockerfile`",
+   "target": "layers appended verbatim to the Template Dockerfile, between `USER root` and `USER ${USERNAME}`",
    "transform": "dockerfile_local",
    "reason": "chapter 19: an explicitly composed native Dockerfile input"
   },
@@ -1251,7 +1251,7 @@
     "line": 206
    },
    "disposition": "converted",
-   "target": "`containerUser`, `remoteUser`, the home mount target and `ARG USERNAME` of the Dockerfile",
+   "target": "`containerUser`, `remoteUser`, the home mount target and the build argument `USERNAME` of the Template Dockerfile (user `root`: manual finding `root_user_manual`)",
    "transform": "user_home",
    "reason": "chapter 19: preserve UID/GID semantics and the home path (/root for root, else /home/<user>)"
   },
@@ -3038,7 +3038,7 @@
     "line": 155
    },
    "disposition": "converted",
-   "target": "`.devcontainer/Dockerfile` of the starter template `minimal` (Debian, pinned by digest)",
+   "target": "the Template Dockerfile of `minimal` (Debian, pinned by digest), unchanged",
    "transform": "base_image",
    "reason": "the only v0 base is debian (BaseImage); the starter Dockerfile pins it"
   },
@@ -8932,7 +8932,7 @@
     "file": "cli/src/generate.rs"
    },
    "disposition": "converted",
-   "target": "appended to the migrated Dockerfile",
+   "target": "appended to the Template Dockerfile as root layers",
    "transform": "dockerfile_local",
    "reason": "user-owned layers"
   },
@@ -9145,17 +9145,17 @@
    "reason": "env.rs ENV_CONTEXT_DIR (without `shared/`)"
   },
   {
-   "id": "ENV:.aibox-env/shared",
+   "id": "ENV:context/shared",
    "kind": "env",
    "class": "environment",
-   "path": ".aibox-env/shared",
+   "path": "context/shared",
    "source": {
     "file": "cli/src/env.rs"
    },
    "disposition": "kept",
    "target": "never part of a snapshot; untouched",
    "transform": "none",
-   "reason": "env.rs SHARED_DIR is reserved and excluded"
+   "reason": "env.rs SHARED_DIR is the directory `context/shared`, excluded from snapshots"
   },
   {
    "id": "HOME:.ssh",
@@ -9166,7 +9166,7 @@
     "file": "cli/src/runtime_home.rs"
    },
    "disposition": "manual",
-   "target": "report `home_credentials_retained`; never copied in any mode",
+   "target": "mounted read-only as v0 did; never copied; `home_credentials_retained`",
    "transform": "report_home_credentials",
    "reason": "private keys: the v1 transfer recipes of credential-transfer@v2 replace the v0 mount"
   },
@@ -9441,6 +9441,20 @@
    "reason": "harness-state@v2 state.categories.login"
   },
   {
+   "id": "HOME:.root",
+   "kind": "home",
+   "class": "home",
+   "path": ".root",
+   "source": {
+    "file": "cli/src/config.rs",
+    "symbol": "legacy home directory"
+   },
+   "disposition": "kept",
+   "target": "legacy name of the home directory, used when `.aibox-home` is absent; treated like `.aibox-home`",
+   "transform": "home_state",
+   "reason": "v0 resolves the home as `.aibox-home`, else the legacy `.root`; `AIBOX_HOST_ROOT` can move it and is not read (limit)"
+  },
+  {
    "id": "HOME:generated",
    "kind": "home",
    "class": "home",
@@ -9449,7 +9463,7 @@
     "file": "cli/src/lock.rs"
    },
    "disposition": "dropped",
-   "target": "not copied in mode copy-with-consent when its hash equals the lock; reported as shadowing when it lies on a v1 native override path",
+   "target": "left in the old home; reported as shadowing (`home_shadow`) when it is unmodified and lies on a path of the v1 theme, prompt or terminal files",
    "transform": "classify_home_files",
    "reason": "v0-generated tmux, Yazi, Starship, lnav, Vim and helper files; the v1 generation lives under `$XDG_CONFIG_HOME/aibox/generated` (workspace-theme@v1, terminal-workspace@v3)"
   }

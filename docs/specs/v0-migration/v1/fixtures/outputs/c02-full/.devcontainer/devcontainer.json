@@ -2,16 +2,22 @@
   "name": "atlas",
   "build": {
     "dockerfile": "Dockerfile",
-    "context": "."
+    "context": ".",
+    "args": {
+      "HARNESS": "none",
+      "USERNAME": "dev"
+    }
   },
   "containerUser": "dev",
   "remoteUser": "dev",
   "workspaceFolder": "/workspace",
   "workspaceMount": "source=${localWorkspaceFolder},target=/workspace,type=bind",
   "mounts": [
-    "source=${localWorkspaceFolder}/.aibox-home,target=/home/dev,type=bind",
+    "source=${localWorkspaceFolder}/.aibox-home/.ssh,target=/home/dev/.ssh,type=bind,readonly",
+    "source=${localWorkspaceFolder}/.aibox-home/.config,target=/home/dev/.config,type=bind",
+    "source=${localWorkspaceFolder}/.aibox-home/.claude.json,target=/home/dev/.claude.json,type=bind",
     "source=${localEnv:HOME}/data/shared,target=/data,type=bind,readonly",
-    "source=${localWorkspaceFolder}/.devcontainer/cache,target=/var/cache/app,type=bind"
+    "source=aibox_cache,target=/var/cache/app,type=volume"
   ],
   "features": {
     "ghcr.io/projectious-work/aibox-features/ai/claude:1": {},

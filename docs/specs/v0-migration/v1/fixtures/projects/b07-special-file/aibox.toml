@@ -1,5 +1,0 @@
-[aibox]
-config_schema = "1.0.0"
-project_name = "fifo"
-profile = "human-dev"
-base = "debian"

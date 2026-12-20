@@ -12,23 +12,45 @@ import re
 import subprocess
 
 import v0_baseline
-from spec_paths import LEDGER, REPO, TOOL_CATALOG, WORKSPACE_THEME
+from spec_paths import LEDGER, REPO, TOOL_CATALOG, V0_MIGRATION, WORKSPACE_THEME
 
 COMMIT = v0_baseline.COMMIT
 LEDGER_BASELINE = "9061bf76d2a1f6ac3c7093d8c605bcc4de7eddf6"
 DISPOSITIONS = ("converted", "kept", "manual", "dropped")
 
 
+COMPAT_TAG = "v0.35.7"
+COMPAT_FILES = ["cli/src/config.rs", "cli/src/lock.rs", "cli/src/runtime_home.rs", "cli/src/env.rs"]
+DERIVED_PATH = V0_MIGRATION / "catalog/v0-derived.json"
+
+
+class V0Unavailable(RuntimeError):
+    pass
+
+
 def show(path, commit=COMMIT):
-    r = subprocess.run(["git", "-C", str(REPO), "show", f"{commit}:{path}"], capture_output=True, text=True)
+    try:
+        r = subprocess.run(["git", "-C", str(REPO), "show", f"{commit}:{path}"], capture_output=True, text=True)
+    except OSError as e:
+        raise V0Unavailable(str(e))
     if r.returncode:
-        raise RuntimeError(f"{commit}:{path} not readable")
+        raise V0Unavailable(f"{commit}:{path} not readable: {r.stderr.strip()[:120]}")
     return r.stdout
 
 
 def ls_tree(prefix, commit=COMMIT):
     r = subprocess.run(["git", "-C", str(REPO), "ls-tree", "-r", "--name-only", commit, prefix], capture_output=True, text=True)
+    if r.returncode:
+        raise V0Unavailable(f"git ls-tree {commit} {prefix} failed: {r.stderr.strip()[:120]}")
     return [x for x in r.stdout.splitlines() if x]
+
+
+def live_available():
+    try:
+        show("cli/src/lock.rs")
+        return True
+    except V0Unavailable:
+        return False
 
 
 # ------------------------------------------------------------------ configuration rows (ledger)
@@ -40,11 +62,11 @@ CFG_RULES = [
      "v0 reads it only for the addon compatibility warning (addon_loader.rs `addon_profile_compatibility_warnings`) and changes no generated file; chapter 19 assigns it a Template choice that v0 never made", "cfg.meta"),
     (r"^(aibox\.project_name|metadata\.name|container\.name)$", "converted", "`name` of the default definition (display name; the first non-empty of aibox.project_name, metadata.name, container.name)", "display_name",
      "chapter 19: the Dev Container name is a display name; a native container name is never derived from it", "cfg.identity"),
-    (r"^(aibox\.base|image\.base|container\.image\.base)$", "converted", "`.devcontainer/Dockerfile` of the starter template `minimal` (Debian, pinned by digest)", "base_image",
+    (r"^(aibox\.base|image\.base|container\.image\.base)$", "converted", "the Template Dockerfile of `minimal` (Debian, pinned by digest), unchanged", "base_image",
      "the only v0 base is debian (BaseImage); the starter Dockerfile pins it", "cfg.image"),
     (r"^(aibox\.version|image\.version|container\.image\.version)$", "dropped", "migration manifest `v0.imageVersion` (recorded)", "record_image_version",
      "a v0 release tag cannot be reproduced; v1 pins the base image by digest in the Dockerfile (chapter 19: record the original value)", "cfg.image"),
-    (r"^container\.user$", "converted", "`containerUser`, `remoteUser`, the home mount target and `ARG USERNAME` of the Dockerfile", "user_home",
+    (r"^container\.user$", "converted", "`containerUser`, `remoteUser`, the home mount target and the build argument `USERNAME` of the Template Dockerfile (user `root`: manual finding `root_user_manual`)", "user_home",
      "chapter 19: preserve UID/GID semantics and the home path (/root for root, else /home/<user>)", "cfg.container"),
     (r"^container\.hostname$", "converted", "`runArgs` entry `--hostname=<value>`", "hostname", "chapter 19: single-container definition", "cfg.container"),
     (r"^container\.environment$", "converted", "`containerEnv` (non-secret values only; a secret-shaped value is a blocker)", "team_environment", "chapter 19; never a committed secret", "cfg.container"),
@@ -55,12 +77,12 @@ CFG_RULES = [
     (r"^container\.paths\.dockerfile$", "converted", "`build.dockerfile` and the output path of the Dockerfile (must be `.devcontainer/Dockerfile`)", "path_dockerfile", "any other path is a blocker (unsupported_output_path)", "cfg.paths"),
     (r"^container\.paths\.docker_compose$", "dropped", "none (the v0-generated Compose file stays in place, unreferenced)", "none", "the v1 definition is a single container; the file is v0-generated and is needed for rollback", "cfg.paths"),
     (r"^container\.paths\.docker_compose_override$", "manual", "report `compose_override_manual` when the file exists", "report_compose_override", "user-owned content of a Compose topology that the converted definition does not use (chapter 19, no unimplemented include)", "cfg.paths"),
-    (r"^container\.paths\.dockerfile_local$", "converted", "layers appended verbatim to the migrated `.devcontainer/Dockerfile`", "dockerfile_local", "chapter 19: an explicitly composed native Dockerfile input", "cfg.paths"),
+    (r"^container\.paths\.dockerfile_local$", "converted", "layers appended verbatim to the Template Dockerfile, between `USER root` and `USER ${USERNAME}`", "dockerfile_local", "chapter 19: an explicitly composed native Dockerfile input", "cfg.paths"),
     (r"^container\.paths\.local_env$", "converted", "`runArgs` entry `--env-file=${localWorkspaceFolder}/<path>`; the file and its values stay where they are", "local_env_reference", "chapter 19: private values stay in an ignored env file; nothing is copied", "cfg.paths"),
     (r"^container\.resource_thresholds\.", "converted", "`customizations.aibox.diagnostics.<leaf>`", "diagnostics", "chapter 19: units and absent/null semantics preserved", "cfg.diagnostics"),
     (r"^customization\.", "converted", "`customizations.aibox.workspace.<suffix>`", "workspace", "chapter 19: the closed vocabulary, after canonicalization of aliases", "cfg.workspace"),
     (r"^(ai\.harness_order|ai\.harnesses|ai\.providers|ai\.harnesses\[\]\.harness|ai\.harness\.\{key\}\.enabled|ai\.harnesses\[\]\.enabled)$", "converted", "`customizations.aibox.harnesses.order` and `launch.<id>.enabled`", "harness_launch", "harness-state@v2 v0Mapping.rowGroups.selection", "cfg.harness"),
-    (r"^(ai\.harness\.\{key\}\.(install|version)|ai\.harnesses\[\]\.(install|version))$", "converted", "`features` entry of the harness Feature `ai/<id>` and its option `version`", "harness_feature", "harness-state@v2 v0Mapping.rowGroups.selection; installation is independent of launch", "cfg.harness"),
+    (r"^(ai\.harness\.\{key\}\.(install|version)|ai\.harnesses\[\]\.(install|version))$", "converted", "`features` entry of the harness Feature `ai/<id>` and its option `version` (`install = false`: no Feature, `harness_install_false`)", "harness_feature", "harness-state@v2 v0Mapping.rowGroups.selection; installation is independent of launch", "cfg.harness"),
     (r"^ai\.model_providers$", "dropped", "none", "none", "native harness provider choice; v1 has no aibox input (harness-state@v2 v0Mapping.rowGroups.selection)", "cfg.harness"),
     (r"^(ai\.execution\.|ai\.harness\.\{key\}\.execution\.|ai\.mcp\.permissions\.|mcp\.permissions\.|security\.acknowledge_seccomp_unconfined)", "manual", "report `authority_request` with the v0 value; no file is written", "report_authority", "harness-state@v2 v0Mapping.rowGroups.authorityRequests: a v0 value is a request, never a grant", "cfg.authority"),
     (r"^(ai\.mcp\.gateway\.|mcp\.gateway\.)", "manual", "report `gateway_manual` with the v0 value", "report_gateway", "launch arguments belong to the Feature that the publisher ships (processkit-integration@v1 v0Mapping)", "cfg.mcp"),
@@ -136,7 +158,7 @@ def lock_rows():
             for p, d, t, tr, why in LOCK_FIELDS]
 
 
-def expected_lock_fields():
+def expected_lock_fields_live():
     """Fields of the lock structs of the v0 source (pub struct ... { pub name: ... })."""
     src = show("cli/src/lock.rs").split("#[cfg(test)]")[0]
     out = {}
@@ -146,8 +168,7 @@ def expected_lock_fields():
 
 
 # ------------------------------------------------------------------ tool rows
-@functools.lru_cache(maxsize=4)
-def parse_addons(commit=COMMIT):
+def parse_addons_live(commit=COMMIT):
     """(recipe, [(tool, default_enabled, default_version, supported)]) of every addon YAML at the commit; block and flow style."""
     out = {}
     for path in ls_tree("addons", commit):
@@ -174,6 +195,11 @@ def parse_addons(commit=COMMIT):
             groups = dict(re.findall(r"^\s+(\S+):\s*(\S+)$", gm.group(1), re.M))
         out[name] = {"tools": tools, "requires": requires, "groups": groups, "file": path}
     return out
+
+
+def parse_addons():
+    """The recipes of the v0 addon YAML: the snapshot of the derivation (the same data in a `git archive` export)."""
+    return {n: {**a, "tools": [tuple(t) for t in a["tools"]]} for n, a in derived()["addons"].items()}
 
 
 def addon_rows():
@@ -227,7 +253,7 @@ def theme_rows():
     return rows
 
 
-def expected_theme_names():
+def expected_theme_names_live():
     t = show("cli/src/config.rs")
     block = t[t.index("impl std::fmt::Display for Theme {"):]
     block = block[:block.index("\n}\n")]
@@ -262,7 +288,7 @@ def style_rows():
     return rows
 
 
-def expected_style_names():
+def expected_style_names_live():
     t = show("cli/src/config.rs")
 
     def enum_body(name):
@@ -284,7 +310,7 @@ FILE_ROWS = [
     ("GEN", ".devcontainer/Dockerfile", "converted", "replaced by the starter Dockerfile (plus appended Dockerfile.local) after a backup", "replace_generated", "v0-generated (header `# Generated by aibox`)", "generated"),
     ("GEN", ".devcontainer/docker-compose.yml", "kept", "left in place, unreferenced", "none", "v0-generated; rollback and v0 `aibox apply` need it", "generated"),
     ("GEN", ".devcontainer/docker-compose.override.yml", "manual", "report `compose_override_manual`", "report_compose_override", "user-owned override of the v0 Compose topology", "generated"),
-    ("GEN", ".devcontainer/Dockerfile.local", "converted", "appended to the migrated Dockerfile", "dockerfile_local", "user-owned layers", "generated"),
+    ("GEN", ".devcontainer/Dockerfile.local", "converted", "appended to the Template Dockerfile as root layers", "dockerfile_local", "user-owned layers", "generated"),
     ("GEN", ".aibox-version", "kept", "left in place; read as a pin only when the lock has none", "pin_version", "legacy version marker", "generated"),
     ("GEN", ".mcp.json", "kept", "left in place (v0-generated MCP client file; the v1 merge owns its entries by marker)", "none", "harness-state@v2 mcp.supported.claude", "generated"),
     ("GEN", ".cursor/mcp.json", "kept", "left in place", "none", "harness-state@v2 mcp.supported.cursor", "generated"),
@@ -301,9 +327,9 @@ FILE_ROWS = [
     ("ENV", ".aibox-env/<name>/AGENTS.md", "kept", "left in place; listed in the private export manifest with hash and mode", "env_export", "env.rs ENV_FILES", "environment"),
     ("ENV", ".aibox-env/<name>/CLAUDE.md", "kept", "left in place; listed in the private export manifest", "env_export", "env.rs ENV_FILES", "environment"),
     ("ENV", ".aibox-env/<name>/context", "kept", "left in place; listed in the private export manifest", "env_export", "env.rs ENV_CONTEXT_DIR (without `shared/`)", "environment"),
-    ("ENV", ".aibox-env/shared", "kept", "never part of a snapshot; untouched", "none", "env.rs SHARED_DIR is reserved and excluded", "environment"),
+    ("ENV", "context/shared", "kept", "never part of a snapshot; untouched", "none", "env.rs SHARED_DIR is the directory `context/shared`, excluded from snapshots", "environment"),
 ]
-HOME_ENTRIES = [(".ssh", "manual", "report `home_credentials_retained`; never copied in any mode", "report_home_credentials", "private keys: the v1 transfer recipes of credential-transfer@v2 replace the v0 mount"),
+HOME_ENTRIES = [(".ssh", "manual", "mounted read-only as v0 did; never copied; `home_credentials_retained`", "report_home_credentials", "private keys: the v1 transfer recipes of credential-transfer@v2 replace the v0 mount"),
                 (".claude.json", "kept", "personal account state; retained or copied by mode", "home_state", "Claude Code account state"),
                 (".asoundrc", "dropped", "none", "none", "v0-generated; the audio recipe of audio-bridge@v1 supplies the ALSA bridge"),
                 (".config", "kept", "personal XDG configuration (git, gh, user files); retained or copied by mode", "home_state", "XDG config home"),
@@ -327,13 +353,14 @@ def file_rows():
     for p in HARNESS_DIRS:
         rows.append({"id": f"HOME:{p}", "kind": "home", "class": "home", "path": p, "source": {"file": "cli/src/config.rs", "symbol": "AiHarness::config_dir"}, "disposition": "kept",
                      "target": "personal harness login and configuration; retained or copied by mode", "transform": "home_state", "reason": "harness-state@v2 state.categories.login"})
+    rows.append({"id": "HOME:.root", "kind": "home", "class": "home", "path": ".root", "source": {"file": "cli/src/config.rs", "symbol": "legacy home directory"}, "disposition": "kept", "target": "legacy name of the home directory, used when `.aibox-home` is absent; treated like `.aibox-home`", "transform": "home_state", "reason": "v0 resolves the home as `.aibox-home`, else the legacy `.root`; `AIBOX_HOST_ROOT` can move it and is not read (limit)"})
     rows.append({"id": "HOME:generated", "kind": "home", "class": "home", "path": "every path of lock [runtime_home.files]", "source": {"file": "cli/src/lock.rs"}, "disposition": "dropped",
-                 "target": "not copied in mode copy-with-consent when its hash equals the lock; reported as shadowing when it lies on a v1 native override path", "transform": "classify_home_files",
+                 "target": "left in the old home; reported as shadowing (`home_shadow`) when it is unmodified and lies on a path of the v1 theme, prompt or terminal files", "transform": "classify_home_files",
                  "reason": "v0-generated tmux, Yazi, Starship, lnav, Vim and helper files; the v1 generation lives under `$XDG_CONFIG_HOME/aibox/generated` (workspace-theme@v1, terminal-workspace@v3)"})
     return rows
 
 
-def expected_home_entries():
+def expected_home_entries_live():
     t = show("cli/src/runtime_home.rs").split("#[cfg(test)]")[0]
     lit = set(re.findall(r'RuntimeHomeMount::new\(\s*"([^"]+)"', t))
     c = show("cli/src/config.rs")
@@ -341,10 +368,70 @@ def expected_home_entries():
     return lit, dirs
 
 
-def expected_env_literals():
+def expected_env_literals_live():
     t = show("cli/src/env.rs")
     return {"dir": re.search(r'const ENV_DIR: &str = "([^"]+)"', t).group(1), "state": re.search(r'const STATE_FILE: &str = "([^"]+)"', t).group(1),
             "files": re.search(r"const ENV_FILES: &\[&str\] = &\[([^\]]*)\]", t).group(1), "shared": re.search(r'const SHARED_DIR: &str = "([^"]+)"', t).group(1)}
+
+
+def blob(path, rev):
+    r = subprocess.run(["git", "-C", str(REPO), "rev-parse", f"{rev}:{path}"], capture_output=True, text=True)
+    return r.stdout.strip() if r.returncode == 0 else None
+
+
+def derive_live():
+    """Everything the catalogue and its check need from the v0 source, read at the recorded commit (and, for the compatibility check only, at the tag of 0.35.7)."""
+    sources = "\n".join(show(p) for p in ls_tree("cli/src") if p.endswith(".rs"))
+    lit, dirs = expected_home_entries_live()
+    tag_commit = subprocess.run(["git", "-C", str(REPO), "rev-parse", COMPAT_TAG + "^{commit}"], capture_output=True, text=True).stdout.strip()
+    compat = {"tag": COMPAT_TAG, "commit": tag_commit, "files": {f: {"recorded": blob(f, COMMIT), "tag": blob(f, tag_commit) if tag_commit else None, "baseline": blob(f, LEDGER_BASELINE)} for f in COMPAT_FILES}}
+    d = {"schemaVersion": "aibox.v0-derived/v1", "v0Commit": COMMIT, "addons": {n: {**a, "tools": [list(t) for t in a["tools"]]} for n, a in sorted(parse_addons_live().items())},
+         "themes": expected_theme_names_live(), "styles": expected_style_names_live(), "lockFields": expected_lock_fields_live(), "home": {"lit": sorted(lit), "dirs": sorted(dirs)},
+         "env": expected_env_literals_live(), "configLines": show("cli/src/config.rs").count("\n") + 1, "compat": compat}
+    global _DERIVED
+    keep, _DERIVED = _DERIVED, d
+    try:
+        rows = build()["rows"]
+    finally:
+        _DERIVED = keep
+    d["pathsInSource"] = sorted({r["path"] for r in rows if r["kind"] in ("gen", "local") and (r["path"].split("/")[-1] in sources or r["path"] in sources)})
+    return d
+
+
+_DERIVED = None
+
+
+def derived():
+    global _DERIVED
+    if _DERIVED is None:
+        _DERIVED = json.loads(DERIVED_PATH.read_text()) if DERIVED_PATH.is_file() else derive_live()
+    return _DERIVED
+
+
+def reset_derived(d=None):
+    global _DERIVED
+    _DERIVED = d
+
+
+def expected_theme_names():
+    return derived()["themes"]
+
+
+def expected_style_names():
+    return derived()["styles"]
+
+
+def expected_lock_fields():
+    return derived()["lockFields"]
+
+
+def expected_home_entries():
+    h = derived()["home"]
+    return set(h["lit"]), set(h["dirs"])
+
+
+def expected_env_literals():
+    return derived()["env"]
 
 
 def build():

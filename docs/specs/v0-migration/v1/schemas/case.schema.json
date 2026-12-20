@@ -1,32 +1,19 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/projectious-work/aibox/blob/main/docs/specs/v0-migration/v1/schemas/case.schema.json",
-  "title": "v0-migration@v1 fixture case",
+  "title": "v0-migration@v1 fixture case (the project is generated from the case definition by the checker)",
   "type": "object",
   "additionalProperties": false,
   "required": [
     "decisions",
-    "destination",
     "expect",
     "facts",
-    "homeCopy",
     "id",
     "journeys",
-    "note",
-    "project"
+    "note"
   ],
   "properties": {
     "id": {
-      "type": "string",
-      "minLength": 1,
-      "maxLength": 4096
-    },
-    "project": {
-      "type": "string",
-      "minLength": 1,
-      "maxLength": 4096
-    },
-    "destination": {
       "type": "string",
       "minLength": 1,
       "maxLength": 4096
@@ -67,15 +54,15 @@
           "items": {
             "enum": [
               "authority_request",
-              "behaviour_changed",
+              "backup_may_hold_private_data",
+              "changed_during_apply",
               "compose_override_manual",
               "conflicting_alias",
               "credential_helper_manual",
               "decisions_invalid",
               "destination_exists",
-              "destination_not_empty",
               "destination_unsafe",
-              "edited_after_migration",
+              "env_interpolation_manual",
               "environment_converted",
               "environment_name_collision",
               "environment_name_invalid",
@@ -83,38 +70,44 @@
               "gateway_manual",
               "generated_file_edited",
               "generated_file_replaced",
+              "gitignore_changed",
+              "harness_install_false",
               "harness_mistral_manual",
               "home_credentials_retained",
-              "home_entry_skipped",
               "home_shadow",
-              "home_too_large",
               "home_unsafe",
+              "input_not_read",
               "invalid_value",
+              "kept_in_rolled_back",
               "latex_preview_manual",
               "local_env_not_ignored",
               "local_mcp_manual",
               "local_mounts_manual",
               "managed_entries_invalid",
-              "no_change",
+              "mcp_env_value_manual",
+              "migration_in_progress",
+              "personal_override_wins",
               "plan_too_large",
               "processkit_recommendation",
+              "profile_headless_runner",
               "purge_not_carried",
-              "runtime_unavailable",
+              "root_user_manual",
               "secret_in_versioned_config",
+              "secret_not_written",
               "source_foreign_owner",
               "source_special_file",
               "source_symlink",
               "source_too_large",
               "source_unparsable",
+              "source_unreadable",
               "tool_group_atomic",
               "tool_removed",
-              "tool_version_defaulted",
-              "tool_version_unsupported",
+              "tool_version_mapped",
               "unknown_key",
               "unsupported_output_path",
-              "v0_container_running",
-              "v0_files_kept",
-              "v0_version_unknown"
+              "v0_defaults_not_carried",
+              "v0_version_unknown",
+              "volume_manual"
             ]
           }
         },
@@ -128,9 +121,6 @@
     },
     "note": {
       "type": "string"
-    },
-    "homeCopy": {
-      "type": "boolean"
     }
   }
 }
