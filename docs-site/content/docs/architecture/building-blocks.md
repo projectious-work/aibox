@@ -63,6 +63,7 @@ responsibility each one realizes.
 | [`internal/project`](https://github.com/projectious-work/aibox/tree/main/internal/project) | Canonical project root, confined file paths, input manifest and digest | `internal/project` |
 | [`internal/process`](https://github.com/projectious-work/aibox/tree/main/internal/process) | No-shell child runner with bounded, redacted output and process-group cancellation; executable resolution with byte digest | `internal/process` |
 | [`internal/operation`](https://github.com/projectious-work/aibox/tree/main/internal/operation) | Exact-environment advisory lock, durable operation records, interruption classification | `internal/operation` |
+| [`internal/migrate`](https://github.com/projectious-work/aibox/tree/main/internal/migrate) | One-time, in-place migration of a v0 project: plan with digest, apply with journal, backup and resume, rollback that deletes nothing (`migrate preview`, `apply`, `rollback`) | `internal/migration` |
 | [`internal/schematest`](https://github.com/projectious-work/aibox/tree/main/internal/schematest) | Test-only checker of documents against the frozen contract schemas | Test support |
 
 The contract for these rules (roles, the role-to-role import matrix, helper limits, owners) is the specification `architecture@v1` (`docs/specs/architecture/v1/` in the repository); this page explains it. The list of packages is the catalogue `docs/architecture/catalog.json`.
@@ -99,8 +100,8 @@ flowchart LR
 `process` and `operation` are tested foundations for lifecycle work. No use
 case calls them yet, because nothing up to V1-06 starts a child process or
 mutates a runtime. The remaining chapter 7 packages (`policy`, `identity`,
-`devcontainer`, `runtime`, `diagnostic`, `guidance`, `migration`,
-`workspace`) are **Planned** in the phases that need them, starting with
+`devcontainer`, `runtime`, `diagnostic`, `guidance`, `workspace`) are
+**Planned** in the phases that need them, starting with
 V1-08.
 
 ### Runtime view: inspect a workspace
@@ -135,6 +136,35 @@ V1-08.
 `process.started` and `settings.resolved` under a process ID, and, per tool
 call, adds the project layer of the called project and runs steps 4 to 6
 with the call's request ID. It emits `process.finished` when stdin closes.
+
+### Runtime view: migrate a v0 project
+
+`aibox migrate preview|apply|rollback` moves a v0 project to the v1 layout in
+place (`docs/specs/v0-migration/v1`). The three commands call one use case
+each in `internal/migrate`; the MCP tools of the same names are **Planned**
+(they wait for the merge of V1-16).
+
+1. **Preview** reads the project below its root without following links,
+   maps it with the catalogue of the specification and returns the plan:
+   outputs, findings, acknowledgements and a digest. It writes nothing,
+   writes no operation record and starts no process. The plan is a pure
+   function of the files, the decisions file and the Template.
+2. **Apply** needs `--yes` with the plan identifier and the digest, asks the
+   container engine for its identity once (read only), takes the exclusive
+   environment lock and recomputes the plan. Where the digest differs it
+   stops with `input_changed`. It then records, backs up each replaced file
+   with its bytes and mode, stages every output as a journaled temporary
+   file, validates the staged definition, activates (a no-replace rename or
+   a hard link for a new file, a rename for a replaced one), verifies and
+   commits. Every durable effect appends one checksummed line to the
+   journal in `${XDG_STATE_HOME:-$HOME/.local/state}/aibox/migrations/<planId>/`
+   (state location ST-14), so an interrupted apply resumes where it stopped.
+3. **Rollback** restores each replaced file from its backup and moves every
+   file that the migration created, or that you changed afterwards, into
+   `rolled-back/<time>/` of the same directory. It deletes nothing. It has
+   its own journal records and resumes as well.
+
+The migration never starts a container, builds an image or pulls anything.
 
 ## Native artifacts
 

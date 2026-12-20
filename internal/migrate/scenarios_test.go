@@ -789,3 +789,110 @@ func TestStaleDigestAndUnknownPlanOfTheParityCases(t *testing.T) {
 		t.Errorf("apply without the confirmation: %s %v", no.Outcome, no.Error)
 	}
 }
+
+func TestCancelledApplyStopsAtABoundaryAndResumes(t *testing.T) {
+	e := newEnv(t, "c01-minimal")
+	orig := filepath.Join(e.dir, "orig")
+	copyTree(t, e.root, orig)
+	e.apply(e.svc, e.digest)
+	fullTree := treeHash(t, e.root)
+	for _, c := range []struct {
+		name string
+		err  error
+		code string
+		exit int
+		out  contract.Outcome
+	}{{"cancelled", context.Canceled, "operation_cancelled", 130, contract.Partial}, {"deadline", context.DeadlineExceeded, "operation_timeout", 124, contract.Partial}} {
+		restore(t, e.root, orig)
+		os.RemoveAll(e.state)
+		var ctx context.Context
+		var cancel context.CancelFunc
+		if c.err == context.Canceled {
+			ctx, cancel = context.WithCancel(context.Background())
+		} else {
+			ctx, cancel = context.WithDeadline(context.Background(), time.Now().Add(-time.Second))
+		}
+		defer cancel()
+		seen := 0
+		svc := e.service(e.state)
+		svc.Seams.Hook = func(p string) {
+			seen++
+			if seen == 3 && c.err == context.Canceled {
+				cancel()
+			}
+		}
+		if c.err != context.Canceled { // a deadline that passes after the second activation: replace the context by one that expires then
+			ctx2, cancel2 := context.WithCancelCause(context.Background())
+			ctx = &deadlineAfter{Context: ctx2, cancel: cancel2, expire: func() bool { return seen >= 3 }}
+		}
+		r := svc.Apply(ctx, ApplyRequest{Meta: e.req(), ProjectRoot: e.root, PlanID: e.planID, ExpectedInputDigest: e.digest, Confirmed: true})
+		if r.Outcome != c.out || codeOf(r) != c.code || r.ExitCode() != c.exit || r.CompletedEffects == nil || len(*r.CompletedEffects) != 2 {
+			t.Fatalf("%s: %s %v exit %d completed %+v", c.name, r.Outcome, r.Error, r.ExitCode(), r.CompletedEffects)
+		}
+		if e.journalState() != jInProgress {
+			t.Errorf("%s: journal %s", c.name, e.journalState())
+		}
+		if r2 := e.apply(e.svc, e.digest); r2.Outcome != contract.Succeeded || treeHash(t, e.root) != fullTree {
+			t.Fatalf("%s: resume %s %v", c.name, r2.Outcome, r2.Error)
+		}
+	}
+	// a context that is over before the lock: no effect, no state
+	restore(t, e.root, orig)
+	os.RemoveAll(e.state)
+	ctx, cancel := context.WithCancel(context.Background())
+	cancel()
+	r := e.svc.Apply(ctx, ApplyRequest{Meta: e.req(), ProjectRoot: e.root, PlanID: e.planID, ExpectedInputDigest: e.digest, Confirmed: true})
+	if r.Outcome != contract.Cancelled || r.ExitCode() != 130 || treeHash(t, e.root) != treeHash(t, orig) {
+		t.Errorf("%s %v", r.Outcome, r.Error)
+	}
+}
+
+// deadlineAfter is a context whose deadline passes when expire says so.
+type deadlineAfter struct {
+	context.Context
+	cancel context.CancelCauseFunc
+	expire func() bool
+}
+
+func (d *deadlineAfter) Err() error {
+	if d.expire() {
+		return context.DeadlineExceeded
+	}
+	return d.Context.Err()
+}
+
+func TestOperationRecordsEndInTheStateOfTheOutcome(t *testing.T) {
+	e := newEnv(t, "c01-minimal")
+	records := filepath.Join(e.dir, "ops")
+	os.MkdirAll(records, 0o700)
+	store, err := operation.OpenOperationRecordStore(records)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer store.Close()
+	e.svc.Store = store
+	pv := e.preview("")
+	e.apply(e.svc, e.digest)
+	e.apply(e.svc, e.digest)
+	e.apply(e.svc, "sha256:"+strings.Repeat("4", 64))
+	e.rollback(e.svc)
+	e.rollback(e.svc)
+	list, err := store.List()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if pv.Outcome != contract.Succeeded || len(list) != 5 {
+		t.Fatalf("%d records (a preview writes none)", len(list))
+	}
+	states := map[string]int{}
+	for _, r := range list {
+		states[string(r.Operation)+":"+r.State]++
+		if r.Result == nil || string(r.Result.Outcome) != r.State {
+			t.Errorf("record %s: state %s, result %v", r.OperationID, r.State, r.Result)
+		}
+	}
+	want := map[string]int{"migrate_apply:succeeded": 1, "migrate_apply:no_change": 1, "migrate_apply:refused": 1, "migrate_rollback:succeeded": 1, "migrate_rollback:no_change": 1}
+	if fmt.Sprint(states) != fmt.Sprint(want) {
+		t.Errorf("%v, want %v", states, want)
+	}
+}

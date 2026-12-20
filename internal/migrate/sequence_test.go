@@ -1,6 +1,11 @@
 package migrate
 
 import (
+	"context"
+	"encoding/json"
+	"os"
+	"path/filepath"
+	"strings"
 	"testing"
 
 	"github.com/projectious-work/aibox/internal/contract"
@@ -42,4 +47,56 @@ func TestApplyRepeatRollbackSequence(t *testing.T) {
 			}
 		})
 	}
+}
+
+func TestPreviewWritesNothingAndMigratesInPlaceOnly(t *testing.T) {
+	e := newEnv(t, "c02-full")
+	before := treeHash(t, e.root)
+	r := e.preview("")
+	if r.Outcome != contract.Succeeded || r.ExitCode() != 0 {
+		t.Fatalf("%s %v", r.Outcome, r.Error)
+	}
+	if treeHash(t, e.root) != before {
+		t.Error("a preview changed the project")
+	}
+	for _, p := range []string{e.state, e.svc.LockDir} {
+		if _, err := os.Stat(p); err == nil {
+			t.Errorf("a preview made %s", p)
+		}
+	}
+	// the migration is in place: another source or destination is invalid_input (MG-029)
+	other := t.TempDir()
+	for _, req := range []PreviewRequest{{SourceRoot: other}, {DestinationRoot: other}} {
+		req.Meta, req.ProjectRoot = e.req(), e.root
+		if r := e.svc.Preview(context.Background(), req); r.Outcome != contract.Failed || codeOf(r) != "invalid_input" || r.ExitCode() != 2 {
+			t.Errorf("%+v: %s %v", req, r.Outcome, r.Error)
+		}
+	}
+	same := PreviewRequest{Meta: e.req(), ProjectRoot: e.root, SourceRoot: e.root, DestinationRoot: e.root}
+	if r := e.svc.Preview(context.Background(), same); r.Outcome != contract.Succeeded {
+		t.Errorf("the canonical root is accepted: %s %v", r.Outcome, r.Error)
+	}
+}
+
+// A link in the project is never followed: the file is reported, and what it points to is not read (MG-024).
+func TestRealLinksInTheProjectAreNeverFollowed(t *testing.T) {
+	e := newEnv(t, "c01-minimal")
+	secret := filepath.Join(e.dir, "outside.toml")
+	os.WriteFile(secret, []byte("[aibox]\nname = \"outside\"\n"), 0o600)
+	os.Remove(filepath.Join(e.root, "aibox.toml"))
+	if err := os.Symlink(secret, filepath.Join(e.root, "aibox.toml")); err != nil {
+		t.Fatal(err)
+	}
+	r := e.preview("")
+	if r.Outcome == contract.Succeeded {
+		t.Fatalf("a linked aibox.toml was read: %s", r.Outcome)
+	}
+	if s := mustJSON(r); strings.Contains(s, "outside") {
+		t.Errorf("the target of the link leaked: %s", s)
+	}
+}
+
+func mustJSON(v any) string {
+	b, _ := json.Marshal(v)
+	return string(b)
 }

@@ -182,6 +182,12 @@ func (r *recorder) finish(res contract.Result, completed, unknown []contract.Eff
 	}
 	own := "operation-record:" + r.rec.OperationID
 	res.Evidence = append(res.Evidence, own)
+	switch res.Outcome { // the transitions of operation-core@v1: executing ends in inspected, partial, failed, cancelled or timed_out
+	case contract.Succeeded, contract.NoChange, contract.Refused:
+		if r.rec.State == "executing" {
+			r.step("inspected", "inspected")
+		}
+	}
 	r.rec.State, r.rec.LastConfirmedStep, r.rec.UpdatedAt = string(res.Outcome), "recorded", r.now().Format(time.RFC3339Nano)
 	if completed != nil {
 		r.rec.CompletedEffects = completed
@@ -251,6 +257,21 @@ func refusedResult(s *Service, meta Meta, op contract.Operation, x *refusedErr, 
 }
 
 func ioFailure(s *Service, meta Meta, op contract.Operation, err error, run *Run, doc *Obj) contract.Result {
+	if errors.Is(err, context.DeadlineExceeded) || errors.Is(err, context.Canceled) {
+		code, cat, outcome, msg := "operation_cancelled", "interrupted", contract.Cancelled, "The operation was interrupted."
+		if errors.Is(err, context.DeadlineExceeded) {
+			code, cat, outcome, msg = "operation_timeout", "timeout", contract.TimedOut, "The operation exceeded its time limit."
+		}
+		if run != nil && len(run.completed) > 0 { // a change was made: partial (OPC-103); the plan stays resumable
+			changed := make([]string, len(run.completed))
+			for i, c := range run.completed {
+				changed[i] = c.Resource
+			}
+			return s.envelope(meta, op, contract.Partial, doc, envelopeOpts{err: errorOf(code, cat, fmt.Sprintf("%s %d change(s) were made.", msg, len(run.completed)), "inspect_operation", true),
+				changed: changed, completed: run.completed, unknown: run.unknown, partial: true})
+		}
+		return s.envelope(meta, op, outcome, doc, envelopeOpts{err: errorOf(code, cat, msg, "inspect_operation", true)})
+	}
 	code, text := "io_error", err.Error()
 	var errno syscall.Errno
 	if errors.As(err, &errno) {
@@ -331,6 +352,9 @@ func (s *Service) Apply(ctx context.Context, req ApplyRequest) contract.Result {
 	if !req.Confirmed {
 		return s.envelope(req.Meta, op, contract.Refused, nil, envelopeOpts{err: errorOf("not_authorized", "denied", "The apply needs the confirmation of the digest (--yes with --digest, or the policy grant).", "request_authorization", false)})
 	}
+	if err := ctx.Err(); err != nil {
+		return s.interrupted(req.Meta, op, err)
+	}
 	release, refusal := s.lockedOp(ctx, req.Meta, op, root)
 	if refusal != nil {
 		return *refusal
@@ -410,7 +434,7 @@ func (s *Service) applyLocked(ctx context.Context, req ApplyRequest, root string
 	}
 	rec.step("executing", "executing")
 	run := newRun(proj, s.StateRoot, doc, texts, private, s.faults(), s.Clock, s.createCaps(root))
-	run.hook, run.step = s.Seams.Hook, s.Seams.StepClock
+	run.hook, run.step, run.ctx = s.Seams.Hook, s.Seams.StepClock, ctx
 	if s.Seams.Effects != nil {
 		defer func() { *s.Seams.Effects = run.n }()
 	}
@@ -458,6 +482,9 @@ func (s *Service) Rollback(ctx context.Context, req RollbackRequest) contract.Re
 	if !req.Confirmed {
 		return s.envelope(req.Meta, op, contract.Refused, nil, envelopeOpts{err: errorOf("not_authorized", "denied", "The rollback needs the confirmation of the digest (--yes with --digest, or the policy grant).", "request_authorization", false)})
 	}
+	if err := ctx.Err(); err != nil {
+		return s.interrupted(req.Meta, op, err)
+	}
 	release, refusal := s.lockedOp(ctx, req.Meta, op, root)
 	if refusal != nil {
 		return *refusal
@@ -466,11 +493,11 @@ func (s *Service) Rollback(ctx context.Context, req RollbackRequest) contract.Re
 	rec := s.openRecord(req.Meta, op, root, req.ExpectedInputDigest, req.PlanID)
 	rec.step("authorized", "authorized")
 	rec.step("authorized", "locked")
-	res, completed, unknown := s.rollbackLocked(req, root, rec)
+	res, completed, unknown := s.rollbackLocked(ctx, req, root, rec)
 	return rec.finish(res, completed, unknown)
 }
 
-func (s *Service) rollbackLocked(req RollbackRequest, root string, rec *recorder) (contract.Result, []contract.Effect, []contract.Effect) {
+func (s *Service) rollbackLocked(ctx context.Context, req RollbackRequest, root string, rec *recorder) (contract.Result, []contract.Effect, []contract.Effect) {
 	op, meta := contract.MigrateRollback, req.Meta
 	notFound := func(msg string) (contract.Result, []contract.Effect, []contract.Effect) {
 		return s.envelope(meta, op, contract.Failed, nil, envelopeOpts{err: errorOf("plan_not_found", "invalid_input", msg, "inspect_operation", false)}), nil, nil
@@ -495,7 +522,7 @@ func (s *Service) rollbackLocked(req RollbackRequest, root string, rec *recorder
 	}
 	rec.step("executing", "executing")
 	run := newRun(proj, s.StateRoot, doc, nil, nil, s.faults(), s.Clock, s.createCaps(root))
-	run.step = s.Seams.StepClock
+	run.step, run.ctx = s.Seams.StepClock, ctx
 	if s.Seams.Effects != nil {
 		defer func() { *s.Seams.Effects = run.n }()
 	}

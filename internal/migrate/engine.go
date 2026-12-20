@@ -1,6 +1,7 @@
 package migrate
 
 import (
+	"context"
 	"crypto/rand"
 	"encoding/hex"
 	"errors"
@@ -63,7 +64,8 @@ type Run struct {
 	clock    func() time.Time
 	caps     []string
 	hook     func(path string)
-	step     bool // the stepping clock of the reference model (MG-141): every reading is one second later
+	ctx      context.Context // checked before every durable effect: a cancelled run stops at a boundary and stays resumable
+	step     bool            // the stepping clock of the reference model (MG-141): every reading is one second later
 	ticks    int
 
 	mdir      string // migrations/<planId>, relative to the state directory
@@ -117,6 +119,11 @@ func (r *Run) scope(name string) (tree, error) {
 // tick counts one durable effect. crash is true where the process must die before the effect (the caller writes the
 // torn part, if any, and returns errCrash); an error is the injected I/O error of that effect.
 func (r *Run) tick() (crash bool, err error) {
+	if r.ctx != nil {
+		if err := r.ctx.Err(); err != nil {
+			return false, err
+		}
+	}
 	if r.faults.IOErrorAt >= 0 && r.n == r.faults.IOErrorAt {
 		return false, &os.PathError{Op: "write", Path: "journaled effect", Err: r.faults.IOErrno}
 	}
