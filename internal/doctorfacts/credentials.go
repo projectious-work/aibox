@@ -55,7 +55,7 @@ func Credentials(definition []byte, home string) []doctor.Credential {
 		case "home_relative":
 			out = append(out, doctor.Credential{Path: source, State: probe(filepath.Join(home, strings.TrimPrefix(source, "~")))})
 		default:
-			out = append(out, doctor.Credential{State: "unknown"})
+			out = append(out, doctor.Credential{Path: source, State: "unknown"})
 		}
 	}
 	return out

@@ -40,6 +40,8 @@ type Loaded struct {
 	envFile []layerResult
 	env     layerResult
 	flags   layerResult
+	// rendering holds the valid --format and --log-format assignments of the invocation, kept when that layer is rejected (DR-S9).
+	rendering []Assignment
 }
 
 // Load reads the system and user files, the environment files, the
@@ -63,6 +65,9 @@ func Load(fsys FileSystem, request Request) *Loaded {
 	loaded.envFile = loadEnvFiles(fsys, check, request, env)
 	loaded.env = loadEnvironment(check, env)
 	loaded.flags = loadInvocation(check, request.Flags)
+	if loaded.flags.rejection != nil {
+		loaded.rendering = renderingFlags(check, request.Flags)
+	}
 	return loaded
 }
 
@@ -237,7 +242,7 @@ func anchor(workDir, path string) string {
 }
 
 // Diagnostic is the result of the diagnostic resolution of doctor
-// (doctor@v1 DR-062, operator-interface@v4 supersession of CFG-006).
+// (doctor@v2 DR-062, operator-interface@v4 supersession of CFG-006).
 type Diagnostic struct {
 	// Resolved is the effective configuration without the rejected layers;
 	// the keys of a rejected layer keep their built-in default. It is nil
@@ -274,6 +279,10 @@ func (l *Loaded) ResolveDiagnostic(project *ProjectLayer) Diagnostic {
 				diagnostic.Fatal = result.rejection
 			}
 			result.assignments = nil
+			if result.layer == Invocation {
+				// doctor@v2 DR-062: a valid --format and --log-format of the invocation still decide the rendering.
+				result.assignments = l.rendering
+			}
 		}
 		kept = append(kept, result)
 	}
@@ -290,4 +299,23 @@ func selectionDefect(result layerResult) bool {
 		return result.layer == EnvFile || result.layer == User
 	}
 	return false
+}
+
+// renderingFlags returns the assignments of the valid --format and --log-format flags among the flags of an invocation.
+func renderingFlags(check valueChecker, flags []Flag) []Assignment {
+	var out []Assignment
+	for _, flag := range flags {
+		if flag.Name != "--format" && flag.Name != "--log-format" {
+			continue
+		}
+		key, known := lookupFlag(flag.Name)
+		if !known {
+			continue
+		}
+		converted, ok := convertText(key, flag.Value)
+		if assignment, rejection := check.check(key, Invocation, flag.Name, converted, ok); rejection == nil {
+			out = append(out, assignment)
+		}
+	}
+	return out
 }
