@@ -567,7 +567,7 @@ def j14(ctx: Ctx):
         for cmd in ("apply audio", "doctor audio"):
             ctx.check(re.search(rf"^\| `{cmd}` \|", cd.read_text(), re.M) is not None, f"the command disposition has the row `{cmd}`")
             ctx.check(any(i["item"].startswith(cmd) for i in items), f"`{cmd}` resolves to an item of v0Disposition (AU-110)")
-    g = run(["git", "show", "origin/lts/v0:cli/src/audio.rs"], env={"PATH": os.environ.get("PATH", "/usr/bin:/bin"), "HOME": str(ctx.tmp("h"))}, cwd=repo)
+    g = run(["git", "show", "7d5b9310d4448785498742d53f30759afda61573:cli/src/audio.rs"], env={"PATH": os.environ.get("PATH", "/usr/bin:/bin"), "HOME": str(ctx.tmp("h"))}, cwd=repo)
     if g.exit != 0:
         ctx.missing("origin/lts/v0:cli/src/audio.rs", "the v0 source, read with git show; fetch origin lts/v0")
     else:

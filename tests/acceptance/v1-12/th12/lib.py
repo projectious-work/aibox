@@ -128,7 +128,7 @@ class ThTools(Tools):
     starship: str | None = None
     powerkit: str | None = None
     theme_contract: ThemeContract | None = None
-    v0_ref: str = "origin/lts/v0"
+    v0_ref: str = "7d5b9310d4448785498742d53f30759afda61573"    # the commit of workspace-theme@v1 sources.v0Commit; lts/v0 itself moves
 
     def __post_init__(self):
         super().__post_init__()

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Generate the data of docs/specs/workspace-theme/v1/catalog from the v0 line (J-TH-02).
 
-Usage: build-theme-catalog.py [--ref origin/lts/v0] [--check]
+Usage: build-theme-catalog.py [--ref COMMIT] [--check]
 
 Reads, with `git show REF:PATH`, cli/assets/aibox-theme-corrections.toml,
 cli/src/themes.rs and cli/src/config.rs, and writes catalog/themes.json,
@@ -11,9 +11,12 @@ With --check it compares instead of writing. Stdlib only.
 import hashlib, json, re, subprocess, sys, tomllib
 from pathlib import Path
 
+import v0_baseline
+
 REPO = Path(__file__).resolve().parents[2]
 OUT = REPO / "docs/specs/workspace-theme/v1/catalog"
-REF = "origin/lts/v0"
+REF = v0_baseline.COMMIT    # the recorded commit, not the moving tip
+LABEL = "origin/lts/v0"
 if "--ref" in sys.argv:
     REF = sys.argv[sys.argv.index("--ref") + 1]
 CHECK = "--check" in sys.argv
@@ -166,7 +169,7 @@ final_templates = dict((pid, templates[rust]) for rust, pid in PRESET_IDS)
 outputs = {}
 outputs["themes.json"] = json.dumps({
     "schemaVersion": "aibox.theme-catalog/v1",
-    "source": {"ref": REF, "commit": commit,
+    "source": {"ref": LABEL, "commit": commit,
                "files": [{"path": p, "gitBlob": subprocess.run(["git", "rev-parse", f"{REF}:{p}"], cwd=REPO, capture_output=True, text=True).stdout.strip(),
                           "sha256": hashlib.sha256(raw[p]).hexdigest()} for p in SRC]},
     "floors": {k: v["min"] for k, v in toml["floors"].items()},
