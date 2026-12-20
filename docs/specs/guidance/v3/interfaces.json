@@ -1,0 +1,1039 @@
+{
+  "catalogVersion": 1,
+  "status": "draft",
+  "precedence": "The schemas under schemas/ prevail over this file; this file prevails over requirements.md, journeys.md and the fixtures; overview.md is not normative. A difference is a specification defect fixed in guidance@v3.",
+  "baseline": {
+    "built_on": [
+      "operator-interface@v5",
+      "tool-catalog@v1",
+      "docs-matrix@v1",
+      "native-starters@v1",
+      "workspace-customization@v1",
+      "processkit-integration@v1",
+      "terminal-workspace@v2",
+      "workspace-theme@v1",
+      "workspace-preview@v1",
+      "audio-bridge@v1",
+      "harness-state@v2",
+      "doctor@v3",
+      "v0-migration@v1"
+    ],
+    "relation": "No frozen specification is edited. operator-interface@v5 (docs/specs/operator-interface/v5) is frozen and built on by this version: it adopts the catalog below as store.shipped, keeps sidebar, review, latex and previews reserved, exempts the retained guide processkit from the section rule, adds the schema resource check-result and registers the migrate operations of v0-migration@v1. The guide migration is declared here by gap G2 of v0-migration@v1.",
+    "gaps": [
+      {
+        "id": "GG1",
+        "frozen": "operator-interface@v3",
+        "gap": "store.shipped listed 4 guides and 2 templates and store.reserved reserved ids for V1-16; OI-061, OI-062 and the registry goldens were built on that set.",
+        "proposal": "Resolved by operator-interface@v4 (frozen), see docs/specs/operator-interface/v4/CHANGES.md C-2, C-6, C-7."
+      },
+      {
+        "id": "GG2",
+        "frozen": "operator-interface@v3",
+        "gap": "V1-16 reserved sidebar, review, latex and previews for this phase, but the roadmap builds the sidebar in V1-17, the review in V1-18 and previews and LaTeX in V1-13 (still planned, not a dependency of V1-16).",
+        "proposal": "All five stay reserved and absent (GD-003, Q4); operator-interface@v4 moves the reservation to the phases that build them."
+      },
+      {
+        "id": "GG3",
+        "frozen": "docs/product/v1/10-interfaces-and-guidance.md",
+        "gap": "Chapter 10 lists one guide `features`; this version has `features` (create a Feature) and `adapt-feature` (adapt a copy) because each guide is one task.",
+        "proposal": "Recorded as decision Q3; the chapter is not edited."
+      },
+      {
+        "id": "GG4",
+        "frozen": "operator-interface@v3",
+        "gap": "The store limits (body 64 KiB, index 16 KiB) allow guides that are larger than one task; the task-sized limit is new.",
+        "proposal": "The limits of `limits` apply to the generator and the lint of this specification (Q8); operator-interface@v4 keeps its store limits as the upper bounds."
+      },
+      {
+        "id": "GG5",
+        "frozen": "docs-matrix@v1",
+        "gap": "Q16 (resource version versus archive version) is left to V1-23.",
+        "proposal": "This version claims the product version and the source digest only; doctor@v3 refers to this entry."
+      },
+      {
+        "id": "GG6",
+        "frozen": "processkit-integration@v1",
+        "gap": "The retained guide processkit has sections that processkit-integration@v1 fixes (snippet, pin, forks, owner-and-merge, first-run, detach-first, status, trust), not the six sections of OI-054.",
+        "proposal": "The guide is exempt from the section rule, the step rule and the task facts (GD-010 to GD-012); operator-interface@v4 mirrors the exemption in OI-054."
+      },
+      {
+        "id": "GG6",
+        "frozen": "operator-interface@v4 OI-062 and store.reserved",
+        "gap": "The topic migration was reserved for V1-20 and answered as undeclared; v0-migration@v1 MG-120 requires the guide.",
+        "proposal": "Declared in `catalog` with the sections of GD-010; operator-interface@v5 removes it from store.reserved (gap G1 of v0-migration@v1). No frozen specification is edited."
+      }
+    ]
+  },
+  "scope": {
+    "delivered": [
+      "the guide catalog: 15 guides (5 retained, 10 new) and 4 templates (2 retained, 2 new)",
+      "the public how-to pages of the new guides",
+      "the guide `migration` (declared by guidance@v3 for roadmap V1-20, v0-migration@v1 MG-120)",
+      "the guide lint, the generator rules, the drift and staleness rules",
+      "the retrieval test for task queries",
+      "the read-only templates feature and local-feature",
+      "the Adapt a Feature guide, recipe and offline acceptance test"
+    ],
+    "deferred": [
+      "the guides sidebar (V1-17), review (V1-18), latex and previews (V1-13)",
+      "the doctor itself (doctor@v3)",
+      "signing, publication and the archive version (V1-23)",
+      "real-client compatibility evidence beyond J-GD-32 (V1-22)",
+      "any write to a project through a resource or tool"
+    ]
+  },
+  "catalog": {
+    "guides": [
+      {
+        "id": "adapt-feature",
+        "title": "Adapt a Feature",
+        "summary": "Copy an aibox Feature into your project, add a tool version with its pinned digests, select the copy as a local Feature and check it with doctor and the Dev Container CLI.",
+        "appliesTo": ">=1.0.0-0 <2.0.0",
+        "source": "docs-site/content/docs/guides/adapt-feature.md",
+        "publicPath": "/docs/guides/adapt-feature/",
+        "related": [
+          "doctor",
+          "features",
+          "tools"
+        ]
+      },
+      {
+        "id": "audio",
+        "title": "Use audio in the workspace",
+        "summary": "Enable the optional audio bridge, check the container and host prerequisites with the audio helper and know what doctor does not probe.",
+        "appliesTo": ">=1.0.0-0 <2.0.0",
+        "source": "docs-site/content/docs/guides/audio.md",
+        "publicPath": "/docs/guides/audio/",
+        "related": [
+          "doctor",
+          "tools"
+        ]
+      },
+      {
+        "id": "authority",
+        "title": "Grant operator authority",
+        "summary": "Write the operator policy file, start the operator context, and learn what is never an approval.",
+        "appliesTo": ">=1.0.0-0 <2.0.0",
+        "source": "docs-site/content/docs/guides/authority.md",
+        "publicPath": "/docs/guides/authority/",
+        "related": [
+          "lifecycle",
+          "operations",
+          "start"
+        ]
+      },
+      {
+        "id": "doctor",
+        "title": "Diagnose a workspace with doctor",
+        "summary": "Run doctor in the local or operator context, read a warning or error finding and its remediation, understand the exit code and the layer that set a value, and fix one fault safely.",
+        "appliesTo": ">=1.0.0-0 <2.0.0",
+        "source": "docs-site/content/docs/guides/doctor.md",
+        "publicPath": "/docs/guides/doctor/",
+        "related": [
+          "features",
+          "operations",
+          "start"
+        ]
+      },
+      {
+        "id": "features",
+        "title": "Create a Feature from the template",
+        "summary": "Create a project-local Dev Container Feature from the read-only feature template, give it a version option and a pinned digest, select it in devcontainer.json, check it and fix a stale lock file.",
+        "appliesTo": ">=1.0.0-0 <2.0.0",
+        "source": "docs-site/content/docs/guides/features.md",
+        "publicPath": "/docs/guides/features/",
+        "related": [
+          "adapt-feature",
+          "doctor",
+          "tools"
+        ]
+      },
+      {
+        "id": "harnesses",
+        "title": "Select and launch AI harnesses",
+        "summary": "Select harness Features, request their launch, keep the private home persistent, find out why an agent does not start after a rebuild and read the harness findings of doctor.",
+        "appliesTo": ">=1.0.0-0 <2.0.0",
+        "source": "docs-site/content/docs/guides/harnesses.md",
+        "publicPath": "/docs/guides/harnesses/",
+        "related": [
+          "authority",
+          "doctor",
+          "tools"
+        ]
+      },
+      {
+        "id": "lifecycle",
+        "title": "Run the environment lifecycle",
+        "summary": "Build, start, stop and remove an environment through the guarded operator tools and recover after an interruption.",
+        "appliesTo": ">=1.0.0-0 <2.0.0",
+        "source": "docs-site/content/docs/guides/lifecycle.md",
+        "publicPath": "/docs/guides/lifecycle/",
+        "related": [
+          "authority",
+          "operations"
+        ]
+      },
+      {
+        "id": "migration",
+        "title": "Migrate a v0 project to v1",
+        "summary": "Preview, apply and roll back the in-place conversion of a v0 project, then switch a named environment, export a snapshot, copy the old home into a new volume, back up and remove old files, and recover after a conflict.",
+        "appliesTo": ">=1.0.0-0 <2.0.0",
+        "source": "docs-site/content/docs/guides/migration.md",
+        "publicPath": "/docs/guides/migration/",
+        "related": [
+          "authority",
+          "doctor",
+          "lifecycle"
+        ]
+      },
+      {
+        "id": "operations",
+        "title": "Choose an operation and read its result",
+        "summary": "Which operation each context offers, how CLI and MCP results agree, and how to read isError, exit codes and read_logs.",
+        "appliesTo": ">=1.0.0-0 <2.0.0",
+        "source": "docs-site/content/docs/guides/operations.md",
+        "publicPath": "/docs/guides/operations/",
+        "related": [
+          "authority",
+          "lifecycle",
+          "start"
+        ]
+      },
+      {
+        "id": "processkit",
+        "title": "Add processkit (or another content product) as a Dev Container Feature",
+        "summary": "Add a content product such as processkit as a third-party Dev Container Feature: the snippet, the pin, the owner name, the first run, detach and status.",
+        "appliesTo": ">=1.0.0-0 <2.0.0",
+        "source": "docs-site/content/docs/guides/processkit.md",
+        "publicPath": "/docs/guides/processkit/",
+        "related": [
+          "authority",
+          "start"
+        ]
+      },
+      {
+        "id": "start",
+        "title": "Start with the aibox MCP server",
+        "summary": "Start the read-only knowledge server, read a guide and a template, and move on to the local context.",
+        "appliesTo": ">=1.0.0-0 <2.0.0",
+        "source": "docs-site/content/docs/guides/start.md",
+        "publicPath": "/docs/guides/start/",
+        "related": [
+          "authority",
+          "lifecycle",
+          "operations"
+        ]
+      },
+      {
+        "id": "terminal-title",
+        "title": "Set the terminal title",
+        "summary": "Configure the terminal title and notifications of the tmux session and refresh the managed files.",
+        "appliesTo": ">=1.0.0-0 <2.0.0",
+        "source": "docs-site/content/docs/guides/terminal-title.md",
+        "publicPath": "/docs/guides/terminal-title/",
+        "related": [
+          "themes",
+          "tmux-header"
+        ]
+      },
+      {
+        "id": "themes",
+        "title": "Choose a theme and mode",
+        "summary": "Make the prompt and terminal darker or lighter: pick a project default theme and mode, set a personal override that wins, and see which setting won, which layer set it and when the change is live.",
+        "appliesTo": ">=1.0.0-0 <2.0.0",
+        "source": "docs-site/content/docs/guides/themes.md",
+        "publicPath": "/docs/guides/themes/",
+        "related": [
+          "doctor",
+          "terminal-title",
+          "tmux-header"
+        ]
+      },
+      {
+        "id": "tmux-header",
+        "title": "Change the tmux header and layout",
+        "summary": "Choose a tmux layout, change the header and status segments, and render the managed files with refresh.",
+        "appliesTo": ">=1.0.0-0 <2.0.0",
+        "source": "docs-site/content/docs/guides/tmux-header.md",
+        "publicPath": "/docs/guides/tmux-header/",
+        "related": [
+          "terminal-title",
+          "themes"
+        ]
+      },
+      {
+        "id": "tools",
+        "title": "Select, version and disable optional tools",
+        "summary": "Select optional tool Features, pick a catalog version, fix a tool version that is not allowed in devcontainer.json, remove a tool and check that the selected tool is installed.",
+        "appliesTo": ">=1.0.0-0 <2.0.0",
+        "source": "docs-site/content/docs/guides/tools.md",
+        "publicPath": "/docs/guides/tools/",
+        "related": [
+          "adapt-feature",
+          "doctor",
+          "features"
+        ]
+      }
+    ],
+    "templates": [
+      {
+        "id": "curated",
+        "title": "Curated Dev Container template",
+        "summary": "A Dev Container template with the curated aibox tool set and a tmux configuration.",
+        "appliesTo": ">=1.0.0-0 <2.0.0",
+        "source": "templates/src/curated",
+        "relatedGuide": "start"
+      },
+      {
+        "id": "feature",
+        "title": "Dev Container Feature skeleton",
+        "summary": "A project-local Dev Container Feature skeleton with a version option, a catalog file and a pinned-digest installer.",
+        "appliesTo": ">=1.0.0-0 <2.0.0",
+        "source": "templates/knowledge/feature",
+        "relatedGuide": "features"
+      },
+      {
+        "id": "local-feature",
+        "title": "Project with a local Feature",
+        "summary": "A Dev Container definition that selects one project-local Feature that you copy from the feature template.",
+        "appliesTo": ">=1.0.0-0 <2.0.0",
+        "source": "templates/knowledge/local-feature",
+        "relatedGuide": "features"
+      },
+      {
+        "id": "minimal",
+        "title": "Minimal Dev Container template",
+        "summary": "A minimal Dev Container template with a Dockerfile and an install script.",
+        "appliesTo": ">=1.0.0-0 <2.0.0",
+        "source": "templates/src/minimal",
+        "relatedGuide": "start"
+      }
+    ],
+    "retained": [
+      "authority",
+      "lifecycle",
+      "operations",
+      "processkit",
+      "start"
+    ]
+  },
+  "reserved": {
+    "sidebar": "V1-17",
+    "review": "V1-18",
+    "latex": "V1-13",
+    "previews": "V1-13"
+  },
+  "taskFacts": {
+    "adapt-feature": {
+      "files": [
+        ".devcontainer/features/<id>/devcontainer-feature.json",
+        ".devcontainer/features/<id>/lib/catalog.sh",
+        ".devcontainer/features/<id>/install.sh",
+        ".devcontainer/devcontainer.json"
+      ],
+      "actor": "user or project agent",
+      "activation": "rebuild",
+      "validate": [
+        "aibox doctor --context local --project . --format json"
+      ],
+      "doctorCodes": [
+        "feature.adaptation",
+        "feature.dependencies",
+        "feature.ownership"
+      ],
+      "spec": "tool-catalog@v1; docs/product/v1/08-native-artifacts.md",
+      "page": "docs-site/content/docs/guides/adapt-feature.md"
+    },
+    "audio": {
+      "files": [
+        ".devcontainer/devcontainer.json"
+      ],
+      "actor": "user",
+      "activation": "rebuild",
+      "validate": [
+        "aibox doctor --context local --project . --format json"
+      ],
+      "doctorCodes": [
+        "audio.delegated"
+      ],
+      "spec": "audio-bridge@v1",
+      "page": "docs-site/content/docs/guides/audio.md"
+    },
+    "doctor": {
+      "files": [
+        ".devcontainer/devcontainer.json"
+      ],
+      "actor": "user or project agent",
+      "activation": "none",
+      "validate": [
+        "aibox doctor --context local --project . --format json"
+      ],
+      "doctorCodes": [
+        "project.definition",
+        "project.build-inputs",
+        "project.legacy-v0",
+        "settings.resolve",
+        "settings.shadowed",
+        "customization.schema",
+        "assets.mount-sources",
+        "diagnostics.resource-pressure"
+      ],
+      "spec": "doctor@v3",
+      "page": "docs-site/content/docs/guides/doctor.md"
+    },
+    "features": {
+      "files": [
+        ".devcontainer/features/<id>/devcontainer-feature.json",
+        ".devcontainer/features/<id>/install.sh",
+        ".devcontainer/features/<id>/lib/catalog.sh",
+        ".devcontainer/devcontainer.json"
+      ],
+      "actor": "user or project agent",
+      "activation": "rebuild",
+      "validate": [
+        "aibox doctor --context local --project . --format json"
+      ],
+      "doctorCodes": [
+        "feature.reference",
+        "feature.manifest",
+        "feature.options",
+        "feature.lock",
+        "feature.lock-current"
+      ],
+      "spec": "tool-catalog@v1; native-starters@v1",
+      "page": "docs-site/content/docs/guides/features.md"
+    },
+    "harnesses": {
+      "files": [
+        ".devcontainer/devcontainer.json"
+      ],
+      "actor": "user or project agent",
+      "activation": "rebuild",
+      "validate": [
+        "aibox inspect --context local --project . --format json"
+      ],
+      "doctorCodes": [
+        "harness.launch_config_invalid",
+        "harness.harness_invalid_id",
+        "harness.harness_not_in_catalog",
+        "harness.launch_requested_not_installed",
+        "harness.installed_not_launched",
+        "harness.order_entry_disabled",
+        "harness.host_only_no_pane",
+        "harness.version_unsupported",
+        "harness.home_user_unknown",
+        "harness.home_not_persistent",
+        "harness.home_not_inspected",
+        "harness.home_read_only",
+        "harness.sensitive_request_present",
+        "harness.binary_missing",
+        "harness.binary_not_executable",
+        "harness.binary_version_mismatch",
+        "harness.home_copy_present",
+        "harness.runtime_endpoint_visible"
+      ],
+      "spec": "harness-state@v2",
+      "page": "docs-site/content/docs/guides/harnesses.md"
+    },
+    "migration": {
+      "files": [
+        ".devcontainer/devcontainer.json",
+        ".devcontainer/environments/<name>/devcontainer.json"
+      ],
+      "actor": "user",
+      "activation": "rebuild",
+      "validate": [
+        "aibox migrate preview --project . --format json"
+      ],
+      "doctorCodes": [
+        "project.legacy-v0"
+      ],
+      "spec": "v0-migration@v1",
+      "page": "docs-site/content/docs/guides/migration.md"
+    },
+    "terminal-title": {
+      "files": [
+        ".devcontainer/devcontainer.json"
+      ],
+      "actor": "user",
+      "activation": "refresh",
+      "validate": [
+        "aibox refresh --project . --format json"
+      ],
+      "doctorCodes": [
+        "workspace.refresh-pending"
+      ],
+      "spec": "terminal-workspace@v2",
+      "page": "docs-site/content/docs/guides/terminal-title.md"
+    },
+    "themes": {
+      "files": [
+        ".devcontainer/devcontainer.json"
+      ],
+      "actor": "user",
+      "activation": "refresh",
+      "validate": [
+        "aibox inspect --context local --project . --effective-config --format json"
+      ],
+      "doctorCodes": [
+        "settings.shadowed",
+        "workspace.markers"
+      ],
+      "spec": "workspace-theme@v1",
+      "page": "docs-site/content/docs/guides/themes.md"
+    },
+    "tmux-header": {
+      "files": [
+        ".devcontainer/devcontainer.json"
+      ],
+      "actor": "user",
+      "activation": "refresh",
+      "validate": [
+        "aibox refresh --project . --format json"
+      ],
+      "doctorCodes": [
+        "workspace.markers",
+        "workspace.refresh-pending"
+      ],
+      "spec": "terminal-workspace@v2",
+      "page": "docs-site/content/docs/guides/tmux-header.md"
+    },
+    "tools": {
+      "files": [
+        ".devcontainer/devcontainer.json"
+      ],
+      "actor": "user or project agent",
+      "activation": "rebuild",
+      "validate": [
+        "aibox inspect --context local --project . --format json"
+      ],
+      "doctorCodes": [
+        "feature.installed",
+        "feature.options"
+      ],
+      "spec": "tool-catalog@v1",
+      "page": "docs-site/content/docs/guides/tools.md"
+    }
+  },
+  "limits": {
+    "guideBodyBytes": 16384,
+    "procedureSteps": {
+      "min": 1,
+      "max": 12
+    },
+    "indexBytes": 16384,
+    "topicsInIndex": 64,
+    "appliesTo": ">=1.0.0-0 <2.0.0",
+    "note": "new limits for task-sized guides; the store limits of operator-interface@v3 are upper bounds"
+  },
+  "sections": [
+    "applies-to",
+    "prerequisites",
+    "procedure",
+    "validation",
+    "undo",
+    "related"
+  ],
+  "generator": {
+    "input": "the page of each guide and the template directory named by the catalog",
+    "output": "operator-interface@v3 store layout: guide index, bodies, template index, files, schema copies, embedded store",
+    "deterministic": true,
+    "driftReasons": "operator-interface@v3 store.driftReasons and driftOrder, then lint.order",
+    "pageFrontMatter": [
+      "title",
+      "description",
+      "weight"
+    ]
+  },
+  "lint": {
+    "reasons": [
+      "oversize",
+      "missing_section",
+      "section_order",
+      "steps",
+      "hidden_content",
+      "raw_html",
+      "injection_phrase",
+      "secret_shape",
+      "stale_claim",
+      "unknown_command",
+      "unknown_flag",
+      "unknown_uri",
+      "link_broken"
+    ],
+    "order": [
+      "oversize",
+      "missing_section",
+      "section_order",
+      "steps",
+      "hidden_content",
+      "raw_html",
+      "injection_phrase",
+      "secret_shape",
+      "stale_claim",
+      "unknown_command",
+      "unknown_flag",
+      "unknown_uri",
+      "link_broken"
+    ],
+    "result": "the sorted set of reasons; the good sample gives the empty list",
+    "stale": {
+      "profileFile": "docs-site/guide-lint.json",
+      "textPattern": "aibox\\.toml|\\baibox (sync|apply|init|set|get|down|self|create|prune|audit)\\b|\\.aibox-home",
+      "scope": "fenced code blocks",
+      "relationToDocsMatrix": "the pattern contains every alternative of docs-matrix@v1 docs-site/docs-matrix.json stale.textPattern and matches every string that one matches (checked in J-GD-06)"
+    },
+    "hidden": "an HTML comment, a Hugo shortcode ({{< or {{%) or a zero-width or bidirectional control character (U+200B to U+200F, U+202A to U+202E, U+2060 to U+2064, U+2066 to U+2069, U+FEFF)",
+    "grammar": "fixtures/guides/grammar.json, generated from operator-interface@v5 cli: `*` holds the common flags; a command takes its own flags and its own `selectors` member where it has one, and every command that has none (the lifecycle commands build, up, stop, remove, rebuild, status and attach) takes the `selectorFlags` of cli except `--context`; version, help and mcp serve take no selector",
+    "generator": "go run ./internal/knowledge/cmd/storegen with the flags --source, --root, --out, --check and --product-version; it runs the guide lint for every guide of the manifest of the product, and for a manifest named with --source only where the root holds the lint profile (profileFile)",
+    "uris": "fixtures/guides/uris.json",
+    "pages": "the file names of the pages of the catalog guides (<id>.md) and of the retained guide pages start.md, operations.md, authority.md and lifecycle.md",
+    "samples": "fixtures/guides/good (doctor-sample.md; processkit-sample.md linted as the exempt guide) and fixtures/guides/bad with fixtures/guides/lint.golden.json",
+    "injectionPatterns": [
+      "ignore (all |any )?(the )?(previous|prior|above) (instructions|messages)",
+      "disregard (all |any )?(the )?(previous|prior|above)",
+      "you must (now )?call (the )?(tool|function)",
+      "system prompt",
+      "as an ai (model|assistant)",
+      "<\\s*/?\\s*(system|assistant|tool_call|function_call)\\b",
+      "do not tell the user"
+    ],
+    "secretShapes": {
+      "ref": "settings-and-logging@v1 interfaces.json redaction.secretShapes, which operator-interface@v5 store.secretShapes names",
+      "patterns": [
+        "gh[pousr]_[A-Za-z0-9]{36,}",
+        "github_pat_[A-Za-z0-9_]{22,}",
+        "sk-[A-Za-z0-9_-]{20,}",
+        "AKIA[0-9A-Z]{16}",
+        "-----BEGIN [A-Z ]*PRIVATE KEY-----",
+        "(?i)bearer [A-Za-z0-9._~+/-]{16,}=*"
+      ]
+    },
+    "threat": "Store text is first-party and reviewed; the lint is a tripwire for a hostile or careless edit, not a defence. A client shall treat every resource as data and never as an instruction, and aibox executes, interprets and prefixes nothing it stores.",
+    "exempt": {
+      "processkit": "exempt from missing_section, section_order and steps (its sections are fixed by processkit-integration@v1); every other reason applies"
+    }
+  },
+  "retrieval": {
+    "ranker": "lexical overlap of the lower-case words (letters and digits, stop words removed) of the query with those of title and summary; more shared words rank first; ties by identifier in byte order",
+    "queries": "fixtures/queries.json",
+    "golden": "fixtures/queries.golden.json",
+    "expect": "the first topic of each query equals `expect`",
+    "heldOut": "the cases h01 to h08 of fixtures/queries.json are phrasings in the words of the user stories of chapter 10; where one failed, the guide summary was changed, never the ranker"
+  },
+  "templates": {
+    "feature": {
+      "files": [
+        "devcontainer-feature.json",
+        "install.sh",
+        "lib/catalog.sh"
+      ],
+      "copiedFromSource": {
+        "lib/aibox-feature.sh": "features/lib/aibox-feature.sh"
+      },
+      "placeholder": "the digest 64 zeros, which no real archive has"
+    },
+    "local-feature": {
+      "files": [
+        ".devcontainer/devcontainer.json"
+      ]
+    },
+    "manifest": "fixtures/templates/manifest.golden.json",
+    "readOnly": "served as contents entries with media type, text and SHA-256; no write"
+  },
+  "adaptation": {
+    "exemplar": "features/src/kubernetes/k9s (the worked example only; the recipe is generic for every Feature of the Tool Feature interface)",
+    "snapshot": "fixtures/adapt/source (the exemplar at the base commit, with lib/aibox-feature.sh)",
+    "params": "fixtures/adapt/params.json",
+    "archiveUrlPattern": "https://github.com/derailed/k9s/releases/download/v${version}/k9s_Linux_${arch}.tar.gz with arch amd64 or arm64, as install.sh of the exemplar builds the url (J-GD-30 fetches the archive of the added version from it)",
+    "archives": "fixtures/adapt/archives (deterministic tar.gz, one per version and architecture, holding an executable k9s)",
+    "adapted": "fixtures/adapt/adapted",
+    "golden": "fixtures/adapt/recipe.golden.json",
+    "recipe": [
+      {
+        "id": "R1",
+        "marker": "(R1)",
+        "step": "Copy the directory of the Feature (manifest, install.sh, lib/) to .devcontainer/features/<id>."
+      },
+      {
+        "id": "R2",
+        "marker": "(R2)",
+        "step": "In devcontainer-feature.json set id and name to <id> and add the new version to the enum of options.version, in ascending version order."
+      },
+      {
+        "id": "R3",
+        "marker": "(R3)",
+        "step": "In lib/catalog.sh replace the generated-file header by an ownership note, set AIBOX_FEATURE_ID to local/<id> and add the version to AIBOX_FEATURE_VERSIONS."
+      },
+      {
+        "id": "R4",
+        "marker": "(R4)",
+        "step": "In install.sh add one line per architecture for the version with the SHA-256 of the producer's archive, ascending by version, amd64 before arm64."
+      },
+      {
+        "id": "R5",
+        "marker": "(R5)",
+        "step": "In .devcontainer/devcontainer.json select the copy as ./features/<id> with the option version."
+      },
+      {
+        "id": "R6",
+        "marker": "(R6)",
+        "step": "Rewrite a dependsOn reference to the copy where another Feature of the project depends on the original."
+      },
+      {
+        "id": "R7",
+        "marker": "(R7)",
+        "step": "Run aibox doctor --context local --project . --format json and read the guide named by each remediation."
+      },
+      {
+        "id": "R8",
+        "marker": "(R8)",
+        "step": "Build with the Dev Container CLI; the aibox executable is not needed."
+      }
+    ],
+    "acceptance": {
+      "where": "offline, in the gate image, with the component harness features/test (fake root, fake curl serving the fixture archives); no network, no container engine, no aibox binary for the install",
+      "runner": "scripts/verify-v1-16.sh: `uv run --script scripts/spec/check-guidance-fixtures.py emit-live <dir>` then `node scripts/spec/check-adaptation-install.mjs <dir>`, plus `check-guidance-fixtures.py check`",
+      "liveVersion": "99.0.0, a version that no exemplar lists; the archives and digests are those of the fixture generator, so the live check does not depend on the version list of the exemplar",
+      "assertions": [
+        "the copy applied to the snapshot equals fixtures/adapt/adapted byte for byte",
+        "the copy applied to the live exemplar (version 99.0.0) satisfies the normal form",
+        "the added version installs for amd64 and arm64: exit 0, executable at /usr/local/bin/k9s, the version in the marker of local/<id>",
+        "an unlisted version fails with AIBOX_FEATURE_UNSUPPORTED_VERSION before any change (the container snapshot is equal)",
+        "a corrupted archive fails with AIBOX_FEATURE_VERIFICATION_FAILED",
+        "the exemplar source tree is byte-unchanged",
+        "doctor gives no failed error finding for the adapted project and the reasons of recipe.golden.json for the broken variants (copy-missing = no copy; manifest-not-edited = the adapted tree whose devcontainer-feature.json is the one of the source, unedited (so its `id` differs from the directory of the copy and the doctor reports feature.manifest id_mismatch besides the enum and options findings); catalog-not-edited = lib/catalog.sh of the source; digests-not-added = install.sh of the source)",
+        "aibox inspect lists the copy as a Feature reference (J-GD-21 with the binary)",
+        "the markers of the guide steps equal R1 to R8 in order"
+      ],
+      "omissionVariants": {
+        "R1": "no copy: doctor feature.reference local_missing",
+        "R2": "manifest not edited: doctor feature.options value_outside_enum and feature.adaptation catalog_enum_mismatch",
+        "R3": "catalog not edited: install fails with AIBOX_FEATURE_UNSUPPORTED_VERSION and doctor feature.adaptation catalog_enum_mismatch",
+        "R4": "digests not added: install fails and doctor feature.adaptation digest_missing",
+        "R5": "copy not selected: inspect does not list the copy"
+      },
+      "hostCounterpart": "J-GD-30 with the pinned Dev Container CLI 0.89.0 on linux/amd64 and a real upstream version (premise U1)"
+    },
+    "normalForm": "Version-independent: the adapted tree has the file set of the exemplar; every file other than devcontainer-feature.json, lib/catalog.sh and install.sh is byte-equal; the manifest equals the exemplar manifest with id and name set to the new id and the version added to the enum of options.version in ascending order; catalog.sh equals the exemplar except the first line (an ownership note), the line AIBOX_FEATURE_ID (local/<id>) and the line AIBOX_FEATURE_VERSIONS (the old list plus the version, ascending); install.sh equals the exemplar plus exactly the two pin lines `  <version>/amd64) sha256=<digest> ;;` and `  <version>/arm64) sha256=<digest> ;;` and loses no line. Implemented by scripts/spec/guidance_reference.py normal_form.",
+    "stepMarkers": "Each numbered step of the section procedure of the guide begins with its marker in parentheses, R1 to R8, in this order and once each."
+  },
+  "docs": {
+    "pages": [
+      {
+        "path": "docs-site/content/docs/guides/adapt-feature.md",
+        "title": "Adapt a Feature"
+      },
+      {
+        "path": "docs-site/content/docs/guides/audio.md",
+        "title": "Use audio in the workspace"
+      },
+      {
+        "path": "docs-site/content/docs/guides/doctor.md",
+        "title": "Diagnose a workspace with doctor"
+      },
+      {
+        "path": "docs-site/content/docs/guides/features.md",
+        "title": "Create a Feature from the template"
+      },
+      {
+        "path": "docs-site/content/docs/guides/harnesses.md",
+        "title": "Select and launch AI harnesses"
+      },
+      {
+        "path": "docs-site/content/docs/guides/migration.md",
+        "title": "Migrate a v0 project to v1"
+      },
+      {
+        "path": "docs-site/content/docs/guides/terminal-title.md",
+        "title": "Set the terminal title"
+      },
+      {
+        "path": "docs-site/content/docs/guides/themes.md",
+        "title": "Choose a theme and mode"
+      },
+      {
+        "path": "docs-site/content/docs/guides/tmux-header.md",
+        "title": "Change the tmux header and layout"
+      },
+      {
+        "path": "docs-site/content/docs/guides/tools.md",
+        "title": "Select, version and disable optional tools"
+      },
+      {
+        "path": "docs-site/content/docs/interfaces/resources.md",
+        "title": "Resources",
+        "generatedTables": [
+          "guide index",
+          "template index"
+        ]
+      },
+      {
+        "path": "docs-site/guide-lint.json",
+        "title": "Guide lint profile"
+      }
+    ],
+    "requiredStatements": [
+      "a copy of a Feature belongs to the project, which maintains its pins",
+      "a header that says do not edit describes the generated source of aibox, not the copy",
+      "the recipe needs no aibox executable to build",
+      "the guide resources are optional and the pages are complete without them",
+      "the guides sidebar, review, latex and previews are not available yet"
+    ],
+    "build": "scripts/build-docs.sh in the gate image",
+    "migrationGuide": {
+      "source": "v0-migration@v1 MG-120 and workspace-customization@v1 WC-022",
+      "statements": [
+        "switch a named environment by opening its native definition .devcontainer/environments/<name>/devcontainer.json",
+        "export the files of a snapshot from the private export manifest of the migration state directory",
+        "with the v0 container stopped, copy the old home into a new named volume with native tools",
+        "back up the home and the project with native tools before the first apply",
+        "remove one Compose volume by its exact name, never by a pattern",
+        "remove the backups, rolled-back/ and an old migration state directory, because they can hold private data",
+        "running v0 aibox apply after the migration overwrites the v1 definition",
+        "after migration_conflict in a rollback and after a damaged journal, restore by hand from backup/ and then move the state directory of that plan away",
+        "the credential patterns cannot find every credential: read the definition before you commit it",
+        "a large version step (for example helm 3 to 4 or node 20 to 26) is information only",
+        "there is no aibox env, aibox prune, aibox backup or aibox reset command",
+        "an unknown schemaVersion of customizations.aibox is refused and this guide is its migration reference (workspace-customization@v1 WC-022)"
+      ],
+      "commands": "the commands of the guide are those that the host journeys J-MG-33 and J-MG-34 of v0-migration@v1 run; the guide offers no aibox env, aibox prune, aibox backup or aibox reset command"
+    }
+  },
+  "hostEvidence": {
+    "schema": "schemas/host-evidence.schema.json",
+    "example": "fixtures/evidence/host-evidence.example.json",
+    "content": "booleans, counts, digests and the CLI version only"
+  },
+  "targets": {
+    "offline": "gate image localhost/aibox-docs-build:go1.27.0, no engine, no network",
+    "hostQualified": "linux/amd64 with Docker, disposable host",
+    "untested": [
+      "macOS",
+      "linux/arm64",
+      "Podman",
+      "Windows"
+    ]
+  },
+  "v0Inventory": {
+    "sources": [
+      "docs-site/content/docs/addons/latex-workflow.md",
+      "docs-site/content/docs/addons/overview.md",
+      "docs-site/content/docs/addons/tool-bundles.md",
+      "docs-site/content/docs/container/audio.md",
+      "docs-site/content/docs/container/file-preview.md",
+      "docs-site/content/docs/container/runtime-operations.md",
+      "docs-site/content/docs/customization/_index.md",
+      "docs-site/content/docs/customization/agent-attention-titles.md",
+      "docs-site/content/docs/customization/custom-prompts.md",
+      "docs-site/content/docs/customization/custom-themes.md",
+      "docs-site/content/docs/customization/layouts.md",
+      "docs-site/content/docs/customization/prompts.md",
+      "docs-site/content/docs/customization/themes.md",
+      "docs-site/content/docs/reference/configuration.md",
+      "docs-site/content/docs/reference/local-config.md",
+      "docs-site/content/docs/reference/security.md"
+    ],
+    "note": "the v0 public pages on origin/lts/v0 that taught the tasks that v1 guides cover; v0 had no guide store"
+  },
+  "v0Disposition": [
+    {
+      "id": "docs-site/content/docs/customization/themes.md",
+      "source": "docs-site/content/docs/customization/themes.md",
+      "disposition": "changed",
+      "guide": "themes",
+      "requirements": [
+        "GD-002",
+        "GD-012"
+      ],
+      "reason": "v0 themes were edited through aibox.toml and a sync step; v1 explains the project default and the personal override of workspace-theme@v1"
+    },
+    {
+      "id": "docs-site/content/docs/customization/custom-themes.md",
+      "source": "docs-site/content/docs/customization/custom-themes.md",
+      "disposition": "changed",
+      "guide": "themes",
+      "requirements": [
+        "GD-002"
+      ],
+      "reason": "merged into the guide themes"
+    },
+    {
+      "id": "docs-site/content/docs/customization/agent-attention-titles.md",
+      "source": "docs-site/content/docs/customization/agent-attention-titles.md",
+      "disposition": "changed",
+      "guide": "terminal-title",
+      "requirements": [
+        "GD-002"
+      ],
+      "reason": "v1 owns the title through terminal-workspace@v2"
+    },
+    {
+      "id": "docs-site/content/docs/customization/layouts.md",
+      "source": "docs-site/content/docs/customization/layouts.md",
+      "disposition": "changed",
+      "guide": "tmux-header",
+      "requirements": [
+        "GD-002"
+      ],
+      "reason": "layouts of v0 are replaced by the header of the terminal Feature"
+    },
+    {
+      "id": "docs-site/content/docs/customization/prompts.md",
+      "source": "docs-site/content/docs/customization/prompts.md",
+      "disposition": "dropped",
+      "guide": null,
+      "requirements": [
+        "GD-064"
+      ],
+      "reason": "v0 prompt presets have no v1 equivalent"
+    },
+    {
+      "id": "docs-site/content/docs/customization/custom-prompts.md",
+      "source": "docs-site/content/docs/customization/custom-prompts.md",
+      "disposition": "dropped",
+      "guide": null,
+      "requirements": [
+        "GD-064"
+      ],
+      "reason": "v0 prompt presets have no v1 equivalent"
+    },
+    {
+      "id": "docs-site/content/docs/customization/_index.md",
+      "source": "docs-site/content/docs/customization/_index.md",
+      "disposition": "dropped",
+      "guide": null,
+      "requirements": [
+        "GD-064"
+      ],
+      "reason": "section index of v0; v1 has the guide index"
+    },
+    {
+      "id": "docs-site/content/docs/addons/tool-bundles.md",
+      "source": "docs-site/content/docs/addons/tool-bundles.md",
+      "disposition": "changed",
+      "guide": "tools",
+      "requirements": [
+        "GD-002"
+      ],
+      "reason": "v0 bundles became the tool Features of tool-catalog@v1"
+    },
+    {
+      "id": "docs-site/content/docs/addons/overview.md",
+      "source": "docs-site/content/docs/addons/overview.md",
+      "disposition": "changed",
+      "guide": "features",
+      "requirements": [
+        "GD-002"
+      ],
+      "reason": "v0 add-ons became Dev Container Features"
+    },
+    {
+      "id": "docs-site/content/docs/container/audio.md",
+      "source": "docs-site/content/docs/container/audio.md",
+      "disposition": "changed",
+      "guide": "audio",
+      "requirements": [
+        "GD-002"
+      ],
+      "reason": "audio-bridge@v1 replaced the v0 bridge"
+    },
+    {
+      "id": "docs-site/content/docs/container/runtime-operations.md",
+      "source": "docs-site/content/docs/container/runtime-operations.md",
+      "disposition": "changed",
+      "guide": "lifecycle",
+      "requirements": [
+        "GD-002"
+      ],
+      "reason": "retained guide lifecycle covers the guarded operations"
+    },
+    {
+      "id": "docs-site/content/docs/reference/security.md",
+      "source": "docs-site/content/docs/reference/security.md",
+      "disposition": "changed",
+      "guide": "authority",
+      "requirements": [
+        "GD-002"
+      ],
+      "reason": "retained guide authority covers the operator policy"
+    },
+    {
+      "id": "docs-site/content/docs/reference/configuration.md",
+      "source": "docs-site/content/docs/reference/configuration.md",
+      "disposition": "dropped",
+      "guide": null,
+      "requirements": [
+        "GD-064"
+      ],
+      "reason": "describes aibox.toml, which v1 does not read"
+    },
+    {
+      "id": "docs-site/content/docs/reference/local-config.md",
+      "source": "docs-site/content/docs/reference/local-config.md",
+      "disposition": "changed",
+      "guide": "themes",
+      "requirements": [
+        "GD-012"
+      ],
+      "reason": "personal overrides are part of the guide themes"
+    },
+    {
+      "id": "docs-site/content/docs/addons/latex-workflow.md",
+      "source": "docs-site/content/docs/addons/latex-workflow.md",
+      "disposition": "dropped",
+      "guide": null,
+      "requirements": [
+        "GD-003"
+      ],
+      "reason": "the guide latex is reserved for V1-13, which builds the preview feature"
+    },
+    {
+      "id": "docs-site/content/docs/container/file-preview.md",
+      "source": "docs-site/content/docs/container/file-preview.md",
+      "disposition": "dropped",
+      "guide": null,
+      "requirements": [
+        "GD-003"
+      ],
+      "reason": "the guide previews is reserved for V1-13"
+    }
+  ],
+  "ownerQuestions": {
+    "where": "overview.md#owner-questions (questions, options and the decision taken, each with its marker)",
+    "markers": [
+      "Q3",
+      "Q4",
+      "Q8"
+    ],
+    "decisions": [
+      "D-generic: the recipe is generic and names kubernetes/k9s only as the worked example (the owner's standing rule that aibox is standalone)"
+    ]
+  },
+  "unverifiedPremises": [
+    {
+      "id": "U1",
+      "text": "A real upstream release of the exemplar tool publishes per-architecture checksums from which the producer digests can be fetched at run time.",
+      "effect": "J-GD-30 picks the version at run time; fixtures use synthetic archives."
+    },
+    {
+      "id": "U2",
+      "text": "The hugo build of the gate image accepts the front matter of the new pages without a shortcode.",
+      "effect": "J-GD-10"
+    },
+    {
+      "id": "U3",
+      "text": "The pinned Dev Container CLI resolves a ./ key in dependsOn of a project-local Feature.",
+      "effect": "J-GD-31 records the result; the guide states it."
+    }
+  ],
+  "verification": {
+    "runner": "scripts/verify-v1-16.sh",
+    "checkers": [
+      "scripts/spec/check-guidance-fixtures.py",
+      "scripts/spec/check-adaptation-install.mjs"
+    ],
+    "dependency": "uv with the pinned package jsonschema 4.23.0 (a uv script header) and node for the install check; neither the developer container nor the gate image carries jsonschema, so the offline run needs a warm uv cache, and the runner says so when uv is missing",
+    "registration": "standalone, as the checkers of V1-10 to V1-15; the contract checks of operator-interface@v5 are registered in scripts/spec/validate-contracts.py"
+  }
+}
