@@ -1,4 +1,4 @@
-# Draft of workspace-preview@v3 after verification round 2 of V1-13 (reviews/v113-verify-r2.md). Complete copy of version 2 with the
+# Frozen 2026-12-20 by the integration owner under the owner's delegated approval of 2026-12-04; the owner may veto. workspace-preview@v3 after verification round 2 of V1-13 (reviews/v113-verify-r2.md). Complete copy of version 2 with the
 # changes listed in CHANGES.md; version 2 stays frozen and is superseded in full. The decisions below the owner's delegated approval of
 # 2026-12-04 are decisions of the integration owner, not answers of the owner; they are listed in overview.md (Decisions).
 slug = "workspace-preview"
@@ -6,7 +6,7 @@ kind = "feature"
 version = 3
 supersedes = "workspace-preview@v2"
 basis = ["architecture@v1"]
-status = "draft"
+status = "frozen"
 roadmap = ["V1-13"]
 issues = []
 decisions = []

@@ -19,7 +19,7 @@ Outside this directory: `scripts/spec/workspace_preview_reference.py` (`parse_gi
 
 | File | Change |
 |---|---|
-| `SPEC.toml` | version, predecessor, kind, basis, status draft, decisions moved to `overview.md` |
+| `SPEC.toml` | version, predecessor, kind, basis, status, decisions moved to `overview.md` |
 | `overview.md` | version, baseline, approval, the section Decisions |
 | `requirements.md` | the section Security and data (new); PV-041, PV-074, PV-231, PV-234, PV-236, PV-237 changed; the references to `workspace-preview@v3`, `terminal-workspace@v3`, `operator-interface@v4`, `settings-and-logging@v2` |
 | `interfaces.json` | `catalogVersion`, `precedence`, `baseline`, `gaps` (G1, G4, G5), `terminalWorkspaceV2`, `yaziVersion`, `sandbox.processes`, `latex.lock`, `latex.clean`, `latex.build`, `executables.exit.aibox-tex`, `previewSite.image`, `feature.pinsRule`, `gitSafety` (decision, discovery, ownership, configAllowlist, `gitDirOptions`, environment, refusals, knownLimits, `prefixRelation`) |
