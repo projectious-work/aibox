@@ -1,6 +1,7 @@
 package doctor
 
 import (
+	"encoding/json"
 	"fmt"
 	"os"
 	"path/filepath"
@@ -412,6 +413,27 @@ func TestLocalFeatureLinkOutOfTheProject(t *testing.T) {
 		}
 		if !found {
 			t.Errorf("%s: want %s", ref, reason)
+		}
+	}
+}
+
+// m15, m16: the customization schema is enforced to the letter: a duplicate in harnesses.order and a negative
+// minimum are the first errors, at the member that holds them.
+func TestCustomizationSchemaUniqueItemsAndMinimum(t *testing.T) {
+	const title = `{"schemaVersion":"1","workspace":{"tmux":{"title":`
+	for name, c := range map[string]struct{ value, want string }{
+		"duplicate":    {`{"schemaVersion":"1","harnesses":{"order":["a","a"]}}`, "customizations.aibox.harnesses.order"},
+		"distinct":     {`{"schemaVersion":"1","harnesses":{"order":["a","b"]}}`, ""},
+		"negative":     {title + `{"max-length":-1}}}}`, "customizations.aibox.workspace.tmux.title.max-length"},
+		"zero":         {title + `{"max-length":0}}}}`, ""},
+		"negative ttl": {title + `{"done-ttl-seconds":-1}}}}`, "customizations.aibox.workspace.tmux.title.done-ttl-seconds"},
+	} {
+		var v any
+		if err := json.Unmarshal([]byte(c.value), &v); err != nil {
+			t.Fatal(err)
+		}
+		if got := firstCustomizationError(v); got != c.want {
+			t.Errorf("%s: %q, want %q", name, got, c.want)
 		}
 	}
 }

@@ -24,3 +24,26 @@ func TestHumanDoctorSaysWhereOnlineIsMeant(t *testing.T) {
 		t.Fatal("the note appears without a not authorized lock-current finding")
 	}
 }
+
+// m34: the human projection prints the failed errors before the failed warnings, before the failed information
+// and before every other status, whatever the order of the registry.
+func TestHumanDoctorPrintsErrorsBeforeWarnings(t *testing.T) {
+	f := func(code, status, severity string) doctor.Finding {
+		return doctor.Finding{Code: code, Status: status, Severity: severity, Message: "[x] m", Remediation: "r"}
+	}
+	data := doctor.Data{Complete: false, Findings: []doctor.Finding{
+		f("a.skipped", doctor.Skipped, "info"), f("b.info", doctor.Failed, "info"), f("c.warning", doctor.Failed, "warning"),
+		f("d.unavailable", doctor.Unavailable, "warning"), f("e.error", doctor.Failed, "error"), f("g.passed", doctor.Passed, "error")}}
+	got := humanDoctor(contract.Result{Outcome: contract.Succeeded, Data: data}, Options{})
+	last := -1
+	for _, code := range []string{"e.error", "c.warning", "b.info", "d.unavailable", "a.skipped"} {
+		at := strings.Index(got, code)
+		if at < 0 || at < last {
+			t.Fatalf("%s is out of order (%d after %d):\n%s", code, at, last, got)
+		}
+		last = at
+	}
+	if strings.Contains(got, "g.passed") || !strings.Contains(got, "passed: 1") {
+		t.Fatalf("a passed finding is only counted:\n%s", got)
+	}
+}
