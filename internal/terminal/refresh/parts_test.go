@@ -350,53 +350,22 @@ func TestPreviewPartAcceptsTheMarkerAndYaziThatTheRealInstallerAndProgramGive(t 
 	}
 }
 
-// M13 (workspace-preview@v2 PV-237): the version that the preview part compares with yaziPin is read by the exact rule.
-func TestParseYaziVersionStrictFixture(t *testing.T) {
-	var d struct {
-		Cases []struct {
-			ID     string `json:"id"`
-			Output string `json:"output"`
-		} `json:"cases"`
-	}
-	raw, err := os.ReadFile("../../../spec/workspace-preview/v2/fixtures/yazi/version-cases.json")
-	if err != nil {
-		t.Fatal(err)
-	}
-	if err := json.Unmarshal(raw, &d); err != nil {
-		t.Fatal(err)
-	}
-	var golden map[string]*string
-	raw, _ = os.ReadFile("../../../spec/workspace-preview/v2/fixtures/yazi/version-cases.golden.json")
-	if err := json.Unmarshal(raw, &golden); err != nil {
-		t.Fatal(err)
-	}
-	for _, c := range d.Cases {
-		want := ""
-		if g := golden[c.ID]; g != nil {
-			want = *g
+// F7 (workspace-preview@v3 `yaziVersion`): the preview part reads the version of Yazi by the one rule of
+// terminal-workspace@v3 TW-290, not by a rule of its own: a build with a suffix or a block with the version on a later
+// line is the pinned version.
+func TestPreviewPartReadsTheYaziVersionByTheRuleOfTheTerminalWorkspace(t *testing.T) {
+	for _, yazi := range []string{"Yazi 25.5.31-nightly (a1b2c3d 2025-05-31)", "Yazi\n    Version: 25.5.31 (a1b2c3d)\n    Debug  : false\n"} {
+		e := newEnv(t)
+		themeMarker, previewRoot := e.useParts(yazi)
+		_ = themeMarker
+		preview(t, previewRoot, "ok")
+		e.writeDefinition(`{"name":"demo","image":"x","features":{"ghcr.io/projectious-work/aibox-features/workspace/preview:1":{}}}`)
+		res := e.refresh("refresh-p")
+		if res.Outcome != contract.Succeeded || strings.Contains(warnings(res), "preview_part_skipped") {
+			t.Errorf("%q: %+v", yazi, res)
 		}
-		if got := ParseYaziVersionStrict(c.Output); got != want {
-			t.Errorf("%s %q: %q, want %q", c.ID, c.Output, got, want)
+		if _, err := os.Stat(filepath.Join(e.generated(), e.current(), "yazi")); err != nil {
+			t.Errorf("%q: the Yazi part was not rendered: %v", yazi, err)
 		}
-	}
-}
-
-// M13, negative control: the lenient reader (the first token <digits>.<digits>.<digits> anywhere) takes a version out of lines that the
-// rule of workspace-preview@v2 `yaziVersion` refuses; the strict reader is the one that the preview part compares with its pin.
-func TestStrictYaziVersionRefusesWhatTheLenientReaderAccepts(t *testing.T) {
-	accepted := 0
-	for _, out := range []string{"Yazi nightly 26.9.1-dev", "yazi-fork 26.9.1", "Yazi 26.9.1.4", "built by x 26.9.1"} {
-		if ParseYaziVersion(out) != "" {
-			accepted++
-		}
-		if got := ParseYaziVersionStrict(out); got != "" {
-			t.Errorf("%q: strict reader gave %q", out, got)
-		}
-	}
-	if accepted < 2 {
-		t.Errorf("the lenient reader accepts only %d of the lines: the control no longer shows the hazard", accepted)
-	}
-	if ParseYaziVersionStrict("Yazi\n    Version: 26.9.1 (8dd895c 2026-09-01)\n    Debug  : false\n") != "26.9.1" {
-		t.Error("the real output of Yazi 26.9.1 is not read")
 	}
 }

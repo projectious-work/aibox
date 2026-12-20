@@ -379,24 +379,10 @@ func readSums(path string) (map[string]string, error) {
 
 var yaziToken = regexp.MustCompile(`(?:^|[^0-9.])([0-9]+\.[0-9]+\.[0-9]+)(?:$|[^0-9.])`)
 
-// ParseYaziVersion is the first <digits>.<digits>.<digits> token of the output of `yazi --version` (TW-290); "" where none.
+// ParseYaziVersion is the one rule of the version of Yazi for the preview part too (workspace-preview@v3 `yaziVersion` points here, F7): the first <digits>.<digits>.<digits> token of the output of `yazi --version` (TW-290); "" where none.
 func ParseYaziVersion(output string) string {
 	if m := yaziToken.FindStringSubmatch(output); m != nil {
 		return m[1]
-	}
-	return ""
-}
-
-var yaziVersionLine = regexp.MustCompile(`^(?:Version: |Yazi )([0-9]+\.[0-9]+\.[0-9]+)(?: .*)?$`)
-
-// ParseYaziVersionStrict is the rule of workspace-preview@v2 `yaziVersion` (PV-237): the first line that, trimmed,
-// is `Version: x.y.z` or `Yazi x.y.z` optionally followed by a space and text; "" where none. A suffix such as
-// `-nightly`, a version with a fourth component and a token elsewhere in the output never count.
-func ParseYaziVersionStrict(output string) string {
-	for _, line := range strings.Split(output, "\n") {
-		if m := yaziVersionLine.FindStringSubmatch(strings.TrimSpace(line)); m != nil {
-			return m[1]
-		}
 	}
 	return ""
 }
@@ -406,7 +392,7 @@ func (s *Service) observedYazi(ctx context.Context) (string, error) {
 	if err != nil || out.ExitCode != 0 {
 		return "", errors.New("yazi does not report its version")
 	}
-	v := ParseYaziVersionStrict(out.Stdout)
+	v := ParseYaziVersion(out.Stdout)
 	if v == "" {
 		return "", errors.New("no version token")
 	}

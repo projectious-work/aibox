@@ -6,7 +6,6 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
-	"regexp"
 	"strings"
 	"syscall"
 	"time"
@@ -14,10 +13,16 @@ import (
 	"github.com/projectious-work/aibox/internal/procctl"
 )
 
-// GitSafety is gitSafety of the contract (workspace-preview@v2, PV-231).
+// GitSafety is gitSafety of the contract (workspace-preview@v3, PV-231).
 type GitSafety struct {
 	ConfigAllowlist struct {
-		Keys []string `json:"keys"`
+		Keys     []string `json:"keys"`
+		Families []struct {
+			Section           string   `json:"section"`
+			Subsection        string   `json:"subsection"`
+			ExceptNames       []string `json:"exceptNames"`
+			ExceptSubsections []string `json:"exceptSubsections"`
+		} `json:"families"`
 	} `json:"configAllowlist"`
 	ArgvPrefix []string `json:"argvPrefix"`
 	Refusals   []struct {
@@ -40,62 +45,20 @@ type GitRequest struct {
 
 // GitDecision is the outcome of the discovery and the configuration check; no git child is started to make it.
 type GitDecision struct {
-	Run      bool
-	Reason   string // refusal id, or not_repository
-	Key      string // the configuration key of repository_config_unsafe
-	GitDir   string
-	WorkTree string
+	Run       bool
+	Reason    string // refusal id, or not_repository
+	Key       string // the configuration key of repository_config_unsafe
+	GitDir    string
+	CommonDir string
+	WorkTree  string
 }
 
-var cfgSection = regexp.MustCompile(`^\[([A-Za-z0-9.-]+)(?:\s+"((?:[^"\\]|\\.)*)")?\]`)
-var cfgKey = regexp.MustCompile(`^([A-Za-z][A-Za-z0-9-]*)\s*(=|$)`)
-
-// ParseConfigKeys reads the keys of a git configuration file without evaluating it. ok is false for a line that is
-// neither a section, a key, a comment nor blank.
-func ParseConfigKeys(text string) (keys []CfgKey, ok bool) {
-	ok = true
-	var sec string
-	var sub *string
-	have := false
-	for _, raw := range strings.Split(text, "\n") {
-		line := strings.TrimSpace(raw)
-		if line == "" || line[0] == '#' || line[0] == ';' {
-			continue
-		}
-		if m := cfgSection.FindStringSubmatch(line); m != nil {
-			sec = strings.ToLower(m[1])
-			sub, have = nil, true
-			if strings.Contains(line, `"`) {
-				s := m[2]
-				sub = &s
-			}
-			// a key may follow the section header on the same line: [core] bare = false
-			rest := strings.TrimSpace(line[len(m[0]):])
-			if rest != "" && rest[0] != '#' && rest[0] != ';' {
-				if km := cfgKey.FindStringSubmatch(rest); km != nil {
-					keys = append(keys, CfgKey{sec, sub, strings.ToLower(km[1]), rest})
-				} else {
-					ok = false
-				}
-			}
-			continue
-		}
-		km := cfgKey.FindStringSubmatch(line)
-		if km == nil || !have {
-			ok = false
-			continue
-		}
-		keys = append(keys, CfgKey{sec, sub, strings.ToLower(km[1]), line})
-	}
-	return keys, ok
-}
-
-// CfgKey is one key of a configuration file.
+// CfgKey is one key of a configuration file as git's parser sees it.
 type CfgKey struct {
-	Section string
-	Sub     *string
-	Name    string
-	Line    string
+	Section string  // lower case; a legacy header [a.b] keeps its dot here
+	Sub     *string // the subsection as written (a backslash escapes the next character), nil without one
+	Name    string  // lower case
+	Value   *string // nil for a key without a value
 }
 
 // Full is `section[.subsection].name`.
@@ -106,6 +69,218 @@ func (k CfgKey) Full() string {
 	return k.Section + "." + k.Name
 }
 
+func gitSpace(c byte) bool {
+	return c == ' ' || c == '\t' || c == '\n' || c == '\v' || c == '\f' || c == '\r'
+}
+func gitKeyChar(c byte) bool {
+	return c == '-' || (c >= '0' && c <= '9') || (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z')
+}
+func gitAlpha(c byte) bool { return (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') }
+
+// ParseConfigKeys reads the keys of a git configuration file the way git's own parser does (config.c
+// git_parse_source: a stream of tokens, not of lines), without evaluating anything: a key may follow a section
+// header on its line, a value may be quoted or continued with a trailing backslash, a comment ends at the line end.
+// ok is false where git reports a syntax error and for a key before the first section header (git accepts that;
+// a refusal is the safe side).
+func ParseConfigKeys(text string) (keys []CfgKey, ok bool) {
+	s := strings.ReplaceAll(text, "\r\n", "\n")
+	n := len(s)
+	i := 0
+	sec := ""
+	var sub *string
+	have, comment := false, false
+	for i < n {
+		c := s[i]
+		i++
+		switch {
+		case c == '\n':
+			comment = false
+			continue
+		case comment || gitSpace(c):
+			continue
+		case c == '#' || c == ';':
+			comment = true
+			continue
+		case c == '[':
+			name := []byte{}
+			sub = nil
+			closed := false
+			for !closed {
+				if i >= n {
+					return keys, false
+				}
+				c = s[i]
+				i++
+				switch {
+				case c == ']':
+					closed = true
+				case gitSpace(c): // [base "sub"]
+					for {
+						if c == '\n' || i >= n {
+							return keys, false
+						}
+						c = s[i]
+						i++
+						if !gitSpace(c) {
+							break
+						}
+					}
+					if c != '"' {
+						return keys, false
+					}
+					var sb []byte
+					for {
+						if i >= n {
+							return keys, false
+						}
+						c = s[i]
+						i++
+						if c == '\n' {
+							return keys, false
+						}
+						if c == '"' {
+							break
+						}
+						if c == '\\' {
+							if i >= n {
+								return keys, false
+							}
+							c = s[i]
+							i++
+							if c == '\n' {
+								return keys, false
+							}
+						}
+						sb = append(sb, c)
+					}
+					if i >= n || s[i] != ']' {
+						return keys, false
+					}
+					i++
+					str := string(sb)
+					sub = &str
+					closed = true
+				case gitKeyChar(c) || c == '.':
+					name = append(name, strings.ToLower(string(c))[0])
+				default:
+					return keys, false
+				}
+			}
+			if len(name) == 0 {
+				return keys, false
+			}
+			sec, have = string(name), true
+			continue
+		}
+		if !gitAlpha(c) || !have {
+			return keys, false
+		}
+		key := []byte{strings.ToLower(string(c))[0]}
+		for i < n && gitKeyChar(s[i]) {
+			key = append(key, strings.ToLower(string(s[i]))[0])
+			i++
+		}
+		for i < n && (s[i] == ' ' || s[i] == '\t') {
+			i++
+		}
+		if i >= n || s[i] == '\n' {
+			keys = append(keys, CfgKey{sec, sub, string(key), nil})
+			continue
+		}
+		if s[i] != '=' {
+			return keys, false
+		}
+		i++
+		var val []byte
+		quote, cm := false, false
+		space := 0
+		for {
+			if i >= n {
+				if quote {
+					return keys, false
+				}
+				break
+			}
+			c = s[i]
+			i++
+			if c == '\n' {
+				if quote {
+					return keys, false
+				}
+				break
+			}
+			if cm {
+				continue
+			}
+			if gitSpace(c) && !quote {
+				if len(val) > 0 {
+					space++
+				}
+				continue
+			}
+			if !quote && (c == ';' || c == '#') {
+				cm = true
+				continue
+			}
+			for ; space > 0; space-- {
+				val = append(val, ' ')
+			}
+			if c == '\\' {
+				if i >= n {
+					return keys, false
+				}
+				c = s[i]
+				i++
+				switch c {
+				case '\n':
+					continue
+				case 't':
+					c = '\t'
+				case 'b':
+					c = '\b'
+				case 'n':
+					c = '\n'
+				case '\\', '"':
+				default:
+					return keys, false
+				}
+				val = append(val, c)
+				continue
+			}
+			if c == '"' {
+				quote = !quote
+				continue
+			}
+			val = append(val, c)
+		}
+		v := string(val)
+		keys = append(keys, CfgKey{sec, sub, string(key), &v})
+	}
+	return keys, true
+}
+
+// globMatch is a case-insensitive match where `*` stands for any run of characters.
+func globMatch(pat, s string) bool {
+	pat, s = strings.ToLower(pat), strings.ToLower(s)
+	parts := strings.Split(pat, "*")
+	if len(parts) == 1 {
+		return pat == s
+	}
+	if !strings.HasPrefix(s, parts[0]) {
+		return false
+	}
+	s = s[len(parts[0]):]
+	for _, p := range parts[1 : len(parts)-1] {
+		i := strings.Index(s, p)
+		if i < 0 {
+			return false
+		}
+		s = s[i+len(p):]
+	}
+	return strings.HasSuffix(s, parts[len(parts)-1]) && len(s) >= len(parts[len(parts)-1])
+}
+
+// allowed is configAllowlist: an exact key of `keys` or a key of a family that is not excepted.
 func (g *GitSafety) allowed(k CfgKey) bool {
 	shape := k.Section + "." + k.Name
 	if k.Sub != nil {
@@ -116,16 +291,44 @@ func (g *GitSafety) allowed(k CfgKey) bool {
 			return true
 		}
 	}
+	for _, f := range g.ConfigAllowlist.Families {
+		if f.Section != k.Section || (k.Sub != nil && f.Subsection != "any") {
+			continue
+		}
+		excepted := false
+		for _, e := range f.ExceptNames {
+			excepted = excepted || globMatch(e, k.Name)
+		}
+		if k.Sub != nil {
+			for _, e := range f.ExceptSubsections {
+				excepted = excepted || globMatch(e, *k.Sub)
+			}
+		}
+		if !excepted {
+			return true
+		}
+	}
 	return false
 }
 
-var coreBareFalse = regexp.MustCompile(`(?i)=\s*(false|no|off|0)\s*(?:[#;].*)?$`)
+func coreBareFalse(v *string) bool {
+	if v == nil {
+		return false
+	}
+	switch strings.ToLower(*v) {
+	case "false", "no", "off", "0":
+		return true
+	}
+	return false
+}
 
 // fsView is how the decision looks at the file system; tests may replace it.
 type fsView struct {
 	Lstat func(string) (os.FileInfo, error)
 	Read  func(string) ([]byte, error)
 	Uid   int
+	// Foreign names paths that belong to another user (tests only); nil: none.
+	Foreign func(string) bool
 }
 
 func osView() fsView {
@@ -146,9 +349,58 @@ func osView() fsView {
 	}}
 }
 
-func ownedBy(fi os.FileInfo, uid int) bool {
+func (v fsView) mine(path string, fi os.FileInfo) bool {
+	if v.Foreign != nil && v.Foreign(path) {
+		return false
+	}
 	st, ok := fi.Sys().(*syscall.Stat_t)
-	return ok && int(st.Uid) == uid
+	return ok && int(st.Uid) == v.Uid
+}
+
+// walk follows a path component by component from `/` with lstat: every component must be a directory and none a
+// symbolic link; `..` applies to a component that was just checked. rel is relative to base.
+func (v fsView) walk(base, rel string) (string, os.FileInfo, bool) {
+	p := rel
+	if !strings.HasPrefix(rel, "/") {
+		p = base + "/" + rel
+	}
+	cur := "/"
+	var last os.FileInfo
+	for _, c := range strings.Split(p, "/") {
+		switch c {
+		case "", ".":
+			continue
+		case "..":
+			cur = filepath.Dir(cur)
+			continue
+		}
+		cur = filepath.Join(cur, c)
+		fi, err := v.Lstat(cur)
+		if err != nil || !fi.IsDir() || fi.Mode()&os.ModeSymlink != 0 {
+			return "", nil, false
+		}
+		last = fi
+	}
+	if last == nil {
+		fi, err := v.Lstat(cur)
+		if err != nil || !fi.IsDir() {
+			return "", nil, false
+		}
+		last = fi
+	}
+	return cur, last, true
+}
+
+// oneLine returns the text of a file that holds exactly one non-empty line of at most 4096 bytes.
+func oneLine(b []byte) (string, bool) {
+	if len(b) == 0 || len(b) > 4096 {
+		return "", false
+	}
+	s := strings.TrimSuffix(string(b), "\n")
+	if s == "" || strings.ContainsAny(s, "\n\x00") {
+		return "", false
+	}
+	return s, true
 }
 
 // DecideGit finds the repository above dir by lstat and checks it without starting git (gitSafety.discovery,
@@ -174,48 +426,125 @@ func (g *GitSafety) DecideGit(dir string, v fsView) GitDecision {
 		}
 		return GitDecision{Reason: "not_repository"}
 	}
-	if !fi.IsDir() { // a file or a link: nothing is read through it
-		return GitDecision{Reason: "gitdir_link"}
-	}
-	if _, err := v.Lstat(filepath.Join(gitPath, "commondir")); err == nil {
-		return GitDecision{Reason: "gitdir_link"}
-	}
+	link := GitDecision{Reason: "gitdir_link"}
 	wt := filepath.Dir(gitPath)
+	var gd, cd string
+	type owned struct {
+		path string
+		fi   os.FileInfo
+	}
+	var own []owned
 	wfi, werr := v.Lstat(wt)
-	if !ownedBy(fi, v.Uid) || werr != nil || !ownedBy(wfi, v.Uid) {
+	switch {
+	case fi.Mode()&os.ModeSymlink == 0 && fi.IsDir():
+		gd, cd = gitPath, gitPath
+		if _, err := v.Lstat(filepath.Join(gd, "commondir")); err == nil {
+			return link
+		}
+		own = append(own, owned{gitPath, fi})
+		if gfi, err := v.Lstat(gd); err == nil {
+			own = append(own, owned{gd, gfi})
+		}
+	case fi.Mode().IsRegular():
+		// the link of a linked worktree or a submodule directory: `gitdir: <path>`, resolved without following a link
+		text, err := v.Read(gitPath)
+		line, ok := oneLine(text)
+		if err != nil || !ok || !strings.HasPrefix(line, "gitdir: ") {
+			return link
+		}
+		var gfi os.FileInfo
+		gd, gfi, ok = v.walk(wt, strings.TrimPrefix(line, "gitdir: "))
+		if !ok {
+			return link
+		}
+		cd = gd
+		own = append(own, owned{gitPath, fi}, owned{gd, gfi})
+		if cfi, err := v.Lstat(filepath.Join(gd, "commondir")); err == nil {
+			if !cfi.Mode().IsRegular() {
+				return link
+			}
+			ctext, err := v.Read(filepath.Join(gd, "commondir"))
+			cline, ok := oneLine(ctext)
+			if err != nil || !ok {
+				return link
+			}
+			var cdfi os.FileInfo
+			cd, cdfi, ok = v.walk(gd, cline)
+			if !ok {
+				return link
+			}
+			bfi, err := v.Lstat(filepath.Join(gd, "gitdir"))
+			if err != nil || !bfi.Mode().IsRegular() {
+				return link
+			}
+			btext, err := v.Read(filepath.Join(gd, "gitdir"))
+			bline, ok := oneLine(btext)
+			if err != nil || !ok {
+				return link
+			}
+			if !strings.HasPrefix(bline, "/") {
+				bline = filepath.Join(gd, bline)
+			}
+			if filepath.Clean(bline) != gitPath {
+				return link
+			}
+			own = append(own, owned{cd, cdfi}, owned{filepath.Join(gd, "commondir"), cfi}, owned{filepath.Join(gd, "gitdir"), bfi})
+		}
+	default:
+		return link
+	}
+	if werr != nil || !v.mine(wt, wfi) {
 		return GitDecision{Reason: "foreign_owner"}
 	}
-	if _, err := v.Lstat(filepath.Join(gitPath, "config.worktree")); err == nil {
-		return GitDecision{Reason: "config_worktree"}
-	}
-	cfi, err := v.Lstat(filepath.Join(gitPath, "config"))
-	if err != nil || !cfi.Mode().IsRegular() || !ownedBy(cfi, v.Uid) {
-		if err == nil && !ownedBy(cfi, v.Uid) && cfi.Mode().IsRegular() {
+	for _, o := range own {
+		if !v.mine(o.path, o.fi) {
 			return GitDecision{Reason: "foreign_owner"}
 		}
-		return GitDecision{Reason: "config_unreadable"}
 	}
-	text, err := v.Read(filepath.Join(gitPath, "config"))
-	if err != nil {
-		return GitDecision{Reason: "config_unreadable"}
-	}
-	keys, ok := ParseConfigKeys(string(text))
-	if !ok {
-		return GitDecision{Reason: "config_unreadable"}
-	}
-	for _, k := range keys {
-		if !g.allowed(k) {
-			full := Sanitize([]byte(k.Full()), "data")
-			if len(full) > 64 {
-				full = full[:64]
+	// config of the common directory, then config.worktree of the git directory: the same allowlist
+	for i, name := range []string{filepath.Join(cd, "config"), filepath.Join(gd, "config.worktree")} {
+		unusable := "config_unreadable"
+		if i == 1 {
+			unusable = "config_worktree"
+		}
+		cfi, err := v.Lstat(name)
+		if err != nil {
+			if i == 1 && os.IsNotExist(err) {
+				continue
 			}
-			return GitDecision{Reason: "repository_config_unsafe", Key: full}
+			return GitDecision{Reason: unusable}
 		}
-		if k.Section == "core" && k.Name == "bare" && !coreBareFalse.MatchString(k.Line) {
-			return GitDecision{Reason: "bare_repository"}
+		if !cfi.Mode().IsRegular() {
+			return GitDecision{Reason: unusable}
+		}
+		if !v.mine(name, cfi) {
+			if i == 0 {
+				return GitDecision{Reason: "foreign_owner"}
+			}
+			return GitDecision{Reason: unusable}
+		}
+		text, err := v.Read(name)
+		if err != nil {
+			return GitDecision{Reason: unusable}
+		}
+		keys, ok := ParseConfigKeys(string(text))
+		if !ok {
+			return GitDecision{Reason: unusable}
+		}
+		for _, k := range keys {
+			if !g.allowed(k) {
+				full := Sanitize([]byte(k.Full()), "data")
+				if len(full) > 64 {
+					full = full[:64]
+				}
+				return GitDecision{Reason: "repository_config_unsafe", Key: full}
+			}
+			if k.Section == "core" && k.Sub == nil && k.Name == "bare" && !coreBareFalse(k.Value) {
+				return GitDecision{Reason: "bare_repository"}
+			}
 		}
 	}
-	return GitDecision{Run: true, GitDir: gitPath, WorkTree: wt}
+	return GitDecision{Run: true, GitDir: gd, CommonDir: cd, WorkTree: wt}
 }
 
 func isBare(dir string, v fsView) bool {
@@ -239,7 +568,11 @@ func (g *GitSafety) Message(d GitDecision) string {
 
 // gitEnv is the environment allowlist of gitSafety.environment.
 func gitEnv(get func(string) string, d GitDecision, searchPath string) []string {
-	env := []string{"PATH=" + searchPath, "GIT_DIR=" + d.GitDir, "GIT_WORK_TREE=" + d.WorkTree,
+	common := d.CommonDir
+	if common == "" {
+		common = d.GitDir
+	}
+	env := []string{"PATH=" + searchPath, "GIT_DIR=" + d.GitDir, "GIT_COMMON_DIR=" + common, "GIT_WORK_TREE=" + d.WorkTree,
 		"GIT_CEILING_DIRECTORIES=" + filepath.Dir(d.WorkTree), "GIT_OPTIONAL_LOCKS=0", "GIT_TERMINAL_PROMPT=0",
 		"GIT_NO_LAZY_FETCH=1", "GIT_NO_REPLACE_OBJECTS=1"}
 	for _, k := range []string{"HOME", "XDG_CONFIG_HOME", "LANG", "LC_ALL", "TERM", "NO_COLOR"} {
@@ -251,6 +584,9 @@ func gitEnv(get func(string) string, d GitDecision, searchPath string) []string 
 }
 
 const gitOutputCap = 4194304
+
+// gitTimeout is the bound of one git child (gitSafety.bounds); tests shorten it.
+var gitTimeout = 5 * time.Second
 
 // GitStatus implements `aibox-preview git-status` (PV-231): exit 0 printed, 1 not a repository or failed, 5 refused.
 func (r *Runner) GitStatus(args []string, stdout, stderr io.Writer) int {
@@ -335,7 +671,8 @@ func (r *Runner) GitStatus(args []string, stdout, stderr io.Writer) int {
 		fmt.Fprintln(stderr, g.Message(GitDecision{Reason: "git_missing"}))
 		return 5
 	}
-	argv := append([]string{}, g.ArgvPrefix[1:]...)
+	argv := []string{"--git-dir=" + d.GitDir, "--work-tree=" + d.WorkTree}
+	argv = append(argv, g.ArgvPrefix[1:]...)
 	if req.Color {
 		argv = append(argv, "-c", "color.status=always")
 	}
@@ -365,7 +702,7 @@ func (r *Runner) GitStatus(args []string, stdout, stderr io.Writer) int {
 	cw := &capWriter{limit: gitOutputCap}
 	cmd.Stdout = cw
 	cmd.Stderr = io.Discard
-	o := procctl.RunLimited(cmd, procctl.Limit{Timeout: 5 * time.Second, KillAfter: time.Second, Ctx: r.Ctx, Session: true, Pipes: time.Second,
+	o := procctl.RunLimited(cmd, procctl.Limit{Timeout: gitTimeout, KillAfter: time.Second, Ctx: r.Ctx, Session: true, Pipes: time.Second,
 		OnStart: func(pid int) { cw.setKill(func() { _ = syscall.Kill(-pid, syscall.SIGKILL) }) }})
 	if o.StartErr != nil || o.TimedOut || cw.over || o.Err != nil {
 		return 1
