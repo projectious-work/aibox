@@ -17,6 +17,7 @@ Usage: check-v0-migration-fixtures.py [check|goldens]
 * goldens: regenerate the schemas, the catalogue snapshot, the case list and the goldens.
 Exits non-zero on any difference.
 """
+import atexit
 import json
 import os
 import re
@@ -24,6 +25,7 @@ import shutil
 import sys
 import tempfile
 from contextlib import contextmanager
+from functools import lru_cache
 from pathlib import Path
 
 from jsonschema import Draft202012Validator, FormatChecker
@@ -122,10 +124,18 @@ def schemas():
 
 
 # ------------------------------------------------------------------ projects: generated from the case definitions, never stored
+@lru_cache(maxsize=1)
+def sim_base():
+    """The temporary directory of this process, so that checks that run at the same time do not remove each other's projects."""
+    d = tempfile.mkdtemp(prefix="aibox-v0-migration-check-")
+    atexit.register(shutil.rmtree, d, ignore_errors=True)
+    return Path(d).resolve()
+
+
 @contextmanager
 def sim_dir(name):
-    """A fixed, emptied temporary directory (deterministic paths), removed afterwards."""
-    d = Path(tempfile.gettempdir()) / f"aibox-v0-migration-check-{os.getuid()}" / name
+    """An emptied directory below the temporary directory of this process, removed afterwards; no golden depends on its path."""
+    d = sim_base() / name
     shutil.rmtree(d, ignore_errors=True)
     d.mkdir(parents=True)
     try:
