@@ -274,6 +274,17 @@ func TestOutputSchemasAreTheFrozenContractFiles(t *testing.T) {
 				continue
 			}
 			expected := want[name]
+			if name == "check_workspace" || name == "check_environment" {
+				// doctor@v1: the envelope of operation-core@v1 with the check-result data schema.
+				operationCore, err := os.ReadFile("../../spec/operation-core/v1/schemas/operation-result.schema.json")
+				if err != nil || !bytes.Equal(operationCoreResultSchema, operationCore) {
+					t.Fatal("the embedded operation-core envelope differs from the frozen contract file")
+				}
+				if !bytes.Contains(def.output, []byte(`"#/$defs/checkData"`)) || !bytes.Contains(def.output, []byte(`"maxItems": 765`)) {
+					t.Errorf("%s (%s): outputSchema is not the envelope with the check-result data", name, ctx)
+				}
+				continue
+			}
 			if ctx == ContextLocal && (name == "inspect_operation" || name == "refresh_workspace") {
 				expected = frozen["local"]
 			}

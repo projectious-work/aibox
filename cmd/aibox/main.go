@@ -42,6 +42,9 @@ Usage: aibox inspect [--context local] [--project PATH] [--effective-config]
                      [--settings-file PATH] [--env-file PATH]...
        aibox logs    --source aibox|session|runtime [--context local|operator] [--tail N] [--since RFC3339]
                      [--resource-id ID] [--expected-input-digest DIGEST] [SELECTORS]
+       aibox doctor  [--context local|operator] [--check CODE]... [--online] [--expected-input-digest DIGEST]
+                     [--runtime-context NAME] [--policy ABSOLUTE_PATH] [--project PATH] [--config PATH]
+                     [--request-id ID] [--format human|json|yaml] [--log-file PATH] [--timeout SECONDS]
        aibox mcp serve [--context knowledge|local] [--log-level LEVEL] [--log-format jsonl]
                      [--timeout SECONDS] [--log-file PATH] [--settings-file PATH] [--env-file PATH]...
        aibox mcp serve --context operator --policy ABSOLUTE_PATH [--requester ID]

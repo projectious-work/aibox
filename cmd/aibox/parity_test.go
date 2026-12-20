@@ -51,6 +51,12 @@ func TestParityLocalCasesOnTheCLI(t *testing.T) {
 					a = filepath.Join(h.work, "missing")
 				case "<ID>":
 					a = "req-1"
+				case "<FAULT_ROOT>":
+					a = h.faultProject()
+				case "<UNKNOWN_CHECK>":
+					a = "no.such-check"
+				case "<STALE>":
+					a = "sha256:" + strings.Repeat("0", 64)
 				}
 				argv[i] = a
 			}
@@ -72,4 +78,31 @@ func TestParityLocalCasesOnTheCLI(t *testing.T) {
 	if ran == 0 {
 		t.Fatal("no case ran")
 	}
+}
+
+// faultProject copies the example project examples/doctor-fault (the fixture project fault of doctor@v1) below the
+// harness and returns its root.
+func (h *harness) faultProject() string {
+	h.t.Helper()
+	root := filepath.Join(h.t.TempDir(), "fault")
+	source := "../../examples/doctor-fault"
+	err := filepath.WalkDir(source, func(path string, d os.DirEntry, err error) error {
+		if err != nil {
+			return err
+		}
+		rel, _ := filepath.Rel(source, path)
+		target := filepath.Join(root, rel)
+		if d.IsDir() {
+			return os.MkdirAll(target, 0o700)
+		}
+		data, err := os.ReadFile(path)
+		if err != nil {
+			return err
+		}
+		return os.WriteFile(target, data, 0o600)
+	})
+	if err != nil {
+		h.t.Fatal(err)
+	}
+	return root
 }

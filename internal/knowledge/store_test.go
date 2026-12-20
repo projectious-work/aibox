@@ -52,11 +52,13 @@ func TestEmbeddedStoreServesTheShippedSet(t *testing.T) {
 		uris = append(uris, r.URI)
 	}
 	want := []string{
-		"aibox://guides/v1/authority", "aibox://guides/v1/index", "aibox://guides/v1/lifecycle", "aibox://guides/v1/operations", "aibox://guides/v1/processkit", "aibox://guides/v1/start",
+		"aibox://guides/v1/adapt-feature", "aibox://guides/v1/audio", "aibox://guides/v1/authority", "aibox://guides/v1/doctor", "aibox://guides/v1/features",
+		"aibox://guides/v1/harnesses", "aibox://guides/v1/index", "aibox://guides/v1/lifecycle", "aibox://guides/v1/operations", "aibox://guides/v1/processkit",
+		"aibox://guides/v1/start", "aibox://guides/v1/terminal-title", "aibox://guides/v1/themes", "aibox://guides/v1/tmux-header", "aibox://guides/v1/tools",
 		"aibox://product/v1",
-		"aibox://schemas/v1/guide-index", "aibox://schemas/v1/knowledge-result", "aibox://schemas/v1/operator-policy", "aibox://schemas/v1/product-resource",
+		"aibox://schemas/v1/check-result", "aibox://schemas/v1/guide-index", "aibox://schemas/v1/knowledge-result", "aibox://schemas/v1/operator-policy", "aibox://schemas/v1/product-resource",
 		"aibox://schemas/v1/read-logs-result", "aibox://schemas/v1/template-index",
-		"aibox://templates/v1/curated", "aibox://templates/v1/index", "aibox://templates/v1/minimal",
+		"aibox://templates/v1/curated", "aibox://templates/v1/feature", "aibox://templates/v1/index", "aibox://templates/v1/local-feature", "aibox://templates/v1/minimal",
 	}
 	if !reflect.DeepEqual(uris, want) {
 		t.Fatalf("resources:\n got %v\nwant %v", uris, want)

@@ -56,11 +56,11 @@ func (f *Facts) Now() time.Time {
 // Settings implements doctor.Facts.
 func (f *Facts) Settings() doctor.Settings { return f.SettingsValue }
 
-// InContainer is true where /.dockerenv or /run/.containerenv exists.
+// InContainer is true if and only if <root>/.dockerenv exists (doctor@v1 testSeams).
 func (f *Facts) InContainer() bool {
 	if f.inContainer == nil {
 		found := false
-		for _, p := range []string{f.path(".dockerenv"), f.path("run/.containerenv")} {
+		for _, p := range []string{f.path(".dockerenv")} {
 			if _, err := os.Lstat(p); err == nil {
 				found = true
 			}

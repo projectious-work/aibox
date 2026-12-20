@@ -138,7 +138,7 @@ func TestA4OperationsHaveOneEntryPoint(t *testing.T) {
 	}
 	cli, mcp := source("cmd/aibox"), source("internal/mcpserver")
 	core := source("internal/usecase") + source("internal/lifecycle") + source("internal/knowledge") + source("internal/terminal/refresh")
-	if len(spec.Operations) != 10 || len(spec.Knowledge) != 6 {
+	if len(spec.Operations) != 12 || len(spec.Knowledge) != 6 {
 		t.Fatalf("the contract lists %d operations and %d resources", len(spec.Operations), len(spec.Knowledge))
 	}
 	for _, op := range spec.Operations {
@@ -207,6 +207,8 @@ func TestA5NoAdapterRunsAibox(t *testing.T) {
 // entry point and the identifier that the adapters call.
 var useCaseTable = []struct{ useCase, dir, symbol string }{
 	{"InspectWorkspace", "internal/usecase", "func (w Workspace) InspectWorkspace("},
+	{"CheckWorkspace", "internal/usecase", "func (d Doctor) CheckWorkspace("},
+	{"CheckEnvironment", "internal/lifecycle", "CheckEnvironment"},
 	{"ReadLogs", "internal/lifecycle", "func (f *flow) readLogs("},
 	{"RefreshWorkspace", "internal/terminal/refresh", "Refresh(ctx context.Context, resolved *settings.Resolved, request Request"},
 	{"InspectOperation", "internal/lifecycle", "InspectOperation"},

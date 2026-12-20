@@ -1047,7 +1047,12 @@ func srcPath(layer, source string) string {
 func (r *run) checkSettings() {
 	s := r.facts.Settings()
 	if f := s.Failure; f != nil {
-		r.failed("settings.resolve", f.Reason, f.Key, "layer:"+f.Layer, f.Source+"#"+f.Key)
+		// A defect without a key (an unknown environment name) is named by its source.
+		subjectOf, path := f.Key, f.Source+"#"+f.Key
+		if f.Key == "" {
+			subjectOf, path = f.Source, f.Source
+		}
+		r.failed("settings.resolve", f.Reason, subjectOf, "layer:"+f.Layer, path)
 		r.add(r.mk("settings.shadowed", Skipped, "prerequisite_failed", "", "", ""))
 		return
 	}

@@ -157,7 +157,7 @@ func (s *Server) toolsFor(contextName string) ([]*toolDef, error) {
 	switch contextName {
 	case ContextLocal:
 		defs = append(defs,
-			&toolDef{name: "check_workspace", ann: ann(true, false, true), output: lifecycleResultSchema, class: "read", run: s.checkWorkspace, proto: func() any { return &checkInput{} },
+			&toolDef{name: "check_workspace", ann: ann(true, false, true), output: s.checkOutput(), class: "read", run: s.checkWorkspace, proto: func() any { return &checkInput{} },
 				schema: closedSchema([]string{"requestId", "projectRoot"}, []string{"checks", "configPath", "expectedInputDigest", "offline"}, checkProps, "")},
 			&toolDef{name: "inspect_workspace", schema: inspectWorkspaceSchema, ann: &mcp.ToolAnnotations{ReadOnlyHint: true, DestructiveHint: boolPtr(false), OpenWorldHint: boolPtr(false)},
 				output: workspaceResultSchema, class: "read", run: s.inspectWorkspace, proto: func() any { return &InspectWorkspaceInput{} }},
@@ -174,6 +174,9 @@ func (s *Server) toolsFor(contextName string) ([]*toolDef, error) {
 				run: func(ctx context.Context, c *call) callResult { return s.operatorCall(ctx, c, t) }}
 			if t.readOnly {
 				def.class = "read"
+			}
+			if t.operation == contract.CheckEnvironment {
+				def.output = s.checkOutput()
 			}
 			defs = append(defs, def)
 		}
@@ -512,4 +515,12 @@ func (s *Server) checkWorkspace(ctx context.Context, c *call) callResult {
 	return wrapOperation(d.CheckWorkspace(ctx, diagnostic, usecase.CheckRequest{
 		RequestID: in.RequestID, Initiator: "mcp", ProjectRoot: in.ProjectRoot, CanonicalOnly: true, ConfigPath: in.ConfigPath,
 		Checks: in.Checks, Online: online, ExpectedInputDigest: in.ExpectedInputDigest}, scope))
+}
+
+// checkOutput is the outputSchema of the two check tools.
+func (s *Server) checkOutput() []byte {
+	if out, err := checkResultSchema(s.store.SchemaText("check-result")); err == nil {
+		return out
+	}
+	return operationCoreResultSchema
 }

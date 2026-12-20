@@ -46,7 +46,7 @@ func main() {
 	if err != nil {
 		fail(err)
 	}
-	opts := knowledge.Options{Root: root, Manifest: manifest, Version: strings.TrimPrefix(version, "v")}
+	opts := knowledge.Options{Root: root, Manifest: manifest, Version: strings.TrimPrefix(version, "v"), Lint: true}
 	if check {
 		if err := knowledge.Verify(opts, out); err != nil {
 			fail(err)
