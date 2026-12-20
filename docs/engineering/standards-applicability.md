@@ -87,6 +87,7 @@ Done:
 | Roadmap schema (`MIG-005`, `MIG-006`) | `roadmap.yaml` and `roadmap.schema.json` use `schemaVersion: 1` and `items` per group; all readers and renderers follow. No status changed. |
 | Links to `security-and-software-supply-chain.md` | Updated to `software-supply-chain.md`. |
 | `TODO` without a ticket (`ARC-034`) | Reworded in `addons/`. |
+| Dated entry headings of the development notes (`RMP-038`) | `scripts/migrations/standards-v3-dev-note-dates.py` prefixed 100 undated headings with a date (written in the heading, else the date of its commit); no other text changed. |
 | Path updates after the move | `scripts/migrations/standards-v3-paths.py` (idempotent, `--check`). |
 
 Open, tracked in #511 (stated as open points, not as exceptions):
@@ -99,7 +100,6 @@ Open, tracked in #511 (stated as open points, not as exceptions):
 | Concept or architecture specification before the next specification version freezes | `SPL-005` | Not drafted; the next freeze needs it. |
 | `DESIGN.md` | `UID-010` to `UID-014` | Only if aibox has a `ui` profile or a documentation site that departs from the company theme; not decided. |
 | Specification `V1-02` | `RMP-017` | `V1-02` is `in_progress`; `specs` lists `docs-matrix@v1`, the nearest frozen specification (its requirements restate the V1-02 deploy script). The owner decides whether that is right or `V1-02` needs a specification of its own. |
-| Development notes with dated entries | `RMP-038` | The notes under `docs/dev-notes/` have free headings; `check-specs` reports 100 errors. They are historic records and are not rewritten. |
 | Frozen `CHANGES.md` of `environment-lifecycle@v2` and `harness-state@v2` | `SPL-031` | 91 errors known before the migration ([ADR 0004](../adrs/0004-incomplete-changes-of-two-frozen-v2-specs.md)); frozen text cannot change. |
 
 ## Stronger project requirements
