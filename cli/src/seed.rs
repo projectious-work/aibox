@@ -23,6 +23,9 @@ set number relativenumber
 set tabstop=4 shiftwidth=4 expandtab smartindent
 set undofile undodir=~/.vim/undo
 set noswapfile
+" A file you open must not set options through a modeline (a comment in its
+" first or last lines). To turn modelines on again, add `set modeline` below.
+set nomodeline
 set colorcolumn=88
 set scrolloff=8
 set signcolumn=yes
