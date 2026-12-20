@@ -1,0 +1,24 @@
+{
+  "features": {
+    "ghcr.io/projectious-work/aibox-features/zig/zig:1": {
+      "version": "1.0.0",
+      "resolved": "ghcr.io/projectious-work/aibox-features/zig/zig:1@sha256:509330822ea32bcee14a98fc743de8101f5bbcf80ad34a6c4843514ff7a4f513",
+      "integrity": "sha256:509330822ea32bcee14a98fc743de8101f5bbcf80ad34a6c4843514ff7a4f513"
+    },
+    "ghcr.io/projectious-work/aibox-features/workspace/terminal:1": {
+      "version": "1.0.0",
+      "resolved": "ghcr.io/projectious-work/aibox-features/workspace/terminal:1@sha256:f990dd7594a974a020c38bc912f0301216401d2bb311c17e6e8b88ee5e60bb29",
+      "integrity": "sha256:f990dd7594a974a020c38bc912f0301216401d2bb311c17e6e8b88ee5e60bb29"
+    },
+    "ghcr.io/projectious-work/aibox-features/workspace/theme:1": {
+      "version": "1.0.0",
+      "resolved": "ghcr.io/projectious-work/aibox-features/workspace/theme:1@sha256:7b13d18f73d277b9b16134861a340b98946d47dd4486946122399c6451048592",
+      "integrity": "sha256:7b13d18f73d277b9b16134861a340b98946d47dd4486946122399c6451048592"
+    },
+    "ghcr.io/projectious-work/aibox-features/workspace/preview:1": {
+      "version": "1.0.0",
+      "resolved": "ghcr.io/projectious-work/aibox-features/workspace/preview:1@sha256:52c307cf4d9d6f37950a46855a03afbf593294c5c0060e6ec38d925358165f37",
+      "integrity": "sha256:52c307cf4d9d6f37950a46855a03afbf593294c5c0060e6ec38d925358165f37"
+    }
+  }
+}

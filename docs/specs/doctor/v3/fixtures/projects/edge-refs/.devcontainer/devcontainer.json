@@ -1,0 +1,9 @@
+// Fixture definition (JSON with comments).
+{
+  "image": "mcr.microsoft.com/devcontainers/base:debian",
+  "name": "edge-refs",
+  "features": {
+    "./features/commented": {},
+    "ghcr.io/example/a/../../../admin/delete:1": {}
+  }
+}

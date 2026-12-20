@@ -1,0 +1,21 @@
+{
+  "schemaVersion": "aibox.doctor-case/v1",
+  "id": "c32-operator-environments-unreadable",
+  "description": "The engine answers but the listing of the environments fails.",
+  "context": "operator",
+  "project": "projects/ok",
+  "request": {
+    "offline": true
+  },
+  "facts": {
+    "inContainer": false,
+    "operator": {
+      "devcontainerCli": "pinned",
+      "engine": "up",
+      "endpoint": "same",
+      "environments": "unreadable",
+      "drift": false,
+      "interrupted": []
+    }
+  }
+}

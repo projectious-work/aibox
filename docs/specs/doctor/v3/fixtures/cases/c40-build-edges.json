@@ -1,0 +1,13 @@
+{
+  "schemaVersion": "aibox.doctor-case/v1",
+  "id": "c40-build-edges",
+  "description": "A build context outside the project and the legacy top-level members are examined.",
+  "context": "local",
+  "project": "projects/edge-build",
+  "request": {
+    "offline": true
+  },
+  "facts": {
+    "inContainer": false
+  }
+}

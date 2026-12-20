@@ -1,0 +1,13 @@
+{
+  "schemaVersion": "aibox.doctor-case/v1",
+  "id": "c05-customization-unknown-key",
+  "description": "An unknown member of customizations.aibox.",
+  "context": "local",
+  "project": "projects/customization-bad",
+  "request": {
+    "offline": true
+  },
+  "facts": {
+    "inContainer": false
+  }
+}

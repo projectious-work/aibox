@@ -1,0 +1,13 @@
+{
+  "schemaVersion": "aibox.doctor-case/v1",
+  "id": "c39-mount-alias",
+  "description": "A mount that names its source with the alias src is examined.",
+  "context": "local",
+  "project": "projects/edge-mounts",
+  "request": {
+    "offline": true
+  },
+  "facts": {
+    "inContainer": false
+  }
+}

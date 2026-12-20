@@ -1,0 +1,13 @@
+{
+  "schemaVersion": "aibox.doctor-case/v1",
+  "id": "c33-adaptation-unexamined",
+  "description": "A copy with an invalid manifest is not examined: its dependent checks are skipped, not passed.",
+  "context": "local",
+  "project": "projects/adapt-invalid",
+  "request": {
+    "offline": true
+  },
+  "facts": {
+    "inContainer": false
+  }
+}

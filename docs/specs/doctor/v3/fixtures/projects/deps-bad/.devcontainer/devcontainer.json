@@ -1,0 +1,25 @@
+// Fixture definition (JSON with comments).
+{
+  "name": "deps-bad",
+  "image": "mcr.microsoft.com/devcontainers/base:debian",
+  "features": {
+    "./features/a": {},
+    "./features/b": {},
+    "./features/c": {},
+    "../outside": {},
+    "not a ref": {}
+  },
+  "mounts": [
+    "type=bind,source=${localWorkspaceFolder}/data,target=/data"
+  ],
+  "customizations": {
+    "aibox": {
+      "schemaVersion": "1",
+      "diagnostics": {
+        "memory_mib_warn": 1024,
+        "oom_kill_warn": 1,
+        "process_count_warn": 500
+      }
+    }
+  }
+}

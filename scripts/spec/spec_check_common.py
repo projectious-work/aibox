@@ -1,4 +1,4 @@
-"""Shared helpers of the fixture checkers of doctor@v2 and guidance@v2: schema loading, INDEX.json, traceability."""
+"""Shared helpers of the fixture checkers of doctor@v3 and guidance@v2: schema loading, INDEX.json, traceability."""
 import json
 import re
 import subprocess
