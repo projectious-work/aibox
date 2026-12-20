@@ -17,7 +17,7 @@ func specFile(t testing.TB, rel string) []byte {
 	t.Helper()
 	dir, _ := os.Getwd()
 	for {
-		if data, err := os.ReadFile(filepath.Join(dir, "spec/terminal-workspace/v3", rel)); err == nil {
+		if data, err := os.ReadFile(filepath.Join(dir, "docs/specs/terminal-workspace/v3", rel)); err == nil {
 			return data
 		}
 		parent := filepath.Dir(dir)

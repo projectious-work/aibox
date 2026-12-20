@@ -10,7 +10,7 @@ Run it only on a disposable Docker host (a throwaway VM or a CI runner):
 It reuses the plumbing of scripts/verify-v1-11-host.py (recorded docker calls, ledger and ownership-proved cleanup, the test
 registry, the Dev Container CLI, the canary scanner of V1-10). Rules that carry over from V1-11 and V1-12:
   * everything it creates is in a ledger; cleanup removes only what the ledger names and proves it owns; no forced or pruning call;
-  * OUT/<journey>.json is one evidence document per journey, validated against spec/workspace-review/v2/schemas/host-evidence.schema.json
+  * OUT/<journey>.json is one evidence document per journey, validated against docs/specs/workspace-review/v2/schemas/host-evidence.schema.json
     (booleans, tool versions and digests only), scanned for the canary in every form; OUT/host-run.json lists every journey with its checks;
   * a check that did not run is a failed check, never a pass; a journey without a single check is a failure ("noCheckRan"); a required check
     that no step produced is recorded as failed; a premise is `observed`: its boolean goes to the evidence, and an absent observation fails;
@@ -46,7 +46,7 @@ sys.modules["verify_v1_11_host"] = v11
 _spec.loader.exec_module(v11)
 
 REPO = v11.REPO
-SPEC = REPO / "spec/workspace-review/v2"
+SPEC = REPO / "docs/specs/workspace-review/v2"
 IFACE = json.loads((SPEC / "interfaces.json").read_text())
 ALL_JOURNEYS = ["J-RV-18", "J-RV-19", "J-RV-20"]
 FEATURE_IDS = ["workspace/runtime", "workspace/terminal", "workspace/theme", "workspace/review", "git-ui/lazygit", "git-ui/gh"]

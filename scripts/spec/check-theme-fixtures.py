@@ -25,7 +25,8 @@ from pathlib import Path
 from jsonschema import Draft202012Validator, FormatChecker
 from referencing import Registry, Resource
 
-from spec_paths import REPO, WORKSPACE_THEME as ROOT, SCRIPTS
+import v0_baseline
+from spec_paths import frozen_path, REPO, WORKSPACE_THEME as ROOT, SCRIPTS
 import workspace_theme_reference as ref
 
 problems: list[str] = []
@@ -41,7 +42,7 @@ def load(p):
 
 # ---- registry of every schema in the repository (frozen ones are referenced by $id)
 resources = []
-for p in sorted((REPO / "spec").glob("*/v*/schemas/*.json")):
+for p in sorted((REPO / "docs" / "specs").glob("*/v*/schemas/*.json")):
     s = json.loads(p.read_text())
     if "$id" in s:
         resources.append((s["$id"], Resource.from_contents(s)))
@@ -73,12 +74,12 @@ if len(families["families"]) != 37:
     fail("catalog: 37 families required")
 if sum(v["mode"] == "dark" for v in V) != I["catalog"]["counts"]["darkVariants"] or sum(v["mode"] == "light" for v in V) != I["catalog"]["counts"]["lightVariants"]:
     fail("catalog: mode counts differ from interfaces.json")
-cust = json.loads((REPO / "spec/workspace-customization/v1/schemas/customization.schema.json").read_text())["properties"]["workspace"]["properties"]
+cust = json.loads((REPO / "docs/specs/workspace-customization/v1/schemas/customization.schema.json").read_text())["properties"]["workspace"]["properties"]
 if sorted(f["id"] for f in families["families"]) != sorted(cust["theme"]["enum"]):
     fail("families differ from the workspace-customization enumeration")
 if [p["id"] for p in prompts["presets"]] != cust["prompt"]["enum"]:
     fail("prompt presets differ from the workspace-customization enumeration (order included)")
-settings = json.loads((REPO / "spec/settings-and-logging/v1/interfaces.json").read_text())
+settings = json.loads((REPO / "docs/specs/settings-and-logging/v1/interfaces.json").read_text())
 sv = [s for s in settings["settings"]["keys"] if s["key"] == "workspace.theme"][0]["values"]
 if sorted(sv) != sorted(cust["theme"]["enum"]):
     fail("families differ from the settings key workspace.theme")
@@ -231,7 +232,7 @@ if not (st["rebuildRequired"] and all(s["state"] == "rebuild" for s in st["surfa
 st = load("fixtures/status/deselected.json")
 if st["rebuildRequired"] or st["selection"] is not None or any(s["state"] != "unavailable" for s in st["surfaces"].values()):
     fail("status/deselected.json: no selection and every surface unavailable")
-TW2 = REPO / "spec/terminal-workspace/v2"
+TW2 = REPO / "docs/specs/terminal-workspace/v2"
 for row in json.loads((TW2 / "fixtures/refresh/theme-feature-match.json").read_text())["rows"]:
     sel, major = ref.feature_selects(row["reference"])
     if sel != row["selects"] or major != row["tagMajor"]:
@@ -257,15 +258,15 @@ for c in json.loads((TW2 / "fixtures/refresh/yazi-config-home-cases.json").read_
     want = ref.yazi_config_home(c["themePartRendered"], c["previewPartRendered"], c["nativeYazi"])
     if any(c[k] != want[k] for k in want) or (c["value"] is not None) != want["exported"]:
         fail(f"yazi-config-home-cases: {c['id']}")
-if "YAZI_CONFIG_HOME" in (REPO / "spec/workspace-theme/v1/catalog/consumers/env.sh.tmpl").read_text().replace("# Yazi: YAZI_CONFIG_HOME is exported by the login-shell hook", ""):
+if "YAZI_CONFIG_HOME" in (REPO / "docs/specs/workspace-theme/v1/catalog/consumers/env.sh.tmpl").read_text().replace("# Yazi: YAZI_CONFIG_HOME is exported by the login-shell hook", ""):
     fail("env.sh.tmpl must not export or unset YAZI_CONFIG_HOME (TW-291)")
 # every fixture path that interfaces.json or journeys.md names must exist (review round 2 R15)
 _txt = (ROOT / "interfaces.json").read_text() + (ROOT / "journeys.md").read_text() + (ROOT / "requirements.md").read_text()
-for m in re.finditer(r"(?<![A-Za-z0-9_/.-])((?:spec/terminal-workspace/v2/)?fixtures/[A-Za-z0-9_./-]+\.(?:json|md|toml|sh|conf))", _txt):
+for m in re.finditer(r"(?<![A-Za-z0-9_/.-])((?:spec/terminal-workspace/v2/)?fixtures/[A-Za-z0-9_./-]+\.(?:json|md|toml|sh|conf))", _txt):  # standards-v3-paths: keep (frozen text names spec/)
     rel = m.group(1)
     if "<" in rel or "*" in rel:
         continue
-    if not ((REPO / rel).is_file() if rel.startswith("spec/") else (ROOT / rel).is_file()):
+    if not (frozen_path(rel).is_file() if rel.startswith("spec/") else (ROOT / rel).is_file()):
         fail(f"named fixture does not exist: {rel}")
 for c in load("fixtures/liveness/cases.json"):
     st_ = c["state"]
@@ -355,21 +356,21 @@ for ex in ("examples/customized/.devcontainer/devcontainer.json",):
     pass
 
 # ---- v0 provenance (J-TH-02)
-want_v0 = "--v0" in sys.argv or subprocess.run(["git", "rev-parse", "--verify", "-q", "origin/lts/v0"], cwd=REPO, capture_output=True).returncode == 0
+want_v0 = "--v0" in sys.argv or v0_baseline.available()
 if want_v0:
     r = subprocess.run([sys.executable, str(SCRIPTS / "build-theme-catalog.py"), "--check"], capture_output=True, text=True, cwd=REPO)
     if r.returncode:
         fail("catalog differs from the v0 sources: " + (r.stdout + r.stderr).strip()[:300])
     src = themes["source"]
     for f in src["files"]:
-        blob = subprocess.run(["git", "rev-parse", f"{src['ref']}:{f['path']}"], capture_output=True, text=True, cwd=REPO).stdout.strip()
+        blob = subprocess.run(["git", "rev-parse", f"{src['commit']}:{f['path']}"], capture_output=True, text=True, cwd=REPO).stdout.strip()
         if blob != f["gitBlob"]:
             fail(f"v0 blob of {f['path']} changed")
-    n = len(subprocess.run(["git", "ls-tree", "--name-only", src["ref"], "docs-site/static/img/themes/variants/"], capture_output=True, text=True, cwd=REPO).stdout.split())
+    n = len(subprocess.run(["git", "ls-tree", "--name-only", src["commit"], "docs-site/static/img/themes/variants/"], capture_output=True, text=True, cwd=REPO).stdout.split())
     if n - 1 != 76:  # manifest.json is the extra file
         fail(f"v0 gallery screenshot count {n - 1} != 76")
 else:
-    print("note: origin/lts/v0 not found; provenance (J-TH-02) not run", file=sys.stderr)
+    print("note: the v0 baseline commit is not in this clone; provenance (J-TH-02) not run", file=sys.stderr)
 
 if problems:
     print("\n".join(problems))

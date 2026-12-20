@@ -1,6 +1,6 @@
 # Readings of harness-state@v2 by the V1-10 tests
 
-The suite follows `spec/harness-state/v2` (supersedes v1; see its CHANGES.md). A reading that v2 made normative is marked "normative in v2" and is kept for the record.
+The suite follows `docs/specs/harness-state/v2` (supersedes v1; see its CHANGES.md). A reading that v2 made normative is marked "normative in v2" and is kept for the record.
 
 Each entry: requirement, the reading the tests apply, and what a different reading would
 change. Where the text is exact the tests follow it and do not appear here.

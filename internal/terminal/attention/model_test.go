@@ -10,7 +10,7 @@ import (
 	"time"
 )
 
-const fixtures = "../../../spec/terminal-workspace/v3/fixtures/attention/cases.json"
+const fixtures = "../../../docs/specs/terminal-workspace/v3/fixtures/attention/cases.json"
 
 type caseFile struct {
 	ID     string `json:"id"`

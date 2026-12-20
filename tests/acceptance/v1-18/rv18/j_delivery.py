@@ -197,7 +197,7 @@ def j15(t: T) -> None:
             near = "\n".join(ln.strip() for ln in raw.splitlines() if ln.lstrip().startswith("//") and ("review" in ln.lower()))
             t.check("docs/workspace/review/" in near and re.search(r"inert", near, re.I) is not None, "a comment names the page docs/workspace/review/ and says that the keys are inert in this version", reqs="RV-095", actual=near[-400:])
             from tw11 import schema as jschema
-            cz = json.loads((repo / "spec/workspace-customization/v1/schemas/customization.schema.json").read_text())
+            cz = json.loads((repo / "docs/specs/workspace-customization/v1/schemas/customization.schema.json").read_text())
             t.eq(jschema.validate(aibox, cz, repo)[:5], [], "customizations.aibox validates against workspace-customization@v1", reqs="RV-095")
             t.note("the plan of the example, the outcomes of TW-277 and of the host journeys of workspace-theme before and after the change need the aibox executable and Docker: J-RV-18")
     with t.case("a user setting overrides the generated one; less without delta"):
@@ -245,7 +245,7 @@ def j15(t: T) -> None:
 def prefix_keys_of_tw(t: T) -> dict[str, set[str]]:
     """Keys of the prefix table by source file of terminal-workspace (v3 is read where the contract names v2)."""
     out: dict[str, set[str]] = {}
-    fx = t.tools.repo / "spec/terminal-workspace/v3/fixtures"
+    fx = t.tools.repo / "docs/specs/terminal-workspace/v3/fixtures"
     def rows(name, doc):
         keys = set()
         if isinstance(doc, list):
@@ -262,11 +262,11 @@ def prefix_keys_of_tw(t: T) -> dict[str, set[str]]:
     for name in ("default", "variants", "plugin-owned", "theme"):
         p = fx / "keymap" / f"{name}.json"
         if not p.exists():
-            raise MissingInput(f"spec/terminal-workspace/v3/fixtures/keymap/{name}.json")
+            raise MissingInput(f"docs/specs/terminal-workspace/v3/fixtures/keymap/{name}.json")
         rows(name, json.loads(p.read_text()))
     p = fx / "render" / "tmux-default-bindings.json"
     if not p.exists():
-        raise MissingInput("spec/terminal-workspace/v3/fixtures/render/tmux-default-bindings.json")
+        raise MissingInput("docs/specs/terminal-workspace/v3/fixtures/render/tmux-default-bindings.json")
     keys = set()
     for line in json.loads(p.read_text())["lines"]:
         m = re.match(r"bind-key\s+(?:-r\s+)?-T prefix\s+(\S+)", line)
@@ -294,7 +294,7 @@ def j16(t: T) -> None:
         t.eq(c.interfaces["keys"]["aiboxBindings"], [], "aibox binds no key", reqs="RV-030")
         t.eq(c.interfaces["keys"]["toolBindingsWritten"], [], "aibox writes no tool binding", reqs="RV-033")
     with t.case("the existing key g"):
-        rows = json.loads((t.tools.repo / "spec/terminal-workspace/v3/fixtures/keymap/default.json").read_text())
+        rows = json.loads((t.tools.repo / "docs/specs/terminal-workspace/v3/fixtures/keymap/default.json").read_text())
         g = [r for r in rows if r["table"] == "prefix" and r["key"] == "g"]
         t.check(len(g) == 1 and "lazygit" in g[0]["command"], "the key g of terminal-workspace finds the lazygit window (TW-075)", reqs="RV-031", actual=g)
     with t.case("collisions in the tools are unverified with a check step"):

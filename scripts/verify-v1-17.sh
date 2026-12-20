@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Verify V1-17 (harness-sidebar@v1), offline gate: the contract checks of the frozen specification, the frozen-contract tag
+# Verify V1-17 (harness-sidebar@v2), offline gate: the contract checks of the frozen specification, the frozen-contract tag
 # comparison, gofmt/vet/tests (also -tags sbtest and -race), the dependency families and the reproducible build of
 # ./cmd/aibox-sidebar (two builds, one SHA-256 per architecture, no test seam in the release binary), the Feature
 # workspace/sidebar (static checks, component tests, staged package and SHA256SUMS; the pins stay unverified until the host
@@ -35,32 +35,30 @@ if [[ -n "$(git status --porcelain --untracked-files=all)" ]]; then
 fi
 evidence_dir="$(mktemp -d "${TMPDIR:-/tmp}/aibox-v1-17-offline.XXXXXX")"
 candidate_sha="$(git rev-parse HEAD)"
-spec=spec/harness-sidebar/v1
+source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/lib/frozen-spec.sh"
+spec=docs/specs/harness-sidebar/v2
 
-# The frozen contracts: their checksum lists, and (this version and the ones it builds on) no change since their tags.
-for dir in spec/harness-sidebar/v1 spec/terminal-workspace/v3 spec/harness-state/v2 spec/workspace-customization/v1 spec/operator-interface/v4 spec/workspace-theme/v1 spec/guidance/v1 spec/doctor/v1; do
+# The frozen contracts: their checksum lists, and (this version, its predecessor and the ones it builds on) no change since their tags.
+for dir in docs/specs/harness-sidebar/v1 docs/specs/harness-sidebar/v2 docs/specs/terminal-workspace/v3 docs/specs/harness-state/v2 docs/specs/workspace-customization/v1 docs/specs/operator-interface/v4 docs/specs/workspace-theme/v1 docs/specs/guidance/v1 docs/specs/doctor/v1; do
   (cd "$dir" && sha256sum --quiet -c FREEZE.sha256)
 done
-for tag in harness-sidebar/v1 terminal-workspace/v3 workspace-theme/v1; do
+for tag in harness-sidebar/v1 harness-sidebar/v2 terminal-workspace/v3 workspace-theme/v1; do
   if git rev-parse -q --verify "refs/tags/spec/$tag" >/dev/null; then
-    if [[ -n "$(git diff --name-only "spec/$tag" HEAD -- "spec/$tag")" ]]; then
-      printf 'spec/%s differs from its tag.\n' "$tag" >&2
-      exit 1
-    fi
+    frozen_spec_unchanged "spec/$tag" "$tag" || exit 1
   else
     printf 'tag spec/%s is missing.\n' "$tag" >&2
     exit 1
   fi
 done
-contract_commit="$(git rev-parse "spec/harness-sidebar/v1^{commit}")"
+contract_commit="$(git rev-parse "spec/harness-sidebar/v2^{commit}")"
 
 # J-SB-01: the checker of this contract (schemas, fixtures, goldens, traceability, v0 blobs, frozen agreement).
 uv run --script scripts/spec/check-sidebar-fixtures.py
 
 python3 .standards/standards.py check
 specs_out="$(python3 .standards/standards.py check-specs --base origin/main 2>&1 || true)"
-if grep -q "spec/harness-sidebar/" <<<"$specs_out"; then
-  printf 'check-specs reports errors under spec/harness-sidebar/:\n%s\n' "$(grep "spec/harness-sidebar/" <<<"$specs_out")" >&2
+if grep -q "docs/specs/harness-sidebar/" <<<"$specs_out"; then
+  printf 'check-specs reports errors under docs/specs/harness-sidebar/:\n%s\n' "$(grep "docs/specs/harness-sidebar/" <<<"$specs_out")" >&2
   exit 1
 fi
 node scripts/spec/validate.mjs

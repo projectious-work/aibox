@@ -3,7 +3,7 @@
 A pure model of the closed finding registry, the read-only checks over a project tree plus injected facts,
 the message and remediation texts, the ordering, the `complete` flag and the exit class. It reads files only
 (no network, no child process, no write) and holds no product name. The goldens of
-spec/doctor/v1/fixtures are produced by this module (scripts/spec/check-doctor-fixtures.py goldens).
+docs/specs/doctor/v1/fixtures are produced by this module (scripts/spec/check-doctor-fixtures.py goldens).
 """
 import json
 import re
@@ -324,7 +324,7 @@ def check_customization(r):
     if c is None:
         r.skip("customization.schema", "not_applicable")
         return
-    schema = json.loads((REPO / "spec/workspace-customization/v1/schemas/customization.schema.json").read_text())
+    schema = json.loads((REPO / "docs/specs/workspace-customization/v1/schemas/customization.schema.json").read_text())
     errs = sorted(Draft202012Validator(schema).iter_errors(c), key=lambda e: [str(p) for p in e.absolute_path])
     if not errs:
         r.passed("customization.schema", "layer:project", r.cfg)

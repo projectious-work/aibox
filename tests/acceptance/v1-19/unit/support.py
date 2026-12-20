@@ -73,9 +73,9 @@ def build_repo(dst: Path, dm_mutations=(), deploy_mutations=()) -> tuple[Path, s
     """A git repository with two commits: lts/v0 (profile v0.x) and main (profile v1.x). Returns (repo, main sha, lts0 sha)."""
     dst.mkdir(parents=True)
     git(["init", "-q", "-b", "main"], dst)
-    for sub in ("spec/docs-matrix/v1", "spec/operator-interface/v2", ".standards"):
+    for sub in ("docs/specs/docs-matrix/v1", "docs/specs/operator-interface/v2", ".standards"):
         src = REPO / sub
-        if sub == "spec/operator-interface/v2":
+        if sub == "docs/specs/operator-interface/v2":
             (dst / sub).mkdir(parents=True)
             shutil.copy2(src / "interfaces.json", dst / sub / "interfaces.json")
         else:
@@ -100,13 +100,13 @@ def build_repo(dst: Path, dm_mutations=(), deploy_mutations=()) -> tuple[Path, s
     (dst / "examples" / "minimal" / "aibox.toml").write_text("name = 'minimal'\n")
     (dst / "release-notes").mkdir()
     (dst / "release-notes" / "README.md").write_text("notes\n")
-    (dst / "docs-site" / "docs-matrix.json").write_text((REPO / "spec/docs-matrix/v1/fixtures/profiles/aibox-v0.json").read_text())
+    (dst / "docs-site" / "docs-matrix.json").write_text((REPO / "docs/specs/docs-matrix/v1/fixtures/profiles/aibox-v0.json").read_text())
     git(["add", "-A", "-f"], dst)
     git(["commit", "-q", "-m", "lts/v0"], dst)
     lts0 = git(["rev-parse", "HEAD"], dst)
     git(["update-ref", "refs/remotes/origin/main", lts0], dst)
-    git(["tag", "spec/docs-matrix/v1", lts0], dst)
-    (dst / "docs-site" / "docs-matrix.json").write_text((REPO / "spec/docs-matrix/v1/fixtures/profiles/aibox.json").read_text())
+    git(["tag", "docs/specs/docs-matrix/v1", lts0], dst)
+    (dst / "docs-site" / "docs-matrix.json").write_text((REPO / "docs/specs/docs-matrix/v1/fixtures/profiles/aibox.json").read_text())
     git(["commit", "-q", "-am", "main"], dst)
     return dst, git(["rev-parse", "HEAD"], dst), lts0
 

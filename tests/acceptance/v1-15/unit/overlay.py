@@ -140,7 +140,7 @@ def build(root: Path) -> Path:
                 data = p.read_bytes()
                 p.unlink()
                 p.write_bytes(data)
-    iface = json.loads((repo / "spec/processkit-integration/v1/interfaces.json").read_text())
+    iface = json.loads((repo / "docs/specs/processkit-integration/v1/interfaces.json").read_text())
     synth_pages(repo, iface)
     store(repo)
     sh = repo / "scripts" / "build-docs.sh"

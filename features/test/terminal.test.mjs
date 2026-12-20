@@ -88,7 +88,7 @@ describe('workspace/terminal', () => {
       assert.ok(existsSync(at(s, `${root}/tmux/plugins/tmux-powerkit/plugin.sh`)));
       assert.ok(existsSync(at(s, `${root}/tmux/powerkit-plugins/aibox_log.sh`)));
       assert.equal(readFileSync(at(s, `${root}/harness/aibox-attention.entries.json`), 'utf8'),
-        readFileSync(join(process.cwd(), 'spec/terminal-workspace/v3/fixtures/managed/aibox-attention.entries.json'), 'utf8'));
+        readFileSync(join(process.cwd(), 'docs/specs/terminal-workspace/v3/fixtures/managed/aibox-attention.entries.json'), 'utf8'));
       const marker = JSON.parse(readFileSync(at(s, 'usr/local/share/aibox/terminal/feature.json'), 'utf8'));
       assert.equal(marker.featureVersion, '1.1.0');
       assert.equal(marker.configPath, '/workspaces/p/.devcontainer/devcontainer.json');
@@ -202,7 +202,7 @@ describe('/etc/profile.d/aibox-tmux.sh', () => {
     }
   });
   it('exports YAZI_CONFIG_HOME before the exec unless a native yazi directory exists (TW-291)', () => {
-    const cases = JSON.parse(readFileSync(join(process.cwd(), 'spec/terminal-workspace/v3/fixtures/refresh/yazi-config-home-cases.json'), 'utf8')).cases;
+    const cases = JSON.parse(readFileSync(join(process.cwd(), 'docs/specs/terminal-workspace/v3/fixtures/refresh/yazi-config-home-cases.json'), 'utf8')).cases;
     const bin = tempDir('profile-bin');
     writeFile(join(bin, 'aibox-tmux'), '#!/bin/sh\necho "YAZI=${YAZI_CONFIG_HOME-unset}"\n', 0o755);
     for (const c of cases) {

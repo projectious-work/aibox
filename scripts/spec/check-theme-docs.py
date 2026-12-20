@@ -18,7 +18,7 @@ import sys
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
-SPEC = REPO / "spec/workspace-theme/v1"
+SPEC = REPO / "docs/specs/workspace-theme/v1"
 spec = json.loads((SPEC / "interfaces.json").read_text())
 docs = spec["docs"]
 site = Path(sys.argv[1]) if len(sys.argv) > 1 else None
@@ -72,8 +72,8 @@ for anchor, fixture in docs["responseExamples"].items():
     if not section:
         problems.append(f"{anchor}: no section with that anchor")
         continue
-    root = REPO / "spec/terminal-workspace/v3" if "terminal-workspace" in fixture else SPEC
-    expected = (root / fixture.replace("spec/terminal-workspace/v2/", "")).read_text().rstrip("\n")
+    root = REPO / "docs/specs/terminal-workspace/v3" if "terminal-workspace" in fixture else SPEC
+    expected = (root / fixture.replace("spec/terminal-workspace/v2/", "")).read_text().rstrip("\n")  # standards-v3-paths: keep (frozen text)
     if expected not in re.findall(r"```json\n(.*?)\n```", section.group(1), flags=re.S):
         problems.append(f"{anchor}: no block equal to {fixture}")
 

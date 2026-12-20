@@ -8,6 +8,7 @@
 # The V1-15 acceptance suite (tests/acceptance/v1-15/run.sh) runs here and is mandatory; the host journeys
 # J-PK-06 and J-PK-07 (linux/amd64 with Docker, scripts/verify-v1-15-host.py) run separately.
 set -euo pipefail
+source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/lib/frozen-spec.sh"
 
 if [[ $# -ne 0 ]]; then
   printf 'usage: %s\n' "$0" >&2
@@ -23,14 +24,11 @@ fi
 evidence_dir="$(mktemp -d "${TMPDIR:-/tmp}/aibox-v1-15-offline.XXXXXX")"
 candidate_sha="$(git rev-parse HEAD)"
 contract_tag=spec/processkit-integration/v1
-fixtures=spec/processkit-integration/v1/fixtures
+fixtures=docs/specs/processkit-integration/v1/fixtures
 
 # The frozen contract is unchanged: its checksum list and the freeze tag.
-(cd spec/processkit-integration/v1 && sha256sum --quiet -c FREEZE.sha256)
-if [[ -n "$(git diff --name-only "$contract_tag" HEAD -- spec/processkit-integration/v1)" ]]; then
-  printf 'spec/processkit-integration/v1 differs from the tag %s.\n' "$contract_tag" >&2
-  exit 1
-fi
+(cd docs/specs/processkit-integration/v1 && sha256sum --quiet -c FREEZE.sha256)
+frozen_spec_unchanged "$contract_tag" processkit-integration/v1 || exit 1
 
 unformatted="$(gofmt -l cmd internal)"
 if [[ -n "$unformatted" ]]; then

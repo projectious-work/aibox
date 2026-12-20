@@ -51,7 +51,7 @@ def j01(t):
             t.missing("jsonschema[format]==4.23.0 and referencing==0.35.1 in the uv cache (prime online once)", res.err.strip()[:160], reqs="DM-094")
         else:
             t.check(res.exit == 0 and "docs-matrix fixtures: ok" in res.out, "the fixture checker reports ok", reqs="DM-094", result=res)
-    # (2) check-specs: no error for a path under spec/docs-matrix/
+    # (2) check-specs: no error for a path under docs/specs/docs-matrix/
     standards = repo / ".standards" / "standards.py"
     if not standards.is_file():
         t.missing(".standards/standards.py", reqs="DM-094")
@@ -61,8 +61,8 @@ def j01(t):
             t.missing("origin/main in the checkout (check-specs --base origin/main)", reqs="DM-094")
         else:
             res = run(["python3", ".standards/standards.py", "check-specs", "--base", base], env=env, cwd=repo, timeout=300)
-            bad = [l for l in res.out.splitlines() + res.err.splitlines() if re.search(r"(^|\s)(error: )?spec/docs-matrix/", l)]
-            t.eq(bad, [], "check-specs reports no error for a path under spec/docs-matrix/", reqs="DM-094", result=res)
+            bad = [l for l in res.out.splitlines() + res.err.splitlines() if re.search(r"(^|\s)(error: )?docs/specs/docs-matrix/", l)]
+            t.eq(bad, [], "check-specs reports no error for a path under docs/specs/docs-matrix/", reqs="DM-094", result=res)
     # (3) requirements and journeys cite each other with equal sets; every owner question is cited
     req = parse_requirements(c.text("requirements.md", base="spec"))
     jour = parse_journeys(c.text("journeys.md", base="spec"))
@@ -83,8 +83,8 @@ def j01(t):
     else:
         tracked = {l for l in git(["ls-files", "-z", SPEC_REL], repo).stdout.decode().split("\0") if l}
         on_disk = {p.relative_to(repo).as_posix() for p in (repo / SPEC_REL).rglob("*") if p.is_file()}
-        t.eq(sorted(tracked ^ on_disk), [], "tracked files equal files on disk below spec/docs-matrix/v1", reqs="DM-094")
+        t.eq(sorted(tracked ^ on_disk), [], "tracked files equal files on disk below docs/specs/docs-matrix/v1", reqs="DM-094")
         ign = git(["status", "--ignored", "--porcelain", "--", SPEC_REL], repo).stdout.decode().splitlines()
-        t.eq([l for l in ign if l.startswith("!!")], [], "nothing below spec/docs-matrix/v1 is ignored", reqs="DM-094")
+        t.eq([l for l in ign if l.startswith("!!")], [], "nothing below docs/specs/docs-matrix/v1 is ignored", reqs="DM-094")
     fz = c.freeze_problems()
     t.eq(fz, {"missing": [], "changed": []}, "the frozen files equal FREEZE.sha256", reqs="DM-094")

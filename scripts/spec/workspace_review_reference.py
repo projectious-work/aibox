@@ -1,6 +1,6 @@
 """Reference model of workspace-review@v1 and @v2 (V1-18); `render(inp, version)` is the only version-dependent function.
 
-Pure functions that compute every golden of spec/workspace-review/v1/fixtures:
+Pure functions that compute every golden of docs/specs/workspace-review/v1/fixtures:
 the classification of tool invocations (RV-040), the parsing of remote URLs and
 the web fallback URLs (RV-060 to RV-065), the credential categories (RV-045),
 the rendering of the three generated configuration files from a theme input

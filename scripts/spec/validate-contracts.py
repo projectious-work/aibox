@@ -7,7 +7,7 @@ import copy
 import json
 from jsonschema import Draft202012Validator, FormatChecker
 from referencing import Registry, Resource
-from spec_paths import CREDENTIAL_TRANSFER, CREDENTIAL_TRANSFER_V2, ENVIRONMENT_LIFECYCLE, OPERATION_CORE, SETTINGS_AND_LOGGING, EXAMPLES, NATIVE_STARTERS, ROADMAP, ROADMAP_SCHEMA, TEMPLATES, TOOL_CATALOG, WORKSPACE_CUSTOMIZATION
+from spec_paths import frozen_path, CREDENTIAL_TRANSFER, CREDENTIAL_TRANSFER_V2, ENVIRONMENT_LIFECYCLE, OPERATION_CORE, SETTINGS_AND_LOGGING, EXAMPLES, NATIVE_STARTERS, ROADMAP, ROADMAP_SCHEMA, TEMPLATES, TOOL_CATALOG, WORKSPACE_CUSTOMIZATION
 
 schemas = {p.name: json.loads(p.read_text()) for p in [*OPERATION_CORE.glob("schemas/*.schema.json"), SETTINGS_AND_LOGGING / "schemas/log-event.schema.json", SETTINGS_AND_LOGGING / "schemas/process-settings.schema.json", *TOOL_CATALOG.glob("schemas/*.schema.json"), *WORKSPACE_CUSTOMIZATION.glob("schemas/*.schema.json"), ROADMAP_SCHEMA]}
 CT_VERSIONS = {"v1": CREDENTIAL_TRANSFER, "v2": CREDENTIAL_TRANSFER_V2}
@@ -105,25 +105,25 @@ invalid_demo = copy.deepcopy(roadmap)
 invalid_demo["demos"]["V1-03"]["run"] = ""
 check("roadmap.schema.json", invalid_demo, False)
 missing_completion_commit = copy.deepcopy(roadmap)
-missing_completion_commit["groups"][0]["phases"][2].pop("implementationCommit")
+missing_completion_commit["groups"][0]["items"][2].pop("implementationCommit")
 check("roadmap.schema.json", missing_completion_commit, False)
 missing_completion_evidence = copy.deepcopy(roadmap)
-missing_completion_evidence["groups"][0]["phases"][2].pop("evidence")
+missing_completion_evidence["groups"][0]["items"][2].pop("evidence")
 check("roadmap.schema.json", missing_completion_evidence, False)
 released_without_release = copy.deepcopy(roadmap)
-released_without_release["groups"][0]["phases"][2]["status"] = "released"
+released_without_release["groups"][0]["items"][2]["status"] = "released"
 check("roadmap.schema.json", released_without_release, False)
 former_status = copy.deepcopy(roadmap)
-former_status["groups"][0]["phases"][2]["status"] = "shipped"
+former_status["groups"][0]["items"][2]["status"] = "shipped"
 check("roadmap.schema.json", former_status, False)
 released_done = copy.deepcopy(released_without_release)
-released_done["groups"][0]["phases"][2]["release"] = "v1.0.0-alpha.1"
+released_done["groups"][0]["items"][2]["release"] = "v1.0.0-alpha.1"
 check("roadmap.schema.json", released_done)
 missing_completion_note = copy.deepcopy(roadmap)
-missing_completion_note["groups"][0]["phases"][2].pop("devNote")
+missing_completion_note["groups"][0]["items"][2].pop("devNote")
 check("roadmap.schema.json", missing_completion_note, False)
 legacy_completion = copy.deepcopy(roadmap)
-legacy_completion["groups"][0]["phases"][2]["implementationStatus"] = "done"
+legacy_completion["groups"][0]["items"][2]["implementationStatus"] = "done"
 check("roadmap.schema.json", legacy_completion, False)
 check("customization.schema.json", dict(schemaVersion="1", latex=dict(preview=dict(document="overview"))))
 native_features = json.loads((TOOL_CATALOG / "fixtures/v1-05-native-features.json").read_text())
@@ -271,7 +271,7 @@ assert starters["examples"]["ids"] == ["minimal", "customized", "custom-user", "
 assert starters["examples"]["bindHome"]["projectGitignore"] == [".aibox-home/", ".env", ".devcontainer/compose.local.yaml"]
 assert set((EXAMPLES / "bind-home" / ".gitignore").read_text().splitlines()) >= set(starters["examples"]["bindHome"]["projectGitignore"])
 assert all((EXAMPLES / name).is_dir() for name in starters["examples"]["ids"])
-assert (TEMPLATES.parent.parent / starters["customizationSchema"]["path"]).is_file()
+assert frozen_path(starters["customizationSchema"]["path"]).is_file()
 assert (TEMPLATES.parent.parent / starters["devcontainerCli"]["archive"]).is_file()
 for name in starters["templates"]["ids"]:
     for relative in starters["templates"]["files"]:
@@ -659,5 +659,19 @@ from spec_paths import TERMINAL_WORKSPACE_V2 as _tw2; terminal_workspace_checks.
 from spec_paths import TERMINAL_WORKSPACE_V3 as _tw3; terminal_workspace_checks.run(_tw3)
 import workspace_review_checks; workspace_review_checks.run()
 from spec_paths import WORKSPACE_REVIEW_V2 as _wr2; workspace_review_checks.run(_wr2)
+from spec_paths import REPO as _repo  # architecture@v1 (draft): the live catalogue agrees with the schema that the specification owns
+_cs = json.loads((_repo / "docs/specs/architecture/v1/schemas/catalog.schema.json").read_text())
+Draft202012Validator.check_schema(_cs)
+_cv = Draft202012Validator(_cs)
+_cat = json.loads((_repo / "docs/architecture/catalog.json").read_text())
+_cv.validate(_cat)
+_bad = copy.deepcopy(_cat); _bad["packages"][0]["role"] = 7
+assert list(_cv.iter_errors(_bad)), "catalogue schema accepts a numeric role"
+_bad = copy.deepcopy(_cat); _bad["executables"][0]["network"] = [{"package": "net/http"}]
+assert list(_cv.iter_errors(_bad)), "catalogue schema accepts a network entry without allowedBy"
+import subprocess, sys  # architecture@v1 (draft): the checker of the architecture contract, standard library only
+from spec_paths import SCRIPTS as _scripts
+for _args in ([], ["--self-test"]):
+    subprocess.run([sys.executable, str(_scripts / "check-architecture.py"), "--quiet", *_args], check=True)
 print(f"Draft 2020-12 validation passed: {len(schemas)} schemas, {count} contract fixtures.")
 print(f"Native starter contracts passed: {template_checks} Template metadata and rendered example fixtures.")

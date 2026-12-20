@@ -92,7 +92,7 @@ $phase acceptance host run on debian-13-amd64 (OrbStack, translated amd64)
   Machine:    $machine (amd64 Debian 13, created now, deleted at the end$( [ $keep = 1 ] && echo ' unless kept: --keep-machine'))
   Effects:    installs docker.io, docker-buildx, git and python3 in that machine;
               inside it, the phase's host test pulls, builds and runs
-              containers as its handoff in dev-notes/ describes. Nothing
+              containers as its handoff in docs/dev-notes/ describes. Nothing
               changes on the Mac except the new evidence under $evidence_root/.
   Duration:   several hours per run under translation.
 EOF

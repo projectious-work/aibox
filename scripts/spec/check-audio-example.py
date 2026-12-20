@@ -18,7 +18,7 @@ REPO = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from audio_bridge_reference import strip_jsonc  # noqa: E402
 
-SPEC = REPO / "spec/audio-bridge/v1"
+SPEC = REPO / "docs/specs/audio-bridge/v1"
 spec = json.loads((SPEC / "interfaces.json").read_text())
 problems = []
 

@@ -1,0 +1,225 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/projectious-work/standards/standards/schemas/roadmap-v1.schema.json",
+  "title": "projectious.work product roadmap (roadmap.yaml)",
+  "description": "The canonical roadmap of product-roadmap-and-development-evidence.md (RMP-001, RMP-007 to RMP-021). Projects MAY add product-specific fields (RMP-021); standards.py additionally rejects duplicate IDs, unknown dependencies, absent development notes, and specifications that do not exist or are not frozen (RMP-041).",
+  "type": "object",
+  "required": [
+    "schemaVersion",
+    "groups"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "description": "Roadmap schema version (RMP-007).",
+      "const": 1
+    },
+    "groups": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/group"
+      }
+    }
+  },
+  "$defs": {
+    "id": {
+      "description": "Stable identifier, never reused (RMP-008); usable as a file-name prefix (RMP-037).",
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$"
+    },
+    "strings": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "group": {
+      "type": "object",
+      "required": [
+        "id",
+        "title",
+        "items"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "items": {
+          "description": "Ordered items or phases (RMP-007).",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/item"
+          }
+        }
+      }
+    },
+    "item": {
+      "type": "object",
+      "required": [
+        "id",
+        "title",
+        "summary",
+        "status"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "title": {
+          "description": "RMP-009.",
+          "type": "string",
+          "minLength": 1
+        },
+        "summary": {
+          "description": "User or operator outcome (RMP-010).",
+          "type": "string",
+          "minLength": 1
+        },
+        "status": {
+          "description": "RMP-011; the former status shipped is rejected (RMP-043).",
+          "enum": [
+            "idea",
+            "planned",
+            "in_progress",
+            "done",
+            "released",
+            "cancelled"
+          ]
+        },
+        "kind": {
+          "description": "RMP-012; feature when omitted.",
+          "enum": [
+            "feature",
+            "phase"
+          ]
+        },
+        "target": {
+          "description": "Release, milestone, or date as a string (RMP-013); quote versions such as \"2.6\" and dates, which YAML otherwise reads as a number or date.",
+          "type": "string",
+          "minLength": 1
+        },
+        "dependencies": {
+          "description": "Item IDs whose outcomes are prerequisites (RMP-014).",
+          "$ref": "#/$defs/strings"
+        },
+        "issues": {
+          "description": "Ticket references (RMP-015): keys such as PROJ-101, or GitHub issue numbers.",
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": [
+              "string",
+              "integer"
+            ],
+            "minLength": 1,
+            "minimum": 1
+          }
+        },
+        "decisions": {
+          "description": "Governing decision references (RMP-016).",
+          "$ref": "#/$defs/strings"
+        },
+        "specs": {
+          "description": "Frozen specification versions (RMP-017).",
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*@v[1-9][0-9]*$"
+          }
+        },
+        "devNote": {
+          "description": "Development note path (RMP-018, RMP-037).",
+          "type": "string",
+          "pattern": "^docs/dev-notes/[^/]+\\.md$"
+        },
+        "release": {
+          "description": "Published release tag containing the outcome (RMP-019).",
+          "type": "string",
+          "pattern": "^v(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$"
+        },
+        "rationale": {
+          "description": "Why the item was cancelled (RMP-020).",
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        }
+      },
+      "allOf": [
+        {
+          "$comment": "RMP-019: released needs release.",
+          "if": {
+            "required": [
+              "status"
+            ],
+            "properties": {
+              "status": {
+                "const": "released"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "release"
+            ]
+          }
+        },
+        {
+          "$comment": "RMP-017: specs are required from in_progress on.",
+          "if": {
+            "required": [
+              "status"
+            ],
+            "properties": {
+              "status": {
+                "enum": [
+                  "in_progress",
+                  "done",
+                  "released"
+                ]
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "specs"
+            ]
+          }
+        },
+        {
+          "$comment": "RMP-020: cancelled needs rationale unless a non-empty decisions gives the reason.",
+          "if": {
+            "required": [
+              "status"
+            ],
+            "properties": {
+              "status": {
+                "const": "cancelled"
+              }
+            },
+            "not": {
+              "required": [
+                "decisions"
+              ],
+              "properties": {
+                "decisions": {
+                  "minItems": 1
+                }
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "rationale"
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

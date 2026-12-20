@@ -1,7 +1,7 @@
 # Readings of the V1-11 acceptance suite
 
-The suite is written from the frozen contracts `spec/terminal-workspace/v1/` (tag `spec/terminal-workspace/v1`) and
-`spec/operator-interface/v2/` (tag `spec/operator-interface/v2`) alone. Where the text leaves a choice, the suite
+The suite is written from the frozen contracts `docs/specs/terminal-workspace/v1/` (tag `spec/terminal-workspace/v1`) and
+`docs/specs/operator-interface/v2/` (tag `spec/operator-interface/v2`) alone. Where the text leaves a choice, the suite
 makes one reading, names it here and keeps it in one place in the code. Where a requirement and a fixture disagree,
 the requirement wins and the entry says so. A SPEC DEFECT is a gap or a conflict of the contract that the owner of
 the spec should close; the suite follows the reading below until then.
@@ -129,7 +129,7 @@ the spec should close; the suite follows the reading below until then.
 
 ## Integration readings (V1-11 gate)
 
-Found when the two tracks were joined. Each is a reading of the suite; the matching spec defect is in `dev-notes/V1-11-terminal-workspace.md`.
+Found when the two tracks were joined. Each is a reading of the suite; the matching spec defect is in `docs/dev-notes/V1-11-terminal-workspace.md`.
 
 - **R-DETACH** The golden keymap binds prefix `d` to `split-window -v` and has no detach binding, so the journeys detach every client of the private server with `tmux detach-client` (SD-12 of the dev note).
 - **R-PANE-PATH** `pane_current_path` is empty where the gate container has no `/proc` of its own for the tmux pids; the journeys read `pane_start_path`.

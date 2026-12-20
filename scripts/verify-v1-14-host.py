@@ -54,7 +54,7 @@ sys.path.insert(0, str(SUITE))
 from au14 import schema as js  # noqa: E402
 from au14.core import audio_marker, bytes_forms, scan_bytes, scanner_self_test  # noqa: E402
 
-SPEC = REPO / "spec/audio-bridge/v1"
+SPEC = REPO / "docs/specs/audio-bridge/v1"
 REGISTRY_IMAGE = "docker.io/library/registry@sha256:a3d8aaa63ed8681a604f1dea0aa03f100d5895b6a58ace528858a7b332415373"
 CLI_VERSION = "0.89.0"
 CLI_SHA256 = "49c7d71d40058f89e1fd8b019a193ed4215b7fc773c0f6273f7032a46cd33f4b"

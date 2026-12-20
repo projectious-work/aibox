@@ -1,0 +1,50 @@
+{
+  "note": "workspace-preview@v2 yaziVersion.rule; the golden is the version that the rule reads, null where none.",
+  "pin": "26.9.1",
+  "cases": [
+    {
+      "id": "v01-real",
+      "output": "Yazi\n    Version: 26.9.1 (8dd895c 2026-09-01)\n    Debug  : false\n"
+    },
+    {
+      "id": "v02-nightly-suffix",
+      "output": "Yazi\n    Version: 26.9.1-nightly (8dd895c)\n"
+    },
+    {
+      "id": "v03-error-before",
+      "output": "error 26.9.1\nYazi\n    Version: 25.1.1 (aaa 2025-01-01)\n"
+    },
+    {
+      "id": "v04-nightly-then-ya",
+      "output": "Yazi\n    Version: nightly\nYa\n    Ya: 26.9.1\n"
+    },
+    {
+      "id": "v05-ten",
+      "output": "Yazi\n    Version: 26.9.10 (a b)\n"
+    },
+    {
+      "id": "v06-older-then-pin",
+      "output": "Yazi\n    Version: 25.1.1\n    Version: 26.9.1\n"
+    },
+    {
+      "id": "v07-plain",
+      "output": "Yazi 26.9.1 (8dd895c 2026-09-01)\n"
+    },
+    {
+      "id": "v08-no-version",
+      "output": "Yazi\n    Debug: false\n"
+    },
+    {
+      "id": "v09-prefix-only",
+      "output": "lnav 26.9.1\n"
+    },
+    {
+      "id": "v10-trailing-dot",
+      "output": "Yazi\n    Version: 26.9.1.2\n"
+    },
+    {
+      "id": "v11-empty",
+      "output": ""
+    }
+  ]
+}

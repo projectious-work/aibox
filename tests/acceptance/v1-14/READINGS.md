@@ -1,6 +1,6 @@
 # V1-14 readings
 
-Every place where this suite had to interpret the contract `spec/audio-bridge/v1/` (tag `spec/audio-bridge/v1`).
+Every place where this suite had to interpret the contract `docs/specs/audio-bridge/v1/` (tag `spec/audio-bridge/v1`).
 Format: **ID** - requirement or journey text; fixture; the reading. Where the requirement text and a fixture
 differ, the requirement text wins (`interfaces.json` and the schemas prevail over the requirements, journeys and
 fixtures). A reading marked **SPEC DEFECT** is a defect of the contract that the owner should fix in a later version;
@@ -128,7 +128,7 @@ the suite works around it as stated.
   `check_*`/`setup_*` function without a pattern fails the journey. The converter must mention `[audio]` and `[container.audio]`
   (the legacy table is the latter) and have a rule for each v0 member.
 - **R-F10** - J-AU-01 uses the repository's own checker and `check-specs`; it accepts `check-specs` failures that are not under
-  `spec/audio-bridge/` (the upstream defects the journey names). It also re-validates the fixtures with this suite's own validator.
+  `docs/specs/audio-bridge/` (the upstream defects the journey names). It also re-validates the fixtures with this suite's own validator.
 
 ## Host journeys (J-AU-30 to J-AU-35, J-AU-37)
 
