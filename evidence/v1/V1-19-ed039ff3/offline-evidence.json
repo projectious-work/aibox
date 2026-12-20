@@ -1,0 +1,49 @@
+{
+  "phase": "V1-19",
+  "verification": "offline",
+  "specs": [
+    "docs-matrix@v1"
+  ],
+  "note": "scripts/verify-v1-19.sh writes no evidence.json. The integration owner's session wrote this file from the log of the run and from acceptance-summary.json, which is the unchanged output of the acceptance suite.",
+  "contractCommit": "980fc1d6743406f5d0dbacec9a3785333bd7edb0",
+  "sourceCommit": "ed039ff38f7051d21d2eb0942b8334ebc56b0afb",
+  "startedAt": "2026-12-19T23:58:01Z",
+  "finishedAt": "2026-12-20T00:04:12Z",
+  "actor": "claude-opus-5-5",
+  "host": {
+    "platform": "linux",
+    "arch": "arm64"
+  },
+  "gateImageDigest": "sha256:27ee007b9841e2864df0d088130cd0397dffb8c89b4000443aa6d7be2c771d33",
+  "gate": {
+    "command": "scripts/verify-v1-19-offline.sh",
+    "network": "none",
+    "exitCode": 0
+  },
+  "acceptance": {
+    "runner": "tests/acceptance/v1-19/run.sh",
+    "summary": "acceptance-summary.json",
+    "passed": 14,
+    "failed": 0,
+    "notRun": 0
+  },
+  "checks": [
+    "contract checker of the specification",
+    "checker, projection, deployment and release-order tests",
+    "v0 port of lts/v0 (built from the patch, not merged)",
+    "deployment against local bare repositories",
+    "host verifier self-test",
+    "chained V1-10 gate (with V1-06 and V1-07)"
+  ],
+  "review": {
+    "rounds": 2,
+    "result": "ready after fixes; the fixes of round 2 were checked by the integration owner, no third round"
+  },
+  "notRun": [
+    "host journeys J-DM-30 to J-DM-33 (real browser, a Pages fork; scripts/verify-v1-19-host.py)",
+    "merge of dev-notes/V1-19-lts-v0-port.patch into lts/v0 (needs the owner)",
+    "first real use of `docs-matrix candidate record` before a release"
+  ],
+  "failed": [],
+  "skipped": []
+}

@@ -22,6 +22,7 @@ from pathlib import Path
 
 from jsonschema import Draft202012Validator, FormatChecker
 
+import v0_baseline
 from spec_paths import WORKSPACE_PREVIEW as ROOT, REPO
 import workspace_preview_reference as ref
 
@@ -184,9 +185,8 @@ def check():
             fail(f"exposure case {c['id']}: expected {c['expected']} got {got}")
     # v0 sources exist
     for src in I["v0Inventory"]["sources"]:
-        r = subprocess.run(["git", "-C", str(REPO), "cat-file", "-e", f"origin/lts/v0:{src}"], capture_output=True)
-        if r.returncode:
-            fail(f"v0 source missing on origin/lts/v0: {src}")
+        if not v0_baseline.blob(src):
+            fail(f"v0 source missing in the v0 baseline: {src}")
     # traceability
     req = (ROOT / "requirements.md").read_text()
     jny = (ROOT / "journeys.md").read_text()
