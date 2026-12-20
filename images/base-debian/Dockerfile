@@ -120,7 +120,9 @@ RUN ARCH=$(uname -m) && \
 
 # ── fzf (uses amd64/arm64 instead of x86_64/aarch64) ────────────────────────
 FROM fetch-base AS fetch-fzf
-ARG FZF_VERSION=0.76.0
+# Held at 0.75.0: 0.76.0 links golang.org/x/text 0.28.0, which has GO-2026-5970
+# (fixed in 0.39.0). Move on once an fzf release ships x/text 0.39.0 or newer.
+ARG FZF_VERSION=0.75.0
 RUN ARCH=$(uname -m) && \
     FZF_ARCH=$(case $ARCH in aarch64) echo arm64;; x86_64) echo amd64;; esac) && \
     curl -fsSL --retry 5 --retry-delay 3 --retry-all-errors \
