@@ -122,17 +122,24 @@ RUN ARCH=$(uname -m) && \
 # The published binaries carry known, fixable advisories: 0.76.0 links
 # golang.org/x/text 0.28.0 (GO-2026-5970, fixed in 0.39.0), and 0.75.0 was built
 # with a Go before 1.27.5 (GO-2026-7038). So the release source is built with a
-# fixed Go and a fixed x/text. Go checks every module against its checksum
-# database. Go back to the published binary once a release has neither.
+# fixed Go and a fixed x/text. The source archive is checked against its
+# SHA-256, Go checks every module against its checksum database, and fzf's own
+# Go tests run with the newer x/text before the binary is built. Go back to
+# the published binary once a release has neither advisory.
 FROM golang:1.27.5-trixie AS fetch-fzf
 ARG FZF_VERSION=0.76.0
+ARG FZF_SOURCE_SHA256=9e2d0314b6c580c56a64c23cafa652a61df43ca6682b8dcdc8f03187f452a811
 ARG FZF_TEXT_VERSION=0.39.0
 RUN mkdir -p /src && \
     curl -fsSL --retry 5 --retry-delay 3 --retry-all-errors \
       "https://github.com/junegunn/fzf/archive/refs/tags/v${FZF_VERSION}.tar.gz" \
-      | tar -xz --strip-components=1 -C /src && \
+      -o /tmp/fzf.tar.gz && \
+    echo "${FZF_SOURCE_SHA256}  /tmp/fzf.tar.gz" | sha256sum -c - && \
+    tar -xzf /tmp/fzf.tar.gz --strip-components=1 -C /src && \
+    rm /tmp/fzf.tar.gz && \
     cd /src && \
     go get "golang.org/x/text@v${FZF_TEXT_VERSION}" && \
+    CGO_ENABLED=0 go test ./src/... && \
     CGO_ENABLED=0 go build -trimpath \
       -ldflags "-s -w -X main.version=${FZF_VERSION} -X main.revision=aibox" \
       -o /usr/local/bin/fzf . && \
