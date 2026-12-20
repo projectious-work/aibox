@@ -389,6 +389,7 @@ def interrupt_table():
             for rel, t in mine.items():
                 (root / rel).parent.mkdir(parents=True, exist_ok=True)
                 (root / rel).write_text(t)
+                os.chmod(root / rel, 0o644)  # the umask must not reach the tree hashes
             original = R.tree_hash(root)
             full = Path(tmp) / "full"
             shutil.copytree(root, full)
