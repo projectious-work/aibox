@@ -673,5 +673,6 @@ import subprocess, sys  # architecture@v1 (draft): the checker of the architectu
 from spec_paths import SCRIPTS as _scripts
 for _args in ([], ["--self-test"]):
     subprocess.run([sys.executable, str(_scripts / "check-architecture.py"), "--quiet", *_args], check=True)
+subprocess.run([sys.executable, str(_scripts / "check-v0-migration-fixtures.py")], check=True)  # v0-migration@v1 (draft): schemas, v0 mapping, fixtures, interruption and rollback model
 print(f"Draft 2020-12 validation passed: {len(schemas)} schemas, {count} contract fixtures.")
 print(f"Native starter contracts passed: {template_checks} Template metadata and rendered example fixtures.")

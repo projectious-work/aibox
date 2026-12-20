@@ -1,0 +1,2164 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/projectious-work/aibox/blob/main/docs/specs/v0-migration/v1/schemas/plan.schema.json",
+  "title": "v0-migration@v1 plan of migrate_preview (the document that the digest binds)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "activation",
+    "confirmation",
+    "contract",
+    "counts",
+    "coverage",
+    "decisions",
+    "environments",
+    "findings",
+    "home",
+    "outputs",
+    "planId",
+    "privateOutputs",
+    "rollback",
+    "schemaVersion",
+    "source",
+    "v0",
+    "v0Commit"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": "aibox.migration-plan/v1"
+    },
+    "contract": {
+      "const": "v0-migration@v1"
+    },
+    "v0Commit": {
+      "const": "7d5b9310d4448785498742d53f30759afda61573"
+    },
+    "planId": {
+      "type": "string",
+      "pattern": "^mg-[0-9a-f]{20}$"
+    },
+    "v0": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "apiVersion",
+        "configSchema",
+        "imageVersion",
+        "kind",
+        "lockShape",
+        "pinnedVersion"
+      ],
+      "properties": {
+        "configSchema": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4096
+        },
+        "apiVersion": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4096
+        },
+        "kind": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4096
+        },
+        "pinnedVersion": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "imageVersion": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4096
+        },
+        "lockShape": {
+          "enum": [
+            "absent",
+            "flat",
+            "sectioned"
+          ]
+        }
+      }
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "files",
+        "root"
+      ],
+      "properties": {
+        "root": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4096
+        },
+        "files": {
+          "type": "array",
+          "maxItems": 512,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "path",
+              "kind"
+            ],
+            "properties": {
+              "path": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 4096
+              },
+              "kind": {
+                "enum": [
+                  "file",
+                  "symlink",
+                  "special",
+                  "dir"
+                ]
+              },
+              "size": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "sha256": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "pattern": "^sha256:[0-9a-f]{64}$"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "digest": {
+                "type": "string",
+                "pattern": "^(structure:[0-9a-f]{32}|unread)$"
+              }
+            }
+          }
+        }
+      }
+    },
+    "decisions": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "digest",
+        "home",
+        "processkitFeature"
+      ],
+      "properties": {
+        "home": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "mode"
+          ],
+          "properties": {
+            "mode": {
+              "enum": [
+                "retain",
+                "new-home"
+              ]
+            }
+          }
+        },
+        "processkitFeature": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "digest": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        }
+      }
+    },
+    "home": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "directory",
+        "generated",
+        "mode",
+        "mounts",
+        "present",
+        "sensitive",
+        "shadow",
+        "target",
+        "user"
+      ],
+      "properties": {
+        "mode": {
+          "enum": [
+            "retain",
+            "new-home"
+          ]
+        },
+        "directory": {
+          "enum": [
+            ".aibox-home",
+            ".root"
+          ]
+        },
+        "target": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4096
+        },
+        "user": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4096
+        },
+        "present": {
+          "type": "boolean"
+        },
+        "sensitive": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4096
+          }
+        },
+        "generated": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "path",
+              "state"
+            ],
+            "properties": {
+              "path": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 4096
+              },
+              "state": {
+                "enum": [
+                  "unmodified",
+                  "modified"
+                ]
+              }
+            }
+          }
+        },
+        "shadow": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4096
+          }
+        },
+        "mounts": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "entry",
+              "readOnly"
+            ],
+            "properties": {
+              "entry": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 4096
+              },
+              "readOnly": {
+                "type": "boolean"
+              }
+            }
+          }
+        }
+      }
+    },
+    "outputs": {
+      "type": "array",
+      "maxItems": 256,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "action",
+          "before",
+          "kind",
+          "mode",
+          "path",
+          "rows",
+          "sha256"
+        ],
+        "properties": {
+          "path": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4096
+          },
+          "kind": {
+            "enum": [
+              "definition",
+              "dockerfile",
+              "starter",
+              "recipe",
+              "managed-entries",
+              "gitignore"
+            ]
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^sha256:[0-9a-f]{64}$"
+          },
+          "action": {
+            "enum": [
+              "create",
+              "replace",
+              "unchanged",
+              "blocked"
+            ]
+          },
+          "rows": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4096
+            }
+          },
+          "mode": {
+            "type": "string",
+            "pattern": "^0[0-7]{3}$"
+          },
+          "before": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^sha256:[0-9a-f]{64}$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "privateOutputs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "mode",
+          "path",
+          "rows",
+          "sha256"
+        ],
+        "properties": {
+          "path": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4096
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^sha256:[0-9a-f]{64}$"
+          },
+          "mode": {
+            "const": "0600"
+          },
+          "rows": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4096
+            }
+          }
+        }
+      }
+    },
+    "environments": {
+      "type": "array",
+      "maxItems": 64,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "current",
+          "definition",
+          "name",
+          "safeName",
+          "snapshotFiles",
+          "stale"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4096
+          },
+          "safeName": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4096
+          },
+          "current": {
+            "type": "boolean"
+          },
+          "stale": {
+            "type": "boolean"
+          },
+          "definition": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4096
+          },
+          "snapshotFiles": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      }
+    },
+    "coverage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "byDisposition",
+        "catalogRows",
+        "presentRows",
+        "rows"
+      ],
+      "properties": {
+        "catalogRows": {
+          "type": "integer"
+        },
+        "presentRows": {
+          "type": "integer"
+        },
+        "byDisposition": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "converted",
+            "dropped",
+            "kept",
+            "manual"
+          ],
+          "properties": {
+            "converted": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "kept": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "manual": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "dropped": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        },
+        "rows": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "disposition",
+              "id"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 4096
+              },
+              "disposition": {
+                "enum": [
+                  "converted",
+                  "kept",
+                  "manual",
+                  "dropped"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "findings": {
+      "type": "array",
+      "maxItems": 1000,
+      "items": {
+        "$ref": "#/$defs/finding"
+      }
+    },
+    "counts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "acknowledgements",
+        "blockers",
+        "create",
+        "replace",
+        "unchanged"
+      ],
+      "properties": {
+        "blockers": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "acknowledgements": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "create": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "replace": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "unchanged": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "rollback": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "movesAside",
+        "pinnedV0",
+        "restores"
+      ],
+      "properties": {
+        "pinnedV0": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "restores": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4096
+          }
+        },
+        "movesAside": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4096
+          }
+        }
+      }
+    },
+    "activation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "steps"
+      ],
+      "properties": {
+        "steps": {
+          "const": [
+            "lock",
+            "revalidate",
+            "record",
+            "backup",
+            "stage",
+            "validate",
+            "activate",
+            "verify",
+            "commit"
+          ]
+        }
+      }
+    },
+    "confirmation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "acknowledges",
+        "digest"
+      ],
+      "properties": {
+        "acknowledges": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "authority_request",
+              "backup_may_hold_private_data",
+              "compose_override_manual",
+              "credential_helper_manual",
+              "env_interpolation_manual",
+              "environment_stale",
+              "gateway_manual",
+              "generated_file_edited",
+              "gitignore_changed",
+              "harness_mistral_manual",
+              "home_credentials_retained",
+              "home_not_found",
+              "home_shadow",
+              "input_not_read",
+              "latex_preview_manual",
+              "local_mcp_manual",
+              "local_mounts_manual",
+              "mcp_env_value_manual",
+              "processkit_recommendation",
+              "purge_not_carried",
+              "root_user_manual",
+              "secret_not_written",
+              "tool_group_atomic",
+              "tool_removed",
+              "v0_version_unknown",
+              "volume_manual"
+            ]
+          },
+          "uniqueItems": true
+        },
+        "digest": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        }
+      }
+    }
+  },
+  "$defs": {
+    "finding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "code",
+        "severity",
+        "status",
+        "message",
+        "source",
+        "remediation"
+      ],
+      "properties": {
+        "code": {
+          "enum": [
+            "authority_request",
+            "backup_may_hold_private_data",
+            "changed_during_apply",
+            "compose_override_manual",
+            "conflicting_alias",
+            "credential_helper_manual",
+            "decisions_invalid",
+            "destination_exists",
+            "destination_unsafe",
+            "env_interpolation_manual",
+            "environment_converted",
+            "environment_name_collision",
+            "environment_name_invalid",
+            "environment_stale",
+            "gateway_manual",
+            "generated_file_edited",
+            "generated_file_replaced",
+            "gitignore_changed",
+            "harness_install_false",
+            "harness_mistral_manual",
+            "home_credentials_retained",
+            "home_not_found",
+            "home_shadow",
+            "home_unsafe",
+            "input_not_read",
+            "invalid_value",
+            "kept_in_rolled_back",
+            "latex_preview_manual",
+            "local_env_not_ignored",
+            "local_mcp_manual",
+            "local_mounts_manual",
+            "managed_entries_invalid",
+            "mcp_env_value_manual",
+            "migration_in_progress",
+            "personal_override_wins",
+            "plan_too_large",
+            "processkit_recommendation",
+            "profile_headless_runner",
+            "purge_not_carried",
+            "root_user_manual",
+            "secret_in_versioned_config",
+            "secret_not_written",
+            "source_foreign_owner",
+            "source_special_file",
+            "source_symlink",
+            "source_too_large",
+            "source_unparsable",
+            "source_unreadable",
+            "tool_group_atomic",
+            "tool_removed",
+            "tool_version_mapped",
+            "unknown_key",
+            "unsupported_output_path",
+            "v0_defaults_not_carried",
+            "v0_version_unknown",
+            "volume_manual"
+          ]
+        },
+        "severity": {
+          "enum": [
+            "error",
+            "warning",
+            "info"
+          ]
+        },
+        "status": {
+          "enum": [
+            "passed",
+            "failed",
+            "skipped",
+            "unavailable",
+            "not_authorized"
+          ]
+        },
+        "message": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512
+        },
+        "source": {
+          "type": "string",
+          "pattern": "^(plan|runtime|(v0|dest):.+|v1:[a-z-]+@v[0-9]+)$",
+          "maxLength": 512
+        },
+        "path": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512
+        },
+        "remediation": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "code": {
+                "const": "authority_request"
+              }
+            },
+            "required": [
+              "code"
+            ]
+          },
+          "then": {
+            "properties": {
+              "severity": {
+                "const": "warning"
+              },
+              "status": {
+                "const": "failed"
+              },
+              "remediation": {
+                "const": "Set the policy in the harness itself; v1 grants nothing from a project value."
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "code": {
+                "const": "backup_may_hold_private_data"
+              }
+            },
+            "required": [
+              "code"
+            ]
+          },
+          "then": {
+            "properties": {
+              "severity": {
+                "const": "warning"
+              },
+              "status": {
+                "const": "failed"
+              },
+              "remediation": {
+                "const": "The backups in the state directory hold the replaced files and can hold private data; remove them when you no longer need the rollback."
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "code": {
+                "const": "changed_during_apply"
+              }
+            },
+            "required": [
+              "code"
+            ]
+          },
+          "then": {
+            "properties": {
+              "severity": {
+                "const": "error"
+              },
+              "status": {
+                "const": "failed"
+              },
+              "remediation": {
+                "const": "A file changed after the plan; nothing was overwritten. Resume after you restore it, or roll back."
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "code": {
+                "const": "compose_override_manual"
+              }
+            },
+            "required": [
+              "code"
+            ]
+          },
+          "then": {
+            "properties": {
+              "severity": {
+                "const": "warning"
+              },
+              "status": {
+                "const": "failed"
+              },
+              "remediation": {
+                "const": "The v0 Compose override is not converted; port its content to your native definition if you need it."
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "code": {
+                "const": "conflicting_alias"
+              }
+            },
+            "required": [
+              "code"
+            ]
+          },
+          "then": {
+            "properties": {
+              "severity": {
+                "const": "error"
+              },
+              "status": {
+                "const": "failed"
+              },
+              "remediation": {
+                "const": "Keep one spelling of the setting and remove the others, then preview again."
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "code": {
+                "const": "credential_helper_manual"
+              }
+            },
+            "required": [
+              "code"
+            ]
+          },
+          "then": {
+            "properties": {
+              "severity": {
+                "const": "warning"
+              },
+              "status": {
+                "const": "failed"
+              },
+              "remediation": {
+                "const": "Configure the Git credential helper in your own native Git configuration."
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "code": {
+                "const": "decisions_invalid"
+              }
+            },
+            "required": [
+              "code"
+            ]
+          },
+          "then": {
+            "properties": {
+              "severity": {
+                "const": "error"
+              },
+              "status": {
+                "const": "failed"
+              },
+              "remediation": {
+                "const": "Correct the decisions file against its schema."
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "code": {
+                "const": "destination_exists"
+              }
+            },
+            "required": [
+              "code"
+            ]
+          },
+          "then": {
+            "properties": {
+              "severity": {
+                "const": "error"
+              },
+              "status": {
+                "const": "failed"
+              },
+              "remediation": {
+                "const": "The output file exists, is not a v0-generated file and differs; move it away, then preview again."
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "code": {
+                "const": "destination_unsafe"
+              }
+            },
+            "required": [
+              "code"
+            ]
+          },
+          "then": {
+            "properties": {
+              "severity": {
+                "const": "error"
+              },
+              "status": {
+                "const": "failed"
+              },
+              "remediation": {
+                "const": "An output path is a symbolic link, a special file or leaves the project root."
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "code": {
+                "const": "env_interpolation_manual"
+              }
+            },
+            "required": [
+              "code"
+            ]
+          },
+          "then": {
+            "properties": {
+              "severity": {
+                "const": "warning"
+              },
+              "status": {
+                "const": "failed"
+              },
+              "remediation": {
+                "const": "The value uses a Compose interpolation without an equivalent; it is not written, add it by hand."
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "code": {
+                "const": "environment_converted"
+              }
+            },
+            "required": [
+              "code"
+            ]
+          },
+          "then": {
+            "properties": {
+              "severity": {
+                "const": "info"
+              },
+              "status": {
+                "const": "passed"
+              },
+              "remediation": {
+                "const": "A named environment becomes a native definition."
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "code": {
+                "const": "environment_name_collision"
+              }
+            },
+            "required": [
+              "code"
+            ]
+          },
+          "then": {
+            "properties": {
+              "severity": {
+                "const": "error"
+              },
+              "status": {
+                "const": "failed"
+              },
+              "remediation": {
+                "const": "Rename one of the colliding environments in v0 so that their v1 names differ."
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "code": {
+                "const": "environment_name_invalid"
+              }
+            },
+            "required": [
+              "code"
+            ]
+          },
+          "then": {
+            "properties": {
+              "severity": {
+                "const": "error"
+              },
+              "status": {
+                "const": "failed"
+              },
+              "remediation": {
+                "const": "Rename the environment in v0 to letters, digits, hyphen and underscore."
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "code": {
+                "const": "environment_stale"
+              }
+            },
+            "required": [
+              "code"
+            ]
+          },
+          "then": {
+            "properties": {
+              "severity": {
+                "const": "warning"
+              },
+              "status": {
+                "const": "failed"
+              },
+              "remediation": {
+                "const": "The snapshot of the current environment differs from the live files; the live files win."
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "code": {
+                "const": "gateway_manual"
+              }
+            },
+            "required": [
+              "code"
+            ]
+          },
+          "then": {
+            "properties": {
+              "severity": {
+                "const": "warning"
+              },
+              "status": {
+                "const": "failed"
+              },
+              "remediation": {
+                "const": "The publisher's Feature owns the launch arguments of its gateway."
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "code": {
+                "const": "generated_file_edited"
+              }
+            },
+            "required": [
+              "code"
+            ]
+          },
+          "then": {
+            "properties": {
+              "severity": {
+                "const": "warning"
+              },
+              "status": {
+                "const": "failed"
+              },
+              "remediation": {
+                "const": "The v0-generated file holds content that the generator never writes; it survives only in the backup."
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "code": {
+                "const": "generated_file_replaced"
+              }
+            },
+            "required": [
+              "code"
+            ]
+          },
+          "then": {
+            "properties": {
+              "severity": {
+                "const": "info"
+              },
+              "status": {
+                "const": "passed"
+              },
+              "remediation": {
+                "const": "A v0-generated file is replaced after a backup; rollback restores it byte for byte."
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "code": {
+                "const": "gitignore_changed"
+              }
+            },
+            "required": [
+              "code"
+            ]
+          },
+          "then": {
+            "properties": {
+              "severity": {
+                "const": "warning"
+              },
+              "status": {
+                "const": "failed"
+              },
+              "remediation": {
+                "const": "The two lines that v0 added for the generated definition are removed from .gitignore so that the project can commit its definition."
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "code": {
+                "const": "harness_install_false"
+              }
+            },
+            "required": [
+              "code"
+            ]
+          },
+          "then": {
+            "properties": {
+              "severity": {
+                "const": "info"
+              },
+              "status": {
+                "const": "passed"
+              },
+              "remediation": {
+                "const": "v0 installed nothing for this harness; no Feature is added."
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "code": {
+                "const": "harness_mistral_manual"
+              }
+            },
+            "required": [
+              "code"
+            ]
+          },
+          "then": {
+            "properties": {
+              "severity": {
+                "const": "warning"
+              },
+              "status": {
+                "const": "failed"
+              },
+              "remediation": {
+                "const": "Add the Python SDK to your project dependencies; vibe is not inferred."
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "code": {
+                "const": "home_credentials_retained"
+              }
+            },
+            "required": [
+              "code"
+            ]
+          },
+          "then": {
+            "properties": {
+              "severity": {
+                "const": "warning"
+              },
+              "status": {
+                "const": "failed"
+              },
+              "remediation": {
+                "const": "The retained home mounts private keys (read-only) and harness logins as v0 did; use mode new-home to end that."
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "code": {
+                "const": "home_not_found"
+              }
+            },
+            "required": [
+              "code"
+            ]
+          },
+          "then": {
+            "properties": {
+              "severity": {
+                "const": "warning"
+              },
+              "status": {
+                "const": "failed"
+              },
+              "remediation": {
+                "const": "No v0 home was found below the project; harness logins and history are lost with the container. Use mode new-home, or mount your home by hand."
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "code": {
+                "const": "home_shadow"
+              }
+            },
+            "required": [
+              "code"
+            ]
+          },
+          "then": {
+            "properties": {
+              "severity": {
+                "const": "warning"
+              },
+              "status": {
+                "const": "failed"
+              },
+              "remediation": {
+                "const": "A v0-generated home file lies on a path that the v1 theme, prompt or terminal files use; with mode retain the v1 theme and prompt can stay without effect. Remove the file by hand."
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "code": {
+                "const": "home_unsafe"
+              }
+            },
+            "required": [
+              "code"
+            ]
+          },
+          "then": {
+            "properties": {
+              "severity": {
+                "const": "error"
+              },
+              "status": {
+                "const": "failed"
+              },
+              "remediation": {
+                "const": "The v0 home is a link, a special file or not a directory; fix it, then preview again."
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "code": {
+                "const": "input_not_read"
+              }
+            },
+            "required": [
+              "code"
+            ]
+          },
+          "then": {
+            "properties": {
+              "severity": {
+                "const": "warning"
+              },
+              "status": {
+                "const": "failed"
+              },
+              "remediation": {
+                "const": "The path is absolute, leaves the project, is a link or a special file; it was not read and nothing of it is converted."
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "code": {
+                "const": "invalid_value"
+              }
+            },
+            "required": [
+              "code"
+            ]
+          },
+          "then": {
+            "properties": {
+              "severity": {
+                "const": "error"
+              },
+              "status": {
+                "const": "failed"
+              },
+              "remediation": {
+                "const": "Correct the value so that v0 and the v1 schema accept it."
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "code": {
+                "const": "kept_in_rolled_back"
+              }
+            },
+            "required": [
+              "code"
+            ]
+          },
+          "then": {
+            "properties": {
+              "severity": {
+                "const": "info"
+              },
+              "status": {
+                "const": "passed"
+              },
+              "remediation": {
+                "const": "The file was moved with its content to the folder named in the message instead of being deleted or overwritten."
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "code": {
+                "const": "latex_preview_manual"
+              }
+            },
+            "required": [
+              "code"
+            ]
+          },
+          "then": {
+            "properties": {
+              "severity": {
+                "const": "warning"
+              },
+              "status": {
+                "const": "failed"
+              },
+              "remediation": {
+                "const": "Choose a Compose recipe of workspace-preview@v3 for the read-only preview."
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "code": {
+                "const": "local_env_not_ignored"
+              }
+            },
+            "required": [
+              "code"
+            ]
+          },
+          "then": {
+            "properties": {
+              "severity": {
+                "const": "error"
+              },
+              "status": {
+                "const": "failed"
+              },
+              "remediation": {
+                "const": "Make the local env file exist and list it in .gitignore, then preview again."
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "code": {
+                "const": "local_mcp_manual"
+              }
+            },
+            "required": [
+              "code"
+            ]
+          },
+          "then": {
+            "properties": {
+              "severity": {
+                "const": "warning"
+              },
+              "status": {
+                "const": "failed"
+              },
+              "remediation": {
+                "const": "Run `aibox-harness merge --owner migration --source` with the private document inside the container."
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "code": {
+                "const": "local_mounts_manual"
+              }
+            },
+            "required": [
+              "code"
+            ]
+          },
+          "then": {
+            "properties": {
+              "severity": {
+                "const": "warning"
+              },
+              "status": {
+                "const": "failed"
+              },
+              "remediation": {
+                "const": "Add the personal mounts of the private note to your own definition."
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "code": {
+                "const": "managed_entries_invalid"
+              }
+            },
+            "required": [
+              "code"
+            ]
+          },
+          "then": {
+            "properties": {
+              "severity": {
+                "const": "error"
+              },
+              "status": {
+                "const": "failed"
+              },
+              "remediation": {
+                "const": "Correct the MCP server entry in v0 (name pattern, command, argument bounds)."
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "code": {
+                "const": "mcp_env_value_manual"
+              }
+            },
+            "required": [
+              "code"
+            ]
+          },
+          "then": {
+            "properties": {
+              "severity": {
+                "const": "warning"
+              },
+              "status": {
+                "const": "failed"
+              },
+              "remediation": {
+                "const": "Only the variable name of the MCP server goes to the managed entries; set the value in your environment."
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "code": {
+                "const": "migration_in_progress"
+              }
+            },
+            "required": [
+              "code"
+            ]
+          },
+          "then": {
+            "properties": {
+              "severity": {
+                "const": "error"
+              },
+              "status": {
+                "const": "failed"
+              },
+              "remediation": {
+                "const": "Another migration of this project is in progress; resume it with its digest or roll it back first."
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "code": {
+                "const": "personal_override_wins"
+              }
+            },
+            "required": [
+              "code"
+            ]
+          },
+          "then": {
+            "properties": {
+              "severity": {
+                "const": "info"
+              },
+              "status": {
+                "const": "passed"
+              },
+              "remediation": {
+                "const": "A personal value replaces the team value of the same variable, as in v0."
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "code": {
+                "const": "plan_too_large"
+              }
+            },
+            "required": [
+              "code"
+            ]
+          },
+          "then": {
+            "properties": {
+              "severity": {
+                "const": "error"
+              },
+              "status": {
+                "const": "failed"
+              },
+              "remediation": {
+                "const": "Reduce the project inputs below the limits of the plan."
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "code": {
+                "const": "processkit_recommendation"
+              }
+            },
+            "required": [
+              "code"
+            ]
+          },
+          "then": {
+            "properties": {
+              "severity": {
+                "const": "warning"
+              },
+              "status": {
+                "const": "failed"
+              },
+              "remediation": {
+                "const": "Add the publisher's Dev Container Feature by hand; aibox invents no reference."
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "code": {
+                "const": "profile_headless_runner"
+              }
+            },
+            "required": [
+              "code"
+            ]
+          },
+          "then": {
+            "properties": {
+              "severity": {
+                "const": "info"
+              },
+              "status": {
+                "const": "passed"
+              },
+              "remediation": {
+                "const": "v0 used the profile only for a warning; the project stays interactive in v1."
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "code": {
+                "const": "purge_not_carried"
+              }
+            },
+            "required": [
+              "code"
+            ]
+          },
+          "then": {
+            "properties": {
+              "severity": {
+                "const": "warning"
+              },
+              "status": {
+                "const": "failed"
+              },
+              "remediation": {
+                "const": "v1 never deletes harness state; delete it with native commands if you want that."
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "code": {
+                "const": "root_user_manual"
+              }
+            },
+            "required": [
+              "code"
+            ]
+          },
+          "then": {
+            "properties": {
+              "severity": {
+                "const": "warning"
+              },
+              "status": {
+                "const": "failed"
+              },
+              "remediation": {
+                "const": "The Template cannot create the user root; the project runs as the Template user and the old home is not mounted."
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "code": {
+                "const": "secret_in_versioned_config"
+              }
+            },
+            "required": [
+              "code"
+            ]
+          },
+          "then": {
+            "properties": {
+              "severity": {
+                "const": "error"
+              },
+              "status": {
+                "const": "failed"
+              },
+              "remediation": {
+                "const": "A converted value looks like a credential; move it to an ignored file in v0, then preview again."
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "code": {
+                "const": "secret_not_written"
+              }
+            },
+            "required": [
+              "code"
+            ]
+          },
+          "then": {
+            "properties": {
+              "severity": {
+                "const": "warning"
+              },
+              "status": {
+                "const": "failed"
+              },
+              "remediation": {
+                "const": "The value looks like a credential and is not written; put it in an ignored env file or your credential store."
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "code": {
+                "const": "source_foreign_owner"
+              }
+            },
+            "required": [
+              "code"
+            ]
+          },
+          "then": {
+            "properties": {
+              "severity": {
+                "const": "error"
+              },
+              "status": {
+                "const": "failed"
+              },
+              "remediation": {
+                "const": "Run migration as the owner of the project files, or change the owner."
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "code": {
+                "const": "source_special_file"
+              }
+            },
+            "required": [
+              "code"
+            ]
+          },
+          "then": {
+            "properties": {
+              "severity": {
+                "const": "error"
+              },
+              "status": {
+                "const": "failed"
+              },
+              "remediation": {
+                "const": "Replace the special file by a regular file or remove it."
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "code": {
+                "const": "source_symlink"
+              }
+            },
+            "required": [
+              "code"
+            ]
+          },
+          "then": {
+            "properties": {
+              "severity": {
+                "const": "error"
+              },
+              "status": {
+                "const": "failed"
+              },
+              "remediation": {
+                "const": "Replace the symbolic link by the regular file it points to; migration never follows links."
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "code": {
+                "const": "source_too_large"
+              }
+            },
+            "required": [
+              "code"
+            ]
+          },
+          "then": {
+            "properties": {
+              "severity": {
+                "const": "error"
+              },
+              "status": {
+                "const": "failed"
+              },
+              "remediation": {
+                "const": "Reduce the named file to at most 1 MiB."
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "code": {
+                "const": "source_unparsable"
+              }
+            },
+            "required": [
+              "code"
+            ]
+          },
+          "then": {
+            "properties": {
+              "severity": {
+                "const": "error"
+              },
+              "status": {
+                "const": "failed"
+              },
+              "remediation": {
+                "const": "Fix the TOML syntax of the named file in the v0 project, then preview again."
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "code": {
+                "const": "source_unreadable"
+              }
+            },
+            "required": [
+              "code"
+            ]
+          },
+          "then": {
+            "properties": {
+              "severity": {
+                "const": "error"
+              },
+              "status": {
+                "const": "failed"
+              },
+              "remediation": {
+                "const": "Make the named file readable by the user who runs the migration."
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "code": {
+                "const": "tool_group_atomic"
+              }
+            },
+            "required": [
+              "code"
+            ]
+          },
+          "then": {
+            "properties": {
+              "severity": {
+                "const": "warning"
+              },
+              "status": {
+                "const": "failed"
+              },
+              "remediation": {
+                "const": "The group installs as a whole; per-tool switches of v0 are not preserved."
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "code": {
+                "const": "tool_removed"
+              }
+            },
+            "required": [
+              "code"
+            ]
+          },
+          "then": {
+            "properties": {
+              "severity": {
+                "const": "warning"
+              },
+              "status": {
+                "const": "failed"
+              },
+              "remediation": {
+                "const": "The tool has no v1 Feature by owner decision; install it by a native step if you need it."
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "code": {
+                "const": "tool_version_mapped"
+              }
+            },
+            "required": [
+              "code"
+            ]
+          },
+          "then": {
+            "properties": {
+              "severity": {
+                "const": "info"
+              },
+              "status": {
+                "const": "passed"
+              },
+              "remediation": {
+                "const": "The v0 version is not offered by v1; the version in the message applies."
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "code": {
+                "const": "unknown_key"
+              }
+            },
+            "required": [
+              "code"
+            ]
+          },
+          "then": {
+            "properties": {
+              "severity": {
+                "const": "error"
+              },
+              "status": {
+                "const": "failed"
+              },
+              "remediation": {
+                "const": "Remove or correct the key in aibox.toml, or move the setting to its v0 section; migration copies no unknown key."
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "code": {
+                "const": "unsupported_output_path"
+              }
+            },
+            "required": [
+              "code"
+            ]
+          },
+          "then": {
+            "properties": {
+              "severity": {
+                "const": "error"
+              },
+              "status": {
+                "const": "failed"
+              },
+              "remediation": {
+                "const": "Set the v0 path back to the standard v1 path or move the file by hand."
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "code": {
+                "const": "v0_defaults_not_carried"
+              }
+            },
+            "required": [
+              "code"
+            ]
+          },
+          "then": {
+            "properties": {
+              "severity": {
+                "const": "info"
+              },
+              "status": {
+                "const": "passed"
+              },
+              "remediation": {
+                "const": "v0 set default variables, editor extensions, a diagnostics sidecar and an init process; none is carried."
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "code": {
+                "const": "v0_version_unknown"
+              }
+            },
+            "required": [
+              "code"
+            ]
+          },
+          "then": {
+            "properties": {
+              "severity": {
+                "const": "warning"
+              },
+              "status": {
+                "const": "failed"
+              },
+              "remediation": {
+                "const": "No lock or .aibox-version names the v0 version; rollback restores the files but cannot name the version to run."
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "code": {
+                "const": "volume_manual"
+              }
+            },
+            "required": [
+              "code"
+            ]
+          },
+          "then": {
+            "properties": {
+              "severity": {
+                "const": "warning"
+              },
+              "status": {
+                "const": "failed"
+              },
+              "remediation": {
+                "const": "The mount cannot be converted exactly (named volume or an interpolation that devcontainer.json has no form for); add it by hand."
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

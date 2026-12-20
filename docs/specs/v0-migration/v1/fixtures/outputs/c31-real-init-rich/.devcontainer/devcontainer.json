@@ -1,0 +1,341 @@
+{
+  "name": "real-rich",
+  "build": {
+    "dockerfile": "Dockerfile",
+    "context": ".",
+    "args": {
+      "HARNESS": "none",
+      "USERNAME": "dev"
+    }
+  },
+  "containerUser": "dev",
+  "remoteUser": "dev",
+  "workspaceFolder": "/workspace",
+  "workspaceMount": "source=${localWorkspaceFolder},target=/workspace,type=bind",
+  "mounts": [],
+  "features": {
+    "ghcr.io/projectious-work/aibox-features/ai/claude:1": {},
+    "ghcr.io/projectious-work/aibox-features/ai/codex:1": {},
+    "ghcr.io/projectious-work/aibox-features/node/node:1": {
+      "version": "26.13.0"
+    },
+    "ghcr.io/projectious-work/aibox-features/node/pnpm:1": {
+      "version": "11.22.0"
+    },
+    "ghcr.io/projectious-work/aibox-features/python/python:1": {
+      "version": "3.14.7"
+    },
+    "ghcr.io/projectious-work/aibox-features/python/uv:1": {
+      "version": "0.12.5"
+    },
+    "ghcr.io/projectious-work/aibox-features/rust/cargo-audit:1": {},
+    "ghcr.io/projectious-work/aibox-features/rust/clippy:1": {},
+    "ghcr.io/projectious-work/aibox-features/rust/rustc:1": {
+      "version": "1.98.0"
+    },
+    "ghcr.io/projectious-work/aibox-features/rust/rustfmt:1": {},
+    "ghcr.io/projectious-work/aibox-features/rust/x86-64-cross:1": {},
+    "ghcr.io/projectious-work/aibox-features/workspace/preview:1": {},
+    "ghcr.io/projectious-work/aibox-features/workspace/runtime:1": {},
+    "ghcr.io/projectious-work/aibox-features/workspace/terminal:1": {},
+    "ghcr.io/projectious-work/aibox-features/workspace/theme:1": {}
+  },
+  "runArgs": [
+    "--hostname=real-rich"
+  ],
+  "customizations": {
+    "aibox": {
+      "schemaVersion": "1",
+      "workspace": {
+        "theme": "nord",
+        "mode": "auto",
+        "emphasis": "auto",
+        "emphasis_overrides": {},
+        "layout": "dev",
+        "prompt": "powerline-pastel",
+        "tmux": {
+          "prefix": "C-g",
+          "session_name": "real-rich",
+          "title": {
+            "enabled": true,
+            "format": "{state_symbol}{repository}{agent_suffix}",
+            "max-length": 60,
+            "directory-style": "basename",
+            "repository-style": "basename",
+            "agent-style": "basename",
+            "done-ttl-seconds": 10,
+            "message-max-length": 32,
+            "states": {
+              "working": "● ",
+              "question": "❓ ",
+              "done": "✓ ",
+              "error": "! ",
+              "idle": ""
+            }
+          },
+          "notifications": {
+            "enabled": false,
+            "protocol": "osc-9",
+            "states": [
+              "question",
+              "error"
+            ],
+            "include-message": true
+          },
+          "status": {
+            "mode": "extended",
+            "layout": {
+              "line1-left": [
+                "session",
+                "windows"
+              ],
+              "line1-right": [
+                "aibox_log",
+                "aibox_oom",
+                "aibox_proc",
+                "aibox_ai",
+                "weather",
+                "uptime",
+                "datetime"
+              ],
+              "line2-left": [
+                "forge",
+                "kubernetes",
+                "terraform",
+                "cloud"
+              ],
+              "line2-right": [
+                "hostname",
+                "externalip",
+                "ssh",
+                "netspeed",
+                "ping",
+                "cpu",
+                "loadavg",
+                "memory",
+                "swap",
+                "disk",
+                "gpu"
+              ]
+            },
+            "labels": {
+              "aibox-log": "󱖫",
+              "aibox-oom": "󰍛󰚌",
+              "aibox-proc": "󰊚",
+              "aibox-ai": "󱙺",
+              "kubernetes": "󱃾",
+              "cloud": "󰅣",
+              "cloud-aws": "󰸏",
+              "cloud-gcp": "󰬠",
+              "cloud-azure": "󰠅",
+              "cloud-multi": "󰅤",
+              "uptime": "",
+              "netspeed": "",
+              "netspeed-download": "󰇚",
+              "netspeed-upload": "󰕒"
+            },
+            "separators": {
+              "style": "rounded",
+              "edge-style": "rounded",
+              "elements-spacing": "both"
+            },
+            "refresh": {
+              "interval-seconds": 15,
+              "aibox-metrics-cache-ttl-seconds": 30,
+              "netspeed-cache-ttl-seconds": 10,
+              "kubernetes-cache-ttl-seconds": 120,
+              "cloud-cache-ttl-seconds": 120,
+              "github-cache-ttl-seconds": 120
+            },
+            "forge": {
+              "github-hosts": [
+                "github.com"
+              ]
+            },
+            "model_providers": {
+              "enabled": false,
+              "cache-ttl-seconds": 300,
+              "timeout-seconds": 3,
+              "show-ok": false,
+              "providers": [
+                {
+                  "provider": "openai",
+                  "label": "OAI",
+                  "checks": [
+                    "overall",
+                    "models",
+                    "harness"
+                  ],
+                  "status-url": "https://status.openai.com/api/v2/summary.json",
+                  "model-components": [
+                    "Responses",
+                    "Chat Completions",
+                    "Embeddings",
+                    "Realtime",
+                    "Images"
+                  ],
+                  "harness-components": [
+                    "CLI",
+                    "Codex API",
+                    "Codex Web"
+                  ]
+                },
+                {
+                  "provider": "anthropic",
+                  "label": "ANT",
+                  "checks": [
+                    "overall",
+                    "models",
+                    "harness"
+                  ],
+                  "status-url": "https://status.claude.com/api/v2/summary.json",
+                  "model-components": [
+                    "Claude API"
+                  ],
+                  "harness-components": [
+                    "Claude Code"
+                  ]
+                },
+                {
+                  "provider": "google",
+                  "label": "GOOG",
+                  "checks": [
+                    "overall",
+                    "models"
+                  ],
+                  "status-url": "https://status.cloud.google.com/incidents.json"
+                },
+                {
+                  "provider": "mistral",
+                  "label": "MST",
+                  "checks": [
+                    "overall",
+                    "models"
+                  ],
+                  "status-url": "https://status.mistral.ai/api/v2/summary.json"
+                },
+                {
+                  "provider": "deepseek",
+                  "label": "DS",
+                  "checks": [
+                    "overall",
+                    "models"
+                  ],
+                  "status-url": "https://status.deepseek.com/api/v2/summary.json"
+                },
+                {
+                  "provider": "cohere",
+                  "label": "COH",
+                  "checks": [
+                    "overall",
+                    "models"
+                  ],
+                  "status-url": "https://status.cohere.com/api/v2/summary.json"
+                },
+                {
+                  "provider": "xai",
+                  "label": "XAI",
+                  "checks": [
+                    "overall",
+                    "models"
+                  ]
+                },
+                {
+                  "provider": "alibaba",
+                  "label": "QWN",
+                  "checks": [
+                    "overall",
+                    "models"
+                  ]
+                },
+                {
+                  "provider": "aws",
+                  "label": "AWS",
+                  "checks": [
+                    "overall",
+                    "models"
+                  ]
+                },
+                {
+                  "provider": "meta",
+                  "label": "META",
+                  "checks": [
+                    "overall",
+                    "models"
+                  ]
+                },
+                {
+                  "provider": "microsoft",
+                  "label": "MS",
+                  "checks": [
+                    "overall",
+                    "models"
+                  ]
+                },
+                {
+                  "provider": "minimax",
+                  "label": "MM",
+                  "checks": [
+                    "overall",
+                    "models"
+                  ]
+                },
+                {
+                  "provider": "moonshot",
+                  "label": "KIMI",
+                  "checks": [
+                    "overall",
+                    "models"
+                  ]
+                },
+                {
+                  "provider": "nvidia",
+                  "label": "NV",
+                  "checks": [
+                    "overall",
+                    "models"
+                  ]
+                },
+                {
+                  "provider": "xiaomi",
+                  "label": "MI",
+                  "checks": [
+                    "overall",
+                    "models"
+                  ]
+                },
+                {
+                  "provider": "zai",
+                  "label": "ZAI",
+                  "checks": [
+                    "overall",
+                    "models"
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      },
+      "harnesses": {
+        "order": [
+          "claude",
+          "codex"
+        ],
+        "launch": {
+          "claude": {
+            "enabled": true
+          },
+          "codex": {
+            "enabled": true
+          }
+        }
+      },
+      "latex": {
+        "engine": "lualatex",
+        "cache_dir": ".latex-cache",
+        "options": []
+      }
+    }
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "schemaVersion": "aibox.migration-local-mounts/v1",
+  "mounts": [
+    "source=${localEnv:HOME}/notes,target=/notes,type=bind"
+  ]
+}
