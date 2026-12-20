@@ -202,7 +202,7 @@ for rel in (".vim/vimrc", ".cache/pip/log", ".local/share/note", ".inputrc", ".t
     f[".aibox-home/" + rel] = "synthetic\n"
 case("c11-home-retain-shadow", f, ["J-MG-12"], {"outcome": "succeeded"}, note="retain mode with v0-generated files on v1 native override paths")
 case("c12-home-new", f, ["J-MG-12"], {"outcome": "succeeded"}, decisions={"schemaVersion": "aibox.migration-decisions/v1", "home": {"mode": "new-home"}}, note="new-home mode: a fresh named volume, the old home is left")
-case("c13-home-copy", f, ["J-MG-13", "J-MG-30"], {"outcome": "succeeded"},
+case("c13-home-copy", f, ["J-MG-13"], {"outcome": "succeeded"},
      decisions={"schemaVersion": "aibox.migration-decisions/v1", "home": {"mode": "copy-with-consent", "destination": "/HOMECOPY"}},
      facts={"engine": {"running": False}}, note="copy mode with the container stopped; v0-generated unmodified files and .ssh are not copied", home_copy=True)
 
@@ -254,6 +254,20 @@ case("b16-copy-no-engine", base_files("noeng"), ["J-MG-21"], {"outcome": "refuse
 case("b17-bad-decisions", base_files("dec"), ["J-MG-22"], {"outcome": "refused", "codes": ["decisions_invalid"]}, decisions={"schemaVersion": "aibox.migration-decisions/v1", "home": {"mode": "delete"}})
 case("b18-home-absent", {k: v for k, v in base_files("nohome", home=False).items()}, ["J-MG-12"], {"outcome": "refused", "codes": ["home_unsafe"]})
 case("b19-secret-mcp-env", base_files("mcpleak", {"mcp": {"servers": [{"name": "svc", "command": "svc-mcp", "env": {"SVC_API_KEY": CANARY_MCP}}]}}), ["J-MG-15"], {"outcome": "refused", "codes": ["secret_in_versioned_config"]})
+
+case("b20-source-too-large", base_files("big"), ["J-MG-18"], {"outcome": "refused", "codes": ["source_too_large"]}, facts={"sizes": {"aibox.lock": 2000000}}, note="the size is injected; fixtures stay small")
+f = base_files("many")
+for i in range(65):
+    f[f".aibox-env/e{i:02d}/aibox.toml"] = '[aibox]\nproject_name = "many"\n'
+case("b21-too-many-environments", f, ["J-MG-19"], {"outcome": "refused", "codes": ["plan_too_large"]})
+f = base_files("badname")
+f[".aibox-env/bad name/aibox.toml"] = f["aibox.toml"]
+case("b22-environment-name-invalid", f, ["J-MG-19"], {"outcome": "refused", "codes": ["environment_name_invalid"]})
+case("b23-unsupported-output-path", base_files("paths", {"container": {"paths": {"dockerfile": "build/Dockerfile"}}}), ["J-MG-14"], {"outcome": "refused", "codes": ["unsupported_output_path"]})
+case("b24-managed-entry-invalid", base_files("mcpname", {"mcp": {"servers": [{"name": "bad name", "command": "svc"}]}}), ["J-MG-14"], {"outcome": "refused", "codes": ["managed_entries_invalid"]})
+case("b25-destination-symlink", base_files("dsym"), ["J-MG-16"], {"outcome": "refused", "codes": ["destination_unsafe"]}, facts={"kinds": {".devcontainer/Dockerfile": "symlink"}}, note="the link is injected as a fact; fixtures hold no links")
+case("b26-home-too-large", base_files("hbig"), ["J-MG-21"], {"outcome": "refused", "codes": ["home_too_large"]},
+     decisions={"schemaVersion": "aibox.migration-decisions/v1", "home": {"mode": "copy-with-consent", "destination": "/HOMECOPY"}}, facts={"engine": {"running": False}, "homeStats": {"files": 5000, "bytes": 10}})
 
 # ---- the sweep: every configuration path of the ledger, none of it unknown
 def sweep_files():

@@ -1,0 +1,18 @@
+{
+  "id": "b24-managed-entry-invalid",
+  "project": "projects/b24-managed-entry-invalid",
+  "destination": ".",
+  "decisions": null,
+  "facts": {},
+  "journeys": [
+    "J-MG-14"
+  ],
+  "expect": {
+    "outcome": "refused",
+    "codes": [
+      "managed_entries_invalid"
+    ]
+  },
+  "note": "",
+  "homeCopy": false
+}

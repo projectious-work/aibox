@@ -16,35 +16,30 @@
       {
         "path": ".aibox-env/Research_2/aibox.toml",
         "kind": "file",
-        "mode": "0666",
         "size": 168,
         "sha256": "sha256:a0a52423d3d509b3bada5b20c284873af14ea78c938af0a4cf8fe808b19145ba"
       },
       {
         "path": ".aibox-env/state.toml",
         "kind": "file",
-        "mode": "0666",
         "size": 17,
         "sha256": "sha256:8d027cff93925994b14953ac98594b793b2f45148b5239f46c26a9bd616f0a34"
       },
       {
         "path": ".aibox-env/work/aibox.toml",
         "kind": "file",
-        "mode": "0666",
         "size": 133,
         "sha256": "sha256:65e029698ee86e415419d1f0a99ecf4b988145d36c41ece34f49ddcce0582fa1"
       },
       {
         "path": "aibox.lock",
         "kind": "file",
-        "mode": "0666",
         "size": 316,
         "sha256": "sha256:71e6c6f3969650fd210c8f9cf5f75f43c22854939b9d95c547cd4570d28962a3"
       },
       {
         "path": "aibox.toml",
         "kind": "file",
-        "mode": "0666",
         "size": 133,
         "sha256": "sha256:65e029698ee86e415419d1f0a99ecf4b988145d36c41ece34f49ddcce0582fa1"
       }
@@ -151,7 +146,7 @@
   "privateOutputs": [
     {
       "path": "private/export/Research_2.json",
-      "sha256": "sha256:fe275fd41e57f8f32773cb210844a947d89016b387fb9f38f9effd27f6d04756",
+      "sha256": "sha256:6552a9acdd69de21526ebb050727a4c8e54e38686d4b19754d5b5a6a61393b89",
       "mode": "0600",
       "rows": [
         "ENV:.aibox-env/<name>/context"
@@ -159,7 +154,7 @@
     },
     {
       "path": "private/export/work.json",
-      "sha256": "sha256:944a0b877a7d3414d5d45ef91e61573afb80d41321df226ff1e166d268a0327f",
+      "sha256": "sha256:f572b23d20ccbc957ea44c6f387bf7af4823120190f4ac425e6035528c7ac122",
       "mode": "0600",
       "rows": [
         "ENV:.aibox-env/<name>/context"
@@ -353,7 +348,7 @@
     "acknowledges": [
       "home_credentials_retained"
     ],
-    "digest": "sha256:a482bfe1c521b66cf0aedfeb34ef914c7d98d7c7b17ec2bf3caa4a05fe41c271"
+    "digest": "sha256:aaebe04ab07425f2dcc958bbb0d32cbe0b0ac8df9204b1fd53df4916fb006ccf"
   },
-  "planId": "mg-a482bfe1c521b66cf0ae"
+  "planId": "mg-aaebe04ab07425f2dcc9"
 }

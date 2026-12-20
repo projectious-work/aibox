@@ -1,0 +1,54 @@
+{
+  "schemaVersion": "aibox.migration-host-evidence/v1",
+  "journey": "J-MG-32",
+  "aiboxVersion": "1.0.0",
+  "v0Version": "0.35.6",
+  "platform": "linux/amd64",
+  "engine": {
+    "name": "docker",
+    "version": "29.0.0"
+  },
+  "devcontainerCli": "0.80.0",
+  "project": {
+    "treeSha256Before": "0000000000000000000000000000000000000000000000000000000000000000",
+    "homeSha256Before": "0000000000000000000000000000000000000000000000000000000000000000"
+  },
+  "steps": [
+    {
+      "id": "apply",
+      "command": "aibox migrate apply --yes --digest <digest>",
+      "exit": 0,
+      "outcome": "succeeded",
+      "planId": "mg-00000000000000000000",
+      "treeSha256After": "0000000000000000000000000000000000000000000000000000000000000000"
+    },
+    {
+      "id": "rollback",
+      "command": "aibox migrate rollback --yes --digest <digest>",
+      "exit": 0,
+      "outcome": "succeeded",
+      "planId": "mg-00000000000000000000",
+      "treeSha256After": "0000000000000000000000000000000000000000000000000000000000000000"
+    },
+    {
+      "id": "v0-start",
+      "command": "aibox start (v0.35.x)",
+      "exit": 0,
+      "outcome": "succeeded",
+      "treeSha256After": "0000000000000000000000000000000000000000000000000000000000000000"
+    }
+  ],
+  "assertions": [
+    {
+      "id": "rollback-tree-equals-original",
+      "holds": true
+    },
+    {
+      "id": "pinned-v0-starts-the-project",
+      "holds": true
+    }
+  ],
+  "redaction": {
+    "secretsFound": 0
+  }
+}

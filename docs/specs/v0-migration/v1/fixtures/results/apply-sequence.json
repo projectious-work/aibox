@@ -1,7 +1,7 @@
 {
   "c01-minimal": {
-    "planId": "mg-d580139957c3c45d84a6",
-    "digest": "sha256:d580139957c3c45d84a6c6a833f61c4e525663fe98b14189ab9471be885f5ccb",
+    "planId": "mg-2585484fcce8eeb3cf80",
+    "digest": "sha256:2585484fcce8eeb3cf800dbed162beb497a898e43dd668eec1765332a8a34730",
     "wrongDigest": {
       "outcome": "failed",
       "error": "input_changed",
@@ -28,11 +28,11 @@
       "outcome": "succeeded",
       "treeEqualsFirstApply": true
     },
-    "treeAfterApply": "e49a589953468f0d024b43fac1d7ef35825b4c2d969c4cbb4709d7cee035fb58"
+    "treeAfterApply": "741ed6f086638b6e6d7e3d2012ff183a217182fd7f998f0f375cf87304a85b14"
   },
   "c02-full": {
-    "planId": "mg-ab844c5b3d4d1c78baa5",
-    "digest": "sha256:ab844c5b3d4d1c78baa552214e873cdc4ef0b4fd38d30a8fcaf9d2dc5c4eee11",
+    "planId": "mg-bf78695303bf3dd3dbdd",
+    "digest": "sha256:bf78695303bf3dd3dbdde9db3a45657d48795bf378e85912fe4f5c7c0c52db45",
     "wrongDigest": {
       "outcome": "failed",
       "error": "input_changed",
@@ -59,11 +59,11 @@
       "outcome": "succeeded",
       "treeEqualsFirstApply": true
     },
-    "treeAfterApply": "9c05fd4458c0faa3a03ec298ab4303434d1e3d67cee40dc06e1a7165fa4d8d03"
+    "treeAfterApply": "df337cb7023afbef329f537257e9ceb143bc414edb2b21b3d2c4f9cc3fba7c82"
   },
   "c05-local-overrides": {
-    "planId": "mg-b8c4188640f7f0a513d7",
-    "digest": "sha256:b8c4188640f7f0a513d7007b832e84909553f72dc208b4e0d5e16213a8b05c75",
+    "planId": "mg-2fb5f2c4dbed56e3805d",
+    "digest": "sha256:2fb5f2c4dbed56e3805de63ed22db7faccd9914d1ed4bc0d04fedaafa4c2a420",
     "wrongDigest": {
       "outcome": "failed",
       "error": "input_changed",
@@ -90,11 +90,11 @@
       "outcome": "succeeded",
       "treeEqualsFirstApply": true
     },
-    "treeAfterApply": "409524521cf6690e216c0eaa2969311a9f09658cb0c916e6d655bad22081be2e"
+    "treeAfterApply": "6fe31c8398d89ab204aa3794cd3c59f963ab9235a25b078c97c33af8bf7ecf33"
   },
   "c06-modified-generated": {
-    "planId": "mg-39e7f004ee08585565b9",
-    "digest": "sha256:39e7f004ee08585565b9cdfc28953e2b6b978c0b5638178756d349d721ad25da",
+    "planId": "mg-802b5eaa9964898db28c",
+    "digest": "sha256:802b5eaa9964898db28ce4b0a06c85e8fa11649738d6907a64a4015ad9ca32f7",
     "wrongDigest": {
       "outcome": "failed",
       "error": "input_changed",
@@ -121,11 +121,11 @@
       "outcome": "succeeded",
       "treeEqualsFirstApply": true
     },
-    "treeAfterApply": "550a1abcfd9d3ea56f5fce5baa360c0c0f704c8281f826408a01e889dcb0b1fc"
+    "treeAfterApply": "30f56749b2379468c16f573f147500a7a9e3d6d9e22917ad43a8c95b01d10a6d"
   },
   "c07-named-environments": {
-    "planId": "mg-a482bfe1c521b66cf0ae",
-    "digest": "sha256:a482bfe1c521b66cf0aedfeb34ef914c7d98d7c7b17ec2bf3caa4a05fe41c271",
+    "planId": "mg-aaebe04ab07425f2dcc9",
+    "digest": "sha256:aaebe04ab07425f2dcc958bbb0d32cbe0b0ac8df9204b1fd53df4916fb006ccf",
     "wrongDigest": {
       "outcome": "failed",
       "error": "input_changed",
@@ -152,11 +152,11 @@
       "outcome": "succeeded",
       "treeEqualsFirstApply": true
     },
-    "treeAfterApply": "d18ab89a5d4732437a25f228ad8d1583379a70d0cc7244bd83723ccc39a8707a"
+    "treeAfterApply": "be630b91c83633bd61bef758a7264b3ade1ed48c4f2bd1a5827c5e521124094f"
   },
   "c08-audio-latex": {
-    "planId": "mg-e598d1775994a20d29c4",
-    "digest": "sha256:e598d1775994a20d29c4c362dc6efccb47cbadfe950e801a683b60c2def7347a",
+    "planId": "mg-a15bfcfd9c258e5f2fbe",
+    "digest": "sha256:a15bfcfd9c258e5f2fbe863dd6912d1cb852109041a6f92a3115031c12f783cd",
     "wrongDigest": {
       "outcome": "failed",
       "error": "input_changed",
@@ -183,11 +183,11 @@
       "outcome": "succeeded",
       "treeEqualsFirstApply": true
     },
-    "treeAfterApply": "180fc92024d39a61bee4cd1a286d54dd638f7909c50d6816b066582b288b3c86"
+    "treeAfterApply": "6754d97eda6f51dc911eb684db8cdbba24414ce6b9c830142af0ce6581051301"
   },
   "c13-home-copy": {
-    "planId": "mg-4c0e04dfc73390d0df8e",
-    "digest": "sha256:4c0e04dfc73390d0df8e9be809d2e0d05b2b66f8cfb10389e500bddbed5ed39c",
+    "planId": "mg-2e180ee296308744ad45",
+    "digest": "sha256:2e180ee296308744ad45e35bd29e1f057900f2cf7c37cc9c3ff6358d895d2fcc",
     "wrongDigest": {
       "outcome": "failed",
       "error": "input_changed",
@@ -214,6 +214,6 @@
       "outcome": "succeeded",
       "treeEqualsFirstApply": true
     },
-    "treeAfterApply": "3d66bceff602800d5258b9a5747f3f4385d76f7990a3e3a232b53d33634227d95a172d732c3ddb6b2151381622c34d7bea63c15731375df7e9a75c124570f44d"
+    "treeAfterApply": "7f8d572e9bb33be3d3e076eced321969d4f3b09d1e95c9b6ed384b6b6351c914ab5af68cb8d37542bddf873b540719a7510445a9e8a24d16a6ff907a601f3184"
   }
 }

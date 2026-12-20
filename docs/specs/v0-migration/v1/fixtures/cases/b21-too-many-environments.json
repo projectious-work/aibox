@@ -1,0 +1,18 @@
+{
+  "id": "b21-too-many-environments",
+  "project": "projects/b21-too-many-environments",
+  "destination": ".",
+  "decisions": null,
+  "facts": {},
+  "journeys": [
+    "J-MG-19"
+  ],
+  "expect": {
+    "outcome": "refused",
+    "codes": [
+      "plan_too_large"
+    ]
+  },
+  "note": "",
+  "homeCopy": false
+}

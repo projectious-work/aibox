@@ -16,7 +16,6 @@
       {
         "path": "aibox.lock",
         "kind": "file",
-        "mode": "0666",
         "size": 316,
         "sha256": "sha256:71e6c6f3969650fd210c8f9cf5f75f43c22854939b9d95c547cd4570d28962a3"
       },
@@ -211,7 +210,7 @@
     "acknowledges": [
       "home_credentials_retained"
     ],
-    "digest": "sha256:f5bcc579a7ee346e87fba5e1374fcb55e3e666901a80b95c44d0b26b0ef9a625"
+    "digest": "sha256:c7801adac8f1a937b6e2623ee2887583b7155c6d3daa27738329a59bf6f556a1"
   },
-  "planId": "mg-f5bcc579a7ee346e87fb"
+  "planId": "mg-c7801adac8f1a937b6e2"
 }

@@ -21,17 +21,17 @@
     "home retain /ROOT/.aibox-home -> /home/x",
     "coverage {\"converted\":178,\"dropped\":23,\"kept\":0,\"manual\":62}",
     "acknowledges authority_request,credential_helper_manual,gateway_manual,latex_preview_manual,local_mcp_manual,local_mounts_manual,processkit_recommendation,purge_not_carried",
-    "digest sha256:c1576ccdc0e97f8bb90613e65af6d72f43874acce975c2128275f563e3b01df3",
+    "digest sha256:3f2a83787119a40dca1106dcab026c208fcd0265705e42a059f35185fcb1386b",
     "journal none"
   ],
   "target": {
     "scope": "operator",
     "workspaceRoot": "/ROOT"
   },
-  "inputDigest": "sha256:c1576ccdc0e97f8bb90613e65af6d72f43874acce975c2128275f563e3b01df3",
+  "inputDigest": "sha256:3f2a83787119a40dca1106dcab026c208fcd0265705e42a059f35185fcb1386b",
   "data": {
-    "planId": "mg-c1576ccdc0e97f8bb906",
-    "manifest": "/STATE/aibox/migrations/mg-c1576ccdc0e97f8bb906/manifest.json",
+    "planId": "mg-3f2a83787119a40dca11",
+    "manifest": "/STATE/aibox/migrations/mg-3f2a83787119a40dca11/manifest.json",
     "conflicts": [
       {
         "code": "home_unsafe",

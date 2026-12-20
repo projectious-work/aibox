@@ -22,7 +22,6 @@
       {
         "path": "aibox.toml",
         "kind": "file",
-        "mode": "0666",
         "size": 92,
         "sha256": "sha256:74038fc6da00e01189a10bbef3c5c2033135e4878cc276344d88530c83ca000c"
       }
@@ -238,7 +237,7 @@
       "home_credentials_retained",
       "v0_version_unknown"
     ],
-    "digest": "sha256:056077a5b0897eeea59d3903e15ac17a13a2218d382e30a73b66e3809a2fda99"
+    "digest": "sha256:2ca0fcc87824b3a6834fa361c75adc7428392dbf3815561378c39f6ab0f412f0"
   },
-  "planId": "mg-056077a5b0897eeea59d"
+  "planId": "mg-2ca0fcc87824b3a6834f"
 }

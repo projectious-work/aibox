@@ -71,7 +71,7 @@ def schemas():
     plan_props = {
         "schemaVersion": {"const": "aibox.migration-plan/v1"}, "contract": {"const": R.CONTRACT}, "v0Commit": {"const": K.COMMIT}, "planId": {"type": "string", "pattern": "^mg-[0-9a-f]{20}$"},
         "v0": obj({"configSchema": STR, "apiVersion": STR, "kind": STR, "pinnedVersion": {"type": ["string", "null"]}, "imageVersion": STR, "lockShape": {"enum": ["absent", "flat", "sectioned"]}}),
-        "source": obj({"root": STR, "files": {"type": "array", "maxItems": 64, "items": obj({"path": STR, "kind": {"enum": ["file", "symlink", "special", "dir"]}, "mode": {"type": "string", "pattern": "^0[0-7]{3}$"}, "size": {"type": "integer", "minimum": 0},
+        "source": obj({"root": STR, "files": {"type": "array", "maxItems": 64, "items": obj({"path": STR, "kind": {"enum": ["file", "symlink", "special", "dir"]}, "size": {"type": "integer", "minimum": 0},
                                                                                      "sha256": {"anyOf": [SHA, {"type": "null"}]}, "digest": {"type": "string", "pattern": "^(structure:[0-9a-f]{32}|unread)$"}}, ["path", "kind"])}}),
         "destination": obj({"root": STR, "mode": {"enum": ["in_place", "new_tree"]}}),
         "decisions": obj({"home": obj({"mode": {"enum": ["retain", "copy-with-consent", "new-home"]}, "source": STR, "destination": STR}, ["mode"]), "processkitFeature": {"type": ["string", "null"]},
@@ -245,6 +245,8 @@ def sim_dir(name):
 def materialize(cid, base):
     root = Path(base) / "project"
     shutil.copytree(project_dir(cid), root, symlinks=True)
+    for p in [root, *root.rglob("*")]:  # the mode of a checkout depends on the umask; the model's tree hashes must not
+        os.chmod(p, 0o755 if p.is_dir() else 0o644)
     return root
 
 
@@ -567,7 +569,7 @@ def check_case_results(sch, core):
         # every blocker has a negative case and every code is documented in the registry
     seen = {f for cid in C.CASES for f in expected_codes(cid)}
     for code, (k, _) in R.FINDINGS.items():
-        if k == "blocker" and code not in seen and code not in ("plan_too_large", "source_too_large", "managed_entries_invalid", "source_changed", "edited_after_migration", "unsupported_v0_version", "not_a_v0_project", "destination_unsafe", "home_too_large", "unsupported_output_path", "environment_name_invalid"):
+        if k == "blocker" and code not in seen and code != "edited_after_migration":
             fail(f"blocker {code} has no negative fixture case")
 
 
@@ -747,9 +749,14 @@ def main(mode):
                     fail(f"{cid}: cites unknown journey {jn}")
         host = sorted(j for j in journeys if int(j.split("-")[-1]) >= 30)
         for hj in host:
-            ev = FX / "host" / f"{hj}.template.json"
+            ev = FX / "host" / f"{hj}.expected.json"
             if not ev.is_file():
-                fail(f"missing host evidence template {ev.name}")
+                fail(f"missing host evidence shape {ev.name}")
+            else:
+                for e in validators["host-evidence"].iter_errors(json.loads(ev.read_text())):
+                    fail(f"{ev.name}: {e.message[:100]}")
+                if json.loads(ev.read_text())["journey"] != hj:
+                    fail(f"{ev.name}: journey")
     C0.check_index(FX, fail)
     return 0
 

@@ -122,10 +122,6 @@
                   "dir"
                 ]
               },
-              "mode": {
-                "type": "string",
-                "pattern": "^0[0-7]{3}$"
-              },
               "size": {
                 "type": "integer",
                 "minimum": 0
@@ -766,13 +762,11 @@
             "local_mounts_manual",
             "managed_entries_invalid",
             "no_change",
-            "not_a_v0_project",
             "plan_too_large",
             "processkit_recommendation",
             "purge_not_carried",
             "runtime_unavailable",
             "secret_in_versioned_config",
-            "source_changed",
             "source_foreign_owner",
             "source_special_file",
             "source_symlink",
@@ -784,7 +778,6 @@
             "tool_version_unsupported",
             "unknown_key",
             "unsupported_output_path",
-            "unsupported_v0_version",
             "v0_container_running",
             "v0_files_kept",
             "v0_version_unknown"
@@ -1586,31 +1579,6 @@
           "if": {
             "properties": {
               "code": {
-                "const": "not_a_v0_project"
-              }
-            },
-            "required": [
-              "code"
-            ]
-          },
-          "then": {
-            "properties": {
-              "severity": {
-                "const": "error"
-              },
-              "status": {
-                "const": "failed"
-              },
-              "remediation": {
-                "const": "The source root has no aibox.toml."
-              }
-            }
-          }
-        },
-        {
-          "if": {
-            "properties": {
-              "code": {
                 "const": "plan_too_large"
               }
             },
@@ -1728,31 +1696,6 @@
               },
               "remediation": {
                 "const": "Move the value into .aibox-local.toml (v0) or an ignored file; migration never copies a secret into a versioned file."
-              }
-            }
-          }
-        },
-        {
-          "if": {
-            "properties": {
-              "code": {
-                "const": "source_changed"
-              }
-            },
-            "required": [
-              "code"
-            ]
-          },
-          "then": {
-            "properties": {
-              "severity": {
-                "const": "error"
-              },
-              "status": {
-                "const": "failed"
-              },
-              "remediation": {
-                "const": "A source file changed since the plan; preview again."
               }
             }
           }
@@ -2028,31 +1971,6 @@
               },
               "remediation": {
                 "const": "Set the v0 path back to the standard v1 path or move the file by hand."
-              }
-            }
-          }
-        },
-        {
-          "if": {
-            "properties": {
-              "code": {
-                "const": "unsupported_v0_version"
-              }
-            },
-            "required": [
-              "code"
-            ]
-          },
-          "then": {
-            "properties": {
-              "severity": {
-                "const": "error"
-              },
-              "status": {
-                "const": "failed"
-              },
-              "remediation": {
-                "const": "Run the v0 aibox of line 0.35 once (aibox apply) so that the project is on that line, then preview again."
               }
             }
           }

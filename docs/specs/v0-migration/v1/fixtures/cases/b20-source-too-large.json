@@ -1,0 +1,22 @@
+{
+  "id": "b20-source-too-large",
+  "project": "projects/b20-source-too-large",
+  "destination": ".",
+  "decisions": null,
+  "facts": {
+    "sizes": {
+      "aibox.lock": 2000000
+    }
+  },
+  "journeys": [
+    "J-MG-18"
+  ],
+  "expect": {
+    "outcome": "refused",
+    "codes": [
+      "source_too_large"
+    ]
+  },
+  "note": "the size is injected; fixtures stay small",
+  "homeCopy": false
+}

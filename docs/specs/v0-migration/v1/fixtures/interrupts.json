@@ -9,8 +9,8 @@
       "rollbackEqualsOriginal": true,
       "partialFiles": 0,
       "homeCanaryUnchanged": true,
-      "afterApplyTree": "e49a589953468f0d024b43fac1d7ef35825b4c2d969c4cbb4709d7cee035fb58",
-      "originalTree": "c961743742dedfdcb6d0540ae9263ef27001073e79f294229f5596764eff8deb"
+      "afterApplyTree": "741ed6f086638b6e6d7e3d2012ff183a217182fd7f998f0f375cf87304a85b14",
+      "originalTree": "111d05301a3727eafc475632197aac800dee75522e232d757c3e81b441031be0"
     },
     "c02-full": {
       "effects": 24,
@@ -20,8 +20,8 @@
       "rollbackEqualsOriginal": true,
       "partialFiles": 0,
       "homeCanaryUnchanged": true,
-      "afterApplyTree": "9c05fd4458c0faa3a03ec298ab4303434d1e3d67cee40dc06e1a7165fa4d8d03",
-      "originalTree": "6a64b6634ff97833b092f20374c4612cf1396c69a455e91f69dd59adaad46cf3"
+      "afterApplyTree": "df337cb7023afbef329f537257e9ceb143bc414edb2b21b3d2c4f9cc3fba7c82",
+      "originalTree": "63d5ffc312689140f3b34d3ee64896c0cd0cbdcabd15199f1a9771bffe0befc2"
     },
     "c05-local-overrides": {
       "effects": 23,
@@ -31,8 +31,8 @@
       "rollbackEqualsOriginal": true,
       "partialFiles": 0,
       "homeCanaryUnchanged": true,
-      "afterApplyTree": "409524521cf6690e216c0eaa2969311a9f09658cb0c916e6d655bad22081be2e",
-      "originalTree": "7a09de5b8dcaa8c7ab29e850658732a914c610a296ea5c8b4ad823f83c4c5843"
+      "afterApplyTree": "6fe31c8398d89ab204aa3794cd3c59f963ab9235a25b078c97c33af8bf7ecf33",
+      "originalTree": "cd095ee8268647217ba736423d7b914913de6698580add283a65719c80d3d495"
     },
     "c06-modified-generated": {
       "effects": 21,
@@ -42,8 +42,8 @@
       "rollbackEqualsOriginal": true,
       "partialFiles": 0,
       "homeCanaryUnchanged": true,
-      "afterApplyTree": "550a1abcfd9d3ea56f5fce5baa360c0c0f704c8281f826408a01e889dcb0b1fc",
-      "originalTree": "84ea294b3e5e57c8966984bcb9623696a136435f4551431613a3e7587b7c1a45"
+      "afterApplyTree": "30f56749b2379468c16f573f147500a7a9e3d6d9e22917ad43a8c95b01d10a6d",
+      "originalTree": "9a5ac255aed1a9ee8bd325763096c834923ada0693247a79bd69bac203aba4c0"
     },
     "c07-named-environments": {
       "effects": 29,
@@ -53,8 +53,8 @@
       "rollbackEqualsOriginal": true,
       "partialFiles": 0,
       "homeCanaryUnchanged": true,
-      "afterApplyTree": "d18ab89a5d4732437a25f228ad8d1583379a70d0cc7244bd83723ccc39a8707a",
-      "originalTree": "4add84373d3832bfae1c4a098af435fe188b450db40d52ba9c95f2f9b956a4f4"
+      "afterApplyTree": "be630b91c83633bd61bef758a7264b3ade1ed48c4f2bd1a5827c5e521124094f",
+      "originalTree": "a5396b9bcd3a589a41f45585a0ad458a98f163c306a09893261aa58d90bfb927"
     },
     "c08-audio-latex": {
       "effects": 24,
@@ -64,8 +64,8 @@
       "rollbackEqualsOriginal": true,
       "partialFiles": 0,
       "homeCanaryUnchanged": true,
-      "afterApplyTree": "180fc92024d39a61bee4cd1a286d54dd638f7909c50d6816b066582b288b3c86",
-      "originalTree": "43f35d54934aab8434b800addd7d64a9a2ee4afdde1ee22dd7f2ca9f157a5e20"
+      "afterApplyTree": "6754d97eda6f51dc911eb684db8cdbba24414ce6b9c830142af0ce6581051301",
+      "originalTree": "3443a24397d4f81aae3ed0242f4dd3deaabe998f3c68706237f12b31218094fb"
     },
     "c13-home-copy": {
       "effects": 44,
@@ -75,8 +75,8 @@
       "rollbackEqualsOriginal": true,
       "partialFiles": 0,
       "homeCanaryUnchanged": true,
-      "afterApplyTree": "3d66bceff602800d5258b9a5747f3f4385d76f7990a3e3a232b53d33634227d95a172d732c3ddb6b2151381622c34d7bea63c15731375df7e9a75c124570f44d",
-      "originalTree": "cc42841fdc8e627ea5759684a6bffb0ff11c89ecbd987db5e256007cdad2296c"
+      "afterApplyTree": "7f8d572e9bb33be3d3e076eced321969d4f3b09d1e95c9b6ed384b6b6351c914ab5af68cb8d37542bddf873b540719a7510445a9e8a24d16a6ff907a601f3184",
+      "originalTree": "26bd0dd53f30b26ccf085aa7d79541951b389ec29896457a37f708767c15c6cc"
     }
   }
 }

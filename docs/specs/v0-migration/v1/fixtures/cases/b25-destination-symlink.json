@@ -1,0 +1,22 @@
+{
+  "id": "b25-destination-symlink",
+  "project": "projects/b25-destination-symlink",
+  "destination": ".",
+  "decisions": null,
+  "facts": {
+    "kinds": {
+      ".devcontainer/Dockerfile": "symlink"
+    }
+  },
+  "journeys": [
+    "J-MG-16"
+  ],
+  "expect": {
+    "outcome": "refused",
+    "codes": [
+      "destination_unsafe"
+    ]
+  },
+  "note": "the link is injected as a fact; fixtures hold no links",
+  "homeCopy": false
+}

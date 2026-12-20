@@ -22,7 +22,6 @@
       {
         "path": ".aibox-local.toml",
         "kind": "file",
-        "mode": "0666",
         "size": 315,
         "sha256": null,
         "digest": "structure:ee1c5982d07f4c7ee82d3b764f5770a5"
@@ -30,21 +29,18 @@
       {
         "path": ".gitignore",
         "kind": "file",
-        "mode": "0666",
         "size": 148,
         "sha256": "sha256:61144c9693ba8e93292f0afe0a585693228abe7a0d3f6cfcdf9be9fca31105ec"
       },
       {
         "path": "aibox.lock",
         "kind": "file",
-        "mode": "0666",
         "size": 316,
         "sha256": "sha256:71e6c6f3969650fd210c8f9cf5f75f43c22854939b9d95c547cd4570d28962a3"
       },
       {
         "path": "aibox.toml",
         "kind": "file",
-        "mode": "0666",
         "size": 141,
         "sha256": "sha256:3a738a36c7bc7cae0e900083500fb20a16668f640bee29cf0ce28d445d2548c5"
       }
@@ -314,7 +310,7 @@
       "local_mcp_manual",
       "local_mounts_manual"
     ],
-    "digest": "sha256:b8c4188640f7f0a513d7007b832e84909553f72dc208b4e0d5e16213a8b05c75"
+    "digest": "sha256:2fb5f2c4dbed56e3805de63ed22db7faccd9914d1ed4bc0d04fedaafa4c2a420"
   },
-  "planId": "mg-b8c4188640f7f0a513d7"
+  "planId": "mg-2fb5f2c4dbed56e3805d"
 }

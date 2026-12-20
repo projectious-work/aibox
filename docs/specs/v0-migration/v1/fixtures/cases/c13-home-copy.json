@@ -15,8 +15,7 @@
     }
   },
   "journeys": [
-    "J-MG-13",
-    "J-MG-30"
+    "J-MG-13"
   ],
   "expect": {
     "outcome": "succeeded"

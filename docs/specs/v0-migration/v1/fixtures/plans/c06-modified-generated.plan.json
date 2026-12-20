@@ -16,21 +16,18 @@
       {
         "path": ".devcontainer/Dockerfile.local",
         "kind": "file",
-        "mode": "0666",
         "size": 21,
         "sha256": "sha256:57ff4c533c80398fab37cda5b2bff80a78c375972723f5d01c29879f83bdc39f"
       },
       {
         "path": "aibox.lock",
         "kind": "file",
-        "mode": "0666",
         "size": 316,
         "sha256": "sha256:71e6c6f3969650fd210c8f9cf5f75f43c22854939b9d95c547cd4570d28962a3"
       },
       {
         "path": "aibox.toml",
         "kind": "file",
-        "mode": "0666",
         "size": 94,
         "sha256": "sha256:9a73cc82bd806d2d50000e7af8396d37657d95423a2655848806e2b15da78bf2"
       }
@@ -247,7 +244,7 @@
       "generated_file_edited",
       "home_credentials_retained"
     ],
-    "digest": "sha256:39e7f004ee08585565b9cdfc28953e2b6b978c0b5638178756d349d721ad25da"
+    "digest": "sha256:802b5eaa9964898db28ce4b0a06c85e8fa11649738d6907a64a4015ad9ca32f7"
   },
-  "planId": "mg-39e7f004ee08585565b9"
+  "planId": "mg-802b5eaa9964898db28c"
 }

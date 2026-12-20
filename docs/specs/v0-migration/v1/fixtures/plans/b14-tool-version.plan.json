@@ -16,14 +16,12 @@
       {
         "path": "aibox.lock",
         "kind": "file",
-        "mode": "0666",
         "size": 316,
         "sha256": "sha256:71e6c6f3969650fd210c8f9cf5f75f43c22854939b9d95c547cd4570d28962a3"
       },
       {
         "path": "aibox.toml",
         "kind": "file",
-        "mode": "0666",
         "size": 139,
         "sha256": "sha256:55ec885271581ca2228f80e42a6047bfbad329e9a9b03fdfc8a158422c62d561"
       }
@@ -250,7 +248,7 @@
     "acknowledges": [
       "home_credentials_retained"
     ],
-    "digest": "sha256:30a521787d4b723b3e845a38e8a5fd6131b8cd39b3419909dfe28e74100477bd"
+    "digest": "sha256:aac1cfeaf31ba90e8c01cd8d7d882c3abb0f216dfa629c44598df13fa47f0625"
   },
-  "planId": "mg-30a521787d4b723b3e84"
+  "planId": "mg-aac1cfeaf31ba90e8c01"
 }

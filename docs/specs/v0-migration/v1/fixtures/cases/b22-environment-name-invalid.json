@@ -1,0 +1,18 @@
+{
+  "id": "b22-environment-name-invalid",
+  "project": "projects/b22-environment-name-invalid",
+  "destination": ".",
+  "decisions": null,
+  "facts": {},
+  "journeys": [
+    "J-MG-19"
+  ],
+  "expect": {
+    "outcome": "refused",
+    "codes": [
+      "environment_name_invalid"
+    ]
+  },
+  "note": "",
+  "homeCopy": false
+}

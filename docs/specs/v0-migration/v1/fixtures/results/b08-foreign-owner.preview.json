@@ -17,17 +17,17 @@
     "home retain /ROOT/.aibox-home -> /home/aibox",
     "coverage {\"converted\":1,\"dropped\":0,\"kept\":0,\"manual\":0}",
     "acknowledges home_credentials_retained",
-    "digest sha256:f5bcc579a7ee346e87fba5e1374fcb55e3e666901a80b95c44d0b26b0ef9a625",
+    "digest sha256:c7801adac8f1a937b6e2623ee2887583b7155c6d3daa27738329a59bf6f556a1",
     "journal none"
   ],
   "target": {
     "scope": "operator",
     "workspaceRoot": "/ROOT"
   },
-  "inputDigest": "sha256:f5bcc579a7ee346e87fba5e1374fcb55e3e666901a80b95c44d0b26b0ef9a625",
+  "inputDigest": "sha256:c7801adac8f1a937b6e2623ee2887583b7155c6d3daa27738329a59bf6f556a1",
   "data": {
-    "planId": "mg-f5bcc579a7ee346e87fb",
-    "manifest": "/STATE/aibox/migrations/mg-f5bcc579a7ee346e87fb/manifest.json",
+    "planId": "mg-c7801adac8f1a937b6e2",
+    "manifest": "/STATE/aibox/migrations/mg-c7801adac8f1a937b6e2/manifest.json",
     "conflicts": [
       {
         "code": "source_foreign_owner",

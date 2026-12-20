@@ -16,7 +16,6 @@
       {
         "path": ".aibox-local.toml",
         "kind": "file",
-        "mode": "0666",
         "size": 453,
         "sha256": null,
         "digest": "structure:8e460cdc15361c8456e78f79962ca098"
@@ -24,21 +23,18 @@
       {
         "path": ".gitignore",
         "kind": "file",
-        "mode": "0666",
         "size": 148,
         "sha256": "sha256:61144c9693ba8e93292f0afe0a585693228abe7a0d3f6cfcdf9be9fca31105ec"
       },
       {
         "path": "aibox.lock",
         "kind": "file",
-        "mode": "0666",
         "size": 316,
         "sha256": "sha256:71e6c6f3969650fd210c8f9cf5f75f43c22854939b9d95c547cd4570d28962a3"
       },
       {
         "path": "aibox.toml",
         "kind": "file",
-        "mode": "0666",
         "size": 5601,
         "sha256": "sha256:5b264de657c2a345f16c404647fcdc5815362b76a22297dea6965e55275ce222"
       }
@@ -1444,7 +1440,7 @@
       "processkit_recommendation",
       "purge_not_carried"
     ],
-    "digest": "sha256:c1576ccdc0e97f8bb90613e65af6d72f43874acce975c2128275f563e3b01df3"
+    "digest": "sha256:3f2a83787119a40dca1106dcab026c208fcd0265705e42a059f35185fcb1386b"
   },
-  "planId": "mg-c1576ccdc0e97f8bb906"
+  "planId": "mg-3f2a83787119a40dca11"
 }

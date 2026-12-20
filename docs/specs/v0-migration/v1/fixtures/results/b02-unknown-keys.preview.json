@@ -17,17 +17,17 @@
     "home retain /ROOT/.aibox-home -> /home/aibox",
     "coverage {\"converted\":3,\"dropped\":2,\"kept\":0,\"manual\":0}",
     "acknowledges home_credentials_retained",
-    "digest sha256:3aeead30ddff52d8cef8aa0139c7c46a4d8e4e84a33c236c0f8987bd1bb13104",
+    "digest sha256:8214e47a8cdad99b40bb3135275a8d8770cdf6481bb66e03fa5924b50be95fac",
     "journal none"
   ],
   "target": {
     "scope": "operator",
     "workspaceRoot": "/ROOT"
   },
-  "inputDigest": "sha256:3aeead30ddff52d8cef8aa0139c7c46a4d8e4e84a33c236c0f8987bd1bb13104",
+  "inputDigest": "sha256:8214e47a8cdad99b40bb3135275a8d8770cdf6481bb66e03fa5924b50be95fac",
   "data": {
-    "planId": "mg-3aeead30ddff52d8cef8",
-    "manifest": "/STATE/aibox/migrations/mg-3aeead30ddff52d8cef8/manifest.json",
+    "planId": "mg-8214e47a8cdad99b40bb",
+    "manifest": "/STATE/aibox/migrations/mg-8214e47a8cdad99b40bb/manifest.json",
     "conflicts": [
       {
         "code": "unknown_key",

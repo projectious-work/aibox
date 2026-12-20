@@ -78,11 +78,8 @@ FINDINGS = {  # code: (class, remediation)
     "v0_container_running": ("blocker", "Stop the v0 container, then preview again."),
     "decisions_invalid": ("blocker", "Correct the decisions file against its schema."),
     "managed_entries_invalid": ("blocker", "Correct the MCP server entry in v0 (name pattern, command, argument bounds)."),
-    "unsupported_v0_version": ("blocker", "Run the v0 aibox of line 0.35 once (aibox apply) so that the project is on that line, then preview again."),
-    "not_a_v0_project": ("blocker", "The source root has no aibox.toml."),
     "plan_too_large": ("blocker", "Reduce the project inputs below the limits of the plan."),
     "edited_after_migration": ("blocker", "Restore the file by hand, or list its path in decisions.rollback.overwrite to accept losing the edit (its bytes are saved first)."),
-    "source_changed": ("blocker", "A source file changed since the plan; preview again."),
     "v0_version_unknown": ("acknowledge", "No lock or .aibox-version names the v0 version; rollback restores the files but cannot name the version to run."),
     "authority_request": ("acknowledge", "Set the policy in the harness itself; v1 grants nothing from a project value."),
     "gateway_manual": ("acknowledge", "The publisher's Feature owns the launch arguments of its gateway."),
@@ -150,7 +147,7 @@ class Src:
         k = self.kind(rel)
         if k == "missing":
             return None
-        if k != "file" or not self.owner_ok(rel) or (self.root / rel).stat().st_size > LIMITS["sourceFileBytes"]:
+        if k != "file" or not self.owner_ok(rel) or self.facts.get("sizes", {}).get(rel, (self.root / rel).stat().st_size) > LIMITS["sourceFileBytes"]:
             code = {"symlink": "source_symlink", "special": "source_special_file", "dir": "source_special_file"}.get(k)
             if code is None:
                 code = "source_foreign_owner" if not self.owner_ok(rel) else "source_too_large"
@@ -158,7 +155,7 @@ class Src:
             self.sources[rel] = {"path": rel, "kind": k, "sha256": None, "digest": "unread"}
             return None
         data = (self.root / rel).read_bytes()
-        self.sources[rel] = {"path": rel, "kind": "file", "mode": "0%o" % (os.lstat(self.root / rel).st_mode & 0o777), "size": len(data),
+        self.sources[rel] = {"path": rel, "kind": "file", "size": len(data),
                              **({"sha256": None, "digest": "structure:" + self._structure(rel, data)} if secret else {"sha256": sha(data)})}
         return data.decode("utf-8", "replace")
 
@@ -504,6 +501,11 @@ def mcp_entries(servers, findings, secret_ok_path):
     return {"schemaVersion": "aibox.managed-entries/v1", "owner": "migration", "mcpServers": sorted(entries, key=lambda x: x["name"])}
 
 
+def file_mode(p):
+    """The export manifest records whether a file is executable, not the umask-dependent bits."""
+    return "0755" if p.stat().st_mode & 0o111 else "0644"
+
+
 def home_path(user):
     return "/root" if user == "root" else f"/home/{user}"
 
@@ -677,6 +679,8 @@ def home_scan(src, home_rel_abs, lock, facts, findings, decisions):
             if rel in gen:
                 same = "sha256:" + gen[rel] == sha(p.read_bytes())
                 info["generated"].append({"path": rel, "state": "unmodified" if same else "modified"})
+    if facts.get("homeStats"):
+        info["files"], info["bytes"] = facts["homeStats"]["files"], facts["homeStats"]["bytes"]
     info["entries"] = sorted(c.name for c in root.iterdir())
     info["sensitive"] = [x for x in (".ssh", ".claude.json", ".claude", ".codex", ".gemini") if x in info["entries"]]
     for g in info["generated"]:
@@ -828,6 +832,7 @@ def plan(root, case):
             findings.append(finding("source_unparsable", "toml", ".aibox-env/state.toml", "v0:.aibox-env/state.toml"))
     if len(names) > LIMITS["environments"]:
         findings.append(finding("plan_too_large", "environments", ".aibox-env", "v0:.aibox-env"))
+        names = []
     safe = {}
     outputs = []
     env_defs = []
@@ -863,14 +868,14 @@ def plan(root, case):
         priv = []
         for sub in ("AGENTS.md", "CLAUDE.md"):
             if src.kind(f".aibox-env/{n}/{sub}") == "file":
-                priv.append({"path": f".aibox-env/{n}/{sub}", "sha256": sha((Path(root) / f".aibox-env/{n}/{sub}").read_bytes()), "mode": "0%o" % ((Path(root) / f".aibox-env/{n}/{sub}").stat().st_mode & 0o777)})
+                priv.append({"path": f".aibox-env/{n}/{sub}", "sha256": sha((Path(root) / f".aibox-env/{n}/{sub}").read_bytes()), "mode": file_mode(Path(root) / f".aibox-env/{n}/{sub}")})
         cdir = Path(root) / f".aibox-env/{n}/context"
         nfiles = 0
         if cdir.is_dir():
             for p in sorted(cdir.rglob("*")):
                 if p.is_file() and not p.is_symlink():
                     nfiles += 1
-                    priv.append({"path": p.relative_to(root).as_posix(), "sha256": sha(p.read_bytes()), "mode": "0%o" % (p.stat().st_mode & 0o777)})
+                    priv.append({"path": p.relative_to(root).as_posix(), "sha256": sha(p.read_bytes()), "mode": file_mode(p)})
         envs.append({"name": n, "safeName": sn, "current": n == cur, "stale": stale, "definition": f".devcontainer/environments/{sn}/devcontainer.json", "snapshotFiles": len(priv)})
         outputs.append({"path": f".devcontainer/environments/{sn}/devcontainer.json", "kind": "definition", "text": text, "rows": ["ENV:.aibox-env/<name>/aibox.toml"]})
         env_defs.append({"environment": n, "destination": f".devcontainer/environments/{sn}/devcontainer.json", "files": priv})

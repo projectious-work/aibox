@@ -1,0 +1,9 @@
+[aibox]
+config_schema = "1.0.0"
+project_name = "mcpname"
+profile = "human-dev"
+base = "debian"
+
+[[mcp.servers]]
+name = "bad name"
+command = "svc"
