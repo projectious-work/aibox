@@ -29,6 +29,11 @@
       "owns": "Composition root of the helper executable aibox-review"
     },
     {
+      "path": "cmd/aibox-sidebar",
+      "role": "entry-helper",
+      "owns": "Composition root of the helper executable aibox-sidebar"
+    },
+    {
       "path": "cmd/aibox-status",
       "role": "entry-helper",
       "owns": "Composition root of the helper executable aibox-status",
@@ -192,6 +197,16 @@
       "owns": "Layered process settings: catalog, files, environment, flags, precedence, authority"
     },
     {
+      "path": "internal/sidebar",
+      "role": "helper-lib",
+      "owns": "Harness status listing, state, metric records, ingest, layout and rendering of aibox-sidebar"
+    },
+    {
+      "path": "internal/sidebar/seam",
+      "role": "domain",
+      "owns": "Replaceable clock, tmux executable and trace of the sidebar helper (test seam, build tag sbtest)"
+    },
+    {
       "path": "internal/terminal/attention",
       "role": "domain",
       "owns": "Attention state model of tmux windows"
@@ -332,6 +347,12 @@
       "source": "cmd/aibox-audio",
       "owner": "audio-bridge",
       "feature": "audio/diagnostics"
+    },
+    {
+      "name": "aibox-sidebar",
+      "source": "cmd/aibox-sidebar",
+      "owner": "harness-sidebar",
+      "feature": "workspace/sidebar"
     }
   ],
   "hostEffects": {
@@ -383,7 +404,8 @@
         "internal/harnessstate",
         "internal/inspection",
         "internal/lifecycle",
-        "internal/settings"
+        "internal/settings",
+        "internal/sidebar"
       ],
       "source": "07; 08"
     },

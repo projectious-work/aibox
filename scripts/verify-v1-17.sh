@@ -50,7 +50,7 @@ for tag in harness-sidebar/v1 harness-sidebar/v2 terminal-workspace/v3 workspace
     exit 1
   fi
 done
-contract_commit="$(git rev-parse "spec/harness-sidebar/v2^{commit}")"
+contract_commit="$(git rev-parse "spec/harness-sidebar/v2^{commit}")"  # standards-v3-paths: keep (a tag name)
 
 # J-SB-01: the checker of this contract (schemas, fixtures, goldens, traceability, v0 blobs, frozen agreement).
 uv run --script scripts/spec/check-sidebar-fixtures.py

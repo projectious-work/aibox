@@ -10,7 +10,7 @@ import (
 	"testing"
 )
 
-const fixtures = "../../spec/harness-sidebar/v1/fixtures"
+const fixtures = "../../docs/specs/harness-sidebar/v1/fixtures"
 
 // load decodes a fixture file with numbers kept as written.
 func load(t *testing.T, rel string) map[string]any {

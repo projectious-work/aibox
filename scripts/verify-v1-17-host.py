@@ -10,7 +10,7 @@ NOT RUN AGAINST A HOST by its author: only `--selftest` has run (stand-in produc
 `--container` names a running container that a human prepared from `aibox up --project examples/customized` (with the Feature
 workspace/sidebar and workspace.sidebar.enabled true); `--container-without` names the one rebuilt without the Feature. The script
 runs only `docker exec` into these and never creates, removes or prunes anything outside its own output directory.
-Evidence: OUT/<journey>.json, valid against spec/harness-sidebar/v1/schemas/host-evidence.schema.json (booleans, versions, integers).
+Evidence: OUT/<journey>.json, valid against docs/specs/harness-sidebar/v1/schemas/host-evidence.schema.json (booleans, versions, integers).
 A check that did not run is a failed result. J-SB-19 is the human-run qualification step: its result is its evidence, not a gate (SB-112).
 Exit status: 0 every selected journey passed (J-SB-19 aside); 1 a journey failed; 2 usage, refusal or infrastructure error.
 """
@@ -40,7 +40,7 @@ from sb17 import lib  # noqa: E402
 from sb17.lib import I, Pty, fx, ref  # noqa: E402
 
 ALL = ["J-SB-18", "J-SB-19", "J-SB-20"]
-SPEC = REPO / "spec/harness-sidebar/v1"
+SPEC = REPO / "docs/specs/harness-sidebar/v1"
 SRC = "claude-statusline"
 
 

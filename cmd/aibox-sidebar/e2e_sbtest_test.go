@@ -601,7 +601,7 @@ func TestIngestFilesAndSecrets(t *testing.T) {
 func TestSnippetKeysAndAttachHook(t *testing.T) {
 	f := newFixture(t, 160, 50, true)
 	win := f.window()
-	snippet, _ := filepath.Abs("../../spec/harness-sidebar/v1/fixtures/snippet/sidebar.tmux.conf")
+	snippet, _ := filepath.Abs("../../docs/specs/harness-sidebar/v1/fixtures/snippet/sidebar.tmux.conf")
 	before := f.tmux("list-keys", "-T", "prefix")
 	f.tmux("source-file", "-q", snippet)
 	after := f.tmux("list-keys", "-T", "prefix")

@@ -65,13 +65,13 @@ def build(root: Path, defect: str = "") -> Path:
     sp = top / "spec"
     link_tree(REPO / "spec", sp, {"harness-sidebar"})
     if defect == "altered-golden":
-        shutil.copytree(REPO / "spec/harness-sidebar", sp / "harness-sidebar")
+        shutil.copytree(REPO / "docs/specs/harness-sidebar", sp / "harness-sidebar")
         g = sp / "harness-sidebar/v1/fixtures/state/cases.golden.json"
         d = json.loads(g.read_text())
         d["working-fresh"]["state"] = "idle"
         g.write_text(json.dumps(d, indent=2) + "\n")
     else:
-        (sp / "harness-sidebar").symlink_to(REPO / "spec/harness-sidebar")
+        (sp / "harness-sidebar").symlink_to(REPO / "docs/specs/harness-sidebar")
     # scripts
     link_tree(REPO / "scripts", top / "scripts", {"build-docs.sh"})
     (top / "scripts/build-docs.sh").write_text("#!/bin/sh\nexit 0\n")
@@ -88,8 +88,8 @@ def build(root: Path, defect: str = "") -> Path:
     if defect == "feature-metadata":
         fj["privileged"] = True
     (f / "devcontainer-feature.json").write_text(json.dumps(fj, indent=2))
-    (f / "pins.json").write_text((REPO / "spec/harness-sidebar/v1/fixtures/delivery/pins.draft.json").read_text())
-    snippet = (REPO / "spec/harness-sidebar/v1/fixtures/snippet/sidebar.tmux.conf").read_text()
+    (f / "pins.json").write_text((REPO / "docs/specs/harness-sidebar/v1/fixtures/delivery/pins.draft.json").read_text())
+    snippet = (REPO / "docs/specs/harness-sidebar/v1/fixtures/snippet/sidebar.tmux.conf").read_text()
     if defect == "snippet-collision":
         snippet += "bind-key -T prefix T run-shell -b \"aibox-sidebar toggle --window '#{window_id}'\"\n"
     (f / "lib/sidebar.tmux.conf").write_text(snippet)
@@ -100,7 +100,7 @@ def build(root: Path, defect: str = "") -> Path:
     link_tree(REPO / "docs-site/content/docs", top / "docs-site/content/docs", {"workspace"})
     link_tree(REPO / "docs-site/content/docs/workspace", top / "docs-site/content/docs/workspace", set())
     d.mkdir(parents=True)
-    req = json.loads((REPO / "spec/harness-sidebar/v1/fixtures/docs/required.json").read_text())["pages"]
+    req = json.loads((REPO / "docs/specs/harness-sidebar/v1/fixtures/docs/required.json").read_text())["pages"]
     harness_lines = "\n".join(f"- {h}: {v['integration']} integration; events that reach the sidebar; metric source {v['metricsSource'] or 'none'}" for h, v in lib.I["harnesses"].items() if v["kind"] == "container")
     extra = ("\nNot delivered: no guide `sidebar`, no session usage figure, the inert settings show-quota and admin-usage are not read.\nA changed setting applies at the next open.\n"
              "v0 had no harness sidebar; its quota polling is not carried over.\nThe key ? shows the keys: j, k, Enter, c, q, r.\nThe full window of the model; a wrapper keeps your command: command -v aibox-sidebar.\n"

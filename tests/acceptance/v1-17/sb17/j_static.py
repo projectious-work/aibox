@@ -172,7 +172,7 @@ def j08(t: T):
         t.check(any(k.endswith("workspace/sidebar") or "workspace/sidebar" in k for k in d.get("features", {})), "features select workspace/sidebar", reqs="SB-106")
         t.check(d.get("customizations", {}).get("aibox", {}).get("workspace", {}).get("sidebar", {}).get("enabled") is True, "workspace.sidebar.enabled is true", reqs="SB-106")
         t.check("docs/workspace/sidebar/" in raw, "a comment names docs/workspace/sidebar/", reqs="SB-106")
-        wc = json.loads((repo / "spec/workspace-customization/v1/schemas/customization.schema.json").read_text())
+        wc = json.loads((repo / "docs/specs/workspace-customization/v1/schemas/customization.schema.json").read_text())
         from .lib import jschema
         t.eq(jschema.validate(d["customizations"]["aibox"], wc, repo)[:3], [], "customizations.aibox is valid against workspace-customization@v1", reqs="SB-106")
         t.note("the terminal and theme journeys on the changed example run with tests/acceptance/v1-11 and v1-12")
@@ -272,7 +272,7 @@ def j10(t: T):
         t.check("send-keys" not in snippet and "pane-died" not in snippet, "no send-keys and no pane-died hook", reqs=["SB-054", "SB-055"])
         t.check(I["tmux"]["hook"]["index"] != 90, "the hook index differs from pane-died[90]", reqs="SB-055")
     with t.case("collisions"):
-        used = ref.used_keys(repo / "spec/terminal-workspace/v3")
+        used = ref.used_keys(repo / "docs/specs/terminal-workspace/v3")
         kc = fx("keys/cases.json")
         for k in kc["bound"]:
             t.check((k["table"], k["key"]) not in used, f"{k['key']} is not in the used set", reqs="SB-054")

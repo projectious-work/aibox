@@ -31,7 +31,7 @@ from tw11 import schema as jschema  # noqa: E402
 from tw11.core import (ABSENT, InfrastructureError, Journey, MissingInput, Result, T, Tools, canon, jeq, new_canary, run,  # noqa: E402,F401
                        run_journey, sha256_bytes, sha256_file, tree_files, write)
 
-SPEC_REL = "spec/harness-sidebar/v1"
+SPEC_REL = "docs/specs/harness-sidebar/v1"
 SPEC_ID = "harness-sidebar@v1"
 NOW = 1796000000
 TMUX_VERSION = "3.5a"

@@ -16,7 +16,7 @@ import sys
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
-SPEC = REPO / "spec/harness-sidebar/v1"
+SPEC = REPO / "docs/specs/harness-sidebar/v1"
 spec = json.loads((SPEC / "interfaces.json").read_text())
 required = json.loads((SPEC / "fixtures/docs/required.json").read_text())["pages"]
 version = spec["delivery"]["feature"]["featureVersion"]

@@ -97,11 +97,11 @@ def j01(t: T):
         for p in sorted((FX / "delivery" / "invalid").glob("*.json")):
             t.check(bool(schema_errors("pins", json.loads(p.read_text()))), f"{p.name} is rejected by the pins schema", reqs="SB-006")
     with t.case("catalog agrees with frozen contracts"):
-        tw = json.loads((repo / "spec/terminal-workspace/v3/interfaces.json").read_text())["attention"]
+        tw = json.loads((repo / "docs/specs/terminal-workspace/v3/interfaces.json").read_text())["attention"]
         for h, v in I["harnesses"].items():
             lvl = tw["integrations"].get(h, {}).get("level", "manual")
             t.check(v["integration"] == lvl, f"integration of {h} equals terminal-workspace@v3 ({lvl})", reqs="SB-027")
-        hs = json.loads((repo / "spec/harness-state/v2/schemas/harness-state.schema.json").read_text())
+        hs = json.loads((repo / "docs/specs/harness-state/v2/schemas/harness-state.schema.json").read_text())
         t.eq(sorted(hs["properties"]["harnesses"]["items"]["properties"]["id"]["enum"]), sorted(I["harnesses"]), "twelve harness identities of harness-state@v2", reqs="SB-090")
         t.eq(sorted(I["sources"]), [SRC], "exactly one source", reqs="SB-037")
         for row_ in I["v0Mapping"]["inventory"]:
