@@ -40,7 +40,9 @@ WORKSPACE_PREVIEW_V1 = REPO / "docs/specs/workspace-preview/v1"
 WORKSPACE_PREVIEW = REPO / "docs/specs/workspace-preview/v2"
 DOCTOR = REPO / "docs/specs/doctor/v1"
 GUIDANCE = REPO / "docs/specs/guidance/v1"
-HARNESS_SIDEBAR = REPO / "docs/specs/harness-sidebar/v1"
+HARNESS_SIDEBAR_V1 = REPO / "docs/specs/harness-sidebar/v1"
+HARNESS_SIDEBAR_V2 = REPO / "docs/specs/harness-sidebar/v2"
+HARNESS_SIDEBAR = HARNESS_SIDEBAR_V2
 WORKSPACE_REVIEW_V1 = REPO / "docs/specs/workspace-review/v1"
 WORKSPACE_REVIEW_V2 = REPO / "docs/specs/workspace-review/v2"
 

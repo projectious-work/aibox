@@ -1,0 +1,604 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/projectious-work/aibox/blob/main/spec/harness-sidebar/v2/schemas/sidebar-snapshot.schema.json",
+  "title": "aibox harness sidebar snapshot (harness-sidebar@v2)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "generatedAt",
+    "collection",
+    "harnesses",
+    "accounts",
+    "hiddenUnknown",
+    "omittedRows"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": "aibox.sidebar-snapshot/v1"
+    },
+    "generatedAt": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$"
+    },
+    "collection": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "ok",
+        "ageSeconds",
+        "stale"
+      ],
+      "properties": {
+        "ok": {
+          "type": "boolean"
+        },
+        "ageSeconds": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000000000000
+        },
+        "stale": {
+          "type": "boolean"
+        }
+      }
+    },
+    "harnesses": {
+      "type": "array",
+      "maxItems": 24,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "paneId",
+          "harness",
+          "label",
+          "integration",
+          "state",
+          "reason",
+          "observedAt",
+          "ageSeconds",
+          "stale",
+          "agent",
+          "message",
+          "metrics"
+        ],
+        "properties": {
+          "paneId": {
+            "type": "string",
+            "pattern": "^%[0-9]+$"
+          },
+          "harness": {
+            "enum": [
+              "claude",
+              "codex",
+              "gemini",
+              "aider",
+              "continue",
+              "cursor",
+              "copilot",
+              "opencode",
+              "hermes",
+              "tau",
+              "vibe",
+              "pi"
+            ]
+          },
+          "label": {
+            "type": "string",
+            "maxLength": 24
+          },
+          "integration": {
+            "enum": [
+              "native",
+              "partial",
+              "manual"
+            ]
+          },
+          "state": {
+            "enum": [
+              "working",
+              "waiting_for_user",
+              "done",
+              "idle",
+              "error",
+              "stopped",
+              "unknown"
+            ]
+          },
+          "reason": {
+            "enum": [
+              "signalled",
+              "signalled_unknown",
+              "stale_working",
+              "no_signal",
+              "signal_invalid",
+              "no_time",
+              "clock_skew",
+              "pane_dead",
+              "process_exited",
+              "exited_with_error"
+            ]
+          },
+          "observedAt": {
+            "oneOf": [
+              {
+                "type": "string",
+                "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "ageSeconds": {
+            "oneOf": [
+              {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 1000000000000
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "stale": {
+            "type": "boolean"
+          },
+          "agent": {
+            "type": "string",
+            "maxLength": 160
+          },
+          "message": {
+            "type": "string",
+            "maxLength": 64
+          },
+          "metrics": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "context",
+              "usage"
+            ],
+            "properties": {
+              "context": {
+                "$ref": "#/$defs/metricContext"
+              },
+              "usage": {
+                "$ref": "#/$defs/metricUsage"
+              }
+            }
+          }
+        }
+      }
+    },
+    "accounts": {
+      "type": "array",
+      "maxItems": 12,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "harness",
+          "fiveHour",
+          "weekly"
+        ],
+        "properties": {
+          "harness": {
+            "enum": [
+              "claude",
+              "codex",
+              "gemini",
+              "aider",
+              "continue",
+              "cursor",
+              "copilot",
+              "opencode",
+              "hermes",
+              "tau",
+              "vibe",
+              "pi"
+            ]
+          },
+          "fiveHour": {
+            "$ref": "#/$defs/metricAllowance"
+          },
+          "weekly": {
+            "$ref": "#/$defs/metricAllowance"
+          }
+        }
+      }
+    },
+    "hiddenUnknown": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 1000000000000
+    },
+    "setup": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "enabled",
+        "terminalFeature",
+        "snippetIncluded",
+        "keysBound",
+        "sources"
+      ],
+      "properties": {
+        "enabled": {
+          "type": "boolean"
+        },
+        "terminalFeature": {
+          "type": "boolean"
+        },
+        "snippetIncluded": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "keysBound": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "sources": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "qualified"
+            ],
+            "properties": {
+              "id": {
+                "enum": [
+                  "claude-statusline"
+                ]
+              },
+              "qualified": {
+                "type": "boolean"
+              }
+            }
+          }
+        }
+      }
+    },
+    "omittedRows": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 1000000
+    }
+  },
+  "$defs": {
+    "metricContext": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "status",
+            "value",
+            "source",
+            "observedAt",
+            "ageSeconds",
+            "stale",
+            "reason"
+          ],
+          "properties": {
+            "status": {
+              "const": "available"
+            },
+            "value": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "usedTokens",
+                "windowTokens",
+                "usedPercent"
+              ],
+              "properties": {
+                "usedTokens": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 1000000000000
+                },
+                "windowTokens": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 1000000000000
+                },
+                "usedPercent": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 100
+                }
+              }
+            },
+            "source": {
+              "enum": [
+                "claude-statusline"
+              ]
+            },
+            "observedAt": {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$"
+            },
+            "ageSeconds": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 1000000000000
+            },
+            "stale": {
+              "type": "boolean"
+            },
+            "reason": {
+              "type": "null"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "status",
+            "reason",
+            "source",
+            "observedAt",
+            "ageSeconds",
+            "stale"
+          ],
+          "properties": {
+            "status": {
+              "const": "unavailable"
+            },
+            "reason": {
+              "enum": [
+                "no_source",
+                "source_not_qualified",
+                "not_configured",
+                "not_provided",
+                "invalid_record",
+                "clock_skew",
+                "expired",
+                "window_reset",
+                "version_not_qualified"
+              ]
+            },
+            "source": {
+              "enum": [
+                "claude-statusline",
+                null
+              ]
+            },
+            "observedAt": {
+              "type": "null"
+            },
+            "ageSeconds": {
+              "type": "null"
+            },
+            "stale": {
+              "const": false
+            }
+          }
+        }
+      ]
+    },
+    "metricUsage": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "status",
+            "value",
+            "source",
+            "observedAt",
+            "ageSeconds",
+            "stale",
+            "reason"
+          ],
+          "properties": {
+            "status": {
+              "const": "available"
+            },
+            "value": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "totalTokens"
+              ],
+              "properties": {
+                "totalTokens": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 1000000000000
+                }
+              }
+            },
+            "source": {
+              "enum": [
+                "claude-statusline"
+              ]
+            },
+            "observedAt": {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$"
+            },
+            "ageSeconds": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 1000000000000
+            },
+            "stale": {
+              "type": "boolean"
+            },
+            "reason": {
+              "type": "null"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "status",
+            "reason",
+            "source",
+            "observedAt",
+            "ageSeconds",
+            "stale"
+          ],
+          "properties": {
+            "status": {
+              "const": "unavailable"
+            },
+            "reason": {
+              "enum": [
+                "no_source",
+                "source_not_qualified",
+                "not_configured",
+                "not_provided",
+                "invalid_record",
+                "clock_skew",
+                "expired",
+                "window_reset",
+                "version_not_qualified"
+              ]
+            },
+            "source": {
+              "enum": [
+                "claude-statusline",
+                null
+              ]
+            },
+            "observedAt": {
+              "type": "null"
+            },
+            "ageSeconds": {
+              "type": "null"
+            },
+            "stale": {
+              "const": false
+            }
+          }
+        }
+      ]
+    },
+    "metricAllowance": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "status",
+            "value",
+            "source",
+            "observedAt",
+            "ageSeconds",
+            "stale",
+            "reason"
+          ],
+          "properties": {
+            "status": {
+              "const": "available"
+            },
+            "value": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "usedPercent",
+                "resetsAt",
+                "resetsInSeconds"
+              ],
+              "properties": {
+                "usedPercent": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 100
+                },
+                "resetsAt": {
+                  "type": "string",
+                  "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$"
+                },
+                "resetsInSeconds": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 1000000000000
+                }
+              }
+            },
+            "source": {
+              "enum": [
+                "claude-statusline"
+              ]
+            },
+            "observedAt": {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$"
+            },
+            "ageSeconds": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 1000000000000
+            },
+            "stale": {
+              "type": "boolean"
+            },
+            "reason": {
+              "type": "null"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "status",
+            "reason",
+            "source",
+            "observedAt",
+            "ageSeconds",
+            "stale"
+          ],
+          "properties": {
+            "status": {
+              "const": "unavailable"
+            },
+            "reason": {
+              "enum": [
+                "no_source",
+                "source_not_qualified",
+                "not_configured",
+                "not_provided",
+                "invalid_record",
+                "clock_skew",
+                "expired",
+                "window_reset",
+                "version_not_qualified"
+              ]
+            },
+            "source": {
+              "enum": [
+                "claude-statusline",
+                null
+              ]
+            },
+            "observedAt": {
+              "type": "null"
+            },
+            "ageSeconds": {
+              "type": "null"
+            },
+            "stale": {
+              "const": false
+            }
+          }
+        }
+      ]
+    }
+  }
+}

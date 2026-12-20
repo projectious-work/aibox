@@ -1,0 +1,47 @@
+{
+  "description": "Keys that the snippet binds, in the table prefix (SB-054). Each must be absent from the used set computed from terminal-workspace@v3 fixtures; the negatives must be present.",
+  "bound": [
+    {
+      "table": "prefix",
+      "key": "S"
+    },
+    {
+      "table": "prefix",
+      "key": "e"
+    }
+  ],
+  "negatives": [
+    {
+      "table": "prefix",
+      "key": "Up"
+    },
+    {
+      "table": "prefix",
+      "key": "Down"
+    },
+    {
+      "table": "prefix",
+      "key": "C-Up"
+    },
+    {
+      "table": "prefix",
+      "key": "s"
+    },
+    {
+      "table": "prefix",
+      "key": "L"
+    },
+    {
+      "table": "prefix",
+      "key": "T"
+    },
+    {
+      "table": "prefix",
+      "key": "g"
+    },
+    {
+      "table": "prefix",
+      "key": "E"
+    }
+  ]
+}

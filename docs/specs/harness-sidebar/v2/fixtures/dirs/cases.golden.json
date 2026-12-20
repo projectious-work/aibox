@@ -1,0 +1,32 @@
+{
+  "home-only": {
+    "state": "/home/u/.local/state"
+  },
+  "xdg-absolute": {
+    "state": "/var/state"
+  },
+  "xdg-absolute-no-home": {
+    "state": "/var/state"
+  },
+  "xdg-relative-home": {
+    "state": "/home/u/.local/state"
+  },
+  "xdg-empty-home": {
+    "state": "/home/u/.local/state"
+  },
+  "home-unset": {
+    "refused": "invalid_input"
+  },
+  "home-empty": {
+    "refused": "invalid_input"
+  },
+  "home-relative": {
+    "refused": "invalid_input"
+  },
+  "home-relative-xdg-relative": {
+    "refused": "invalid_input"
+  },
+  "home-root": {
+    "state": "/.local/state"
+  }
+}

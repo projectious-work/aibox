@@ -1,0 +1,15 @@
+{
+  "description": "tmux.argumentRule: the argument as written for a value of the user (golden) and what tmux 3.5a reads from it (proved by check-sidebar-fixtures.py where tmux is present).",
+  "values": [
+    "x",
+    "x;",
+    ";",
+    "x;y",
+    "a\\;",
+    "a\\",
+    "",
+    "-x;",
+    "NO_COLOR=1;",
+    "/path/with;/dir;"
+  ]
+}
