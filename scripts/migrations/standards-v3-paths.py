@@ -38,7 +38,8 @@ RULES
      it is never rewritten, it is reported, and `--check` fails on it. Fix it
      by hand with scripts/lib/frozen-spec.sh, which compares the content of
      the version directory in the tag with docs/specs/ in HEAD.
- R5  A line containing `standards-v3-paths: keep` is left alone. It marks
+ R5  A line containing `standards-v3-paths: keep`, or a call of
+     `frozen_spec_unchanged` (its first argument is a tag), is left alone. It marks
      the places that must name a path as FROZEN text (frozen versions contain
      old paths and are byte-identical, so the checks that read them keep the
      old string).
@@ -139,7 +140,7 @@ VAR_DEVNOTES = re.compile(r"(\$\{\w+\}/|\$\w+/)dev-notes/")  # "${ROOT}/dev-note
 def fix_text(text: str, ambiguous: list, rel: str) -> str:
     out = []
     for n, line in enumerate(text.split("\n"), 1):
-        if "standards-v3-paths: keep" in line:
+        if "standards-v3-paths: keep" in line or "frozen_spec_unchanged " in line:
             out.append(line)
             continue
         if GIT_CMD.search(line) and re.search(r"(?<![\w./-])spec/" + SLUG + r"/v\d", line):

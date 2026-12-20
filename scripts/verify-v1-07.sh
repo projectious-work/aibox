@@ -41,7 +41,7 @@ frozen_spec_unchanged "$contract_tag" credential-transfer/v2 || exit 1
 
 # credential-transfer@v1 stays frozen too.
 (cd docs/specs/credential-transfer/v1 && sha256sum --quiet -c FREEZE.sha256)
-frozen_spec_unchanged docs/specs/credential-transfer/v1 credential-transfer/v1 || exit 1
+frozen_spec_unchanged spec/credential-transfer/v1 credential-transfer/v1 || exit 1
 
 unformatted="$(gofmt -l cmd internal)"
 if [[ -n "$unformatted" ]]; then
