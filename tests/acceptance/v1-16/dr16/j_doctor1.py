@@ -351,13 +351,17 @@ def j07(ctx: Ctx):
     doc, prob = parse_envelope(rj.out)
     check_envelope(ctx, "json", doc, prob, case, rj)
     ctx.eq(rj.exit, 2, "json: exit 2")
-    ctx.check("findings" not in rj.err and '"observedAt"' not in rj.err, "findings never appear on standard error")
+    # the event doctor.finished carries the counts failed, findings (a number), complete and exit (operator-interface@v4 logging.events)
+    err_wo_counts = re.sub(r"\bfindings=\d+|\"findings\":\s*\"?\d+\"?", "", rj.err)
+    gold07 = [f for f in C.golden("c06-demo-fault")["data"]["findings"]]
+    ctx.check("findings" not in err_wo_counts and '"observedAt"' not in rj.err and not any(f["message"] in rj.err for f in gold07 if f["message"] != "[ok] The check found no problem."),
+              "findings never appear on standard error")
     ry = box.aibox(case_argv(box, case, real, "r1", "yaml"), env=env)
     ctx.eq(ry.exit, 2, "yaml: exit 2")
     if doc:
-        top = [m.group(1) for m in re.finditer(r"^([A-Za-z]+):", ry.out, re.M)]
+        top = [m.group(1) for m in re.finditer(r'^"?([A-Za-z]+)"?:', ry.out, re.M)]
         ctx.eq(sorted(set(top)), sorted(doc.keys()), "yaml: the top-level members equal the JSON envelope members")
-        ctx.eq(len(re.findall(r"^\s*-?\s*code:", ry.out, re.M)), len(doc["data"]["findings"]), "yaml: one code line per finding")
+        ctx.eq(len(re.findall(r'^\s*-?\s*"?code"?:', ry.out, re.M)), len(doc["data"]["findings"]), "yaml: one code line per finding")
     ctx.check(ry.out.count("\n") > 3 and not ry.out.lstrip().startswith("{"), "yaml: not JSON")
     rh = box.aibox(case_argv(box, case, real, "r1", "human"), env=env)
     ctx.eq(rh.exit, 2, "human: exit 2")
@@ -369,13 +373,15 @@ def j07(ctx: Ctx):
     ctx.check(rh.out.find(fails[0]["code"]) >= 0 and "passed" in rh.out.lower(), "human: counts the passed findings")
     # an unwritable log sink: the warning and nothing else changes
     logf = os.path.join(box.base, "no/such/dir/x.log")
-    os.makedirs(os.path.join(box.base, "ro"), exist_ok=True)
-    os.chmod(os.path.join(box.base, "ro"), 0o500)
-    for target in (os.path.join(box.base, "ro", "x.log"),):
+    # the sink lies inside logging.fileSink.permittedRoot (${XDG_STATE_HOME:-$HOME/.local/state}/aibox/logs, LOG-014): a path outside it is path_escape, not a degraded sink
+    ro = os.path.join(box.state, "aibox", "logs")
+    os.makedirs(ro, exist_ok=True)
+    os.chmod(ro, 0o500)
+    for target in (os.path.join(ro, "x.log"),):
         rw = box.aibox(case_argv(box, case, real, "r1", "json") + ["--log-file", target], env=env)
         d2, p2 = parse_envelope(rw.out)
         if ctx.check(d2 is not None, "unwritable sink: still one envelope", (p2, rw.err[:200])):
             ctx.eq(rw.exit, 2, "unwritable sink: exit unchanged")
             ctx.check("log_sink_degraded" in (d2.get("warnings") or []), "unwritable sink: the warning log_sink_degraded", d2.get("warnings"))
             ctx.check(d2.get("data") == doc.get("data") if doc else False, "unwritable sink: data unchanged")
-    os.chmod(os.path.join(box.base, "ro"), 0o700)
+    os.chmod(ro, 0o700)

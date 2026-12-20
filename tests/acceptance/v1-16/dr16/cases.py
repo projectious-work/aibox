@@ -84,9 +84,14 @@ def realize(box: Box, case: dict, ctx: Ctx, canary: str) -> Realized:
         (cg / "memory.current").write_text(f"{c['memoryMiB'] * 1048576}\n")
         (cg / "memory.events").write_text(f"low 0\nhigh 0\nmax 0\noom 0\noom_kill {c['oomKills']}\n")
         (cg / "pids.current").write_text(f"{c['processes']}\n")
-    if "generationCurrent" in f:
-        r.skips.append("generationCurrent: the generation of terminal-workspace@v2 has no stated file form (READINGS DR-R5)")
-        r.relax.add("workspace.refresh-pending")
+    if f.get("generationCurrent"):
+        # terminal-workspace@v2 TW-010/TW-011: $XDG_CONFIG_HOME/aibox/generated/<12 hex>/manifest.json, selected by the symbolic link generated/current
+        gen = Path(box.home, ".config/aibox/generated")
+        (gen / "0123456789ab").mkdir(parents=True, exist_ok=True)
+        (gen / "0123456789ab/manifest.json").write_text(json.dumps({
+            "schemaVersion": "aibox.generation-manifest/v1", "generationId": "0123456789ab", "inputDigest": "sha256:" + "0" * 64, "distributionVersion": "1.0.0",
+            "files": [{"path": "tmux/tmux.conf", "owner": "aibox", "mode": "0644", "sourceSha256": "0" * 64, "outputSha256": "0" * 64}]}))
+        os.symlink("0123456789ab", gen / "current")
     if f.get("harnessFindings"):
         r.skips.append("harnessFindings: the harness-state@v2 input that produces each code is not named by the case (READINGS DR-R6)")
         r.relax.add("harness.")
@@ -229,9 +234,20 @@ def _relaxed(code: str, reason_text: str, relax: set) -> bool:
 def compare_findings(actual: list, golden: list, relax: set) -> list[str]:
     """Differences between the findings of a run and the golden, in order. A relaxed code is compared by code, severity, order only."""
     diffs = []
+    # A finding relaxed as code/reason has a subject that the suite cannot realize (READINGS DR-S2): its place in the order of one code depends on
+    # the path (findings.order), so such findings are compared apart, by code, status and reason, and the others in order.
+    def apart(f):
+        return any("/" in x and f"{f['code']}/{(f.get('message') or '').split(']')[0].lstrip('[')}" == x for x in relax)
+    key = lambda f: (f["code"], f["status"], (f.get("message") or "").split("]")[0])
+    ra, rg = [f for f in actual if apart(f)], [f for f in golden if apart(f)]
+    if ra or rg:
+        if sorted(map(key, ra)) != sorted(map(key, rg)):
+            diffs.append(f"findings with an unrealizable subject differ: run {sorted(map(key, ra))} golden {sorted(map(key, rg))}")
+        actual, golden = [f for f in actual if not apart(f)], [f for f in golden if not apart(f)]
     if [f["code"] for f in actual] != [f["code"] for f in golden]:
         a, g = [f["code"] for f in actual], [f["code"] for f in golden]
-        diffs.append(f"finding order or set differs: only in run {sorted(set(a) - set(g))[:5]}, only in golden {sorted(set(g) - set(a))[:5]}, first different position {next((i for i, (x, y) in enumerate(zip(a, g)) if x != y), min(len(a), len(g)))}")
+        _p = next((i for i, (x, y) in enumerate(zip(a, g)) if x != y), min(len(a), len(g)))
+        diffs.append(f"finding order or set differs: only in run {sorted(set(a) - set(g))[:5]}, only in golden {sorted(set(g) - set(a))[:5]}, first different position {next((i for i, (x, y) in enumerate(zip(a, g)) if x != y), min(len(a), len(g)))}; run {a[max(0, _p - 1):_p + 4]} (length {len(a)}); golden {g[max(0, _p - 1):_p + 4]} (length {len(g)})")
         return diffs
     for i, (a, g) in enumerate(zip(actual, golden)):
         reason = (g.get("message") or "").split("]")[0].lstrip("[")

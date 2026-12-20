@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 import re
 from pathlib import Path
 
@@ -44,14 +45,23 @@ def knowledge(ctx, name="gd"):
     return box, s
 
 
+def guide_pages() -> set:
+    """The relative link targets of a guide page that resolve (GD-025: `link_broken` is a relative link that does not resolve): the sibling pages by name and
+    every other page of the documentation tree as a path relative to the guides directory."""
+    gd = C.REPO / "docs-site/content/docs/guides"
+    root = C.REPO / "docs-site/content/docs"
+    if not gd.is_dir():
+        return set()
+    return {os.path.relpath(p, gd) for p in root.rglob("*.md")}
+
+
 def lint_ctx(guide_id=None, pages=None):
     gram = json.loads((C.GUI / "fixtures/guides/grammar.json").read_text())
     uris = json.loads((C.GUI / "fixtures/guides/uris.json").read_text())
     prof_path = C.REPO / "docs-site/guide-lint.json"
     prof = json.loads(prof_path.read_text()) if prof_path.exists() else json.loads((C.GUI / "fixtures/guides/profile.json").read_text())
     if pages is None:
-        gd = C.REPO / "docs-site/content/docs/guides"
-        pages = {p.name for p in gd.glob("*.md")} if gd.is_dir() else set()
+        pages = guide_pages()
     return {"id": guide_id, "grammar": gram, "uris": set(uris) if isinstance(uris, list) else uris, "pages": pages, "profile": prof}
 
 

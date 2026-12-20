@@ -63,6 +63,33 @@ input is missing fails with "missing input" (never a pass). Journeys that need t
   fake engine, the lifecycle policy, the `tw:` scenarios or the V1-09 test seams (name collision, oversize `get_guide`, panicking `get_template`, fixture store) are recorded as skipped checks
   and are proved by `tests/acceptance/v1-09` and `tests/acceptance/v1-11` re-pointed to operator-interface@v4 ("no journey is new").
 
+
+## Integration of V1-16 (first run against the implementation)
+
+The suite and the implementation were written independently from the frozen specifications. The first run in the gate image (production build and `drtest` build) passed 22 of 41 journeys;
+the triage by the integration owner is in `reviews/v116-int1-triage.md`. Corrections of the suite (class b, each names the requirement that decides it) and the defects of the specifications
+that the suite keeps visible as failing checks (class c):
+
+Corrections of the suite
+- **IN-1 (layout, J-OI-07, J-OI-27, stand-in).** `operator-interface@v4 interfaces.json` `store.shipped.schemas` names its files with the layout of its freeze (`spec/<slug>/...`); the checkout has `docs/specs/<slug>/...`. `contract.frozen_path` maps the frozen name. A frozen file is not edited (see proposal OI-S4).
+- **IN-2 (generation, c02, J-DR-04).** The file form of the generation that DR-077 needs is stated by terminal-workspace@v2 TW-010 and TW-011 (`$XDG_CONFIG_HOME/aibox/generated/<12 hex>/manifest.json`, selected by the link `generated/current`); the suite realizes `generationCurrent` that way and no longer relaxes `workspace.refresh-pending` (DR-S5 is reduced to: the probe list of doctor@v1 does not name that file).
+- **IN-3 (registry fake, c24, c25).** A registry that is asked for a manifest by digest answers with that digest. The fake answered the `integrity` member of the lock entry, which differs from the digest of the reference in the fixture lock of `projects/ok`, so the digest-pinned Feature `hugo` appeared changed. The golden (hugo is not a finding of c24 and c25) decides.
+- **IN-4 (order of findings with an unrealizable subject, c23).** DR-023 and `findings.order` put a finding by code, then path. The `unknown` credential source has a path that the suite cannot realize (DR-S2), so such findings are compared apart by code, status and reason, and the others in order.
+- **IN-5 (J-DR-07).** The event `doctor.finished` has the field `findings` (operator-interface@v4 `logging.events`); the check for findings on standard error removes the count and looks for finding text. YAML keys may be quoted. The unwritable sink lies inside `logging.fileSink.permittedRoot` (LOG-014; a path outside it is `path_escape`, not a degraded sink).
+- **IN-6 (J-DR-08, J-DR-16).** MCP `isError` is optional and absent means false. Only packages outside `tests/` count as adapters that import the MCP SDK (DR-005).
+- **IN-7 (J-DR-10 duplicate_key).** The two values of the duplicated key are valid (`nord`, `dracula`); otherwise `failureOrder` (document order) reports the first, invalid value before the duplicate.
+- **IN-8 (J-DR-17).** A section of a page is a heading with an explicit anchor `{#id}` or the slug of its text.
+- **IN-9 (J-GD-03, J-GD-07, link_broken).** GD-025: a relative link is broken where it does not resolve; the oracle `guidance_reference.lint` takes the set of resolvable targets, which the suite now builds from the documentation tree (it held only the sibling pages).
+- **IN-10 (J-GD-05).** `resources.md` names a guide by id or by its resource URI.
+- **IN-11 (J-GD-07 operations).** The envelope of `read_logs` is validated with the schema of operator-interface@v4 (its description: it supersedes the closed payload of operation-core@v1).
+- **IN-12 (J-GD-21).** The live exemplar adapted to 99.0.0 lists that version; the project selects it for the copy.
+
+Defects of the specifications that stay as failing checks (class c; proposals in the triage file)
+- **D-1** c16 (J-DR-03): `selectedFeatureIds` `[]` against a project that selects two Features.
+- **DR-S8** c23 (J-DR-03, J-DR-11): the interrupted record has the state `running`, which is not a state of `operation-record.schema.json`.
+- **GD-S5** J-GD-20 variant `manifest-not-edited`: `recipe.golden.json` expects no `feature.manifest` finding, doctor@v1 reports `id_mismatch` for a manifest whose id differs from the directory.
+- **OI-S3** J-OI-05: the product resource and `_meta.sourceDigest`.
+
 ## Operator-interface@v4 journeys that did not change, and the suite that proves them
 
 J-OI-01 (mechanical change only), J-OI-03, 06, 10, 12 to 22, 24, 28 to 36: unchanged; proved by `tests/acceptance/v1-09` (and the host journeys J-OI-30 to J-OI-36 by `scripts/verify-v1-09-host.py`

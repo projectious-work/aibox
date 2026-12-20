@@ -34,7 +34,8 @@ def list_registry(ctx, box, context):
 def call(s, name, args, timeout=60):
     r = s.call_tool(name, args, timeout)
     res = r.get("result") or {}
-    return {"isError": res.get("isError"), "structured": structured(r), "raw": r, "content": res.get("content")}
+    # MCP CallToolResult: isError is optional and absent means false
+    return {"isError": res.get("isError") is True, "structured": structured(r), "raw": r, "content": res.get("content")}
 
 
 def read(s, uri):

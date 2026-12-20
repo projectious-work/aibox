@@ -110,7 +110,7 @@ def j08(ctx: Ctx):
         r = run([ctx.t.go, "list", "-f", "{{.ImportPath}} {{join .Imports \" \"}}", "./..."], env={**os.environ, "GOFLAGS": "-mod=mod"}, cwd=str(C.REPO), timeout=240)
         if r.exit == 0:
             pk = {l.split(" ")[0]: l.split(" ")[1:] for l in r.out.splitlines() if l.strip()}
-            sdk = [p for p, imp in pk.items() if any("modelcontextprotocol/go-sdk" in i for i in imp)]
+            sdk = [p for p, imp in pk.items() if any("modelcontextprotocol/go-sdk" in i for i in imp) and "/tests/" not in p]  # product packages; test clients of the suites are no adapter
             ctx.check(all("mcp" in p for p in sdk), "only packages of the MCP adapter import the MCP SDK", [p for p in sdk if "mcp" not in p])
             mc = [p for p in pk if "/mcp" in p]
             ctx.check(not [(p, i) for p in mc for i in pk[p] if re.search(r"/(cli|cmd/aibox)$", i)], "the MCP adapter does not import the CLI adapter (READINGS DR-R8)")
@@ -171,7 +171,7 @@ SETTINGS_VARIANTS = [
     ("unknown_key", "user", lambda b: _user(b, json.dumps({"schemaVersion": "1", "bogusSection": {"x": 1}})), None),
     ("null_value", "user", lambda b: _user(b, json.dumps({"schemaVersion": "1", "workspace": {"theme": None}})), None),
     ("invalid_value", "user", lambda b: _user(b, json.dumps({"schemaVersion": "1", "workspace": {"theme": 12345}})), None),
-    ("duplicate_key", "user", lambda b: _user(b, '{"schemaVersion":"1","workspace":{"theme":"a","theme":"b"}}'), None),
+    ("duplicate_key", "user", lambda b: _user(b, '{"schemaVersion":"1","workspace":{"theme":"nord","theme":"dracula"}}'), None),
     ("unauthorized_source", "environment", None, {"AIBOX_LOGGING__ROTATION_MIB": "5"}),
     ("unknown_environment_name", "environment", None, {"AIBOX_BOGUS_NAME_X": "1"}),
 ]
@@ -281,7 +281,8 @@ def j11(ctx: Ctx):
     box, case, real, res, doc = out["c23-operator-drift-records-credentials"]
     if doc:
         fs = doc["data"]["findings"]
-        ctx.check([f["status"] for f in fs if f["code"] == "credential.source"] == ["failed", "failed", "unavailable"], "c23: the three credential states (missing, unreadable, unknown)", [(f["status"], f["message"][:30]) for f in fs if f["code"] == "credential.source"])
+        # the place of the `unknown` source in the order depends on its path, which the suite cannot realize (READINGS DR-S2): the states are compared as a set
+        ctx.check(sorted(f["status"] for f in fs if f["code"] == "credential.source") == ["failed", "failed", "unavailable"], "c23: the three credential states (missing, unreadable, unknown)", [(f["status"], f["message"][:30]) for f in fs if f["code"] == "credential.source"])
         ctx.check(any(f["code"] == "operation.records" and f["status"] == "failed" and "op-1" in f["message"] for f in fs), "c23: the interrupted operation op-1 is named")
 
 
@@ -565,7 +566,9 @@ def j17(ctx: Ctx):
         if ctx.check(p.is_file(), f"page {pg['path']} exists"):
             pages[pg["path"]] = p.read_text()
             slug = lambda h: re.sub(r"-+", "-", re.sub(r"[^a-z0-9]+", "-", h.lower())).strip("-")
-            heads = {slug(h) for h in re.findall(r"^#{2,3} (.+)$", pages[pg["path"]], re.M)}
+            # a section is a heading with an explicit anchor `{#id}` (Hugo attribute) or the slug of its text
+            heads = {(re.search(r"\{#([A-Za-z0-9_-]+)\}\s*$", h).group(1) if re.search(r"\{#([A-Za-z0-9_-]+)\}\s*$", h) else slug(h))
+                     for h in re.findall(r"^#{2,3} (.+)$", pages[pg["path"]], re.M)}
             for s in pg["sections"]:
                 ctx.check(s in heads, f"{pg['path']}: section {s} exists", sorted(heads)[:8])
     gdp = C.REPO / "docs-site/content/docs/guides/doctor.md"

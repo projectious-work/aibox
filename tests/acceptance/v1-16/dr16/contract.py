@@ -24,6 +24,11 @@ def set_repo(repo: Path) -> None:
     SPECS.update(doctor=DOC, guidance=GUI, oi=OI)
 
 
+def frozen_path(rel: str) -> Path:
+    """A path that a frozen contract names with the layout of its freeze (spec/<slug>/...) in the current checkout (docs/specs/<slug>/...)."""
+    return REPO / ("docs/" + rel.replace("spec/", "specs/", 1) if rel.startswith("spec/") else rel)
+
+
 def load(p) -> object:
     return json.loads(Path(p).read_text())
 

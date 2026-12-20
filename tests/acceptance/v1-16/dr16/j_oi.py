@@ -112,7 +112,9 @@ def oi05(ctx: Ctx):
         s.close()
     box, s = gd.knowledge(ctx, "oi05b")
     r, c = gd.read_text(s, "aibox://product/v1")
-    ctx.check(c is not None and c["mimeType"] == "application/json" and all(k in (c.get("_meta") or {}) for k in ("productVersion", "storeVersion", "sourceDigest")), "the product resource: media type and _meta")
+    ctx.check(c is not None and c["mimeType"] == "application/json" and all(k in (c.get("_meta") or {}) for k in ("productVersion", "storeVersion")), "the product resource: media type and _meta productVersion and storeVersion")
+    # SPEC DEFECT OI-S3: `read._meta` lists productVersion, storeVersion and sourceDigest without saying which reads carry them; the product resource has no source file to digest.
+    ctx.check(c is not None and "sourceDigest" in (c.get("_meta") or {}), "the product resource: _meta sourceDigest (SPEC DEFECT OI-S3: the contract does not say that the product resource has one)")
     for u, mt in (("aibox://guides/v1/index", "application/json"), ("aibox://templates/v1/index", "application/json"), ("aibox://guides/v1/start", "text/markdown")):
         r, c = gd.read_text(s, u)
         ctx.check(c is not None and c["mimeType"] == mt, f"{u}: media type {mt}", c and c.get("mimeType"))
@@ -147,7 +149,7 @@ def oi07(ctx: Ctx):
             ctx.check(len(c["text"].encode()) <= 16384, f"{g['id']}: within the size limit")
     for sname, rel in shipped["schemas"].items():
         r, c = gd.read_text(s, f"aibox://schemas/v1/{sname}")
-        ctx.check(c is not None and c["text"].encode() == (C.REPO / rel).read_bytes(), f"schema {sname}: the copy equals its file byte for byte")
+        ctx.check(c is not None and c["text"].encode() == C.frozen_path(rel).read_bytes(), f"schema {sname}: the copy equals its file byte for byte")
     s.close()
     ctx.check(not [p for p in ("interfaces/lifecycle.md",) if p in json.dumps(shipped)], "the interface pages and the lifecycle page are not guide sources")
 
@@ -284,9 +286,9 @@ def oi27(ctx: Ctx):
     ctx.check(all(r["mimeType"] == "application/schema+json" for r in sch), "the media type is application/schema+json")
     for n, rel in shipped.items():
         r, c = gd.read_text(s, f"aibox://schemas/v1/{n}")
-        ctx.check(c is not None and c["text"].encode() == (C.REPO / rel).read_bytes() and len(c["text"].encode()) <= 65536, f"{n}: verbatim and at most 65536 bytes")
+        ctx.check(c is not None and c["text"].encode() == C.frozen_path(rel).read_bytes() and len(c["text"].encode()) <= 65536, f"{n}: verbatim and at most 65536 bytes")
         m = (c or {}).get("_meta") or {}
-        ctx.eq(m.get("sourceDigest") or m.get("digest"), gd.sha((C.REPO / rel).read_bytes()), f"{n}: _meta digest of the bytes")
+        ctx.eq(m.get("sourceDigest") or m.get("digest"), gd.sha(C.frozen_path(rel).read_bytes()), f"{n}: _meta digest of the bytes")
     tpl = s.request("resources/templates/list", {}).get("result", {}).get("resourceTemplates", [])
     ctx.eq(sorted(t["uriTemplate"] for t in tpl), ["aibox://guides/v1/{topic}", "aibox://schemas/v1/{name}", "aibox://templates/v1/{template}"], "the three resource templates")
     for u, code, dc in (("aibox://schemas/v1/no-such-name", -32002, "unknown_schema"), ("aibox://schemas/v1/index", -32602, "invalid_input"), ("aibox://schemas/v2/sample", -32002, "unknown_version")):

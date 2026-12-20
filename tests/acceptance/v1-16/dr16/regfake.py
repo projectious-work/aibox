@@ -53,6 +53,9 @@ class Registry:
                     time.sleep(8)
                 body = b"{}" if st != "large" else b"x" * (1 << 20)
                 dg = reg.digests.get(path, "sha256:" + "0" * 64)
+                asked = self.path.split("/manifests/")[-1]
+                if asked.startswith("sha256:"):
+                    dg = asked  # a registry answers a request by digest with that digest (an unchanged digest-pinned reference)
                 if st == "changed":
                     dg = "sha256:" + "d" * 64
                 self.send_response(200)

@@ -38,7 +38,7 @@ def build_store(repo: Path):
             files.append({"path": p.relative_to(root).as_posix(), "bytes": p.stat().st_size, "sha256": sha(p.read_bytes()), "text": p.read_text()})
         templates[t["id"]] = {**t, "files": files, "sourceDigest": sha(json.dumps([[f["path"], f["sha256"]] for f in files]).encode())}
     for n, rel in oi["store"]["shipped"]["schemas"].items():
-        schemas[n] = (repo / rel).read_bytes()
+        schemas[n] = (repo / ("docs/" + rel.replace("spec/", "specs/", 1) if rel.startswith("spec/") else rel)).read_bytes()  # the frozen file names the layout of its freeze
     return guides, templates, schemas
 
 

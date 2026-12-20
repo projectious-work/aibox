@@ -26,7 +26,7 @@ def fxdir():
 @journey("J-GD-06")
 def g06(ctx: Ctx):
     gold = json.loads((fxdir() / "guides/lint.golden.json").read_text())
-    pages = {p.name for p in (C.REPO / "docs-site/content/docs/guides").glob("*.md")} if (C.REPO / "docs-site/content/docs/guides").is_dir() else set()
+    pages = gd.guide_pages()
     base = gd.lint_ctx(None, pages)
     for key, want in gold.items():
         name = key.split(" ")[0]
@@ -82,7 +82,7 @@ def example_exit(fm, line):
 def g07(ctx: Ctx):
     cat = gd.catalog()
     gram = json.loads((fxdir() / "guides/grammar.json").read_text())
-    pages = {p.name for p in (C.REPO / "docs-site/content/docs/guides").glob("*.md")}
+    pages = gd.guide_pages()
     n = ran = 0
     for g in cat["guides"]:
         p = C.REPO / g["source"]
@@ -299,6 +299,11 @@ def g21(ctx: Ctx):
         d = Path(b.root, ".devcontainer/features/k9s-copy")
         shutil.rmtree(d)
         shutil.copytree(out / "tree", d)
+        # the project selects the version of the fixture copy (0.50.0); the live exemplar adapted to 99.0.0 lists that version instead (GD-R2)
+        dj = Path(b.root, ".devcontainer/devcontainer.json")
+        txt = dj.read_text()
+        key = txt.index('"./features/k9s-copy"')
+        dj.write_text(txt[:key] + txt[key:].replace('"version": "0.50.0"', '"version": "99.0.0"', 1))
         b.chown_tree(b.base)
         r = b.aibox(["inspect", "--context", "local", "--project", b.root, "--format", "json"], env=b.env())
         ctx.check("k9s-copy" in r.out, "inspect lists the copy")

@@ -95,7 +95,7 @@ def g03(ctx: Ctx):
     cat = gd.catalog()
     I = C.interfaces("guidance")
     facts = I["taskFacts"]
-    pages = {p.name for p in (C.REPO / "docs-site/content/docs/guides").glob("*.md")} if (C.REPO / "docs-site/content/docs/guides").is_dir() else set()
+    pages = gd.guide_pages()
     for g in cat["guides"]:
         p = C.REPO / g["source"]
         if not ctx.check(p.is_file(), f"{g['id']}: page {g['source']} exists"):
@@ -211,7 +211,7 @@ def g05(ctx: Ctx):
             ctx.eq(it.get("sourceDigest"), gd.sha(p.read_bytes()), f"{it['id']}: the index digest equals the digest of its page")
     rs = (root / "docs-site/content/docs/interfaces/resources.md").read_text() if (root / "docs-site/content/docs/interfaces/resources.md").exists() else ""
     for g in gd.catalog()["guides"]:
-        ctx.check(f"`{g['id']}`" in rs or f"| {g['id']} " in rs, f"resources.md names the guide {g['id']}")
+        ctx.check(f"`{g['id']}`" in rs or f"| {g['id']} " in rs or f"aibox://guides/v1/{g['id']}`" in rs, f"resources.md names the guide {g['id']}")  # by id or by its resource URI
     for t in gd.catalog()["templates"]:
         ctx.check(t["id"] in rs, f"resources.md names the template {t['id']}")
     for rid in C.interfaces("guidance")["reserved"]:

@@ -248,6 +248,9 @@ def check_result_errors(data) -> list[str]:
 
 def envelope_errors(env) -> list[str]:
     _register()
+    if isinstance(env, dict) and env.get("operation") in ("read_logs", "invalid_request"):
+        # operator-interface@v4 operation-result.schema.json supersedes the closed payload of read_logs in operation-core@v1 (its description, baseline.relation)
+        return schema_errors(C.OI / "schemas/operation-result.schema.json", env)
     for p in (C.OC / "schemas").glob("operation-result*.json"):
         return schema_errors(p, env)
     return schema_errors(C.OI / "schemas/operation-result.schema.json", env)
