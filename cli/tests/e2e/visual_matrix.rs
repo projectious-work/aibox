@@ -814,8 +814,10 @@ fn visual_yazi_previews_git_symbols_and_optional_plugins_render() {
         let session = format!("yazi-preview-{label}");
         let setup = format!(
             r#"  tmux new-window -t "{session}" -n "preview-{label}" -c "{workspace}" "exec yazi {workspace}/{entry}"
-  tmux select-window -t "{session}:preview-{label}" >/dev/null 2>&1 || true
+  # The layout script runs at the same time and selects its own window when it is ready. Only the selected
+  # window has the size of the client; in the 80 columns of the others Yazi shortens the names the test looks for.
   for _ in $(seq 1 30); do
+    tmux select-window -t "{session}:preview-{label}" >/dev/null 2>&1 || true
     preview_pane="$(tmux list-panes -t "{session}:preview-{label}" -F '#{{window_index}}.#{{pane_index}}' | head -1 || true)"
     [ -n "$preview_pane" ] && tmux capture-pane -p -t "{session}:$preview_pane" > "{workspace}/yazi-preview-{label}.screen" 2>/dev/null || true
     grep -Fq "{marker}" "{workspace}/yazi-preview-{label}.screen" && break
