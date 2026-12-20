@@ -86,7 +86,7 @@ MUTANTS = [
     ("R-M5-fifo-stage-pdf", [("internal/tex/fsutil.go", "os.O_RDONLY|syscall.O_NOFOLLOW|syscall.O_NONBLOCK, 0)\n\tif err != nil {\n\t\treturn nil, nil, err\n\t}\n\tfi, err := f.Stat()\n\tif err != nil || !fi.Mode().IsRegular() {", "os.O_RDONLY, 0)\n\tif err != nil {\n\t\treturn nil, nil, err\n\t}\n\tfi, err := f.Stat()\n\tif err != nil {")],
         ["J-PV-15"], ["FIFO", "does not block", "build fails at once"], "M5: regular files only, without blocking and without following links"),
     ("R-M6-exclusive-temporary-names", [("internal/tex/fsutil.go", "os.O_WRONLY|os.O_CREATE|os.O_EXCL|syscall.O_NOFOLLOW, mode)", "os.O_WRONLY|os.O_CREATE|os.O_TRUNC, mode)"),
-                                        ("internal/tex/fsutil.go", "tmp = filepath.Join(filepath.Dir(path), \".\"+filepath.Base(path)+\".\"+hex.EncodeToString(b[:])+\".tmp\")", "tmp = filepath.Join(filepath.Dir(path), \".\"+filepath.Base(path)+\".tmp\")")],
+                                        ("internal/tex/fsutil.go", "tmp = filepath.Join(filepath.Dir(path), \".\"+filepath.Base(path)+\".\"+hex.EncodeToString(b[:])+\".tmp\")", "tmp = filepath.Join(filepath.Dir(path), \".\"+filepath.Base(path)+\".tmp\"+hex.EncodeToString(b[:0]))")],
         ["J-PV-15"], ["no file outside the project"], "M6: exclusive random temporary files (no write through a planted link)"),
     ("R-M7-env-overrides-project", [("internal/tex/project.go", "if explicit == \"\" && aiboxWorkspace != \"\"", "if aiboxWorkspace != \"\"")],
         ["J-PV-15"], ["--project names is cleaned"], "M7: an explicit --project wins over AIBOX_WORKSPACE"),
