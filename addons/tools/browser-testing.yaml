@@ -13,13 +13,13 @@ tools:
   - name: playwright
     description: "Pinned Playwright Test runner and browser automation library"
     default_enabled: true
-    default_version: "1.63.0"
-    supported_versions: ["1.62.1", "1.63.0"]
+    default_version: "1.66.1"
+    supported_versions: ["1.62.1", "1.63.0", "1.66.1"]
   - name: axe-playwright
     description: "Pinned axe-core accessibility checks for Playwright pages"
     default_enabled: true
-    default_version: "4.13.0"
-    supported_versions: ["4.13.0"]
+    default_version: "4.14.1"
+    supported_versions: ["4.13.0", "4.14.1"]
   - name: chromium
     description: "Playwright-managed full Chromium browser (enabled by default)"
     default_enabled: true

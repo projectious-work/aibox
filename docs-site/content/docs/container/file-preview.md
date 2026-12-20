@@ -139,7 +139,7 @@ separate operations. The `w n` and `w l` settings persist across Yazi sessions.
 
 **Wide text previews** — the seeded Yazi keymap includes a pager shortcut for the selected file using `less -R -S`. `-R` preserves ANSI color from rich/code output; `-S` disables wrapping so long lines can be inspected with horizontal scrolling.
 
-**SQLite** — `sqlite-preview.yazi` opens databases read-only through `sqlite3` and shows schema objects plus table/view columns. It is enabled only when the `data-preview` addon is configured.
+**SQLite** — `sqlite-preview.yazi` opens databases read-only through `sqlite3` and shows schema objects plus table/view columns. It is enabled only when the `data-preview` addon is configured. A database that you only hover is untrusted, so `sqlite3` runs with `-readonly`, `-safe` (no unsafe dot-commands or functions), `PRAGMA trusted_schema=OFF` (a view, trigger or CHECK in the file cannot call unsafe functions), extension loading off, defensive mode on and `-init /dev/null` (your `~/.sqliterc` is not read here, so it cannot change the listing; your own `sqlite3` sessions still read it).
 
 **CSV / TSV / Excel** — `tabular-preview.yazi` formats CSV/TSV with `csvlook`; `.xls` and `.xlsx` are converted with `in2csv` before formatting. It is enabled only when the `data-preview` addon is configured.
 

@@ -12,9 +12,9 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 
 # ── tmux plugins ─────────────────────────────────────────────────────────────
 FROM fetch-base AS fetch-tmux-plugins
-ARG TMUX_POWERKIT_REF=6ac71f0d22827af7324e527a3ad69334f80f0641
+ARG TMUX_POWERKIT_REF=87446e4b50a6a6c52dc9ebf6ebf5298579adcacb
 ARG TMUX_SENSIBLE_REF=25cb91f42d020f675bb0a2ce3fbd3a5d96119efa
-ARG VIM_TMUX_NAVIGATOR_REF=e41c431a0c7b7388ae7ba341f01a0d217eb3a432
+ARG VIM_TMUX_NAVIGATOR_REF=fb217852efb294a50a10507fc8d53709696b6e23
 ARG TPM_REF=e261deb1b47614eed3400089ce7197dc68acc4eb
 ARG TMUX_CONTINUUM_REF=0698e8f4b17d6454c71bf5212895ec055c578da0
 ARG TMUX_YANK_REF=acfd36e4fcba99f8310a7dfb432111c242fe7392
@@ -44,7 +44,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 
 ENV CARGO_HOME=/cargo RUSTUP_HOME=/rustup PATH="/cargo/bin:${PATH}"
 RUN curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | \
-    sh -s -- -y --profile minimal --default-toolchain 1.99.1
+    sh -s -- -y --profile minimal --default-toolchain 1.100.1
 
 COPY config/bin/aibox_status_core.rs config/bin/aibox-status.rs config/bin/aibox-diagnostics.rs /build/aibox-runtime-tools/
 RUN mkdir -p /build/aibox-runtime-tools/bin && \
@@ -70,7 +70,7 @@ RUN ARCH=$(uname -m) && \
 
 # ── ripgrep (no aarch64 musl build — use gnu) ────────────────────────────────
 FROM fetch-base AS fetch-ripgrep
-ARG RIPGREP_VERSION=15.2.0
+ARG RIPGREP_VERSION=16.0.0
 RUN ARCH=$(uname -m) && \
     RG_LIBC=$(case $ARCH in x86_64) echo musl;; *) echo gnu;; esac) && \
     curl -fsSL --retry 5 --retry-delay 3 --retry-all-errors \
@@ -81,7 +81,7 @@ RUN ARCH=$(uname -m) && \
 
 # ── fd ───────────────────────────────────────────────────────────────────────
 FROM fetch-base AS fetch-fd
-ARG FD_VERSION=10.5.0
+ARG FD_VERSION=10.5.2
 RUN ARCH=$(uname -m) && \
     curl -fsSL --retry 5 --retry-delay 3 --retry-all-errors \
       "https://github.com/sharkdp/fd/releases/download/v${FD_VERSION}/fd-v${FD_VERSION}-${ARCH}-unknown-linux-musl.tar.gz" \
@@ -91,7 +91,7 @@ RUN ARCH=$(uname -m) && \
 
 # ── bat ──────────────────────────────────────────────────────────────────────
 FROM fetch-base AS fetch-bat
-ARG BAT_VERSION=0.26.1
+ARG BAT_VERSION=0.27.0
 RUN ARCH=$(uname -m) && \
     curl -fsSL --retry 5 --retry-delay 3 --retry-all-errors \
       "https://github.com/sharkdp/bat/releases/download/v${BAT_VERSION}/bat-v${BAT_VERSION}-${ARCH}-unknown-linux-musl.tar.gz" \
@@ -111,7 +111,7 @@ RUN ARCH=$(uname -m) && \
 
 # ── zoxide ───────────────────────────────────────────────────────────────────
 FROM fetch-base AS fetch-zoxide
-ARG ZOXIDE_VERSION=0.10.0
+ARG ZOXIDE_VERSION=0.11.0
 RUN ARCH=$(uname -m) && \
     curl -fsSL --retry 5 --retry-delay 3 --retry-all-errors \
       "https://github.com/ajeetdsouza/zoxide/releases/download/v${ZOXIDE_VERSION}/zoxide-${ZOXIDE_VERSION}-${ARCH}-unknown-linux-musl.tar.gz" \
@@ -120,7 +120,7 @@ RUN ARCH=$(uname -m) && \
 
 # ── fzf (uses amd64/arm64 instead of x86_64/aarch64) ────────────────────────
 FROM fetch-base AS fetch-fzf
-ARG FZF_VERSION=0.74.5
+ARG FZF_VERSION=0.76.0
 RUN ARCH=$(uname -m) && \
     FZF_ARCH=$(case $ARCH in aarch64) echo arm64;; x86_64) echo amd64;; esac) && \
     curl -fsSL --retry 5 --retry-delay 3 --retry-all-errors \
@@ -130,7 +130,7 @@ RUN ARCH=$(uname -m) && \
 
 # ── delta (no aarch64 musl build — use gnu) ──────────────────────────────────
 FROM fetch-base AS fetch-delta
-ARG DELTA_VERSION=0.20.1
+ARG DELTA_VERSION=0.25.0
 RUN ARCH=$(uname -m) && \
     DELTA_LIBC=$(case $ARCH in x86_64) echo musl;; *) echo gnu;; esac) && \
     curl -fsSL --retry 5 --retry-delay 3 --retry-all-errors \
@@ -141,7 +141,7 @@ RUN ARCH=$(uname -m) && \
 
 # ── starship ─────────────────────────────────────────────────────────────────
 FROM fetch-base AS fetch-starship
-ARG STARSHIP_VERSION=1.27.0
+ARG STARSHIP_VERSION=1.28.1
 RUN ARCH=$(uname -m) && \
     curl -fsSL --retry 5 --retry-delay 3 --retry-all-errors \
       "https://github.com/starship/starship/releases/download/v${STARSHIP_VERSION}/starship-${ARCH}-unknown-linux-musl.tar.gz" \
@@ -278,7 +278,7 @@ COPY --from=build-aibox-runtime-tools /build/aibox-runtime-tools/bin/aibox-diagn
 # image since v0.16.5 (DEC-036) so processkit's PEP 723 MCP server
 # scripts run via `uv run` out of the box. Works against the
 # externally-installed python3 from apt above.
-COPY --from=ghcr.io/astral-sh/uv:0.13.5 /uv /uvx /usr/local/bin/
+COPY --from=ghcr.io/astral-sh/uv:0.14.0 /uv /uvx /usr/local/bin/
 ENV UV_CACHE_DIR=/tmp/aibox/uv-cache
 
 ARG AIBOX_IMAGE_SOURCE_SHA=unknown
@@ -354,9 +354,9 @@ RUN /tmp/patch-powerkit-window-separators.sh \
 # that a directory's own git configuration cannot start a program. The build
 # fails if upstream no longer has the expected call (re-check after a REF bump).
 RUN f=/usr/local/share/aibox/tmux/plugins/tmux-powerkit/src/plugins/git.sh && \
-    sed -i 's|git -C "\$path" status |aibox-git-safe -C "$path" status |' "$f" && \
+    sed -i -E 's/git (--no-optional-locks )?-C "\$path" status /aibox-git-safe -C "$path" status /' "$f" && \
     grep -q 'aibox-git-safe -C "$path" status' "$f" && \
-    ! grep -q 'git -C "$path" status' "$f"
+    ! grep -Eq 'git (--no-optional-locks )?-C "\$path" status' "$f"
 COPY config/tmux/powerkit-plugins/aibox.sh /usr/local/share/aibox/tmux/plugins/tmux-powerkit/src/plugins/aibox.sh
 # aibox-metrics path-a split: one plugin script per metric segment so each
 # renders with chevron/color-rotation styling (BACK-20260508_1603-QuietCedar).

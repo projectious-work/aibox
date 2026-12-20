@@ -198,6 +198,37 @@ print(value if isinstance(value, str) else "", end="")
 ' 2>/dev/null || true
 }
 
+# Claude lists the background work of a finished turn in the hook member
+# background_tasks. Prints "<1|0><TAB><notification_type>": 1 where one entry
+# is an object whose status is exactly "running" and whose type is shell,
+# subagent or workflow (monitors and every other type do not count). Nothing
+# else of an entry is read, stored or logged. A payload over 1 MiB, malformed
+# JSON or a member of another type counts as absent.
+hook_background() {
+    python3 -c '
+import json, sys
+data = sys.stdin.buffer.read(1048577)
+running, kind = 0, ""
+try:
+    if len(data) <= 1048576:
+        payload = json.loads(data.decode("utf-8", "replace"))
+        if isinstance(payload, dict):
+            value = payload.get("notification_type")
+            kind = value if isinstance(value, str) else ""
+            tasks = payload.get("background_tasks")
+            if isinstance(tasks, list):
+                for entry in tasks:
+                    if (isinstance(entry, dict)
+                            and entry.get("status") == "running"
+                            and entry.get("type") in ("shell", "subagent", "workflow")):
+                        running = 1
+                        break
+except (ValueError, TypeError, RecursionError):
+    running, kind = 0, ""
+print(f"{running}\t{kind}", end="")
+' 2>/dev/null || true
+}
+
 harness_config_model() {
     local harness="$1"
     python3 -c \
@@ -319,6 +350,23 @@ if [[ "$state" != refresh ]]; then
     message_limit="$(tmux show-option -gqv @aibox_title_message_max_length 2>/dev/null || true)"
     [[ "$message_limit" =~ ^[0-9]+$ ]] || message_limit=32
     harness="$(clean "$harness" 160)"
+    background=0
+    if [[ "$hook_input" == 1 && "$harness" == claude && ( "$state" == done || "$state" == question ) ]]; then
+        hook_flags="$(hook_background <<<"$hook_payload")"
+        background_running="${hook_flags%%$'\t'*}"
+        notification_type="${hook_flags#*$'\t'}"
+        if [[ "$state" == done && "$background_running" == 1 ]]; then
+            # Background work that the harness started is still running: the
+            # pane is working, not done (no done timer, no done notification).
+            state="working"
+            background=1
+        elif [[ "$state" == question && "$notification_type" == idle_prompt ]]; then
+            # The idle reminder must not replace the working mark of a pane
+            # that waits for background work; any other question stands.
+            current_background="$(tmux show-option -pqv -t "$pane" @aibox_attention_background 2>/dev/null || true)"
+            [[ "$current_background" == 1 ]] && exit 0
+        fi
+    fi
     if [[ -z "$agent" && "$hook_input" == 1 ]]; then
         hook_identity="$(hook_model <<<"$hook_payload")"
         if [[ "$hook_identity" == *$'\t'* ]]; then
@@ -361,6 +409,11 @@ if [[ "$state" != refresh ]]; then
     tmux set-option -p -t "$pane" @aibox_attention_task "$task" 2>/dev/null || true
     tmux set-option -p -t "$pane" @aibox_attention_message "$message" 2>/dev/null || true
     tmux set-option -p -t "$pane" @aibox_attention_updated "$updated" 2>/dev/null || true
+    if [[ "$background" == 1 ]]; then
+        tmux set-option -p -t "$pane" @aibox_attention_background 1 2>/dev/null || true
+    else
+        tmux set-option -p -u -t "$pane" @aibox_attention_background 2>/dev/null || true
+    fi
 
     # Codex resumes an inline request_user_input response within the same turn,
     # without UserPromptSubmit or a guaranteed tool hook. Watch only transcript

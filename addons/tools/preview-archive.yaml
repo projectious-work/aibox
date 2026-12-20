@@ -46,8 +46,8 @@ tools:
   - name: resvg
     description: "High-quality SVG rasterizer for Yazi previews"
     default_enabled: true
-    default_version: "0.48.1"
-    supported_versions: ["0.47.0", "0.48.1"]
+    default_version: "0.51.0"
+    supported_versions: ["0.47.0", "0.48.1", "0.51.0"]
 
 builder: |
   # Addon: preview-archive (static preview/archive binaries)
@@ -65,6 +65,7 @@ builder: |
         case "{{ tools.resvg.version }}" in \
           0.47.0) RESVG_SHA256="5c84dcbcd032fe7e8d96e616fd6807a2f9df6561d2e6582b37e91e63c6cb4fe7" ;; \
           0.48.1) RESVG_SHA256="fa8c26495a187e592c501db15bf9e8a9fdc051d4b2b336b39703d5b59f912b9d" ;; \
+          0.51.0) RESVG_SHA256="e2a3e1fd663fe4d1bb9569b8080dd86115194a47cdf3462c98bdcb2f1c453bb8" ;; \
           *) echo "Unsupported resvg version" >&2; exit 1 ;; \
         esac && \
         curl -fsSL \

@@ -65,7 +65,14 @@ SELECT m.name AS table_name, p.cid, p.name AS column_name, p.type, p.pk
 		"if ! command -v sqlite3 >/dev/null 2>&1; then",
 		"  echo 'SQLite preview requires: aibox set addon data-preview enabled --apply'; exit 0;",
 		"fi;",
-		"sqlite3 -readonly -cmd '.mode box' -cmd '.headers on' " .. file .. " " .. shell_quote(sql) .. " 2>&1",
+		-- The database is untrusted: read-only, the schema is not trusted (a view,
+		-- trigger, CHECK or default cannot call unsafe functions), extension
+		-- loading is off, defensive mode on, -safe disables the unsafe dot-commands
+		-- and functions, and -init /dev/null skips ~/.sqliterc (which may run any
+		-- dot-command).
+		"sqlite3 -init /dev/null -safe -readonly -cmd 'PRAGMA trusted_schema=OFF' -cmd '.dbconfig load_extension off' -cmd '.dbconfig defensive on'"
+			.. " -cmd '.mode box' -cmd '.headers on' " .. file .. " " .. shell_quote(sql)
+			.. " 2>&1",
 	}, " ")
 	preview_command(job, command)
 end

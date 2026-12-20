@@ -8,8 +8,8 @@ exported_surfaces: ["cli-binary", "build-toolchain"]
 builder_weight: "light"
 
 tools:
-  - { name: shellcheck, description: "Shell script static analyzer", default_enabled: true, default_version: "0.11.0", supported_versions: ["0.11.0"] }
-  - { name: hadolint, description: "Dockerfile linter", default_enabled: true, default_version: "2.15.1", supported_versions: ["2.15.1"] }
+  - { name: shellcheck, description: "Shell script static analyzer", default_enabled: true, default_version: "0.12.0", supported_versions: ["0.11.0", "0.12.0"] }
+  - { name: hadolint, description: "Dockerfile linter", default_enabled: true, default_version: "2.17.0", supported_versions: ["2.15.1", "2.17.0"] }
 
 builder: null
 runtime: |

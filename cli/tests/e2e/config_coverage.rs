@@ -528,18 +528,18 @@ fn graphics_renderer_addons_render_pinned_tools_and_dependencies() {
     sync_project(dir.path());
     let dockerfile = read_generated(dir.path(), ".devcontainer/Dockerfile");
     assert!(
-        dockerfile.contains("D2_VERSION=\"v0.9.0\"")
+        dockerfile.contains("D2_VERSION=\"v0.12.0\"")
             && dockerfile.contains("D2_ASSET=\"d2-${D2_VERSION}-linux-${D2_ARCH}.tar.gz\"")
             && dockerfile.contains("graphviz"),
         "diagramming must render pinned D2 and Graphviz installation:\n{dockerfile}"
     );
     assert!(
-        dockerfile.contains("vega-cli@6.4.0") && dockerfile.contains("vega-lite@6.4.3"),
+        dockerfile.contains("vega-cli@6.4.3") && dockerfile.contains("vega-lite@6.5.0"),
         "data-visualization must render pinned Vega tooling:\n{dockerfile}"
     );
     assert!(
-        dockerfile.contains("@mermaid-js/mermaid-cli@12.0.0")
-            && dockerfile.contains("puppeteer@25.12.0")
+        dockerfile.contains("@mermaid-js/mermaid-cli@12.2.0")
+            && dockerfile.contains("puppeteer@25.19.0")
             && dockerfile.contains("chrome-headless-shell --install-deps"),
         "mermaid must render its pinned CLI and browser runtime:\n{dockerfile}"
     );

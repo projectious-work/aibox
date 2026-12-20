@@ -14,7 +14,7 @@ processkit_install_hash = "v2:97e62c0ba86ec14a0d7bb846c17a75a89164d13d0fb35acdc1
 resolved_at = "2026-09-29T16:07:46Z"
 
 [addons.tools]
-codex = "0.159.0"
+codex = "0.179.0"
 
 [addons.previous_selection]
 docs-docusaurus = ["docusaurus"]

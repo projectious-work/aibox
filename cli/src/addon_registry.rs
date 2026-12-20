@@ -190,8 +190,28 @@ mod tests {
         assert!(py.supported_versions.contains(&"3.14"));
         assert_eq!(py.default_version, "3.14");
         let uv = addon.tools.iter().find(|t| t.name == "uv").unwrap();
-        assert!(uv.supported_versions.contains(&"0.13.5"));
-        assert_eq!(uv.default_version, "0.13.5");
+        assert!(uv.supported_versions.contains(&"0.14.0"));
+        assert_eq!(uv.default_version, "0.14.0");
+        assert!(py.supported_versions.contains(&"3.15"));
+    }
+
+    /// The python addon skips its own uv only for the version that the base
+    /// image already holds. After a bump of the base image alone, a project
+    /// that selects the old version would silently get the new one.
+    #[test]
+    fn python_addon_skips_exactly_the_uv_of_the_base_image() {
+        let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("..");
+        let dockerfile =
+            std::fs::read_to_string(root.join("images/base-debian/Dockerfile")).unwrap();
+        let base = dockerfile
+            .split_once("COPY --from=ghcr.io/astral-sh/uv:")
+            .and_then(|(_, rest)| rest.split_whitespace().next())
+            .unwrap();
+        let addon = std::fs::read_to_string(root.join("addons/languages/python.yaml")).unwrap();
+        assert!(
+            addon.contains(&format!("{{% if tools.uv.version != \"{base}\" %}}")),
+            "the python addon does not compare with uv {base} of the base image"
+        );
     }
 
     #[test]
@@ -199,21 +219,21 @@ mod tests {
         ensure_loaded();
         let addon = get_addon("rust").unwrap();
         let rustc = addon.tools.iter().find(|t| t.name == "rustc").unwrap();
-        assert!(rustc.supported_versions.contains(&"1.99.1"));
-        assert_eq!(rustc.default_version, "1.99.1");
+        assert!(rustc.supported_versions.contains(&"1.100.1"));
+        assert_eq!(rustc.default_version, "1.100.1");
     }
 
     #[test]
     fn deferred_v0_dependency_defaults_are_consolidated() {
         ensure_loaded();
         for (addon_name, tool_name, expected) in [
-            ("docs-zensical", "zensical", "0.0.72"),
-            ("go", "go", "1.27.3"),
-            ("node", "bun", "1.4.4"),
-            ("python", "pdm", "2.29.3"),
-            ("infrastructure", "opentofu", "1.13.2"),
-            ("kubernetes", "kubectl", "1.37.1"),
-            ("ai-tau", "tau", "0.4.8"),
+            ("docs-zensical", "zensical", "0.1.7"),
+            ("go", "go", "1.27.5"),
+            ("node", "bun", "1.5.0"),
+            ("python", "pdm", "2.29.8"),
+            ("infrastructure", "opentofu", "1.13.12"),
+            ("kubernetes", "kubectl", "1.38.0"),
+            ("ai-tau", "tau", "0.4.15"),
         ] {
             let addon = get_addon(addon_name).unwrap();
             let tool = addon
