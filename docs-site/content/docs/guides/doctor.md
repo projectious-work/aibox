@@ -3,7 +3,7 @@ title: "Diagnose a workspace with doctor"
 description: "Run doctor in the local or operator context, read a warning or error finding and its remediation, understand the exit code and the layer that set a value, and fix one fault safely."
 weight: 50
 examples:
-  - run: aibox doctor --context local --project examples/doctor-fault --format json
+  - command: aibox doctor --context local --project examples/doctor-fault --format json
     exit: 2
 ---
 

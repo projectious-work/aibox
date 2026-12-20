@@ -60,7 +60,7 @@
       "uri": "aibox://guides/v1/doctor",
       "appliesTo": ">=1.0.0-0 <2.0.0",
       "sourcePath": "docs-site/content/docs/guides/doctor.md",
-      "sourceDigest": "sha256:f37083ef6dfa67460982e5fa24e622f95bb6d3cf2f9043fa4f831deac788cf21",
+      "sourceDigest": "sha256:cd921af927ad8f3dc623a74159668e4536da51157e71fd98eb280ef4e7a6f16b",
       "bytes": 4519,
       "publicPath": "/docs/guides/doctor/",
       "related": [

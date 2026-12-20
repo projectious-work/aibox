@@ -83,10 +83,13 @@ func GrammarFromContract(raw []byte) (map[string][]string, error) {
 			CommonFlags []struct {
 				Flag string `json:"flag"`
 			} `json:"commonFlags"`
+			SelectorFlags []struct {
+				Flag string `json:"flag"`
+			} `json:"selectorFlags"`
 			Commands []struct {
-				Name      string   `json:"name"`
-				Flags     []string `json:"flags"`
-				Selectors []string `json:"selectors"`
+				Name      string    `json:"name"`
+				Flags     []string  `json:"flags"`
+				Selectors *[]string `json:"selectors"`
 			} `json:"commands"`
 		} `json:"cli"`
 	}
@@ -102,7 +105,20 @@ func GrammarFromContract(raw []byte) (map[string][]string, error) {
 	out["*"] = common
 	for _, c := range oi.CLI.Commands {
 		set := map[string]bool{}
-		for _, f := range append(append([]string{}, c.Flags...), c.Selectors...) {
+		// guidance@v2 lint.grammar: a command without a `selectors` member, other than version, help and mcp serve,
+		// takes the selectorFlags of the cli except --context.
+		sel := []string{}
+		switch {
+		case c.Selectors != nil:
+			sel = *c.Selectors
+		case c.Name != "version" && c.Name != "help" && c.Name != "mcp serve":
+			for _, f := range oi.CLI.SelectorFlags {
+				if f.Flag != "--context" {
+					sel = append(sel, f.Flag)
+				}
+			}
+		}
+		for _, f := range append(append([]string{}, c.Flags...), sel...) {
 			if strings.HasPrefix(f, "--") {
 				set[strings.Fields(f)[0]] = true
 			}

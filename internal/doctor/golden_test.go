@@ -10,7 +10,7 @@ import (
 	"time"
 )
 
-const fixtures = "../../docs/specs/doctor/v1/fixtures"
+const fixtures = "../../docs/specs/doctor/v2/fixtures"
 
 type caseFile struct {
 	ID      string `json:"id"`
@@ -162,14 +162,6 @@ func TestCasesMatchTheGoldens(t *testing.T) {
 				return
 			}
 			res := Run(req, NewOSProject(root), caseFacts{c})
-			if c.ID == "c16-harness-mirror" {
-				// Spec defect D-1 (docs/dev-notes/V1-16-doctor-guidance.md): the golden of c16 gives feature.installed as
-				// skipped because the reference model takes the selected Features as a fact, while the project of the
-				// case selects two Features that a derivation from the definition cannot ignore (c02 and c15 name
-				// them for the same project). The other 36 findings are compared.
-				res.Data.Findings = dropCode(res.Data.Findings, "feature.installed")
-				want.Data.Findings = dropCode(want.Data.Findings, "feature.installed")
-			}
 			if res.Exit != want.Exit {
 				t.Errorf("exit %d, want %d", res.Exit, want.Exit)
 			}
@@ -191,14 +183,4 @@ func asSelection(err error, target **CheckSelectionError) bool {
 		*target = s
 	}
 	return ok
-}
-
-func dropCode(list []Finding, code string) []Finding {
-	var out []Finding
-	for _, f := range list {
-		if f.Code != code {
-			out = append(out, f)
-		}
-	}
-	return out
 }

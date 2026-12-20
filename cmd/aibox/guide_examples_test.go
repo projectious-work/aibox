@@ -10,11 +10,11 @@ import (
 )
 
 var (
-	exampleRun  = regexp.MustCompile(`^\s*-\s+run:\s*(.+?)\s*$`)
+	exampleRun  = regexp.MustCompile(`^\s*-\s+command:\s*(.+?)\s*$`)
 	exampleExit = regexp.MustCompile(`^\s+exit:\s*(\d+)\s*$`)
 )
 
-// guideExamples reads the front-matter `examples` entries of a guide: `- run: <line>` optionally followed by `exit: <n>`.
+// guideExamples reads the front-matter `examples` entries of a guide: `- command: <line>` optionally followed by `exit: <n>`.
 func guideExamples(text string) map[string]int {
 	out := map[string]int{}
 	if !strings.HasPrefix(text, "---\n") {
@@ -55,7 +55,7 @@ func fencedAibox(text string) []string {
 	return lines
 }
 
-// TestGuideExamplesRunOffline (guidance@v1 GD-024, J-GD-07): every fenced `aibox` line of a guide that names a project
+// TestGuideExamplesRunOffline (guidance@v2 GD-024, J-GD-07): every fenced `aibox` line of a guide that names a project
 // below examples/ runs offline against a copy of that project and ends with the exit code of its front-matter entry
 // (default 0).
 func TestGuideExamplesRunOffline(t *testing.T) {
