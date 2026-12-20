@@ -7,7 +7,7 @@ read as `terminal-workspace@v3` (reading R-1). Implementation commits never chan
 `feat/v1-12-impl` (implementation track; the acceptance suite `tests/acceptance/v1-13` is written by a separate track and was
 not read here).
 
-## Plan and status
+## 2026-12-20 Plan and status
 
 | Package | Delivery | Where | Status |
 |---|---|---|---|
@@ -16,7 +16,7 @@ not read here).
 | WP3 | LaTeX multi-document build/watch/clean/check/logs/list, read-only browser preview server | `internal/tex`, `cmd/aibox-tex`, `internal/pdfserver`, `cmd/aibox-pdf-server` | done (see Open work) |
 | WP4 | example, six documentation pages, generators and checkers, offline gate, this note | `examples/preview`, `docs-site/content/docs/workspace`, `scripts/gen-preview-*.py`, `scripts/spec/check-preview-docs.py`, `scripts/verify-v1-13.sh` | done |
 
-## Requirement trace
+## 2026-12-20 Requirement trace
 
 | Requirement | Code | Test |
 |---|---|---|
@@ -35,7 +35,7 @@ not read here).
 | PV-221 (refresh adds nothing) | none: V1-13 changes no refresh code; the V1-12 preview part reads the marker | `internal/terminal/refresh/parts_test.go` (`preview-cases.json`) and the gate demo |
 | PV-222, PV-223 (roadmap, example) | `roadmap.yaml` already names the example and the spec (no change was needed), `examples/preview` | `validate-examples.mjs`, `scripts/verify-v1-13.sh` demo |
 
-## Readings
+## 2026-12-20 Readings
 
 - **R-1 terminal-workspace version.** See the head of this note: v2 of the specification is v3 here.
 - **R-2 test seams.** `PV_TEST_PATH`, `PV_TEST_CLOCK`, `PV_TEST_TTY`, `PV_TEST_CACHE_ROOT`, `PV_TEST_SECCOMP` and `PV_TEST_CONNECT_LOG` exist only under the build tag `pvtest`. The release build has no seam name at all (`Seam` takes the short name and the tag adds `PV_TEST_`; the embedded contract drops two prose notes that mention a seam), which the gate checks with grep. `PV_TEST_PATH` also becomes the renderer `PATH`, so fake tools must not call external commands. `PV_TEST_CLOCK` shortens the watch poll (the exact semantics are not specified).
@@ -49,21 +49,21 @@ not read here).
 - **R-10 sidecar Containerfile.** The specification says `features/src/workspace/preview/image/Containerfile`; the Feature ships it as `share/image/Containerfile` (so that the package carries it with the assets and `SHA256SUMS` covers it). The sidecar image is built by the gate (`scripts/preview-image.py`, integration run 2) and pushed to a throwaway registry on loopback; it is published nowhere.
 - **R-11 gate image.** `tools/docs-build/Containerfile` gains `vim` and `lua5.4` as `feature.gateImage` requires. The shared tag `go1.27.0` was not rebuilt or re-tagged here; the integrator rebuilds it. The integrator built it locally as `localhost/aibox-docs-build:v113` (this Containerfile: vim, lua5.4, less, p7zip-full, sqlite3, unzip and the pinned Yazi 26.9.1 whose archive is checked against the producer's SHA-256 before it is installed); the shared `go1.27.0` tag was not touched. Run it with `/home/aibox/worktrees/gorun-v113.sh`, which adds `--pid=host --cgroups=enabled` (without them `/proc/<pid>` of the container's processes does not resolve on the rootless podman of this host).
 
-## Spec defects
+## 2026-12-20 Spec defects
 
 - **SD-1 (`interfaces.json` `feature.pinnedItems`/`fixtures/delivery/pins.verified-example.json` against Debian).** The verified example writes the Vim version `3:9.1.1230-2`; the Debian trixie indexes list `2:9.1.1230-2+deb13u2` (main and security, amd64 and arm64). The example is an example; `pins.json` records the version that the indexes show.
 - **SD-2 (PV-035 against the Yazi plugin).** See R-3: the plugin needs the text; the equality statement does not name it.
 - **SD-3 (`executables.testSeams` prose in `sandbox.network` against PV-004/the release-seam rule).** Two prose fields of the contract name `PV_TEST_SECCOMP`; embedding them would put the seam name into release executables. They are dropped from the embedded copy only.
 - **SD-4 (`previewSite.server.routes` `/events` HEAD).** The route table lists `methods: [GET]` only for `events` while `server_decide` and its golden answer `HEAD` with 405 `Allow: GET`; the code follows the golden.
 
-## Third-party pins
+## 2026-12-20 Third-party pins
 
 - **Yazi 26.9.1** (`yazi-assets.yaziPin`): the assets were written against stubs; the integration run installs the real program in the gate image (see the logbook). Both gnu archives (`yazi-aarch64-unknown-linux-gnu.zip` `02807f08…0b3a`, `yazi-x86_64-unknown-linux-gnu.zip` `a02fe91d…6ad2`) were downloaded and their SHA-256 equals the digest of the release API; the image build checks it. Earlier note: `yazi-aarch64-unknown-linux-musl.zip` of the GitHub release was downloaded and its SHA-256 `dd569dae…24f2e` equals the digest that the GitHub release API lists; `yazi --version` prints `26.9.1`. The x86_64 digest from the API (`9b9c39de…f5d`) was not downloaded. The Yazi pin of `workspace/terminal` is not mine (PV-002) and stays `unverified`; `yaziPin` must equal what terminal-workspace observes.
 - **vim `2:9.1.1230-2+deb13u2`**: read from the Debian trixie `Packages` indexes; the apt Release signature is verified by apt at the image build, not by this note. amd64 `.deb` `6ac5ca33…3b88`, arm64 `548ef412…cc57`.
 - **yazi-assets digest** is computed from the shipped files by `scripts/preview-pins.py` and verified by `install.sh` against `SHA256SUMS`.
 - **Built executables** (`aibox-preview`, `aibox-tex`, `aibox-copy`, `aibox-pdf-server`) and **preview-sidecar-image**: `verified` in the tree since integration run 2, with the digests of the gate's own build (see there); the component tests still use a test pins file. **preview-sidecar-image-release** stays `unverified` until V1-23 (PV-007).
 
-## Logbook
+## 2026-12-20 Logbook
 
 | Step | Result |
 |---|---|
@@ -139,7 +139,7 @@ Decisions in this section are the integration owner's. A line of run 1 that call
 2. Candidate `241ae7a0`: the V1-13 part is green: acceptance **23 of 23** (J-PV-02 against the filled pins, J-PV-23 with the V1-12 seam), then the chained V1-12 gate: **47 of 48**. **J-TH-01 fails and the run stops there** (`set -e`), so the v0 check and `evidence.json` did not run. Cause: `check-specs --base origin/main` now reports 170 errors (environment-lifecycle@v2 88 and harness-state@v2 3, the known upstream ones, and **workspace-review@v2 79**) because `origin/main` moved on after this branch's base: V1-12 was squash-merged (#572) and workspace-review@v2 was frozen (#571). The V1-12 suite lets only the two upstream specs through (TH-R17). This is not a defect of V1-13 or of V1-12's code; it cannot be fixed on this branch without merging current `main` into it (not done: V1-12 arrives there as one squash commit, so the merge would conflict widely, and it was not asked for). Not rerun: the cause is deterministic.
 **Needed from the integration owner:** bring the branch to the current `main` (or run the gate against the `origin/main` of its base), then rerun `scripts/verify-v1-13.sh` once.
 
-## Verification round 1: findings, fixes, proofs
+## 2026-12-20 Verification round 1: findings, fixes, proofs
 
 Every blocking and major finding has a permanent test in `tests/acceptance/v1-13/pv13/hardening.py` (run by the journey named in the table, with the **release** build of the product, never the `pvtest` seams) and a negative control in the same test (the unsafe act done by plain git, raw tmux, a plain directory ...). Every fix also has a mutant in `tests/acceptance/v1-13/mutants/run_mutants.py` (`R-*`) that the test catches.
 
@@ -159,7 +159,7 @@ Mutants: 48 `R-*` mutants. The first full run caught 27 of 29 and let two surviv
 
 **Spec points for the integration owner.** (1) The chafa text-mode step has no pixel check in the contract. (2) The v1 text says `image/Containerfile`; the file is `share/image/Containerfile`. (3) tectonic is an engine but no catalog Feature installs it. (4) The pinned sidecar digest is the OCI index digest of `preview-image.py`; a single-architecture `docker build` push cannot equal it. (5) Yazi version rule and `checkedArchitectures` of pins (vim is checked on arm64 only).
 
-## Verification round 2: findings, fixes, proofs
+## 2026-12-20 Verification round 2: findings, fixes, proofs
 
 Source: `reviews/v113-verify-r2.md` (F1 to F19). The specification question of the round is answered in `workspace-preview@v3` (decisions of the integration owner, delegated approval of 2026-12-04; `spec/workspace-preview/v3/CHANGES.md`). Tests first: each fix has a test that failed on the code before it.
 
@@ -189,7 +189,7 @@ Source: `reviews/v113-verify-r2.md` (F1 to F19). The specification question of t
 
 **Proofs of round 2** (clean committed tree `e32a4936`, gate image `v113`): `go vet ./...` (also with `-tags pvtest`), `go test ./...`, the pvtest tests of the changed packages and `go test -race` pass; acceptance J-PV-01 to J-PV-23 **23 of 23** (an earlier run on the same code had three timing failures under load, J-PV-10 and J-PV-19, and one environment failure, the stale generated skill views of `standards.py check`, fixed by `standards.py sync`); J-TW-29 passes; `scripts/verify-v1-19.sh` passes. Mutants of round 2: `R2-X2`, `X3`, `X4`, `X5`, `X8`, `X11`, `X14`, `F3`, `F9`, `F10`, `F13` and the changed `R-B2`, `R-M12` are all caught. Not run: `scripts/verify-v1-13.sh` (needs the tag of v3), the host journeys. `workspace-preview@v3` is a draft on the new layout (basis `architecture@v1`, still a draft): the suite accepts a draft without `FREEZE.sha256` and ignores the one expected basis error of `check-specs`.
 
-## Open work
+## 2026-12-20 Open work
 
 - Host journeys on a real Docker host: the rig covers the runnable parts; the named gaps above remain (tool Features, TeX Live with tectonic, browser, port forwarding, `aibox up` approval).
 - A SIGKILL of `aibox-preview` or `aibox-tex` cannot clean up: a descendant that started its own session may survive (documented).
