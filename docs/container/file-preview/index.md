@@ -56,6 +56,36 @@ aibox set addon data-preview enabled --apply       # adds sqlite3 and csvkit for
 aibox set addon preview-enhanced enabled --apply   # adds python3-rich, ffmpeg, ghostscript
 ```
 
+### Git status in directories you do not trust
+
+Yazi shows git signs, the branch and `g s` / `g c` for the directory under the
+cursor, including a directory you only hover. Git follows the configuration of
+that directory, and some of its keys name a program (`filter.<name>.clean`,
+`.smudge`, `.process`; `core.fsmonitor`; hooks). aibox therefore runs git for
+Yazi through `aibox-git-safe`:
+
+- It reads the repository's own configuration (local and worktree scope,
+  includes resolved) without running anything. Where a filter or a diff
+  program is named there, it shows no status and says so: `git status off:
+  repository config names a program` in the directory preview and the status
+  bar, and a two-line message in `g s` / `g c`.
+- Otherwise it runs git with fsmonitor and hooks off, no optional locks, and
+  submodules not entered (a submodule with new commits is still marked).
+- Your global git configuration stays trusted. A Git LFS setup (the filter
+  lines `git lfs install` writes, global or in the repository) is unchanged.
+
+To see the status of such a repository anyway, inspect it first
+(`git config --local --list`) in a shell, then run git there yourself.
+
+The `e` key (open in a Vim popup) passes the directory to tmux with every `#`
+doubled, so that a directory name like `#(...)` is shown as a name and not run
+as a tmux format.
+
+After an upgrade, run `aibox apply` (or `aibox up`): it replaces the managed
+Yazi files and `open-in-editor` (also where you edited them) and installs
+`~/.local/bin/aibox-git-safe`. Restart Yazi. An image rebuild is needed only
+for the optional PowerKit `git` segment (see the release notes).
+
 ### How previewer dispatch works
 
 Yazi matches files against a list of `prepend_previewers` in `~/.config/yazi/yazi.toml`. The first matching entry wins:
@@ -107,7 +137,7 @@ separate operations. The `w n` and `w l` settings persist across Yazi sessions.
 
 **Wide text previews** — the seeded Yazi keymap includes a pager shortcut for the selected file using `less -R -S`. `-R` preserves ANSI color from rich/code output; `-S` disables wrapping so long lines can be inspected with horizontal scrolling.
 
-**SQLite** — `sqlite-preview.yazi` opens databases read-only through `sqlite3` and shows schema objects plus table/view columns. It is enabled only when the `data-preview` addon is configured.
+**SQLite** — `sqlite-preview.yazi` opens databases read-only through `sqlite3` and shows schema objects plus table/view columns. It is enabled only when the `data-preview` addon is configured. A database that you only hover is untrusted, so `sqlite3` runs with `-readonly`, `-safe` (no unsafe dot-commands or functions), `PRAGMA trusted_schema=OFF` (a view, trigger or CHECK in the file cannot call unsafe functions), extension loading off, defensive mode on and `-init /dev/null` (your `~/.sqliterc` is not read here, so it cannot change the listing; your own `sqlite3` sessions still read it).
 
 **CSV / TSV / Excel** — `tabular-preview.yazi` formats CSV/TSV with `csvlook`; `.xls` and `.xlsx` are converted with `in2csv` before formatting. It is enabled only when the `data-preview` addon is configured.
 

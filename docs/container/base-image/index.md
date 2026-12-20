@@ -141,6 +141,7 @@ Notable settings baked into the image:
 - **Indentation:** 4 spaces default, 2 spaces for YAML, JSON, KDL, HTML, CSS, JavaScript
 - **Undo:** Persistent undo files stored in `/home/aibox/.vim/undo`
 - **No swap files** -- clean container environment
+- **No modelines** -- `set nomodeline`: a comment in the first or last lines of a file you open cannot set Vim options. To turn them on again, put `set modeline` on its own line below `set nomodeline` in `.aibox-home/.vim/vimrc`. A vimrc that you changed is not overwritten by `aibox apply` (it proposes a migration that you decide); `~/.vimrc` and other files that aibox does not manage are never touched
 - **Color column** at 88 (Black/PEP8 default)
 - **Grep program:** ripgrep if available (`rg --vimgrep --smart-case`)
 - **Netrw:** Tree mode, no banner, 25% width

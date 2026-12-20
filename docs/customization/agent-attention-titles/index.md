@@ -109,6 +109,32 @@ State is aggregated across all panes in the window. The precedence is
 pane cannot be hidden by an idle active pane. Completion markers are temporary
 and use `done-ttl-seconds`.
 
+### Background work (Claude Code)
+
+A Claude Code pane stays `working` while background work that Claude started
+is still running, so the dot in the tab title does not disappear when the turn
+ends. When the `Stop` hook lists at least one background **shell**,
+**subagent** or **workflow** whose status is `running` (the hook input member
+`background_tasks`), `aibox-agent-signal` stores `working` instead of `done`:
+no done timer starts and only the `working` notification is sent. The pane
+option `@aibox_attention_background` is `1` for such a pane, and every other
+stored signal unsets it. The one-minute idle reminder of Claude Code
+(`notification_type` `idle_prompt`) does not replace that `working` state;
+permission prompts and other questions still do. aibox stores, logs and shows
+nothing of a task (no id, description or command).
+
+Things to know:
+
+- Monitors do not count; a pane with only a monitor ends as `done`.
+- A background shell that never ends, such as a development server, keeps the
+  pane `working` and silences the idle reminder.
+- Stopping the last background task by hand sends no signal, so the pane stays
+  `working` until the next prompt, the end of the pane or
+  `aibox-agent-signal clear`.
+- The other harnesses report no background work to aibox and behave as before.
+- A missing, malformed or larger-than-1 MiB hook input behaves as before: the
+  signal stays `done`.
+
 ## Harness support and fallback
 
 Harness integration is capability-based:

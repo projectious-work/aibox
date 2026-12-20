@@ -62,8 +62,8 @@ firefox = { enabled = true }
 webkit = { enabled = true }
 ```
 
-The v0.x catalog currently couples Playwright `1.63.0` with
-`@axe-core/playwright` `4.13.0` and the matching browser revisions. The addon
+The v0.x catalog currently couples Playwright `1.66.1` with
+`@axe-core/playwright` `4.14.1` and the matching browser revisions. The addon
 provides that pinned runner/browser environment; keep the derived project's
 `package.json` and lockfile authoritative, and install the packages locally
 when the project's package manager does not resolve the environment's global
@@ -114,16 +114,16 @@ renderers used by its Hugo hooks or shortcodes.
 
 ```toml
 [addons.diagramming.tools]
-d2 = { version = "0.9.0" }
+d2 = { version = "0.12.0" }
 graphviz = {}
 
 [addons.data-visualization.tools]
-vega-cli = { version = "6.4.0" }
-vega-lite = { version = "6.4.3" }
+vega-cli = { version = "6.4.3" }
+vega-lite = { version = "6.5.0" }
 
 [addons.mermaid.tools]
-mermaid-cli = { version = "12.0.0" }
-puppeteer = { version = "25.12.0" }
+mermaid-cli = { version = "12.2.0" }
+puppeteer = { version = "25.19.0" }
 ```
 
 `diagramming` installs the checksum-verified D2 release for Linux AMD64 or
@@ -203,7 +203,7 @@ packer = {}        # Machine image builder
 podman = {}        # Optional rootless container engine + Compose
 ```
 
-OpenTofu defaults to 1.13.2, Packer to 1.16.2, and Ansible to 14.5.0.
+OpenTofu defaults to 1.13.12, Packer to 1.16.3, and Ansible to 15.1.0.
 OpenTofu and Packer are installed in a multi-stage builder. Ansible is installed via pip.
 Podman is optional and installs the Debian-packaged rootless engine, Compose
 provider, user-namespace helpers, and overlay/networking prerequisites. Nested
@@ -221,7 +221,7 @@ kustomize = {}     # Configuration customization
 # k9s = {}         # Optional: terminal UI for Kubernetes
 ```
 
-kubectl defaults to 1.37.1, Helm to 4.3.1, Kustomize to 5.8.3, and k9s to 0.51.0.
+kubectl defaults to 1.38.0, Helm to 4.3.3, Kustomize to 5.8.3, and k9s to 0.60.0.
 All tools are downloaded as static binaries in a multi-stage builder.
 
 ## Cloud Providers
