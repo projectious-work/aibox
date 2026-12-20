@@ -130,7 +130,14 @@ def journey(jid: str, kind: str, covers: list[str]):
     def wrap(func):
         if jid in REGISTRY:
             raise ValueError(f"duplicate journey {jid}")
-        REGISTRY[jid] = Journey(jid, kind, list(covers), func)
+        def with_hardening(t, _func=func, _jid=jid):
+            """The journey, then the permanent tests of verification round 1 that belong to it (pv13/hardening.py)."""
+            _func(t)
+            from . import hardening
+            for hook in hardening.HOOKS.get(_jid, ()):
+                hook(t)
+        with_hardening.__name__ = func.__name__
+        REGISTRY[jid] = Journey(jid, kind, list(covers), with_hardening)
         return func
     return wrap
 
