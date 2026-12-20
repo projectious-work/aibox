@@ -535,6 +535,19 @@ class Pty:
                 os.close(fd)
 
 
+def process_overhead() -> float:
+    """The median wall time of a trivial process now (R-TIMING): the load of the machine at the time of a measurement.
+    A limit of the contract is judged as `measured - overhead <= limit + 0.3`, not by a widened limit."""
+    import subprocess
+    import statistics
+    times = []
+    for _ in range(7):
+        t0 = time.monotonic()
+        subprocess.run(["/bin/true"], check=False)
+        times.append(time.monotonic() - t0)
+    return statistics.median(times)
+
+
 def poll(pred, limit: float = 20.0, step: float = 0.1):
     """Wait up to `limit` seconds for pred() to be truthy; returns its last value.  Checks that wait never judge before the limit."""
     end = time.monotonic() + limit

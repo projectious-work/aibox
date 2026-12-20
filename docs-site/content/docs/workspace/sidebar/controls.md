@@ -33,9 +33,11 @@ source-file -q /usr/local/share/aibox/sidebar/sidebar.tmux.conf
 
 The snippet binds exactly two keys in the table `prefix` and one hook:
 
-- `prefix S` shows or hides the sidebar: `run-shell -b "aibox-sidebar toggle --window '#{window_id}'"`.
-- `prefix e` expands or collapses it: `aibox-sidebar fold --window '#{window_id}'`.
-- `set-hook -g client-attached[91]` runs `aibox-sidebar open --auto --window '#{window_id}'`, so the sidebar opens when you attach (the hook `pane-died[90]` belongs to the terminal workspace).
+- `prefix S` shows or hides the sidebar: `if-shell -b "! aibox-sidebar toggle --window '#{window_id}'" "display-message '...'"`.
+- `prefix e` expands or collapses it: `aibox-sidebar fold --window '#{window_id}'`, in the same `if-shell` form.
+- `set-hook -g client-attached[91]` runs `aibox-sidebar open --auto --window '#{window_id}'` in the same form, so the sidebar opens when you attach (the hook `pane-died[90]` belongs to the terminal workspace).
+
+The form is `if-shell` and not `run-shell`: `run-shell` would show the output of a refused or missing command in the active pane as a view mode that swallows your next keys. With `if-shell` the output is discarded; when the command is refused (or `aibox-sidebar` is not installed) tmux shows one fixed line, `aibox-sidebar: not done (refused, or not installed). See: aibox-sidebar once --format json`, and the pane stays as it was. The cause is in `aibox-sidebar once --format json` and in the log.
 
 Neither key collides with a key of the terminal workspace. A user who set `layout_switch.prefix-key`, `theme_switch.prefix-key` or the prefix to `S` or `e` must check the collision; the snippet is sourced after the generation and wins. The keys appear in `tmux list-keys` only after the snippet is included (`aibox-tmux keys` does not list them); `once --format json` reports `snippetIncluded` and `keysBound` truthfully.
 
@@ -59,7 +61,7 @@ Every other key is ignored. No key is ever sent to another pane.
 
 The pane is 30 columns wide by default; `width` takes 20 to 60 (more is clamped to 60 and reported as `widthClamped`) and the pane is never wider than 40 percent of the window. In a window narrower than 80 columns an `expanded` sidebar collapses by itself to a strip of 4 columns and expands again when the window is wide enough; a `collapsed` sidebar is always the strip. `open` is refused below 40 columns (`terminal_too_narrow`) and below 8 rows (`terminal_too_small`), and creates nothing. The strip shows `HS` (`HS!` where the collection is stale) and one row `<glyph><abbreviation><mark>` per harness, the mark `!` for a stale row.
 
-The pane is placed at the left of every other pane over the full height when it opens. A later `select-layout` of yours may move it and nothing re-places it; close and open it again. `aibox-tmux switch-layout` replaces the windows and so removes the pane; the desired state stays in the session option and the next attach or `open` brings it back.
+The pane is placed at the left of every other pane over the full height when it opens. The sidebar never keeps a window or a session alive: when the last other pane of its window ends (a pane that ended and is kept by `remain-on-exit` still counts as a pane), the sidebar ends its own pane too. A later `select-layout` of yours may move it and nothing re-places it; close and open it again. `aibox-tmux switch-layout` replaces the windows and so removes the pane; the desired state stays in the session option and the next attach or `open` brings it back.
 
 ## Colour and accessibility
 
@@ -67,4 +69,4 @@ Every state shows a glyph and a label (`*` working, `?` waiting for you, `+` don
 
 ## Cost
 
-One tmux call per second while the pane runs (`list-panes -s`), at most 64 record reads of at most 4096 bytes, no other process; none at all while the sidebar is closed. A stopped, slow or hung sidebar and a missing tmux never block another pane; on a failed collection the last frame is drawn again with the word `stale` and the age of the last success in the header, once that success is more than 10 seconds old.
+One tmux call per second while the pane runs (`list-panes -s`, which lists the panes of the one session), at most 64 record reads of at most 4096 bytes, no other process; none at all while the sidebar is closed. A stopped, slow or hung sidebar and a missing tmux never block another pane; on a failed collection the last frame is drawn again with the word `stale` and the age of the last success in the header, once that success is more than 10 seconds old.

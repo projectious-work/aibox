@@ -11,7 +11,7 @@ import time
 import unicodedata
 from pathlib import Path
 
-from .lib import FEATURE_VERSION, I, Box, Pty, T, fx, row, run, write
+from .lib import FEATURE_VERSION, process_overhead, I, Box, Pty, T, fx, row, run, write
 
 OLD = "2020-01-01T00:00:00Z"
 
@@ -40,7 +40,7 @@ def terminal_modes_case(t: T) -> None:
             took = time.monotonic() - t0
             p.pump(0.5)
             t.check(code is not None, f"the process exits on {name}", reqs="SB-078", actual=code)
-            t.check(took < 5.0, "within the limit (1 second, judged at 5)", reqs="SB-078", actual=round(took, 2))
+            t.check(took - process_overhead() <= 1.3, "within the 1 second of the contract (measured less the load of the machine)", reqs="SB-078", actual=round(took, 2))
             t.check(p.modes_unchanged(), "the terminal attributes are those of the start (raw mode left)", reqs="SB-078")
             out = p.buf.decode("utf-8", "replace")
             for on, off, what in (("\x1b[?1049h", "\x1b[?1049l", "the alternate screen"), ("\x1b[?25l", "\x1b[?25h", "the cursor"), ("\x1b[?7l", "\x1b[?7h", "line wrap"),

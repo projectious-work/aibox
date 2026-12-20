@@ -1,11 +1,11 @@
 # V1-17 optional harness-status sidebar
 
-V1-17 implements the frozen specification `harness-sidebar@v1` (tag `spec/harness-sidebar/v1`). Implementation commits never change
+V1-17 implements the frozen specification `harness-sidebar@v2` (tag `spec/harness-sidebar/v2`, which supersedes the frozen v1 after verification round 1). Implementation commits never change
 `spec/`. Branch: `feat/v1-17-impl`, stacked on the V1-12 branch (implementation track; the acceptance suite
 `tests/acceptance/v1-17` is written by a separate track and was not read here). The reference model is
 `scripts/spec/harness_sidebar_reference.py`; precedence is schemas, then `interfaces.json`, then requirements, journeys and fixtures.
 
-## Plan and status
+## 2026-12-20 Plan and status
 
 | Package | Delivery | Where | Status |
 |---|---|---|---|
@@ -14,7 +14,7 @@ V1-17 implements the frozen specification `harness-sidebar@v1` (tag `spec/harnes
 | WP3 | opt-in Feature `workspace/sidebar` 1.0.0, pins (all `unverified`), snippet, component tests | `features/src/workspace/sidebar`, `features/test/sidebar.test.mjs`, `scripts/v1-05-features.{mjs,sh}` | done |
 | WP4 | example, four documentation pages and their checker, gate script, this note | `examples/customized`, `docs-site/content/docs/workspace/sidebar`, `scripts/spec/check-sidebar-docs.py`, `scripts/verify-v1-17.sh` | done |
 
-## Requirement trace
+## 2026-12-20 Requirement trace
 
 | Requirement group | Code | Test |
 |---|---|---|
@@ -30,7 +30,7 @@ V1-17 implements the frozen specification `harness-sidebar@v1` (tag `spec/harnes
 | example (SB-106) | `scripts/spec/render-devcontainer-examples.mjs`, `examples/customized` | `validate-examples.mjs`, `render-devcontainer-examples.mjs --check` |
 | documentation (SB-100 to SB-102) | `docs-site/content/docs/workspace/sidebar/*.md` | `scripts/spec/check-sidebar-docs.py` |
 
-## Readings
+## 2026-12-20 Readings
 
 - **Seams (build tag `sbtest` only).** `AIBOX_TEST_SB_MARKER_ROOT`, `AIBOX_TEST_SB_NOW`, `AIBOX_TEST_SB_TMUX`, `AIBOX_TEST_SB_TRACE`, `AIBOX_TEST_SB_PROC_ROOT`: all five are named by the contract; no `AIBOX_TEST_SB_*` name of my own. `AIBOX_TEST_SB_PROC_ROOT` is declared and nothing reads it. The release binary refuses any `AIBOX_TEST_*` name (`usage_error`; `ingest` logs `sidebar.refused` and exits 0); an `sbtest` build ignores unknown ones. The trace format is my choice: `{"kind":"tmux","command":C,"argv":[...]}` (argv includes `-u` and `-S`) and `{"kind":"open","path":P}`.
 - **Socket.** With `TMUX` set plain `tmux` is used (no `-S`); without it `-S $HOME/.tmux/aibox.sock`.
@@ -47,9 +47,9 @@ V1-17 implements the frozen specification `harness-sidebar@v1` (tag `spec/harnes
 - **Feature install.** `install.sh` validates `pins.json` with a strict line reader (canonical two-space JSON, one source, `verifiedVersion` null or `major.minor`, a verified metric needs a version, `check` text 27 to 417 per line) and fails before any change. The pins file seam `AIBOX_SIDEBAR_PINS_FILE` is read only under a test root.
 - **Catalog extension.** `scripts/v1-05-features.sh` builds `aibox-sidebar` for both architectures when `workspace/sidebar` is selected (the publish test needs it).
 
-## Spec defects and ambiguities
+## 2026-12-20 Spec defects and ambiguities
 
-- **SD-1 (retention scope against `list-panes -s`).** Retention deletes records of panes that are absent from the listing and older than 3600 s; the listing covers one tmux server, so a sidebar of one server can delete a stale record of a session of another server of the same user. Harmless for correctness (a stale record is expired anyway) but the scope sentence should say "of this server".
+- **SD-1 (retention scope against `list-panes -s`).** Retention deletes records of panes that are absent from the listing and older than 3600 s; `list-panes -s -t <session>` covers one session, not one server (m10), so a sidebar can delete a stale record of a pane of another session of the same server or of another server of the same user. Harmless for correctness (a stale record is expired anyway); the scope sentence of the contract should say "of this session".
 - **SD-2 (`setup.sources[].qualified`).** Its meaning is not stated; see the reading above.
 - **SD-3 (`fold` from `hidden`).** Not specified; implemented as expand.
 - **SD-4 (frame at full height).** The render golden ends every line with LF; at full pane height the last LF scrolls the first line away. The product drops the last LF in that case; the golden has no full-height case.
@@ -63,11 +63,11 @@ V1-17 implements the frozen specification `harness-sidebar@v1` (tag `spec/harnes
 - **SD-12 (workspace folder).** TW-009 says "workspace folder"; the definition is searched from the working directory of the process.
 - **SD-13 (`check-specs`).** `check-specs --base origin/main` reports errors in frozen `CHANGES.md` files of other specifications; the gate filters on `spec/harness-sidebar/` (as the specification gate did).
 
-## Third-party pins
+## 2026-12-20 Third-party pins
 
 `features/src/workspace/sidebar/pins.json` is the draft: source `claude-statusline`, `verifiedVersion` null, `context`, `fiveHour` and `weekly` all `unverified`. They change only after the host journey J-SB-19 (pinned Claude Code on a disposable host). Premises U3, U5, U6 and U8 are unverified; U4 is partly verified (the hook fired under an empty configuration; the generation of terminal-workspace@v3 is checked by J-SB-16 and J-SB-18).
 
-## Logbook
+## 2026-12-20 Logbook
 
 1. Model `internal/sidebar` with the nine goldens.
 2. Seams, tmux wrapper, store, pins, log, collector.
@@ -78,7 +78,7 @@ V1-17 implements the frozen specification `harness-sidebar@v1` (tag `spec/harnes
 
 8. Gate `scripts/verify-v1-17.sh --no-chain` in the gate image (tmux 3.5a, via `gorun-v112.sh`): exit 0 at commit 86087eca (about 56 s): contract checks, gofmt, vet (also `-tags sbtest`), `go test ./...`, `go test -tags sbtest` and `-race` (both tags) for `./cmd/aibox-sidebar ./internal/sidebar/...`, forbidden-dependency check, two reproducible builds per architecture, no `AIBOX_TEST_SB_` string in the release binary, all Feature component tests (1682 of 1682), the staged package and its SHA256SUMS, the v1 Hugo build and `check-sidebar-docs.py`. `tests/acceptance/v1-17/run.sh` was absent in this worktree. The chained V1-12 gate was not run.
 
-## Integration (the product and the acceptance suite meet)
+## 2026-12-20 Integration (the product and the acceptance suite meet)
 
 Decisions of this section are the integration owner's, not the owner's. Triage of the first run: `/home/aibox/worktrees/reviews/v117-int1-triage.md`
 (P product, T test, S specification, I infrastructure). The readings of the suite side are in `tests/acceptance/v1-17/READINGS.md` (R-SOCKET, R-REAL-SESSION,
@@ -109,19 +109,44 @@ those frozen files after the branch point; `check-specs` compares the tree with 
 owner; the brief forbids merges to main and forced pushes), after which the gate is to be run again. A plain rerun was not made: the failure is deterministic.
 Evidence: `/home/aibox/worktrees/ev/v117/gate1.log`.
 
-## Open work
+## 2026-12-20 Round 1 of the independent verification: fixes
 
-- Host journeys J-SB-18 to J-SB-20 and the unverified premises U3, U5, U6, U8 need a disposable host (human phase); the three metric pins stay `unverified` until J-SB-19.
-- Offline and offline-tmux journeys J-SB-02 to J-SB-17 of the separate acceptance suite `tests/acceptance/v1-17` were not run here (the suite was not read; the gate calls it when present).
-- The chained V1-12 gate is run with `scripts/verify-v1-17.sh` without `--no-chain` (not run by this track, see the gate result below).
-- The roadmap entry of V1-17 stays `planned` with a `devNote`; moving it to `done` needs evidence from the integration owner.
+Specification `harness-sidebar@v2` (supersedes the frozen v1; decisions of the integration owner under the owner's delegated approval of 2026-12-04, not an answer of the owner, who may veto). Each fix has a test that fails on the code of v1.
 
-## Open work (verification round 1 fixes, paused 2026-12-20)
+| Finding | Fix | Test that proves it |
+|---|---|---|
+| M1 ingest limit | the 2 s limit starts as the first statement of every `ingest` path (also the refusal path); the log opens only where it is written, waiting at most 500 ms for its lock; a held lock, a pipe in place of the log and an open stdin end in time | `TestIngestDeadlineCoversEveryWait`, `TestIngestDoesNotHangOnAPipeInPlaceOfTheLog` (cmd, `sbtest`); suite R-TIMING judges 2.5 s |
+| M2 limits, mutants | see the table of mutants; J-SB-14 p95 of 30 collections by own CPU time and by wall time beyond a trivial tmux call; the two checks that never failed now can (`or True` removed; the replaced-windows check compares real pane ids) | the mutants below; `j_tmux.py` J-SB-14, `j_real.py` |
+| M3 host script | user, HOME, PATH and project folder are read from the container (`discover`); `-u` and `-w` on `docker exec`; the socket is `$HOME/.tmux/aibox.sock` of that user; a `claude` stand-in is put into the scratch directory; `_up_equal` runs `aibox up` and MCP `start_environment` in the operator context with `requestId`, `projectRoot`, `runtimeContext`, `expectedInputDigest`, reads `structuredContent`, compares with the project without the Feature (SB-107) and removes only the members named in `VARYING`; no strace or an empty trace or 0 calls fail; a missing tool, container, policy or evidence is `incomplete` and not passed | `--selftest` cases wrong-user, wrong-dir, no-strace, net, poll-fast, leak, ingest-block, bad-human (the stand-in refuses unknown options, a wrong HOME and a wrong directory); the check functions were also run against the real executables and tmux 3.5a in the gate image |
+| m1 | `lastTried` is cleared when the width is right and after a correction, so every drag is corrected | `TestEveryDragOfThePaneIsCorrected` |
+| m2 | `fold` sets the option before it resizes | `TestFoldSetsTheOptionBeforeItResizes` |
+| m3 | `sources.md` and the example comment say `source_not_qualified` | `check-sidebar-docs.py` (required strings) |
+| m4 / SB-123 | the sidebar ends its own pane with `kill-pane` when no other pane is left (a dead pane counts) | `TestSidebarEndsWithTheLastOtherPane`, `TestSidebarEndsWithTheLastPaneAlsoWithRemainOnExit`, `TestAloneInWindowFixtures` |
+| m5 | below 4 columns every line is the 20-column render cut to the width, without colour | golden `render/cases` widths 1 to 3 |
+| m6 / SB-124 | HOME that is not absolute: every subcommand but `ingest` is refused (`invalid_input`, exit 3), `ingest` is silent with exit 0, no file is created in the current directory | `TestNothingIsCreatedWithoutAnAbsoluteHome`, `TestDirsFixtures` |
+| m7 | a records directory that is a link is refused and its target is not changed | `TestARecordsDirectoryThatIsALinkIsRefused` |
+| m9 | `open` without a definition says "no definition was found" | `TestAMissingDefinitionIsNamed` |
+| m10 | this note (SD-1: one session) | - |
+| m11 | retention removes `.session-*.tmp-*` and `.account-*.tmp-*` files older than 3600 s | `TestRetentionRemovesOldTemporaryFiles` |
+| m12 | see M2 | - |
+| SB-045 | a record dated more than 5 s ahead is ignored, not kept and not blocking | `TestIngestIgnoresARecordAheadOfTheClock`, ingest goldens |
 
-Paused at the coordinator's request before the move of `spec/` to `docs/specs/` and `dev-notes/` to `docs/dev-notes/`. Nothing of the code part was started.
+Mutants that survived the first verification, and what kills each now (each run by changing the line, running the test, restoring it):
 
-Done: `harness-sidebar@v2` drafted on branch `spec/harness-sidebar-v2` (commit e261e18c2; no `FREEZE.sha256`, `SPEC.toml` status `draft`). The snippet form (`if-shell -b "! ..."` plus a fixed `display-message`) was proved with tmux 3.5a for keys, hook, refusal, missing executable and hostile output (`check-sidebar-fixtures.py --version 2`).
+| Mutant | What it changed | Killed by |
+|---|---|---|
+| V02 | an allowance that has reset still shows | `TestRedrawEndsAnAllowanceAtItsResetTime` (caught) |
+| V06 | the 10 s freshness boundary | `TestFreshnessBoundariesOfARedraw` (caught) |
+| V09 | the 500 ms log lock wait raised to 6 s | `TestIngestDeadlineCoversEveryWait` (caught) |
+| V10 | the path of the definition not quoted in the pane command | `TestPaneCommandQuotesThePathOfTheDefinition` (caught) |
+| V12 | `ReadRecord` accepts links and foreign files | `TestReadRecordRefusesLinksPipesAndForeignFiles` (caught) |
+| V13 | `Enter` does not change the window | `TestEnterChangesTheWindow` (caught) |
+| V14 | `open --auto` ignores the window of the first harness pane | `TestOpenAutoTargetsTheWindowOfTheFirstHarnessPane` (caught) |
 
-Spec still to do after the move: (1) `python3 .standards/standards.py check-specs --base origin/main` (only the 91 known errors); (2) set status `frozen`, header comment, overview Approval already written; (3) `FREEZE.sha256` last (`git ls-files` without it, `LC_ALL=C` sort, `sha256sum`); (4) `validate-contracts.py` failed on `images/base-debian/Dockerfile` (blob assertion, not from this change; check on a clean main); (5) paths in `scripts/spec/spec_paths.py` follow the new layout; `scripts/verify-v1-17.sh` must name v2 and its tag.
+Storm load of J-SB-14: about 40 starts per second (not 100) for 10 s, at most 24 processes in flight, and a steady state of 12 s (not 30 s); the limits are the contract's and are not widened. Where a limit depends on the load of the machine, the suite subtracts the wall time of a trivial process measured at the same moment (`process_overhead`) or uses the CPU time of the process.
 
-Code to do (merge the spec branch first): M1 ingest deadline first and over every wait, bounded opens; M2 judge limits robustly (own CPU time, samples, trivial-process comparison), catch the 7 surviving mutants (V02, V06, V09, V10, V12, V13, V14) by suite or Go tests, J-SB-14 p95; M3 `scripts/verify-v1-17-host.py` (user/home from the container, working directory, harness stand-in, MCP operator context and `structuredContent`, fail without strace or on an empty trace or 0 calls, `incomplete` for a missing tool, self-test stand-in that refuses unknown options, wrong user and wrong directory); then SB-123 last-pane close, SB-124 HOME rule, SB-045 future tolerance, retention of old temporary files, `\;` rule, width <4 cut, m1 `lastTried`, m2 fold order, m7 symlinked records directory, m9 definition-not-found message, m10 dev note SD-1 wording (`list-panes -s` is one session), m12 the two checks that cannot fail (`j_tmux.py:277`, `j_real.py` replaced-windows check). Docs: `source_not_qualified` wording in `sources.md` and the example comment; pages name `harness-sidebar@v2`; link source files, no folders. The container rig `scripts/verify-v1-17-host-rig.sh` was refused by the sandbox and is left for the host session. Final gates: `scripts/verify-v1-17.sh --no-chain` (ACCEPTANCE_JOBS=3) and `scripts/verify-v1-19.sh`.
+## 2026-12-20 Open work
+
+- The container rig `scripts/verify-v1-17-host-rig.sh` was **not run** (not allowed in this session) and no container engine was used: it is left for the host session, together with the host journeys J-SB-18 to J-SB-20 (`scripts/verify-v1-17-host.py` with `--confirm-disposable`, `--container`, `--container-without`, `--mcp-policy`) and the unverified premises U3, U5, U6, U8. The metric pins stay `unverified` until J-SB-19.
+- The tag `spec/harness-sidebar/v2` is created by the integration owner; the long chain of `scripts/verify-v1-17.sh` needs it.
+- The roadmap entry of V1-17 stays `planned` with a `devNote` until the host evidence exists.

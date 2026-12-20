@@ -9,7 +9,7 @@ import subprocess
 import time
 from pathlib import Path
 
-from .lib import (FEATURE_VERSION, FX, I, NOW, REPO, SEAM, SPEC_REL, Box, MissingInput, Pty, T, canary_forms, fx, journey, jeq, listing_text,
+from .lib import (FEATURE_VERSION, process_overhead, FX, I, NOW, REPO, SEAM, SPEC_REL, Box, MissingInput, Pty, T, canary_forms, fx, journey, jeq, listing_text,
                   once_doc_without_setup, opt_value, poll, ref, row, run, scan_dir, schema_errors, sha256_bytes, sha256_file, snapshot_case_box,
                   strip_sgr, tmux_cmd, tree_files, write)
 
@@ -298,7 +298,7 @@ def j04(t: T):
         t0 = time.monotonic()
         r = b.run(args, stdin=big, extra=ingest_env({"paneId": "%1", "tmuxServerPid": 4242}, "/tmp/s"), timeout=20)
         dt = time.monotonic() - t0
-        t.check(r.exit == 0 and not r.stdout and not r.stderr and dt < 6, "exit 0, silent and prompt", reqs="SB-040", actual=round(dt, 2), result=r)
+        t.check(r.exit == 0 and not r.stdout and not r.stderr and dt - process_overhead() <= 2.3, "exit 0, silent, within the 2 seconds of the contract (measured less the load of the machine)", reqs="SB-040", actual=round(dt, 2), result=r)
         t.check(not b.records.exists() or not list(b.records.glob("*.json")), "no record", reqs="SB-041")
         t.check(any((e.get("fields") or {}).get("reason") == "too_large" for e in b.log_events()), "log reason too_large", reqs="SB-046")
     with t.case("input that never ends"):
@@ -313,7 +313,7 @@ def j04(t: T):
         if not done:
             os.killpg(p.pid, 9)
         out, err = p.communicate()
-        t.check(done and p.returncode == 0 and not out and not err and dt < 6.0, "ends by itself within the time limit with exit 0 and no output", reqs="SB-040", actual={"seconds": round(dt, 2), "exit": p.returncode})
+        t.check(done and p.returncode == 0 and not out and not err and dt - process_overhead() <= 2.3, "ends by itself within the 2 seconds of the contract (measured less the load of the machine) with exit 0 and no output", reqs="SB-040", actual={"seconds": round(dt, 2), "exit": p.returncode})
         t.check(any((e.get("fields") or {}).get("reason") == "timeout" for e in b.log_events()), "log reason timeout", reqs="SB-046")
     with t.case("canaries and provider files"):
         reset()

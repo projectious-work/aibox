@@ -450,6 +450,9 @@ def main():
         return cmd_ingest(rest)
     if RELEASE and any(k.startswith("AIBOX_TEST_") for k in E):
         fail("usage_error", "AIBOX_TEST_ names are not read by the release build")
+    # the host self-test: a call as another user (another HOME) is refused, as the product refuses a HOME that is not the user's own
+    if E.get("SBSTANDIN_HOME") and E.get("HOME") != E["SBSTANDIN_HOME"]:
+        fail("invalid_input", "HOME is not the home of the user of this workspace")
     if cmd == "once":
         return cmd_once(rest)
     if cmd in ("open", "close", "toggle", "collapse", "expand", "fold"):

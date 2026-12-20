@@ -117,6 +117,18 @@ func TestIngestDeadlineCoversEveryWait(t *testing.T) { // M1, SB-040, mutant V09
 	if m := median(full); m > 1500*time.Millisecond {
 		t.Fatalf("a complete document took %v with the log locked: %v", m, full)
 	}
+	// a refused document needs the log: it waits for the lock a short time only (500 ms), not for the whole limit (mutant V09: 6 s)
+	var refused []time.Duration
+	for i := 0; i < 3; i++ {
+		_, code, d := f.run(f.ingestEnv(), strings.NewReader("not json"), f.dir, "ingest", "--source", "claude-statusline")
+		if code != 0 {
+			t.Fatalf("exit %d", code)
+		}
+		refused = append(refused, d)
+	}
+	if m := median(refused); m > 1500*time.Millisecond {
+		t.Fatalf("a refused document with the log locked took %v: %v", m, refused)
+	}
 	// the refusal path is inside the limit too
 	pr, pw, _ := os.Pipe()
 	defer pw.Close()

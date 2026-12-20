@@ -158,11 +158,13 @@ def real_session_cases(t: T) -> None:
                 s.sb("open", "--window", wins[0])
                 wait_for(lambda: s.sidebars())
                 s.tm("set-option", "-t", s.name, "@aibox_sidebar_state", "expanded")
+                old_sidebars = {p["id"] for p in s.sidebars()}
                 others = [l for l in ("ai", "focus", "cowork")]
                 r = run([t.tools.aibox_tmux, "switch-layout", "ai", "--no-confirm"], env={**s.h.env(), **s.env, "TMUX": f"{s.sock},{s.pid},0"}, cwd=s.box.project, timeout=40)
                 t.check(r.exit == 0, "aibox-tmux switch-layout ai succeeds", reqs="SB-057", result=r)
                 time.sleep(2)
-                t.check(not s.sidebars() or all(p["id"] not in {x for x in ()} for p in s.sidebars()), "after the switch the old sidebar panes belong to the replaced windows", reqs="SB-057")
+                live = set(s.tm("list-panes", "-a", "-F", "#{pane_id}").split())
+                t.check(bool(old_sidebars) and not (old_sidebars & live), "after the switch none of the old sidebar panes is alive (the windows were replaced; pane ids are never reused)", reqs="SB-057", actual=sorted(old_sidebars & live))
                 nw = s.window_ids()
                 ro = s.sb("open", "--auto", "--window", nw[0])
                 t.check(ro.exit == 0, "open --auto after the switch exits 0", reqs="SB-055", result=ro)

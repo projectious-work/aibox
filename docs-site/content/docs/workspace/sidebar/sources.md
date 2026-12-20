@@ -35,7 +35,7 @@ The provider shows what the command prints and `ingest` prints nothing, so with 
 sh -c 'p=$(cat); command -v aibox-sidebar >/dev/null 2>&1 && printf %s "$p" | aibox-sidebar ingest --source claude-statusline; printf %s "$p" | <your status-line command>'
 ```
 
-Both are guarded: where `aibox-sidebar` is absent (for example the host with the same project file) nothing fails and nothing prints. Until you take the step the metrics read `not_configured`.
+Both are guarded: where `aibox-sidebar` is absent (for example the host with the same project file) nothing fails and nothing prints. Until you take the step, and in version 1.0.0 also after it, every metric reads `source_not_qualified`: the pins of the Feature ship every metric unverified (see Qualification), so the pane shows no number before a human has run the qualification step. `not_configured` is the reason only for a metric that is qualified and has no record.
 
 What ingest keeps: the context sum (`/context_window/current_usage/input_tokens`, `cache_creation_input_tokens`, `cache_read_input_tokens`) and `/context_window/context_window_size`, the two percentages `/rate_limits/five_hour/used_percentage` and `/rate_limits/seven_day/used_percentage` with their `resets_at`, the version `/version` and a time. It ignores every other member (the session id, the transcript path, the working directory, the model, the cost) and stores and logs none of them. `used_percentage` of the context is not read: the sidebar shows tokens over the full window, which differs from the provider's number relative to its auto-compact window. The cost is never used (session usage has no source, and a price is not a token count).
 
