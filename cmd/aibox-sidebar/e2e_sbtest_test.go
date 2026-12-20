@@ -173,12 +173,16 @@ func (f *fixture) signal(pane, harness, state string, age int, extra ...string) 
 	}
 }
 
-func sidebarProcesses() int {
+// sidebarProcesses counts the sidebar panes of this fixture only: the processes of the whole host are visible (--pid=host) and other tests, jobs and
+// users run their own sidebars. A pane process carries TMUX=<socket of its server> in its environment.
+func (f *fixture) sidebarProcesses() int {
 	n := 0
 	entries, _ := os.ReadDir("/proc")
 	for _, e := range entries {
 		if data, err := os.ReadFile(filepath.Join("/proc", e.Name(), "cmdline")); err == nil && strings.Contains(string(data), "aibox-sidebar\x00run") {
-			n++
+			if env, err := os.ReadFile(filepath.Join("/proc", e.Name(), "environ")); err == nil && strings.Contains(string(env), "TMUX="+f.sock+",") {
+				n++
+			}
 		}
 	}
 	return n
@@ -237,7 +241,7 @@ func TestOpenFoldToggleCloseLeaveNothing(t *testing.T) {
 		f.sb(nil, "toggle", "--window", win)
 		waitFor(t, "toggle close", 3*time.Second, func() bool { return f.sidebarPane(win) == nil })
 	}
-	waitFor(t, "no process left", 3*time.Second, func() bool { return sidebarProcesses() == 0 })
+	waitFor(t, "no process left", 3*time.Second, func() bool { return f.sidebarProcesses() == 0 })
 	if got := strings.TrimSpace(f.tmux("show-options", "-v", "-t", "main", stateOption)); got != "hidden" {
 		t.Fatalf("session option %q", got)
 	}
@@ -521,6 +525,9 @@ func TestHangingTmuxAndStoppedSidebar(t *testing.T) {
 	f.sb(nil, "open", "--window", win)
 	var sp *paneInfo
 	waitFor(t, "the pane", 3*time.Second, func() bool { sp = f.sidebarPane(win); return sp != nil && sp.cmd == "aibox-sidebar" })
+	if n := f.sidebarProcesses(); n != 1 {
+		t.Fatalf("the count of this fixture's sidebar processes is %d, want 1 (the count would be vacuous)", n)
+	}
 	pid := strings.TrimSpace(f.tmux("display-message", "-p", "-t", sp.id, "#{pane_pid}"))
 	p, _ := strconv.Atoi(pid)
 	proc, _ := os.FindProcess(p)
@@ -531,7 +538,7 @@ func TestHangingTmuxAndStoppedSidebar(t *testing.T) {
 	waitFor(t, "an answer from another pane", 3*time.Second, func() bool { return strings.Contains(f.capture(other), "alive-42") })
 	proc.Signal(sigcont)
 	f.sb(nil, "close", "--window", win)
-	waitFor(t, "exit", 2*time.Second, func() bool { return sidebarProcesses() == 0 })
+	waitFor(t, "exit", 2*time.Second, func() bool { return f.sidebarProcesses() == 0 })
 }
 
 func TestIngestFilesAndSecrets(t *testing.T) {
