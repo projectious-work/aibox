@@ -1,0 +1,372 @@
+{
+  "suite": "V1-16",
+  "specs": "doctor@v3 guidance@v2 operator-interface@v4",
+  "started": "2026-12-20T20:49:45Z",
+  "commit": "1e7bc2a3a56b14b3d21537a8902de5d2131152f4",
+  "partial": false,
+  "journeys": [
+    {
+      "journey": "J-DR-01",
+      "outcome": "passed",
+      "checksPassed": 1502,
+      "checksFailed": 0,
+      "durationSeconds": 1.2,
+      "reason": null
+    },
+    {
+      "journey": "J-DR-02",
+      "outcome": "passed",
+      "checksPassed": 75,
+      "checksFailed": 0,
+      "durationSeconds": 0.2,
+      "reason": null
+    },
+    {
+      "journey": "J-DR-03",
+      "outcome": "passed",
+      "checksPassed": 317,
+      "checksFailed": 0,
+      "durationSeconds": 8.4,
+      "reason": null,
+      "skippedChecks": 4
+    },
+    {
+      "journey": "J-DR-04",
+      "outcome": "passed",
+      "checksPassed": 19,
+      "checksFailed": 0,
+      "durationSeconds": 0.2,
+      "reason": null
+    },
+    {
+      "journey": "J-DR-05",
+      "outcome": "passed",
+      "checksPassed": 537,
+      "checksFailed": 0,
+      "durationSeconds": 24.4,
+      "reason": null,
+      "skippedChecks": 4
+    },
+    {
+      "journey": "J-DR-06",
+      "outcome": "passed",
+      "checksPassed": 50,
+      "checksFailed": 0,
+      "durationSeconds": 0.4,
+      "reason": null
+    },
+    {
+      "journey": "J-DR-07",
+      "outcome": "passed",
+      "checksPassed": 17,
+      "checksFailed": 0,
+      "durationSeconds": 0.1,
+      "reason": null
+    },
+    {
+      "journey": "J-DR-08",
+      "outcome": "passed",
+      "checksPassed": 90,
+      "checksFailed": 0,
+      "durationSeconds": 0.6,
+      "reason": null
+    },
+    {
+      "journey": "J-DR-09",
+      "outcome": "passed",
+      "checksPassed": 22,
+      "checksFailed": 0,
+      "durationSeconds": 0.1,
+      "reason": null,
+      "skippedChecks": 1
+    },
+    {
+      "journey": "J-DR-10",
+      "outcome": "passed",
+      "checksPassed": 70,
+      "checksFailed": 0,
+      "durationSeconds": 0.2,
+      "reason": null
+    },
+    {
+      "journey": "J-DR-11",
+      "outcome": "passed",
+      "checksPassed": 70,
+      "checksFailed": 0,
+      "durationSeconds": 6.5,
+      "reason": null,
+      "skippedChecks": 2
+    },
+    {
+      "journey": "J-DR-12",
+      "outcome": "passed",
+      "checksPassed": 68,
+      "checksFailed": 0,
+      "durationSeconds": 55.8,
+      "reason": null
+    },
+    {
+      "journey": "J-DR-13",
+      "outcome": "passed",
+      "checksPassed": 15,
+      "checksFailed": 0,
+      "durationSeconds": 0.1,
+      "reason": null
+    },
+    {
+      "journey": "J-DR-14",
+      "outcome": "passed",
+      "checksPassed": 70,
+      "checksFailed": 0,
+      "durationSeconds": 0.4,
+      "reason": null
+    },
+    {
+      "journey": "J-DR-15",
+      "outcome": "passed",
+      "checksPassed": 36,
+      "checksFailed": 0,
+      "durationSeconds": 0.1,
+      "reason": null,
+      "skippedChecks": 1
+    },
+    {
+      "journey": "J-DR-16",
+      "outcome": "passed",
+      "checksPassed": 14,
+      "checksFailed": 0,
+      "durationSeconds": 0.1,
+      "reason": null
+    },
+    {
+      "journey": "J-DR-17",
+      "outcome": "passed",
+      "checksPassed": 28,
+      "checksFailed": 0,
+      "durationSeconds": 0.9,
+      "reason": null,
+      "skippedChecks": 1
+    },
+    {
+      "journey": "J-GD-01",
+      "outcome": "passed",
+      "checksPassed": 13,
+      "checksFailed": 0,
+      "durationSeconds": 0.3,
+      "reason": null
+    },
+    {
+      "journey": "J-GD-02",
+      "outcome": "passed",
+      "checksPassed": 145,
+      "checksFailed": 0,
+      "durationSeconds": 0.1,
+      "reason": null,
+      "skippedChecks": 1
+    },
+    {
+      "journey": "J-GD-03",
+      "outcome": "passed",
+      "checksPassed": 221,
+      "checksFailed": 0,
+      "durationSeconds": 0.1,
+      "reason": null
+    },
+    {
+      "journey": "J-GD-04",
+      "outcome": "passed",
+      "checksPassed": 111,
+      "checksFailed": 0,
+      "durationSeconds": 0.1,
+      "reason": null
+    },
+    {
+      "journey": "J-GD-05",
+      "outcome": "passed",
+      "checksPassed": 41,
+      "checksFailed": 0,
+      "durationSeconds": 0.5,
+      "reason": null,
+      "skippedChecks": 1
+    },
+    {
+      "journey": "J-GD-06",
+      "outcome": "passed",
+      "checksPassed": 24,
+      "checksFailed": 0,
+      "durationSeconds": 0.1,
+      "reason": null
+    },
+    {
+      "journey": "J-GD-07",
+      "outcome": "passed",
+      "checksPassed": 21,
+      "checksFailed": 0,
+      "durationSeconds": 0.1,
+      "reason": null
+    },
+    {
+      "journey": "J-GD-08",
+      "outcome": "passed",
+      "checksPassed": 78,
+      "checksFailed": 0,
+      "durationSeconds": 0.1,
+      "reason": null,
+      "skippedChecks": 1
+    },
+    {
+      "journey": "J-GD-09",
+      "outcome": "passed",
+      "checksPassed": 11,
+      "checksFailed": 0,
+      "durationSeconds": 0.1,
+      "reason": null
+    },
+    {
+      "journey": "J-GD-10",
+      "outcome": "passed",
+      "checksPassed": 36,
+      "checksFailed": 0,
+      "durationSeconds": 0.7,
+      "reason": null
+    },
+    {
+      "journey": "J-GD-20",
+      "outcome": "passed",
+      "checksPassed": 16,
+      "checksFailed": 0,
+      "durationSeconds": 0.1,
+      "reason": null
+    },
+    {
+      "journey": "J-GD-21",
+      "outcome": "passed",
+      "checksPassed": 6,
+      "checksFailed": 0,
+      "durationSeconds": 0.3,
+      "reason": null
+    },
+    {
+      "journey": "J-OI-02",
+      "outcome": "passed",
+      "checksPassed": 58,
+      "checksFailed": 0,
+      "durationSeconds": 0.2,
+      "reason": null,
+      "skippedChecks": 1
+    },
+    {
+      "journey": "J-OI-04",
+      "outcome": "passed",
+      "checksPassed": 13,
+      "checksFailed": 0,
+      "durationSeconds": 0.3,
+      "reason": null,
+      "skippedChecks": 1
+    },
+    {
+      "journey": "J-OI-05",
+      "outcome": "passed",
+      "checksPassed": 48,
+      "checksFailed": 0,
+      "durationSeconds": 0.3,
+      "reason": null,
+      "skippedChecks": 1
+    },
+    {
+      "journey": "J-OI-07",
+      "outcome": "passed",
+      "checksPassed": 50,
+      "checksFailed": 0,
+      "durationSeconds": 0.1,
+      "reason": null
+    },
+    {
+      "journey": "J-OI-08",
+      "outcome": "passed",
+      "checksPassed": 117,
+      "checksFailed": 0,
+      "durationSeconds": 0.4,
+      "reason": null
+    },
+    {
+      "journey": "J-OI-09",
+      "outcome": "passed",
+      "checksPassed": 1,
+      "checksFailed": 0,
+      "durationSeconds": 0.1,
+      "reason": null,
+      "skippedChecks": 1
+    },
+    {
+      "journey": "J-OI-11",
+      "outcome": "passed",
+      "checksPassed": 4,
+      "checksFailed": 0,
+      "durationSeconds": 0.1,
+      "reason": null,
+      "skippedChecks": 1
+    },
+    {
+      "journey": "J-OI-23",
+      "outcome": "passed",
+      "checksPassed": 10,
+      "checksFailed": 0,
+      "durationSeconds": 0.1,
+      "reason": null,
+      "skippedChecks": 1
+    },
+    {
+      "journey": "J-OI-25",
+      "outcome": "passed",
+      "checksPassed": 35,
+      "checksFailed": 0,
+      "durationSeconds": 0.7,
+      "reason": null
+    },
+    {
+      "journey": "J-OI-26",
+      "outcome": "passed",
+      "checksPassed": 22,
+      "checksFailed": 0,
+      "durationSeconds": 0.2,
+      "reason": null,
+      "skippedChecks": 1
+    },
+    {
+      "journey": "J-OI-27",
+      "outcome": "passed",
+      "checksPassed": 20,
+      "checksFailed": 0,
+      "durationSeconds": 0.1,
+      "reason": null,
+      "skippedChecks": 1
+    },
+    {
+      "journey": "J-OI-37",
+      "outcome": "passed",
+      "checksPassed": 7,
+      "checksFailed": 0,
+      "durationSeconds": 0.2,
+      "reason": null,
+      "skippedChecks": 1
+    }
+  ],
+  "products": {
+    "aibox": {
+      "name": "aibox",
+      "sha256": "62dce4b6649186063c24541bf4f5df0691c9923fa522be13817ba55ae66b6850"
+    },
+    "aibox_seams": {
+      "name": "aibox",
+      "sha256": "22f172b5b9660c0b90e4e8c1ec58331916766a0f6f6c8154a732b92363f2e5fd"
+    }
+  },
+  "counts": {
+    "passed": 41,
+    "failed": 0,
+    "not_run": 0,
+    "total": 41
+  },
+  "finished": "2026-12-20T20:50:57Z"
+}
