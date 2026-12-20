@@ -272,6 +272,7 @@ pub fn run_runtime_sync(
 fn ensure_live_runtime_file_permissions(rel_path: &str, target: &Path) -> Result<()> {
     if rel_path == ".local/bin/pdf-watch"
         || rel_path == ".local/bin/open-in-editor"
+        || rel_path == ".local/bin/aibox-git-safe"
         || rel_path == ".local/bin/aibox-powerkit-render-list"
         || rel_path == ".local/bin/aibox-powerkit-render-session"
         || rel_path == ".local/bin/aibox-status-toggle"
@@ -613,6 +614,7 @@ fn live_file_matches(host_root: &Path, rel_path: &str, expected_sha: &str) -> bo
 fn managed_runtime_helper_relpath(rel_path: &str) -> bool {
     rel_path == ".local/bin/pdf-watch"
         || rel_path == ".local/bin/open-in-editor"
+        || rel_path == ".local/bin/aibox-git-safe"
         || rel_path == ".local/bin/aibox-status"
         || rel_path == ".local/bin/aibox-powerkit-render-list"
         || rel_path == ".local/bin/aibox-powerkit-render-session"

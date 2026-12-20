@@ -42,9 +42,9 @@ prepend_keymap = [
     # c c: copy the hovered file contents through tmux/OSC52
     { on = [ "c", "c" ], run = "shell 'aibox-copy < %h'", desc = "Copy file contents to host clipboard" },
     # g s: repo-level git summary (branch + totals)
-    { on = [ "g", "s" ], run = "shell 'git -c color.status=always status --short --branch --ignored=matching --untracked-files=all | ${PAGER:-less} -R' --block", desc = "Git summary" },
+    { on = [ "g", "s" ], run = "shell 'aibox-git-safe -c color.status=always status --short --branch --ignored=matching --untracked-files=all 2>&1 | ${PAGER:-less} -R' --block", desc = "Git summary" },
     # g c: detailed changed-files view for the current repository
-    { on = [ "g", "c" ], run = "shell 'git -c color.status=always status --short --ignored=matching --untracked-files=all | ${PAGER:-less} -R' --block", desc = "Show git changes" },
+    { on = [ "g", "c" ], run = "shell 'aibox-git-safe -c color.status=always status --short --ignored=matching --untracked-files=all 2>&1 | ${PAGER:-less} -R' --block", desc = "Show git changes" },
     # g r: refresh the current directory so git badges update on demand
     { on = [ "g", "r" ], run = "cd .", desc = "Refresh directory" },
 ]

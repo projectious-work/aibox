@@ -349,6 +349,14 @@ COPY config/tmux/patch-powerkit-window-separators.sh /tmp/patch-powerkit-window-
 RUN /tmp/patch-powerkit-window-separators.sh \
       /usr/local/share/aibox/tmux/plugins/tmux-powerkit/src/renderer/entities/windows.sh && \
     rm -f /tmp/patch-powerkit-window-separators.sh
+# The upstream PowerKit `git` segment (off by default; forge is the default)
+# runs `git status` in the pane directory. Route it through aibox-git-safe so
+# that a directory's own git configuration cannot start a program. The build
+# fails if upstream no longer has the expected call (re-check after a REF bump).
+RUN f=/usr/local/share/aibox/tmux/plugins/tmux-powerkit/src/plugins/git.sh && \
+    sed -i 's|git -C "\$path" status |aibox-git-safe -C "$path" status |' "$f" && \
+    grep -q 'aibox-git-safe -C "$path" status' "$f" && \
+    ! grep -q 'git -C "$path" status' "$f"
 COPY config/tmux/powerkit-plugins/aibox.sh /usr/local/share/aibox/tmux/plugins/tmux-powerkit/src/plugins/aibox.sh
 # aibox-metrics path-a split: one plugin script per metric segment so each
 # renders with chevron/color-rotation styling (BACK-20260508_1603-QuietCedar).
@@ -399,6 +407,7 @@ COPY config/yazi/plugins/              /home/aibox/.config/yazi/plugins/
 
 # Helper scripts (chmod via COPY --chmod to avoid extra layer)
 COPY --chmod=755 config/bin/open-in-editor.sh /usr/local/bin/open-in-editor
+COPY --chmod=755 config/bin/aibox-git-safe.sh /usr/local/bin/aibox-git-safe
 COPY --chmod=755 config/bin/aibox-preview.sh   /usr/local/bin/aibox-preview
 COPY --chmod=755 config/bin/aibox-size-tree.py /usr/local/bin/aibox-size-tree
 COPY --chmod=755 config/bin/vim-loop.sh       /usr/local/bin/vim-loop

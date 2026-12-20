@@ -28,12 +28,15 @@ local function do_refresh()
 
 	local git = ""
 	if branch then
-		local ps_out = Command("git"):cwd(cwd)
-			:arg({ "--no-optional-locks", "status", "--porcelain", "-unormal" })
+		-- aibox-git-safe runs nothing that the directory's git configuration
+		-- names (exit 3); the branch above is read without running anything.
+		local ps_out = Command("aibox-git-safe"):cwd(cwd)
+			:arg({ "status", "--porcelain", "-unormal" })
 			:stdout(Command.PIPED):stderr(Command.NULL):output()
+		local refused = ps_out and ps_out.status and ps_out.status.code == 3
 
 		local added, modified, deleted, untracked = 0, 0, 0, 0
-		if ps_out and ps_out.stdout then
+		if ps_out and ps_out.stdout and not refused then
 			for line in ps_out.stdout:gmatch("[^\n]+") do
 				local xy = line:sub(1, 2)
 				if xy == "??" then untracked = untracked + 1
@@ -48,6 +51,7 @@ local function do_refresh()
 		if modified > 0 then parts[#parts + 1] = "~" .. modified end
 		if deleted > 0 then parts[#parts + 1] = "-" .. deleted end
 		if untracked > 0 then parts[#parts + 1] = "?" .. untracked end
+		if refused then parts[#parts + 1] = "(status off: repo config names a program)" end
 		git = table.concat(parts, " ")
 	end
 
