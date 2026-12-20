@@ -110,7 +110,7 @@ def run_journey(jd: JourneyDef, tools: Tools) -> dict:
     except InfrastructureError:
         raise
     except Exception:  # noqa: BLE001 - a crash of the journey is a failure with the trace
-        ctx.check(False, "the journey ran to its end", traceback.format_exc()[-1500:])
+        ctx.check(False, "the journey ran to its end", traceback.format_exc()[-650:])
         reason = "journey code raised"
     finally:
         ctx.cleanup()
