@@ -1891,8 +1891,7 @@
       "toggle-pane": "min-<pane> and max-<pane> toggles that preserve the base ratio of settings.mgr.ratio",
       "dir-preview": "directory listing rows: git status sign, icon, name, size or child count, mtime, owner, permissions; read-only; the signs come from `aibox-preview git-status --prefix DIR` and `--porcelain --no-renames --ignored DIR -- .`; on exit 5 the signs are blank and the last line of the preview is the one line of the helper",
       "git": "git status signs in the file list; reads the repository only through `aibox-preview git-status --porcelain --no-renames --ignored DIR -- PATH...` (argument vector; gitSafety); on exit 5 it shows no signs",
-      "status-git": "branch and summary on the left of the status bar and free disk space on the right; the branch is `aibox-preview git-status --branch-name DIR` and the counts are those of `--porcelain DIR`; on exit 5 the left part reads `git: not shown (<reason id>)`",
-      "gitRule": "no plugin, status bar, linemode or key of the Yazi files starts `git` itself: the static check of J-PV-09 finds no `Command(\"git\")` and no `git ` in a `shell` key outside `aibox-preview git-status`"
+      "status-git": "branch and summary on the left of the status bar and free disk space on the right; the branch is `aibox-preview git-status --branch-name DIR` and the counts are those of `--porcelain DIR`; on exit 5 the left part reads `git: not shown (<reason id>)`"
     },
     "removedPlugins": [
       "svg.yazi",
@@ -1911,7 +1910,8 @@
       "stub": "fixtures/yazi/harness/yazi-stub.lua defines exactly the Yazi API names that the plugins use: Command (new, arg, env, stdout, stderr, spawn, wait_with_output), ya.preview_widget, ya.notify, ui.Text.parse, ui.Text, Image, fs.cha, cx.active.preview.skip, th, and a recorder; a name outside the stub fails the case",
       "cases": "fixtures/yazi/harness/cases.json: for each plugin entry, the stubbed helper result (exit code, stdout, crash, timeout) and the expected recorded calls",
       "premise": "U3: the stub is a model of the Yazi API at the pin and is checked against real Yazi in J-PV-31"
-    }
+    },
+    "gitRule": "no plugin, status bar, linemode or key of the Yazi files starts `git` itself: the static check of J-PV-09 finds no `Command(\"git\")` and no `git ` in a `shell` key outside `aibox-preview git-status`"
   },
   "vim": {
     "package": "vim (Debian package, debian-package method, TOOL-024)",
