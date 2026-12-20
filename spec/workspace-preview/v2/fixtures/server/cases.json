@@ -940,6 +940,71 @@
           ]
         ]
       }
+    },
+    {
+      "id": "v60-host-bracket-suffix",
+      "request": {
+        "method": "GET",
+        "target": "/health",
+        "headers": [
+          [
+            "Host",
+            "[::1].evil.example"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "v61-host-port-letters",
+      "request": {
+        "method": "GET",
+        "target": "/health",
+        "headers": [
+          [
+            "Host",
+            "localhost:evil"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "v62-host-bare-ipv6",
+      "request": {
+        "method": "GET",
+        "target": "/health",
+        "headers": [
+          [
+            "Host",
+            "::1"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "v63-host-port-too-long",
+      "request": {
+        "method": "GET",
+        "target": "/health",
+        "headers": [
+          [
+            "Host",
+            "localhost:123456"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "v64-host-bracket-port-ok",
+      "request": {
+        "method": "GET",
+        "target": "/health",
+        "headers": [
+          [
+            "Host",
+            "[::1]:8765"
+          ]
+        ]
+      }
     }
   ]
 }
