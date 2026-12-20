@@ -224,7 +224,7 @@ class Result:
 
     def describe(self, limit: int = 2500) -> dict:
         def cut(s: str) -> str:
-            return s if len(s) <= limit else s[:limit] + f"... [{len(s) - limit} more characters]"
+            return s if len(s) <= limit else s[: limit // 2] + f"... [{len(s) - limit} more characters] ..." + s[-(limit // 2):]
         return {"command": shlex.join(self.argv), "cwd": self.cwd, "exit": self.exit, "timedOut": self.timed_out,
                 "stdout": cut(self.out), "stderr": cut(self.err)}
 

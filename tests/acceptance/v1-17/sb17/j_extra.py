@@ -84,11 +84,16 @@ def env_inputs_case(t: T) -> None:
                    "AIBOX_LOG_PATH": str(tmp / "log"), "AIBOX_LOG_LEVEL": "debug", "TMUX_TMPDIR": str(tmp), "XDG_RUNTIME_DIR": str(tmp), "SIDEBAR_WIDTH": "55",
                    "ANTHROPIC_API_KEY": "cnr-env", "CLAUDE_CONFIG_DIR": str(tmp / "c"), "TZ": "Pacific/Auckland", "LANG": "xx_XX.bogus", "LD_PRELOAD": "",
                    "AIBOX_THEME_ID": "x"}
-        base = b.run(["once", "--format", "json"])
-        calls0 = [c for c in b.calls() if c]
-        b.clear_calls()
-        moved = b.run(["once", "--format", "json"], extra=hostile)
-        calls1 = [c for c in b.calls() if c]
+        stamp = lambda r_: re.findall(r'"generatedAt":"([^"]*)"', r_.out)
+        for _ in range(20):  # the ages are whole seconds: only two snapshots of the same second can be equal
+            b.clear_calls()
+            base = b.run(["once", "--format", "json"])
+            calls0 = [c for c in b.calls() if c]
+            b.clear_calls()
+            moved = b.run(["once", "--format", "json"], extra=hostile)
+            calls1 = [c for c in b.calls() if c]
+            if stamp(base) == stamp(moved):
+                break
         norm = lambda r_: re.sub(r'"generatedAt":"[^"]*"', "", r_.out)
         t.check(base.exit == 0 and moved.exit == 0, "once exits 0 with and without the foreign variables", reqs="SB-007", result=moved)
         t.eq(norm(moved), norm(base), "the snapshot is the same with the foreign variables", reqs="SB-007")
