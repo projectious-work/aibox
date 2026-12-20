@@ -23,10 +23,16 @@ FEATURE = ROOT / "features/src/workspace/preview"
 DRAFT = ROOT / "spec/workspace-preview/v2/fixtures/delivery/pins.draft.json"
 YAZI_PIN = "26.9.1"
 VIM_VERSION = "2:9.1.1230-2+deb13u2"
+# The architectures whose vim package a gate run compared (PV-007, checkedArchitectures): the gate compares the package
+# that is installed in its own image (dpkg-query), so only the native architecture of the run. The committed file lists
+# the architecture(s) of the runs that checked it; scripts/verify-v1-13.sh fails where its own architecture is not listed
+# and `aibox-preview check` and the docs say that the other one is not checked by a run (apt verifies the signature at install).
+VIM_CHECKED = ["arm64"]
 VIM_CHECK = (
-    "2026-12-19: the Debian trixie Packages indexes (main and security, amd64 and arm64) list vim "
+    "the gate compares the version of the installed vim package with this entry (dpkg-query) on the architecture of its own image: "
+    "checkedArchitectures lists the architectures a run has compared; "
     + VIM_VERSION
-    + "; the apt Release signatures are verified by apt at the image build, not here"
+    + " is the version of the Debian trixie Packages indexes (main and security, 2026-12-19); the apt Release signatures are verified by apt at the install, not here"
 )
 
 
@@ -54,10 +60,12 @@ def build(digests=None):
         if digests is not None and name in BUILT:
             item.update(status="verified", check=BUILT_CHECK)
             item["sha256"] = {"amd64": digests["built"][name]["amd64"], "arm64": digests["built"][name]["arm64"]}
+            item["checkedArchitectures"] = ["amd64", "arm64"]
             continue
         if digests is not None and name == "preview-sidecar-image":
             item.update(status="verified", version=item.get("version") or "1.0.0", check=SIDECAR_CHECK)
             item["sha256"] = {"any": digests["sidecar"]}
+            item["checkedArchitectures"] = ["amd64", "arm64"]
             continue
         if digests is None and name in kept and (name in BUILT or name == "preview-sidecar-image"):
             item.clear()
@@ -67,7 +75,7 @@ def build(digests=None):
             item.update(status="verified", yaziPin=YAZI_PIN)
             item["sha256"] = {"any": assets_digest()}
         elif item["name"] == "vim":
-            item.update(status="verified", version=VIM_VERSION, check=VIM_CHECK)
+            item.update(status="verified", version=VIM_VERSION, check=VIM_CHECK, checkedArchitectures=list(VIM_CHECKED))
     return json.dumps(pins, indent=2) + "\n"
 
 

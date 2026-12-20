@@ -141,16 +141,50 @@ func decodeOnce(s string) string {
 	})
 }
 
+// hostPart returns the host of a Host header value that is exactly `<host>` or `<host>:<port>` (one to five decimal
+// digits); anything else gives "" and is refused (previewSite.server, m5).
 func hostPart(hv string) string {
+	host, port := hv, ""
 	if strings.HasPrefix(hv, "[") {
-		if i := strings.Index(hv, "]"); i >= 0 {
-			return hv[:i+1]
+		i := strings.Index(hv, "]")
+		if i < 0 {
+			return ""
+		}
+		host, port = hv[:i+1], hv[i+1:]
+		if port != "" {
+			if port[0] != ':' {
+				return ""
+			}
+			port = port[1:]
+			if port == "" {
+				return ""
+			}
+		}
+		for _, c := range host[1 : len(host)-1] {
+			if !(c == ':' || c == '.' || c >= '0' && c <= '9' || c >= 'a' && c <= 'f' || c >= 'A' && c <= 'F') {
+				return ""
+			}
+		}
+	} else if i := strings.IndexByte(hv, ':'); i >= 0 {
+		host, port = hv[:i], hv[i+1:]
+		if strings.ContainsAny(host, "[]") || port == "" {
+			return ""
 		}
 	}
-	if strings.Count(hv, ":") == 1 {
-		return hv[:strings.LastIndex(hv, ":")]
+	if strings.ContainsAny(host, ":[]") && !strings.HasPrefix(host, "[") {
+		return ""
 	}
-	return hv
+	if port != "" {
+		if len(port) > 5 {
+			return ""
+		}
+		for _, c := range port {
+			if c < '0' || c > '9' {
+				return ""
+			}
+		}
+	}
+	return host
 }
 
 // Decide answers one request without side effects (PV-175 to PV-178).

@@ -26,7 +26,7 @@ def _assets(t: T) -> tuple[dict[str, bytes], str]:
     return files, pin
 
 
-@journey("J-PV-23", "offline", ["PV-005", "PV-035", "PV-073", "PV-074", "PV-126", "PV-221"])
+@journey("J-PV-23", "offline", ["PV-005", "PV-035", "PV-073", "PV-074", "PV-126", "PV-221", "PV-237"])
 def j23(t: T) -> None:
     c = pv(t)
     files, pin = _assets(t)

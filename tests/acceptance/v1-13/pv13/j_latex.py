@@ -63,7 +63,7 @@ def doc_project(d: dict) -> dict:
 
 # ------------------------------------------------------------------------------------------------------ J-PV-14
 
-@journey("J-PV-14", "offline", ["PV-120", "PV-121", "PV-122", "PV-129", "PV-133"])
+@journey("J-PV-14", "offline", ["PV-120", "PV-121", "PV-122", "PV-129", "PV-133", "PV-235"])
 def j14(t: T) -> None:
     c = pv(t)
     norm = c.fixture("latex/normalized.golden.json")
@@ -152,7 +152,7 @@ def expected_plan(plan: dict, proj: str) -> dict:
     return g
 
 
-@journey("J-PV-15", "offline", ["PV-122", "PV-123", "PV-124", "PV-125", "PV-126", "PV-127", "PV-129", "PV-134", "PV-135", "PV-180"])
+@journey("J-PV-15", "offline", ["PV-122", "PV-123", "PV-124", "PV-125", "PV-126", "PV-127", "PV-129", "PV-134", "PV-135", "PV-180", "PV-234", "PV-236"])
 def j15(t: T) -> None:
     c = pv(t)
     plans = c.fixture("latex/plans.golden.json")
@@ -334,7 +334,7 @@ def logs_and_state(t: T, c) -> None:
 
 # ------------------------------------------------------------------------------------------------------ J-PV-17
 
-@journey("J-PV-17", "offline", ["PV-126", "PV-130", "PV-131", "PV-132"])
+@journey("J-PV-17", "offline", ["PV-126", "PV-130", "PV-131", "PV-132", "PV-238"])
 def j17(t: T) -> None:
     c = pv(t)
     cfg = {"engine": "lualatex", "documents": [{"name": "a", "source": "a.tex"}, {"name": "b", "source": "b.tex"}]}
@@ -441,7 +441,7 @@ def j17(t: T) -> None:
 
 # ------------------------------------------------------------------------------------------------------ J-PV-16
 
-@journey("J-PV-16", "offline", ["PV-124", "PV-128"])
+@journey("J-PV-16", "offline", ["PV-124", "PV-128", "PV-236"])
 def j16(t: T) -> None:
     c = pv(t)
     wc = c.fixture("latex/watch-cases.json")

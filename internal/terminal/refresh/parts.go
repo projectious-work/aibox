@@ -387,12 +387,26 @@ func ParseYaziVersion(output string) string {
 	return ""
 }
 
+var yaziVersionLine = regexp.MustCompile(`^(?:Version: |Yazi )([0-9]+\.[0-9]+\.[0-9]+)(?: .*)?$`)
+
+// ParseYaziVersionStrict is the rule of workspace-preview@v2 `yaziVersion` (PV-237): the first line that, trimmed,
+// is `Version: x.y.z` or `Yazi x.y.z` optionally followed by a space and text; "" where none. A suffix such as
+// `-nightly`, a version with a fourth component and a token elsewhere in the output never count.
+func ParseYaziVersionStrict(output string) string {
+	for _, line := range strings.Split(output, "\n") {
+		if m := yaziVersionLine.FindStringSubmatch(strings.TrimSpace(line)); m != nil {
+			return m[1]
+		}
+	}
+	return ""
+}
+
 func (s *Service) observedYazi(ctx context.Context) (string, error) {
 	out, err := s.d.Runner.Run(ctx, []string{seam.Executable("yazi"), "--version"})
 	if err != nil || out.ExitCode != 0 {
 		return "", errors.New("yazi does not report its version")
 	}
-	v := ParseYaziVersion(out.Stdout)
+	v := ParseYaziVersionStrict(out.Stdout)
 	if v == "" {
 		return "", errors.New("no version token")
 	}

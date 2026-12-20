@@ -349,3 +349,34 @@ func TestPreviewPartAcceptsTheMarkerAndYaziThatTheRealInstallerAndProgramGive(t 
 		t.Fatalf("the generation has no yazi directory: %v", err)
 	}
 }
+
+// M13 (workspace-preview@v2 PV-237): the version that the preview part compares with yaziPin is read by the exact rule.
+func TestParseYaziVersionStrictFixture(t *testing.T) {
+	var d struct {
+		Cases []struct {
+			ID     string `json:"id"`
+			Output string `json:"output"`
+		} `json:"cases"`
+	}
+	raw, err := os.ReadFile("../../../spec/workspace-preview/v2/fixtures/yazi/version-cases.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := json.Unmarshal(raw, &d); err != nil {
+		t.Fatal(err)
+	}
+	var golden map[string]*string
+	raw, _ = os.ReadFile("../../../spec/workspace-preview/v2/fixtures/yazi/version-cases.golden.json")
+	if err := json.Unmarshal(raw, &golden); err != nil {
+		t.Fatal(err)
+	}
+	for _, c := range d.Cases {
+		want := ""
+		if g := golden[c.ID]; g != nil {
+			want = *g
+		}
+		if got := ParseYaziVersionStrict(c.Output); got != want {
+			t.Errorf("%s %q: %q, want %q", c.ID, c.Output, got, want)
+		}
+	}
+}

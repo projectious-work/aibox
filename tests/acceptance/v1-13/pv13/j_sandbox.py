@@ -119,7 +119,7 @@ def filter_journey_part(t: T) -> None:
         t.check(got == "ALLOW", "(harness control) an AF_INET socket outside the filter is not refused, so the cases above can fail", reqs="PV-054", actual=got)
 
 
-@journey("J-PV-06", "offline", ["PV-009", "PV-049", "PV-050", "PV-051", "PV-052", "PV-053", "PV-054", "PV-062"])
+@journey("J-PV-06", "offline", ["PV-009", "PV-049", "PV-050", "PV-051", "PV-052", "PV-053", "PV-054", "PV-062", "PV-125", "PV-234"])
 def j06(t: T) -> None:
     c = pv(t)
     sb = c.interfaces["sandbox"]
@@ -262,7 +262,7 @@ def snapshot(*roots: Path) -> dict:
     return out
 
 
-@journey("J-PV-07", "offline", ["PV-055", "PV-056", "PV-057", "PV-127"])
+@journey("J-PV-07", "offline", ["PV-055", "PV-056", "PV-057", "PV-127", "PV-233"])
 def j07(t: T) -> None:
     c = pv(t)
     box = Box(t, label="confine", fakes=["glow", "bat", "chafa", "resvg", "rsvg-convert", "gs", "pdftoppm", "mutool", "pdftotext", "ffmpeg", "ffprobe", "7z", "csvlook", "in2csv", "sqlite3", "less"])

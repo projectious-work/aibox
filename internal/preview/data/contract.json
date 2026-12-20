@@ -1876,7 +1876,7 @@
    },
    "hostCheck": {
     "purpose": "DNS rebinding",
-    "rule": "the Host header must be present and its host part (without port) must be localhost, 127.0.0.1, [::1] or one of the values of --allowed-host; otherwise 403 host_not_allowed; the port is not compared because the published port may differ from the container port"
+    "rule": "the Host header must be present and its host part (without port) must be localhost, 127.0.0.1, [::1] or one of the values of --allowed-host; otherwise 403 host_not_allowed; the value is exactly `<host>` or `<host>:<port>` with one to five decimal digits as the port, so `[::1].evil.example`, `localhost:evil`, `::1` and a value with a second colon are refused; the port is not compared because the published port may differ from the container port"
    },
    "limits": {
     "idleTimeoutSeconds": 60,

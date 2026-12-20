@@ -14,7 +14,9 @@ import (
 	"strings"
 	"sync"
 	"sync/atomic"
+	"syscall"
 	"time"
+	"unicode/utf8"
 )
 
 // Server serves one root directory.
@@ -48,7 +50,14 @@ var pdfPathRe = regexp.MustCompile(`^(?:[A-Za-z0-9_.-]+/)*[A-Za-z0-9_.-]+\.pdf$`
 
 // loadManifest reads <root>/preview/documents.json (at most 65536 bytes) and keeps the last valid one.
 func (s *Server) loadManifest() {
-	f, err := os.Open(filepath.Join(s.Root, "preview", "documents.json"))
+	// a regular file that is not reached through a symbolic link, opened without blocking (PV-236, M12)
+	f, err := os.OpenFile(filepath.Join(s.Root, "preview", "documents.json"), os.O_RDONLY|syscall.O_NOFOLLOW|syscall.O_NONBLOCK, 0)
+	if err == nil {
+		if fi, serr := f.Stat(); serr != nil || !fi.Mode().IsRegular() {
+			f.Close()
+			err = os.ErrInvalid
+		}
+	}
 	if err != nil {
 		s.mu.Lock()
 		s.man = Manifest{}
@@ -125,11 +134,12 @@ func (s *Server) file(rel string) File {
 		}
 		return File{Kind: "missing"}
 	}
-	f, err := os.Open(p)
+	f, st, err := openResolved(p, fi)
 	if err != nil {
 		return File{Kind: "missing"}
 	}
 	defer f.Close()
+	fi = st
 	head := make([]byte, 5)
 	if n, _ := io.ReadFull(f, head); n < 5 || string(head) != "%PDF-" {
 		return File{Kind: "nonpdf", Size: fi.Size()}
@@ -216,16 +226,41 @@ func (s *Server) logf(method, target string, status, n int) {
 	if i := strings.Index(target, "?"); i >= 0 {
 		target = target[:i]
 	}
-	b := []byte(target)
-	if len(b) > 200 {
-		b = b[:200]
+	fmt.Fprintf(s.Log, "%s %s %d %d\n", logText(method, 16), logText(target, 200), status, n)
+}
+
+// logText makes client-controlled text safe for a log that a terminal may show (sandbox.sanitizer.paths): every
+// C0 control, DEL, C1 code point (also the single byte 0x9b) and invalid UTF-8 byte becomes `?`; the text is cut.
+func logText(s string, max int) string {
+	if len(s) > max {
+		s = s[:max]
 	}
-	for i, c := range b {
-		if c < 0x20 || c == 0x7f {
-			b[i] = '?'
+	var b strings.Builder
+	for i := 0; i < len(s); {
+		r, n := utf8.DecodeRuneInString(s[i:])
+		if r == utf8.RuneError && n <= 1 || r < 0x20 || (r >= 0x7f && r <= 0x9f) {
+			b.WriteByte('?')
+		} else {
+			b.WriteString(s[i : i+n])
 		}
+		i += n
 	}
-	fmt.Fprintf(s.Log, "%s %s %d %d\n", method, b, status, n)
+	return b.String()
+}
+
+// openResolved opens the file that resolve() chose, without following a link and without blocking, and requires it
+// to be that same regular file (m9: no swap between the check and the open).
+func openResolved(p string, want os.FileInfo) (*os.File, os.FileInfo, error) {
+	f, err := os.OpenFile(p, os.O_RDONLY|syscall.O_NOFOLLOW|syscall.O_NONBLOCK, 0)
+	if err != nil {
+		return nil, nil, err
+	}
+	st, err := f.Stat()
+	if err != nil || !st.Mode().IsRegular() || !os.SameFile(want, st) {
+		f.Close()
+		return nil, nil, os.ErrInvalid
+	}
+	return f, st, nil
 }
 
 type reqErr struct{ bad bool }
@@ -416,7 +451,11 @@ var singleRange = regexp.MustCompile(`^bytes=(\d*)-(\d*)$`)
 func (s *Server) sendPDF(c net.Conn, req Request, d Decision, man Manifest, name string, keep bool) bool {
 	doc, _ := man.find(name)
 	p, fi := s.resolve(doc.PDF)
-	f, err := os.Open(p)
+	var f *os.File
+	var err error
+	if p != "" {
+		f, fi, err = openResolved(p, fi)
+	}
 	if p == "" || err != nil {
 		s.writeDecision(c, req.Method, req.Target, s.Cfg.fail(404, "not_built", ""), nil, !keep)
 		return keep

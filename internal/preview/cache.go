@@ -41,11 +41,15 @@ func OpenCache(root string, home string) *Cache {
 		return c
 	}
 	uid := os.Getuid()
+	if home != "" {
+		home = filepath.Clean(home) // a HOME that ends in `/` is the same home (m1)
+	}
 	// Walk the components below the home (or below the root's first existing ancestor).
 	start := "/"
 	if home != "" && len(root) > len(home) && root[:len(home)] == home && root[len(home)] == '/' {
 		start = home
 	}
+	insideHome := start != "/"
 	rel, _ := filepath.Rel(start, root)
 	cur := start
 	for _, part := range splitPath(rel) {
@@ -61,6 +65,19 @@ func OpenCache(root string, home string) *Cache {
 		if err != nil {
 			c.Reason = err.Error()
 			return c
+		}
+		if !insideHome {
+			// outside the home: a system ancestor owned by root (a real directory or a link such as /tmp) is the
+			// administrator's; from the first component of the user on, the rules below apply (m1)
+			if st, ok := fi.Sys().(*syscall.Stat_t); ok && st.Uid == 0 && uid != 0 {
+				if fi.Mode()&os.ModeSymlink != 0 {
+					if t, err := os.Stat(cur); err != nil || !t.IsDir() {
+						c.Reason = "a parent is not a directory"
+						return c
+					}
+				}
+				continue
+			}
 		}
 		if fi.Mode()&os.ModeSymlink != 0 || !fi.IsDir() {
 			c.Reason = "a parent is a symbolic link or not a directory"

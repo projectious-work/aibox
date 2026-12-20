@@ -72,7 +72,7 @@ def pager_text(box: Box) -> str:
     return "".join(r.get("stdinText", "") for r in box.records("less") if "stdinText" in r)
 
 
-@journey("J-PV-13", "offline", ["PV-110", "PV-111", "PV-112"])
+@journey("J-PV-13", "offline", ["PV-110", "PV-111", "PV-112", "PV-232"])
 def j13(t: T) -> None:
     c = pv(t)
     modes = [("markdown", "m.md", "glow"), ("md", "m.md", "glow"), ("rst", "m.rst", "glow"), ("rich", "m.md", "glow"), ("json", "d.json", "bat"), ("ipynb", "n.ipynb", "bat"),

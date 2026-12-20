@@ -145,7 +145,7 @@ def j03(t: T) -> None:
 # ------------------------------------------------------------------------------------------------------ J-PV-04
 
 @journey("J-PV-04", "offline", ["PV-006", "PV-033", "PV-034", "PV-035", "PV-036", "PV-039", "PV-040", "PV-041", "PV-042", "PV-043", "PV-044",
-                                "PV-045", "PV-046", "PV-047", "PV-048", "PV-049", "PV-098"])
+    "PV-045", "PV-046", "PV-047", "PV-048", "PV-049", "PV-098", "PV-233"])
 def j04(t: T) -> None:
     c = pv(t)
     cases = c.fixture("matrix/render-cases.json")["cases"]
@@ -266,7 +266,7 @@ def check_journey_part(t: T) -> None:
 
 # ------------------------------------------------------------------------------------------------------ J-PV-05
 
-@journey("J-PV-05", "offline", ["PV-037", "PV-038", "PV-045", "PV-059"])
+@journey("J-PV-05", "offline", ["PV-037", "PV-038", "PV-045", "PV-059", "PV-232"])
 def j05(t: T) -> None:
     c = pv(t)
     cases = c.fixture("matrix/render-cases.json")["cases"]
@@ -405,7 +405,7 @@ def hostile_files(box: Box, port: int) -> dict[str, Path]:
     return out
 
 
-@journey("J-PV-08", "offline", ["PV-031", "PV-039", "PV-042", "PV-044", "PV-047", "PV-048", "PV-050", "PV-058", "PV-059", "PV-060"])
+@journey("J-PV-08", "offline", ["PV-031", "PV-039", "PV-042", "PV-044", "PV-047", "PV-048", "PV-050", "PV-058", "PV-059", "PV-060", "PV-079", "PV-231"])
 def j08(t: T) -> None:
     c = pv(t)
     lis = Listener()

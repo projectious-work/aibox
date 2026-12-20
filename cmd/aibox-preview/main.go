@@ -445,11 +445,16 @@ loop:
 	if cpu < 1 {
 		cpu = 10
 	}
-	setLimit(syscall.RLIMIT_AS, 2<<30)
-	setLimit(syscall.RLIMIT_CPU, uint64(cpu))
-	setLimit(syscall.RLIMIT_FSIZE, 64<<20)
-	setLimit(syscall.RLIMIT_NOFILE, 256)
-	setLimit(syscall.RLIMIT_CORE, 0)
+	// a limit that cannot be set is an error: the renderer does not start without its limits (m8)
+	for _, l := range []struct {
+		res int
+		v   uint64
+	}{{syscall.RLIMIT_AS, 2 << 30}, {syscall.RLIMIT_CPU, uint64(cpu)}, {syscall.RLIMIT_FSIZE, 64 << 20}, {syscall.RLIMIT_NOFILE, 256}, {syscall.RLIMIT_CORE, 0}} {
+		if err := setLimit(l.res, l.v); err != nil {
+			fmt.Fprintln(stderr, "aibox-preview: cannot set a resource limit")
+			return 125
+		}
+	}
 	if filter {
 		if err := preview.InstallSocketFilter(); err != nil {
 			fmt.Fprintln(stderr, "aibox-preview: sandbox_network_filter_unavailable")
@@ -461,8 +466,8 @@ loop:
 	return 127
 }
 
-func setLimit(res int, v uint64) {
-	_ = syscall.Setrlimit(res, &syscall.Rlimit{Cur: v, Max: v})
+func setLimit(res int, v uint64) error {
+	return syscall.Setrlimit(res, &syscall.Rlimit{Cur: v, Max: v})
 }
 
 // rendererEnv drops the test seams that the sandbox stage received: a renderer holds exactly the variables of

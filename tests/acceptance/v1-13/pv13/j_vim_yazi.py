@@ -41,7 +41,7 @@ def lua_literal(v) -> str:
     return "{" + ",".join(f"[{json.dumps(k)}]={lua_literal(x)}" for k, x in v.items()) + "}"
 
 
-@journey("J-PV-09", "offline", ["PV-032", "PV-061", "PV-070", "PV-071", "PV-072", "PV-073", "PV-074", "PV-079"])
+@journey("J-PV-09", "offline", ["PV-032", "PV-061", "PV-070", "PV-071", "PV-072", "PV-073", "PV-074", "PV-079", "PV-231"])
 def j09(t: T) -> None:
     c = pv(t)
     I = c.interfaces
@@ -99,16 +99,17 @@ def j09(t: T) -> None:
         t.eq((km.get("mgr") or {}).get("prepend_keymap"), gold, "prepend_keymap equals keymap.golden.json (25 bindings with descriptions)", reqs="PV-071")
         t.eq([k for k in km if k != "mgr"] + [k for k in km.get("mgr", {}) if k != "prepend_keymap"], [], "no other binding table", reqs="PV-071")
         for b in (km.get("mgr") or {}).get("prepend_keymap", []):
-            if re.search(r"\bgit\b", json.dumps(b["run"])):
-                t.check("GIT_OPTIONAL_LOCKS=0" in json.dumps(b["run"]), f"the key {b['on']} that runs git sets GIT_OPTIONAL_LOCKS=0", reqs=["PV-071", "PV-079"])
+            if re.search(r"\bgit\b", json.dumps(b["run"]).replace("git-status", "")):
+                t.check(False, f"the key {b['on']} runs a program of the repository through git directly (PV-231: only aibox-preview git-status)", reqs=["PV-071", "PV-231"])
     with t.case("static reads of the plugins and installer"):
         for p in sorted((y / "plugins").rglob("*.lua")) + [y / "init.lua"]:
             src = p.read_text()
             t.check(not re.search(r"os\.execute|io\.popen|sh\s+-c|sh -lc|bash\s+-c", src), f"{p.relative_to(y)} builds no shell command", reqs=["PV-050", "PV-032"])
             t.check(not re.search(r'arg\(\s*"(add|commit|checkout|reset|stash|pull|push|fetch|gc|config|clean|rm|mv|merge|rebase|apply|update-index|restore|switch|tag|branch)"', src),
                     f"{p.relative_to(y)} starts git with no subcommand that writes", reqs="PV-079")
-        gsrc = (y / "plugins" / "git.yazi" / "main.lua").read_text() + (y / "plugins" / "status-git.yazi" / "main.lua").read_text()
-        t.check("GIT_OPTIONAL_LOCKS" in gsrc, "git and status-git set GIT_OPTIONAL_LOCKS", reqs="PV-079")
+        for plug in ("git", "status-git", "dir-preview"):
+            psrc = (y / "plugins" / f"{plug}.yazi" / "main.lua").read_text()
+            t.check("git-status" in psrc and not re.search(r'Command\(\s*"git"', psrc), f"{plug} reads git only through aibox-preview git-status (PV-231)", reqs=["PV-079", "PV-231"])
         inst = root.parent / "install.sh"
         srcs = [p for p in sorted((t.tools.repo / FEATURE_SRC).rglob("*")) if p.is_file() and p.suffix in (".sh", "") and "yazi" not in p.parts]
         for p in srcs:
@@ -244,7 +245,7 @@ def j10(t: T) -> None:
         t.check("seek 5" in run_of("J") and "seek -5" in run_of("K"), "J and K seek the preview by 5 lines", reqs="PV-075", actual=(run_of("J"), run_of("K")))
         t.check(("j",) not in by and ("k",) not in by, "j and k keep moving the selection (no binding overrides them)", reqs="PV-075")
         for k in (("g", "s"), ("g", "c")):
-            t.check("GIT_OPTIONAL_LOCKS=0" in run_of(*k), f"g {k[1]} sets GIT_OPTIONAL_LOCKS=0", reqs=["PV-071", "PV-078"], actual=run_of(*k))
+            t.check("aibox-preview git-status" in run_of(*k) and " git " not in run_of(*k).replace("git-status", ""), f"g {k[1]} runs aibox-preview git-status, not git (PV-231)", reqs=["PV-071", "PV-078", "PV-231"], actual=run_of(*k))
         t.check("toggle-numbers" in run_of("w", "n") and "toggle-wrap" in run_of("w", "l"), "w n and w l toggle the flags of yazi.optionFlags", reqs="PV-075", actual=(run_of("w", "n"), run_of("w", "l")))
         t.check("vim -R" in run_of("w", "v"), "w v opens the file with vim -R", reqs="PV-076", actual=run_of("w", "v"))
         t.check("--mode text" in run_of("w", "h") and "less -R -S" in run_of("w", "h"), "w h pages the text rendering with less -R -S", reqs=["PV-076", "PV-041"], actual=run_of("w", "h"))

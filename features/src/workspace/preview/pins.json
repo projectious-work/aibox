@@ -57,7 +57,7 @@
       "status": "verified",
       "check": "sha256 over the sorted file hashes of the yazi directory",
       "sha256": {
-        "any": "e452e910c21c1788d55aaa651464d6342414d12838848743fbc8e6b340f30eee"
+        "any": "0857832b12a844d18f9afd5ce33370bb4220a70836e1bc23ee5171f5c93992b8"
       },
       "yaziPin": "26.9.1"
     },
@@ -67,7 +67,10 @@
       "source": "package vim of the base snapshot (tool-catalog TOOL-024)",
       "version": "2:9.1.1230-2+deb13u2",
       "status": "verified",
-      "check": "2026-12-19: the Debian trixie Packages indexes (main and security, amd64 and arm64) list vim 2:9.1.1230-2+deb13u2; the apt Release signatures are verified by apt at the image build, not here"
+      "check": "the gate compares the version of the installed vim package with this entry (dpkg-query) on the architecture of its own image: checkedArchitectures lists the architectures a run has compared; 2:9.1.1230-2+deb13u2 is the version of the Debian trixie Packages indexes (main and security, 2026-12-19); the apt Release signatures are verified by apt at the install, not here",
+      "checkedArchitectures": [
+        "arm64"
+      ]
     },
     {
       "name": "preview-sidecar-image",

@@ -137,6 +137,15 @@ done
 bash scripts/preview-digests.sh "$evidence_dir" "$evidence_dir"
 python3 scripts/preview-pins.py check
 test "$(dpkg-query -W -f='${Version}' vim)" = "$(python3 -c "import json; print(next(i['version'] for i in json.load(open('features/src/workspace/preview/pins.json'))['items'] if i['name'] == 'vim'))")"
+# checkedArchitectures: a pin of an architecture is verified only where this run checked it (PV-007): the run compares the vim
+# package of its own image, so its architecture must be one that the committed pins list for vim.
+python3 - "$(dpkg --print-architecture)" features/src/workspace/preview/pins.json <<'PY'
+import json, sys
+arch, path = sys.argv[1:]
+vim = next(i for i in json.load(open(path))["items"] if i["name"] == "vim")
+if arch not in vim.get("checkedArchitectures", []):
+    sys.exit("the vim pin lists %s as checked; this run compared the %s package only: check it here and list it in scripts/preview-pins.py (VIM_CHECKED)" % (vim.get("checkedArchitectures"), arch))
+PY
 if ! cmp -s "$evidence_dir/pins.filled.json" features/src/workspace/preview/pins.json; then
   diff -u features/src/workspace/preview/pins.json "$evidence_dir/pins.filled.json" >&2 || true
   printf 'The committed pins.json differs from the digests that this run built and pushed (above). Refresh it with scripts/preview-pins.py --digests <digests.json> and commit it.\n' >&2

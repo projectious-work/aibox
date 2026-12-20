@@ -2,6 +2,7 @@ package preview
 
 import (
 	"bytes"
+	"context"
 	"fmt"
 	"io"
 	"os"
@@ -54,6 +55,9 @@ func (r *Runner) View(args []string, stdout, stderr io.Writer) error {
 	abs, err := filepath.Abs(args[0])
 	if err != nil {
 		return &ExitError{4, "file_not_found"}
+	}
+	if st, err := os.Stat(abs); err == nil && !st.Mode().IsRegular() { // a FIFO is not opened at all (m7)
+		return &ExitError{4, "not_regular_file"}
 	}
 	head, fi, err := readHead(abs, r.C.Classification.TextProbeBytes+4096)
 	if err != nil || fi == nil {
@@ -259,6 +263,19 @@ func (r *Runner) Watch(args []string, stdout, stderr io.Writer) error {
 	sig := make(chan os.Signal, 1)
 	signal.Notify(sig, syscall.SIGINT, syscall.SIGTERM)
 	defer signal.Stop(sig)
+	// a signal during a render stops the renderer at once (m4, PV-234), not after its time limit
+	ctx, cancelCtx := context.WithCancel(context.Background())
+	defer cancelCtx()
+	go func() {
+		select {
+		case <-sig:
+			cancelCtx()
+		case <-ctx.Done():
+		}
+	}()
+	prevCtx := r.Ctx
+	r.Ctx = ctx
+	defer func() { r.Ctx = prevCtx }()
 	filter := r.FilterAvailable()
 	out := filepath.Join(dir, "frame.png")
 	render := func() bool {
@@ -273,8 +290,11 @@ func (r *Runner) Watch(args []string, stdout, stderr io.Writer) error {
 		_, oc, _ = r.runTool([]string{"timg", "--clear", out}, nil, root, dir, 20*time.Second, 20, 0, filter, stdout)
 		return oc == "ok"
 	}
-	if !render() {
+	if !render() && ctx.Err() == nil {
 		fmt.Fprintln(stderr, "waiting for a readable file...")
+	}
+	if ctx.Err() != nil {
+		return nil
 	}
 	if once {
 		return nil
@@ -298,7 +318,7 @@ func (r *Runner) Watch(args []string, stdout, stderr io.Writer) error {
 	last, stable := rendered, 0
 	for {
 		select {
-		case <-sig:
+		case <-ctx.Done():
 			return nil
 		case <-time.After(poll):
 		}

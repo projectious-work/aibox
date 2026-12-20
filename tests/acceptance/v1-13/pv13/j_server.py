@@ -165,7 +165,7 @@ def make_root(box: Box, cases_doc: dict, manifest_key: str | None = None) -> Pat
     return root
 
 
-@journey("J-PV-18", "offline", ["PV-170", "PV-175", "PV-176", "PV-177", "PV-180", "PV-182", "PV-183", "PV-184", "PV-185"])
+@journey("J-PV-18", "offline", ["PV-170", "PV-175", "PV-176", "PV-177", "PV-180", "PV-182", "PV-183", "PV-184", "PV-185", "PV-232"])
 def j18(t: T) -> None:
     c = pv(t)
     doc = c.fixture("server/cases.json")
@@ -370,7 +370,7 @@ class Stream:
         return [m for m in re.findall(r"event: revision\ndata: (\d+)", txt.replace("\r\n", "\n"))]
 
 
-@journey("J-PV-19", "offline", ["PV-178", "PV-179", "PV-181", "PV-182", "PV-186"])
+@journey("J-PV-19", "offline", ["PV-178", "PV-179", "PV-181", "PV-182", "PV-186", "PV-236"])
 def j19(t: T) -> None:
     c = pv(t)
     box = Box(t, label="srv19", seccomp=None)
