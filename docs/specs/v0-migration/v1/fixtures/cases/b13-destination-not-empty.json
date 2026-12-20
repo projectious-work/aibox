@@ -1,0 +1,22 @@
+{
+  "id": "b13-destination-not-empty",
+  "project": "projects/b13-destination-not-empty",
+  "destination": "/DEST",
+  "decisions": null,
+  "facts": {
+    "destinationFiles": {
+      "notes.txt": "x\n"
+    }
+  },
+  "journeys": [
+    "J-MG-16"
+  ],
+  "expect": {
+    "outcome": "refused",
+    "codes": [
+      "destination_not_empty"
+    ]
+  },
+  "note": "",
+  "homeCopy": false
+}

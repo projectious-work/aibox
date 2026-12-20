@@ -1,0 +1,15 @@
+{
+  "id": "c07-named-environments",
+  "project": "projects/c07-named-environments",
+  "destination": ".",
+  "decisions": null,
+  "facts": {},
+  "journeys": [
+    "J-MG-08"
+  ],
+  "expect": {
+    "outcome": "succeeded"
+  },
+  "note": "two snapshots (one with an underscore), the current one equals the live files, shared is untouched",
+  "homeCopy": false
+}

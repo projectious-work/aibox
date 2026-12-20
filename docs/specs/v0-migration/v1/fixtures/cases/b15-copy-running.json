@@ -1,0 +1,28 @@
+{
+  "id": "b15-copy-running",
+  "project": "projects/b15-copy-running",
+  "destination": ".",
+  "decisions": {
+    "schemaVersion": "aibox.migration-decisions/v1",
+    "home": {
+      "mode": "copy-with-consent",
+      "destination": "/HOMECOPY"
+    }
+  },
+  "facts": {
+    "engine": {
+      "running": true
+    }
+  },
+  "journeys": [
+    "J-MG-21"
+  ],
+  "expect": {
+    "outcome": "refused",
+    "codes": [
+      "v0_container_running"
+    ]
+  },
+  "note": "",
+  "homeCopy": false
+}

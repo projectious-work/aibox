@@ -1,0 +1,67 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/projectious-work/aibox/blob/main/docs/specs/v0-migration/v1/schemas/interrupts.schema.json",
+  "title": "v0-migration@v1 interruption table: every durable effect, resume and rollback",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "cases",
+    "schemaVersion"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": "aibox.migration-interrupts/v1"
+    },
+    "cases": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "afterApplyTree",
+          "effects",
+          "homeCanaryUnchanged",
+          "originalTree",
+          "partialFiles",
+          "points",
+          "resumeEqualsUninterrupted",
+          "rollbackEqualsOriginal",
+          "tornResumeEqualsUninterrupted"
+        ],
+        "properties": {
+          "effects": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "points": {
+            "type": "integer",
+            "minimum": 2
+          },
+          "resumeEqualsUninterrupted": {
+            "const": true
+          },
+          "tornResumeEqualsUninterrupted": {
+            "const": true
+          },
+          "rollbackEqualsOriginal": {
+            "const": true
+          },
+          "partialFiles": {
+            "const": 0
+          },
+          "homeCanaryUnchanged": {
+            "const": true
+          },
+          "afterApplyTree": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "originalTree": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          }
+        }
+      }
+    }
+  }
+}

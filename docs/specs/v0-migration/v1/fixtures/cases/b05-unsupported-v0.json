@@ -1,0 +1,16 @@
+{
+  "id": "b05-unsupported-v0",
+  "project": "projects/b05-unsupported-v0",
+  "destination": ".",
+  "decisions": null,
+  "facts": {},
+  "journeys": [
+    "J-MG-17"
+  ],
+  "expect": {
+    "outcome": "failed",
+    "error": "unsupported_v0_version"
+  },
+  "note": "",
+  "homeCopy": false
+}

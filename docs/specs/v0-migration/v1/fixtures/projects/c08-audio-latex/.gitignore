@@ -1,0 +1,7 @@
+.devcontainer/Dockerfile
+.devcontainer/docker-compose.yml
+.devcontainer/devcontainer.json
+.aibox-home/
+.aibox-local.toml
+.aibox-local.env
+.mcp.json

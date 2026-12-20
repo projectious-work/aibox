@@ -1,0 +1,8 @@
+[aibox]
+config_schema = "1.0.0"
+project_name = "tools"
+profile = "human-dev"
+base = "debian"
+
+[addons.python.tools.python]
+version = "2.7"

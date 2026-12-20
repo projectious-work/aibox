@@ -1,0 +1,20 @@
+{
+  "id": "c12-home-new",
+  "project": "projects/c12-home-new",
+  "destination": ".",
+  "decisions": {
+    "schemaVersion": "aibox.migration-decisions/v1",
+    "home": {
+      "mode": "new-home"
+    }
+  },
+  "facts": {},
+  "journeys": [
+    "J-MG-12"
+  ],
+  "expect": {
+    "outcome": "succeeded"
+  },
+  "note": "new-home mode: a fresh named volume, the old home is left",
+  "homeCopy": false
+}

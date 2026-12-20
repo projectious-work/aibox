@@ -1,0 +1,18 @@
+{
+  "id": "b18-home-absent",
+  "project": "projects/b18-home-absent",
+  "destination": ".",
+  "decisions": null,
+  "facts": {},
+  "journeys": [
+    "J-MG-12"
+  ],
+  "expect": {
+    "outcome": "refused",
+    "codes": [
+      "home_unsafe"
+    ]
+  },
+  "note": "",
+  "homeCopy": false
+}

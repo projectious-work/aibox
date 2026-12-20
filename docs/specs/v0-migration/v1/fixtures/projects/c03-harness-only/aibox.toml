@@ -1,0 +1,15 @@
+[aibox]
+config_schema = "1.0.0"
+project_name = "solo"
+profile = "human-dev"
+base = "debian"
+
+[context]
+mode = "harness-only"
+
+[ai]
+harnesses = ["claude", "cursor", "openai"]
+harness_order = ["openai", "claude", "cursor"]
+
+[ai.mcp]
+servers = []

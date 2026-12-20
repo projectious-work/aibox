@@ -1,0 +1,82 @@
+{
+  "schemaVersion": "aibox.migration-interrupts/v1",
+  "cases": {
+    "c01-minimal": {
+      "effects": 21,
+      "points": 22,
+      "resumeEqualsUninterrupted": true,
+      "tornResumeEqualsUninterrupted": true,
+      "rollbackEqualsOriginal": true,
+      "partialFiles": 0,
+      "homeCanaryUnchanged": true,
+      "afterApplyTree": "e49a589953468f0d024b43fac1d7ef35825b4c2d969c4cbb4709d7cee035fb58",
+      "originalTree": "c961743742dedfdcb6d0540ae9263ef27001073e79f294229f5596764eff8deb"
+    },
+    "c02-full": {
+      "effects": 24,
+      "points": 25,
+      "resumeEqualsUninterrupted": true,
+      "tornResumeEqualsUninterrupted": true,
+      "rollbackEqualsOriginal": true,
+      "partialFiles": 0,
+      "homeCanaryUnchanged": true,
+      "afterApplyTree": "9c05fd4458c0faa3a03ec298ab4303434d1e3d67cee40dc06e1a7165fa4d8d03",
+      "originalTree": "6a64b6634ff97833b092f20374c4612cf1396c69a455e91f69dd59adaad46cf3"
+    },
+    "c05-local-overrides": {
+      "effects": 23,
+      "points": 24,
+      "resumeEqualsUninterrupted": true,
+      "tornResumeEqualsUninterrupted": true,
+      "rollbackEqualsOriginal": true,
+      "partialFiles": 0,
+      "homeCanaryUnchanged": true,
+      "afterApplyTree": "409524521cf6690e216c0eaa2969311a9f09658cb0c916e6d655bad22081be2e",
+      "originalTree": "7a09de5b8dcaa8c7ab29e850658732a914c610a296ea5c8b4ad823f83c4c5843"
+    },
+    "c06-modified-generated": {
+      "effects": 21,
+      "points": 22,
+      "resumeEqualsUninterrupted": true,
+      "tornResumeEqualsUninterrupted": true,
+      "rollbackEqualsOriginal": true,
+      "partialFiles": 0,
+      "homeCanaryUnchanged": true,
+      "afterApplyTree": "550a1abcfd9d3ea56f5fce5baa360c0c0f704c8281f826408a01e889dcb0b1fc",
+      "originalTree": "84ea294b3e5e57c8966984bcb9623696a136435f4551431613a3e7587b7c1a45"
+    },
+    "c07-named-environments": {
+      "effects": 29,
+      "points": 30,
+      "resumeEqualsUninterrupted": true,
+      "tornResumeEqualsUninterrupted": true,
+      "rollbackEqualsOriginal": true,
+      "partialFiles": 0,
+      "homeCanaryUnchanged": true,
+      "afterApplyTree": "d18ab89a5d4732437a25f228ad8d1583379a70d0cc7244bd83723ccc39a8707a",
+      "originalTree": "4add84373d3832bfae1c4a098af435fe188b450db40d52ba9c95f2f9b956a4f4"
+    },
+    "c08-audio-latex": {
+      "effects": 24,
+      "points": 25,
+      "resumeEqualsUninterrupted": true,
+      "tornResumeEqualsUninterrupted": true,
+      "rollbackEqualsOriginal": true,
+      "partialFiles": 0,
+      "homeCanaryUnchanged": true,
+      "afterApplyTree": "180fc92024d39a61bee4cd1a286d54dd638f7909c50d6816b066582b288b3c86",
+      "originalTree": "43f35d54934aab8434b800addd7d64a9a2ee4afdde1ee22dd7f2ca9f157a5e20"
+    },
+    "c13-home-copy": {
+      "effects": 44,
+      "points": 45,
+      "resumeEqualsUninterrupted": true,
+      "tornResumeEqualsUninterrupted": true,
+      "rollbackEqualsOriginal": true,
+      "partialFiles": 0,
+      "homeCanaryUnchanged": true,
+      "afterApplyTree": "3d66bceff602800d5258b9a5747f3f4385d76f7990a3e3a232b53d33634227d95a172d732c3ddb6b2151381622c34d7bea63c15731375df7e9a75c124570f44d",
+      "originalTree": "cc42841fdc8e627ea5759684a6bffb0ff11c89ecbd987db5e256007cdad2296c"
+    }
+  }
+}

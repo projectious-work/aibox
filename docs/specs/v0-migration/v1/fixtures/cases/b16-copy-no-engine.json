@@ -1,0 +1,24 @@
+{
+  "id": "b16-copy-no-engine",
+  "project": "projects/b16-copy-no-engine",
+  "destination": ".",
+  "decisions": {
+    "schemaVersion": "aibox.migration-decisions/v1",
+    "home": {
+      "mode": "copy-with-consent",
+      "destination": "/HOMECOPY"
+    }
+  },
+  "facts": {},
+  "journeys": [
+    "J-MG-21"
+  ],
+  "expect": {
+    "outcome": "refused",
+    "codes": [
+      "runtime_unavailable"
+    ]
+  },
+  "note": "",
+  "homeCopy": false
+}

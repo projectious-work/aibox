@@ -1,0 +1,21 @@
+[aibox]
+cli_version = "0.35.6"
+synced_at = "2026-05-02T09:30:00Z"
+
+[addons]
+resolved_at = "2026-05-02T09:30:00Z"
+
+[addons.tools]
+
+[addons.previous_selection]
+
+[runtime_home]
+generated_at = "2026-05-02T09:30:00Z"
+
+[runtime_home.files]
+".config/starship.toml" = "54d192bf307f1f8b0bc418c73db53125cd6628d852a3a5b7ffc8566def0c79e5"
+".config/tmux/tmux.conf" = "a9a60f334319c6e91a9740b9b426b98eae4b2f4db4b87110b4bf7753f84dab84"
+
+[harnesses]
+recorded_at = "2026-05-02T09:30:00Z"
+previous_selection = ["claude"]

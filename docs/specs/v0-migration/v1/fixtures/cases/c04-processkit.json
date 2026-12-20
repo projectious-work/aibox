@@ -1,0 +1,15 @@
+{
+  "id": "c04-processkit",
+  "project": "projects/c04-processkit",
+  "destination": ".",
+  "decisions": null,
+  "facts": {},
+  "journeys": [
+    "J-MG-05"
+  ],
+  "expect": {
+    "outcome": "succeeded"
+  },
+  "note": "processkit fork: recommendation without an invented reference; context/ and AGENTS.md untouched",
+  "homeCopy": false
+}

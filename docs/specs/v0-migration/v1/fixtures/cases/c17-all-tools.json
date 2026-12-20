@@ -1,0 +1,15 @@
+{
+  "id": "c17-all-tools",
+  "project": "projects/c17-all-tools",
+  "destination": ".",
+  "decisions": null,
+  "facts": {},
+  "journeys": [
+    "J-MG-24"
+  ],
+  "expect": {
+    "outcome": "succeeded"
+  },
+  "note": "every tool of every v0 addon selected: converted, or dropped by the tool-catalog owner decision",
+  "homeCopy": false
+}

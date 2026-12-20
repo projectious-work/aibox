@@ -1,0 +1,42 @@
+{
+  "name": "envs",
+  "build": {
+    "dockerfile": "../../Dockerfile",
+    "context": ".."
+  },
+  "containerUser": "aibox",
+  "remoteUser": "aibox",
+  "workspaceFolder": "/workspace",
+  "workspaceMount": "source=${localWorkspaceFolder},target=/workspace,type=bind",
+  "mounts": [
+    "source=${localWorkspaceFolder}/.aibox-home,target=/home/aibox,type=bind"
+  ],
+  "features": {
+    "ghcr.io/projectious-work/aibox-features/ai/gemini:1": {},
+    "ghcr.io/projectious-work/aibox-features/python/python:1": {
+      "version": "3.12.14"
+    },
+    "ghcr.io/projectious-work/aibox-features/python/uv:1": {},
+    "ghcr.io/projectious-work/aibox-features/workspace/preview:1": {},
+    "ghcr.io/projectious-work/aibox-features/workspace/runtime:1": {},
+    "ghcr.io/projectious-work/aibox-features/workspace/terminal:1": {
+      "configPath": "/workspace/.devcontainer/environments/research-2/devcontainer.json"
+    },
+    "ghcr.io/projectious-work/aibox-features/workspace/theme:1": {}
+  },
+  "customizations": {
+    "aibox": {
+      "schemaVersion": "1",
+      "harnesses": {
+        "order": [
+          "gemini"
+        ],
+        "launch": {
+          "gemini": {
+            "enabled": true
+          }
+        }
+      }
+    }
+  }
+}

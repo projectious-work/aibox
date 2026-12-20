@@ -1,0 +1,28 @@
+[aibox]
+config_schema = "1.0.0"
+project_name = "voice"
+profile = "human-dev"
+base = "debian"
+
+[audio]
+enabled = true
+pulse_server = "tcp:host.docker.internal:4714"
+
+[latex]
+engine = "xelatex"
+options = ["-shell-escape"]
+
+[[latex.documents]]
+name = "main"
+source = "thesis/main.tex"
+output_dir = "thesis/out"
+
+[[latex.documents]]
+name = "appendix"
+source = "thesis/appendix.tex"
+output_dir = "thesis/out"
+
+[latex.preview]
+enabled = true
+port = 8085
+document = "thesis/main.tex"

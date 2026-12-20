@@ -1,0 +1,15 @@
+{
+  "id": "c01-minimal",
+  "project": "projects/c01-minimal",
+  "destination": ".",
+  "decisions": null,
+  "facts": {},
+  "journeys": [
+    "J-MG-01"
+  ],
+  "expect": {
+    "outcome": "succeeded"
+  },
+  "note": "aibox.toml with only the generated header keys; defaults omitted from the output",
+  "homeCopy": false
+}

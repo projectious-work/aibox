@@ -1,0 +1,8 @@
+[aibox]
+config_schema = "1.0.0"
+project_name = "clients"
+profile = "human-dev"
+base = "debian"
+
+[ai]
+harnesses = ["claude", "gemini", "codex", "continue", "cursor"]

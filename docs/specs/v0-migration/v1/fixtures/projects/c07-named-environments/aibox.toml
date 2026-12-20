@@ -1,0 +1,8 @@
+[aibox]
+config_schema = "1.0.0"
+project_name = "envs"
+profile = "human-dev"
+base = "debian"
+
+[container.environment]
+APP_ENV = "dev"

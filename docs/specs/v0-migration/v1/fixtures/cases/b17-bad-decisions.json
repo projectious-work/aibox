@@ -1,0 +1,23 @@
+{
+  "id": "b17-bad-decisions",
+  "project": "projects/b17-bad-decisions",
+  "destination": ".",
+  "decisions": {
+    "schemaVersion": "aibox.migration-decisions/v1",
+    "home": {
+      "mode": "delete"
+    }
+  },
+  "facts": {},
+  "journeys": [
+    "J-MG-22"
+  ],
+  "expect": {
+    "outcome": "refused",
+    "codes": [
+      "decisions_invalid"
+    ]
+  },
+  "note": "",
+  "homeCopy": false
+}

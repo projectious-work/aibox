@@ -1,0 +1,5 @@
+[aibox]
+config_schema = "1.0.0"
+project_name = "exists"
+profile = "human-dev"
+base = "debian"

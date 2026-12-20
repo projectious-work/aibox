@@ -1,0 +1,17 @@
+{
+  "schemaVersion": "aibox.migration-export/v1",
+  "environment": "work",
+  "destination": ".devcontainer/environments/work/devcontainer.json",
+  "files": [
+    {
+      "path": ".aibox-env/work/AGENTS.md",
+      "sha256": "sha256:8f6f52458e2b34ef04da0f4840875544766d865c23efa8088ff2e29f005247f0",
+      "mode": "0666"
+    },
+    {
+      "path": ".aibox-env/work/context/notes.md",
+      "sha256": "sha256:b031e965a167917240506e604bab4d4faee0f44e18f579db7c52ec25261e37d2",
+      "mode": "0666"
+    }
+  ]
+}

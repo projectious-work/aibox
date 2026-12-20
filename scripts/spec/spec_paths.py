@@ -46,6 +46,7 @@ GUIDANCE = REPO / "docs/specs/guidance/v2"
 HARNESS_SIDEBAR = REPO / "docs/specs/harness-sidebar/v1"
 WORKSPACE_REVIEW_V1 = REPO / "docs/specs/workspace-review/v1"
 WORKSPACE_REVIEW_V2 = REPO / "docs/specs/workspace-review/v2"
+V0_MIGRATION = REPO / "docs/specs/v0-migration/v1"
 
 
 def frozen_path(path):

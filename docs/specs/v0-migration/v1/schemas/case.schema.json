@@ -1,0 +1,139 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/projectious-work/aibox/blob/main/docs/specs/v0-migration/v1/schemas/case.schema.json",
+  "title": "v0-migration@v1 fixture case",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "decisions",
+    "destination",
+    "expect",
+    "facts",
+    "homeCopy",
+    "id",
+    "journeys",
+    "note",
+    "project"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 4096
+    },
+    "project": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 4096
+    },
+    "destination": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 4096
+    },
+    "decisions": {
+      "type": [
+        "object",
+        "null"
+      ]
+    },
+    "facts": {
+      "type": "object"
+    },
+    "journeys": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string",
+        "pattern": "^J-MG-[0-9]{2}$"
+      }
+    },
+    "expect": {
+      "type": "object",
+      "required": [
+        "outcome"
+      ],
+      "properties": {
+        "outcome": {
+          "enum": [
+            "succeeded",
+            "refused",
+            "failed",
+            "any"
+          ]
+        },
+        "codes": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "authority_request",
+              "behaviour_changed",
+              "compose_override_manual",
+              "conflicting_alias",
+              "credential_helper_manual",
+              "decisions_invalid",
+              "destination_exists",
+              "destination_not_empty",
+              "destination_unsafe",
+              "edited_after_migration",
+              "environment_converted",
+              "environment_name_collision",
+              "environment_name_invalid",
+              "environment_stale",
+              "gateway_manual",
+              "generated_file_edited",
+              "generated_file_replaced",
+              "harness_mistral_manual",
+              "home_credentials_retained",
+              "home_entry_skipped",
+              "home_shadow",
+              "home_too_large",
+              "home_unsafe",
+              "invalid_value",
+              "latex_preview_manual",
+              "local_env_not_ignored",
+              "local_mcp_manual",
+              "local_mounts_manual",
+              "managed_entries_invalid",
+              "no_change",
+              "not_a_v0_project",
+              "plan_too_large",
+              "processkit_recommendation",
+              "purge_not_carried",
+              "runtime_unavailable",
+              "secret_in_versioned_config",
+              "source_changed",
+              "source_foreign_owner",
+              "source_special_file",
+              "source_symlink",
+              "source_too_large",
+              "source_unparsable",
+              "tool_group_atomic",
+              "tool_removed",
+              "tool_version_defaulted",
+              "tool_version_unsupported",
+              "unknown_key",
+              "unsupported_output_path",
+              "unsupported_v0_version",
+              "v0_container_running",
+              "v0_files_kept",
+              "v0_version_unknown"
+            ]
+          }
+        },
+        "error": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4096
+        }
+      },
+      "additionalProperties": false
+    },
+    "note": {
+      "type": "string"
+    },
+    "homeCopy": {
+      "type": "boolean"
+    }
+  }
+}

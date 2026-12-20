@@ -1,0 +1,15 @@
+{
+  "id": "c03-harness-only",
+  "project": "projects/c03-harness-only",
+  "destination": ".",
+  "decisions": null,
+  "facts": {},
+  "journeys": [
+    "J-MG-04"
+  ],
+  "expect": {
+    "outcome": "succeeded"
+  },
+  "note": "harness-only context, host-only cursor, openai alias, order",
+  "homeCopy": false
+}

@@ -1,0 +1,15 @@
+{
+  "id": "c11-home-retain-shadow",
+  "project": "projects/c11-home-retain-shadow",
+  "destination": ".",
+  "decisions": null,
+  "facts": {},
+  "journeys": [
+    "J-MG-12"
+  ],
+  "expect": {
+    "outcome": "succeeded"
+  },
+  "note": "retain mode with v0-generated files on v1 native override paths",
+  "homeCopy": false
+}

@@ -1,0 +1,20 @@
+{
+  "schemaVersion": "aibox.operation-result/v1",
+  "operation": "migrate_preview",
+  "requestId": "req-1",
+  "actors": {
+    "initiator": "cli",
+    "executor": "operator"
+  },
+  "outcome": "failed",
+  "changedResources": [],
+  "warnings": [],
+  "evidence": [],
+  "error": {
+    "code": "unsupported_v0_version",
+    "category": "incompatible",
+    "message": "The project is not on the v0 line 0.35.",
+    "retryable": false,
+    "nextAction": "read_guide"
+  }
+}

@@ -1,0 +1,9 @@
+[aibox]
+config_schema = "1.0.0"
+project_name = "inv"
+profile = "human-dev"
+base = "debian"
+
+[customization]
+theme = "no-such-theme"
+layout = "grid"

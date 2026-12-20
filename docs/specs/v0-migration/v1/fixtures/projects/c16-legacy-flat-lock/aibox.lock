@@ -1,0 +1,4 @@
+source = "https://github.com/example/processkit.git"
+version = "v0.18.2"
+src_path = "src"
+installed_at = "2026-03-01T10:00:00Z"

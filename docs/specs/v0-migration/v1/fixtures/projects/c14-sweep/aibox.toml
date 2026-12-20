@@ -1,0 +1,350 @@
+apiVersion = "x"
+kind = "x"
+
+[agents]
+canonical = "x"
+provider_mode = "pointer"
+
+[ai]
+harness_order = ["claude"]
+harnesses = ["claude"]
+model_providers = ["anthropic"]
+providers = ["claude"]
+
+[ai.agents]
+canonical = "x"
+provider_mode = "pointer"
+
+[ai.execution]
+approval = "ask"
+filesystem = "workspace-write"
+network = "ask"
+
+[ai.execution.claude]
+approval = "ask"
+filesystem = "workspace-write"
+network = "ask"
+
+[ai.harness.claude]
+enabled = true
+install = true
+version = "x"
+
+[ai.harness.claude.execution]
+approval = "ask"
+filesystem = "workspace-write"
+network = "ask"
+
+[ai.mcp.gateway]
+host = "x"
+lazy_catalog = true
+mode = "auto"
+path = "x"
+port = 1
+
+[ai.mcp.permissions]
+allow_patterns = ["a"]
+default_mode = "x"
+deny_patterns = ["a"]
+
+[ai.mcp.permissions.harness.claude]
+allow_patterns = ["a"]
+default_mode = "x"
+deny_patterns = ["a"]
+enabled = true
+
+[[ai.mcp.servers]]
+args = ["a"]
+command = "x"
+env = { K = "v" }
+name = "x"
+
+[aibox]
+base = "debian"
+config_schema = "x"
+profile = "human-dev"
+project_name = "x"
+version = "x"
+
+[apply]
+preserve_disabled_harness_state = true
+purge_disabled_harness_state = true
+
+[audio]
+backend = "pulseaudio"
+enabled = true
+install = true
+pulse_server = "x"
+
+[container]
+hostname = "x"
+keepalive = true
+name = "x"
+post_create_command = "x"
+user = "x"
+
+[container.audio]
+backend = "pulseaudio"
+enabled = true
+install = true
+pulse_server = "x"
+
+[container.environment]
+K = "v"
+
+[[container.extra_volumes]]
+read_only = true
+source = "x"
+target = "x"
+
+[container.image]
+base = "debian"
+version = "x"
+
+[container.lifecycle]
+keepalive = true
+post_create_command = "x"
+
+[container.paths]
+devcontainer_json = "x"
+docker_compose = "x"
+docker_compose_override = "x"
+dockerfile = "x"
+dockerfile_local = "x"
+local_env = "x"
+
+[container.resource_thresholds]
+memory_mib_warn = 1
+oom_kill_warn = 1
+process_count_warn = 1
+processkit_mcp_python_warn = 1
+
+[context]
+mode = "processkit"
+packages = ["a"]
+schema_version = "x"
+
+[customization]
+emphasis = "standard"
+layout = "dev"
+mode = "dark"
+prompt = "plain"
+theme = "gruvbox"
+variant = "x"
+
+[customization.emphasis_overrides]
+K = "v"
+
+[customization.tmux]
+layout = "dev"
+prefix = "x"
+session_name = "x"
+
+[customization.tmux.layout_switch]
+confirm = true
+enabled = true
+prefix-key = "x"
+style = "x"
+
+[customization.tmux.notifications]
+enabled = true
+include-message = true
+protocol = "x"
+states = ["a"]
+
+[customization.tmux.status]
+mode = "extended"
+
+[customization.tmux.status.elements]
+aibox = true
+cloud = true
+cloudstatus = true
+cpu = true
+datetime = true
+disk = true
+external-ip = true
+forge = true
+git = true
+github = true
+gpu = true
+hostname = true
+kubernetes = true
+loadavg = true
+mem = true
+netspeed = true
+ping = true
+ssh = true
+swap = true
+terraform = true
+uptime = true
+weather = true
+
+[customization.tmux.status.elements.aibox-metrics]
+ai = true
+log = true
+mcp = true
+mig = true
+oom = true
+proc = true
+
+[customization.tmux.status.forge]
+github-hosts = ["a"]
+
+[customization.tmux.status.labels]
+aibox-ai = "x"
+aibox-log = "x"
+aibox-mcp = "x"
+aibox-mig = "x"
+aibox-oom = "x"
+aibox-proc = "x"
+cloud = "x"
+cloud-aws = "x"
+cloud-azure = "x"
+cloud-gcp = "x"
+cloud-multi = "x"
+kubernetes = "x"
+netspeed = "x"
+netspeed-download = "x"
+netspeed-upload = "x"
+uptime = "x"
+
+[customization.tmux.status.layout]
+line1-left = ["a"]
+line1-right = ["a"]
+line2-left = ["a"]
+line2-right = ["a"]
+
+[customization.tmux.status.model_providers]
+admin-usage-enabled = true
+cache-ttl-seconds = 1
+enabled = true
+show-glyph-when-ok = true
+show-ok = true
+timeout-seconds = 1
+
+[[customization.tmux.status.model_providers.providers]]
+admin-api-key-env = "x"
+agent-binaries = ["a"]
+checks = ["a"]
+harness-components = ["a"]
+label = "x"
+model-components = ["a"]
+overall-components = ["a"]
+provider = "x"
+quota-api-key-env = "x"
+quota-window = "x"
+show-admin-usage = true
+show-agent-count = true
+show-quota = true
+status-url = "x"
+
+[customization.tmux.status.refresh]
+aibox-metrics-cache-ttl-seconds = 1
+cloud-cache-ttl-seconds = 1
+github-cache-ttl-seconds = 1
+interval-seconds = 1
+kubernetes-cache-ttl-seconds = 1
+netspeed-cache-ttl-seconds = 1
+
+[customization.tmux.status.separators]
+edge-style = "plain"
+elements-spacing = "normal"
+style = "plain"
+
+[customization.tmux.theme_switch]
+confirm-restart-tuis = true
+enabled = true
+include-mode-toggle = true
+prefix-key = "x"
+themes = ["a"]
+
+[customization.tmux.title]
+agent-style = "x"
+directory-style = "x"
+done-ttl-seconds = 1
+enabled = true
+format = "x"
+max-length = 1
+message-max-length = 1
+repository-style = "x"
+
+[customization.tmux.title.states]
+done = "x"
+error = "x"
+idle = "x"
+question = "x"
+working = "x"
+
+[image]
+base = "debian"
+version = "x"
+
+[integrations.github]
+credential_helper = "auto"
+
+[latex]
+cache_dir = "x"
+engine = "lualatex"
+options = ["a"]
+
+[[latex.documents]]
+name = "x"
+output_dir = "x"
+source = "x"
+
+[latex.preview]
+allow_public = true
+bind = "x"
+document = "x"
+enabled = true
+engine = "x"
+port = 1
+
+[mcp.gateway]
+host = "x"
+lazy_catalog = true
+mode = "auto"
+path = "x"
+port = 1
+
+[mcp.permissions]
+allow_patterns = ["a"]
+default_mode = "x"
+deny_patterns = ["a"]
+
+[mcp.permissions.harness.claude]
+allow_patterns = ["a"]
+default_mode = "x"
+deny_patterns = ["a"]
+enabled = true
+
+[[mcp.servers]]
+args = ["a"]
+command = "x"
+env = { K = "v" }
+name = "x"
+
+[metadata]
+name = "x"
+
+[process]
+packages = ["a"]
+
+[processkit]
+branch = "x"
+release_asset_url_template = "x"
+source = "x"
+src_path = "x"
+version = "x"
+
+[processkit.context]
+mode = "processkit"
+packages = ["a"]
+schema_version = "x"
+
+[security]
+acknowledge_seccomp_unconfined = true
+
+[skills]
+exclude = ["a"]
+include = ["a"]

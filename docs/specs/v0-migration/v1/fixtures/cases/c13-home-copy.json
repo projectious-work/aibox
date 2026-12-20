@@ -1,0 +1,26 @@
+{
+  "id": "c13-home-copy",
+  "project": "projects/c13-home-copy",
+  "destination": ".",
+  "decisions": {
+    "schemaVersion": "aibox.migration-decisions/v1",
+    "home": {
+      "mode": "copy-with-consent",
+      "destination": "/HOMECOPY"
+    }
+  },
+  "facts": {
+    "engine": {
+      "running": false
+    }
+  },
+  "journeys": [
+    "J-MG-13",
+    "J-MG-30"
+  ],
+  "expect": {
+    "outcome": "succeeded"
+  },
+  "note": "copy mode with the container stopped; v0-generated unmodified files and .ssh are not copied",
+  "homeCopy": true
+}

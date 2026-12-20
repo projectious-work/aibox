@@ -1,0 +1,19 @@
+[aibox]
+cli_version = "0.20.1"
+synced_at = "2026-05-02T09:30:00Z"
+
+[addons]
+resolved_at = "2026-05-02T09:30:00Z"
+
+[addons.tools]
+
+[addons.previous_selection]
+
+[runtime_home]
+generated_at = "2026-05-02T09:30:00Z"
+
+[runtime_home.files]
+
+[harnesses]
+recorded_at = "2026-05-02T09:30:00Z"
+previous_selection = ["claude"]

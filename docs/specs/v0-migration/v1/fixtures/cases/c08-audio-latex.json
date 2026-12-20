@@ -1,0 +1,15 @@
+{
+  "id": "c08-audio-latex",
+  "project": "projects/c08-audio-latex",
+  "destination": ".",
+  "decisions": null,
+  "facts": {},
+  "journeys": [
+    "J-MG-09"
+  ],
+  "expect": {
+    "outcome": "succeeded"
+  },
+  "note": "audio recipe tcp-host-docker and a multi-document latex section with a preview service",
+  "homeCopy": false
+}

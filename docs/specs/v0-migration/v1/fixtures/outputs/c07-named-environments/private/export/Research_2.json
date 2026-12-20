@@ -1,0 +1,12 @@
+{
+  "schemaVersion": "aibox.migration-export/v1",
+  "environment": "Research_2",
+  "destination": ".devcontainer/environments/research-2/devcontainer.json",
+  "files": [
+    {
+      "path": ".aibox-env/Research_2/CLAUDE.md",
+      "sha256": "sha256:2d640a1b4508d87862a29cbfdc78e0fbd9e44ae15774d076a5614b636fc31d1c",
+      "mode": "0666"
+    }
+  ]
+}

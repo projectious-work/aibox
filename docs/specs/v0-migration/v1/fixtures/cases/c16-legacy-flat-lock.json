@@ -1,0 +1,15 @@
+{
+  "id": "c16-legacy-flat-lock",
+  "project": "projects/c16-legacy-flat-lock",
+  "destination": ".",
+  "decisions": null,
+  "facts": {},
+  "journeys": [
+    "J-MG-10"
+  ],
+  "expect": {
+    "outcome": "succeeded"
+  },
+  "note": "the v0.16 flat lock and the .aibox-version file name the pinned version",
+  "homeCopy": false
+}

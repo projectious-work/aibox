@@ -1,0 +1,18 @@
+{
+  "id": "b04-foreign-definition",
+  "project": "projects/b04-foreign-definition",
+  "destination": ".",
+  "decisions": null,
+  "facts": {},
+  "journeys": [
+    "J-MG-16"
+  ],
+  "expect": {
+    "outcome": "refused",
+    "codes": [
+      "destination_exists"
+    ]
+  },
+  "note": "a definition without the v0 header is not ours to replace",
+  "homeCopy": false
+}

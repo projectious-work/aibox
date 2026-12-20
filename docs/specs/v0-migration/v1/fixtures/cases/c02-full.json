@@ -1,0 +1,16 @@
+{
+  "id": "c02-full",
+  "project": "projects/c02-full",
+  "destination": ".",
+  "decisions": null,
+  "facts": {},
+  "journeys": [
+    "J-MG-02",
+    "J-MG-03"
+  ],
+  "expect": {
+    "outcome": "succeeded"
+  },
+  "note": "user, hostname, volumes, keepalive, post-create, ordered harnesses with alias, theme and prompt aliases, tools, latex, team MCP server, Dockerfile.local",
+  "homeCopy": false
+}

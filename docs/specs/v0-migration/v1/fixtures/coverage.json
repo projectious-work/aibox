@@ -1,0 +1,2536 @@
+{
+  "schemaVersion": "aibox.migration-coverage/v1",
+  "unexercised": [],
+  "byKind": {
+    "addon": {
+      "rows": 98,
+      "exercised": 98
+    },
+    "cfg": {
+      "rows": 265,
+      "exercised": 265
+    },
+    "env": {
+      "rows": 6,
+      "exercised": 6
+    },
+    "gen": {
+      "rows": 16,
+      "exercised": 16
+    },
+    "harness": {
+      "rows": 12,
+      "exercised": 12
+    },
+    "home": {
+      "rows": 22,
+      "exercised": 22
+    },
+    "layout": {
+      "rows": 4,
+      "exercised": 4
+    },
+    "local": {
+      "rows": 2,
+      "exercised": 2
+    },
+    "lock": {
+      "rows": 20,
+      "exercised": 20
+    },
+    "prompt": {
+      "rows": 9,
+      "exercised": 9
+    },
+    "theme": {
+      "rows": 82,
+      "exercised": 82
+    }
+  },
+  "rows": {
+    "CFG:addons.{addon}.{group...}.tools.{tool}.{enabled|version}": [
+      "c02-full"
+    ],
+    "CFG:addons.{addon}.tools.{key}.enabled": [
+      "c02-full"
+    ],
+    "CFG:addons.{addon}.tools.{key}.version": [
+      "b14-tool-version",
+      "c02-full"
+    ],
+    "CFG:agents.canonical": [
+      "c14-sweep"
+    ],
+    "CFG:agents.provider_mode": [
+      "c14-sweep"
+    ],
+    "CFG:ai.agents.canonical": [
+      "c14-sweep"
+    ],
+    "CFG:ai.agents.provider_mode": [
+      "c14-sweep"
+    ],
+    "CFG:ai.execution.{harness}.approval": [
+      "c14-sweep"
+    ],
+    "CFG:ai.execution.{harness}.filesystem": [
+      "c14-sweep"
+    ],
+    "CFG:ai.execution.{harness}.network": [
+      "c14-sweep"
+    ],
+    "CFG:ai.execution.approval": [
+      "c14-sweep"
+    ],
+    "CFG:ai.execution.filesystem": [
+      "c14-sweep"
+    ],
+    "CFG:ai.execution.network": [
+      "c14-sweep"
+    ],
+    "CFG:ai.harness_order": [
+      "c02-full",
+      "c03-harness-only",
+      "c14-sweep"
+    ],
+    "CFG:ai.harness.{key}.enabled": [
+      "c14-sweep"
+    ],
+    "CFG:ai.harness.{key}.execution.approval": [
+      "c14-sweep"
+    ],
+    "CFG:ai.harness.{key}.execution.filesystem": [
+      "c14-sweep"
+    ],
+    "CFG:ai.harness.{key}.execution.network": [
+      "c14-sweep"
+    ],
+    "CFG:ai.harness.{key}.install": [
+      "c14-sweep"
+    ],
+    "CFG:ai.harness.{key}.version": [
+      "c14-sweep"
+    ],
+    "CFG:ai.harnesses": [
+      "c02-full",
+      "c03-harness-only",
+      "c09-legacy-aliases",
+      "c14-sweep",
+      "c15-generated-clients"
+    ],
+    "CFG:ai.harnesses[].enabled": [
+      "c02-full"
+    ],
+    "CFG:ai.harnesses[].harness": [
+      "c02-full"
+    ],
+    "CFG:ai.harnesses[].install": [
+      "c02-full"
+    ],
+    "CFG:ai.harnesses[].version": [
+      "c02-full"
+    ],
+    "CFG:ai.mcp.gateway.host": [
+      "c14-sweep"
+    ],
+    "CFG:ai.mcp.gateway.lazy_catalog": [
+      "c14-sweep"
+    ],
+    "CFG:ai.mcp.gateway.mode": [
+      "c14-sweep"
+    ],
+    "CFG:ai.mcp.gateway.path": [
+      "c14-sweep"
+    ],
+    "CFG:ai.mcp.gateway.port": [
+      "c14-sweep"
+    ],
+    "CFG:ai.mcp.permissions.allow_patterns": [
+      "c14-sweep"
+    ],
+    "CFG:ai.mcp.permissions.default_mode": [
+      "c14-sweep"
+    ],
+    "CFG:ai.mcp.permissions.deny_patterns": [
+      "c14-sweep"
+    ],
+    "CFG:ai.mcp.permissions.harness.{key}.allow_patterns": [
+      "c14-sweep"
+    ],
+    "CFG:ai.mcp.permissions.harness.{key}.default_mode": [
+      "c14-sweep"
+    ],
+    "CFG:ai.mcp.permissions.harness.{key}.deny_patterns": [
+      "c14-sweep"
+    ],
+    "CFG:ai.mcp.permissions.harness.{key}.enabled": [
+      "c14-sweep"
+    ],
+    "CFG:ai.mcp.servers[].args": [
+      "c14-sweep"
+    ],
+    "CFG:ai.mcp.servers[].command": [
+      "c14-sweep"
+    ],
+    "CFG:ai.mcp.servers[].env": [
+      "c14-sweep"
+    ],
+    "CFG:ai.mcp.servers[].name": [
+      "c14-sweep"
+    ],
+    "CFG:ai.model_providers": [
+      "c14-sweep"
+    ],
+    "CFG:ai.providers": [
+      "c09-legacy-aliases",
+      "c14-sweep"
+    ],
+    "CFG:aibox.base": [
+      "b02-unknown-keys",
+      "b03-secret-in-team-env",
+      "b04-foreign-definition",
+      "b06-symlink",
+      "b07-special-file",
+      "b10-local-env-not-ignored",
+      "b11-invalid-value",
+      "b12-environment-collision",
+      "b13-destination-not-empty",
+      "b14-tool-version",
+      "b15-copy-running",
+      "b16-copy-no-engine",
+      "b17-bad-decisions",
+      "b18-home-absent",
+      "b19-secret-mcp-env",
+      "c01-minimal",
+      "c02-full",
+      "c03-harness-only",
+      "c04-processkit",
+      "c04b-processkit-owner-reference",
+      "c05-local-overrides",
+      "c06-modified-generated",
+      "c07-named-environments",
+      "c08-audio-latex",
+      "c09-legacy-aliases",
+      "c10-conflicting-aliases",
+      "c11-home-retain-shadow",
+      "c12-home-new",
+      "c13-home-copy",
+      "c14-sweep",
+      "c15-generated-clients",
+      "c16-legacy-flat-lock",
+      "c17-all-tools"
+    ],
+    "CFG:aibox.config_schema": [
+      "b02-unknown-keys",
+      "b03-secret-in-team-env",
+      "b04-foreign-definition",
+      "b06-symlink",
+      "b07-special-file",
+      "b10-local-env-not-ignored",
+      "b11-invalid-value",
+      "b12-environment-collision",
+      "b13-destination-not-empty",
+      "b14-tool-version",
+      "b15-copy-running",
+      "b16-copy-no-engine",
+      "b17-bad-decisions",
+      "b18-home-absent",
+      "b19-secret-mcp-env",
+      "c01-minimal",
+      "c02-full",
+      "c03-harness-only",
+      "c04-processkit",
+      "c04b-processkit-owner-reference",
+      "c05-local-overrides",
+      "c06-modified-generated",
+      "c07-named-environments",
+      "c08-audio-latex",
+      "c09-legacy-aliases",
+      "c10-conflicting-aliases",
+      "c11-home-retain-shadow",
+      "c12-home-new",
+      "c13-home-copy",
+      "c14-sweep",
+      "c15-generated-clients",
+      "c16-legacy-flat-lock",
+      "c17-all-tools"
+    ],
+    "CFG:aibox.profile": [
+      "b02-unknown-keys",
+      "b03-secret-in-team-env",
+      "b04-foreign-definition",
+      "b06-symlink",
+      "b07-special-file",
+      "b10-local-env-not-ignored",
+      "b11-invalid-value",
+      "b12-environment-collision",
+      "b13-destination-not-empty",
+      "b14-tool-version",
+      "b15-copy-running",
+      "b16-copy-no-engine",
+      "b17-bad-decisions",
+      "b18-home-absent",
+      "b19-secret-mcp-env",
+      "c01-minimal",
+      "c02-full",
+      "c03-harness-only",
+      "c04-processkit",
+      "c04b-processkit-owner-reference",
+      "c05-local-overrides",
+      "c06-modified-generated",
+      "c07-named-environments",
+      "c08-audio-latex",
+      "c09-legacy-aliases",
+      "c10-conflicting-aliases",
+      "c11-home-retain-shadow",
+      "c12-home-new",
+      "c13-home-copy",
+      "c14-sweep",
+      "c15-generated-clients",
+      "c16-legacy-flat-lock",
+      "c17-all-tools"
+    ],
+    "CFG:aibox.project_name": [
+      "b02-unknown-keys",
+      "b03-secret-in-team-env",
+      "b04-foreign-definition",
+      "b06-symlink",
+      "b07-special-file",
+      "b10-local-env-not-ignored",
+      "b11-invalid-value",
+      "b12-environment-collision",
+      "b13-destination-not-empty",
+      "b14-tool-version",
+      "b15-copy-running",
+      "b16-copy-no-engine",
+      "b17-bad-decisions",
+      "b18-home-absent",
+      "b19-secret-mcp-env",
+      "c01-minimal",
+      "c02-full",
+      "c03-harness-only",
+      "c04-processkit",
+      "c04b-processkit-owner-reference",
+      "c05-local-overrides",
+      "c06-modified-generated",
+      "c07-named-environments",
+      "c08-audio-latex",
+      "c10-conflicting-aliases",
+      "c11-home-retain-shadow",
+      "c12-home-new",
+      "c13-home-copy",
+      "c14-sweep",
+      "c15-generated-clients",
+      "c16-legacy-flat-lock",
+      "c17-all-tools"
+    ],
+    "CFG:aibox.version": [
+      "c14-sweep"
+    ],
+    "CFG:apiVersion": [
+      "c14-sweep"
+    ],
+    "CFG:apply.preserve_disabled_harness_state": [
+      "c14-sweep"
+    ],
+    "CFG:apply.purge_disabled_harness_state": [
+      "c14-sweep"
+    ],
+    "CFG:audio.backend": [
+      "c14-sweep"
+    ],
+    "CFG:audio.enabled": [
+      "c08-audio-latex",
+      "c10-conflicting-aliases",
+      "c14-sweep"
+    ],
+    "CFG:audio.install": [
+      "c14-sweep"
+    ],
+    "CFG:audio.pulse_server": [
+      "c08-audio-latex",
+      "c14-sweep"
+    ],
+    "CFG:container.audio.backend": [
+      "c14-sweep"
+    ],
+    "CFG:container.audio.enabled": [
+      "c10-conflicting-aliases",
+      "c14-sweep"
+    ],
+    "CFG:container.audio.install": [
+      "c14-sweep"
+    ],
+    "CFG:container.audio.pulse_server": [
+      "c10-conflicting-aliases",
+      "c14-sweep"
+    ],
+    "CFG:container.environment": [
+      "b03-secret-in-team-env",
+      "c02-full",
+      "c05-local-overrides",
+      "c07-named-environments",
+      "c14-sweep"
+    ],
+    "CFG:container.extra_volumes[].read_only": [
+      "c02-full",
+      "c14-sweep"
+    ],
+    "CFG:container.extra_volumes[].source": [
+      "c02-full",
+      "c14-sweep"
+    ],
+    "CFG:container.extra_volumes[].target": [
+      "c02-full",
+      "c14-sweep"
+    ],
+    "CFG:container.hostname": [
+      "c02-full",
+      "c14-sweep"
+    ],
+    "CFG:container.image.base": [
+      "c14-sweep"
+    ],
+    "CFG:container.image.version": [
+      "c14-sweep"
+    ],
+    "CFG:container.keepalive": [
+      "c02-full",
+      "c09-legacy-aliases",
+      "c10-conflicting-aliases",
+      "c14-sweep"
+    ],
+    "CFG:container.lifecycle.keepalive": [
+      "c10-conflicting-aliases",
+      "c14-sweep"
+    ],
+    "CFG:container.lifecycle.post_create_command": [
+      "c14-sweep"
+    ],
+    "CFG:container.name": [
+      "c14-sweep"
+    ],
+    "CFG:container.paths.devcontainer_json": [
+      "c14-sweep"
+    ],
+    "CFG:container.paths.docker_compose": [
+      "c14-sweep"
+    ],
+    "CFG:container.paths.docker_compose_override": [
+      "c14-sweep"
+    ],
+    "CFG:container.paths.dockerfile": [
+      "c14-sweep"
+    ],
+    "CFG:container.paths.dockerfile_local": [
+      "c14-sweep"
+    ],
+    "CFG:container.paths.local_env": [
+      "c14-sweep"
+    ],
+    "CFG:container.post_create_command": [
+      "c02-full",
+      "c14-sweep"
+    ],
+    "CFG:container.resource_thresholds.memory_mib_warn": [
+      "c02-full",
+      "c14-sweep"
+    ],
+    "CFG:container.resource_thresholds.oom_kill_warn": [
+      "c14-sweep"
+    ],
+    "CFG:container.resource_thresholds.process_count_warn": [
+      "c02-full",
+      "c14-sweep"
+    ],
+    "CFG:container.resource_thresholds.processkit_mcp_python_warn": [
+      "c14-sweep"
+    ],
+    "CFG:container.user": [
+      "c02-full",
+      "c14-sweep"
+    ],
+    "CFG:context.mode": [
+      "c03-harness-only",
+      "c04-processkit",
+      "c04b-processkit-owner-reference",
+      "c14-sweep"
+    ],
+    "CFG:context.packages": [
+      "c04-processkit",
+      "c04b-processkit-owner-reference",
+      "c14-sweep"
+    ],
+    "CFG:context.schema_version": [
+      "c14-sweep"
+    ],
+    "CFG:customization.emphasis": [
+      "c02-full",
+      "c14-sweep"
+    ],
+    "CFG:customization.emphasis_overrides": [
+      "c14-sweep"
+    ],
+    "CFG:customization.layout": [
+      "b11-invalid-value",
+      "c02-full",
+      "c14-sweep"
+    ],
+    "CFG:customization.mode": [
+      "c14-sweep"
+    ],
+    "CFG:customization.prompt": [
+      "c02-full",
+      "c09-legacy-aliases",
+      "c14-sweep"
+    ],
+    "CFG:customization.theme": [
+      "b11-invalid-value",
+      "c02-full",
+      "c09-legacy-aliases",
+      "c14-sweep"
+    ],
+    "CFG:customization.tmux.layout": [
+      "c14-sweep"
+    ],
+    "CFG:customization.tmux.layout_switch.confirm": [
+      "c14-sweep"
+    ],
+    "CFG:customization.tmux.layout_switch.enabled": [
+      "c14-sweep"
+    ],
+    "CFG:customization.tmux.layout_switch.prefix-key": [
+      "c14-sweep"
+    ],
+    "CFG:customization.tmux.layout_switch.style": [
+      "c14-sweep"
+    ],
+    "CFG:customization.tmux.notifications.enabled": [
+      "c14-sweep"
+    ],
+    "CFG:customization.tmux.notifications.include-message": [
+      "c14-sweep"
+    ],
+    "CFG:customization.tmux.notifications.protocol": [
+      "c14-sweep"
+    ],
+    "CFG:customization.tmux.notifications.states": [
+      "c14-sweep"
+    ],
+    "CFG:customization.tmux.prefix": [
+      "c02-full",
+      "c14-sweep"
+    ],
+    "CFG:customization.tmux.session_name": [
+      "c14-sweep"
+    ],
+    "CFG:customization.tmux.status.elements.aibox": [
+      "c14-sweep"
+    ],
+    "CFG:customization.tmux.status.elements.aibox-metrics.ai": [
+      "c14-sweep"
+    ],
+    "CFG:customization.tmux.status.elements.aibox-metrics.log": [
+      "c14-sweep"
+    ],
+    "CFG:customization.tmux.status.elements.aibox-metrics.mcp": [
+      "c14-sweep"
+    ],
+    "CFG:customization.tmux.status.elements.aibox-metrics.mig": [
+      "c14-sweep"
+    ],
+    "CFG:customization.tmux.status.elements.aibox-metrics.oom": [
+      "c14-sweep"
+    ],
+    "CFG:customization.tmux.status.elements.aibox-metrics.proc": [
+      "c14-sweep"
+    ],
+    "CFG:customization.tmux.status.elements.cloud": [
+      "c14-sweep"
+    ],
+    "CFG:customization.tmux.status.elements.cloudstatus": [
+      "c14-sweep"
+    ],
+    "CFG:customization.tmux.status.elements.cpu": [
+      "c14-sweep"
+    ],
+    "CFG:customization.tmux.status.elements.datetime": [
+      "c14-sweep"
+    ],
+    "CFG:customization.tmux.status.elements.disk": [
+      "c14-sweep"
+    ],
+    "CFG:customization.tmux.status.elements.external-ip": [
+      "c14-sweep"
+    ],
+    "CFG:customization.tmux.status.elements.forge": [
+      "c14-sweep"
+    ],
+    "CFG:customization.tmux.status.elements.git": [
+      "c14-sweep"
+    ],
+    "CFG:customization.tmux.status.elements.github": [
+      "c14-sweep"
+    ],
+    "CFG:customization.tmux.status.elements.gpu": [
+      "c14-sweep"
+    ],
+    "CFG:customization.tmux.status.elements.hostname": [
+      "c14-sweep"
+    ],
+    "CFG:customization.tmux.status.elements.kubernetes": [
+      "c14-sweep"
+    ],
+    "CFG:customization.tmux.status.elements.loadavg": [
+      "c14-sweep"
+    ],
+    "CFG:customization.tmux.status.elements.mem": [
+      "c14-sweep"
+    ],
+    "CFG:customization.tmux.status.elements.netspeed": [
+      "c14-sweep"
+    ],
+    "CFG:customization.tmux.status.elements.ping": [
+      "c14-sweep"
+    ],
+    "CFG:customization.tmux.status.elements.ssh": [
+      "c14-sweep"
+    ],
+    "CFG:customization.tmux.status.elements.swap": [
+      "c14-sweep"
+    ],
+    "CFG:customization.tmux.status.elements.terraform": [
+      "c14-sweep"
+    ],
+    "CFG:customization.tmux.status.elements.uptime": [
+      "c14-sweep"
+    ],
+    "CFG:customization.tmux.status.elements.weather": [
+      "c14-sweep"
+    ],
+    "CFG:customization.tmux.status.forge.github-hosts": [
+      "c14-sweep"
+    ],
+    "CFG:customization.tmux.status.labels.aibox-ai": [
+      "c14-sweep"
+    ],
+    "CFG:customization.tmux.status.labels.aibox-log": [
+      "c14-sweep"
+    ],
+    "CFG:customization.tmux.status.labels.aibox-mcp": [
+      "c14-sweep"
+    ],
+    "CFG:customization.tmux.status.labels.aibox-mig": [
+      "c14-sweep"
+    ],
+    "CFG:customization.tmux.status.labels.aibox-oom": [
+      "c14-sweep"
+    ],
+    "CFG:customization.tmux.status.labels.aibox-proc": [
+      "c14-sweep"
+    ],
+    "CFG:customization.tmux.status.labels.cloud": [
+      "c14-sweep"
+    ],
+    "CFG:customization.tmux.status.labels.cloud-aws": [
+      "c14-sweep"
+    ],
+    "CFG:customization.tmux.status.labels.cloud-azure": [
+      "c14-sweep"
+    ],
+    "CFG:customization.tmux.status.labels.cloud-gcp": [
+      "c14-sweep"
+    ],
+    "CFG:customization.tmux.status.labels.cloud-multi": [
+      "c14-sweep"
+    ],
+    "CFG:customization.tmux.status.labels.kubernetes": [
+      "c14-sweep"
+    ],
+    "CFG:customization.tmux.status.labels.netspeed": [
+      "c14-sweep"
+    ],
+    "CFG:customization.tmux.status.labels.netspeed-download": [
+      "c14-sweep"
+    ],
+    "CFG:customization.tmux.status.labels.netspeed-upload": [
+      "c14-sweep"
+    ],
+    "CFG:customization.tmux.status.labels.uptime": [
+      "c14-sweep"
+    ],
+    "CFG:customization.tmux.status.layout.line1-left": [
+      "c14-sweep"
+    ],
+    "CFG:customization.tmux.status.layout.line1-right": [
+      "c14-sweep"
+    ],
+    "CFG:customization.tmux.status.layout.line2-left": [
+      "c14-sweep"
+    ],
+    "CFG:customization.tmux.status.layout.line2-right": [
+      "c14-sweep"
+    ],
+    "CFG:customization.tmux.status.mode": [
+      "c02-full",
+      "c14-sweep"
+    ],
+    "CFG:customization.tmux.status.model_providers.admin-usage-enabled": [
+      "c14-sweep"
+    ],
+    "CFG:customization.tmux.status.model_providers.cache-ttl-seconds": [
+      "c14-sweep"
+    ],
+    "CFG:customization.tmux.status.model_providers.enabled": [
+      "c14-sweep"
+    ],
+    "CFG:customization.tmux.status.model_providers.providers[].admin-api-key-env": [
+      "c14-sweep"
+    ],
+    "CFG:customization.tmux.status.model_providers.providers[].agent-binaries": [
+      "c14-sweep"
+    ],
+    "CFG:customization.tmux.status.model_providers.providers[].checks": [
+      "c14-sweep"
+    ],
+    "CFG:customization.tmux.status.model_providers.providers[].harness-components": [
+      "c14-sweep"
+    ],
+    "CFG:customization.tmux.status.model_providers.providers[].label": [
+      "c14-sweep"
+    ],
+    "CFG:customization.tmux.status.model_providers.providers[].model-components": [
+      "c14-sweep"
+    ],
+    "CFG:customization.tmux.status.model_providers.providers[].overall-components": [
+      "c14-sweep"
+    ],
+    "CFG:customization.tmux.status.model_providers.providers[].provider": [
+      "c14-sweep"
+    ],
+    "CFG:customization.tmux.status.model_providers.providers[].quota-api-key-env": [
+      "c14-sweep"
+    ],
+    "CFG:customization.tmux.status.model_providers.providers[].quota-window": [
+      "c14-sweep"
+    ],
+    "CFG:customization.tmux.status.model_providers.providers[].show-admin-usage": [
+      "c14-sweep"
+    ],
+    "CFG:customization.tmux.status.model_providers.providers[].show-agent-count": [
+      "c14-sweep"
+    ],
+    "CFG:customization.tmux.status.model_providers.providers[].show-quota": [
+      "c14-sweep"
+    ],
+    "CFG:customization.tmux.status.model_providers.providers[].status-url": [
+      "c14-sweep"
+    ],
+    "CFG:customization.tmux.status.model_providers.show-glyph-when-ok": [
+      "c14-sweep"
+    ],
+    "CFG:customization.tmux.status.model_providers.show-ok": [
+      "c14-sweep"
+    ],
+    "CFG:customization.tmux.status.model_providers.timeout-seconds": [
+      "c14-sweep"
+    ],
+    "CFG:customization.tmux.status.refresh.aibox-metrics-cache-ttl-seconds": [
+      "c14-sweep"
+    ],
+    "CFG:customization.tmux.status.refresh.cloud-cache-ttl-seconds": [
+      "c14-sweep"
+    ],
+    "CFG:customization.tmux.status.refresh.github-cache-ttl-seconds": [
+      "c14-sweep"
+    ],
+    "CFG:customization.tmux.status.refresh.interval-seconds": [
+      "c14-sweep"
+    ],
+    "CFG:customization.tmux.status.refresh.kubernetes-cache-ttl-seconds": [
+      "c14-sweep"
+    ],
+    "CFG:customization.tmux.status.refresh.netspeed-cache-ttl-seconds": [
+      "c14-sweep"
+    ],
+    "CFG:customization.tmux.status.separators.edge-style": [
+      "c14-sweep"
+    ],
+    "CFG:customization.tmux.status.separators.elements-spacing": [
+      "c14-sweep"
+    ],
+    "CFG:customization.tmux.status.separators.style": [
+      "c14-sweep"
+    ],
+    "CFG:customization.tmux.theme_switch.confirm-restart-tuis": [
+      "c14-sweep"
+    ],
+    "CFG:customization.tmux.theme_switch.enabled": [
+      "c14-sweep"
+    ],
+    "CFG:customization.tmux.theme_switch.include-mode-toggle": [
+      "c14-sweep"
+    ],
+    "CFG:customization.tmux.theme_switch.prefix-key": [
+      "c14-sweep"
+    ],
+    "CFG:customization.tmux.theme_switch.themes": [
+      "c14-sweep"
+    ],
+    "CFG:customization.tmux.title.agent-style": [
+      "c14-sweep"
+    ],
+    "CFG:customization.tmux.title.directory-style": [
+      "c14-sweep"
+    ],
+    "CFG:customization.tmux.title.done-ttl-seconds": [
+      "c14-sweep"
+    ],
+    "CFG:customization.tmux.title.enabled": [
+      "c14-sweep"
+    ],
+    "CFG:customization.tmux.title.format": [
+      "c14-sweep"
+    ],
+    "CFG:customization.tmux.title.max-length": [
+      "c14-sweep"
+    ],
+    "CFG:customization.tmux.title.message-max-length": [
+      "c14-sweep"
+    ],
+    "CFG:customization.tmux.title.repository-style": [
+      "c14-sweep"
+    ],
+    "CFG:customization.tmux.title.states.done": [
+      "c14-sweep"
+    ],
+    "CFG:customization.tmux.title.states.error": [
+      "c14-sweep"
+    ],
+    "CFG:customization.tmux.title.states.idle": [
+      "c14-sweep"
+    ],
+    "CFG:customization.tmux.title.states.question": [
+      "c14-sweep"
+    ],
+    "CFG:customization.tmux.title.states.working": [
+      "c14-sweep"
+    ],
+    "CFG:customization.variant": [
+      "c14-sweep"
+    ],
+    "CFG:image.base": [
+      "c09-legacy-aliases",
+      "c14-sweep"
+    ],
+    "CFG:image.version": [
+      "c09-legacy-aliases",
+      "c14-sweep"
+    ],
+    "CFG:integrations.github.credential_helper": [
+      "c14-sweep"
+    ],
+    "CFG:kind": [
+      "c14-sweep"
+    ],
+    "CFG:latex.cache_dir": [
+      "c02-full",
+      "c14-sweep"
+    ],
+    "CFG:latex.documents[].name": [
+      "c02-full",
+      "c08-audio-latex",
+      "c14-sweep"
+    ],
+    "CFG:latex.documents[].output_dir": [
+      "c02-full",
+      "c08-audio-latex",
+      "c14-sweep"
+    ],
+    "CFG:latex.documents[].source": [
+      "c02-full",
+      "c08-audio-latex",
+      "c14-sweep"
+    ],
+    "CFG:latex.engine": [
+      "c02-full",
+      "c08-audio-latex",
+      "c14-sweep"
+    ],
+    "CFG:latex.options": [
+      "c08-audio-latex",
+      "c14-sweep"
+    ],
+    "CFG:latex.preview.allow_public": [
+      "c14-sweep"
+    ],
+    "CFG:latex.preview.bind": [
+      "c14-sweep"
+    ],
+    "CFG:latex.preview.document": [
+      "c02-full",
+      "c08-audio-latex",
+      "c14-sweep"
+    ],
+    "CFG:latex.preview.enabled": [
+      "c08-audio-latex",
+      "c14-sweep"
+    ],
+    "CFG:latex.preview.engine": [
+      "c14-sweep"
+    ],
+    "CFG:latex.preview.port": [
+      "c08-audio-latex",
+      "c14-sweep"
+    ],
+    "CFG:local.container.environment": [
+      "b10-local-env-not-ignored",
+      "c05-local-overrides",
+      "c14-sweep"
+    ],
+    "CFG:local.container.extra_volumes[].read_only": [
+      "c14-sweep"
+    ],
+    "CFG:local.container.extra_volumes[].source": [
+      "c05-local-overrides",
+      "c14-sweep"
+    ],
+    "CFG:local.container.extra_volumes[].target": [
+      "c05-local-overrides",
+      "c14-sweep"
+    ],
+    "CFG:local.mcp.gateway.host": [
+      "c14-sweep"
+    ],
+    "CFG:local.mcp.gateway.lazy_catalog": [
+      "c14-sweep"
+    ],
+    "CFG:local.mcp.gateway.mode": [
+      "c05-local-overrides",
+      "c14-sweep"
+    ],
+    "CFG:local.mcp.gateway.path": [
+      "c14-sweep"
+    ],
+    "CFG:local.mcp.gateway.port": [
+      "c14-sweep"
+    ],
+    "CFG:local.mcp.permissions.allow_patterns": [
+      "c14-sweep"
+    ],
+    "CFG:local.mcp.permissions.default_mode": [
+      "c05-local-overrides",
+      "c14-sweep"
+    ],
+    "CFG:local.mcp.permissions.deny_patterns": [
+      "c14-sweep"
+    ],
+    "CFG:local.mcp.permissions.harness.{key}.allow_patterns": [
+      "c14-sweep"
+    ],
+    "CFG:local.mcp.permissions.harness.{key}.default_mode": [
+      "c14-sweep"
+    ],
+    "CFG:local.mcp.permissions.harness.{key}.deny_patterns": [
+      "c14-sweep"
+    ],
+    "CFG:local.mcp.permissions.harness.{key}.enabled": [
+      "c14-sweep"
+    ],
+    "CFG:local.mcp.servers[].args": [
+      "c14-sweep"
+    ],
+    "CFG:local.mcp.servers[].command": [
+      "c05-local-overrides",
+      "c14-sweep"
+    ],
+    "CFG:local.mcp.servers[].env": [
+      "c05-local-overrides",
+      "c14-sweep"
+    ],
+    "CFG:local.mcp.servers[].name": [
+      "c05-local-overrides",
+      "c14-sweep"
+    ],
+    "CFG:mcp.gateway.host": [
+      "c14-sweep"
+    ],
+    "CFG:mcp.gateway.lazy_catalog": [
+      "c14-sweep"
+    ],
+    "CFG:mcp.gateway.mode": [
+      "c14-sweep"
+    ],
+    "CFG:mcp.gateway.path": [
+      "c14-sweep"
+    ],
+    "CFG:mcp.gateway.port": [
+      "c14-sweep"
+    ],
+    "CFG:mcp.permissions.allow_patterns": [
+      "c14-sweep"
+    ],
+    "CFG:mcp.permissions.default_mode": [
+      "c14-sweep"
+    ],
+    "CFG:mcp.permissions.deny_patterns": [
+      "c14-sweep"
+    ],
+    "CFG:mcp.permissions.harness.{key}.allow_patterns": [
+      "c14-sweep"
+    ],
+    "CFG:mcp.permissions.harness.{key}.default_mode": [
+      "c14-sweep"
+    ],
+    "CFG:mcp.permissions.harness.{key}.deny_patterns": [
+      "c14-sweep"
+    ],
+    "CFG:mcp.permissions.harness.{key}.enabled": [
+      "c14-sweep"
+    ],
+    "CFG:mcp.servers[].args": [
+      "c02-full",
+      "c14-sweep"
+    ],
+    "CFG:mcp.servers[].command": [
+      "b19-secret-mcp-env",
+      "c02-full",
+      "c14-sweep"
+    ],
+    "CFG:mcp.servers[].env": [
+      "b19-secret-mcp-env",
+      "c02-full",
+      "c14-sweep"
+    ],
+    "CFG:mcp.servers[].name": [
+      "b19-secret-mcp-env",
+      "c02-full",
+      "c14-sweep"
+    ],
+    "CFG:metadata.name": [
+      "c09-legacy-aliases",
+      "c10-conflicting-aliases",
+      "c14-sweep"
+    ],
+    "CFG:process.packages": [
+      "c14-sweep"
+    ],
+    "CFG:processkit.branch": [
+      "c14-sweep"
+    ],
+    "CFG:processkit.context.mode": [
+      "c14-sweep"
+    ],
+    "CFG:processkit.context.packages": [
+      "c14-sweep"
+    ],
+    "CFG:processkit.context.schema_version": [
+      "c14-sweep"
+    ],
+    "CFG:processkit.release_asset_url_template": [
+      "c14-sweep"
+    ],
+    "CFG:processkit.source": [
+      "c04-processkit",
+      "c04b-processkit-owner-reference",
+      "c14-sweep"
+    ],
+    "CFG:processkit.src_path": [
+      "c14-sweep"
+    ],
+    "CFG:processkit.version": [
+      "c04-processkit",
+      "c04b-processkit-owner-reference",
+      "c14-sweep"
+    ],
+    "CFG:security.acknowledge_seccomp_unconfined": [
+      "c14-sweep"
+    ],
+    "CFG:skills.exclude": [
+      "c14-sweep"
+    ],
+    "CFG:skills.include": [
+      "c04-processkit",
+      "c04b-processkit-owner-reference",
+      "c14-sweep"
+    ],
+    "LOCK:aibox.cli_version": [
+      "b01-malformed-toml",
+      "b02-unknown-keys",
+      "b03-secret-in-team-env",
+      "b04-foreign-definition",
+      "b05-unsupported-v0",
+      "b06-symlink",
+      "b07-special-file",
+      "b08-foreign-owner",
+      "b10-local-env-not-ignored",
+      "b11-invalid-value",
+      "b12-environment-collision",
+      "b13-destination-not-empty",
+      "b14-tool-version",
+      "b15-copy-running",
+      "b16-copy-no-engine",
+      "b17-bad-decisions",
+      "b18-home-absent",
+      "b19-secret-mcp-env",
+      "c01-minimal",
+      "c02-full",
+      "c03-harness-only",
+      "c04-processkit",
+      "c04b-processkit-owner-reference",
+      "c05-local-overrides",
+      "c06-modified-generated",
+      "c07-named-environments",
+      "c08-audio-latex",
+      "c09-legacy-aliases",
+      "c10-conflicting-aliases",
+      "c11-home-retain-shadow",
+      "c12-home-new",
+      "c13-home-copy",
+      "c14-sweep",
+      "c15-generated-clients",
+      "c17-all-tools"
+    ],
+    "LOCK:aibox.synced_at": [
+      "b01-malformed-toml",
+      "b02-unknown-keys",
+      "b03-secret-in-team-env",
+      "b04-foreign-definition",
+      "b05-unsupported-v0",
+      "b06-symlink",
+      "b07-special-file",
+      "b08-foreign-owner",
+      "b10-local-env-not-ignored",
+      "b11-invalid-value",
+      "b12-environment-collision",
+      "b13-destination-not-empty",
+      "b14-tool-version",
+      "b15-copy-running",
+      "b16-copy-no-engine",
+      "b17-bad-decisions",
+      "b18-home-absent",
+      "b19-secret-mcp-env",
+      "c01-minimal",
+      "c02-full",
+      "c03-harness-only",
+      "c04-processkit",
+      "c04b-processkit-owner-reference",
+      "c05-local-overrides",
+      "c06-modified-generated",
+      "c07-named-environments",
+      "c08-audio-latex",
+      "c09-legacy-aliases",
+      "c10-conflicting-aliases",
+      "c11-home-retain-shadow",
+      "c12-home-new",
+      "c13-home-copy",
+      "c14-sweep",
+      "c15-generated-clients",
+      "c17-all-tools"
+    ],
+    "LOCK:processkit.source": [
+      "c04-processkit",
+      "c04b-processkit-owner-reference"
+    ],
+    "LOCK:processkit.version": [
+      "c04-processkit",
+      "c04b-processkit-owner-reference"
+    ],
+    "LOCK:processkit.src_path": [
+      "c04-processkit",
+      "c04b-processkit-owner-reference"
+    ],
+    "LOCK:processkit.branch": [
+      "c04-processkit",
+      "c04b-processkit-owner-reference"
+    ],
+    "LOCK:processkit.resolved_commit": [
+      "c04-processkit",
+      "c04b-processkit-owner-reference"
+    ],
+    "LOCK:processkit.release_asset_sha256": [
+      "c04-processkit",
+      "c04b-processkit-owner-reference"
+    ],
+    "LOCK:processkit.installed_at": [
+      "c04-processkit",
+      "c04b-processkit-owner-reference"
+    ],
+    "LOCK:processkit.processkit_install_hash": [
+      "c04-processkit",
+      "c04b-processkit-owner-reference"
+    ],
+    "LOCK:processkit.mcp_config_hash": [
+      "c04-processkit",
+      "c04b-processkit-owner-reference"
+    ],
+    "LOCK:addons.resolved_at": [
+      "b01-malformed-toml",
+      "b02-unknown-keys",
+      "b03-secret-in-team-env",
+      "b04-foreign-definition",
+      "b05-unsupported-v0",
+      "b06-symlink",
+      "b07-special-file",
+      "b08-foreign-owner",
+      "b10-local-env-not-ignored",
+      "b11-invalid-value",
+      "b12-environment-collision",
+      "b13-destination-not-empty",
+      "b14-tool-version",
+      "b15-copy-running",
+      "b16-copy-no-engine",
+      "b17-bad-decisions",
+      "b18-home-absent",
+      "b19-secret-mcp-env",
+      "c01-minimal",
+      "c02-full",
+      "c03-harness-only",
+      "c04-processkit",
+      "c04b-processkit-owner-reference",
+      "c05-local-overrides",
+      "c06-modified-generated",
+      "c07-named-environments",
+      "c08-audio-latex",
+      "c09-legacy-aliases",
+      "c10-conflicting-aliases",
+      "c11-home-retain-shadow",
+      "c12-home-new",
+      "c13-home-copy",
+      "c14-sweep",
+      "c15-generated-clients",
+      "c17-all-tools"
+    ],
+    "LOCK:addons.tools.{tool}": [
+      "b01-malformed-toml",
+      "b02-unknown-keys",
+      "b03-secret-in-team-env",
+      "b04-foreign-definition",
+      "b05-unsupported-v0",
+      "b06-symlink",
+      "b07-special-file",
+      "b08-foreign-owner",
+      "b10-local-env-not-ignored",
+      "b11-invalid-value",
+      "b12-environment-collision",
+      "b13-destination-not-empty",
+      "b14-tool-version",
+      "b15-copy-running",
+      "b16-copy-no-engine",
+      "b17-bad-decisions",
+      "b18-home-absent",
+      "b19-secret-mcp-env",
+      "c01-minimal",
+      "c02-full",
+      "c03-harness-only",
+      "c04-processkit",
+      "c04b-processkit-owner-reference",
+      "c05-local-overrides",
+      "c06-modified-generated",
+      "c07-named-environments",
+      "c08-audio-latex",
+      "c09-legacy-aliases",
+      "c10-conflicting-aliases",
+      "c11-home-retain-shadow",
+      "c12-home-new",
+      "c13-home-copy",
+      "c14-sweep",
+      "c15-generated-clients",
+      "c17-all-tools"
+    ],
+    "LOCK:addons.previous_selection.{addon}": [
+      "b01-malformed-toml",
+      "b02-unknown-keys",
+      "b03-secret-in-team-env",
+      "b04-foreign-definition",
+      "b05-unsupported-v0",
+      "b06-symlink",
+      "b07-special-file",
+      "b08-foreign-owner",
+      "b10-local-env-not-ignored",
+      "b11-invalid-value",
+      "b12-environment-collision",
+      "b13-destination-not-empty",
+      "b14-tool-version",
+      "b15-copy-running",
+      "b16-copy-no-engine",
+      "b17-bad-decisions",
+      "b18-home-absent",
+      "b19-secret-mcp-env",
+      "c01-minimal",
+      "c02-full",
+      "c03-harness-only",
+      "c04-processkit",
+      "c04b-processkit-owner-reference",
+      "c05-local-overrides",
+      "c06-modified-generated",
+      "c07-named-environments",
+      "c08-audio-latex",
+      "c09-legacy-aliases",
+      "c10-conflicting-aliases",
+      "c11-home-retain-shadow",
+      "c12-home-new",
+      "c13-home-copy",
+      "c14-sweep",
+      "c15-generated-clients",
+      "c17-all-tools"
+    ],
+    "LOCK:runtime_home.generated_at": [
+      "b01-malformed-toml",
+      "b02-unknown-keys",
+      "b03-secret-in-team-env",
+      "b04-foreign-definition",
+      "b05-unsupported-v0",
+      "b06-symlink",
+      "b07-special-file",
+      "b08-foreign-owner",
+      "b10-local-env-not-ignored",
+      "b11-invalid-value",
+      "b12-environment-collision",
+      "b13-destination-not-empty",
+      "b14-tool-version",
+      "b15-copy-running",
+      "b16-copy-no-engine",
+      "b17-bad-decisions",
+      "b18-home-absent",
+      "b19-secret-mcp-env",
+      "c01-minimal",
+      "c02-full",
+      "c03-harness-only",
+      "c04-processkit",
+      "c04b-processkit-owner-reference",
+      "c05-local-overrides",
+      "c06-modified-generated",
+      "c07-named-environments",
+      "c08-audio-latex",
+      "c09-legacy-aliases",
+      "c10-conflicting-aliases",
+      "c11-home-retain-shadow",
+      "c12-home-new",
+      "c13-home-copy",
+      "c14-sweep",
+      "c15-generated-clients",
+      "c17-all-tools"
+    ],
+    "LOCK:runtime_home.files.{path}": [
+      "b01-malformed-toml",
+      "b02-unknown-keys",
+      "b03-secret-in-team-env",
+      "b04-foreign-definition",
+      "b05-unsupported-v0",
+      "b06-symlink",
+      "b07-special-file",
+      "b08-foreign-owner",
+      "b10-local-env-not-ignored",
+      "b11-invalid-value",
+      "b12-environment-collision",
+      "b13-destination-not-empty",
+      "b14-tool-version",
+      "b15-copy-running",
+      "b16-copy-no-engine",
+      "b17-bad-decisions",
+      "b18-home-absent",
+      "b19-secret-mcp-env",
+      "c01-minimal",
+      "c02-full",
+      "c03-harness-only",
+      "c04-processkit",
+      "c04b-processkit-owner-reference",
+      "c05-local-overrides",
+      "c06-modified-generated",
+      "c07-named-environments",
+      "c08-audio-latex",
+      "c09-legacy-aliases",
+      "c10-conflicting-aliases",
+      "c11-home-retain-shadow",
+      "c12-home-new",
+      "c13-home-copy",
+      "c14-sweep",
+      "c15-generated-clients",
+      "c17-all-tools"
+    ],
+    "LOCK:harnesses.recorded_at": [
+      "b01-malformed-toml",
+      "b02-unknown-keys",
+      "b03-secret-in-team-env",
+      "b04-foreign-definition",
+      "b05-unsupported-v0",
+      "b06-symlink",
+      "b07-special-file",
+      "b08-foreign-owner",
+      "b10-local-env-not-ignored",
+      "b11-invalid-value",
+      "b12-environment-collision",
+      "b13-destination-not-empty",
+      "b14-tool-version",
+      "b15-copy-running",
+      "b16-copy-no-engine",
+      "b17-bad-decisions",
+      "b18-home-absent",
+      "b19-secret-mcp-env",
+      "c01-minimal",
+      "c02-full",
+      "c03-harness-only",
+      "c04-processkit",
+      "c04b-processkit-owner-reference",
+      "c05-local-overrides",
+      "c06-modified-generated",
+      "c07-named-environments",
+      "c08-audio-latex",
+      "c09-legacy-aliases",
+      "c10-conflicting-aliases",
+      "c11-home-retain-shadow",
+      "c12-home-new",
+      "c13-home-copy",
+      "c14-sweep",
+      "c15-generated-clients",
+      "c17-all-tools"
+    ],
+    "LOCK:harnesses.previous_selection": [
+      "b01-malformed-toml",
+      "b02-unknown-keys",
+      "b03-secret-in-team-env",
+      "b04-foreign-definition",
+      "b05-unsupported-v0",
+      "b06-symlink",
+      "b07-special-file",
+      "b08-foreign-owner",
+      "b10-local-env-not-ignored",
+      "b11-invalid-value",
+      "b12-environment-collision",
+      "b13-destination-not-empty",
+      "b14-tool-version",
+      "b15-copy-running",
+      "b16-copy-no-engine",
+      "b17-bad-decisions",
+      "b18-home-absent",
+      "b19-secret-mcp-env",
+      "c01-minimal",
+      "c02-full",
+      "c03-harness-only",
+      "c04-processkit",
+      "c04b-processkit-owner-reference",
+      "c05-local-overrides",
+      "c06-modified-generated",
+      "c07-named-environments",
+      "c08-audio-latex",
+      "c09-legacy-aliases",
+      "c10-conflicting-aliases",
+      "c11-home-retain-shadow",
+      "c12-home-new",
+      "c13-home-copy",
+      "c14-sweep",
+      "c15-generated-clients",
+      "c17-all-tools"
+    ],
+    "LOCK:legacy.flat": [
+      "c16-legacy-flat-lock"
+    ],
+    "LOCK:legacy.aibox-version": [
+      "c16-legacy-flat-lock"
+    ],
+    "ADDON:ai-aider/aider": [
+      "c17-all-tools"
+    ],
+    "ADDON:ai-claude/claude": [
+      "b01-malformed-toml",
+      "b02-unknown-keys",
+      "b03-secret-in-team-env",
+      "b04-foreign-definition",
+      "b06-symlink",
+      "b07-special-file",
+      "b08-foreign-owner",
+      "b10-local-env-not-ignored",
+      "b11-invalid-value",
+      "b12-environment-collision",
+      "b13-destination-not-empty",
+      "b14-tool-version",
+      "b15-copy-running",
+      "b16-copy-no-engine",
+      "b17-bad-decisions",
+      "b18-home-absent",
+      "b19-secret-mcp-env",
+      "c01-minimal",
+      "c02-full",
+      "c03-harness-only",
+      "c04-processkit",
+      "c04b-processkit-owner-reference",
+      "c05-local-overrides",
+      "c06-modified-generated",
+      "c07-named-environments",
+      "c08-audio-latex",
+      "c10-conflicting-aliases",
+      "c11-home-retain-shadow",
+      "c12-home-new",
+      "c13-home-copy",
+      "c14-sweep",
+      "c15-generated-clients",
+      "c16-legacy-flat-lock",
+      "c17-all-tools"
+    ],
+    "ADDON:ai-codex/codex": [
+      "c02-full",
+      "c03-harness-only",
+      "c09-legacy-aliases",
+      "c15-generated-clients",
+      "c17-all-tools"
+    ],
+    "ADDON:ai-continue/cn": [
+      "c15-generated-clients",
+      "c17-all-tools"
+    ],
+    "ADDON:ai-copilot/copilot": [
+      "c17-all-tools"
+    ],
+    "ADDON:ai-gemini/gemini": [
+      "c02-full",
+      "c07-named-environments",
+      "c15-generated-clients",
+      "c17-all-tools"
+    ],
+    "ADDON:ai-hermes/hermes": [
+      "c17-all-tools"
+    ],
+    "ADDON:ai-mistral/mistral": [
+      "c17-all-tools"
+    ],
+    "ADDON:ai-opencode/opencode": [
+      "c17-all-tools"
+    ],
+    "ADDON:ai-tau/tau": [
+      "c17-all-tools"
+    ],
+    "ADDON:audio-voice/sox": [
+      "c08-audio-latex",
+      "c10-conflicting-aliases",
+      "c14-sweep",
+      "c17-all-tools"
+    ],
+    "ADDON:audio-voice/sox-pulse": [
+      "c08-audio-latex",
+      "c10-conflicting-aliases",
+      "c14-sweep",
+      "c17-all-tools"
+    ],
+    "ADDON:audio-voice/pulseaudio-utils": [
+      "c08-audio-latex",
+      "c10-conflicting-aliases",
+      "c14-sweep",
+      "c17-all-tools"
+    ],
+    "ADDON:audio-voice/alsa-pulse": [
+      "c08-audio-latex",
+      "c10-conflicting-aliases",
+      "c14-sweep",
+      "c17-all-tools"
+    ],
+    "ADDON:browser-testing/playwright": [
+      "c17-all-tools"
+    ],
+    "ADDON:browser-testing/axe-playwright": [
+      "c17-all-tools"
+    ],
+    "ADDON:browser-testing/chromium": [
+      "c17-all-tools"
+    ],
+    "ADDON:browser-testing/firefox": [
+      "c17-all-tools"
+    ],
+    "ADDON:browser-testing/webkit": [
+      "c17-all-tools"
+    ],
+    "ADDON:cloud-aws/aws-cli": [
+      "c17-all-tools"
+    ],
+    "ADDON:cloud-azure/azure-cli": [
+      "c17-all-tools"
+    ],
+    "ADDON:cloud-gcp/gcloud-cli": [
+      "c17-all-tools"
+    ],
+    "ADDON:cloudflare/cloudflared": [
+      "c17-all-tools"
+    ],
+    "ADDON:data-preview/sqlite3": [
+      "c17-all-tools"
+    ],
+    "ADDON:data-preview/csvkit": [
+      "c17-all-tools"
+    ],
+    "ADDON:data-visualization/vega-cli": [
+      "c17-all-tools"
+    ],
+    "ADDON:data-visualization/vega-lite": [
+      "c17-all-tools"
+    ],
+    "ADDON:diagramming/d2": [
+      "c17-all-tools"
+    ],
+    "ADDON:diagramming/graphviz": [
+      "c17-all-tools"
+    ],
+    "ADDON:docs-docusaurus/docusaurus": [
+      "c17-all-tools"
+    ],
+    "ADDON:docs-hugo/hugo": [
+      "c17-all-tools"
+    ],
+    "ADDON:docs-mdbook/mdbook": [
+      "c17-all-tools"
+    ],
+    "ADDON:docs-mkdocs/mkdocs": [
+      "c17-all-tools"
+    ],
+    "ADDON:docs-starlight/starlight": [
+      "c17-all-tools"
+    ],
+    "ADDON:docs-zensical/zensical": [
+      "c17-all-tools"
+    ],
+    "ADDON:git-ui/gh": [
+      "c17-all-tools"
+    ],
+    "ADDON:git-ui/lazygit": [
+      "c17-all-tools"
+    ],
+    "ADDON:go/go": [
+      "c02-full",
+      "c17-all-tools"
+    ],
+    "ADDON:go-quality/goimports": [
+      "c02-full",
+      "c17-all-tools"
+    ],
+    "ADDON:go-quality/staticcheck": [
+      "c02-full",
+      "c17-all-tools"
+    ],
+    "ADDON:go-quality/golangci-lint": [
+      "c02-full",
+      "c17-all-tools"
+    ],
+    "ADDON:go-quality/govulncheck": [
+      "c02-full",
+      "c17-all-tools"
+    ],
+    "ADDON:go-quality/gosec": [
+      "c02-full",
+      "c17-all-tools"
+    ],
+    "ADDON:go-release/goreleaser": [
+      "c17-all-tools"
+    ],
+    "ADDON:infrastructure/opentofu": [
+      "c17-all-tools"
+    ],
+    "ADDON:infrastructure/ansible": [
+      "c17-all-tools"
+    ],
+    "ADDON:infrastructure/packer": [
+      "c17-all-tools"
+    ],
+    "ADDON:infrastructure/podman": [
+      "c17-all-tools"
+    ],
+    "ADDON:kubernetes/kubectl": [
+      "c17-all-tools"
+    ],
+    "ADDON:kubernetes/helm": [
+      "c17-all-tools"
+    ],
+    "ADDON:kubernetes/kustomize": [
+      "c17-all-tools"
+    ],
+    "ADDON:kubernetes/k9s": [
+      "c17-all-tools"
+    ],
+    "ADDON:latex/texlive-core": [
+      "c17-all-tools"
+    ],
+    "ADDON:latex/texlive-recommended": [
+      "c17-all-tools"
+    ],
+    "ADDON:latex/texlive-fonts": [
+      "c17-all-tools"
+    ],
+    "ADDON:latex/texlive-biber": [
+      "c17-all-tools"
+    ],
+    "ADDON:latex/texlive-code": [
+      "c17-all-tools"
+    ],
+    "ADDON:latex/texlive-diagrams": [
+      "c17-all-tools"
+    ],
+    "ADDON:latex/texlive-math": [
+      "c17-all-tools"
+    ],
+    "ADDON:latex/texlive-music": [
+      "c17-all-tools"
+    ],
+    "ADDON:latex/texlive-chemistry": [
+      "c17-all-tools"
+    ],
+    "ADDON:latex/texlive-linguistics": [
+      "c17-all-tools"
+    ],
+    "ADDON:latex/svg-inkscape": [
+      "c17-all-tools"
+    ],
+    "ADDON:mermaid/mermaid-cli": [
+      "c17-all-tools"
+    ],
+    "ADDON:mermaid/puppeteer": [
+      "c17-all-tools"
+    ],
+    "ADDON:node/node": [
+      "c02-full",
+      "c03-harness-only",
+      "c09-legacy-aliases",
+      "c15-generated-clients",
+      "c17-all-tools"
+    ],
+    "ADDON:node/pnpm": [
+      "c02-full",
+      "c03-harness-only",
+      "c09-legacy-aliases",
+      "c15-generated-clients",
+      "c17-all-tools"
+    ],
+    "ADDON:node/yarn": [
+      "c17-all-tools"
+    ],
+    "ADDON:node/bun": [
+      "c17-all-tools"
+    ],
+    "ADDON:preview-archive/chafa": [
+      "c17-all-tools"
+    ],
+    "ADDON:preview-archive/librsvg": [
+      "c17-all-tools"
+    ],
+    "ADDON:preview-archive/poppler": [
+      "c17-all-tools"
+    ],
+    "ADDON:preview-archive/timg": [
+      "c17-all-tools"
+    ],
+    "ADDON:preview-archive/mupdf": [
+      "c17-all-tools"
+    ],
+    "ADDON:preview-archive/entr": [
+      "c17-all-tools"
+    ],
+    "ADDON:preview-archive/p7zip": [
+      "c17-all-tools"
+    ],
+    "ADDON:preview-archive/resvg": [
+      "c17-all-tools"
+    ],
+    "ADDON:preview-enhanced/ffmpeg": [
+      "c17-all-tools"
+    ],
+    "ADDON:preview-enhanced/ghostscript": [
+      "c17-all-tools"
+    ],
+    "ADDON:preview-enhanced/rich": [
+      "c17-all-tools"
+    ],
+    "ADDON:python/python": [
+      "b14-tool-version",
+      "c02-full",
+      "c07-named-environments",
+      "c17-all-tools"
+    ],
+    "ADDON:python/uv": [
+      "b14-tool-version",
+      "c02-full",
+      "c07-named-environments",
+      "c17-all-tools"
+    ],
+    "ADDON:python/pip": [
+      "c17-all-tools"
+    ],
+    "ADDON:python/poetry": [
+      "c17-all-tools"
+    ],
+    "ADDON:python/pdm": [
+      "c17-all-tools"
+    ],
+    "ADDON:release/shellcheck": [
+      "c17-all-tools"
+    ],
+    "ADDON:release/hadolint": [
+      "c17-all-tools"
+    ],
+    "ADDON:rust/rustc": [
+      "c02-full",
+      "c17-all-tools"
+    ],
+    "ADDON:rust/clippy": [
+      "c02-full",
+      "c17-all-tools"
+    ],
+    "ADDON:rust/rustfmt": [
+      "c02-full",
+      "c17-all-tools"
+    ],
+    "ADDON:rust/cargo-audit": [
+      "c02-full",
+      "c17-all-tools"
+    ],
+    "ADDON:rust/x86_64-cross": [
+      "c02-full",
+      "c17-all-tools"
+    ],
+    "ADDON:supply-chain/gitleaks": [
+      "c17-all-tools"
+    ],
+    "ADDON:supply-chain/osv-scanner": [
+      "c17-all-tools"
+    ],
+    "ADDON:supply-chain/syft": [
+      "c17-all-tools"
+    ],
+    "ADDON:supply-chain/grype": [
+      "c17-all-tools"
+    ],
+    "ADDON:supply-chain/cosign": [
+      "c17-all-tools"
+    ],
+    "ADDON:typst/typst": [
+      "c17-all-tools"
+    ],
+    "THEME:andromeeda": [
+      "unit"
+    ],
+    "THEME:aurora-x": [
+      "unit"
+    ],
+    "THEME:ayu-dark": [
+      "unit"
+    ],
+    "THEME:ayu-mirage": [
+      "unit"
+    ],
+    "THEME:ayu-light": [
+      "unit"
+    ],
+    "THEME:catppuccin-mocha": [
+      "unit"
+    ],
+    "THEME:catppuccin-macchiato": [
+      "unit"
+    ],
+    "THEME:catppuccin-frappe": [
+      "unit"
+    ],
+    "THEME:catppuccin-latte": [
+      "unit"
+    ],
+    "THEME:dracula": [
+      "unit"
+    ],
+    "THEME:dracula-soft": [
+      "unit"
+    ],
+    "THEME:everforest-dark": [
+      "unit"
+    ],
+    "THEME:everforest-light": [
+      "unit"
+    ],
+    "THEME:github-dark": [
+      "unit"
+    ],
+    "THEME:github-light": [
+      "unit"
+    ],
+    "THEME:github-dark-dimmed": [
+      "unit"
+    ],
+    "THEME:github-dark-high-contrast": [
+      "unit"
+    ],
+    "THEME:github-light-high-contrast": [
+      "unit"
+    ],
+    "THEME:gruvbox-dark": [
+      "unit"
+    ],
+    "THEME:gruvbox-light": [
+      "unit"
+    ],
+    "THEME:houston": [
+      "unit"
+    ],
+    "THEME:kanagawa-wave": [
+      "unit"
+    ],
+    "THEME:kanagawa-dragon": [
+      "unit"
+    ],
+    "THEME:kanagawa-lotus": [
+      "unit"
+    ],
+    "THEME:laserwave": [
+      "unit"
+    ],
+    "THEME:material": [
+      "unit"
+    ],
+    "THEME:material-ocean": [
+      "unit"
+    ],
+    "THEME:material-palenight": [
+      "unit"
+    ],
+    "THEME:material-lighter": [
+      "unit"
+    ],
+    "THEME:material-darker": [
+      "unit"
+    ],
+    "THEME:min-dark": [
+      "unit"
+    ],
+    "THEME:min-light": [
+      "unit"
+    ],
+    "THEME:monokai": [
+      "unit"
+    ],
+    "THEME:moonlight": [
+      "unit"
+    ],
+    "THEME:night-owl": [
+      "unit"
+    ],
+    "THEME:night-owl-light": [
+      "unit"
+    ],
+    "THEME:nord": [
+      "unit"
+    ],
+    "THEME:one-dark-pro": [
+      "unit"
+    ],
+    "THEME:one-light": [
+      "unit"
+    ],
+    "THEME:plastic": [
+      "unit"
+    ],
+    "THEME:poimandres": [
+      "unit"
+    ],
+    "THEME:projectious": [
+      "unit"
+    ],
+    "THEME:red": [
+      "unit"
+    ],
+    "THEME:rose-pine": [
+      "unit"
+    ],
+    "THEME:rose-pine-moon": [
+      "unit"
+    ],
+    "THEME:rose-pine-dawn": [
+      "unit"
+    ],
+    "THEME:slack-dark": [
+      "unit"
+    ],
+    "THEME:slack-ochin": [
+      "unit"
+    ],
+    "THEME:snazzy-light": [
+      "unit"
+    ],
+    "THEME:solarized-dark": [
+      "unit"
+    ],
+    "THEME:solarized-light": [
+      "unit"
+    ],
+    "THEME:synthwave-84": [
+      "unit"
+    ],
+    "THEME:tokyo-night": [
+      "unit"
+    ],
+    "THEME:tokyo-night-storm": [
+      "unit"
+    ],
+    "THEME:tokyo-night-day": [
+      "unit"
+    ],
+    "THEME:vesper": [
+      "unit"
+    ],
+    "THEME:vitesse-dark": [
+      "unit"
+    ],
+    "THEME:vitesse-light": [
+      "unit"
+    ],
+    "THEME:vitesse-black": [
+      "unit"
+    ],
+    "THEME:vscode-dark-plus": [
+      "unit"
+    ],
+    "THEME:vscode-light-plus": [
+      "unit"
+    ],
+    "THEME:projectious-navy": [
+      "unit"
+    ],
+    "THEME:projectious-deep": [
+      "unit"
+    ],
+    "THEME:projectious-light": [
+      "unit"
+    ],
+    "THEME:projectious-hc-dark": [
+      "unit"
+    ],
+    "THEME:projectious-hc-light": [
+      "unit"
+    ],
+    "THEME:mono-dark": [
+      "unit"
+    ],
+    "THEME:mono-light": [
+      "unit"
+    ],
+    "THEME:contrast-dark": [
+      "unit"
+    ],
+    "THEME:contrast-dark-max": [
+      "unit"
+    ],
+    "THEME:contrast-light": [
+      "unit"
+    ],
+    "THEME:contrast-light-max": [
+      "unit"
+    ],
+    "THEME:contrast-mono-dark": [
+      "unit"
+    ],
+    "THEME:contrast-mono-dark-max": [
+      "unit"
+    ],
+    "THEME:contrast-mono-light": [
+      "unit"
+    ],
+    "THEME:contrast-mono-light-max": [
+      "unit"
+    ],
+    "THEME:borland-classic": [
+      "unit"
+    ],
+    "THEME:borland-optimized": [
+      "unit"
+    ],
+    "THEME:norton-classic": [
+      "unit"
+    ],
+    "THEME:norton-optimized": [
+      "unit"
+    ],
+    "THEME:phosphor-classic": [
+      "unit"
+    ],
+    "THEME:phosphor-optimized": [
+      "unit"
+    ],
+    "PROMPT:default": [
+      "unit"
+    ],
+    "PROMPT:plain": [
+      "unit"
+    ],
+    "PROMPT:minimal": [
+      "unit"
+    ],
+    "PROMPT:nerd-font": [
+      "unit"
+    ],
+    "PROMPT:pastel": [
+      "unit"
+    ],
+    "PROMPT:powerline-pastel": [
+      "unit"
+    ],
+    "PROMPT:pastel-powerline": [
+      "unit"
+    ],
+    "PROMPT:bracketed": [
+      "unit"
+    ],
+    "PROMPT:arrow": [
+      "unit"
+    ],
+    "LAYOUT:dev": [
+      "unit"
+    ],
+    "LAYOUT:focus": [
+      "unit"
+    ],
+    "LAYOUT:cowork": [
+      "unit"
+    ],
+    "LAYOUT:ai": [
+      "unit"
+    ],
+    "HARNESS:claude": [
+      "unit"
+    ],
+    "HARNESS:aider": [
+      "unit"
+    ],
+    "HARNESS:gemini": [
+      "unit"
+    ],
+    "HARNESS:cursor": [
+      "unit"
+    ],
+    "HARNESS:continue": [
+      "unit"
+    ],
+    "HARNESS:copilot": [
+      "unit"
+    ],
+    "HARNESS:codex": [
+      "unit"
+    ],
+    "HARNESS:openai": [
+      "unit"
+    ],
+    "HARNESS:opencode": [
+      "unit"
+    ],
+    "HARNESS:hermes": [
+      "unit"
+    ],
+    "HARNESS:tau": [
+      "unit"
+    ],
+    "HARNESS:mistral": [
+      "unit"
+    ],
+    "LOCAL:.aibox-local.toml": [
+      "b10-local-env-not-ignored",
+      "c05-local-overrides",
+      "c14-sweep"
+    ],
+    "LOCAL:.aibox-local.env": [
+      "c05-local-overrides"
+    ],
+    "GEN:.devcontainer/devcontainer.json": [
+      "b01-malformed-toml",
+      "b02-unknown-keys",
+      "b03-secret-in-team-env",
+      "b04-foreign-definition",
+      "b05-unsupported-v0",
+      "b06-symlink",
+      "b07-special-file",
+      "b08-foreign-owner",
+      "b10-local-env-not-ignored",
+      "b11-invalid-value",
+      "b12-environment-collision",
+      "b13-destination-not-empty",
+      "b14-tool-version",
+      "b15-copy-running",
+      "b16-copy-no-engine",
+      "b17-bad-decisions",
+      "b18-home-absent",
+      "b19-secret-mcp-env",
+      "c01-minimal",
+      "c02-full",
+      "c03-harness-only",
+      "c04-processkit",
+      "c04b-processkit-owner-reference",
+      "c05-local-overrides",
+      "c06-modified-generated",
+      "c07-named-environments",
+      "c08-audio-latex",
+      "c09-legacy-aliases",
+      "c10-conflicting-aliases",
+      "c11-home-retain-shadow",
+      "c12-home-new",
+      "c13-home-copy",
+      "c15-generated-clients",
+      "c16-legacy-flat-lock"
+    ],
+    "GEN:.devcontainer/Dockerfile": [
+      "b01-malformed-toml",
+      "b02-unknown-keys",
+      "b03-secret-in-team-env",
+      "b04-foreign-definition",
+      "b05-unsupported-v0",
+      "b06-symlink",
+      "b07-special-file",
+      "b08-foreign-owner",
+      "b10-local-env-not-ignored",
+      "b11-invalid-value",
+      "b12-environment-collision",
+      "b13-destination-not-empty",
+      "b14-tool-version",
+      "b15-copy-running",
+      "b16-copy-no-engine",
+      "b17-bad-decisions",
+      "b18-home-absent",
+      "b19-secret-mcp-env",
+      "c01-minimal",
+      "c02-full",
+      "c03-harness-only",
+      "c04-processkit",
+      "c04b-processkit-owner-reference",
+      "c05-local-overrides",
+      "c06-modified-generated",
+      "c07-named-environments",
+      "c08-audio-latex",
+      "c09-legacy-aliases",
+      "c10-conflicting-aliases",
+      "c11-home-retain-shadow",
+      "c12-home-new",
+      "c13-home-copy",
+      "c15-generated-clients",
+      "c16-legacy-flat-lock"
+    ],
+    "GEN:.devcontainer/docker-compose.yml": [
+      "b01-malformed-toml",
+      "b02-unknown-keys",
+      "b03-secret-in-team-env",
+      "b04-foreign-definition",
+      "b05-unsupported-v0",
+      "b06-symlink",
+      "b07-special-file",
+      "b08-foreign-owner",
+      "b10-local-env-not-ignored",
+      "b11-invalid-value",
+      "b12-environment-collision",
+      "b13-destination-not-empty",
+      "b14-tool-version",
+      "b15-copy-running",
+      "b16-copy-no-engine",
+      "b17-bad-decisions",
+      "b18-home-absent",
+      "b19-secret-mcp-env",
+      "c01-minimal",
+      "c02-full",
+      "c03-harness-only",
+      "c04-processkit",
+      "c04b-processkit-owner-reference",
+      "c05-local-overrides",
+      "c06-modified-generated",
+      "c07-named-environments",
+      "c08-audio-latex",
+      "c09-legacy-aliases",
+      "c10-conflicting-aliases",
+      "c11-home-retain-shadow",
+      "c12-home-new",
+      "c13-home-copy",
+      "c15-generated-clients",
+      "c16-legacy-flat-lock"
+    ],
+    "GEN:.devcontainer/docker-compose.override.yml": [
+      "c06-modified-generated"
+    ],
+    "GEN:.devcontainer/Dockerfile.local": [
+      "c02-full",
+      "c06-modified-generated"
+    ],
+    "GEN:.aibox-version": [
+      "c16-legacy-flat-lock"
+    ],
+    "GEN:.mcp.json": [
+      "c15-generated-clients"
+    ],
+    "GEN:.cursor/mcp.json": [
+      "c15-generated-clients"
+    ],
+    "GEN:.gemini/settings.json": [
+      "c15-generated-clients"
+    ],
+    "GEN:.codex/config.toml": [
+      "c15-generated-clients"
+    ],
+    "GEN:.codex/hooks.json": [
+      "c15-generated-clients"
+    ],
+    "GEN:.continue/mcpServers": [
+      "c15-generated-clients"
+    ],
+    "GEN:.claude/settings.local.json": [
+      "c15-generated-clients"
+    ],
+    "GEN:AGENTS.md": [
+      "b01-malformed-toml",
+      "b02-unknown-keys",
+      "b03-secret-in-team-env",
+      "b04-foreign-definition",
+      "b05-unsupported-v0",
+      "b06-symlink",
+      "b07-special-file",
+      "b08-foreign-owner",
+      "b10-local-env-not-ignored",
+      "b11-invalid-value",
+      "b12-environment-collision",
+      "b13-destination-not-empty",
+      "b14-tool-version",
+      "b15-copy-running",
+      "b16-copy-no-engine",
+      "b17-bad-decisions",
+      "b18-home-absent",
+      "b19-secret-mcp-env",
+      "c01-minimal",
+      "c02-full",
+      "c03-harness-only",
+      "c04-processkit",
+      "c04b-processkit-owner-reference",
+      "c05-local-overrides",
+      "c06-modified-generated",
+      "c07-named-environments",
+      "c08-audio-latex",
+      "c09-legacy-aliases",
+      "c10-conflicting-aliases",
+      "c11-home-retain-shadow",
+      "c12-home-new",
+      "c13-home-copy",
+      "c15-generated-clients",
+      "c16-legacy-flat-lock"
+    ],
+    "GEN:CLAUDE.md": [
+      "c04-processkit",
+      "c04b-processkit-owner-reference"
+    ],
+    "GEN:context": [
+      "c04-processkit",
+      "c04b-processkit-owner-reference"
+    ],
+    "ENV:.aibox-env/state.toml": [
+      "c07-named-environments"
+    ],
+    "ENV:.aibox-env/<name>/aibox.toml": [
+      "b12-environment-collision",
+      "c07-named-environments"
+    ],
+    "ENV:.aibox-env/<name>/AGENTS.md": [
+      "c07-named-environments"
+    ],
+    "ENV:.aibox-env/<name>/CLAUDE.md": [
+      "c07-named-environments"
+    ],
+    "ENV:.aibox-env/<name>/context": [
+      "c07-named-environments"
+    ],
+    "ENV:.aibox-env/shared": [
+      "c07-named-environments"
+    ],
+    "HOME:.ssh": [
+      "b01-malformed-toml",
+      "b02-unknown-keys",
+      "b03-secret-in-team-env",
+      "b04-foreign-definition",
+      "b05-unsupported-v0",
+      "b06-symlink",
+      "b07-special-file",
+      "b08-foreign-owner",
+      "b10-local-env-not-ignored",
+      "b11-invalid-value",
+      "b12-environment-collision",
+      "b13-destination-not-empty",
+      "b14-tool-version",
+      "b15-copy-running",
+      "b16-copy-no-engine",
+      "b17-bad-decisions",
+      "b19-secret-mcp-env",
+      "c01-minimal",
+      "c02-full",
+      "c03-harness-only",
+      "c04-processkit",
+      "c04b-processkit-owner-reference",
+      "c05-local-overrides",
+      "c06-modified-generated",
+      "c07-named-environments",
+      "c08-audio-latex",
+      "c09-legacy-aliases",
+      "c10-conflicting-aliases",
+      "c11-home-retain-shadow",
+      "c12-home-new",
+      "c13-home-copy",
+      "c15-generated-clients",
+      "c16-legacy-flat-lock"
+    ],
+    "HOME:.claude.json": [
+      "b01-malformed-toml",
+      "b02-unknown-keys",
+      "b03-secret-in-team-env",
+      "b04-foreign-definition",
+      "b05-unsupported-v0",
+      "b06-symlink",
+      "b07-special-file",
+      "b08-foreign-owner",
+      "b10-local-env-not-ignored",
+      "b11-invalid-value",
+      "b12-environment-collision",
+      "b13-destination-not-empty",
+      "b14-tool-version",
+      "b15-copy-running",
+      "b16-copy-no-engine",
+      "b17-bad-decisions",
+      "b19-secret-mcp-env",
+      "c01-minimal",
+      "c02-full",
+      "c03-harness-only",
+      "c04-processkit",
+      "c04b-processkit-owner-reference",
+      "c05-local-overrides",
+      "c06-modified-generated",
+      "c07-named-environments",
+      "c08-audio-latex",
+      "c09-legacy-aliases",
+      "c10-conflicting-aliases",
+      "c11-home-retain-shadow",
+      "c12-home-new",
+      "c13-home-copy",
+      "c15-generated-clients",
+      "c16-legacy-flat-lock"
+    ],
+    "HOME:.asoundrc": [
+      "c11-home-retain-shadow",
+      "c12-home-new",
+      "c13-home-copy"
+    ],
+    "HOME:.config": [
+      "b01-malformed-toml",
+      "b02-unknown-keys",
+      "b03-secret-in-team-env",
+      "b04-foreign-definition",
+      "b05-unsupported-v0",
+      "b06-symlink",
+      "b07-special-file",
+      "b08-foreign-owner",
+      "b10-local-env-not-ignored",
+      "b11-invalid-value",
+      "b12-environment-collision",
+      "b13-destination-not-empty",
+      "b14-tool-version",
+      "b15-copy-running",
+      "b16-copy-no-engine",
+      "b17-bad-decisions",
+      "b19-secret-mcp-env",
+      "c01-minimal",
+      "c02-full",
+      "c03-harness-only",
+      "c04-processkit",
+      "c04b-processkit-owner-reference",
+      "c05-local-overrides",
+      "c06-modified-generated",
+      "c07-named-environments",
+      "c08-audio-latex",
+      "c09-legacy-aliases",
+      "c10-conflicting-aliases",
+      "c11-home-retain-shadow",
+      "c12-home-new",
+      "c13-home-copy",
+      "c15-generated-clients",
+      "c16-legacy-flat-lock"
+    ],
+    "HOME:.cache": [
+      "c11-home-retain-shadow",
+      "c12-home-new",
+      "c13-home-copy"
+    ],
+    "HOME:.local": [
+      "c11-home-retain-shadow",
+      "c12-home-new",
+      "c13-home-copy"
+    ],
+    "HOME:.vim": [
+      "c11-home-retain-shadow",
+      "c12-home-new",
+      "c13-home-copy"
+    ],
+    "HOME:.inputrc": [
+      "c11-home-retain-shadow",
+      "c12-home-new",
+      "c13-home-copy"
+    ],
+    "HOME:.tmux": [
+      "c11-home-retain-shadow",
+      "c12-home-new",
+      "c13-home-copy"
+    ],
+    "HOME:.cargo/git": [
+      "c11-home-retain-shadow",
+      "c12-home-new",
+      "c13-home-copy"
+    ],
+    "HOME:.cargo/registry": [
+      "c11-home-retain-shadow",
+      "c12-home-new",
+      "c13-home-copy"
+    ],
+    "HOME:.claude": [
+      "c11-home-retain-shadow",
+      "c12-home-new",
+      "c13-home-copy"
+    ],
+    "HOME:.codex": [
+      "c11-home-retain-shadow",
+      "c12-home-new",
+      "c13-home-copy"
+    ],
+    "HOME:.gemini": [
+      "c11-home-retain-shadow",
+      "c12-home-new",
+      "c13-home-copy"
+    ],
+    "HOME:.aider": [
+      "c11-home-retain-shadow",
+      "c12-home-new",
+      "c13-home-copy"
+    ],
+    "HOME:.continue": [
+      "c11-home-retain-shadow",
+      "c12-home-new",
+      "c13-home-copy"
+    ],
+    "HOME:.cursor": [
+      "c11-home-retain-shadow",
+      "c12-home-new",
+      "c13-home-copy"
+    ],
+    "HOME:.copilot": [
+      "c11-home-retain-shadow",
+      "c12-home-new",
+      "c13-home-copy"
+    ],
+    "HOME:.opencode": [
+      "c11-home-retain-shadow",
+      "c12-home-new",
+      "c13-home-copy"
+    ],
+    "HOME:.hermes": [
+      "c11-home-retain-shadow",
+      "c12-home-new",
+      "c13-home-copy"
+    ],
+    "HOME:.tau": [
+      "c11-home-retain-shadow",
+      "c12-home-new",
+      "c13-home-copy"
+    ],
+    "HOME:generated": [
+      "c11-home-retain-shadow",
+      "c12-home-new",
+      "c13-home-copy"
+    ]
+  }
+}

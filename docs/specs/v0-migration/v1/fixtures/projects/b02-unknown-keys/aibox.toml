@@ -1,0 +1,11 @@
+[aibox]
+config_schema = "1.0.0"
+project_name = "unk"
+profile = "human-dev"
+base = "debian"
+
+[container]
+hostnme = "typo"
+
+[telemetry]
+enabled = true
