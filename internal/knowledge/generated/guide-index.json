@@ -29,8 +29,8 @@
       "uri": "aibox://guides/v1/audio",
       "appliesTo": ">=1.0.0-0 <2.0.0",
       "sourcePath": "docs-site/content/docs/guides/audio.md",
-      "sourceDigest": "sha256:dd16a2c3a47307e854e26b45cf40c60df795aacd6519d745cef85dbeedc6bb8b",
-      "bytes": 2847,
+      "sourceDigest": "sha256:057ffaab7460072c29417bb3a705263be13309762de614dc429272e080cfa750",
+      "bytes": 2964,
       "publicPath": "/docs/guides/audio/",
       "related": [
         "doctor",
@@ -216,8 +216,8 @@
       "uri": "aibox://guides/v1/tools",
       "appliesTo": ">=1.0.0-0 <2.0.0",
       "sourcePath": "docs-site/content/docs/guides/tools.md",
-      "sourceDigest": "sha256:80f2a504c332abf255b41740ee899cf1cb9b4f680f856b7de9031aefcf9f32bc",
-      "bytes": 2816,
+      "sourceDigest": "sha256:cc5d4cf9ac99f7519d0ee573d0b208421c15dc1a6c0f23ce71d1640156319c25",
+      "bytes": 3169,
       "publicPath": "/docs/guides/tools/",
       "related": [
         "adapt-feature",

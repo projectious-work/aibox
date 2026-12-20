@@ -24,7 +24,7 @@ This guide applies to aibox 1.x. Optional tools are standard Dev Container Featu
    ```
 
 7. Run doctor for the option check and rebuild the container with the Dev Container CLI so that the change takes hold.
-8. After the rebuild, run doctor inside the workspace: `feature.installed` is `passed` for each selected Feature that has an install marker. Outside a container the check is skipped.
+8. After the rebuild, run doctor inside the workspace: `feature.installed` is `passed` for each selected Feature that has an install marker. Outside a container the check is `unavailable` with the reason `not_in_container`, and a run that asks for it is then incomplete. It judges only the Features that leave an install record (the Features of the aibox catalog and the project-local Features that hold `lib/aibox-feature.sh`), and only in the container of this project; every other case is `skipped` with the reason `not_applicable`.
 
 ## validation
 

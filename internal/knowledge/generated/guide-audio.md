@@ -33,7 +33,7 @@ This guide applies to aibox 1.x. Audio is optional and is enabled only by native
 ## validation
 
 - `aibox-audio check` passes its required checks: client binaries, the bridge environment, a reachable server and a sink.
-- Doctor reports `audio.delegated` with the status `passed` or `failed` of severity `info` and never changes the exit code.
+- Doctor reports `audio.delegated` as `skipped` with the reason `delegated` for each selected audio Feature, and as `skipped` with the reason `not_applicable` where none is selected; it is of severity `info` and never changes the exit code.
 - The change needs a rebuild of the container; it is not live.
 - Expected result: `aibox-audio check` passes its required checks after the rebuild and doctor shows `audio.delegated` without any change of the exit code.
 
