@@ -37,6 +37,8 @@ sum=$(sha256sum "$ROOT/usr/local/bin/aibox-sidebar" | cut -d' ' -f1)
 mkdir -p "$ROOT/usr/local/share/aibox/sidebar"
 printf '{"featureVersion":"%s","assetRoot":"/usr/local/share/aibox/%s/sidebar/","items":[{"name":"aibox-sidebar","kind":"built","value":"%s","sha256":"%s"},{"name":"claude-statusline","kind":"provider-source","value":null}]}\n' "$v" "$v" "$v" "$sum" > "$ROOT/usr/local/share/aibox/sidebar/feature.json"
 chmod 0644 "$ROOT/usr/local/share/aibox/sidebar/feature.json"
+mkdir -p "$ROOT/var/lib/aibox-features/workspace/sidebar"
+printf '%s\n' "$v" > "$ROOT/var/lib/aibox-features/workspace/sidebar/version"
 '''
 
 FAKE_GO = r'''#!/bin/sh

@@ -3,10 +3,11 @@
 import json, os, subprocess, sys
 a = sys.argv[1:]
 out = None
+filt = ""
 i = 0
 while i < len(a) and a[i] != "--":
     if a[i] == "-o": out = a[i + 1]; i += 2
-    elif a[i] == "-e": i += 2
+    elif a[i] == "-e": filt = a[i + 1]; i += 2
     else: i += 1
 if "-p" in a:  # attach mode: count the tmux calls the stand-in traced until the terminating signal, report them as execve lines
     import signal, time
@@ -23,7 +24,8 @@ if "-p" in a:  # attach mode: count the tmux calls the stand-in traced until the
 cmd = a[i + 1:] if i < len(a) and a[i] == "--" else a[i:]
 env = dict(os.environ)
 if out:
-    with open(out, "a") as f:  # the real strace lists the execve of the traced command first
-        f.write('execve("%s", %s, [...]) = 0\n' % (cmd[0], json.dumps(cmd)))
+    with open(out, "a") as f:  # the real strace lists the execve of the traced command first, where the filter names execve or the network calls
+        if "execve" in filt or "network" in filt:
+            f.write('execve("%s", %s, [...]) = 0\n' % (cmd[0], json.dumps(cmd)))
     env["SBFAKE_STRACE_OUT"] = out
 sys.exit(subprocess.call(cmd, env=env))
