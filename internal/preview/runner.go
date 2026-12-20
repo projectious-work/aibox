@@ -2,6 +2,9 @@ package preview
 
 import (
 	"bytes"
+	"context"
+	"crypto/rand"
+	"encoding/hex"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -12,9 +15,15 @@ import (
 	"sort"
 	"strconv"
 	"strings"
+	"sync"
 	"syscall"
 	"time"
+
+	"github.com/projectious-work/aibox/internal/procctl"
 )
+
+// ErrInterrupted is returned where a signal ended the render (PV-234).
+var ErrInterrupted = errors.New("interrupted")
 
 // Options of a render.
 type Options struct {
@@ -37,6 +46,8 @@ type Runner struct {
 	Self   string // executable that provides `sandbox-exec`
 	Now    func() time.Time
 	Stderr io.Writer
+	// Ctx ends the run on a signal (PV-234); nil: never.
+	Ctx context.Context
 
 	filterChecked bool
 	filterOK      bool
@@ -94,13 +105,18 @@ func (r *Runner) env(root, renderDir string) []string {
 }
 
 type capWriter struct {
+	mu    sync.Mutex
 	buf   bytes.Buffer
 	limit int
 	over  bool
 	kill  func()
 }
 
+func (w *capWriter) setKill(f func()) { w.mu.Lock(); w.kill = f; w.mu.Unlock() }
+
 func (w *capWriter) Write(p []byte) (int, error) {
+	w.mu.Lock()
+	defer w.mu.Unlock()
 	if w.buf.Len()+len(p) > w.limit {
 		w.over = true
 		room := w.limit - w.buf.Len()
@@ -137,7 +153,6 @@ func (r *Runner) runTool(argv []string, stdin []byte, root, renderDir string, ti
 	} else {
 		cmd.Dir = "/"
 	}
-	cmd.SysProcAttr = &syscall.SysProcAttr{Setsid: true}
 	if stdin != nil {
 		cmd.Stdin = bytes.NewReader(stdin)
 	}
@@ -147,37 +162,16 @@ func (r *Runner) runTool(argv []string, stdin []byte, root, renderDir string, ti
 		cmd.Stdout = sink[0]
 	}
 	cmd.Stderr = io.Discard
-	if err := cmd.Start(); err != nil {
-		return nil, "fail", false
-	}
-	pgid := cmd.Process.Pid
-	killGroup := func(sig syscall.Signal) { _ = syscall.Kill(-pgid, sig) }
-	w.kill = func() { killGroup(syscall.SIGKILL) }
-	done := make(chan error, 1)
-	go func() { done <- cmd.Wait() }()
-	timer := time.NewTimer(timeout)
-	defer timer.Stop()
-	var err error
-	timedOut := false
-	select {
-	case err = <-done:
-	case <-timer.C:
-		timedOut = true
-		killGroup(syscall.SIGTERM)
-		select {
-		case err = <-done:
-		case <-time.After(time.Second):
-			killGroup(syscall.SIGKILL)
-			err = <-done
-		}
-	}
-	killGroup(syscall.SIGKILL) // leave no process of the group running
+	o := procctl.RunLimited(cmd, procctl.Limit{Timeout: timeout, KillAfter: time.Second, Ctx: r.Ctx, Session: true, Pipes: time.Second,
+		OnStart: func(pid int) { w.setKill(func() { _ = syscall.Kill(-pid, syscall.SIGKILL) }) }})
 	switch {
-	case timedOut:
+	case o.StartErr != nil:
+		return nil, "fail", false
+	case o.TimedOut:
 		return nil, "timeout", false
 	case w.over:
 		return w.buf.Bytes(), "ok", true
-	case err != nil:
+	case o.Err != nil || o.Interrupted:
 		return nil, "fail", false
 	}
 	return w.buf.Bytes(), "ok", false
@@ -277,13 +271,20 @@ func (r *Runner) Render(path string, o Options) (Result, string, error) {
 	mtime := fi.ModTime().UnixNano()
 	key := CacheKey(abs, size, mtime, row.ID, o.Mode, o.Page, o.Width, o.Height)
 	root, renderDir := "", ""
+	renderID := NewRenderID()
 	if cache.Available {
 		root = cache.Root
-		renderDir = filepath.Join(root, "tmp", key)
-		_ = os.MkdirAll(filepath.Join(renderDir, "empty"), 0o700)
-		defer os.RemoveAll(renderDir)
+		renderDir = filepath.Join(root, "tmp", renderID)
+		// exclusive: an existing directory is an error, never shared (sandbox.renderId)
+		if os.Mkdir(renderDir, 0o700) != nil || os.Mkdir(filepath.Join(renderDir, "empty"), 0o700) != nil {
+			cache.Available = false
+			root, renderDir = "", ""
+			add("cache_unavailable", "")
+		} else {
+			defer os.RemoveAll(renderDir)
+		}
 	}
-	ctx := FillContext{Path: abs, Cols: o.Width, Rows: o.Height, Page: o.Page, Key: key, CacheRoot: root, SQL: r.C.SQLiteSchemaQuery}
+	ctx := FillContext{Path: abs, Cols: o.Width, Rows: o.Height, Page: o.Page, Key: key, RenderID: renderID, CacheRoot: root, SQL: r.C.SQLiteSchemaQuery}
 	if root == "" {
 		ctx.CacheRoot = "/nonexistent"
 	}
@@ -315,6 +316,9 @@ func (r *Runner) Render(path string, o Options) (Result, string, error) {
 		timeout = 10 * time.Second
 	}
 	for i, st := range chain {
+		if r.Ctx != nil && r.Ctx.Err() != nil {
+			return Result{}, "", ErrInterrupted
+		}
 		b := st.Builtin
 		if tooLarge && b != "text-head" && b != "card" {
 			continue
@@ -334,7 +338,13 @@ func (r *Runner) Render(path string, o Options) (Result, string, error) {
 			if o.Mode == "text" {
 				continue
 			}
-			if px := imagePixels(head, cls.Extension); px > int64(r.C.Limits.MaxPixels) {
+			hd := head
+			if len(hd) < PixelHeadBytes {
+				if more, _, err := readHead(abs, PixelHeadBytes); err == nil {
+					hd = more
+				}
+			}
+			if px, ok := imagePixels(hd, cls.Extension); !ok || px > uint64(r.C.Limits.MaxPixels) {
 				add("pixel_limit", "")
 				continue
 			}
@@ -394,14 +404,19 @@ func (r *Runner) Render(path string, o Options) (Result, string, error) {
 				continue
 			}
 			if st.Output == "png-file" {
+				src := filepath.Join(renderDir, "out.png")
 				png := ctx.CacheRoot + "/e/" + key + ".png"
-				pfi, err := os.Stat(png)
-				if err != nil || pfi.Size() == 0 || pfi.Size() > r.C.Sandbox.OutputCaps.ImageBytes {
-					_ = os.Remove(png)
+				pfi, err := os.Lstat(src)
+				if err != nil || !pfi.Mode().IsRegular() || pfi.Size() == 0 || pfi.Size() > r.C.Sandbox.OutputCaps.ImageBytes {
 					add("tool_failed", st.Tool)
 					continue
 				}
-				_ = os.Chmod(png, 0o600)
+				_ = os.Chmod(src, 0o600)
+				// published by rename: a reader never sees a partial entry; parallel renders of one file all succeed
+				if os.Rename(src, png) != nil {
+					add("tool_failed", st.Tool)
+					continue
+				}
 				sz := pfi.Size()
 				res.Output = Output{Kind: "image", MediaType: "image/png", Path: png, Bytes: &sz}
 			} else {
@@ -528,4 +543,13 @@ func (r *Runner) cachedImage(c *Cache, key, abs string, row *Format, cls Classif
 	now := r.Now()
 	_ = os.Chtimes(res.Output.Path, now, now)
 	return res, true
+}
+
+// NewRenderID returns 32 lowercase hexadecimal characters from the system random source (sandbox.renderId).
+func NewRenderID() string {
+	var b [16]byte
+	if _, err := rand.Read(b[:]); err != nil {
+		panic("no system random source: " + err.Error())
+	}
+	return hex.EncodeToString(b[:])
 }

@@ -257,14 +257,18 @@ local function fetch(_, job)
 	end
 
 	-- stylua: ignore
-	local output, err = Command("git")
-		:env("GIT_OPTIONAL_LOCKS", "0")
-		:cwd(tostring(cwd))
-		:arg({ "--no-optional-locks", "-c", "core.quotePath=", "status", "--porcelain", "-unormal", "--no-renames", "--ignored=matching" })
+	-- only through `aibox-preview git-status` (PV-231); exit 5: the repository is not read, no signs
+	local output, err = Command("aibox-preview")
+		:arg({ "git-status", "--porcelain", "--no-renames", "--ignored", tostring(cwd), "--" })
 		:arg(paths)
+		:stdin(Command.NULL):stdout(Command.PIPED):stderr(Command.NULL)
 		:output()
 	if not output then
-		return true, Err("Cannot spawn `git` command, error: %s", err)
+		return true, Err("Cannot spawn `aibox-preview` command, error: %s", err)
+	end
+	if not (output.status and output.status.success) then
+		remove(tostring(cwd))
+		return true
 	end
 
 	local changed, excluded = {}, {}

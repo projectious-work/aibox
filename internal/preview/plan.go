@@ -179,6 +179,7 @@ type FillContext struct {
 	Cols, Rows int
 	Page       int
 	Key        string
+	RenderID   string // <renderId>: 32 random hex characters per render (sandbox.renderId)
 	CacheRoot  string
 	SQL        string
 }
@@ -188,13 +189,27 @@ type FillContext struct {
 func (x FillContext) Fill(argv []string) []string {
 	r := strings.NewReplacer("{file}", x.Path, "{cols}", strconv.Itoa(x.Cols), "{rows}", strconv.Itoa(x.Rows),
 		"{lines}", strconv.Itoa(x.Rows), "{pxWidth}", strconv.Itoa(x.Cols*4), "{pxHeight}", strconv.Itoa(x.Rows*4),
-		"{page}", strconv.Itoa(x.Page), "{out}", x.CacheRoot+"/e/"+x.Key+".png", "{outBase}", x.CacheRoot+"/e/"+x.Key,
-		"{emptyDir}", x.CacheRoot+"/tmp/"+x.Key+"/empty", "{sql}", x.SQL)
+		"{page}", strconv.Itoa(x.Page), "{out}", x.CacheRoot+"/tmp/"+x.RenderID+"/out.png", "{outBase}", x.CacheRoot+"/tmp/"+x.RenderID+"/out",
+		"{emptyDir}", x.CacheRoot+"/tmp/"+x.RenderID+"/empty", "{sql}", x.SQL)
 	out := make([]string, len(argv))
 	for i, a := range argv {
 		out[i] = r.Replace(a)
 	}
 	return out
+}
+
+func (cs Case) pixelsOver(max int) bool {
+	if len(cs.Pixels) == 0 {
+		return false
+	}
+	if string(cs.Pixels) == "null" {
+		return true
+	}
+	var n float64
+	if json.Unmarshal(cs.Pixels, &n) != nil {
+		return true
+	}
+	return n > float64(max)
 }
 
 // Case is an input of PlanRender.
@@ -210,7 +225,8 @@ type Case struct {
 	Height    int               `json:"height"`
 	Page      int               `json:"page"`
 	Mode      string            `json:"mode"`
-	Pixels    int               `json:"pixels"`
+	// Pixels is absent for 0, a number, or null for an unknown size (limits.unknownPixels).
+	Pixels json.RawMessage `json:"pixels"`
 }
 
 // Output describes the kind of output of a result.
@@ -294,7 +310,7 @@ func (c *Contract) PlanRender(cs Case) Result {
 	}
 	fmtRow := c.FormatByID(cls.Format)
 	key := CacheKey(cs.Path, size, cs.MtimeNs, fmtRow.ID, mode, page, cols, rows)
-	ctx := FillContext{Path: cs.Path, Cols: cols, Rows: rows, Page: page, Key: key, CacheRoot: "/cache/preview", SQL: c.SQLiteSchemaQuery}
+	ctx := FillContext{Path: cs.Path, Cols: cols, Rows: rows, Page: page, Key: key, RenderID: "<renderId>", CacheRoot: "/cache/preview", SQL: c.SQLiteSchemaQuery}
 	var chain []Step
 	for _, s := range fmtRow.Chain {
 		if len(s.Modes) > 0 && !contains(s.Modes, mode) {
@@ -325,7 +341,7 @@ func (c *Contract) PlanRender(cs Case) Result {
 			if mode == "text" {
 				continue
 			}
-			if cs.Pixels > c.Limits.MaxPixels {
+			if cs.pixelsOver(c.Limits.MaxPixels) {
 				add("pixel_limit", "")
 				continue
 			}

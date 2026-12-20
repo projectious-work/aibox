@@ -5,18 +5,23 @@
 package main
 
 import (
+	"bytes"
+	"context"
 	"encoding/json"
 	"errors"
 	"fmt"
 	"io"
 	"os"
+	"os/signal"
 	"path/filepath"
 	"runtime"
 	"strconv"
 	"strings"
+	"sync/atomic"
 	"syscall"
 
 	"github.com/projectious-work/aibox/internal/preview"
+	"github.com/projectious-work/aibox/internal/procctl"
 )
 
 // version is the featureVersion of the Feature workspace/preview (PV-012).
@@ -29,6 +34,7 @@ const usage = `usage: aibox-preview render FILE [--width N] [--height N] [--page
        aibox-preview watch FILE [--page N] [--once]
        aibox-preview edit FILE
        aibox-preview tree PATH...
+       aibox-preview git-status (--short [--with-branch] | --porcelain [--no-renames] | --branch-name | --prefix) [--color] [--ignored] [--all-untracked] DIR [-- PATH...]
        aibox-preview cache status|prune|clear [--format text|json]
        aibox-preview --version
 `
@@ -62,7 +68,21 @@ func run(argv []string, stdout, stderr io.Writer) int {
 	case "sandbox-exec":
 		return sandboxExec(args[1:], stderr)
 	case "render":
-		return doRender(r, args[1:], stdout, stderr)
+		stop, sig := watchSignals(r)
+		defer stop()
+		code := doRender(r, args[1:], stdout, stderr)
+		if n := sig(); n != 0 {
+			return 128 + n
+		}
+		return code
+	case "git-status":
+		stop, sig := watchSignals(r)
+		defer stop()
+		code := r.GitStatus(args[1:], stdout, stderr)
+		if n := sig(); n != 0 {
+			return 128 + n
+		}
+		return code
 	case "formats":
 		return doFormats(args[1:], stdout, stderr)
 	case "check":
@@ -82,6 +102,27 @@ func run(argv []string, stdout, stderr io.Writer) int {
 		return 2
 	}
 	return finish(err, stderr)
+}
+
+// watchSignals makes SIGTERM, SIGHUP and SIGINT end the run of the children (PV-234): the context of the runner ends,
+// the children are stopped, the render directory is removed and the exit code is 128 plus the signal. It also makes
+// this process the subreaper of every orphaned descendant of its children.
+func watchSignals(r *preview.Runner) (stop func(), got func() int) {
+	procctl.SetSubreaper()
+	ctx, cancel := context.WithCancel(context.Background())
+	r.Ctx = ctx
+	ch := make(chan os.Signal, 1)
+	signal.Notify(ch, syscall.SIGTERM, syscall.SIGHUP, syscall.SIGINT)
+	var n atomic.Int32
+	go func() {
+		select {
+		case s := <-ch:
+			n.Store(int32(s.(syscall.Signal)))
+			cancel()
+		case <-ctx.Done():
+		}
+	}()
+	return func() { signal.Stop(ch); cancel() }, func() int { return int(n.Load()) }
 }
 
 func finish(err error, stderr io.Writer) int {
@@ -173,7 +214,7 @@ func doRender(r *preview.Runner, args []string, stdout, stderr io.Writer) int {
 		return 0
 	}
 	if res.Output.Kind == "image" {
-		fmt.Fprintln(stdout, res.Output.Path)
+		fmt.Fprintln(stdout, preview.SanitizePath(res.Output.Path))
 	} else {
 		io.WriteString(stdout, text)
 	}
@@ -181,10 +222,12 @@ func doRender(r *preview.Runner, args []string, stdout, stderr io.Writer) int {
 }
 
 func printJSON(w io.Writer, v any) {
-	enc := json.NewEncoder(w)
+	var buf bytes.Buffer
+	enc := json.NewEncoder(&buf)
 	enc.SetEscapeHTML(false)
 	enc.SetIndent("", "  ")
 	_ = enc.Encode(v)
+	_, _ = w.Write(preview.EscapeJSONControls(buf.Bytes()))
 }
 
 func doFormats(args []string, stdout, stderr io.Writer) int {

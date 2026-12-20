@@ -160,14 +160,14 @@ func TestBoundsEqualTheGolden(t *testing.T) {
 
 func TestImagePixelsFromHeaders(t *testing.T) {
 	png := append([]byte("\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR"), 0, 0, 0x27, 0x10, 0, 0, 0x27, 0x10)
-	if got := imagePixels(png, "png"); got != 100000000 {
+	if got, ok := imagePixels(png, "png"); !ok || got != 100000000 {
 		t.Fatalf("png %d", got)
 	}
 	gif := []byte("GIF89a\x10\x00\x20\x00")
-	if got := imagePixels(gif, "gif"); got != 512 {
+	if got, ok := imagePixels(gif, "gif"); !ok || got != 512 {
 		t.Fatalf("gif %d", got)
 	}
-	if imagePixels([]byte("x"), "png") != 0 {
+	if _, ok := imagePixels([]byte("x"), "png"); ok {
 		t.Fatal("short header")
 	}
 }

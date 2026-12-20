@@ -1302,48 +1302,48 @@
    }
   },
   "fixtures": "fixtures/git/cases.json, goldens fixtures/git/cases.golden.json (reference: scripts/spec/workspace_preview_reference.py `git_decide`)",
-  "helper": "`aibox-preview git-status`. It is the only way the plugins `git`, `status-git` and `dir-preview` and the keys `g s` and `g c` read a repository; none of them starts `git` itself. aibox-preview tree reads git through the same function.",
+  "helper": "`aibox-preview git-status`. It is the only way the plugins `git`, `status-git` and `dir-preview` and the keys `g s` and `g c` read a repository; none of them starts `git` itself. (`aibox-preview tree` reads no git.)",
   "knownLimits": [
    "A filter driver, textconv or hook that the user's own global or system git configuration defines, and that the repository's `.gitattributes` selects, runs as the user configured it: that program is the user's own, not the repository's. The documentation says so.",
    "The configuration of a submodule is never read; the dirty mark of a submodule work tree is not shown.",
    "A repository whose `.git/config` holds any key outside the allowlist shows no git status at all."
   ],
   "ownership": "The `.git` directory, its `config` and the work tree must be owned by the effective user of the process and the `config` must be a regular file of at most 1048576 bytes that is not a symbolic link; otherwise `foreign_owner` or `config_unreadable`. Neither `config.worktree` nor `commondir` may exist in the `.git` directory (`config_worktree`, `gitdir_link`). `objects/info/alternates` is data and stays allowed.",
-  "principle": "Git is started only after aibox has read the repository's own files without git and found nothing that can name a program. The repository configuration is read by an allowlist: a key that is not listed makes the helper refuse. Where git status cannot be run safely the helper prints no status and one line that says why; the plugins show that line (the status bar shows `git: not shown (<reason id>)`, the directory preview ends with the same one line, the keys print the helper's line).",
+  "principle": "Git is started only after aibox has read the repository's own files without git and found nothing that can name a program. The repository configuration is read by an allowlist: a key that is not listed makes the helper refuse. Where git status cannot be run safely the helper prints no status and one line that says why; the plugins show that line (the status bar shows `git: not shown (<reason id>)`; the message of every refusal ends with its id in parentheses, which the status bar reads, the directory preview ends with the same one line, the keys print the helper's line).",
   "refusals": [
    {
     "id": "repository_config_unsafe",
-    "message": "git status not shown: repository configuration key `<key>` is not trusted",
+    "message": "git status not shown: repository configuration key `<key>` is not trusted (repository_config_unsafe)",
     "when": "a key of `.git/config` is not in configAllowlist.keys"
    },
    {
     "id": "gitdir_link",
-    "message": "git status not shown: `.git` is a link to another directory",
+    "message": "git status not shown: `.git` is a link to another directory (gitdir_link)",
     "when": "`.git` is a file or a link, or `commondir` exists"
    },
    {
     "id": "bare_repository",
-    "message": "git status not shown: bare repository",
+    "message": "git status not shown: bare repository (bare_repository)",
     "when": "core.bare is true or DIR is inside a bare repository"
    },
    {
     "id": "config_worktree",
-    "message": "git status not shown: per-worktree configuration present",
+    "message": "git status not shown: per-worktree configuration present (config_worktree)",
     "when": "`config.worktree` exists"
    },
    {
     "id": "foreign_owner",
-    "message": "git status not shown: repository owned by another user",
+    "message": "git status not shown: repository owned by another user (foreign_owner)",
     "when": "the `.git` directory, its config or the work tree is owned by another user"
    },
    {
     "id": "config_unreadable",
-    "message": "git status not shown: repository configuration unreadable",
+    "message": "git status not shown: repository configuration unreadable (config_unreadable)",
     "when": "`config` is not a regular file, too large, a link or cannot be parsed"
    },
    {
     "id": "git_missing",
-    "message": "git status not shown: git is not installed",
+    "message": "git status not shown: git is not installed (git_missing)",
     "when": "git is not found on the PATH of the environment"
    }
   ],
@@ -2128,7 +2128,7 @@
   "processGroup": "own session and process group",
   "processes": {
    "decision": "decision of the integration owner under the owner's delegated approval, 2026-12-20, not an answer of the owner (verification round 1, B3 and M4)",
-   "descendants": "Where the kernel allows it, no descendant of a child outlives the limit: aibox-preview and aibox-tex mark themselves as child subreaper (`prctl PR_SET_CHILD_SUBREAPER`) at start, so an orphaned descendant is reparented to them, and at the end of every step and every build they kill every process whose parent chain leads to the child (a scan of `/proc` limited to their own descendants, by parent id, never by name) and reap them. What cannot be guaranteed: a descendant that forks faster than one scan (the scan repeats until none is left or one second passed); a kernel without `PR_SET_CHILD_SUBREAPER` or without `/proc`, where the guarantee falls back to the process group (the documentation says so); a descendant of another user, which is never signalled.",
+   "descendants": "Where the kernel allows it, no descendant of a child outlives the limit: aibox-preview and aibox-tex mark themselves as child subreaper (`prctl PR_SET_CHILD_SUBREAPER`) at start, so an orphaned descendant is reparented to them, and at the end of every step and every build they kill every process whose parent chain leads to the child (a scan of `/proc` limited to their own descendants, by parent id, never by name) and reap them. What cannot be guaranteed: a descendant that forks faster than one scan (the scan repeats until none is left or one second passed); a kernel without `PR_SET_CHILD_SUBREAPER` or without `/proc`, where the guarantee falls back to the process group (the documentation says so); a descendant of another user, which is never signalled. After SIGKILL of aibox-preview or aibox-tex itself nothing can scan: only the direct child dies (`Pdeathsig`), and a descendant of it that left the group or the session is not stopped; the documentation says so.",
    "limitRule": "A time limit of this contract (renderer timeout, `latex.build.timeoutSeconds`, the `git-status` bound, the bounds of viewers and watch) ends the run at the limit: SIGTERM, then SIGKILL one second later (five for builds) to the process group; aibox stops waiting for the child's output at the limit even where a descendant still holds the pipe (it closes its end of each pipe and the read ends, with a `WaitDelay` of at most one second after the kill), reports the status or finding of the limit and returns. A descendant that left the process group or the session (`setsid`, `setpgid`, double fork) must not extend the limit by one second.",
    "parentDeath": "Every child of aibox-preview, aibox-tex, aibox-pdf-server and `git-status` is started with `Pdeathsig` SIGKILL (the starting thread locked to its OS thread), and aibox-preview and aibox-tex handle SIGTERM, SIGHUP and SIGINT by stopping the tree of the current child as the limit rule does, removing `tmp/<renderId>` and the stage, and exiting with 143, 129 and 130 (`aibox-tex watch` keeps exit 0 on a signal); a render that is killed with SIGKILL leaves no running child and only a `tmp/<renderId>` directory that the next render prunes."
   },
@@ -2449,6 +2449,7 @@
     "url": "*"
    }
   ],
+  "gitRule": "no plugin, status bar, linemode or key of the Yazi files starts `git` itself: the static check of J-PV-09 finds no `Command(\"git\")` and no `git ` in a `shell` key outside `aibox-preview git-status`",
   "keymap": [
    {
     "desc": "Edit in-place",
@@ -2665,7 +2666,6 @@
    "aibox-preview": "peek calls `aibox-preview render FILE --width <cols> --height <rows> --page <skip+1 for pdf> --format json` as an argument vector (no shell, no string composition), then shows the text with ui.Text.parse or the image with Image; a non-zero exit, unparseable output or a crash of the helper shows a one-line card `preview failed` and never an error in the Yazi UI",
    "dir-preview": "directory listing rows: git status sign, icon, name, size or child count, mtime, owner, permissions; read-only; the signs come from `aibox-preview git-status --prefix DIR` and `--porcelain --no-renames --ignored DIR -- .`; on exit 5 the signs are blank and the last line of the preview is the one line of the helper",
    "git": "git status signs in the file list; reads the repository only through `aibox-preview git-status --porcelain --no-renames --ignored DIR -- PATH...` (argument vector; gitSafety); on exit 5 it shows no signs",
-   "gitRule": "no plugin, status bar, linemode or key of the Yazi files starts `git` itself: the static check of J-PV-09 finds no `Command(\"git\")` and no `git ` in a `shell` key outside `aibox-preview git-status`",
    "preview-options": "text previews through bat with --theme=ansi and --style=numbers or plain and --wrap=never (wrapping applied by Yazi when the wrap flag is on), falling back to Yazi's code previewer",
    "status-git": "branch and summary on the left of the status bar and free disk space on the right; the branch is `aibox-preview git-status --branch-name DIR` and the counts are those of `--porcelain DIR`; on exit 5 the left part reads `git: not shown (<reason id>)`",
    "toggle-pane": "min-<pane> and max-<pane> toggles that preserve the base ratio of settings.mgr.ratio"

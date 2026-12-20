@@ -20,17 +20,19 @@ local function do_refresh()
 	local cwd = get_cwd()
 
 	-- Git branch + status
-	local branch_out = Command("git"):env("GIT_OPTIONAL_LOCKS", "0"):cwd(cwd)
-		:arg({ "rev-parse", "--abbrev-ref", "HEAD" })
-		:stdout(Command.PIPED):stderr(Command.NULL):output()
+	-- only through `aibox-preview git-status` (PV-231): exit 5 means the repository is not read, and says why
+	local branch_out = Command("aibox-preview"):arg({ "git-status", "--branch-name", cwd })
+		:stdin(Command.NULL):stdout(Command.PIPED):stderr(Command.PIPED):output()
 	local branch = branch_out and branch_out.status and branch_out.status.success
 		and branch_out.stdout:gsub("%s+$", "") or nil
 
 	local git = ""
-	if branch then
-		local ps_out = Command("git"):env("GIT_OPTIONAL_LOCKS", "0"):cwd(cwd)
-			:arg({ "--no-optional-locks", "status", "--porcelain", "-unormal" })
-			:stdout(Command.PIPED):stderr(Command.NULL):output()
+	if branch_out and branch_out.status and branch_out.status.code == 5 then
+		local id = (branch_out.stderr or ""):match("%(([%w_]+)%)%s*$") or "refused"
+		git = "git: not shown (" .. id .. ")"
+	elseif branch then
+		local ps_out = Command("aibox-preview"):arg({ "git-status", "--porcelain", cwd })
+			:stdin(Command.NULL):stdout(Command.PIPED):stderr(Command.NULL):output()
 
 		local added, modified, deleted, untracked = 0, 0, 0, 0
 		if ps_out and ps_out.stdout then

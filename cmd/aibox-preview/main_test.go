@@ -54,8 +54,8 @@ esac
 for a in "$@"; do
   case "$a" in
     -sOutputFile=*) printf 'PNG' > "${a#-sOutputFile=}" ;;
-    */e/*.png) printf 'PNG' > "$a" ;;
-    */e/*) printf 'PNG' > "$a.png" ;;
+    */tmp/*/out.png) printf 'PNG' > "$a" ;;
+    */tmp/*/out) printf 'PNG' > "$a.png" ;;
   esac
 done
 case "${0##*/}" in

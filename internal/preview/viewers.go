@@ -13,6 +13,7 @@ import (
 	"strings"
 	"syscall"
 	"time"
+	"unicode/utf8"
 )
 
 // ExitError carries an exit code and a message for standard error.
@@ -337,7 +338,7 @@ func (r *Runner) Edit(args []string) error {
 	var argv []string
 	if r.Getenv("TMUX") != "" {
 		if _, ok := r.LookPath("tmux"); ok {
-			argv = append([]string{"tmux", "display-popup", "-E", "-w", "100%", "-h", "100%", "-d", filepath.Dir(real)}, editor...)
+			argv = append([]string{"tmux", "display-popup", "-E", "-w", "100%", "-h", "100%", "-d", escapeTmuxFormat(filepath.Dir(real))}, editor...)
 			argv = append(argv, real)
 		}
 	}
@@ -370,7 +371,7 @@ func (r *Runner) Tree(args []string, stdout, stderr io.Writer) error {
 	collect = func(path, prefix string, depth int, branch string) (int64, []row) {
 		fi, err := os.Lstat(path)
 		if err != nil {
-			fmt.Fprintf(stderr, "aibox-preview: %s: ERROR\n", path)
+			fmt.Fprintf(stderr, "aibox-preview: %s: ERROR\n", SanitizePath(path))
 			return 0, nil
 		}
 		label := branch + filepath.Base(path)
@@ -388,7 +389,7 @@ func (r *Runner) Tree(args []string, stdout, stderr io.Writer) error {
 		}
 		des, err := os.ReadDir(path)
 		if err != nil {
-			fmt.Fprintf(stderr, "aibox-preview: %s: ERROR\n", path)
+			fmt.Fprintf(stderr, "aibox-preview: %s: ERROR\n", SanitizePath(path))
 		}
 		sort.SliceStable(des, func(i, j int) bool {
 			di, dj := des[i].IsDir(), des[j].IsDir()
@@ -490,4 +491,37 @@ func humanSize(v int64) string {
 		a /= 1024
 	}
 	return ""
+}
+
+// escapeTmuxFormat doubles every `#` of a value that tmux expands as a format (display-popup -d): `#(cmd)` in a
+// directory name would otherwise run cmd (hz-tmux-format-dir).
+func escapeTmuxFormat(s string) string { return strings.ReplaceAll(s, "#", "##") }
+
+// SanitizePath is the text form of a path that a file system controls (sandbox.sanitizer.paths): class data, cut at
+// 1024 bytes.
+func SanitizePath(p string) string {
+	t := Sanitize([]byte(p), "data")
+	if len(t) > 1024 {
+		t = t[:1024]
+		for len(t) > 0 && !utf8.ValidString(t) {
+			t = t[:len(t)-1]
+		}
+	}
+	return t
+}
+
+// EscapeJSONControls rewrites the code points that encoding/json leaves raw (DEL and the C1 range) as \u00XX
+// escapes, so that a JSON path is exact and cannot act as a control sequence on a terminal (sandbox.sanitizer.paths).
+func EscapeJSONControls(b []byte) []byte {
+	var out bytes.Buffer
+	for len(b) > 0 {
+		r, n := utf8.DecodeRune(b)
+		if r >= 0x7f && r <= 0x9f && n > 0 && r != utf8.RuneError {
+			fmt.Fprintf(&out, "\\u%04x", r)
+		} else {
+			out.Write(b[:n])
+		}
+		b = b[n:]
+	}
+	return out.Bytes()
 }

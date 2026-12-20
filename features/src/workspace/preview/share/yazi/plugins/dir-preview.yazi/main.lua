@@ -27,17 +27,23 @@ local GIT_SIGNS = {
 }
 local GIT_PRIORITY = { [""] = 0, ["I"] = 1, ["?"] = 2, ["A"] = 3, ["M"] = 4, ["U"] = 5, ["D"] = 6 }
 
+-- The repository is read only through `aibox-preview git-status` (PV-231): it refuses a repository whose
+-- configuration could name a program (exit 5) and says why in one line; nothing here starts git.
+local function helper(args)
+	return Command("aibox-preview"):arg(args):stdin(Command.NULL):stdout(Command.PIPED):stderr(Command.PIPED):output()
+end
+
 local function git_status(dir)
 	local map = {}
-	-- Get the directory's path relative to the repo root
-	local prefix_out = Command("git"):env("GIT_OPTIONAL_LOCKS", "0"):cwd(tostring(dir))
-		:arg({ "rev-parse", "--show-prefix" }):output()
-	local prefix = prefix_out and prefix_out.stdout:gsub("%s+$", "") or ""
-	local out = Command("git"):env("GIT_OPTIONAL_LOCKS", "0"):cwd(tostring(dir))
-		:arg({ "--no-optional-locks", "-c", "core.quotePath=",
-		       "status", "--porcelain", "-unormal", "--no-renames", "--ignored=matching", "--", "." })
-		:output()
-	if not out then return map end
+	local d = tostring(dir)
+	local pre = helper({ "git-status", "--prefix", d })
+	if not pre then return map end
+	if pre.status and pre.status.code == 5 then return map, (pre.stderr or ""):gsub("%s+$", "") end
+	if not (pre.status and pre.status.success) then return map end
+	-- the directory's path relative to the repo root
+	local prefix = pre.stdout:gsub("%s+$", "")
+	local out = helper({ "git-status", "--porcelain", "--no-renames", "--ignored", d, "--", "." })
+	if not out or not (out.status and out.status.success) then return map end
 	for line in out.stdout:gmatch("[^\r\n]+") do
 		local signs, path = line:sub(1, 2), line:sub(4):gsub('"', ""):gsub("/$", "")
 		-- Strip the repo-relative prefix to get paths relative to this directory
@@ -111,7 +117,7 @@ function M:peek(job)
 		return a.name:lower() < b.name:lower()
 	end)
 
-	local git = git_status(job.file.url)
+	local git, why = git_status(job.file.url)
 	local owners = uid_map()
 	local total, limit = #files, job.area.h
 	-- fixed: git(2) + spc(1) + icon(2) + spc(1) + size(6) + spc(1) + date(13) + spc(1) + owner(9) + spc(1) + perm(10) = 47
@@ -152,6 +158,10 @@ function M:peek(job)
 			ui.Span(" " .. owner):style(ign or ui.Style():fg("yellow")),
 			ui.Span(" " .. perm):dim(),
 		}
+	end
+
+	if why and why ~= "" and total < job.skip + limit then
+		lines[#lines + 1] = ui.Line { ui.Span(why):dim() }
 	end
 
 	if job.skip > 0 and total <= job.skip then
