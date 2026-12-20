@@ -9,9 +9,13 @@
       "status": "verified",
       "check": "by build: sha256 of the built executable per architecture; the gate (scripts/verify-v1-13.sh) rebuilds twice and compares with this entry at every run",
       "sha256": {
-        "amd64": "d1a2e773f6bbabe4929d0f05ae2ada5dd05135b3cd0c69577d1b479569a62f78",
-        "arm64": "600ffc921c399ae394478d84e8ebe1d378e28aaf37f3bb92828d442dc8fb03a9"
-      }
+        "amd64": "be6cdb71a1d4216e2c5d0e5b016c848122d57582ca51760e4d05cefc19ef324c",
+        "arm64": "590b1022db0dde24d64683beea04eb5405db510fcb43edf9f8a258858788d028"
+      },
+      "checkedArchitectures": [
+        "amd64",
+        "arm64"
+      ]
     },
     {
       "name": "aibox-tex",
@@ -21,9 +25,13 @@
       "status": "verified",
       "check": "by build: sha256 of the built executable per architecture; the gate (scripts/verify-v1-13.sh) rebuilds twice and compares with this entry at every run",
       "sha256": {
-        "amd64": "5e7a6887e9266d33f9dd9b726a20e092dad7909028e5205857f552933937ed7a",
-        "arm64": "8a4e7c61dbe7c83563e170ba7f0bd075b041c95177e7561daba07125961ec6fc"
-      }
+        "amd64": "bbe1b000bf900d173b734a7a25f638c18d9b0ff0efea112c24f5ac77c6aa953f",
+        "arm64": "d3f53340adfb62cfdbdfbed30e7379e6f06b0ff40012a46a7c8bf130fa8d1ab5"
+      },
+      "checkedArchitectures": [
+        "amd64",
+        "arm64"
+      ]
     },
     {
       "name": "aibox-copy",
@@ -33,9 +41,13 @@
       "status": "verified",
       "check": "by build: sha256 of the built executable per architecture; the gate (scripts/verify-v1-13.sh) rebuilds twice and compares with this entry at every run",
       "sha256": {
-        "amd64": "73990d21ba6b3a3beab839285769cd4b5f2637d06367b2f2e0a82a2cff26390c",
-        "arm64": "dded992c01bfbbb069c15821e9a111bc4f041516426b761ae3fd3e40d199b1e2"
-      }
+        "amd64": "cd6caa6fc15746c91bb409770b9e536926a158365c15c858c7b7fe122eca89b8",
+        "arm64": "6d7d73fbe1a937efd08594eb7aca539b91a130113a2eb870410f6035d7fc9441"
+      },
+      "checkedArchitectures": [
+        "amd64",
+        "arm64"
+      ]
     },
     {
       "name": "aibox-pdf-server",
@@ -45,9 +57,13 @@
       "status": "verified",
       "check": "by build: sha256 of the built executable per architecture; the gate (scripts/verify-v1-13.sh) rebuilds twice and compares with this entry at every run",
       "sha256": {
-        "amd64": "47183be7cd01dd5c3c6659a3c0e1ce86b4226089e4d60628b09702dc7c5214f6",
-        "arm64": "ba4a7edc2c119f03c64a0e28ba76ae9ac07584bc0e42f7a61e4e0c526deb2cec"
-      }
+        "amd64": "2c080e4bb5d096e9e3c159ef74fb4aa5677045c6245a8d0ea74156c47c8bd46f",
+        "arm64": "180410d9bb8764e8e522d3972f2acc949bf9dc2cf15d9a3ef410adb1c896ea18"
+      },
+      "checkedArchitectures": [
+        "amd64",
+        "arm64"
+      ]
     },
     {
       "name": "yazi-assets",
@@ -80,8 +96,12 @@
       "status": "verified",
       "check": "digest of the image index (linux/amd64 and linux/arm64) that the gate builds twice with SOURCE_DATE_EPOCH=0 (scripts/preview-image.py), pushes to a throwaway registry on loopback and reads back; the gate compares with this entry at every run",
       "sha256": {
-        "any": "88ccdc5dc6fe8aad840b161d85e1c3b799cfa976c1112e980812b48bf13d7d2b"
-      }
+        "any": "7318e52edbbbb2403003323130fd7c91524138c498684fe5fa733360eb1187c9"
+      },
+      "checkedArchitectures": [
+        "amd64",
+        "arm64"
+      ]
     },
     {
       "name": "preview-sidecar-image-release",
