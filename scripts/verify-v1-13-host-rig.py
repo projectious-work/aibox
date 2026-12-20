@@ -3,7 +3,7 @@
 the real products in rootless Podman containers (precedent: scripts/verify-v1-12-host-rig.py).
 
 `scripts/verify-v1-13-host.py --selftest` proves the script against a stand-in that its author wrote. This rig runs the script's own
-methods `j30` (Feature install, absence, tampering) and `j38` (refresh of the demo) against:
+methods `j30` to `j38` (Feature install, corpus, fallbacks, isolation, clipboard, LaTeX, sidecar, in-container preview, refresh of the demo) against:
 
   * the release binaries of this commit (aibox, aibox-tmux, aibox-agent-signal, aibox-status and the four preview executables),
   * the real install.sh of workspace/preview from the staged package, with the committed pins.json (verified digests) and its SHA256SUMS,
@@ -15,7 +15,10 @@ methods `j30` (Feature install, absence, tampering) and `j38` (refresh of the de
 
 No catalog tool Feature (glow, resvg, TeX Live, ...) and no Dev Container CLI is available: the container is made from a generated
 Containerfile that installs the Features of the request in order, a Debian 12 base or a corrupted SHA256SUMS makes the image build fail as
-a Dev Container build does. The steps of J-PV-38 that need the catalog tools are named gaps; the journey is then `incomplete`, never `pass`.
+a Dev Container build does. Where a catalog tool Feature is selected, Debian packages with the same programs stand in for it when Debian has
+them (sqlite3, 7z, poppler, chafa, rsvg-convert, latexmk with pdflatex and lualatex); every check that still needs a tool that no package provides
+is a NAMED GAP (GAP_CHECKS): the journey is then `incomplete`, never `pass`, and a gap check must be one that fails only for want of the tool.
+Every journey of J-PV-30 to J-PV-38 runs; for each one product defect (VARIANTS) a named runnable check must fail.
 
     python3 scripts/verify-v1-13-host-rig.py --artifacts DIR [--journey J-PV-30 ...] [--variant NAME | --all-variants]
 
@@ -45,10 +48,15 @@ sys.modules["verify_v1_13_host"] = h13
 _spec.loader.exec_module(h13)
 v11 = h13.v11
 REPO = v11.REPO
-RIG_JOURNEYS = ["J-PV-30", "J-PV-38"]
+RIG_JOURNEYS = [f"J-PV-{n}" for n in range(30, 39)]
 TAG_PREFIX = "localhost/aibox-v113-rig"
 FEATURE_ORDER = ["workspace/terminal", "workspace/preview"]
 CORE = "/usr/local/share/aibox/1.0.0/preview"
+
+def WRAP(name: str, body: str) -> str:
+    """Replace /usr/local/bin/NAME by a script that runs the original (kept as NAME.real) and changes its behaviour as `body` says."""
+    return f"mv /usr/local/bin/{name} /usr/local/bin/{name}.real && printf '#!/bin/sh\\n%s\\n' '{body}' > /usr/local/bin/{name} && chmod 755 /usr/local/bin/{name}"
+
 
 # One product defect each, applied as root inside the container that has both Features: (command, journey, the check that must fail).
 VARIANTS = {
@@ -64,6 +72,33 @@ VARIANTS = {
     "asset-tampered": (f"echo '-- tampered' >> {CORE}/yazi/plugins/aibox-preview.yazi/main.lua", "J-PV-38", "generationHoldsYaziAssets"),
     # another Yazi than the pin (PV-074)
     "yazi-version-differs": ("printf '#!/bin/sh\\necho \"Yazi 25.1.1 (abc 2025-01-01)\"\\n' > /usr/local/bin/yazi", "J-PV-38", "generationHoldsYaziAssets"),
+    # the archive preview lists no entry (PV-040)
+    "archive-lists-nothing": (WRAP("aibox-preview", 'exec /usr/local/bin/aibox-preview.real "$@" | sed "s#inner/one.txt#-#g"'), "J-PV-31", "archiveShowsEntries"),
+    # tool_missing without the Feature id (PV-006)
+    "tool-missing-without-feature": (WRAP("aibox-preview", 'exec /usr/local/bin/aibox-preview.real "$@" | sed "s/\\"feature\\"/\\"feat\\"/g"'), "J-PV-32", "toolMissingNamesFeatures"),
+    # the socket filter is never installed and nothing reports it (PV-052)
+    "filter-not-installed": (WRAP("aibox-preview", 'if [ "$1" = sandbox-exec ]; then shift; exec /usr/local/bin/aibox-preview.real sandbox-exec --no-filter "$@"; fi; exec /usr/local/bin/aibox-preview.real "$@"'), "J-PV-33", "networkFilterOrFindingReported"),
+    # aibox-copy without a terminal and without tmux exits 0 (PV-094)
+    "copy-exits-zero": (WRAP("aibox-copy", '/usr/local/bin/aibox-copy.real "$@"; rc=$?; [ $rc -eq 4 ] && exit 0; exit $rc'), "J-PV-34", "noTerminalNoTmuxExit4"),
+    # the engine runs with shell escape although aibox-tex passes -no-shell-escape (PV-130)
+    "shell-escape-allowed": ("printf '#!/bin/sh\\nargs=\"\"\\nfor a in \"$@\"; do [ \"$a\" = -no-shell-escape ] && a=-shell-escape; args=\"$args $a\"; done\\nexec /usr/bin/latexmk $args\\n' > /usr/local/bin/latexmk && chmod 755 /usr/local/bin/latexmk", "J-PV-35", "shellEscapeRefusedByAiboxTex"),
+    # the sidecar runs as root (PV-172): applied where the sidecar is started (RigHost.sidecar_run)
+    "sidecar-as-root": ("true", "J-PV-36", "userIs65532"),
+    # the in-container preview listens on every address (PV-174)
+    "preview-binds-all": (WRAP("aibox-pdf-server", 'exec /usr/local/bin/aibox-pdf-server.real $(echo "$@" | sed "s/127.0.0.1/0.0.0.0/")'), "J-PV-37", "listensOnLoopbackOnly"),
+}
+
+
+# What the stand-in packages cannot run: check id -> why (the check fails here only for want of the tool). A check outside this table that fails on the
+# real product fails the rig.
+GAP_CHECKS: dict[str, dict[str, str]] = {}
+# Debian packages that stand in for the catalog tool Features of a request (same programs where Debian has them)
+STAND_INS = {
+    "preview/archive/all": ["p7zip-full", "chafa", "librsvg2-bin", "poppler-utils", "sqlite3"],
+    "preview/enhanced/all": [],
+    "data/preview/all": ["sqlite3"],
+    "latex/recommended": ["latexmk", "texlive-latex-base", "poppler-utils"],
+    "latex/fonts": ["texlive-luatex"],
 }
 
 
@@ -80,6 +115,7 @@ class RigHost(h13.PvHost):
         self.tags: list[str] = []
         self.gaps: dict = {}
         self.art: Path = Path()
+        self.registry_started = False
 
     def gap(self, jid: str, what: str) -> None:
         self.gaps.setdefault(jid, []).append(what)
@@ -93,6 +129,19 @@ class RigHost(h13.PvHost):
     def ensure_publish(self) -> bool:
         return True
 
+    def sidecar_run(self, name, port, image, cache, *, extra=None):
+        if self.variant == "sidecar-as-root":
+            return self.docker("run", "-d", "--name", name, "--label", f"aibox.verify.run={self.rec.run_id}", "--read-only", "--user", "0:0", "--cap-drop", "ALL",
+                               "--security-opt", "no-new-privileges", "--memory", "128m", "--pids-limit", "64", "-v", f"{cache}:/preview:ro", "-p", f"127.0.0.1:{port}:8765", image,
+                               "serve", "--root", "/preview", "--port", "8765", "--bind", "0.0.0.0")
+        return super().sidecar_run(name, port, image, cache, extra=extra)
+
+    def sidecar_image(self, J):
+        if not self.registry_started:
+            self.start_registry()
+            self.registry_started = True
+        return super().sidecar_image(J)
+
     def publish_real(self, registry, ids, features_dir=None):
         return True  # the corrupted package is made in image_for() (SHA256SUMS of the staged preview package, first line)
 
@@ -105,12 +154,14 @@ class RigHost(h13.PvHost):
     # -- images
     def image_for(self, features: list[str], *, base: str = "docker.io/library/debian:trixie-slim", corrupt: bool = False) -> subprocess.CompletedProcess:
         ids = [f for f in FEATURE_ORDER if f in features]
-        key = hashlib.sha256(json.dumps([ids, base, corrupt]).encode()).hexdigest()[:12]
+        key = hashlib.sha256(json.dumps([ids, sorted(f for f in features if f in STAND_INS), base, corrupt]).encode()).hexdigest()[:12]
         tag = f"{TAG_PREFIX}:{key}"
         ctx = self.context
         lines = [f"FROM {base}", "ENV DEBIAN_FRONTEND=noninteractive"]
         if "docker.io/library/debian:trixie-slim" == base:
-            lines.append("RUN apt-get update && apt-get install -y --no-install-recommends tmux bash util-linux procps curl ca-certificates git unzip xz-utils && rm -rf /var/lib/apt/lists/*")
+            extra = sorted({pkg for feat, pkgs in STAND_INS.items() if feat in features for pkg in pkgs})
+            lines.append("RUN apt-get update && apt-get install -y --no-install-recommends tmux bash util-linux procps curl ca-certificates git unzip xz-utils python3 iproute2 "
+                         + " ".join(extra) + " && rm -rf /var/lib/apt/lists/*")
         lines += ["RUN useradd -m -s /bin/bash -u 1000 aibox && mkdir -p /workspaces && chown aibox:aibox /workspaces"]
         if "workspace/terminal" in ids:
             lines += ["COPY stage/namespace-1/terminal /opt/features/terminal", "COPY standins/ /opt/standins/",
@@ -211,7 +262,7 @@ def run_rig(art: Path, journeys: list[str], variant: str | None, work: Path, ctx
     rec = v11.Recorder(work, uuid.uuid4().hex[:12], None, real_docker=shutil.which("podman"), fixed_env=keep)
     ev = h13.PvEvidence()
     ledger = v11.Ledger(work / "ledger.json", rec.run_id)
-    host = RigHost(rec, ledger, ev, Path("/bin/true"), argparse.Namespace(human_evidence=None, registry_image=""))
+    host = RigHost(rec, ledger, ev, Path("/bin/true"), argparse.Namespace(human_evidence=None, registry_image="docker.io/library/registry:2"))
     host.context, host.variant, host.art = ctx, variant, art
     host.human = {}
     host.diag_dir = work / "diagnostics"
@@ -226,7 +277,11 @@ def run_rig(art: Path, journeys: list[str], variant: str | None, work: Path, ctx
                 ev.fail(jid)
             if not ev.journeys.get(jid, {}).get("checks"):
                 ev.check(jid, "noCheckRan", False)
-            if host.gaps.get(jid) and ev.journeys[jid]["result"] == "pass":
+            gapped = [c["id"] for c in ev.journeys[jid]["checks"] if not c["ok"] and c["id"] in GAP_CHECKS.get(jid, {})]
+            for cid_ in gapped:
+                host.gap(jid, f"{cid_}: {GAP_CHECKS[jid][cid_]}")
+            real_fail = [c for c in ev.journeys[jid]["checks"] if not c["ok"] and c["id"] not in GAP_CHECKS.get(jid, {})]
+            if (host.gaps.get(jid) or gapped) and not real_fail:
                 ev.journeys[jid]["result"] = "incomplete"
     finally:
         try:
@@ -234,7 +289,7 @@ def run_rig(art: Path, journeys: list[str], variant: str | None, work: Path, ctx
         except Exception as exc:  # noqa: BLE001
             note = f"cleanup: {exc}"
             ev.cleanup["leftover"] += 1
-    return {"journeys": {k: {"result": v["result"], "failed": [c["id"] for c in v["checks"] if not c["ok"]], "checks": [c["id"] for c in v["checks"]]} for k, v in ev.journeys.items()},
+    return {"journeys": {k: {"result": v["result"], "failed": [c["id"] for c in v["checks"] if not c["ok"] and c["id"] not in GAP_CHECKS.get(k, {})], "gapFailed": [c["id"] for c in v["checks"] if not c["ok"] and c["id"] in GAP_CHECKS.get(k, {})], "checks": [c["id"] for c in v["checks"]]} for k, v in ev.journeys.items()},
             "gaps": host.gaps, "cleanup": ev.cleanup, "forbiddenCalls": v11.call_problems(rec.calls()), "note": note, "diagnostics": str(host.diag_dir)}
 
 

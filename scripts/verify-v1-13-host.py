@@ -930,6 +930,15 @@ def selftest() -> int:
     j = re.findall(r"^### (J-PV-\d\d): .*?\*\*Kind:\*\* (\w+)", (SPEC / "journeys.md").read_text(), re.M | re.S)
     expect(sorted(i for i, k in j if k == "host") == sorted(ALL_JOURNEYS), "the host journeys of journeys.md are exactly J-PV-30 to J-PV-38")
     expect(bool(v11.forbidden_argv(["docker", "system", "prune"])), "the call filter of V1-11 refuses prune")
+    # the defects that verification round 1 found in J-PV-31 to J-PV-37 (B4) stay out: each string is a command or a path the product does not have
+    src = Path(__file__).read_text()
+    for bad in ("render -- ", "--foreground", "--variant", "/healthz", "workspace/preview/image/Containerfile", "', 9)", "while True: os.fork()", "grep -c -i 'build'"):
+        expect(bad not in src.replace('"' + bad + '"', "").split("def selftest")[0], f"the script does not use `{bad}`")
+    expect(LISTENER_PORT > 1023, "the listener of J-PV-33 is on a port that an unprivileged user can bind")
+    with tempfile.TemporaryDirectory() as t2:
+        write_hostile(Path(t2) / "h")
+        expect(f":{LISTENER_PORT}/" in (Path(t2) / "h" / "evil.svg").read_text(), "the hostile SVG names the port of the listener")
+    expect(v11.sha(b"a") != v11.sha(b"b"), "digests differ for different input")
     for p in problems:
         print(f"selftest FAILED: {p}", file=sys.stderr)
     print("selftest ok" if not problems else f"selftest: {len(problems)} problem(s)")
