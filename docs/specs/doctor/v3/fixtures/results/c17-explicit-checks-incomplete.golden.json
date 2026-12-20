@@ -1,0 +1,28 @@
+{
+  "exit": 6,
+  "outcome": "succeeded",
+  "data": {
+    "findings": [
+      {
+        "code": "project.definition",
+        "severity": "error",
+        "status": "passed",
+        "message": "[ok] The check found no problem.",
+        "source": "layer:project",
+        "path": ".devcontainer/devcontainer.json",
+        "observedAt": "2026-12-13T12:00:00Z",
+        "remediation": "Create or repair the Dev Container definition so that it is one valid JSON-with-comments object. Read the guide aibox://guides/v1/doctor for the steps."
+      },
+      {
+        "code": "workspace.markers",
+        "severity": "warning",
+        "status": "unavailable",
+        "message": "[not_in_container] The check needs the workspace container.",
+        "source": "probe:fs",
+        "observedAt": "2026-12-13T12:00:00Z",
+        "remediation": "Rebuild the workspace so that the Feature markers appear, then run doctor again. Read the guide aibox://guides/v1/tmux-header for the steps."
+      }
+    ],
+    "complete": false
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "schemaVersion": "aibox.doctor-case/v1",
+  "id": "c34-adaptation-incomplete",
+  "description": "Copies whose catalog and manifest do not agree: no enum, no target, a default that differs.",
+  "context": "local",
+  "project": "projects/adapt-incomplete",
+  "request": {
+    "offline": true
+  },
+  "facts": {
+    "inContainer": false
+  }
+}

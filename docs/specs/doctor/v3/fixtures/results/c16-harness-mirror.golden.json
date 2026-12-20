@@ -1,0 +1,381 @@
+{
+  "exit": 6,
+  "outcome": "succeeded",
+  "data": {
+    "findings": [
+      {
+        "code": "project.definition",
+        "severity": "error",
+        "status": "passed",
+        "message": "[ok] The check found no problem.",
+        "source": "layer:project",
+        "path": ".devcontainer/devcontainer.json",
+        "observedAt": "2026-12-13T12:00:00Z",
+        "remediation": "Create or repair the Dev Container definition so that it is one valid JSON-with-comments object. Read the guide aibox://guides/v1/doctor for the steps."
+      },
+      {
+        "code": "project.build-inputs",
+        "severity": "error",
+        "status": "passed",
+        "message": "[ok] The check found no problem.",
+        "source": "layer:project",
+        "path": ".devcontainer/devcontainer.json",
+        "observedAt": "2026-12-13T12:00:00Z",
+        "remediation": "Add the Dockerfile or Compose file that the definition names, or remove the reference. Read the guide aibox://guides/v1/doctor for the steps."
+      },
+      {
+        "code": "project.legacy-v0",
+        "severity": "info",
+        "status": "passed",
+        "message": "[ok] The check found no problem.",
+        "source": "probe:fs",
+        "observedAt": "2026-12-13T12:00:00Z",
+        "remediation": "Keep the old v0 files in place; aibox v1 does not read them and does not change them. Read the guide aibox://guides/v1/doctor for the steps."
+      },
+      {
+        "code": "settings.resolve",
+        "severity": "error",
+        "status": "passed",
+        "message": "[ok] The check found no problem.",
+        "source": "layer:built_in",
+        "observedAt": "2026-12-13T12:00:00Z",
+        "remediation": "Correct the named setting in the layer that the finding names, then run doctor again. Read the guide aibox://guides/v1/doctor for the steps."
+      },
+      {
+        "code": "settings.shadowed",
+        "severity": "info",
+        "status": "passed",
+        "message": "[ok] The check found no problem.",
+        "source": "layer:built_in",
+        "observedAt": "2026-12-13T12:00:00Z",
+        "remediation": "No action is needed; remove the lower-layer value if it misleads you. Read the guide aibox://guides/v1/doctor for the steps."
+      },
+      {
+        "code": "customization.schema",
+        "severity": "error",
+        "status": "passed",
+        "message": "[ok] The check found no problem.",
+        "source": "layer:project",
+        "path": ".devcontainer/devcontainer.json",
+        "observedAt": "2026-12-13T12:00:00Z",
+        "remediation": "Edit customizations.aibox so that it matches the published schema; remove the named member or fix its value. Read the guide aibox://guides/v1/doctor for the steps."
+      },
+      {
+        "code": "feature.reference",
+        "severity": "error",
+        "status": "passed",
+        "message": "[ok] The check found no problem.",
+        "source": "layer:project",
+        "path": ".devcontainer/devcontainer.json",
+        "observedAt": "2026-12-13T12:00:00Z",
+        "remediation": "Write each Feature reference as a registry reference or as a ./ path below the .devcontainer directory, and create the named directory. Read the guide aibox://guides/v1/features for the steps."
+      },
+      {
+        "code": "feature.manifest",
+        "severity": "error",
+        "status": "passed",
+        "message": "[ok] The check found no problem.",
+        "source": "layer:project",
+        "path": ".devcontainer/devcontainer.json",
+        "observedAt": "2026-12-13T12:00:00Z",
+        "remediation": "Give the project-local Feature a valid devcontainer-feature.json whose id equals its directory name and whose option defaults are in their enums. Read the guide aibox://guides/v1/features for the steps."
+      },
+      {
+        "code": "feature.options",
+        "severity": "error",
+        "status": "passed",
+        "message": "[ok] The check found no problem.",
+        "source": "layer:project",
+        "path": ".devcontainer/devcontainer.json",
+        "observedAt": "2026-12-13T12:00:00Z",
+        "remediation": "Set only the options that the Feature declares, with a value of the declared type and one of the declared enum values. Read the guide aibox://guides/v1/tools for the steps."
+      },
+      {
+        "code": "feature.dependencies",
+        "severity": "error",
+        "status": "passed",
+        "message": "[ok] The check found no problem.",
+        "source": "layer:project",
+        "path": ".devcontainer/devcontainer.json",
+        "observedAt": "2026-12-13T12:00:00Z",
+        "remediation": "Point each dependsOn entry at a registry reference or at a ./ Feature that exists, and remove cycles. Read the guide aibox://guides/v1/adapt-feature for the steps."
+      },
+      {
+        "code": "feature.adaptation",
+        "severity": "error",
+        "status": "passed",
+        "message": "[ok] The check found no problem.",
+        "source": "layer:project",
+        "path": ".devcontainer/devcontainer.json",
+        "observedAt": "2026-12-13T12:00:00Z",
+        "remediation": "Make the version list in lib/catalog.sh, the enum in devcontainer-feature.json and the pinned digests in install.sh agree for every version and architecture. Read the guide aibox://guides/v1/adapt-feature for the steps."
+      },
+      {
+        "code": "feature.ownership",
+        "severity": "info",
+        "status": "passed",
+        "message": "[ok] The check found no problem.",
+        "source": "layer:project",
+        "path": ".devcontainer/devcontainer.json",
+        "observedAt": "2026-12-13T12:00:00Z",
+        "remediation": "Replace the generated-file header of your copy with a note that you own the file now. Read the guide aibox://guides/v1/adapt-feature for the steps."
+      },
+      {
+        "code": "feature.lock",
+        "severity": "warning",
+        "status": "passed",
+        "message": "[ok] The check found no problem.",
+        "source": "probe:lock",
+        "path": ".devcontainer/devcontainer-lock.json",
+        "observedAt": "2026-12-13T12:00:00Z",
+        "remediation": "Create or refresh the Feature lock file with the pinned Dev Container CLI, review it, and commit it. Read the guide aibox://guides/v1/features for the steps."
+      },
+      {
+        "code": "feature.lock-current",
+        "severity": "warning",
+        "status": "skipped",
+        "message": "[offline] The online check is off.",
+        "source": "probe:fs",
+        "observedAt": "2026-12-13T12:00:00Z",
+        "remediation": "Review the changed registry digest and refresh the Feature lock file if you accept it. Read the guide aibox://guides/v1/features for the steps."
+      },
+      {
+        "code": "assets.mount-sources",
+        "severity": "warning",
+        "status": "passed",
+        "message": "[ok] The check found no problem.",
+        "source": "layer:project",
+        "path": ".devcontainer/devcontainer.json",
+        "observedAt": "2026-12-13T12:00:00Z",
+        "remediation": "Create the missing source path of the mount, or remove the mount from the definition. Read the guide aibox://guides/v1/doctor for the steps."
+      },
+      {
+        "code": "audio.delegated",
+        "severity": "info",
+        "status": "skipped",
+        "message": "[not_applicable] This check does not apply to the project.",
+        "source": "probe:fs",
+        "observedAt": "2026-12-13T12:00:00Z",
+        "remediation": "Run the audio checks of the audio helper inside the workspace; doctor reads no audio device. Read the guide aibox://guides/v1/audio for the steps."
+      },
+      {
+        "code": "harness.launch_config_invalid",
+        "severity": "warning",
+        "status": "passed",
+        "message": "[ok] The check found no problem.",
+        "source": "layer:project",
+        "path": ".devcontainer/devcontainer.json",
+        "observedAt": "2026-12-13T12:00:00Z",
+        "remediation": "The harnesses section does not match its schema and was ignored. See the harness guide for the exact edit. Read the guide aibox://guides/v1/harnesses for the steps."
+      },
+      {
+        "code": "harness.harness_invalid_id",
+        "severity": "warning",
+        "status": "passed",
+        "message": "[ok] The check found no problem.",
+        "source": "layer:project",
+        "path": ".devcontainer/devcontainer.json",
+        "observedAt": "2026-12-13T12:00:00Z",
+        "remediation": "An identifier in the harness order or launch list is not valid. See the harness guide for the exact edit. Read the guide aibox://guides/v1/harnesses for the steps."
+      },
+      {
+        "code": "harness.harness_not_in_catalog",
+        "severity": "warning",
+        "status": "passed",
+        "message": "[ok] The check found no problem.",
+        "source": "layer:project",
+        "path": ".devcontainer/devcontainer.json",
+        "observedAt": "2026-12-13T12:00:00Z",
+        "remediation": "A harness identifier is valid but is not in the catalog. See the harness guide for the exact edit. Read the guide aibox://guides/v1/harnesses for the steps."
+      },
+      {
+        "code": "harness.launch_requested_not_installed",
+        "severity": "warning",
+        "status": "failed",
+        "message": "[reported] The harness state reports launch_requested_not_installed.",
+        "source": "layer:project",
+        "path": ".devcontainer/devcontainer.json#customizations.aibox.harnesses",
+        "observedAt": "2026-12-13T12:00:00Z",
+        "remediation": "A requested harness has no selected Feature. See the harness guide for the exact edit. Read the guide aibox://guides/v1/harnesses for the steps."
+      },
+      {
+        "code": "harness.installed_not_launched",
+        "severity": "info",
+        "status": "failed",
+        "message": "[reported] The harness state reports installed_not_launched.",
+        "source": "layer:project",
+        "path": ".devcontainer/devcontainer.json#customizations.aibox.harnesses",
+        "observedAt": "2026-12-13T12:00:00Z",
+        "remediation": "A harness Feature is selected but not requested. See the harness guide for the exact edit. Read the guide aibox://guides/v1/harnesses for the steps."
+      },
+      {
+        "code": "harness.order_entry_disabled",
+        "severity": "info",
+        "status": "passed",
+        "message": "[ok] The check found no problem.",
+        "source": "layer:project",
+        "path": ".devcontainer/devcontainer.json",
+        "observedAt": "2026-12-13T12:00:00Z",
+        "remediation": "A harness is in the order with enabled false. See the harness guide for the exact edit. Read the guide aibox://guides/v1/harnesses for the steps."
+      },
+      {
+        "code": "harness.host_only_no_pane",
+        "severity": "info",
+        "status": "passed",
+        "message": "[ok] The check found no problem.",
+        "source": "layer:project",
+        "path": ".devcontainer/devcontainer.json",
+        "observedAt": "2026-12-13T12:00:00Z",
+        "remediation": "A host-only harness never has a pane. See the harness guide for the exact edit. Read the guide aibox://guides/v1/harnesses for the steps."
+      },
+      {
+        "code": "harness.version_unsupported",
+        "severity": "warning",
+        "status": "passed",
+        "message": "[ok] The check found no problem.",
+        "source": "layer:project",
+        "path": ".devcontainer/devcontainer.json",
+        "observedAt": "2026-12-13T12:00:00Z",
+        "remediation": "The harness version option is not the pinned version. See the harness guide for the exact edit. Read the guide aibox://guides/v1/harnesses for the steps."
+      },
+      {
+        "code": "harness.home_user_unknown",
+        "severity": "info",
+        "status": "passed",
+        "message": "[ok] The check found no problem.",
+        "source": "layer:project",
+        "path": ".devcontainer/devcontainer.json",
+        "observedAt": "2026-12-13T12:00:00Z",
+        "remediation": "The definition names no valid remote or container user. See the harness guide for the exact edit. Read the guide aibox://guides/v1/harnesses for the steps."
+      },
+      {
+        "code": "harness.home_not_persistent",
+        "severity": "warning",
+        "status": "failed",
+        "message": "[reported] The harness state reports home_not_persistent.",
+        "source": "layer:project",
+        "path": ".devcontainer/devcontainer.json#customizations.aibox.harnesses",
+        "observedAt": "2026-12-13T12:00:00Z",
+        "remediation": "No mount persists the home directory. See the harness guide for the exact edit. Read the guide aibox://guides/v1/harnesses for the steps."
+      },
+      {
+        "code": "harness.home_not_inspected",
+        "severity": "info",
+        "status": "passed",
+        "message": "[ok] The check found no problem.",
+        "source": "layer:project",
+        "path": ".devcontainer/devcontainer.json",
+        "observedAt": "2026-12-13T12:00:00Z",
+        "remediation": "The home mount cannot be read from a Compose definition. See the harness guide for the exact edit. Read the guide aibox://guides/v1/harnesses for the steps."
+      },
+      {
+        "code": "harness.home_read_only",
+        "severity": "warning",
+        "status": "passed",
+        "message": "[ok] The check found no problem.",
+        "source": "layer:project",
+        "path": ".devcontainer/devcontainer.json",
+        "observedAt": "2026-12-13T12:00:00Z",
+        "remediation": "The home mount is read-only. See the harness guide for the exact edit. Read the guide aibox://guides/v1/harnesses for the steps."
+      },
+      {
+        "code": "harness.sensitive_request_present",
+        "severity": "warning",
+        "status": "passed",
+        "message": "[ok] The check found no problem.",
+        "source": "layer:project",
+        "path": ".devcontainer/devcontainer.json",
+        "observedAt": "2026-12-13T12:00:00Z",
+        "remediation": "The definition asks for sensitive delivery. See the harness guide for the exact edit. Read the guide aibox://guides/v1/harnesses for the steps."
+      },
+      {
+        "code": "harness.binary_missing",
+        "severity": "warning",
+        "status": "passed",
+        "message": "[ok] The check found no problem.",
+        "source": "layer:project",
+        "path": ".devcontainer/devcontainer.json",
+        "observedAt": "2026-12-13T12:00:00Z",
+        "remediation": "A selected harness executable is absent. See the harness guide for the exact edit. Read the guide aibox://guides/v1/harnesses for the steps."
+      },
+      {
+        "code": "harness.binary_not_executable",
+        "severity": "warning",
+        "status": "passed",
+        "message": "[ok] The check found no problem.",
+        "source": "layer:project",
+        "path": ".devcontainer/devcontainer.json",
+        "observedAt": "2026-12-13T12:00:00Z",
+        "remediation": "A harness executable is not an executable regular file. See the harness guide for the exact edit. Read the guide aibox://guides/v1/harnesses for the steps."
+      },
+      {
+        "code": "harness.binary_version_mismatch",
+        "severity": "warning",
+        "status": "passed",
+        "message": "[ok] The check found no problem.",
+        "source": "layer:project",
+        "path": ".devcontainer/devcontainer.json",
+        "observedAt": "2026-12-13T12:00:00Z",
+        "remediation": "A harness reports a version other than its pin. See the harness guide for the exact edit. Read the guide aibox://guides/v1/harnesses for the steps."
+      },
+      {
+        "code": "harness.home_copy_present",
+        "severity": "info",
+        "status": "passed",
+        "message": "[ok] The check found no problem.",
+        "source": "layer:project",
+        "path": ".devcontainer/devcontainer.json",
+        "observedAt": "2026-12-13T12:00:00Z",
+        "remediation": "A file named like a harness executable exists in the home bin directory. See the harness guide for the exact edit. Read the guide aibox://guides/v1/harnesses for the steps."
+      },
+      {
+        "code": "harness.runtime_endpoint_visible",
+        "severity": "warning",
+        "status": "failed",
+        "message": "[reported] The harness state reports runtime_endpoint_visible.",
+        "source": "layer:project",
+        "path": ".devcontainer/devcontainer.json#customizations.aibox.harnesses",
+        "observedAt": "2026-12-13T12:00:00Z",
+        "remediation": "A container runtime endpoint is visible inside the workspace. See the harness guide for the exact edit. Read the guide aibox://guides/v1/harnesses for the steps."
+      },
+      {
+        "code": "workspace.markers",
+        "severity": "warning",
+        "status": "skipped",
+        "message": "[not_applicable] This check does not apply to the project.",
+        "source": "probe:fs",
+        "observedAt": "2026-12-13T12:00:00Z",
+        "remediation": "Rebuild the workspace so that the Feature markers appear, then run doctor again. Read the guide aibox://guides/v1/tmux-header for the steps."
+      },
+      {
+        "code": "workspace.refresh-pending",
+        "severity": "warning",
+        "status": "passed",
+        "message": "[ok] The check found no problem.",
+        "source": "probe:marker",
+        "observedAt": "2026-12-13T12:00:00Z",
+        "remediation": "Run `aibox refresh` inside the workspace to render the managed files. Read the guide aibox://guides/v1/tmux-header for the steps."
+      },
+      {
+        "code": "feature.installed",
+        "severity": "warning",
+        "status": "passed",
+        "message": "[ok] The check found no problem.",
+        "source": "probe:marker",
+        "observedAt": "2026-12-13T12:00:00Z",
+        "remediation": "Rebuild the workspace so that the selected Feature is installed. Read the guide aibox://guides/v1/tools for the steps."
+      },
+      {
+        "code": "diagnostics.resource-pressure",
+        "severity": "warning",
+        "status": "passed",
+        "message": "[ok] The check found no problem.",
+        "source": "layer:project",
+        "path": ".devcontainer/devcontainer.json",
+        "observedAt": "2026-12-13T12:00:00Z",
+        "remediation": "Stop the processes that use the named resource, or raise the threshold in customizations.aibox.diagnostics. Read the guide aibox://guides/v1/doctor for the steps."
+      }
+    ],
+    "complete": true
+  }
+}
