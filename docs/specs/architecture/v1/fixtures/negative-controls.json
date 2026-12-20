@@ -1,0 +1,379 @@
+{
+  "note": "Negative controls of scripts/spec/check-architecture.py --self-test. Each control edits a temporary copy of the sources and must make the named rules fail; the unchanged copy must pass.",
+  "controls": [
+    {
+      "id": "N01",
+      "what": "internal/contract imports internal/mcpserver (leaf package imports an adapter, and a cycle)",
+      "ops": [
+        {
+          "op": "write",
+          "path": "internal/contract/zz_planted.go",
+          "text": "package contract\n\nimport _ \"github.com/projectious-work/aibox/internal/mcpserver\"\n"
+        }
+      ],
+      "expect": [
+        "C03",
+        "C04"
+      ]
+    },
+    {
+      "id": "N02",
+      "what": "internal/usecase imports the MCP SDK",
+      "ops": [
+        {
+          "op": "write",
+          "path": "internal/usecase/zz_planted.go",
+          "text": "package usecase\n\nimport _ \"github.com/modelcontextprotocol/go-sdk/mcp\"\n"
+        }
+      ],
+      "expect": [
+        "C05",
+        "C14"
+      ]
+    },
+    {
+      "id": "N03",
+      "what": "cmd/aibox-tmux imports net/http (an undeclared network package)",
+      "ops": [
+        {
+          "op": "write",
+          "path": "cmd/aibox-tmux/zz_planted.go",
+          "text": "package main\n\nimport _ \"net/http\"\n"
+        }
+      ],
+      "expect": [
+        "C09"
+      ]
+    },
+    {
+      "id": "N04",
+      "what": "cmd/aibox-tmux imports internal/lifecycle (a container helper reaches the operator path)",
+      "ops": [
+        {
+          "op": "write",
+          "path": "cmd/aibox-tmux/zz_planted.go",
+          "text": "package main\n\nimport _ \"github.com/projectious-work/aibox/internal/lifecycle\"\n"
+        }
+      ],
+      "expect": [
+        "C03",
+        "C08",
+        "C10"
+      ]
+    },
+    {
+      "id": "N05",
+      "what": "internal/knowledge imports internal/output (a core package imports an adapter)",
+      "ops": [
+        {
+          "op": "write",
+          "path": "internal/knowledge/zz_planted.go",
+          "text": "package knowledge\n\nimport _ \"github.com/projectious-work/aibox/internal/output\"\n"
+        }
+      ],
+      "expect": [
+        "C03"
+      ]
+    },
+    {
+      "id": "N06",
+      "what": "a new package internal/zzplanted that the catalogue does not list",
+      "ops": [
+        {
+          "op": "write",
+          "path": "internal/zzplanted/zz.go",
+          "text": "package zzplanted\n"
+        }
+      ],
+      "expect": [
+        "C01"
+      ]
+    },
+    {
+      "id": "N07",
+      "what": "two machine interfaces claim the same member of one specification",
+      "ops": [
+        {
+          "op": "json-set",
+          "path": "docs/specs/architecture/v1/interfaces.json",
+          "pointer": [
+            "machineInterfaces",
+            1,
+            "evidence",
+            "key"
+          ],
+          "value": "cli"
+        }
+      ],
+      "expect": [
+        "C13"
+      ]
+    },
+    {
+      "id": "N08",
+      "what": "a Feature directory that no specification owns",
+      "ops": [
+        {
+          "op": "write",
+          "path": "features/src/zzplanted/zz/devcontainer-feature.json",
+          "text": "{}\n"
+        }
+      ],
+      "expect": [
+        "C12"
+      ]
+    },
+    {
+      "id": "N09",
+      "what": "an executable directory cmd/aibox-zzplanted that `executables` does not list",
+      "ops": [
+        {
+          "op": "write",
+          "path": "cmd/aibox-zzplanted/main.go",
+          "text": "package main\n\nfunc main() {}\n"
+        }
+      ],
+      "expect": [
+        "C01",
+        "C11"
+      ]
+    },
+    {
+      "id": "N10",
+      "what": "a source that starts a shell with -c outside the allowed file",
+      "ops": [
+        {
+          "op": "write",
+          "path": "internal/process/zz_planted.go",
+          "text": "package process\n\nvar _ = []string{\"sh\", \"-c\", \"echo\"}\n"
+        }
+      ],
+      "expect": [
+        "C10"
+      ]
+    },
+    {
+      "id": "N11",
+      "what": "a direct Go module in go.mod that `dependencies` does not list",
+      "ops": [
+        {
+          "op": "replace",
+          "path": "go.mod",
+          "old": "require (\n",
+          "new": "require (\n\texample.com/zzplanted v1.0.0\n"
+        }
+      ],
+      "expect": [
+        "C14"
+      ]
+    },
+    {
+      "id": "N12",
+      "what": "a container helper that names a container runtime socket",
+      "ops": [
+        {
+          "op": "write",
+          "path": "cmd/aibox-status/zz_planted.go",
+          "text": "package main\n\nvar _ = \"/var/run/docker.sock\"\n"
+        }
+      ],
+      "expect": [
+        "C10"
+      ]
+    },
+    {
+      "id": "N13",
+      "what": "a second specification declares the executable aibox-theme",
+      "ops": [
+        {
+          "op": "json-set",
+          "path": "docs/specs/terminal-workspace/v3/interfaces.json",
+          "pointer": [
+            "executables",
+            "aibox-theme"
+          ],
+          "value": {}
+        }
+      ],
+      "expect": [
+        "C11"
+      ]
+    },
+    {
+      "id": "N14",
+      "what": "internal/output imports a YAML module (against ADR-0003)",
+      "ops": [
+        {
+          "op": "write",
+          "path": "internal/output/zz_planted.go",
+          "text": "package output\n\nimport _ \"go.yaml.in/yaml/v3\"\n"
+        }
+      ],
+      "expect": [
+        "C14",
+        "C17"
+      ]
+    },
+    {
+      "id": "N15",
+      "what": "an adapter that can run another aibox binary",
+      "ops": [
+        {
+          "op": "write",
+          "path": "internal/mcpserver/zz_planted.go",
+          "text": "package mcpserver\n\nimport (\n\t\"os\"\n\t\"os/exec\"\n)\n\nvar _ = os.Executable\nvar _ = exec.Command\n"
+        }
+      ],
+      "expect": [
+        "C10"
+      ]
+    },
+    {
+      "id": "N16",
+      "what": "a state location whose owner is not a specification",
+      "ops": [
+        {
+          "op": "json-set",
+          "path": "docs/architecture/catalog.json",
+          "pointer": [
+            "state",
+            0,
+            "owner"
+          ],
+          "value": "no-such-spec"
+        }
+      ],
+      "expect": [
+        "C15"
+      ]
+    },
+    {
+      "id": "N17",
+      "what": "a maintainer architecture page that is missing",
+      "ops": [
+        {
+          "op": "delete",
+          "path": "docs-site/content/docs/architecture/risks.md"
+        }
+      ],
+      "expect": [
+        "C15"
+      ]
+    },
+    {
+      "id": "N18",
+      "what": "a catalogue network entry whose allowedBy names a requirement that the specification does not define",
+      "ops": [
+        {
+          "op": "json-set",
+          "path": "docs/architecture/catalog.json",
+          "pointer": [
+            "packages",
+            44,
+            "network",
+            0,
+            "allowedBy",
+            "id"
+          ],
+          "value": "TW-999"
+        }
+      ],
+      "expect": [
+        "C09"
+      ]
+    },
+    {
+      "id": "N19",
+      "what": "the catalogue lists mcpserver in mayImport of contract and the code imports it (the matrix still forbids it)",
+      "ops": [
+        {
+          "op": "json-set",
+          "path": "docs/architecture/catalog.json",
+          "pointer": [
+            "packages",
+            11,
+            "mayImport"
+          ],
+          "value": [
+            "internal/mcpserver"
+          ]
+        },
+        {
+          "op": "write",
+          "path": "internal/contract/zz_planted.go",
+          "text": "package contract\n\nimport _ \"github.com/projectious-work/aibox/internal/mcpserver\"\n"
+        }
+      ],
+      "expect": [
+        "C03"
+      ]
+    },
+    {
+      "id": "N20",
+      "what": "a host-effect exception whose allowedBy names a requirement that does not exist",
+      "ops": [
+        {
+          "op": "json-set",
+          "path": "docs/architecture/catalog.json",
+          "pointer": [
+            "hostEffects",
+            "shellDashC",
+            0,
+            "allowedBy",
+            "id"
+          ],
+          "value": "TW-999"
+        }
+      ],
+      "expect": [
+        "C10"
+      ]
+    },
+    {
+      "id": "N21",
+      "what": "a second specification declares the Feature workspace/terminal (two owners)",
+      "ops": [
+        {
+          "op": "json-set",
+          "path": "docs/specs/workspace-theme/v1/interfaces.json",
+          "pointer": [
+            "zzplanted"
+          ],
+          "value": {
+            "feature": "workspace/terminal"
+          }
+        }
+      ],
+      "expect": [
+        "C12"
+      ]
+    },
+    {
+      "id": "N22",
+      "what": "a new package that the catalogue lists with a role that the specification does not have",
+      "ops": [
+        {
+          "op": "write",
+          "path": "internal/zzplanted/zz.go",
+          "text": "package zzplanted\n"
+        },
+        {
+          "op": "json-set",
+          "path": "docs/architecture/catalog.json",
+          "pointer": [
+            "packages",
+            0
+          ],
+          "value": {
+            "path": "internal/zzplanted",
+            "role": "service",
+            "owns": "planted"
+          }
+        }
+      ],
+      "expect": [
+        "C01"
+      ]
+    }
+  ]
+}

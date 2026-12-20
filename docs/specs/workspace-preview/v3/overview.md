@@ -55,7 +55,7 @@ Offline journeys (J-PV-01 to J-PV-23) run in the gate image with fake tools and 
 
 ## Approval
 
-- **Version 3:** frozen 2026-12-20 for V1-13 under the owner's delegated approval (2026-12-04) after the independent verification round 2 (`reviews/v113-verify-r2.md`). The corrections are decisions of the integration owner, not answers of the owner (list in `CHANGES.md` and `SPEC.toml` `decisions`); the owner may veto. The owner answers of version 1 and the decision R1 stand unchanged.
+- **Version 3:** frozen 2026-12-20 for V1-13 under the owner's delegated approval (2026-12-04) after the independent verification round 2 (`reviews/v113-verify-r2.md`). The corrections are decisions of the integration owner, not answers of the owner (list in `CHANGES.md` and in the section Decisions); the owner may veto. The owner answers of version 1 and the decision R1 stand unchanged.
 
 - **Version 2:** frozen 2026-12-20 for V1-13 under the owner's delegated approval (2026-12-04) after the independent verification round 1 (`reviews/v113-verify-r1.md`). The corrections are decisions of the integration owner, not answers of the owner (list in `CHANGES.md` and `SPEC.toml` `decisions`); the owner may veto. Version 1's owner answers Q1 to Q15 and the decision R1 stand unchanged.
 

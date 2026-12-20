@@ -65,6 +65,8 @@ responsibility each one realizes.
 | [`internal/operation`](https://github.com/projectious-work/aibox/tree/main/internal/operation) | Exact-environment advisory lock, durable operation records, interruption classification | `internal/operation` |
 | [`internal/schematest`](https://github.com/projectious-work/aibox/tree/main/internal/schematest) | Test-only checker of documents against the frozen contract schemas | Test support |
 
+The contract for these rules (roles, the role-to-role import matrix, helper limits, owners) is the specification `architecture@v1` (`docs/specs/architecture/v1/` in the repository); this page explains it. The list of packages is the catalogue `docs/architecture/catalog.json`.
+
 Dependencies point inwards. `cmd/aibox` composes the graph; the two adapters
 call the use case; the use case returns `contract` values.
 
