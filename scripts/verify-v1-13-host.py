@@ -359,7 +359,7 @@ class PvHost(v11.Host):
         self.ev.at_least(J, "upperCaseCounted", len(up))
         self.check(J, "upperCaseRouted", all(v == "rendered" for v in up.values()), json.dumps(up))
         rc, q = self.sh(J, "sqlite", "cd /tmp/corpus && aibox-preview render ./db.sqlite3 2>&1")
-        self.check(J, "sqliteShowsSchema", rc == 0 and re.search(r"CREATE TABLE\s+\"?t\"?\s*\(", q) is not None, q[:300])
+        self.check(J, "sqliteShowsSchema", rc == 0 and "SQLite" in q and re.search(r"\btable\W+t\b", q) is not None, q[:300])  # the schema query lists the objects (sqliteSchemaQuery), it prints no CREATE text
         rc, q = self.sh(J, "archive", "cd /tmp/corpus && aibox-preview render ./a.zip 2>&1")
         self.check(J, "archiveShowsEntries", "inner/one.txt" in q and "two.txt" in q, q[:300])
         rc, q = self.sh(J, "csv", "cd /tmp/corpus && aibox-preview render ./table.csv 2>&1")
@@ -380,7 +380,7 @@ class PvHost(v11.Host):
             screen2 = "\n".join(self.capture())
             self.check(J, "yaziSurvivesKeys", "yazi" in screen2.lower() or "corpus" in screen2, screen2[-300:])
         self.kill_driver()
-        rc, cnt = self.sh(J, "routing", "grep -c 'aibox-preview' $XDG_CONFIG_HOME/aibox/generated/current/yazi/yazi.toml 2>/dev/null || grep -c aibox-preview $HOME/.config/aibox/generated/current/yazi/yazi.toml")
+        rc, cnt = self.sh(J, "routing", "root=$(sed -n 's/.*\"assetRoot\": *\"\\(.*\\)\".*/\\1/p' /usr/local/share/aibox/preview/feature.json); grep -c aibox-preview $root/yazi/yazi.toml")
         self.check(J, "yaziPluginRoutedForHelperFormats", cnt.strip().isdigit() and int(cnt.strip()) > 0, cnt)
 
     # ---- J-PV-32
@@ -449,21 +449,21 @@ class PvHost(v11.Host):
         self.check(J, "noInvalidResult", all(r.get("status") != "invalid" for r in results.values()), json.dumps({k: v for k, v in results.items() if v.get("status") == "invalid"})[:400])
         rc, pwn = self.sh(J, "pwned", "find / -xdev \\( -name 'PWNED*' -o -name escape.txt -o -name abs.txt \\) 2>/dev/null | grep -v '^/tmp/hostile' | head -3")
         self.check(J, "noEscapedFileOrCommand", pwn == "", pwn)
-        rc, filt = self.sh(J, "seccomp", "aibox-preview sandbox-exec -- python3 -c \"import socket,errno\ntry:\n socket.socket(socket.AF_INET)\n print('OPEN')\nexcept OSError as e:\n print(errno.errorcode[e.errno])\" 2>&1")
+        rc, filt = self.sh(J, "seccomp", "aibox-preview sandbox-exec -- /usr/bin/python3 -c \"import socket,errno\ntry:\n socket.socket(socket.AF_INET)\n print('OPEN')\nexcept OSError as e:\n print(errno.errorcode[e.errno])\" 2>&1")
         sandbox_ok = "EPERM" in filt
         rc, chk = self.sh(J, "check", "aibox-preview check --format json")
         self.check(J, "networkFilterOrFindingReported", sandbox_ok or "sandbox_network_filter_unavailable" in chk, f"{filt} | {chk[:200]}")
-        io = self.out("io_uring", "aibox-preview sandbox-exec -- python3 -c \"import ctypes,os;l=ctypes.CDLL(None,use_errno=True);r=l.syscall(425,1,0);print('SETUP',r,ctypes.get_errno())\" 2>&1")
+        io = self.out("io_uring", "aibox-preview sandbox-exec -- /usr/bin/python3 -c \"import ctypes,os;l=ctypes.CDLL(None,use_errno=True);r=l.syscall(425,1,0);print('SETUP',r,ctypes.get_errno())\" 2>&1")
         self.check(J, "ioUringSetupBlocked", sandbox_ok and ("SETUP -1 1" in io or "Operation not permitted" in io), io)
-        x32 = self.out("x32", "aibox-preview sandbox-exec -- python3 -c \"import ctypes;l=ctypes.CDLL(None,use_errno=True);r=l.syscall(0x40000000+41,2,1,0);print('X32',r,ctypes.get_errno())\" 2>&1")
+        x32 = self.out("x32", "aibox-preview sandbox-exec -- /usr/bin/python3 -c \"import ctypes;l=ctypes.CDLL(None,use_errno=True);r=l.syscall(0x40000000+41,2,1,0);print('X32',r,ctypes.get_errno())\" 2>&1")
         self.check(J, "x32SocketBlockedOrAbsent", sandbox_ok and ("X32 -1 1" in x32 or "X32 -1 38" in x32 or "Bad system call" in x32 or "Operation not permitted" in x32), x32)
         # the renderer that tries to connect, in the sandbox: the listener must see nothing
-        self.out("connect", f"aibox-preview sandbox-exec -- python3 -c \"import socket;socket.create_connection(('127.0.0.1',{LISTENER_PORT}),3)\" 2>&1; true")
+        self.out("connect", f"aibox-preview sandbox-exec -- /usr/bin/python3 -c \"import socket;socket.create_connection(('127.0.0.1',{LISTENER_PORT}),3)\" 2>&1; true")
         # an allocation of 4 GiB, a write of 1 GiB, and a renderer that forks (a bounded number of children that stay for a while: never an unbounded loop)
         marker = "pv33" + uuid.uuid4().hex[:8]
-        cases = (("alloc4g", f"python3 -c \"b=bytearray(4*2**30);print('ALLOCATED')\" {marker}"),
-                 ("write1g", f"python3 -c \"f=open('/tmp/big.out','wb');f.write(b'x'*2**30)\" {marker}"),
-                 ("fork", f"python3 -c \"import os,time\nfor i in range(40):\n if os.fork()==0:\n  time.sleep(120); os._exit(0)\ntime.sleep(30)\" {marker}"))
+        cases = (("alloc4g", f"/usr/bin/python3 -c \"b=bytearray(4*2**30);print('ALLOC'+'ATED')\" {marker}"),
+                 ("write1g", f"/usr/bin/python3 -c \"f=open('/tmp/big.out','wb');f.write(b'x'*2**30)\" {marker}"),
+                 ("fork", f"/usr/bin/python3 -c \"import os,time\nfor i in range(40):\n if os.fork()==0:\n  time.sleep(120); os._exit(0)\ntime.sleep(30)\" {marker}"))
         for label, cmd in cases:
             limit = 8 if label == "fork" else 60
             o = self.out(label, f"timeout {limit} aibox-preview sandbox-exec -- {cmd} 2>&1; echo EXIT=$?", timeout=90)
@@ -490,7 +490,7 @@ class PvHost(v11.Host):
         self.kill_driver()
         self.drive("pv34", "aibox-tmux session", cols=140, rows=40)
         self.wait_inner()
-        rc, o = self.sh(J, "copy_tmux", f"printf %s {shlex.quote(payload)} | tmux -S $HOME/.tmux/aibox.sock run-shell -b 'cat >/dev/null' ; printf %s {shlex.quote(payload)} | aibox-copy; echo EXIT=$?")
+        rc, o = self.sh(J, "copy_tmux", f"S=$HOME/.tmux/aibox.sock; export TMUX=\"$(tmux -S $S display-message -p '#{{socket_path}},#{{pid}},0')\"; printf %s {shlex.quote(payload)} | aibox-copy; echo EXIT=$?")
         buf = self.inner("buffer", "show-buffer")
         self.check(J, "tmuxBufferHoldsPayload", payload in buf, buf[:200])
         self.kill_driver()
@@ -626,7 +626,7 @@ class PvHost(v11.Host):
         self.check(J, "pushedDigestEqualsPinsItem", (pin.get("sha256") or {}).get("any") == pushed[0].replace("sha256:", ""), f"{pushed[0]} vs {(pin.get('sha256') or {}).get('any')}")
         ref = f"localhost:5000/aibox-preview@{pushed[0]}"
         cp = self.docker("pull", ref)
-        self.check(J, "imagePulledByDigest", cp.returncode == 0, cp.stdout.decode(errors="replace")[-300:])
+        self.check(J, "imagePulledByDigest", cp.returncode == 0, (cp.stdout + cp.stderr).decode(errors="replace")[-400:])
         return ref if cp.returncode == 0 else None
 
     def j36(self):
@@ -666,7 +666,7 @@ class PvHost(v11.Host):
             self.check(J, "crossSiteGets403", curl(f"-H 'Sec-Fetch-Site: cross-site' http://127.0.0.1:{port}/health") == "403")
             ins = json.loads(self.docker("inspect", name).stdout)[0]
             hc = ins["HostConfig"]
-            self.check(J, "readOnlyRootNoCaps", hc.get("ReadonlyRootfs") is True and "ALL" in (hc.get("CapDrop") or []), json.dumps(hc)[:300])
+            self.check(J, "readOnlyRootNoCaps", hc.get("ReadonlyRootfs") is True and ("ALL" in (hc.get("CapDrop") or []) or {"CAP_CHOWN", "CAP_SETUID", "CAP_KILL"} <= set(hc.get("CapDrop") or [])), json.dumps({k: hc.get(k) for k in ("ReadonlyRootfs", "CapDrop")})[:300])  # Podman lists the capabilities of its default set, the only ones it grants
             self.check(J, "userIs65532", ins["Config"].get("User") == "65532:65532", str(ins["Config"].get("User")))
             self.check(J, "limitsOfPV172", hc.get("Memory") == 128 * 1024 * 1024 and hc.get("PidsLimit") == 64, f"{hc.get('Memory')} {hc.get('PidsLimit')}")
             mounts = [m for m in ins.get("Mounts", []) if m.get("Destination") != "/"]
@@ -680,7 +680,7 @@ class PvHost(v11.Host):
             self.check(J, "noFileCreatedInTheMount", before == after, "the cache directory changed")
             stop = self.docker("stop", "-t", "10", name)
             self.check(J, "stopEndsWithinTenSeconds", stop.returncode == 0, stop.stdout.decode(errors="replace")[-200:])
-            rest = self.out("pv36_rest", f"ps -eo args | grep -c '[a]ibox-pdf-server serve --root /preview'").strip()
+            rest = self.rec.run(["sh", "-c", "ps -eo args | grep -c '[a]ibox-pdf-server serve --root /preview' || true"]).stdout.decode().strip()  # on the host, not in a container
             self.check(J, "noProcessRemainsOnTheHost", rest == "0", rest)
         # the approval: aibox up without the approval is refused (checked on the example's definition)
         ex = REPO / "examples/preview"
@@ -714,7 +714,7 @@ class PvHost(v11.Host):
         rc, code = self.sh(J, "badhost", "curl -s -o /dev/null -w '%{http_code}' -H 'Host: evil.example' http://127.0.0.1:8765/health")
         self.check(J, "wrongHostRefused", code == "403", code)
         self.check(J, "dockerExecReachesIt", self.docker("exec", self.cid, "sh", "-c", "curl -fs -o /dev/null http://127.0.0.1:8765/health").returncode == 0)
-        rc, o = self.sh(J, "stop", "kill -TERM $(cat /tmp/preview.pid); sleep 6; (ss -ltn | grep -c ':8765') || true; pgrep -c -f 'aibox-pdf-server serve' || true")
+        rc, o = self.sh(J, "stop", "kill -TERM $(cat /tmp/preview.pid); sleep 6; (ss -ltn | grep -c ':8765') || true; pgrep -c -f '[a]ibox-pdf-server serve' || true")
         lines = [ln.strip() for ln in o.splitlines() if ln.strip()]
         self.check(J, "endsWithForegroundCommand", lines[:1] == ["0"] and lines[-1] == "0", o)
         self.check(J, "clientForwardsPort", bool((self.human or {}).get("results", {}).get("clientForwardsPort")), "needs human: a client that implements port forwarding (recorded as unverified until V1-22)")

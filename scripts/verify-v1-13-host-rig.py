@@ -91,7 +91,16 @@ VARIANTS = {
 
 # What the stand-in packages cannot run: check id -> why (the check fails here only for want of the tool). A check outside this table that fails on the
 # real product fails the rig.
-GAP_CHECKS: dict[str, dict[str, str]] = {}
+GAP_CHECKS: dict[str, dict[str, str]] = {
+    "J-PV-36": {"browserShowsPdfAndReloads": "needs a human at a browser (recorded as unverified until V1-22)",
+                "answersOnLoopback": "rootless Podman in this environment does not publish ports (no usable port forwarder)", "otherAddressFound": "the rig host has no second address",
+                "wrongHostGets403": "same: the published port cannot be reached", "rebindingNameGets403": "same: the published port cannot be reached",
+                "crossSiteGets403": "same: the published port cannot be reached", "samePublishedPortFails": "same: nothing binds the published port",
+                "upWithoutApprovalRefused": "needs the real aibox CLI and a Dev Container engine, which the rig does not have"},
+    "J-PV-37": {"clientForwardsPort": "needs a client that implements port forwarding (recorded as unverified until V1-22)"},
+    "J-PV-31": {"videoAndAudioMade": "no ffmpeg in the stand-in packages", "everyFormatRendered": "no glow, bat or resvg: those formats end in the built-in fallback",
+                "upperCaseRouted": "no glow or bat: upper-case names end in the built-in fallback"},
+}
 # Debian packages that stand in for the catalog tool Features of a request (same programs where Debian has them)
 STAND_INS = {
     "preview/archive/all": ["p7zip-full", "chafa", "librsvg2-bin", "poppler-utils", "sqlite3"],
@@ -135,6 +144,12 @@ class RigHost(h13.PvHost):
                                "--security-opt", "no-new-privileges", "--memory", "128m", "--pids-limit", "64", "-v", f"{cache}:/preview:ro", "-p", f"127.0.0.1:{port}:8765", image,
                                "serve", "--root", "/preview", "--port", "8765", "--bind", "0.0.0.0")
         return super().sidecar_run(name, port, image, cache, extra=extra)
+
+    def docker(self, *a, **kw):
+        # Podman does not treat localhost as an insecure registry as Docker does: the test registry speaks plain HTTP
+        if a and a[0] == "pull":
+            a = ("pull", "--tls-verify=false", *a[1:])
+        return super().docker(*a, **kw)
 
     def sidecar_image(self, J):
         if not self.registry_started:
