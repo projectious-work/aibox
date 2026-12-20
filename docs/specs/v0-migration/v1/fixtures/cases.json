@@ -810,5 +810,261 @@
       "outcome": "any"
     },
     "note": "every configuration path of the v0 inventory with a type-shaped value; nothing may be reported as unknown"
+  },
+  "c33-version-release-line": {
+    "id": "c33-version-release-line",
+    "decisions": null,
+    "facts": {},
+    "journeys": [
+      "J-MG-20"
+    ],
+    "expect": {
+      "outcome": "succeeded",
+      "codes": [
+        "tool_version_mapped"
+      ]
+    },
+    "note": "R2-M3: a version that v1 does not list maps to the highest release of the same major and minor number, not to a newer line"
+  },
+  "c34-theme-family-keeps-mode": {
+    "id": "c34-theme-family-keeps-mode",
+    "decisions": null,
+    "facts": {},
+    "journeys": [
+      "J-MG-23"
+    ],
+    "expect": {
+      "outcome": "succeeded"
+    },
+    "note": "R2-M4: a name that is also a family is read as the family (as v0 does); the project's mode stays"
+  },
+  "c34b-theme-family-no-legacy-variant": {
+    "id": "c34b-theme-family-no-legacy-variant",
+    "decisions": null,
+    "facts": {},
+    "journeys": [
+      "J-MG-23"
+    ],
+    "expect": {
+      "outcome": "succeeded"
+    },
+    "note": "R2-M4: projectious is a family: no variant is invented"
+  },
+  "c34c-theme-concrete-name": {
+    "id": "c34c-theme-concrete-name",
+    "decisions": null,
+    "facts": {},
+    "journeys": [
+      "J-MG-23"
+    ],
+    "expect": {
+      "outcome": "succeeded"
+    },
+    "note": "R2-M4: a concrete legacy name still sets family, mode and variant"
+  },
+  "c35-continue-and-mistral": {
+    "id": "c35-continue-and-mistral",
+    "decisions": null,
+    "facts": {},
+    "journeys": [
+      "J-MG-04"
+    ],
+    "expect": {
+      "outcome": "succeeded",
+      "codes": [
+        "harness_mistral_manual"
+      ]
+    },
+    "note": "R2-M5: the v0 harness continue with a version converts (its tool is named cn); R2-m3: mistral is in neither order nor launch"
+  },
+  "b30-invalid-latex-engine": {
+    "id": "b30-invalid-latex-engine",
+    "decisions": null,
+    "facts": {},
+    "journeys": [
+      "J-MG-14"
+    ],
+    "expect": {
+      "outcome": "refused",
+      "codes": [
+        "invalid_value"
+      ]
+    },
+    "note": "R2-M6: the plan validates the whole customizations.aibox; an invalid value is a blocker of the preview, never a failure during apply"
+  },
+  "b31-invalid-user-name": {
+    "id": "b31-invalid-user-name",
+    "decisions": null,
+    "facts": {},
+    "journeys": [
+      "J-MG-14"
+    ],
+    "expect": {
+      "outcome": "refused",
+      "codes": [
+        "invalid_value"
+      ]
+    },
+    "note": "R2-m4: a user name outside [a-z_][a-z0-9_-]{0,31} is invalid_value"
+  },
+  "b32-invalid-user-name-in-snapshot": {
+    "id": "b32-invalid-user-name-in-snapshot",
+    "decisions": null,
+    "facts": {},
+    "journeys": [
+      "J-MG-08"
+    ],
+    "expect": {
+      "outcome": "refused",
+      "codes": [
+        "invalid_value"
+      ]
+    },
+    "note": "R2-m4: the same check for a snapshot"
+  },
+  "c36-credential-shapes": {
+    "id": "c36-credential-shapes",
+    "decisions": null,
+    "facts": {},
+    "journeys": [
+      "J-MG-15"
+    ],
+    "expect": {
+      "outcome": "succeeded",
+      "codes": [
+        "secret_not_written"
+      ]
+    },
+    "note": "R2-M2: the credential shapes of review r2 are named in the requirement, never written, and a host reference or a command substitution is not a credential"
+  },
+  "c37-private-values-never-versioned": {
+    "id": "c37-private-values-never-versioned",
+    "decisions": null,
+    "facts": {},
+    "journeys": [
+      "J-MG-06"
+    ],
+    "expect": {
+      "outcome": "succeeded"
+    },
+    "note": "R2-M2: a value from a private source reaches no versioned file whatever it looks like (the patterns do not decide it)"
+  },
+  "c38-gitignore-not-utf8": {
+    "id": "c38-gitignore-not-utf8",
+    "decisions": null,
+    "facts": {
+      "nonUtf8": [
+        ".gitignore"
+      ]
+    },
+    "journeys": [
+      "J-MG-18"
+    ],
+    "expect": {
+      "outcome": "succeeded",
+      "codes": [
+        "input_not_read"
+      ]
+    },
+    "note": "R2-M8: an optional input that is not valid UTF-8 is not read and nothing of it is changed (the byte is written by the checker)"
+  },
+  "c39-dockerfile-local-too-large": {
+    "id": "c39-dockerfile-local-too-large",
+    "decisions": null,
+    "facts": {
+      "sizes": {
+        ".devcontainer/Dockerfile.local": 3145728
+      }
+    },
+    "journeys": [
+      "J-MG-18"
+    ],
+    "expect": {
+      "outcome": "succeeded",
+      "codes": [
+        "input_not_read"
+      ]
+    },
+    "note": "R2-M8: an optional input larger than 1 MiB is not read; the size is injected"
+  },
+  "b33-snapshot-too-many-files": {
+    "id": "b33-snapshot-too-many-files",
+    "decisions": null,
+    "facts": {
+      "extraFiles": {
+        ".aibox-env/work/context": 4100
+      }
+    },
+    "journeys": [
+      "J-MG-19"
+    ],
+    "expect": {
+      "outcome": "refused",
+      "codes": [
+        "plan_too_large"
+      ]
+    },
+    "note": "R2-M8: a snapshot with more than 4096 files is plan_too_large, never cut silently (the files are written by the checker)"
+  },
+  "c40-retain-without-home": {
+    "id": "c40-retain-without-home",
+    "decisions": null,
+    "facts": {},
+    "journeys": [
+      "J-MG-12"
+    ],
+    "expect": {
+      "outcome": "succeeded",
+      "codes": [
+        "home_not_found"
+      ]
+    },
+    "note": "R2-m6: mode retain and no v0 home: an acknowledgement says that logins and history are lost; AIBOX_HOST_ROOT is not read (limit)"
+  },
+  "c41-mcp-env-reference-to-another-variable": {
+    "id": "c41-mcp-env-reference-to-another-variable",
+    "decisions": null,
+    "facts": {},
+    "journeys": [
+      "J-MG-06"
+    ],
+    "expect": {
+      "outcome": "succeeded",
+      "codes": [
+        "mcp_env_value_manual"
+      ]
+    },
+    "note": "R2-m2: a reference to another host variable loses the link and is reported; only a reference to the variable of the same name is kept"
+  },
+  "c42-gitignore-mode-kept": {
+    "id": "c42-gitignore-mode-kept",
+    "decisions": null,
+    "facts": {
+      "modes": {
+        ".gitignore": "0600"
+      }
+    },
+    "journeys": [
+      "J-MG-16"
+    ],
+    "expect": {
+      "outcome": "succeeded",
+      "codes": [
+        "gitignore_changed"
+      ]
+    },
+    "note": "R2-m5: a replaced file keeps its permission bits (the mode is set by the checker)"
+  },
+  "c43-command-substitution-is-no-credential": {
+    "id": "c43-command-substitution-is-no-credential",
+    "decisions": null,
+    "facts": {},
+    "journeys": [
+      "J-MG-15"
+    ],
+    "expect": {
+      "outcome": "succeeded"
+    },
+    "note": "R2-M2: a variable that is filled by a command substitution holds no credential; the file is kept whole"
   }
 }

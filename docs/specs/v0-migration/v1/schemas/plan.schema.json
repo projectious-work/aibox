@@ -186,7 +186,6 @@
       "additionalProperties": false,
       "required": [
         "directory",
-        "entries",
         "generated",
         "mode",
         "mounts",
@@ -221,14 +220,6 @@
         },
         "present": {
           "type": "boolean"
-        },
-        "entries": {
-          "type": "array",
-          "items": {
-            "type": "string",
-            "minLength": 1,
-            "maxLength": 4096
-          }
         },
         "sensitive": {
           "type": "array",
@@ -345,10 +336,8 @@
             }
           },
           "mode": {
-            "enum": [
-              "0644",
-              "0755"
-            ]
+            "type": "string",
+            "pattern": "^0[0-7]{3}$"
           },
           "before": {
             "anyOf": [
@@ -632,6 +621,7 @@
               "gitignore_changed",
               "harness_mistral_manual",
               "home_credentials_retained",
+              "home_not_found",
               "home_shadow",
               "input_not_read",
               "latex_preview_manual",
@@ -693,6 +683,7 @@
             "harness_install_false",
             "harness_mistral_manual",
             "home_credentials_retained",
+            "home_not_found",
             "home_shadow",
             "home_unsafe",
             "input_not_read",
@@ -1288,6 +1279,31 @@
               },
               "remediation": {
                 "const": "The retained home mounts private keys (read-only) and harness logins as v0 did; use mode new-home to end that."
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "code": {
+                "const": "home_not_found"
+              }
+            },
+            "required": [
+              "code"
+            ]
+          },
+          "then": {
+            "properties": {
+              "severity": {
+                "const": "warning"
+              },
+              "status": {
+                "const": "failed"
+              },
+              "remediation": {
+                "const": "No v0 home was found below the project; harness logins and history are lost with the container. Use mode new-home, or mount your home by hand."
               }
             }
           }

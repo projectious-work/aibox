@@ -52,12 +52,6 @@
     "target": "/home/dev",
     "user": "dev",
     "present": true,
-    "entries": [
-      ".bashrc",
-      ".claude.json",
-      ".config",
-      ".ssh"
-    ],
     "sensitive": [
       ".ssh",
       ".claude.json"
@@ -478,7 +472,7 @@
       "gitignore_changed",
       "home_credentials_retained"
     ],
-    "digest": "sha256:f0b6dfcc77f68fc09f8b44f3e1c879d77da51a6718c9b5c52244a93904cf321f"
+    "digest": "sha256:94fdf53b65808f9c217e14d4491c7fd0aa777fe06e112649fea766564faa8bfc"
   },
-  "planId": "mg-f0b6dfcc77f68fc09f8b"
+  "planId": "mg-94fdf53b65808f9c217e"
 }

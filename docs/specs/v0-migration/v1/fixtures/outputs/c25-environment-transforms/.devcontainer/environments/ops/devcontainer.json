@@ -41,8 +41,7 @@
     "aibox": {
       "schemaVersion": "1",
       "workspace": {
-        "theme": "nord",
-        "mode": "dark"
+        "theme": "nord"
       },
       "harnesses": {
         "order": [

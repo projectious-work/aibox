@@ -18,18 +18,18 @@
     "home retain .aibox-home -> /home/aibox",
     "coverage {\"converted\":3,\"dropped\":2,\"kept\":0,\"manual\":0}",
     "acknowledges backup_may_hold_private_data,gitignore_changed,home_credentials_retained",
-    "digest sha256:155653b4a156c74f19d0e944350d9c46184cecdd9232213c7164d14dfcd4e236",
-    "planId mg-155653b4a156c74f19d0",
+    "digest sha256:354a11b5e28bfbf949010fe124158d65fc5a84e21280b56095b920c36032180e",
+    "planId mg-354a11b5e28bfbf94901",
     "journal none"
   ],
   "target": {
     "scope": "operator",
     "workspaceRoot": "/ROOT"
   },
-  "inputDigest": "sha256:155653b4a156c74f19d0e944350d9c46184cecdd9232213c7164d14dfcd4e236",
+  "inputDigest": "sha256:354a11b5e28bfbf949010fe124158d65fc5a84e21280b56095b920c36032180e",
   "data": {
-    "planId": "mg-155653b4a156c74f19d0",
-    "manifest": "/STATE/aibox/migrations/mg-155653b4a156c74f19d0/manifest.json",
+    "planId": "mg-354a11b5e28bfbf94901",
+    "manifest": "/STATE/aibox/migrations/mg-354a11b5e28bfbf94901/manifest.json",
     "conflicts": [
       {
         "code": "unknown_key",

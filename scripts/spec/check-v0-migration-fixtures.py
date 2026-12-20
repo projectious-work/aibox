@@ -71,11 +71,11 @@ def schemas():
         "source": obj({"root": STR, "files": {"type": "array", "maxItems": 512, "items": obj({"path": STR, "kind": {"enum": ["file", "symlink", "special", "dir"]}, "size": {"type": "integer", "minimum": 0},
                                                                                      "sha256": {"anyOf": [SHA, {"type": "null"}]}, "digest": {"type": "string", "pattern": "^(structure:[0-9a-f]{32}|unread)$"}}, ["path", "kind"])}}),
         "decisions": obj({"home": obj({"mode": {"enum": ["retain", "new-home"]}}), "processkitFeature": {"type": ["string", "null"]}, "digest": SHA}),
-        "home": obj({"mode": {"enum": ["retain", "new-home"]}, "directory": {"enum": [".aibox-home", ".root"]}, "target": STR, "user": STR, "present": {"type": "boolean"}, "entries": {"type": "array", "items": STR},
+        "home": obj({"mode": {"enum": ["retain", "new-home"]}, "directory": {"enum": [".aibox-home", ".root"]}, "target": STR, "user": STR, "present": {"type": "boolean"},
                      "sensitive": {"type": "array", "items": STR}, "generated": {"type": "array", "items": obj({"path": STR, "state": {"enum": ["unmodified", "modified"]}})}, "shadow": {"type": "array", "items": STR},
                      "mounts": {"type": "array", "items": obj({"entry": STR, "readOnly": {"type": "boolean"}})}}),
         "outputs": {"type": "array", "maxItems": 256, "items": obj({"path": STR, "kind": {"enum": ["definition", "dockerfile", "starter", "recipe", "managed-entries", "gitignore"]}, "sha256": SHA, "action": {"enum": ["create", "replace", "unchanged", "blocked"]},
-                                                                  "rows": {"type": "array", "items": STR}, "mode": {"enum": ["0644", "0755"]}, "before": {"anyOf": [SHA, {"type": "null"}]}})},
+                                                                  "rows": {"type": "array", "items": STR}, "mode": {"type": "string", "pattern": "^0[0-7]{3}$"}, "before": {"anyOf": [SHA, {"type": "null"}]}})},
         "privateOutputs": {"type": "array", "items": obj({"path": STR, "sha256": SHA, "mode": {"const": "0600"}, "rows": {"type": "array", "items": STR}})},
         "environments": {"type": "array", "maxItems": 64, "items": obj({"name": STR, "safeName": STR, "current": {"type": "boolean"}, "stale": {"type": "boolean"}, "definition": STR, "snapshotFiles": {"type": "integer", "minimum": 0}})},
         "coverage": obj({"catalogRows": {"type": "integer"}, "presentRows": {"type": "integer"}, "byDisposition": obj({d: {"type": "integer", "minimum": 0} for d in K.DISPOSITIONS}),
@@ -141,8 +141,12 @@ def materialize(cid, base, files=None):
         p = root / rel
         p.parent.mkdir(parents=True, exist_ok=True)
         p.write_text(text)
+    C.materialize_extras(root, C.CASES[cid].get("facts", {}) if files is None else {})
     for p in [root, *root.rglob("*")]:
-        os.chmod(p, 0o755 if p.is_dir() else 0o644)
+        if p.is_dir():
+            os.chmod(p, 0o755)
+        elif not any(str(p.relative_to(root)) == rel for rel in (C.CASES[cid].get("facts", {}).get("modes", {}) if files is None else {})):
+            os.chmod(p, 0o644)
     return root
 
 
@@ -218,11 +222,11 @@ def exit_golden():
     D = "sha256:" + "0" * 64
     cases = {}
     plan_ok = {"planId": "mg-" + "0" * 20, "source": {"root": "/ROOT"}, "confirmation": {"digest": D}, "findings": []}
-    no_plan = ("not_a_v0_project", "unsupported_v0_version", "plan_not_found", "input_changed", "not_authorized", "operation_timeout", "operation_cancelled", "busy")
-    table = [("succeeded", None, None), ("no_change", None, None), ("refused", "migration_conflict", "incompatible"), ("refused", "recovery_required", "incompatible"), ("refused", "busy", "incompatible"),
-             ("failed", "not_a_v0_project", "invalid_input"), ("failed", "unsupported_v0_version", "incompatible"), ("failed", "plan_not_found", "invalid_input"), ("failed", "input_changed", "invalid_input"),
-             ("failed", "not_authorized", "denied"), ("failed", "no_space", "internal"), ("failed", "io_error", "internal"), ("partial", "io_error", "partial_failure"), ("failed", "postcondition_failed", "internal"),
-             ("timed_out", "operation_timeout", "timeout"), ("cancelled", "operation_cancelled", "cancelled")]
+    no_plan = ("invalid_input", "no_space", "not_a_v0_project", "unsupported_v0_version", "plan_not_found", "input_changed", "not_authorized", "operation_timeout", "operation_cancelled", "busy")
+    table = [("succeeded", None, None), ("no_change", None, None), ("refused", "migration_conflict", "incompatible"), ("refused", "recovery_required", "partial_failure"), ("refused", "busy", "internal"),
+             ("failed", "not_a_v0_project", "invalid_input"), ("failed", "unsupported_v0_version", "incompatible"), ("failed", "plan_not_found", "invalid_input"), ("refused", "input_changed", "invalid_input"),
+             ("refused", "not_authorized", "denied"), ("failed", "invalid_input", "invalid_input"), ("partial", "no_space", "internal"), ("partial", "operation_timeout", "timeout"), ("partial", "operation_cancelled", "interrupted"), ("failed", "no_space", "internal"), ("failed", "io_error", "internal"), ("partial", "io_error", "partial_failure"), ("failed", "postcondition_failed", "internal"),
+             ("timed_out", "operation_timeout", "timeout"), ("cancelled", "operation_cancelled", "interrupted")]
     for outcome, code, cat in table:
         env = R.envelope("migrate_apply", outcome, plan_ok if code not in no_plan else None, None if code is None else M.err(code, cat, "m", "inspect_operation"))
         cases[f"{outcome}:{code or 'ok'}"] = R.exit_class(env)
@@ -375,6 +379,269 @@ def scenarios():
         env_now = R.preview_result(R.plan(root, case))
         out["clock-independent-digest"] = {"planEqual": later == pre, "digestEqual": later["confirmation"]["digest"] == pre["confirmation"]["digest"], "envelopeTimeDiffers": env_later != env_now,
                                            "planHasNoTimeMember": "observedAt" not in json.dumps(pre), "excludedMembers": R.DIGEST_EXCLUDED}
+    out.update(r2_scenarios())
+    return out
+
+
+def tree_of(path):
+    """{relative path: sha256} of the regular files below `path` (links are listed by their target text); for comparisons that the project hash does not cover."""
+    out = {}
+    for p in sorted(Path(path).rglob("*")):
+        rel = p.relative_to(path).as_posix()
+        if p.is_symlink():
+            out[rel] = "L:" + os.readlink(p)
+        elif p.is_file():
+            out[rel] = R.sha(p.read_bytes())
+    return out
+
+
+def kept_files(state, pid):
+    """Every file below the `rolled-back` folders of a plan, as {relative path: text}."""
+    base = Path(state) / "migrations" / pid / "rolled-back"
+    return {p.relative_to(base).as_posix(): p.read_text() for p in sorted(base.rglob("*")) if p.is_file()} if base.is_dir() else {}
+
+
+def r2_scenarios():
+    """One permanent scenario for each finding of review r2 that a run can show (the finding is named in the key's comment)."""
+    out = {}
+    cid = "c01-minimal"
+    DEV = ".devcontainer/devcontainer.json"
+    # R2-B1: one read-only identity query of the engine; without an answer apply and rollback end before any effect, a preview does not need an engine
+    with sim_dir("r2-engine") as tmp:
+        root, state, case, pre = apply_plain(cid, tmp)
+        d, pid = pre["confirmation"]["digest"], pre["planId"]
+        down = {**case, "facts": {"engine": "unreachable"}}
+        before = R.tree_hash(root)
+        a, _ = M.apply_op(root, down, state, d)
+        a_unchanged = R.tree_hash(root) == before
+        pv = R.preview_result(R.plan(root, down, state))
+        stateless = not (state / "migrations").exists()
+        M.apply_op(root, case, state, d)
+        applied = R.tree_hash(root)
+        b, _ = M.rollback_op(root, state, pid, d, case=down)
+        out["engine-unreachable"] = {"apply": [a["outcome"], (a.get("error") or {}).get("code"), (a.get("error") or {}).get("category"), R.exit_class(a), a_unchanged], "applyCreatedNoState": stateless, "previewOutcome": pv["outcome"],
+                                     "rollback": [b["outcome"], (b.get("error") or {}).get("code"), R.exit_class(b), R.tree_hash(root) == applied]}
+    # R2-B2: a rollback that is interrupted and resumed never loses a kept file, names every kept file
+    with sim_dir("r2-rbkept") as tmp:
+        root, state, case, pre = apply_plain(cid, tmp)
+        d, pid = pre["confirmation"]["digest"], pre["planId"]
+        M.apply_op(root, case, state, d)
+        (root / DEV).write_text("EDIT-ONE\n")
+        os.chmod(root / DEV, 0o644)
+        full, fstate = Path(tmp) / "full", Path(tmp) / "fstate"
+        shutil.copytree(root, full)
+        shutil.copytree(state, fstate)
+        _, fr = M.rollback_op(full, fstate, pid, d)
+        n = fr.n
+        res = {"points": n, "editOneLost": 0, "editTwoLost": 0, "notSucceeded": 0, "keptNotNamed": 0, "editTwoWritten": 0}
+        for torn in (False, True):
+            for k in range(n):
+                w, st = Path(tmp) / f"w{int(torn)}-{k}", Path(tmp) / f"s{int(torn)}-{k}"
+                shutil.copytree(root, w)
+                shutil.copytree(state, st)
+                try:
+                    M.rollback_op(w, st, pid, d, crash_after=k, torn=torn)
+                except M.Crash:
+                    pass
+                wrote2 = not (w / DEV).exists()
+                if wrote2:
+                    (w / DEV).write_text("EDIT-TWO\n")
+                    os.chmod(w / DEV, 0o644)
+                    res["editTwoWritten"] += 1
+                env, _ = M.rollback_op(w, st, pid, d)
+                kept = "".join(kept_files(st, pid).values())
+                here = "".join(p.read_text() for p in w.rglob("*") if p.is_file())
+                if env["outcome"] != "succeeded":
+                    res["notSucceeded"] += 1
+                if "EDIT-ONE" not in kept:
+                    res["editOneLost"] += 1
+                if wrote2 and "EDIT-TWO" not in kept + here:
+                    res["editTwoLost"] += 1
+                recs = [r for r in R.read_journal(st / "migrations" / pid / "journal.jsonl")[0] if r["event"] == "rb_kept"]
+                named = [e.split(" ", 3)[3] for e in env.get("evidence", []) if e.startswith("kept ")]
+                if sorted(named) != sorted(r["to"] for r in recs) or {c["path"] for c in env["data"]["conflicts"]} != {r["path"] for r in recs}:
+                    res["keptNotNamed"] += 1
+                shutil.rmtree(w, ignore_errors=True)
+                shutil.rmtree(st, ignore_errors=True)
+        out["rollback-interrupted-keeps-every-edit"] = res
+    with sim_dir("r2-userfile") as tmp:  # a user file that appears at a path that the migration would create and stops the apply stays after a rollback
+        root, state, case, pre = apply_plain(cid, tmp)
+        d, pid = pre["confirmation"]["digest"], pre["planId"]
+        target = root / ".devcontainer/install-tools.sh"
+
+        def hook(path):
+            if path == ".devcontainer/install-tools.sh" and not target.exists():
+                target.write_text("USER-FILE\n")
+                os.chmod(target, 0o644)
+        env, _ = M.apply_op(root, case, state, d, hook=hook)
+        rb, _ = M.rollback_op(root, state, pid, d)
+        out["rollback-leaves-the-users-file"] = {"apply": [env["outcome"], (env.get("error") or {}).get("code")], "rollback": rb["outcome"], "userFileStays": target.is_file() and target.read_text() == "USER-FILE\n",
+                                                 "keptNothingOfIt": not any("USER-FILE" in v for v in kept_files(state, pid).values())}
+    # R2-B3: nothing is read, renamed, linked or removed through a linked parent directory, in apply and in rollback
+    with sim_dir("r2-linked-rollback") as tmp:
+        root, state, case, pre = apply_plain(cid, tmp)
+        d, pid = pre["confirmation"]["digest"], pre["planId"]
+        M.apply_op(root, case, state, d)
+        outside = Path(tmp) / "outside"
+        os.rename(root / ".devcontainer", outside)
+        os.symlink(outside, root / ".devcontainer")
+        snap = tree_of(outside)
+        rb, _ = M.rollback_op(root, state, pid, d)
+        out["rollback-through-linked-parent"] = {"outcome": rb["outcome"], "error": (rb.get("error") or {}).get("code"), "exit": R.exit_class(rb), "outsideUnchanged": tree_of(outside) == snap, "linkStays": (root / ".devcontainer").is_symlink()}
+    with sim_dir("r2-linked-apply") as tmp:
+        root, state, case, pre = apply_plain(cid, tmp)
+        d, pid = pre["confirmation"]["digest"], pre["planId"]
+        outside = Path(tmp) / "outside"
+        swaps = []
+
+        def hook(path):
+            if path == ".devcontainer/install-tools.sh" and not swaps:
+                os.rename(root / ".devcontainer", outside)
+                os.symlink(outside, root / ".devcontainer")
+                swaps.append(tree_of(outside))
+        env, _ = M.apply_op(root, case, state, d, hook=hook)
+        out["apply-through-linked-parent"] = {"outcome": env["outcome"], "error": (env.get("error") or {}).get("code"), "exit": R.exit_class(env), "finding": sorted({f["code"] for f in env.get("data", {}).get("conflicts", [])}), "outsideUnchanged": bool(swaps) and tree_of(outside) == swaps[0]}
+    # R2-B4: only a journal of the same project counts; a journal without a manifest has changed nothing
+    with sim_dir("r2-other-project") as tmp:
+        root, state, case, pre = apply_plain(cid, tmp)
+        d, pid = pre["confirmation"]["digest"], pre["planId"]
+        try:
+            M.apply_op(root, case, state, d, crash_after=12)
+        except M.Crash:
+            pass
+        other = root.parent / "other"
+        shutil.copytree(root, other)
+        ocase = {**case, "root": "/OTHER"}
+        same = R.preview_result(R.plan(root, case, state))
+        (root / "aibox.toml").write_text((root / "aibox.toml").read_text().replace('"minimal"', '"renamed"'))  # another plan of the same project meets the open journal
+        own = R.preview_result(R.plan(root, case, state))
+        pv = R.plan(other, ocase, state)
+        oenv = R.preview_result(pv)
+        oapply, _ = M.apply_op(other, ocase, state, pv["plan"]["confirmation"]["digest"])
+        out["journal-of-another-project"] = {"samePlanPreview": same["outcome"], "ownOtherPlanPreview": [own["outcome"], own["error"]["code"]], "otherPreview": oenv["outcome"], "otherBlocker": "migration_in_progress" in [f["code"] for f in pv["plan"]["findings"]], "otherApply": oapply["outcome"]}
+    res = {}
+    for k in (1, 2, 3):
+        with sim_dir(f"r2-no-manifest-{k}") as tmp:
+            root, state, case, pre = apply_plain(cid, tmp)
+            try:
+                M.apply_op(root, case, state, pre["confirmation"]["digest"], crash_after=k)
+            except M.Crash:
+                pass
+            has_manifest = (state / "migrations" / pre["planId"] / "manifest.json").is_file()
+            (root / "aibox.toml").write_text((root / "aibox.toml").read_text().replace('"minimal"', '"renamed"'))
+            res2 = R.plan(root, case, state)
+            env = R.preview_result(res2)
+            ap, _ = M.apply_op(root, case, state, res2["plan"]["confirmation"]["digest"])
+            rb, _ = M.rollback_op(root, state, pre["planId"], pre["confirmation"]["digest"])
+            res[str(k)] = {"manifestExists": has_manifest, "newPreview": env["outcome"], "newApply": ap["outcome"], "oldRollback": [rb["outcome"], rb.get("error", {}).get("code")]}
+    out["journal-without-manifest"] = res
+    # R2-M6: a file that is edited after its own activation, while later outputs are activated, stops the apply with migration_conflict
+    with sim_dir("r2-late-edit") as tmp:
+        root, state, case, pre = apply_plain(cid, tmp)
+        d, pid = pre["confirmation"]["digest"], pre["planId"]
+        outs = [o["path"] for o in pre["outputs"] if o["action"] in ("create", "replace")]
+        first, last = outs[0], outs[-1]
+        edits = []
+
+        def hook(path):
+            if path == last and not edits:
+                (root / first).write_text("// edited after its activation\n")
+                os.chmod(root / first, 0o644)
+                edits.append(1)
+        env, _ = M.apply_op(root, case, state, d, hook=hook)
+        out["edit-of-an-activated-output"] = {"outcome": env["outcome"], "error": (env.get("error") or {}).get("code"), "exit": R.exit_class(env), "finding": sorted({f["code"] for f in env.get("data", {}).get("conflicts", [])}),
+                                              "editSurvives": (root / first).read_text() == "// edited after its activation\n", "journal": R.journal_state(state, pid)}
+    with sim_dir("r2-invalid") as tmp:  # an invalid value is a blocker of the plan, so the apply refuses before any effect
+        root = materialize("b30-invalid-latex-engine", tmp)
+        state = Path(tmp) / "state"
+        case = case_input(C.CASES["b30-invalid-latex-engine"])
+        pl = R.plan(root, case, state)["plan"]
+        before = R.tree_hash(root)
+        env, _ = M.apply_op(root, case, state, pl["confirmation"]["digest"])
+        out["invalid-value-stops-the-plan"] = {"blockers": sorted({f["code"] for f in pl["findings"] if R.klass(f) == "blocker"}), "apply": [env["outcome"], (env.get("error") or {}).get("code"), R.exit_class(env)],
+                                               "treeUnchanged": R.tree_hash(root) == before, "stateCreated": (state / "migrations").exists()}
+    # R2-M7: the plan does not depend on the names in the old home
+    with sim_dir("r2-home-names") as tmp:
+        root, state, case, pre = apply_plain(cid, tmp)
+        d = pre["confirmation"]["digest"]
+        (root / ".aibox-home/.lesshst").write_text("history\n")
+        os.chmod(root / ".aibox-home/.lesshst", 0o644)
+        with open(os.path.join(os.fsencode(str(root)), b".aibox-home", b"bad\xff"), "wb") as fh:
+            fh.write(b"x")
+        digest_now = R.plan(root, case)["plan"]["confirmation"]["digest"]
+        env, _ = M.apply_op(root, case, state, d)
+        out["home-names-are-not-in-the-plan"] = {"planHasEntries": "entries" in pre["home"], "apply": [env["outcome"], R.exit_class(env)], "digestStable": digest_now == d}
+    # R2-M9: the tail of a journal
+    res = {}
+    for name, tail in (("two damaged lines", b"37 deadbeef {\"seq\":\n9 00000000 {\"a\":1}\n"), ("zero bytes", b"\0\0\0\0"), ("half a line", b"12 1234")):
+        with sim_dir("r2-tail") as tmp:
+            root, state, case, pre = apply_plain(cid, tmp)
+            d, pid = pre["confirmation"]["digest"], pre["planId"]
+            try:
+                M.apply_op(root, case, state, d, crash_after=12)
+            except M.Crash:
+                pass
+            j = state / "migrations" / pid / "journal.jsonl"
+            j.write_bytes(j.read_bytes() + tail)
+            env, _ = M.apply_op(root, case, state, d)
+            recs, good, damaged = R.read_journal(j)
+            res[name] = {"outcome": env["outcome"], "journalValid": not damaged and good == j.stat().st_size, "seqContinuous": [r["seq"] for r in recs] == list(range(1, len(recs) + 1))}
+    out["journal-tail"] = res
+    # R2-M10: a new file is created by a no-replace rename, else by a hard link, else the apply stops before the first change
+    res = {}
+    for name, caps in (("rename", ["rename_noreplace"]), ("link", ["link"]), ("both", ["rename_noreplace", "link"]), ("neither", [])):
+        with sim_dir("r2-create") as tmp:
+            root, state, case, pre = apply_plain(cid, tmp)
+            d, pid = pre["confirmation"]["digest"], pre["planId"]
+            cc = {**case, "facts": {"create": caps}}
+            before = R.tree_hash(root)
+            env, run = M.apply_op(root, cc, state, d)
+            r = {"outcome": env["outcome"], "error": (env.get("error") or {}).get("code"), "exit": R.exit_class(env), "effects": run.n if run else 0}
+            if env["outcome"] == "succeeded":
+                rb, _ = M.rollback_op(root, state, pid, d, case=cc)
+                r["rollbackRestores"] = [rb["outcome"], R.tree_hash(root) == before]
+            else:
+                r["treeUnchanged"] = R.tree_hash(root) == before
+                r["stateCreated"] = (state / "migrations").exists()
+            res[name] = r
+    out["create-without-replace"] = res
+    with sim_dir("r2-link-crash") as tmp:  # with only the hard link available, every interruption point still resumes to the same tree
+        root, state, case, pre = apply_plain(cid, tmp)
+        d = pre["confirmation"]["digest"]
+        lc = {**case, "facts": {"create": ["link"]}}
+        full = Path(tmp) / "full"
+        shutil.copytree(root, full)
+        _, run = M.apply_op(full, lc, Path(tmp) / "fs", d)
+        bad = 0
+        for k in range(run.n):
+            w, st = Path(tmp) / f"w{k}", Path(tmp) / f"s{k}"
+            shutil.copytree(root, w)
+            try:
+                M.apply_op(w, lc, st, d, crash_after=k, torn=bool(k % 2))
+            except M.Crash:
+                pass
+            env, _ = M.apply_op(w, lc, st, d)
+            if env["outcome"] != "succeeded" or R.tree_hash(w) != R.tree_hash(full):
+                bad += 1
+            shutil.rmtree(w, ignore_errors=True)
+        out["link-only-interruptions"] = {"points": run.n, "differ": bad}
+    # R2-m1: a project with private outputs is migrated once
+    with sim_dir("r2-private-once") as tmp:
+        root, state, case, pre = apply_plain("c05-local-overrides", tmp)
+        d = pre["confirmation"]["digest"]
+        M.apply_op(root, case, state, d)
+        t = R.tree_hash(root)
+        again, _ = M.apply_op(root, case, state, d)
+        out["private-outputs-migrate-once"] = {"repeat": [again["outcome"], R.exit_class(again)], "treeUnchanged": R.tree_hash(root) == t, "migrations": len(list((state / "migrations").glob("mg-*"))), "privateOutputs": len(pre["privateOutputs"])}
+    # R2-m5: a replaced file keeps its permission bits, and the rollback restores them
+    with sim_dir("r2-mode") as tmp:
+        root, state, case, pre = apply_plain("c42-gitignore-mode-kept", tmp)
+        d, pid = pre["confirmation"]["digest"], pre["planId"]
+        before = R.tree_hash(root)
+        M.apply_op(root, case, state, d)
+        mode = (root / ".gitignore").stat().st_mode & 0o777
+        rb, _ = M.rollback_op(root, state, pid, d)
+        out["replaced-file-keeps-its-mode"] = {"planMode": next(o["mode"] for o in pre["outputs"] if o["path"] == ".gitignore"), "afterApply": oct(mode), "rollback": [rb["outcome"], R.tree_hash(root) == before, oct((root / ".gitignore").stat().st_mode & 0o777)]}
     return out
 
 
@@ -518,6 +785,36 @@ def hand():
         ("c32-repo-aibox", "this repository's own aibox.toml converts without a blocker and keeps its audio setting as recipe",
          lambda r: r["plan"]["counts"]["blockers"] == 0 and ".devcontainer/audio/asound.conf" in r["_texts"]),
         ("c18-home-absent", "no home: no home mount and no refusal", lambda r: r["plan"]["counts"]["blockers"] == 0 and not any(".aibox-home" in m for m in jd(r)["mounts"])),
+        ("c33-version-release-line", "R2-M3: a version maps to the highest release of the same major.minor line (go 1.26.3 -> 1.26.6, rustc 1.96.0 -> 1.96.1, python 3.13.2 -> 3.13.15), never to a newer line",
+         lambda r: {k.rsplit("/aibox-features/", 1)[1]: v.get("version") for k, v in jd(r)["features"].items() if k.rsplit("/aibox-features/", 1)[1] in ("go/go:1", "rust/rustc:1", "python/python:1")}
+         == {"go/go:1": "1.26.6", "rust/rustc:1": "1.96.1", "python/python:1": "3.13.15"}),
+        ("c34-theme-family-keeps-mode", "R2-M4: tokyo-night is read as the family and the project's mode light stays", lambda r: jd(r)["customizations"]["aibox"]["workspace"] == {"theme": "tokyo-night", "mode": "light"}),
+        ("c34b-theme-family-no-legacy-variant", "R2-M4: projectious keeps mode auto and gets no variant", lambda r: jd(r)["customizations"]["aibox"]["workspace"] == {"theme": "projectious", "mode": "auto"}),
+        ("c34c-theme-concrete-name", "R2-M4: a concrete legacy name gives family, mode and variant of the catalogue", lambda r: jd(r)["customizations"]["aibox"]["workspace"] == {"theme": "gruvbox", "mode": "dark"}),
+        ("c30-real-init-minimal", "R2-M4: the real init (theme nord, mode auto) keeps mode auto when it is written", lambda r: jd(r)["customizations"]["aibox"].get("workspace", {}).get("mode", "auto") == "auto"),
+        ("c35-continue-and-mistral", "R2-M5: harness continue with a version gives the Feature with that version (tool cn); R2-m3: mistral is in neither order nor launch",
+         lambda r: any(k.endswith("/ai/continue:1") for k in jd(r)["features"]) and jd(r)["customizations"]["aibox"]["harnesses"] == {"order": ["continue"], "launch": {"continue": {"enabled": True}}}
+         and not any(f["code"] == "unknown_key" for f in r["plan"]["findings"])),
+        ("c36-credential-shapes", "R2-M2: every credential shape is omitted and reported by place; the reference ${HOST_TOKEN}, the author name and one harmless server stay",
+         lambda r: not any(x in t for x in ("canary", "CANARY", "hf_A1b2", "npm_A1b2", "AIza", "ASIA", "eyJ", "tok0123456789abcdef", "Bearer", "plainpw") for t in r["_texts"].values())
+         and jd(r)["containerEnv"] == {"GIT_AUTHOR_NAME": "Example Author", "REF_TOKEN": "${localEnv:HOST_TOKEN}"}
+         and [m["name"] for m in json.loads(r["_texts"][".devcontainer/aibox-migration/managed-entries.json"])["mcpServers"]] == ["ok"]
+         and {f["path"] for f in r["plan"]["findings"] if f["code"] == "secret_not_written"} >= {"container.environment.DB_PASS", "container.environment.MYSQL_PWD", "container.environment.OPENAI_KEY", "container.environment.ENCRYPTION_KEY",
+                                                                                              "container.lifecycle.post_create_command", "container.paths.dockerfile_local"} | {f"mcp.servers.{x}" for x in "abcdefghi"}
+         and "REF_TOKEN" not in " ".join(f["path"] for f in r["plan"]["findings"] if f["code"] == "secret_not_written")),
+        ("c43-command-substitution-is-no-credential", "R2-M2: token=$(cat ...) is no credential: Dockerfile.local is kept whole",
+         lambda r: "token=$(cat /run/secrets/tok)" in r["_texts"][".devcontainer/Dockerfile"] and "secret_not_written" not in codes_of(r["plan"])),
+        ("c37-private-values-never-versioned", "R2-M2: values of private sources that look like nothing reach no versioned output and not the plan; the private files are separate outputs",
+         lambda r: not any(c in t for c in (C.CANARY_PLAIN, C.CANARY_PLAIN2) for t in list(r["_texts"].values()) + [json.dumps(r["plan"])]) and sorted(r["_private"]) == ["private/local-mounts.json", "private/managed-entries.local.json"]),
+        ("c38-gitignore-not-utf8", "R2-M8: a .gitignore that is not valid UTF-8 is not read: it is no output and it is reported", lambda r: ".gitignore" not in {o["path"] for o in r["plan"]["outputs"]} and "input_not_read" in codes_of(r["plan"])),
+        ("c39-dockerfile-local-too-large", "R2-M8: a Dockerfile.local over 1 MiB is not read: the Dockerfile is the Template's", lambda r: r["_texts"][".devcontainer/Dockerfile"] == TEMPLATE_DOCKERFILE and "input_not_read" in codes_of(r["plan"])),
+        ("c40-retain-without-home", "R2-m6: mode retain without a home mounts nothing and says so", lambda r: jd(r)["mounts"] == [] and "home_not_found" in codes_of(r["plan"]) and "home_not_found" in r["plan"]["confirmation"]["acknowledges"]),
+        ("c18-home-absent", "R2-m6: the acknowledgement home_not_found also appears here", lambda r: "home_not_found" in codes_of(r["plan"])),
+        ("c41-mcp-env-reference-to-another-variable", "R2-m2: only a reference to the variable of the same name is kept; ${GH_PAT} for GITHUB_TOKEN and a literal are reported",
+         lambda r: {f["path"] for f in r["plan"]["findings"] if f["code"] == "mcp_env_value_manual"} == {"mcp.servers.gh.env"}
+         and "GH_PAT" not in r["_texts"][".devcontainer/aibox-migration/managed-entries.json"] and "literal-0028" not in r["_texts"][".devcontainer/aibox-migration/managed-entries.json"]),
+        ("c42-gitignore-mode-kept", "R2-m5: the plan records the permission bits of the replaced file", lambda r: {o["path"]: o["mode"] for o in r["plan"]["outputs"]}[".gitignore"] == "0600"),
+        ("b31-invalid-user-name", "R2-m4: a user name with a space is invalid_value", lambda r: "invalid_value" in {f["code"] for f in r["plan"]["findings"] if R.klass(f) == "blocker"}),
         ("c12-home-new", "new-home: one named volume for the whole home and no bind of the old one",
          lambda r: jd(r)["mounts"] == ["source=aibox-home-${devcontainerId},target=/home/aibox,type=volume"]),
     ]
@@ -613,7 +910,7 @@ def check_scenarios(want):
     for key, s in sc.items():
         if not key.startswith("sequence/"):
             continue
-        if s["wrongDigest"] != ["failed", "input_changed", 2] or s["apply"] != ["succeeded", 0, True] or s["repeat"] != ["no_change", 0, True] or s["reapply"] != ["succeeded", True]:
+        if s["wrongDigest"] != ["refused", "input_changed", 2] or s["apply"] != ["succeeded", 0, True] or s["repeat"] != ["no_change", 0, True] or s["reapply"] != ["succeeded", True]:
             fail(f"{key}: apply or the repeat run is wrong")
         if s["rollback"][:2] != ["succeeded", True] or not s["rollback"][2] or s["repeatRollback"] != "no_change":
             fail(f"{key}: rollback is not exact: {s['rollback']}")
@@ -630,7 +927,7 @@ def check_scenarios(want):
         fail(f"a file edited directly before its rename must stop the apply and survive: {b}")
     if not sc["user-files-with-our-looking-names"]["allUntouched"]:
         fail("user files named like temporary files were touched")
-    if sc["lock"]["apply"] != ["refused", "busy", 4] or sc["foreign-open-journal"]["error"] != "recovery_required" or sc["foreign-open-journal"]["exit"] != 6 or sc["damaged-journal"]["error"] != "recovery_required":
+    if sc["lock"]["apply"] != ["refused", "busy", 5] or sc["foreign-open-journal"]["error"] != "recovery_required" or sc["foreign-open-journal"]["exit"] != 6 or sc["damaged-journal"]["error"] != "recovery_required":
         fail(f"lock, foreign journal or damaged journal: {sc['lock']} {sc['foreign-open-journal']} {sc['damaged-journal']}")
     n = sc["no-space-before-first-change"]
     if n["outcome"] != "failed" or n["error"] != "no_space" or not n["treeUnchanged"] or n["stateCreated"]:
@@ -638,6 +935,58 @@ def check_scenarios(want):
     io = sc["io-error-during-apply"]
     if io["outcome"] not in ("partial", "failed") or io["resumeOutcome"] != "succeeded" or not io["resumeEqualsUninterrupted"]:
         fail(f"an I/O error during the apply: {io}")
+    r2 = {k: sc.get(k) for k in ("engine-unreachable", "rollback-interrupted-keeps-every-edit", "rollback-leaves-the-users-file", "rollback-through-linked-parent", "apply-through-linked-parent", "journal-of-another-project",
+                                 "journal-without-manifest", "edit-of-an-activated-output", "invalid-value-stops-the-plan", "home-names-are-not-in-the-plan", "journal-tail", "create-without-replace", "link-only-interruptions",
+                                 "private-outputs-migrate-once", "replaced-file-keeps-its-mode")}
+    if None in r2.values():
+        fail("a scenario of review r2 is missing")
+        return
+    g = r2["engine-unreachable"]
+    if g["apply"] != ["failed", "dependency_missing", "missing_dependency", 4, True] or not g["applyCreatedNoState"] or g["previewOutcome"] != "succeeded" or g["rollback"] != ["failed", "dependency_missing", 4, True]:
+        fail(f"R2-B1: without an engine apply and rollback end before any effect and a preview works: {g}")
+    g = r2["rollback-interrupted-keeps-every-edit"]
+    if g["points"] < 20 or g["editOneLost"] or g["editTwoLost"] or g["notSucceeded"] or g["keptNotNamed"] or not g["editTwoWritten"]:
+        fail(f"R2-B2: an interrupted and resumed rollback lost or hid a kept file: {g}")
+    g = r2["rollback-leaves-the-users-file"]
+    if g["apply"] != ["refused", "migration_conflict"] or g["rollback"] != "succeeded" or not g["userFileStays"] or not g["keptNothingOfIt"]:
+        fail(f"R2-B2: a file that the migration never wrote must stay: {g}")
+    g = r2["rollback-through-linked-parent"]
+    if [g["outcome"], g["error"], g["exit"]] != ["refused", "migration_conflict", 6] or not g["outsideUnchanged"] or not g["linkStays"]:
+        fail(f"R2-B3: the rollback went through a linked parent: {g}")
+    g = r2["apply-through-linked-parent"]
+    if [g["outcome"], g["error"], g["exit"], g["finding"]] != ["refused", "migration_conflict", 6, ["changed_during_apply"]] or not g["outsideUnchanged"]:
+        fail(f"R2-B3: the apply went through a linked parent: {g}")
+    g = r2["journal-of-another-project"]
+    if g["samePlanPreview"] != "succeeded" or g["ownOtherPlanPreview"] != ["refused", "recovery_required"] or g["otherPreview"] != "succeeded" or g["otherBlocker"] or g["otherApply"] != "succeeded":
+        fail(f"R2-B4: only a journal of the same project counts: {g}")
+    for k, g in r2["journal-without-manifest"].items():
+        if g != {"manifestExists": False, "newPreview": "succeeded", "newApply": "succeeded", "oldRollback": ["failed", "plan_not_found"]}:
+            fail(f"R2-B4: a journal without a manifest blocks the project after {k} effects: {g}")
+    g = r2["edit-of-an-activated-output"]
+    if [g["outcome"], g["error"], g["exit"], g["finding"], g["editSurvives"], g["journal"]] != ["refused", "migration_conflict", 6, ["changed_during_apply"], True, "in_progress"]:
+        fail(f"R2-M6: an edit of an activated output must stop the apply: {g}")
+    g = r2["invalid-value-stops-the-plan"]
+    if g != {"blockers": ["invalid_value"], "apply": ["refused", "migration_conflict", 6], "treeUnchanged": True, "stateCreated": False}:
+        fail(f"R2-M6: an invalid value must be a blocker of the plan: {g}")
+    g = r2["home-names-are-not-in-the-plan"]
+    if g != {"planHasEntries": False, "apply": ["succeeded", 0], "digestStable": True}:
+        fail(f"R2-M7: the names of the old home must not matter: {g}")
+    for k, g in r2["journal-tail"].items():
+        if g != {"outcome": "succeeded", "journalValid": True, "seqContinuous": True}:
+            fail(f"R2-M9: journal tail '{k}': {g}")
+    g = r2["create-without-replace"]
+    if [g[k]["outcome"] for k in ("rename", "link", "both")] != ["succeeded"] * 3 or any(g[k]["rollbackRestores"] != ["succeeded", True] for k in ("rename", "link", "both")):
+        fail(f"R2-M10: rename or link creation: {g}")
+    if g["neither"] != {"outcome": "failed", "error": "io_error", "exit": 5, "effects": 0, "treeUnchanged": True, "stateCreated": False}:
+        fail(f"R2-M10: no safe create must stop before the first change: {g['neither']}")
+    if r2["link-only-interruptions"]["differ"] or r2["link-only-interruptions"]["points"] < 20:
+        fail(f"R2-M10: interruptions with the link fallback: {r2['link-only-interruptions']}")
+    g = r2["private-outputs-migrate-once"]
+    if g["repeat"] != ["no_change", 0] or not g["treeUnchanged"] or g["migrations"] != 1 or g["privateOutputs"] < 1:
+        fail(f"R2-m1: a project with private outputs is migrated once: {g}")
+    g = r2["replaced-file-keeps-its-mode"]
+    if g != {"planMode": "0600", "afterApply": "0o600", "rollback": ["succeeded", True, "0o600"]}:
+        fail(f"R2-m5: a replaced file must keep its permission bits: {g}")
     ck = sc["clock-independent-digest"]
     if not (ck["planEqual"] and ck["digestEqual"] and ck["envelopeTimeDiffers"] and ck["planHasNoTimeMember"]):
         fail(f"the plan or its digest depends on the clock: {ck}")
@@ -840,6 +1189,17 @@ def check_interfaces(core):
     for key, code in j["exitTable"].items():
         if want.get(key) != code:
             fail(f"exitTable {key}")
+    if j["registry"]["errors"] != {k: {"category": c, "exit": e} for k, (c, e) in ERROR_REGISTRY.items()}:
+        fail("interfaces.json registry.errors differs from the table of review r2")
+    if j["journal"].get("fields") != JOURNAL_FIELDS:
+        fail("interfaces.json journal.fields differs from the members of the journal records")
+    if j.get("secretPatterns", {}).get("name") != R.SECRET_NAME.pattern or j["secretPatterns"].get("value") != R.SECRET_VALUE.pattern:
+        fail("interfaces.json secretPatterns differ from the patterns of the reference model (MG-060)")
+    if "AIBOX_TEST_ENDPOINT" not in j["testSeams"]["variables"]:
+        fail("interfaces.json testSeams lacks AIBOX_TEST_ENDPOINT (MG-082)")
+    for key, code in {"refused:busy": 5, "refused:input_changed": 2, "refused:not_authorized": 3, "failed:invalid_input": 2, "partial:no_space": 5, "partial:operation_timeout": 124, "partial:operation_cancelled": 130}.items():
+        if j["exitTable"].get(key) != code:
+            fail(f"exitTable {key} must be {code}")
     reqs = set(re.findall(r"^\| (MG-\d{3}) \|", (ROOT / "requirements.md").read_text(), re.M))
     for row in j["v0Disposition"]:
         for rid in row["requirements"]:
@@ -891,6 +1251,9 @@ def main(mode):
     check_case_results({k: v for k, v in validators.items()}, core)
     check_scenarios(want)
     check_journal_lines(sch)
+    check_canon()
+    if (ROOT / "requirements.md").is_file():
+        check_texts()
     Draft202012Validator(sch["v0-mapping"]).validate(json.loads((ROOT / "catalog/v0-mapping.json").read_text()))
     for cid, c in C.CASES.items():
         if c["decisions"] is not None:
@@ -924,6 +1287,41 @@ def main(mode):
     return 0
 
 
+JOURNAL_FIELDS = {"begin": ["planDigest"], "tmp": ["path", "scope"], "backup": ["path", "sha256", "mode"], "staged": ["path", "sha256"], "validated": [], "activated": ["path", "sha256"], "verified": [], "committed": [],
+                  "rollback_begin": ["folder"], "rb_kept": ["path", "to", "sha256"], "rb_moved": ["path"], "rb_restored": ["path", "sha256"], "rollback_done": []}  # written by hand from review r2 M9
+ERROR_REGISTRY = {"migration_conflict": ("incompatible", 6), "recovery_required": ("partial_failure", 6), "not_a_v0_project": ("invalid_input", 2), "unsupported_v0_version": ("incompatible", 4), "plan_not_found": ("invalid_input", 2),
+                  "input_changed": ("invalid_input", 2), "invalid_input": ("invalid_input", 2), "not_authorized": ("denied", 3), "dependency_missing": ("missing_dependency", 4), "operation_timeout": ("timeout", 124),
+                  "operation_cancelled": ("interrupted", 130), "busy": ("internal", 5), "no_space": ("internal (failed) or partial_failure (partial)", 5), "io_error": ("internal (failed) or partial_failure (partial)", 5),
+                  "postcondition_failed": ("internal", 5)}  # written by hand from review r2 M1 and the engine decision
+TEXT_RULES = [("MG-011", "names of the home"), ("MG-012", "U+2028"), ("MG-016", "4096"), ("MG-024", "not valid UTF-8"), ("MG-042", "`invalid_value`"), ("MG-044", "also a family"), ("MG-045", "neither `order` nor `launch`"),
+              ("MG-046", "same major and minor number"), ("MG-049", "host variable of the same name"), ("MG-060", "second net"), ("MG-060", "cannot find every credential"), ("MG-060", "whatever the value looks like"),
+              ("MG-074", "home_not_found"), ("MG-082", "endpoint fingerprint"), ("MG-082", "`dependency_missing`"), ("MG-082", "last valid line"), ("MG-083", "permission bits"), ("MG-083", "`postcondition_failed`"),
+              ("MG-084", "RENAME_NOREPLACE"), ("MG-084", "every parent component"), ("MG-084", "`changed_during_apply`"), ("MG-085", "identity query of MG-082"), ("MG-088", "same canonical project root"),
+              ("MG-089", "private outputs"), ("MG-091", "hard link"), ("MG-101", "`.2`"), ("MG-101", "`rb_moved`"), ("MG-111", "`partial_failure`"), ("MG-111", "`interrupted`"), ("MG-120", "damaged journal"),
+              ("MG-130", "stream")]  # the corrected texts of review r2 that no run can show; a requirement that loses one of them fails the check
+
+
+def check_texts():
+    rows = {m.group(1): m.group(0) for m in re.finditer(r"^\| (MG-\d{3}) \|.*$", (ROOT / "requirements.md").read_text(), re.M)}
+    for rid, phrase in TEXT_RULES:
+        if phrase not in rows.get(rid, ""):
+            fail(f"{rid} lost the text of review r2: {phrase!r}")
+    if "H16" in (ROOT / "overview.md").read_text() and "AIBOX_HOST_ROOT" not in (ROOT / "overview.md").read_text():
+        fail("H16 must name AIBOX_HOST_ROOT")
+
+
+def check_canon():
+    """The canonical JSON of MG-012 in one vector that a Go encoder must reproduce byte for byte (written by hand)."""
+    got = R.canon({"b": "<&>\u2028\u2029\x1f\x7f\u00e9\"\\\n", "a": [1, {"z": None, "y": True}]})
+    want = '{"a":[1,{"y":true,"z":null}],"b":"<&>' + "\u2028\u2029" + "\\u001f" + "\x7f\u00e9" + '\\"' + "\\\\" + "\\n" + '"}'
+    if got != want:
+        fail(f"canonical JSON differs: {got!r} != {want!r}")
+    try:  # MG-012: integers only
+        json.loads(json.dumps(plan_of("c31-real-init-rich")["plan"]), parse_float=lambda x: (_ for _ in ()).throw(ValueError(x)))
+    except ValueError as ex:
+        fail(f"the plan holds a number that is not an integer: {ex}")
+
+
 def check_journal_lines(sch):
     """A journal written by a run: every line is `<byte length> <crc32> <json>`, the json validates, a cut line and a damaged line are not accepted."""
     with sim_dir("journal") as tmp:
@@ -939,6 +1337,24 @@ def check_journal_lines(sch):
             n += 1
             for e in Draft202012Validator(sch["journal"], format_checker=FormatChecker()).iter_errors(rec):
                 fail(f"journal record {rec.get('event')}: {e.message[:80]}")
+        with sim_dir("journal-rb") as tmp2:  # a journal that also holds a rollback with a kept file: every event has exactly the members of interfaces.json journal.fields
+            root2, state2, case2, pre2 = apply_plain("c01-minimal", tmp2)
+            M.apply_op(root2, case2, state2, pre2["confirmation"]["digest"])
+            (root2 / ".devcontainer/devcontainer.json").write_text("// edit\n")
+            M.rollback_op(root2, state2, pre2["planId"], pre2["confirmation"]["digest"])
+            recs2 = R.read_journal(state2 / "migrations" / pre2["planId"] / "journal.jsonl")[0]
+        seen = set()
+        for k, rec in enumerate(R.read_journal(j)[0] + recs2):
+            ev = rec["event"]
+            seen.add(ev)
+            if set(rec) != {"seq", "event", "at"} | set(JOURNAL_FIELDS.get(ev, ["?"])):
+                fail(f"journal record {ev} has members {sorted(rec)}")
+            if not re.fullmatch(r"\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ", rec["at"]):
+                fail(f"journal record {ev}: time {rec['at']}")
+        if seen != set(JOURNAL_FIELDS):
+            fail(f"the journals of the check do not show every event: {sorted(set(JOURNAL_FIELDS) ^ seen)}")
+        if [r["seq"] for r in R.read_journal(j)[0]] != list(range(1, n + 1)):
+            fail("journal seq is not 1, 2, 3 ... over the whole file")
         if n < 10 or (j.stat().st_mode & 0o077):
             fail("the journal is missing records or is not private")
         good = j.read_bytes()

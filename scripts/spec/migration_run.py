@@ -33,8 +33,9 @@ class Refused(Exception):
 
 
 class Run:
-    def __init__(self, root, state, pl, texts, private, crash_after=None, torn=False, io_error=None, hook=None):
+    def __init__(self, root, state, pl, texts, private, crash_after=None, torn=False, io_error=None, hook=None, facts=None):
         self.hook = hook
+        self.facts = facts or {}
         self.root, self.state, self.pl, self.texts, self.private = Path(root), Path(state), pl, texts, private
         self.crash_after, self.torn, self.io_error, self.n = crash_after, torn, io_error, 0
         self.mdir = self.state / "migrations" / pl["planId"]
@@ -123,6 +124,9 @@ class Run:
     def mk_temp(self, final, data, mode):
         """A temporary file next to `final`: an exclusive random name, recorded in the journal before it exists, created with O_EXCL."""
         scope = self.scope_of(final)
+        if scope == "project" and not self.parents_ok(final.relative_to(self.root).as_posix()):
+            self.cleanup_temps()
+            raise Stopped(final.relative_to(self.root).as_posix())
         self.mkdirs(final.parent, self.scope_root(scope))
         for tok in self.token():
             tmp = final.parent / f".{final.name}.{tok}.aibox-tmp"
@@ -154,6 +158,8 @@ class Run:
         for r in self.seg():
             if r["event"] == "tmp":
                 p = self.scope_root(r["scope"]) / r["path"]
+                if r["scope"] == "project" and not self.parents_ok(r["path"]):
+                    continue  # a linked parent: the temporary file is not reached through it
                 try:
                     m = os.lstat(p).st_mode
                 except FileNotFoundError:
@@ -163,8 +169,19 @@ class Run:
                         raise Crash()
                     os.unlink(p)
 
+    def parents_ok(self, rel):
+        """MG-084: every parent component of an output path is checked without following links, directly before each read, rename, link or removal."""
+        d = self.root
+        for part in Path(rel).parts[:-1]:
+            d = d / part
+            if d.is_symlink() or (d.exists() and not d.is_dir()):
+                return False
+        return True
+
     def cur(self, rel):
         p = self.root / rel
+        if not self.parents_ok(rel):
+            return "other"  # never through a link (MG-024)
         try:
             m = os.lstat(p).st_mode
         except FileNotFoundError:
@@ -172,6 +189,30 @@ class Run:
         if not stat.S_ISREG(m):
             return "other"
         return sha(p.read_bytes())
+
+    def create_caps(self):
+        """MG-084: how a new file can be created without replacing: a rename that fails if the path exists, else a hard link, else nothing (`no safe create`)."""
+        return self.facts.get("create", ["rename_noreplace", "link"])
+
+    def create(self, tmp, tgt):
+        """Make `tgt` appear with the content of `tmp`, failing with FileExistsError if it exists; one durable effect (rename) or two (link, then removal of the temp)."""
+        caps = self.create_caps()
+        if "rename_noreplace" in caps:
+            if os.path.lexists(tgt):
+                raise FileExistsError(tgt)
+            os.rename(tmp, tgt)
+            return
+        if "link" in caps:
+            os.link(tmp, tgt)
+            if self.tick():
+                raise Crash()
+            os.unlink(tmp)
+            return
+        raise OSError(errno.ENOTSUP, "no safe create")
+
+    def need_safe_create(self):
+        if not self.create_caps():
+            raise OSError(errno.ENOTSUP, "no safe create: neither a no-replace rename nor a hard link is available; no project file was changed")
 
     # ------------------------------------------------------------ apply
     def outs(self):
@@ -187,6 +228,7 @@ class Run:
             need = 2 * sum(len(self.texts[o["path"]]) for o in outs) + sum(len(t) for t in self.private.values()) + 4096
             if free_bytes is not None and free_bytes < need:
                 raise OSError(errno.ENOSPC, "not enough space before the first change")
+            self.need_safe_create()
         done = {(r["event"], r.get("path")) for r in recs}
         if not recs:
             self.jappend("begin", planDigest=self.pl["confirmation"]["digest"])
@@ -211,7 +253,11 @@ class Run:
             tmp = self.mk_temp(self.root / o["path"], self.texts[o["path"]].encode(), int(o["mode"], 8))
             staged[o["path"]] = tmp
             self.jappend("staged", path=o["path"], sha256=o["sha256"])
-        R_validate(self.pl, self.texts)
+        try:
+            R_validate(self.pl, self.texts)
+        except AssertionError as ex:
+            self.cleanup_temps()
+            raise Refused("postcondition_failed", f"A staged definition does not validate: {ex}")
         if ("validated", None) not in done:
             self.jappend("validated")
         for o in outs:
@@ -230,20 +276,18 @@ class Run:
             self.unknown = [{"resource": o["path"], "action": "activate", "status": "unknown"}]
             if o["action"] == "create":
                 try:
-                    os.link(tmp, tgt)
+                    self.create(tmp, tgt)
                 except FileExistsError:
                     self.cleanup_temps()
                     raise Stopped(o["path"])
-                if self.tick():
-                    raise Crash()
-                os.unlink(tmp)
             else:
                 os.replace(tmp, tgt)
             self.unknown = []
             self.completed.append({"resource": o["path"], "action": "activate", "status": "confirmed"})
             self.jappend("activated", path=o["path"], sha256=o["sha256"])
         for o in outs:
-            assert self.cur(o["path"]) == o["sha256"]
+            if self.cur(o["path"]) != o["sha256"]:
+                raise Stopped(o["path"])
         self.jappend("verified")
         self.jappend("committed")
         return "succeeded"
@@ -277,33 +321,41 @@ class Run:
             raise Refused("recovery_required", f"{len(bad)} backup(s) are missing or differ from their record; nothing was changed.",
                           [finding("destination_unsafe", "backup unusable", p, "state") for p in bad], "manual_recovery")
         begun = [r for r in recs if r["event"] == "rollback_begin"]
+        if not begun and any(o["action"] == "replace" for o in self.outs()):
+            self.need_safe_create()
         self.cleanup_temps()
         if begun:
             folder = begun[-1]["folder"]
         else:
             folder = f"rolled-back/{self.now().replace(':', '')}"
             self.jappend("rollback_begin", folder=folder)
-        kept = []
         bk = self.backups()
+        done = {(r["event"], r.get("path")) for r in self.seg()}
         for o in self.outs():
+            if ("rb_restored" if o["action"] == "replace" else "rb_moved", o["path"]) in done:
+                continue  # finished before an interruption: what stands there now is the user's
             cur = self.cur(o["path"])
             tgt = self.root / o["path"]
             if cur == "other":
                 raise Refused("migration_conflict", "A path is no longer a regular file; nothing more was changed.", [finding("destination_unsafe", "not a regular file", o["path"], "dest:" + o["path"])])
             if o["action"] == "replace" and cur == o["before"]:
                 continue
+            if o["action"] == "create" and cur not in (None, o["sha256"]) and not {("activated", o["path"]), ("rb_kept", o["path"])} & done:
+                continue  # the migration never created it: the user's own file stays
             if cur is not None:  # the file that the migration created or that changed afterwards: kept, verified, then moved away
-                dst = self.mdir / folder / o["path"]
-                data = tgt.read_bytes()
-                if not (dst.is_file() and sha(dst.read_bytes()) == sha(data)):
+                data, n, rel = tgt.read_bytes(), 1, f"{folder}/{o['path']}"
+                while (self.mdir / rel).is_file() and sha((self.mdir / rel).read_bytes()) != sha(data):
+                    n, rel = n + 1, f"{folder}/{o['path']}.{n + 1}"  # a kept file is never overwritten
+                dst = self.mdir / rel
+                if not dst.is_file():
                     self.state_write(dst, data)
-                    self.jappend("rb_kept", path=o["path"], to=f"{folder}/{o['path']}", sha256=sha(data))
+                if not any(r["event"] == "rb_kept" and r["to"] == rel for r in self.seg()):
+                    self.jappend("rb_kept", path=o["path"], to=rel, sha256=sha(data))
                 if sha(dst.read_bytes()) != sha(data):
                     raise Refused("postcondition_failed", "The kept copy differs.")
                 if self.tick():
                     raise Crash()
                 os.unlink(tgt)
-                kept.append({"path": o["path"], "state": "planned" if cur == o["sha256"] else "edited"})
                 self.jappend("rb_moved", path=o["path"])
             if o["action"] == "replace":
                 data = (self.mdir / "backup" / o["path"]).read_bytes()
@@ -311,15 +363,14 @@ class Run:
                 if self.tick():
                     raise Crash()
                 try:
-                    os.link(tmp, tgt)
+                    self.create(tmp, tgt)
                 except FileExistsError:
                     self.cleanup_temps()
                     raise Refused("migration_conflict", "A file appeared during the rollback; nothing more was changed.", [finding("destination_exists", "appeared", o["path"], "dest:" + o["path"])])
-                if self.tick():
-                    raise Crash()
-                os.unlink(tmp)
                 self.jappend("rb_restored", path=o["path"], sha256=o["before"])
         self.jappend("rollback_done")
+        planned = {o["path"]: o["sha256"] for o in self.outs()}
+        kept = [{"path": r["path"], "to": r["to"], "state": "planned" if r["sha256"] == planned[r["path"]] else "edited"} for r in R.segment(self.all) if r["event"] == "rb_kept"]
         return {"outcome": "succeeded", "kept": kept, "folder": folder}
 
 
@@ -338,9 +389,18 @@ def err(code, category, message, next_action, retryable=False):
 
 
 def lock_refusal(case, op, request):
+    """MG-082: the one read-only identity query of the engine comes first; the lock follows. Without an answer apply and rollback end before any effect."""
+    if case.get("facts", {}).get("engine") == "unreachable":
+        return R.envelope(op, "failed", error=err("dependency_missing", "missing_dependency", "The container engine does not answer the identity query that the environment lock needs.", "install_dependency"), request=request)
     if case.get("facts", {}).get("lockHeld"):
-        return R.envelope(op, "refused", error=err("busy", "incompatible", "The environment lock is held by another operation.", "inspect_environment", True), request=request)
+        return R.envelope(op, "refused", error=err("busy", "internal", "The environment lock is held by another operation.", "inspect_operation", True), request=request)
     return None
+
+
+def refused_envelope(op, x, pl, request):
+    if x.code == "postcondition_failed":  # a staged definition did not validate, or a kept copy differs: nothing activated, the project is as it was
+        return R.envelope(op, "failed", pl, err("postcondition_failed", "internal", x.message, "manual_recovery"), conflicts=x.findings, request=request)
+    return R.envelope(op, "refused", pl, err(x.code, "partial_failure" if x.code == "recovery_required" else "incompatible", x.message, x.next_action), conflicts=x.findings, request=request)
 
 
 def io_failure(op, ex, run, pl, request):
@@ -383,11 +443,11 @@ def apply_op(root, case, state, digest, planid=None, crash_after=None, torn=Fals
         return R.envelope(op, "failed", error=err("plan_not_found", "invalid_input", "No plan with that identifier is recorded for this project.", "inspect_operation"), request=request), None
     js = R.journal_state(state, pid)
     if js == "damaged":
-        return R.envelope(op, "refused", p, err("recovery_required", "incompatible", "The journal of this plan is damaged.", "manual_recovery"), request=request), None
+        return R.envelope(op, "refused", p, err("recovery_required", "partial_failure", "The journal of this plan is damaged.", "manual_recovery"), request=request), None
     mp = Path(state) / "migrations" / pid / "manifest.json"
     resuming = js in ("in_progress", "committed")
     if js == "rolling_back":
-        return R.envelope(op, "refused", p, err("recovery_required", "incompatible", "A rollback of this plan is in progress; finish it first.", "inspect_operation"), request=request), None
+        return R.envelope(op, "refused", p, err("recovery_required", "partial_failure", "A rollback of this plan is in progress; finish it first.", "inspect_operation"), request=request), None
     if resuming and mp.is_file():
         manifest = json.loads(mp.read_text())
         if js == "committed":
@@ -397,25 +457,25 @@ def apply_op(root, case, state, digest, planid=None, crash_after=None, torn=Fals
                                   conflicts=[finding("changed_during_apply", "differs from the plan", x, "dest:" + x) for x in bad], request=request), None
             return R.envelope(op, "no_change", manifest, activated=True, request=request), None
         if resume_changed(manifest, p, root):
-            return R.envelope(op, "failed", error=err("input_changed", "invalid_input", "A source file changed since the plan; the plan cannot be resumed.", "edit_configuration"), request=request), None
+            return R.envelope(op, "refused", error=err("input_changed", "invalid_input", "A source file changed since the plan; the plan cannot be resumed.", "edit_configuration"), request=request), None
         plan_doc = manifest
     else:
         if digest != p["confirmation"]["digest"]:
-            return R.envelope(op, "failed", error=err("input_changed", "invalid_input", "The confirmed digest differs from the plan of the current sources.", "edit_configuration"), request=request), None
+            return R.envelope(op, "refused", error=err("input_changed", "invalid_input", "The confirmed digest differs from the plan of the current sources.", "edit_configuration"), request=request), None
         if p["counts"]["blockers"]:
             code = "recovery_required" if any(f["code"] == "migration_in_progress" for f in p["findings"]) else "migration_conflict"
-            return R.envelope(op, "refused", p, err(code, "incompatible", f"The plan has {p['counts']['blockers']} blocking finding(s).", "inspect_operation" if code == "recovery_required" else "edit_configuration"), request=request), None
-        if not p["counts"]["create"] and not p["counts"]["replace"] and not p["privateOutputs"]:
+            return R.envelope(op, "refused", p, err(code, "partial_failure" if code == "recovery_required" else "incompatible", f"The plan has {p['counts']['blockers']} blocking finding(s).", "inspect_operation" if code == "recovery_required" else "edit_configuration"), request=request), None
+        if not p["counts"]["create"] and not p["counts"]["replace"]:
             return R.envelope(op, "no_change", p, activated=True, request=request), None
         plan_doc = p
-    run = Run(root, state, plan_doc, res["_texts"], res["_private"], crash_after, torn, io_error, hook)
+    run = Run(root, state, plan_doc, res["_texts"], res["_private"], crash_after, torn, io_error, hook, case.get("facts"))
     try:
         r = run.apply(case.get("facts", {}).get("freeBytes"))
     except Stopped as s:
         return R.envelope(op, "refused", plan_doc, err("migration_conflict", "incompatible", "A file differs from the plan; nothing was overwritten. Resume after you restore it, or roll back.", "inspect_operation"),
                           conflicts=[finding("changed_during_apply", "differs from the plan", str(s), "dest:" + str(s))], request=request), run
     except Refused as x:
-        return R.envelope(op, "refused", plan_doc, err(x.code, "incompatible", x.message, x.next_action), conflicts=x.findings, request=request), run
+        return refused_envelope(op, x, plan_doc, request), run
     except OSError as ex:
         return io_failure(op, ex, run, plan_doc, request), run
     return R.envelope(op, r, plan_doc, activated=True, request=request, changed=[c["resource"] for c in run.completed], completed=run.completed or None, evidence=[f"planId {plan_doc['planId']}"]), run
@@ -434,18 +494,18 @@ def rollback_op(root, state, planid, digest, project_root="/ROOT", case=None, cr
     if pl["source"]["root"] != project_root:
         return R.envelope(op, "failed", error=err("plan_not_found", "invalid_input", "The plan belongs to another project root.", "inspect_operation"), request=request), None
     if digest != pl["confirmation"]["digest"]:
-        return R.envelope(op, "failed", error=err("input_changed", "invalid_input", "The expected digest differs from the recorded plan.", "inspect_operation"), request=request), None
+        return R.envelope(op, "refused", error=err("input_changed", "invalid_input", "The expected digest differs from the recorded plan.", "inspect_operation"), request=request), None
     if R.journal_state(state, planid) == "damaged":
-        return R.envelope(op, "refused", pl, err("recovery_required", "incompatible", "The journal of this plan is damaged.", "manual_recovery"), request=request), None
-    run = Run(root, state, pl, {}, {}, crash_after, torn, io_error)
+        return R.envelope(op, "refused", pl, err("recovery_required", "partial_failure", "The journal of this plan is damaged.", "manual_recovery"), request=request), None
+    run = Run(root, state, pl, {}, {}, crash_after, torn, io_error, None, (case or {}).get("facts"))
     try:
         r = run.rollback()
     except Refused as x:
-        return R.envelope(op, "refused", pl, err(x.code, "incompatible", x.message, x.next_action), conflicts=x.findings, request=request), run
+        return refused_envelope(op, x, pl, request), run
     except OSError as ex:
         return io_failure(op, ex, run, pl, request), run
     if r["outcome"] == "no_change":
         return R.envelope(op, "no_change", pl, request=request), run
     infos = [finding("kept_in_rolled_back", k["state"], k["path"], "plan") for k in r["kept"]]
-    ev = [f"planId {pl['planId']}", f"rolled-back {r['folder']}"] + [f"kept {k['state']} {k['path']}" for k in r["kept"]]
+    ev = [f"planId {pl['planId']}", f"rolled-back {r['folder']}"] + [f"kept {k['state']} {k['path']} {k['to']}" for k in r["kept"]]
     return R.envelope(op, "succeeded", pl, conflicts=infos, request=request, evidence=ev, changed=[k["path"] for k in r["kept"]]), run

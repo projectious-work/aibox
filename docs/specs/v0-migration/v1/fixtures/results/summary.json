@@ -2,8 +2,8 @@
   "c01-minimal": {
     "outcome": "succeeded",
     "exit": 0,
-    "planId": "mg-23e2476ff8e7b51c5877",
-    "digest": "sha256:23e2476ff8e7b51c5877c54636ce9887492689935e4a5356f67301cb431c080b",
+    "planId": "mg-88ef37e0f80ce0e288d5",
+    "digest": "sha256:88ef37e0f80ce0e288d567f55c37775436ac049248a96a09a5cb1a4238938d72",
     "counts": {
       "blockers": 0,
       "acknowledgements": 3,
@@ -29,8 +29,8 @@
   "c02-full": {
     "outcome": "succeeded",
     "exit": 0,
-    "planId": "mg-f0b6dfcc77f68fc09f8b",
-    "digest": "sha256:f0b6dfcc77f68fc09f8b44f3e1c879d77da51a6718c9b5c52244a93904cf321f",
+    "planId": "mg-94fdf53b65808f9c217e",
+    "digest": "sha256:94fdf53b65808f9c217e14d4491c7fd0aa777fe06e112649fea766564faa8bfc",
     "counts": {
       "blockers": 0,
       "acknowledgements": 3,
@@ -57,8 +57,8 @@
   "c03-harness-only": {
     "outcome": "succeeded",
     "exit": 0,
-    "planId": "mg-606983cdcb089158cb5e",
-    "digest": "sha256:606983cdcb089158cb5eab7b236c4c999a40e248a8612dcf325feaa016ec17dd",
+    "planId": "mg-f2333c9908f9b44e1448",
+    "digest": "sha256:f2333c9908f9b44e14483f5fea6accd9fe3fa3a56b3bdb35a89aa63fc650403b",
     "counts": {
       "blockers": 0,
       "acknowledgements": 4,
@@ -85,8 +85,8 @@
   "c04-processkit": {
     "outcome": "succeeded",
     "exit": 0,
-    "planId": "mg-f1b4418a02f14ad3694f",
-    "digest": "sha256:f1b4418a02f14ad3694f19ebe52ddf4b26808188904f23dd21aef1f5d43d9d15",
+    "planId": "mg-2d292d6d4d8f6e57b12b",
+    "digest": "sha256:2d292d6d4d8f6e57b12b07e175e39299f735609f49700cdf31ada4b141be42d2",
     "counts": {
       "blockers": 0,
       "acknowledgements": 4,
@@ -113,8 +113,8 @@
   "c04b-processkit-owner-reference": {
     "outcome": "succeeded",
     "exit": 0,
-    "planId": "mg-b0213f840c4b6395d7d4",
-    "digest": "sha256:b0213f840c4b6395d7d4bd245d0a3dc9912df255c307fe802823bf6ab9e0a8ad",
+    "planId": "mg-9b90a4488edd87c5f5d9",
+    "digest": "sha256:9b90a4488edd87c5f5d9dcf37e915c4c8ac297cfa8a68d71cb115b73a9fe3946",
     "counts": {
       "blockers": 0,
       "acknowledgements": 4,
@@ -141,8 +141,8 @@
   "c05-local-overrides": {
     "outcome": "succeeded",
     "exit": 0,
-    "planId": "mg-81853a54297016eee981",
-    "digest": "sha256:81853a54297016eee981e41fe946a669005b3803d4651ed725b09612456c5e7f",
+    "planId": "mg-c966ca5578ddc86591a0",
+    "digest": "sha256:c966ca5578ddc86591a084ad66a79726ca8d2df11eddaf317b7fe3a670e1c30f",
     "counts": {
       "blockers": 0,
       "acknowledgements": 6,
@@ -171,8 +171,8 @@
   "c06-modified-generated": {
     "outcome": "succeeded",
     "exit": 0,
-    "planId": "mg-488b3ed4811a5e57a176",
-    "digest": "sha256:488b3ed4811a5e57a176b2d5dccf4c041b3633ff1f6b9916dc76ea53e7e7a6ff",
+    "planId": "mg-1db7fb9da5c25790fe8c",
+    "digest": "sha256:1db7fb9da5c25790fe8c69e03a9d8be83989dccf19298b4d6ce98a620c601b52",
     "counts": {
       "blockers": 0,
       "acknowledgements": 5,
@@ -200,8 +200,8 @@
   "c07-named-environments": {
     "outcome": "succeeded",
     "exit": 0,
-    "planId": "mg-86e0e5fe8e5e8da5cd7d",
-    "digest": "sha256:86e0e5fe8e5e8da5cd7de648e28ac52062059b94350d10e7e309add519c77534",
+    "planId": "mg-0e45e7abb5b2cabf1fba",
+    "digest": "sha256:0e45e7abb5b2cabf1fbadc9683ee710ddab3f5c732dcb91a20f3b476ed97a687",
     "counts": {
       "blockers": 0,
       "acknowledgements": 3,
@@ -229,8 +229,8 @@
   "c08-audio-latex": {
     "outcome": "succeeded",
     "exit": 0,
-    "planId": "mg-0794bc42edea792cbaa6",
-    "digest": "sha256:0794bc42edea792cbaa613b675d5c993a95a7e33e4da916ad29d069855c8f08e",
+    "planId": "mg-92f7f35c3ff1a1d1cc82",
+    "digest": "sha256:92f7f35c3ff1a1d1cc82a0dea7d128f36772ca3b70e06c0e4f334d1857e1e2ff",
     "counts": {
       "blockers": 0,
       "acknowledgements": 4,
@@ -258,8 +258,8 @@
   "c09-legacy-aliases": {
     "outcome": "succeeded",
     "exit": 0,
-    "planId": "mg-dfca9195c7b1ad39e648",
-    "digest": "sha256:dfca9195c7b1ad39e6489f62becd4823859cc01fab1760002c9ec90fff10c728",
+    "planId": "mg-c09b3257c099a132aa1d",
+    "digest": "sha256:c09b3257c099a132aa1dc1f72735c79358b3d3444ed7398b513e966c599cc60a",
     "counts": {
       "blockers": 0,
       "acknowledgements": 3,
@@ -285,8 +285,8 @@
   "c10-conflicting-aliases": {
     "outcome": "refused",
     "exit": 6,
-    "planId": "mg-0f1dbcb473b773d8238e",
-    "digest": "sha256:0f1dbcb473b773d8238e3263fdcad5dd592c063c2f0ce3fd45b32fd46f8ad5d4",
+    "planId": "mg-4ddd4ee204d592f3c4ea",
+    "digest": "sha256:4ddd4ee204d592f3c4eaf78138f39728d8dc4d0e565984ee8bfcc56cfc32b141",
     "counts": {
       "blockers": 2,
       "acknowledgements": 3,
@@ -324,8 +324,8 @@
   "c11-home-retain-shadow": {
     "outcome": "succeeded",
     "exit": 0,
-    "planId": "mg-8bfce07b2053c09e96a6",
-    "digest": "sha256:8bfce07b2053c09e96a6f9f5a6fbccfce3cbb7271cd461f400e2dd5f98cbd063",
+    "planId": "mg-281ff161cc0ba9be6d85",
+    "digest": "sha256:281ff161cc0ba9be6d854fa3ae9347e17b987cee8e9e59276992494e2d684731",
     "counts": {
       "blockers": 0,
       "acknowledgements": 4,
@@ -352,8 +352,8 @@
   "c12-home-new": {
     "outcome": "succeeded",
     "exit": 0,
-    "planId": "mg-2253dbe722c3276cf5c9",
-    "digest": "sha256:2253dbe722c3276cf5c9341e486113d5716b6b33da448c76f5333237d5a0b825",
+    "planId": "mg-fd291f0ea94f72180367",
+    "digest": "sha256:fd291f0ea94f7218036772c032e74b756ca4c6db61ce32bb2a5ce8187ac3407c",
     "counts": {
       "blockers": 0,
       "acknowledgements": 2,
@@ -378,8 +378,8 @@
   "c15-generated-clients": {
     "outcome": "succeeded",
     "exit": 0,
-    "planId": "mg-1af8d61fffe880897aaf",
-    "digest": "sha256:1af8d61fffe880897aaf1c2bd1f7047ed4d185a2cbff5107c38f958cb880beef",
+    "planId": "mg-2920a42525033b706a8a",
+    "digest": "sha256:2920a42525033b706a8aeaac8e57012147a1aea3355fbfb5001fd07abd7f1e39",
     "counts": {
       "blockers": 0,
       "acknowledgements": 3,
@@ -405,8 +405,8 @@
   "c16-legacy-flat-lock": {
     "outcome": "succeeded",
     "exit": 0,
-    "planId": "mg-eb2251219a4f910c9c74",
-    "digest": "sha256:eb2251219a4f910c9c7480d5874324cc3365425bb5a70ebb302b4fccf0b8d30e",
+    "planId": "mg-9a0183f8fa3362182235",
+    "digest": "sha256:9a0183f8fa3362182235b6e03c218d380c1f27976b72626e68023c607b8a40f8",
     "counts": {
       "blockers": 0,
       "acknowledgements": 4,
@@ -433,8 +433,8 @@
   "c17-all-tools": {
     "outcome": "succeeded",
     "exit": 0,
-    "planId": "mg-639e7192f7e930c98bdb",
-    "digest": "sha256:639e7192f7e930c98bdbe71f36bf3de5e6d78df9ecdf2740226136a98468f019",
+    "planId": "mg-6b4d0592aabf5e03d91f",
+    "digest": "sha256:6b4d0592aabf5e03d91fcdbf4daecb1de79405d0b1de73fda037e4119d15c3d0",
     "counts": {
       "blockers": 0,
       "acknowledgements": 3,
@@ -460,8 +460,8 @@
   "b01-malformed-toml": {
     "outcome": "refused",
     "exit": 6,
-    "planId": "mg-c98ac47f049bafe2ec9b",
-    "digest": "sha256:c98ac47f049bafe2ec9b22bc4abc911be5daea0ce1b3f01079a2b9fd13b74c69",
+    "planId": "mg-58d6a2e12af80fcffdd1",
+    "digest": "sha256:58d6a2e12af80fcffdd1c681b5a3b8851c8d221dd91f713e5e14d0542c278b60",
     "counts": {
       "blockers": 1,
       "acknowledgements": 3,
@@ -494,8 +494,8 @@
   "b02-unknown-keys": {
     "outcome": "refused",
     "exit": 6,
-    "planId": "mg-155653b4a156c74f19d0",
-    "digest": "sha256:155653b4a156c74f19d0e944350d9c46184cecdd9232213c7164d14dfcd4e236",
+    "planId": "mg-354a11b5e28bfbf94901",
+    "digest": "sha256:354a11b5e28bfbf949010fe124158d65fc5a84e21280b56095b920c36032180e",
     "counts": {
       "blockers": 2,
       "acknowledgements": 3,
@@ -532,8 +532,8 @@
   "b03-secret-in-team-env": {
     "outcome": "succeeded",
     "exit": 0,
-    "planId": "mg-9ec44e13195f68f5d129",
-    "digest": "sha256:9ec44e13195f68f5d12945b2fac9adee86255d08e8779204ae1f47e8715ab9cd",
+    "planId": "mg-7d98d8043eb3c3d12f29",
+    "digest": "sha256:7d98d8043eb3c3d12f29f2c1acec7da85e9df24a56cd98fe2fae1dcba62dc650",
     "counts": {
       "blockers": 0,
       "acknowledgements": 4,
@@ -565,8 +565,8 @@
   "b04-foreign-definition": {
     "outcome": "refused",
     "exit": 6,
-    "planId": "mg-53f1add15d21f07c8de3",
-    "digest": "sha256:53f1add15d21f07c8de3b1439b6472413cff814bfa0e57f90d35649a7c89f4cf",
+    "planId": "mg-b703c222a1015ed79c98",
+    "digest": "sha256:b703c222a1015ed79c9888fa28123c8c61aef2b9052921aa5b74943f6910169e",
     "counts": {
       "blockers": 1,
       "acknowledgements": 3,
@@ -604,8 +604,8 @@
   "b06-symlink": {
     "outcome": "refused",
     "exit": 6,
-    "planId": "mg-dee8846cf6253bfc1dfd",
-    "digest": "sha256:dee8846cf6253bfc1dfd294ef331df83f03e3889dd4350874d7c5bcfb4197024",
+    "planId": "mg-e5326804abc258dc94e8",
+    "digest": "sha256:e5326804abc258dc94e8488603c01b4d0c3ffb888d4c2089eb68b1e8a7d6f00e",
     "counts": {
       "blockers": 1,
       "acknowledgements": 3,
@@ -638,8 +638,8 @@
   "b07-special-file": {
     "outcome": "refused",
     "exit": 6,
-    "planId": "mg-e1b854623a6c4372edf2",
-    "digest": "sha256:e1b854623a6c4372edf2ccb4c07a12deb15d839718759c25ec7ac9cc8e44c00e",
+    "planId": "mg-a329b7b1b5126e55cf21",
+    "digest": "sha256:a329b7b1b5126e55cf2143aba503ac4c2b3bc1fc576290e0170636ec119a90db",
     "counts": {
       "blockers": 1,
       "acknowledgements": 4,
@@ -673,8 +673,8 @@
   "b08-foreign-owner": {
     "outcome": "refused",
     "exit": 6,
-    "planId": "mg-9d1b09ddcb3aec98635c",
-    "digest": "sha256:9d1b09ddcb3aec98635ca522994cdbe17e87e3482fa71b607a60182f1f1fa205",
+    "planId": "mg-55e96209068cff39994c",
+    "digest": "sha256:55e96209068cff39994c7aed1033ea1341ce447b208ca871121d095ca8580f78",
     "counts": {
       "blockers": 1,
       "acknowledgements": 3,
@@ -712,8 +712,8 @@
   "b10-local-env-not-ignored": {
     "outcome": "refused",
     "exit": 6,
-    "planId": "mg-3e4eba9cf3f156b9ef8f",
-    "digest": "sha256:3e4eba9cf3f156b9ef8f2e4e240b556f69b526fc2e24e0372582a4afb74a3f58",
+    "planId": "mg-af08c7d12fff6a9d484a",
+    "digest": "sha256:af08c7d12fff6a9d484a35b6f391dccd415424e6a4a533188ffd5a40380a7443",
     "counts": {
       "blockers": 1,
       "acknowledgements": 3,
@@ -746,8 +746,8 @@
   "b11-invalid-value": {
     "outcome": "refused",
     "exit": 6,
-    "planId": "mg-74c5d4c40723b9c6454a",
-    "digest": "sha256:74c5d4c40723b9c6454a8e6f595af351801eb078016b947037e49ad355b2f7f4",
+    "planId": "mg-d86ce721dca336d6f2d9",
+    "digest": "sha256:d86ce721dca336d6f2d9eda296cc3857a6de654f623275d39ef297ef3faac34c",
     "counts": {
       "blockers": 2,
       "acknowledgements": 3,
@@ -784,8 +784,8 @@
   "b12-environment-collision": {
     "outcome": "refused",
     "exit": 6,
-    "planId": "mg-e6a0400134516a8a6e24",
-    "digest": "sha256:e6a0400134516a8a6e24d0662d6da5d3cdb34fc28bac35e15c3089d86acfcd44",
+    "planId": "mg-e11ab068e80cf36f9742",
+    "digest": "sha256:e11ab068e80cf36f97428c24676d9bf09f61866c37cbd5e26fd30e93db59d1d3",
     "counts": {
       "blockers": 1,
       "acknowledgements": 3,
@@ -818,8 +818,8 @@
   "b17-bad-decisions": {
     "outcome": "refused",
     "exit": 6,
-    "planId": "mg-e307e65893c6199b5548",
-    "digest": "sha256:e307e65893c6199b5548792d0d694b44605e2ef52d870d2abecdef9494040f0f",
+    "planId": "mg-f34a415c90bc9467e67c",
+    "digest": "sha256:f34a415c90bc9467e67ccc7f244fd29f7329aed088ee2f6d72b9f4ae33f9de98",
     "counts": {
       "blockers": 1,
       "acknowledgements": 3,
@@ -852,8 +852,8 @@
   "b18-home-symlink": {
     "outcome": "refused",
     "exit": 6,
-    "planId": "mg-1eea9adbfc5980dccdda",
-    "digest": "sha256:1eea9adbfc5980dccdda08f726a39948e12f92577887f27e2eabe82cd5b53810",
+    "planId": "mg-ba0288fb28f0f9cfc913",
+    "digest": "sha256:ba0288fb28f0f9cfc913222a22c3e67e82fe594b18950b9e20eee2676bfac7d3",
     "counts": {
       "blockers": 1,
       "acknowledgements": 2,
@@ -885,11 +885,11 @@
   "c18-home-absent": {
     "outcome": "succeeded",
     "exit": 0,
-    "planId": "mg-6514c804a0b79da8ef4c",
-    "digest": "sha256:6514c804a0b79da8ef4c4713acd01628f42a4f314ccf104b53321c3fd597c695",
+    "planId": "mg-2f0f06e7e37e10dbdd2f",
+    "digest": "sha256:2f0f06e7e37e10dbdd2f0078824c67696d1fcafee93f4613a40f23c403704398",
     "counts": {
       "blockers": 0,
-      "acknowledgements": 2,
+      "acknowledgements": 3,
       "create": 2,
       "replace": 3,
       "unchanged": 0
@@ -897,7 +897,8 @@
     "blockers": [],
     "acknowledges": [
       "backup_may_hold_private_data",
-      "gitignore_changed"
+      "gitignore_changed",
+      "home_not_found"
     ],
     "findingsAbout": [],
     "outputs": {
@@ -911,8 +912,8 @@
   "b19-secret-mcp-env": {
     "outcome": "succeeded",
     "exit": 0,
-    "planId": "mg-449923f6e3bdde8337b0",
-    "digest": "sha256:449923f6e3bdde8337b0d0eb2ad952695591e4931fa90560b108d0f50cefcd7a",
+    "planId": "mg-f477b490d9a1d75102f2",
+    "digest": "sha256:f477b490d9a1d75102f25149c019cfc5f37ea5dfc5a8ddfa7d9999a300c8eea4",
     "counts": {
       "blockers": 0,
       "acknowledgements": 4,
@@ -945,8 +946,8 @@
   "b20-source-too-large": {
     "outcome": "refused",
     "exit": 6,
-    "planId": "mg-430c74937b2f0c7deec9",
-    "digest": "sha256:430c74937b2f0c7deec9fcbb04e1918b3673fa07a6949f7a6979f253139f866f",
+    "planId": "mg-9552b41211e15c62478b",
+    "digest": "sha256:9552b41211e15c62478bfeed7288f62c08bdc40f17e9d31c04ab9a18b6a98a5a",
     "counts": {
       "blockers": 1,
       "acknowledgements": 4,
@@ -980,8 +981,8 @@
   "b21-too-many-environments": {
     "outcome": "refused",
     "exit": 6,
-    "planId": "mg-5e716d36169c42f6d731",
-    "digest": "sha256:5e716d36169c42f6d731f7c68c2bf95a7d8f4fd3868fb4363952c44da19d72ed",
+    "planId": "mg-b3a6fbf0f8bc94f4bf52",
+    "digest": "sha256:b3a6fbf0f8bc94f4bf52ce5aa6bf5c8c457e5005186ec630e328b7c73d1c699e",
     "counts": {
       "blockers": 1,
       "acknowledgements": 3,
@@ -1014,8 +1015,8 @@
   "b22-environment-name-invalid": {
     "outcome": "refused",
     "exit": 6,
-    "planId": "mg-85a6212ce147d9b597f8",
-    "digest": "sha256:85a6212ce147d9b597f8e7eef1e82b89f9e264603075f6917d75a74bf920b0b9",
+    "planId": "mg-00a42ff45fbf7bb1876a",
+    "digest": "sha256:00a42ff45fbf7bb1876af521d73b8dd25d1fa68df80d145e90121fb7ab7bfe2f",
     "counts": {
       "blockers": 1,
       "acknowledgements": 3,
@@ -1048,8 +1049,8 @@
   "b23-unsupported-output-path": {
     "outcome": "refused",
     "exit": 6,
-    "planId": "mg-dc04deb2fe7c65507b8c",
-    "digest": "sha256:dc04deb2fe7c65507b8c7c8e4778f2d0cf82c4026f3d7ec0bdf6bcacbeee21ce",
+    "planId": "mg-6c2ce45a354a1d5e53b9",
+    "digest": "sha256:6c2ce45a354a1d5e53b936fb4479362ffd230574c789538fa2660f135c4df8dd",
     "counts": {
       "blockers": 1,
       "acknowledgements": 3,
@@ -1082,8 +1083,8 @@
   "b24-managed-entry-invalid": {
     "outcome": "refused",
     "exit": 6,
-    "planId": "mg-73405ef1a31af0a27cc6",
-    "digest": "sha256:73405ef1a31af0a27cc6f19b0687ee8f498e2c3bd3027cac1713328bb708d09f",
+    "planId": "mg-cc15621bc556f4315ab6",
+    "digest": "sha256:cc15621bc556f4315ab65062be5482251a204e2452c5b8122a49b7abfe9942e8",
     "counts": {
       "blockers": 1,
       "acknowledgements": 3,
@@ -1117,8 +1118,8 @@
   "b25-destination-symlink": {
     "outcome": "refused",
     "exit": 6,
-    "planId": "mg-c390a670c9cd3e9acd67",
-    "digest": "sha256:c390a670c9cd3e9acd674b2e7ef1c9d661693b2d2c41147dcae6e829bfdd6953",
+    "planId": "mg-2896637bf54937e49f59",
+    "digest": "sha256:2896637bf54937e49f59b2b71fd8b9073add5280771fb62c1791ac27d89b1915",
     "counts": {
       "blockers": 4,
       "acknowledgements": 4,
@@ -1164,8 +1165,8 @@
   "c19-version-mapping": {
     "outcome": "succeeded",
     "exit": 0,
-    "planId": "mg-4d7d4d468b7df6554b42",
-    "digest": "sha256:4d7d4d468b7df6554b420d6e871c543d41f3c92fda9730f86112148ce7b264fc",
+    "planId": "mg-9070bdca62caaf6e5b11",
+    "digest": "sha256:9070bdca62caaf6e5b112e236d603bccaa54a74cfa362219b8b5d6e1e1b3b3de",
     "counts": {
       "blockers": 0,
       "acknowledgements": 3,
@@ -1216,8 +1217,8 @@
   "c20-secrets-everywhere": {
     "outcome": "succeeded",
     "exit": 0,
-    "planId": "mg-5760009416664fd6bb04",
-    "digest": "sha256:5760009416664fd6bb041f4dfcf81c02eff7a55cc22c0dd137d255fbae28a1cb",
+    "planId": "mg-61ace8a78ef95c857823",
+    "digest": "sha256:61ace8a78ef95c8578239f8aa823cf5cb10331bb3eb55aab73fb47c694e60c31",
     "counts": {
       "blockers": 0,
       "acknowledgements": 5,
@@ -1267,8 +1268,8 @@
   "c21-volumes-and-variables": {
     "outcome": "succeeded",
     "exit": 0,
-    "planId": "mg-4494e75463675cea0539",
-    "digest": "sha256:4494e75463675cea0539d6958b7dca1a945bbfa28ab0b95732a1ab035dea8d78",
+    "planId": "mg-bdeb360a03216bb4f6a1",
+    "digest": "sha256:bdeb360a03216bb4f6a16a9ad54f1e979bd5a94e76341cf8d19b33866ba722ec",
     "counts": {
       "blockers": 0,
       "acknowledgements": 5,
@@ -1305,8 +1306,8 @@
   "c22-personal-override-wins": {
     "outcome": "succeeded",
     "exit": 0,
-    "planId": "mg-07d8fc489151697d103a",
-    "digest": "sha256:07d8fc489151697d103af61c1336f5c85032e30dddb484c1ff658f53081ef799",
+    "planId": "mg-190e11e707c9d3a919e2",
+    "digest": "sha256:190e11e707c9d3a919e2a256fa45ba42f5c712faffffeb23397d4c88f3ab7885",
     "counts": {
       "blockers": 0,
       "acknowledgements": 3,
@@ -1337,8 +1338,8 @@
   "c23-root-user-and-layers": {
     "outcome": "succeeded",
     "exit": 0,
-    "planId": "mg-26d837c9a6c70f68ca8d",
-    "digest": "sha256:26d837c9a6c70f68ca8d1c35e3254d9b9658e03a0a11edb3ec379ac36a83a8b0",
+    "planId": "mg-b4dcb976de83ddc84864",
+    "digest": "sha256:b4dcb976de83ddc84864ce922f1cf363a3acddf3e0f4cbe76461990c7a57ca6a",
     "counts": {
       "blockers": 0,
       "acknowledgements": 4,
@@ -1370,8 +1371,8 @@
   "c24-profile-and-install-false": {
     "outcome": "succeeded",
     "exit": 0,
-    "planId": "mg-9d93c6ff931eff33c818",
-    "digest": "sha256:9d93c6ff931eff33c81882ed279eebb720b61cca32bfa04202c7d741fda1cca4",
+    "planId": "mg-9f55d7a9ad37bb1d2f89",
+    "digest": "sha256:9f55d7a9ad37bb1d2f89bef66c7e43d3ab4cbf152a3562f080f80ea68d57e97d",
     "counts": {
       "blockers": 0,
       "acknowledgements": 3,
@@ -1406,8 +1407,8 @@
   "c25-environment-transforms": {
     "outcome": "succeeded",
     "exit": 0,
-    "planId": "mg-3dc32561f29998b24d04",
-    "digest": "sha256:3dc32561f29998b24d0444c5d2a2174dfc579b81eecf3cc3b22e036eb6aae3e8",
+    "planId": "mg-ee6e15fbdb98c628e8c3",
+    "digest": "sha256:ee6e15fbdb98c628e8c357b9ef77885781db5d2166bbf270d61ee57ba73c189e",
     "counts": {
       "blockers": 0,
       "acknowledgements": 7,
@@ -1457,8 +1458,8 @@
   "b27-environment-invalid-theme": {
     "outcome": "refused",
     "exit": 6,
-    "planId": "mg-fa932498d47ea3dd37cd",
-    "digest": "sha256:fa932498d47ea3dd37cd3658c5476ddd674e23828fc5d069e838aa93fa2951e4",
+    "planId": "mg-249dc2b04ac0340d8c1a",
+    "digest": "sha256:249dc2b04ac0340d8c1ad69e8453532eaa4e5d7a713bfc34a57f2e7c72883a32",
     "counts": {
       "blockers": 1,
       "acknowledgements": 7,
@@ -1498,8 +1499,8 @@
   "c26-paths-outside-the-project": {
     "outcome": "succeeded",
     "exit": 0,
-    "planId": "mg-885367a0e43b6ccf1e37",
-    "digest": "sha256:885367a0e43b6ccf1e373df8b8a904f7f3969b46b00efdddbefc5a00c52cf13b",
+    "planId": "mg-f49031c10139cde84675",
+    "digest": "sha256:f49031c10139cde84675ccd1a0c9322823a50890558af812f40777a80c0205bf",
     "counts": {
       "blockers": 0,
       "acknowledgements": 4,
@@ -1540,8 +1541,8 @@
   "c27-legacy-home-directory": {
     "outcome": "succeeded",
     "exit": 0,
-    "planId": "mg-d6299ae982fe5f8ffe73",
-    "digest": "sha256:d6299ae982fe5f8ffe7374ff5cf6628cbbafa546ac08aa7d0b5fc350996da334",
+    "planId": "mg-b7d906a999364f283aa7",
+    "digest": "sha256:b7d906a999364f283aa70f5289eeed9112354ed25ec1a543334318ae8d3b72c5",
     "counts": {
       "blockers": 0,
       "acknowledgements": 3,
@@ -1567,8 +1568,8 @@
   "c28-atomic-group-and-mistral": {
     "outcome": "succeeded",
     "exit": 0,
-    "planId": "mg-0d85d837c01aa94b4a4e",
-    "digest": "sha256:0d85d837c01aa94b4a4e5f6401d389d9ee0a1c12edc6f32fbadaf92e5a7c5e9a",
+    "planId": "mg-23511ddbd9b662ffc5d8",
+    "digest": "sha256:23511ddbd9b662ffc5d85e2044707978b0eeead4951bb9affc5095f162975072",
     "counts": {
       "blockers": 0,
       "acknowledgements": 5,
@@ -1617,8 +1618,8 @@
   "b28-source-unreadable": {
     "outcome": "refused",
     "exit": 6,
-    "planId": "mg-8ac4ac414c661335c8bd",
-    "digest": "sha256:8ac4ac414c661335c8bd3a6fbc8ee3719f347890b5d130018c1a25f7eaadfa1c",
+    "planId": "mg-6462e0447c3b28126212",
+    "digest": "sha256:6462e0447c3b28126212c341f72f7b40c866fbb7f4781f6a3afc46a57e4d4b1a",
     "counts": {
       "blockers": 1,
       "acknowledgements": 3,
@@ -1651,8 +1652,8 @@
   "b29-secret-last-resort": {
     "outcome": "refused",
     "exit": 6,
-    "planId": "mg-5a9a182fb94952f024e3",
-    "digest": "sha256:5a9a182fb94952f024e37847a317f7c573074478b705f4baab2ad01230468150",
+    "planId": "mg-48bc3779e503cad905c8",
+    "digest": "sha256:48bc3779e503cad905c8dfef77cb2180edf669a7aa2019c6648a5f3dd349bbac",
     "counts": {
       "blockers": 1,
       "acknowledgements": 3,
@@ -1685,11 +1686,11 @@
   "c30-real-init-minimal": {
     "outcome": "succeeded",
     "exit": 0,
-    "planId": "mg-6e25cf3604e112d4f5da",
-    "digest": "sha256:6e25cf3604e112d4f5daeb65e0d50d28f0a4bb3d683c372b2fc7bcc72050adf5",
+    "planId": "mg-4eb297b4c0786ad45ed2",
+    "digest": "sha256:4eb297b4c0786ad45ed2f17495399685843d139b9729c912c208f76b82a13316",
     "counts": {
       "blockers": 0,
-      "acknowledgements": 7,
+      "acknowledgements": 8,
       "create": 2,
       "replace": 3,
       "unchanged": 0
@@ -1701,6 +1702,7 @@
       "compose_override_manual",
       "credential_helper_manual",
       "gitignore_changed",
+      "home_not_found",
       "latex_preview_manual",
       "processkit_recommendation"
     ],
@@ -1716,11 +1718,11 @@
   "c31-real-init-rich": {
     "outcome": "succeeded",
     "exit": 0,
-    "planId": "mg-1ccd82eecff7fb559e2b",
-    "digest": "sha256:1ccd82eecff7fb559e2bbe53baf72c4099834e8a709c03c774671be74f0d481a",
+    "planId": "mg-624dafdbd517b9cd2978",
+    "digest": "sha256:624dafdbd517b9cd2978ae437462d6034877daa2e6746434b10aa46ec1fb75ae",
     "counts": {
       "blockers": 0,
-      "acknowledgements": 7,
+      "acknowledgements": 8,
       "create": 2,
       "replace": 3,
       "unchanged": 0
@@ -1732,6 +1734,7 @@
       "compose_override_manual",
       "credential_helper_manual",
       "gitignore_changed",
+      "home_not_found",
       "latex_preview_manual",
       "processkit_recommendation"
     ],
@@ -1747,11 +1750,11 @@
   "c32-repo-aibox": {
     "outcome": "succeeded",
     "exit": 0,
-    "planId": "mg-fe248174445f59e5fe78",
-    "digest": "sha256:fe248174445f59e5fe7816a790dbf7f4c912b73ee9d5e1e72707ae5cc234da0a",
+    "planId": "mg-e4ce782a79722ad7ec69",
+    "digest": "sha256:e4ce782a79722ad7ec695cc2149f404e85a47b8ef10790f4a833e627bc4a9ca0",
     "counts": {
       "blockers": 0,
-      "acknowledgements": 7,
+      "acknowledgements": 8,
       "create": 5,
       "replace": 1,
       "unchanged": 0
@@ -1762,6 +1765,7 @@
       "backup_may_hold_private_data",
       "credential_helper_manual",
       "gitignore_changed",
+      "home_not_found",
       "latex_preview_manual",
       "processkit_recommendation",
       "tool_removed"
@@ -1779,11 +1783,11 @@
   "c14-sweep": {
     "outcome": "refused",
     "exit": 6,
-    "planId": "mg-e99f023bcd8d198dc8e3",
-    "digest": "sha256:e99f023bcd8d198dc8e394302f5e1c8943beb63a30cd6ef45c2524e06b8d4840",
+    "planId": "mg-a8c012e7d85e21b150fa",
+    "digest": "sha256:a8c012e7d85e21b150facf37912ce82373af8abff1d68f4c34c2f3d0a56b7f81",
     "counts": {
       "blockers": 8,
-      "acknowledgements": 11,
+      "acknowledgements": 12,
       "create": 6,
       "replace": 1,
       "unchanged": 0
@@ -1799,6 +1803,7 @@
       "credential_helper_manual",
       "gateway_manual",
       "gitignore_changed",
+      "home_not_found",
       "latex_preview_manual",
       "local_mcp_manual",
       "local_mounts_manual",
@@ -1813,6 +1818,608 @@
       ".devcontainer/aibox-migration/managed-entries.json": "create",
       ".devcontainer/audio/asound.conf": "create",
       ".devcontainer/devcontainer.json": "create",
+      ".devcontainer/install-tools.sh": "create",
+      ".gitignore": "replace"
+    }
+  },
+  "c33-version-release-line": {
+    "outcome": "succeeded",
+    "exit": 0,
+    "planId": "mg-269d12f27175a46d9a4d",
+    "digest": "sha256:269d12f27175a46d9a4d680dfeacf1d8e36153e79425fcfe837e5a5d6f74c09b",
+    "counts": {
+      "blockers": 0,
+      "acknowledgements": 3,
+      "create": 2,
+      "replace": 3,
+      "unchanged": 0
+    },
+    "blockers": [],
+    "acknowledges": [
+      "backup_may_hold_private_data",
+      "gitignore_changed",
+      "home_credentials_retained"
+    ],
+    "findingsAbout": [
+      {
+        "code": "tool_version_mapped",
+        "path": "ADDON:go/go"
+      },
+      {
+        "code": "tool_version_mapped",
+        "path": "ADDON:python/python"
+      },
+      {
+        "code": "tool_version_mapped",
+        "path": "ADDON:rust/rustc"
+      }
+    ],
+    "outputs": {
+      ".devcontainer/.gitignore": "create",
+      ".devcontainer/Dockerfile": "replace",
+      ".devcontainer/devcontainer.json": "replace",
+      ".devcontainer/install-tools.sh": "create",
+      ".gitignore": "replace"
+    }
+  },
+  "c34-theme-family-keeps-mode": {
+    "outcome": "succeeded",
+    "exit": 0,
+    "planId": "mg-e8ad61995d1396174aab",
+    "digest": "sha256:e8ad61995d1396174aab8592a4c439d06f780fdc926e1cc0063a3a58ac7b9d03",
+    "counts": {
+      "blockers": 0,
+      "acknowledgements": 3,
+      "create": 2,
+      "replace": 3,
+      "unchanged": 0
+    },
+    "blockers": [],
+    "acknowledges": [
+      "backup_may_hold_private_data",
+      "gitignore_changed",
+      "home_credentials_retained"
+    ],
+    "findingsAbout": [],
+    "outputs": {
+      ".devcontainer/.gitignore": "create",
+      ".devcontainer/Dockerfile": "replace",
+      ".devcontainer/devcontainer.json": "replace",
+      ".devcontainer/install-tools.sh": "create",
+      ".gitignore": "replace"
+    }
+  },
+  "c34b-theme-family-no-legacy-variant": {
+    "outcome": "succeeded",
+    "exit": 0,
+    "planId": "mg-186b6306b7461ba4728c",
+    "digest": "sha256:186b6306b7461ba4728c030664e10ee0c9b4510bfa1678688d5fc1c08f81eda2",
+    "counts": {
+      "blockers": 0,
+      "acknowledgements": 3,
+      "create": 2,
+      "replace": 3,
+      "unchanged": 0
+    },
+    "blockers": [],
+    "acknowledges": [
+      "backup_may_hold_private_data",
+      "gitignore_changed",
+      "home_credentials_retained"
+    ],
+    "findingsAbout": [],
+    "outputs": {
+      ".devcontainer/.gitignore": "create",
+      ".devcontainer/Dockerfile": "replace",
+      ".devcontainer/devcontainer.json": "replace",
+      ".devcontainer/install-tools.sh": "create",
+      ".gitignore": "replace"
+    }
+  },
+  "c34c-theme-concrete-name": {
+    "outcome": "succeeded",
+    "exit": 0,
+    "planId": "mg-7ed748edfc8593bf2abe",
+    "digest": "sha256:7ed748edfc8593bf2abe991238a4ce693d93f12a712f185ce7855b151c5a4ed4",
+    "counts": {
+      "blockers": 0,
+      "acknowledgements": 3,
+      "create": 2,
+      "replace": 3,
+      "unchanged": 0
+    },
+    "blockers": [],
+    "acknowledges": [
+      "backup_may_hold_private_data",
+      "gitignore_changed",
+      "home_credentials_retained"
+    ],
+    "findingsAbout": [],
+    "outputs": {
+      ".devcontainer/.gitignore": "create",
+      ".devcontainer/Dockerfile": "replace",
+      ".devcontainer/devcontainer.json": "replace",
+      ".devcontainer/install-tools.sh": "create",
+      ".gitignore": "replace"
+    }
+  },
+  "c35-continue-and-mistral": {
+    "outcome": "succeeded",
+    "exit": 0,
+    "planId": "mg-bb16bc76a84c5beff855",
+    "digest": "sha256:bb16bc76a84c5beff85559924ff86fecd592214b66f80307387b670d0e44c0fd",
+    "counts": {
+      "blockers": 0,
+      "acknowledgements": 4,
+      "create": 2,
+      "replace": 3,
+      "unchanged": 0
+    },
+    "blockers": [],
+    "acknowledges": [
+      "backup_may_hold_private_data",
+      "gitignore_changed",
+      "harness_mistral_manual",
+      "home_credentials_retained"
+    ],
+    "findingsAbout": [
+      {
+        "code": "harness_mistral_manual",
+        "path": "ai.harnesses"
+      }
+    ],
+    "outputs": {
+      ".devcontainer/.gitignore": "create",
+      ".devcontainer/Dockerfile": "replace",
+      ".devcontainer/devcontainer.json": "replace",
+      ".devcontainer/install-tools.sh": "create",
+      ".gitignore": "replace"
+    }
+  },
+  "b30-invalid-latex-engine": {
+    "outcome": "refused",
+    "exit": 6,
+    "planId": "mg-42c2d70c29cafa2f68e2",
+    "digest": "sha256:42c2d70c29cafa2f68e27db4b0d38a98f87de3657272948a09c5578ff1b77e1c",
+    "counts": {
+      "blockers": 1,
+      "acknowledgements": 3,
+      "create": 2,
+      "replace": 3,
+      "unchanged": 0
+    },
+    "blockers": [
+      "invalid_value"
+    ],
+    "acknowledges": [
+      "backup_may_hold_private_data",
+      "gitignore_changed",
+      "home_credentials_retained"
+    ],
+    "findingsAbout": [
+      {
+        "code": "invalid_value",
+        "path": "latex.engine"
+      }
+    ],
+    "outputs": {
+      ".devcontainer/.gitignore": "create",
+      ".devcontainer/Dockerfile": "replace",
+      ".devcontainer/devcontainer.json": "replace",
+      ".devcontainer/install-tools.sh": "create",
+      ".gitignore": "replace"
+    }
+  },
+  "b31-invalid-user-name": {
+    "outcome": "refused",
+    "exit": 6,
+    "planId": "mg-e3d1bf70e29f917baf34",
+    "digest": "sha256:e3d1bf70e29f917baf34a6138a26f10c42ba3e97dc513b504ed2e33046f71768",
+    "counts": {
+      "blockers": 1,
+      "acknowledgements": 3,
+      "create": 2,
+      "replace": 3,
+      "unchanged": 0
+    },
+    "blockers": [
+      "invalid_value"
+    ],
+    "acknowledges": [
+      "backup_may_hold_private_data",
+      "gitignore_changed",
+      "home_credentials_retained"
+    ],
+    "findingsAbout": [
+      {
+        "code": "invalid_value",
+        "path": "container.user"
+      }
+    ],
+    "outputs": {
+      ".devcontainer/.gitignore": "create",
+      ".devcontainer/Dockerfile": "replace",
+      ".devcontainer/devcontainer.json": "replace",
+      ".devcontainer/install-tools.sh": "create",
+      ".gitignore": "replace"
+    }
+  },
+  "b32-invalid-user-name-in-snapshot": {
+    "outcome": "refused",
+    "exit": 6,
+    "planId": "mg-61b2daa9f9ef9a51cd0b",
+    "digest": "sha256:61b2daa9f9ef9a51cd0bef341b40d5364eb3a7f34836be0e472690746dcfaa0d",
+    "counts": {
+      "blockers": 1,
+      "acknowledgements": 4,
+      "create": 3,
+      "replace": 3,
+      "unchanged": 0
+    },
+    "blockers": [
+      "invalid_value"
+    ],
+    "acknowledges": [
+      "backup_may_hold_private_data",
+      "environment_stale",
+      "gitignore_changed",
+      "home_credentials_retained"
+    ],
+    "findingsAbout": [
+      {
+        "code": "invalid_value",
+        "path": ".aibox-env/ops/aibox.toml:container.user"
+      }
+    ],
+    "outputs": {
+      ".devcontainer/.gitignore": "create",
+      ".devcontainer/Dockerfile": "replace",
+      ".devcontainer/devcontainer.json": "replace",
+      ".devcontainer/environments/ops/devcontainer.json": "create",
+      ".devcontainer/install-tools.sh": "create",
+      ".gitignore": "replace"
+    }
+  },
+  "c36-credential-shapes": {
+    "outcome": "succeeded",
+    "exit": 0,
+    "planId": "mg-6db610889fd238aa3a3e",
+    "digest": "sha256:6db610889fd238aa3a3ef32eb3e283cb251b983945d0d75df6211bae50be57f7",
+    "counts": {
+      "blockers": 0,
+      "acknowledgements": 4,
+      "create": 3,
+      "replace": 3,
+      "unchanged": 0
+    },
+    "blockers": [],
+    "acknowledges": [
+      "backup_may_hold_private_data",
+      "gitignore_changed",
+      "home_credentials_retained",
+      "secret_not_written"
+    ],
+    "findingsAbout": [
+      {
+        "code": "secret_not_written",
+        "path": "container.environment.DB_PASS"
+      },
+      {
+        "code": "secret_not_written",
+        "path": "container.environment.ENCRYPTION_KEY"
+      },
+      {
+        "code": "secret_not_written",
+        "path": "container.environment.MYSQL_PWD"
+      },
+      {
+        "code": "secret_not_written",
+        "path": "container.environment.OPENAI_KEY"
+      },
+      {
+        "code": "secret_not_written",
+        "path": "container.lifecycle.post_create_command"
+      },
+      {
+        "code": "secret_not_written",
+        "path": "container.paths.dockerfile_local"
+      },
+      {
+        "code": "secret_not_written",
+        "path": "mcp.servers.a"
+      },
+      {
+        "code": "secret_not_written",
+        "path": "mcp.servers.b"
+      },
+      {
+        "code": "secret_not_written",
+        "path": "mcp.servers.c"
+      },
+      {
+        "code": "secret_not_written",
+        "path": "mcp.servers.d"
+      },
+      {
+        "code": "secret_not_written",
+        "path": "mcp.servers.e"
+      },
+      {
+        "code": "secret_not_written",
+        "path": "mcp.servers.f"
+      },
+      {
+        "code": "secret_not_written",
+        "path": "mcp.servers.g"
+      },
+      {
+        "code": "secret_not_written",
+        "path": "mcp.servers.h"
+      },
+      {
+        "code": "secret_not_written",
+        "path": "mcp.servers.i"
+      }
+    ],
+    "outputs": {
+      ".devcontainer/.gitignore": "create",
+      ".devcontainer/Dockerfile": "replace",
+      ".devcontainer/aibox-migration/managed-entries.json": "create",
+      ".devcontainer/devcontainer.json": "replace",
+      ".devcontainer/install-tools.sh": "create",
+      ".gitignore": "replace"
+    }
+  },
+  "c37-private-values-never-versioned": {
+    "outcome": "succeeded",
+    "exit": 0,
+    "planId": "mg-acebc50d01d786f3837d",
+    "digest": "sha256:acebc50d01d786f3837d3015d95cbb1edaa764861ea3855ed0559d754b229b7d",
+    "counts": {
+      "blockers": 0,
+      "acknowledgements": 6,
+      "create": 2,
+      "replace": 3,
+      "unchanged": 0
+    },
+    "blockers": [],
+    "acknowledges": [
+      "backup_may_hold_private_data",
+      "gitignore_changed",
+      "home_credentials_retained",
+      "local_mcp_manual",
+      "local_mounts_manual",
+      "mcp_env_value_manual"
+    ],
+    "findingsAbout": [],
+    "outputs": {
+      ".devcontainer/.gitignore": "create",
+      ".devcontainer/Dockerfile": "replace",
+      ".devcontainer/devcontainer.json": "replace",
+      ".devcontainer/install-tools.sh": "create",
+      ".gitignore": "replace"
+    }
+  },
+  "c38-gitignore-not-utf8": {
+    "outcome": "succeeded",
+    "exit": 0,
+    "planId": "mg-70152e264c41564ac5d3",
+    "digest": "sha256:70152e264c41564ac5d39c0376a10e95f36c80c0885742521a11c12eeeae5fcb",
+    "counts": {
+      "blockers": 0,
+      "acknowledgements": 3,
+      "create": 2,
+      "replace": 2,
+      "unchanged": 0
+    },
+    "blockers": [],
+    "acknowledges": [
+      "backup_may_hold_private_data",
+      "home_credentials_retained",
+      "input_not_read"
+    ],
+    "findingsAbout": [
+      {
+        "code": "input_not_read",
+        "path": ".gitignore"
+      }
+    ],
+    "outputs": {
+      ".devcontainer/.gitignore": "create",
+      ".devcontainer/Dockerfile": "replace",
+      ".devcontainer/devcontainer.json": "replace",
+      ".devcontainer/install-tools.sh": "create"
+    }
+  },
+  "c39-dockerfile-local-too-large": {
+    "outcome": "succeeded",
+    "exit": 0,
+    "planId": "mg-6a8e4da5cf4b9930e429",
+    "digest": "sha256:6a8e4da5cf4b9930e429de819984eeaefe7698a727887a521e2096c7270ce9fb",
+    "counts": {
+      "blockers": 0,
+      "acknowledgements": 4,
+      "create": 2,
+      "replace": 3,
+      "unchanged": 0
+    },
+    "blockers": [],
+    "acknowledges": [
+      "backup_may_hold_private_data",
+      "gitignore_changed",
+      "home_credentials_retained",
+      "input_not_read"
+    ],
+    "findingsAbout": [
+      {
+        "code": "input_not_read",
+        "path": "container.paths.dockerfile_local"
+      }
+    ],
+    "outputs": {
+      ".devcontainer/.gitignore": "create",
+      ".devcontainer/Dockerfile": "replace",
+      ".devcontainer/devcontainer.json": "replace",
+      ".devcontainer/install-tools.sh": "create",
+      ".gitignore": "replace"
+    }
+  },
+  "b33-snapshot-too-many-files": {
+    "outcome": "refused",
+    "exit": 6,
+    "planId": "mg-d03593bc5377bfdcb617",
+    "digest": "sha256:d03593bc5377bfdcb617e90449806b17fd3ed43ca576abc51f162cd227292b09",
+    "counts": {
+      "blockers": 1,
+      "acknowledgements": 3,
+      "create": 3,
+      "replace": 3,
+      "unchanged": 0
+    },
+    "blockers": [
+      "plan_too_large"
+    ],
+    "acknowledges": [
+      "backup_may_hold_private_data",
+      "gitignore_changed",
+      "home_credentials_retained"
+    ],
+    "findingsAbout": [
+      {
+        "code": "plan_too_large",
+        "path": ".aibox-env/work/context"
+      }
+    ],
+    "outputs": {
+      ".devcontainer/.gitignore": "create",
+      ".devcontainer/Dockerfile": "replace",
+      ".devcontainer/devcontainer.json": "replace",
+      ".devcontainer/environments/work/devcontainer.json": "create",
+      ".devcontainer/install-tools.sh": "create",
+      ".gitignore": "replace"
+    }
+  },
+  "c40-retain-without-home": {
+    "outcome": "succeeded",
+    "exit": 0,
+    "planId": "mg-66765bbcff4f76679e0d",
+    "digest": "sha256:66765bbcff4f76679e0db8ebd42be6721af963bad87edfe001f49880502b83cd",
+    "counts": {
+      "blockers": 0,
+      "acknowledgements": 3,
+      "create": 2,
+      "replace": 3,
+      "unchanged": 0
+    },
+    "blockers": [],
+    "acknowledges": [
+      "backup_may_hold_private_data",
+      "gitignore_changed",
+      "home_not_found"
+    ],
+    "findingsAbout": [
+      {
+        "code": "home_not_found",
+        "path": ".aibox-home"
+      }
+    ],
+    "outputs": {
+      ".devcontainer/.gitignore": "create",
+      ".devcontainer/Dockerfile": "replace",
+      ".devcontainer/devcontainer.json": "replace",
+      ".devcontainer/install-tools.sh": "create",
+      ".gitignore": "replace"
+    }
+  },
+  "c41-mcp-env-reference-to-another-variable": {
+    "outcome": "succeeded",
+    "exit": 0,
+    "planId": "mg-3b1268fa5b129991f4d1",
+    "digest": "sha256:3b1268fa5b129991f4d15a40385131612d116bde107e36261c9f48a059124b2c",
+    "counts": {
+      "blockers": 0,
+      "acknowledgements": 4,
+      "create": 3,
+      "replace": 3,
+      "unchanged": 0
+    },
+    "blockers": [],
+    "acknowledges": [
+      "backup_may_hold_private_data",
+      "gitignore_changed",
+      "home_credentials_retained",
+      "mcp_env_value_manual"
+    ],
+    "findingsAbout": [
+      {
+        "code": "mcp_env_value_manual",
+        "path": "mcp.servers.gh.env"
+      }
+    ],
+    "outputs": {
+      ".devcontainer/.gitignore": "create",
+      ".devcontainer/Dockerfile": "replace",
+      ".devcontainer/aibox-migration/managed-entries.json": "create",
+      ".devcontainer/devcontainer.json": "replace",
+      ".devcontainer/install-tools.sh": "create",
+      ".gitignore": "replace"
+    }
+  },
+  "c42-gitignore-mode-kept": {
+    "outcome": "succeeded",
+    "exit": 0,
+    "planId": "mg-0f3d618d2949424d6a7a",
+    "digest": "sha256:0f3d618d2949424d6a7afdae8ac65f8a3bf0234cc7b24fd3dadbb1139a582584",
+    "counts": {
+      "blockers": 0,
+      "acknowledgements": 3,
+      "create": 2,
+      "replace": 3,
+      "unchanged": 0
+    },
+    "blockers": [],
+    "acknowledges": [
+      "backup_may_hold_private_data",
+      "gitignore_changed",
+      "home_credentials_retained"
+    ],
+    "findingsAbout": [
+      {
+        "code": "gitignore_changed",
+        "path": ".gitignore"
+      }
+    ],
+    "outputs": {
+      ".devcontainer/.gitignore": "create",
+      ".devcontainer/Dockerfile": "replace",
+      ".devcontainer/devcontainer.json": "replace",
+      ".devcontainer/install-tools.sh": "create",
+      ".gitignore": "replace"
+    }
+  },
+  "c43-command-substitution-is-no-credential": {
+    "outcome": "succeeded",
+    "exit": 0,
+    "planId": "mg-3ab87f26e6530c93db1c",
+    "digest": "sha256:3ab87f26e6530c93db1caf803f077047827fdb38def5b8e08e1a937150fc1a71",
+    "counts": {
+      "blockers": 0,
+      "acknowledgements": 3,
+      "create": 2,
+      "replace": 3,
+      "unchanged": 0
+    },
+    "blockers": [],
+    "acknowledges": [
+      "backup_may_hold_private_data",
+      "gitignore_changed",
+      "home_credentials_retained"
+    ],
+    "findingsAbout": [],
+    "outputs": {
+      ".devcontainer/.gitignore": "create",
+      ".devcontainer/Dockerfile": "replace",
+      ".devcontainer/devcontainer.json": "replace",
       ".devcontainer/install-tools.sh": "create",
       ".gitignore": "replace"
     }

@@ -36,9 +36,12 @@ ROWS = {r["id"]: r for r in CATALOG["rows"]}
 THEME_ROWS = {r["path"]: r["to"] for r in CATALOG["rows"] if r["kind"] == "theme"}
 CUSTOM = json.loads((WORKSPACE_CUSTOMIZATION / "schemas/customization.schema.json").read_text())
 CUSTOM_V = jsonschema.Draft202012Validator(CUSTOM)
-SECRET_NAME = re.compile(r"(?i)(token|secret|passw(or)?d|passwd|api[_-]?key|private[_-]?key|credential|auth[_-]?(token|key|secret)|authorization)")
-SECRET_VALUE = re.compile(r"(gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|glpat-[A-Za-z0-9_-]{10,}|sk-[A-Za-z0-9_-]{16,}|AKIA[0-9A-Z]{16}|-----BEGIN [A-Z ]*PRIVATE KEY-----|xox[abp]-[A-Za-z0-9-]{10,}"
-                          r"|://[^/\s:@]+:[^/\s@]+@|(?i:(password|passwd|token|secret|api[_-]?key))\s*[=:]\s*[^\s\"']+)")
+SECRET_NAME = re.compile(r"(?i)(token|secret|passw(or)?d|passphrase|api[_-]?key|private[_-]?key|credential|auth[_-]?(token|key|secret)|authorization|(^|[_-])(pass|pwd|key|pat)$)")
+SECRET_VALUE = re.compile(r"(gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|glpat-[A-Za-z0-9_-]{10,}|sk-[A-Za-z0-9_-]{16,}|(AKIA|ASIA)[0-9A-Z]{16}|-----BEGIN [A-Z ]*PRIVATE KEY-----|xox[abp]-[A-Za-z0-9-]{10,}"
+                          r"|AIza[A-Za-z0-9_-]{30,}|hf_[A-Za-z0-9]{20,}|npm_[A-Za-z0-9]{20,}|eyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\.|(?i:bearer\s+[A-Za-z0-9+/=_.-]{8,}|authorization:\s*\S+\s+[A-Za-z0-9+/=_.-]{8,})"
+                          r"|://[^/\s:@$]*:[^/\s@$]+@|://[A-Za-z0-9_-]{12,}@|(?i:(password|passwd|token|secret|api[_-]?key))\s*[=:]\s*[^\s\"'$]+"
+                          r"|(?i:--?[a-z-]*(password|passwd|token|secret|api-?key))(\",\"|\s+)[^\s\"'$-]"
+                          r"|(?im:^\s*(ENV|ARG)\s+\S*(password|passwd|token|secret|api_?key)\S*\s+[^\s\"'$]))")
 SAFE_ENV = re.compile(r"^[A-Za-z0-9_-]{1,64}$")
 
 
@@ -102,6 +105,7 @@ FINDINGS = {  # code: (class, remediation)
     "backup_may_hold_private_data": ("acknowledge", "The backups in the state directory hold the replaced files and can hold private data; remove them when you no longer need the rollback."),
     "home_credentials_retained": ("acknowledge", "The retained home mounts private keys (read-only) and harness logins as v0 did; use mode new-home to end that."),
     "home_shadow": ("acknowledge", "A v0-generated home file lies on a path that the v1 theme, prompt or terminal files use; with mode retain the v1 theme and prompt can stay without effect. Remove the file by hand."),
+    "home_not_found": ("acknowledge", "No v0 home was found below the project; harness logins and history are lost with the container. Use mode new-home, or mount your home by hand."),
     "generated_file_replaced": ("info", "A v0-generated file is replaced after a backup; rollback restores it byte for byte."),
     "generated_file_edited": ("acknowledge", "The v0-generated file holds content that the generator never writes; it survives only in the backup."),
     "environment_stale": ("acknowledge", "The snapshot of the current environment differs from the live files; the live files win."),
@@ -221,6 +225,13 @@ class Src:
             data = self._open(rel)
         except OSError:
             findings.append(finding("input_not_read", "unreadable", key, "v0:aibox.toml"))
+            return None
+        try:
+            text = data.decode("utf-8")
+        except UnicodeDecodeError:
+            text = None
+        if text is None or max(len(data), self.facts.get("sizes", {}).get(rel, 0)) > LIMITS["sourceFileBytes"]:
+            findings.append(finding("input_not_read", "not UTF-8" if text is None else "size", key, "v0:aibox.toml"))
             return None
         self.sources[rel] = {"path": rel, "kind": "file", "size": len(data), "sha256": sha(data)}
         return data.decode("utf-8", "replace")
@@ -465,7 +476,7 @@ def tool_effective(e, lock, findings, owned):
             continue
         a = sel.setdefault(f"ai-{h}", {})
         if d and d.get("version"):
-            a.setdefault("tools", {}).setdefault(h, {"version": d["version"]})
+            a.setdefault("tools", {}).setdefault({"continue": "cn"}.get(h, h), {"version": d["version"]})
     if e["audio"]["enabled"] and e["audio"]["install"]:
         sel.setdefault("audio-voice", {})
     queue = list(sel)
@@ -529,8 +540,10 @@ def workspace_section(e, findings):
     if th is not None:
         concrete = THEME_ROWS.get(th)
         if concrete:
-            ws["theme"], ws["mode"] = concrete["theme"], concrete["mode"]
-            derived.add("mode")
+            ws["theme"] = concrete["theme"]
+            if concrete["mode"]:
+                ws["mode"] = concrete["mode"]
+                derived.add("mode")
             if concrete["variant"]:
                 ws["variant"] = concrete["variant"]
                 derived.add("variant")
@@ -613,6 +626,9 @@ def pick_line(v, enum, default):
     hit = pick_version(stripped, enum)
     if hit:
         return hit, None if stripped == s else s
+    line = pick_version(".".join(stripped.split(".")[:2]), enum) if stripped.count(".") >= 2 else None
+    if line:
+        return line, s
     major = stripped.split(".")[0]
     same = [x for x in enum if x.split(".")[0] == major]
     if same:
@@ -654,7 +670,7 @@ def mcp_entries(servers, findings, label, prefix=""):
         names = sorted(env)
         if names:
             ent["envPassthrough"] = names
-        if any(not re.fullmatch(r"\$\{?[A-Z_][A-Z0-9_]*\}?", str(v)) for v in env.values() if v not in (None, "")):
+        if any(str(v) not in ("$" + k, "${" + k + "}") for k, v in env.items() if v not in (None, "")):
             findings.append(finding("mcp_env_value_manual", "literal value", _name(f"{prefix}mcp.servers.{nm}.env"), "v0:aibox.toml"))
         if len(names) > 32 or not all(re.fullmatch(r"[A-Z_][A-Z0-9_]{0,63}", n) for n in names):
             findings.append(finding("managed_entries_invalid", "env names", label))
@@ -776,11 +792,11 @@ def definition(e, features, ws, decisions, findings, env_name=None, ctx=None):
     if ws:
         aib["workspace"] = ws
     if e["harnesses"] or e["harness_order"]:
-        launch = {h: {"enabled": True} for h in e["harnesses"] if h != "cursor"}
+        launch = {h: {"enabled": True} for h in e["harnesses"] if h not in ("cursor", "mistral")}
         for h, det in e["harness_detail"].items():
             if det.get("enabled") is False:
                 launch[h] = {"enabled": False}
-        hs = {"order": [h for h in e["harnesses"]]}
+        hs = {"order": [h for h in e["harnesses"] if h != "mistral"]}
         if launch:
             hs["launch"] = dict(sorted(launch.items()))
         aib["harnesses"] = hs
@@ -793,6 +809,9 @@ def definition(e, features, ws, decisions, findings, env_name=None, ctx=None):
     if e["thresholds"]:
         aib["diagnostics"] = {k: v for k, v in e["thresholds"].items() if v is not None}
     d["customizations"] = {"aibox": aib}
+    for er in list(CUSTOM_V.iter_errors(aib))[:8]:
+        if list(er.path)[:1] != ["workspace"]:  # validate_ws reports the workspace
+            findings.append(finding("invalid_value", "schema", _name(lab + ".".join(str(x) for x in er.path)), "v0:aibox.toml"))
     return d
 
 
@@ -898,8 +917,10 @@ def bounded_walk(src, rel, findings, limit):
             if k == "dir":
                 stack.append(r)
             elif k == "file" and src.owner_ok(r):
-                if len(out) < limit:
-                    out.append(r)
+                if len(out) == limit:
+                    findings.append(finding("plan_too_large", "snapshot files", rel, "v0:" + rel))
+                    return sorted(out)
+                out.append(r)
             else:
                 findings.append(finding("input_not_read", "link, special file or foreign owner", r, "v0:" + rel))
     return sorted(out)
@@ -933,9 +954,14 @@ def home_mounts(e, sel, info, findings, home_dir):
     return out
 
 
-def foreign_open(state, planid):
+def plan_root(state, planid):
+    """The project root of a recorded plan, from its manifest."""
+    return json.loads((Path(state) / "migrations" / planid / "manifest.json").read_text())["source"]["root"]
+
+
+def foreign_open(state, planid, root):
     base = Path(state) / "migrations" if state else None
-    return [d.name for d in sorted(base.glob("mg-*")) if d.name != planid and journal_state(state, d.name) in ("in_progress", "rolling_back", "damaged")] if base and base.is_dir() else []
+    return [d.name for d in sorted(base.glob("mg-*")) if d.name != planid and (d / "manifest.json").is_file() and plan_root(state, d.name) == root and journal_state(state, d.name) in ("in_progress", "rolling_back", "damaged")] if base and base.is_dir() else []
 
 
 def plan(root, case, state=None):
@@ -981,6 +1007,8 @@ def plan(root, case, state=None):
                 if kk not in allowed_local[k]:
                     findings.append(finding("unknown_key", "not in v0", _name(f".aibox-local.toml:{k}.{kk}"), "v0:.aibox-local.toml"))
     e = resolve(cfg, lock, findings)
+    if not re.fullmatch(r"[a-z_][a-z0-9_-]{0,31}", str(e["user"])):
+        findings.append(finding("invalid_value", "user name", "container.user", "v0:aibox.toml"))
     ws = workspace_section(e, findings)
     validate_ws(ws, findings, "")
     for p in ("devcontainer_json", "dockerfile"):
@@ -1039,6 +1067,8 @@ def plan(root, case, state=None):
     else:
         hscan = home_scan(src, home_dir, lock, findings)
     retain = decisions["home"]["mode"] == "retain"
+    if retain and hk == "missing":
+        findings.append(finding("home_not_found", "no home below the project", home_dir, "v0:" + home_dir))
     if retain and hscan["sensitive"]:
         findings.append(finding("home_credentials_retained", "personal state", home_dir, "v0:" + home_dir))
     if retain:
@@ -1087,6 +1117,8 @@ def plan(root, case, state=None):
         for k in unknown_keys(ecfg):
             findings.append(finding("unknown_key", "not in v0", _name(f".aibox-env/{n}/aibox.toml:{k}"), f"v0:.aibox-env/{n}/aibox.toml"))
         ee = resolve(ecfg, lock, findings)
+        if not re.fullmatch(r"[a-z_][a-z0-9_-]{0,31}", str(ee["user"])):
+            findings.append(finding("invalid_value", "user name", _name(f".aibox-env/{n}/aibox.toml:container.user"), f"v0:.aibox-env/{n}/aibox.toml"))
         efeat, esel = tool_effective(ee, lock, findings, touched)
         ews = workspace_section(ee, findings)
         validate_ws(ews, findings, f"env.{n}.")
@@ -1172,6 +1204,7 @@ def plan(root, case, state=None):
                 o["action"] = "unchanged"
             elif o["kind"] == "gitignore" or (v0_generated(cur_text) and rel in (".devcontainer/devcontainer.json", ".devcontainer/Dockerfile")):
                 o["action"] = "replace"
+                o["mode"] = "0%03o" % ((src.root / rel).stat().st_mode & 0o777)  # a replaced file keeps its permission bits (MG-083)
                 if o["kind"] != "gitignore":
                     findings.append(finding("generated_file_replaced", "v0 header", rel, "v0:" + rel))
                 if rel.endswith("devcontainer.json") and edited_definition(cur_text):
@@ -1200,7 +1233,7 @@ def plan(root, case, state=None):
             "source": {"root": display, "files": sorted(src.sources.values(), key=lambda x: x["path"])},
             "decisions": {**decisions, "digest": sha(canon(decisions))},
             "home": {"mode": decisions["home"]["mode"], "directory": home_dir, "target": home_path("aibox" if e["user"] == "root" else e["user"]), "user": e["user"], "present": hscan["present"],
-                     "entries": hscan["entries"], "sensitive": hscan["sensitive"], "generated": hscan["generated"], "shadow": hscan["shadow"],
+                     "sensitive": hscan["sensitive"], "generated": hscan["generated"], "shadow": hscan["shadow"],
                      "mounts": [{"entry": m, "readOnly": ro} for m, ro in mounts_default]},
             "outputs": [{k: v for k, v in o.items() if k != "text"} for o in sorted(outputs, key=lambda x: x["path"])],
             "privateOutputs": [{"path": p["path"], "sha256": sha(p["text"]), "mode": "0600", "rows": p["rows"]} for p in sorted(private, key=lambda x: x["path"])],
@@ -1218,7 +1251,7 @@ def plan(root, case, state=None):
         body["planId"] = "mg-" + digest[7:27]
         return body
     body = build(findings)
-    other = foreign_open(state, body["planId"])
+    other = foreign_open(state, body["planId"], display)
     if other:
         body = build(findings + [finding("migration_in_progress", "open journal of another plan", "state", "runtime")])
     return {"plan": body, "_texts": {o["path"]: o["text"] for o in outputs}, "_private": {p["path"]: p["text"] for p in private}}
@@ -1273,7 +1306,7 @@ def preview_result(res, js="none"):
     ev = evidence_lines(p, js)
     if p["counts"]["blockers"]:
         code = "recovery_required" if any(f["code"] == "migration_in_progress" for f in p["findings"]) else "migration_conflict"
-        err = {"code": code, "category": "incompatible", "message": f"The plan has {p['counts']['blockers']} blocking finding(s).", "retryable": False, "nextAction": "inspect_operation" if code == "recovery_required" else "edit_configuration"}
+        err = {"code": code, "category": "partial_failure" if code == "recovery_required" else "incompatible", "message": f"The plan has {p['counts']['blockers']} blocking finding(s).", "retryable": False, "nextAction": "inspect_operation" if code == "recovery_required" else "edit_configuration"}
         return envelope("migrate_preview", "refused", p, err, evidence=ev)
     return envelope("migrate_preview", "succeeded", p, evidence=ev)
 

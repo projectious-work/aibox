@@ -224,7 +224,7 @@
       "private/export/<environment>.json"
     ],
     "mode": {
-      "outputs": "0644, 0755 for install-tools.sh and a kept executable .gitignore mode",
+      "outputs": "0644, 0755 for install-tools.sh; a replaced file keeps its permission bits (MG-083)",
       "private": "0600"
     }
   },
@@ -284,8 +284,55 @@
       "rb_restored",
       "rollback_done"
     ],
-    "line": "<byte length> <crc32 hex> <json>, fsync per record; a torn or damaged last line is cut before the next append; a damaged line followed by valid ones is recovery_required",
+    "line": "<byte length> <crc32 hex> <json>, fsync per record; everything after the last valid line is cut before the next append, unless a valid line follows a damaged one (recovery_required)",
     "segment": "records since the last `begin`, empty after `rollback_done`",
+    "fields": {
+      "begin": [
+        "planDigest"
+      ],
+      "tmp": [
+        "path",
+        "scope"
+      ],
+      "backup": [
+        "path",
+        "sha256",
+        "mode"
+      ],
+      "staged": [
+        "path",
+        "sha256"
+      ],
+      "validated": [],
+      "activated": [
+        "path",
+        "sha256"
+      ],
+      "verified": [],
+      "committed": [],
+      "rollback_begin": [
+        "folder"
+      ],
+      "rb_kept": [
+        "path",
+        "to",
+        "sha256"
+      ],
+      "rb_moved": [
+        "path"
+      ],
+      "rb_restored": [
+        "path",
+        "sha256"
+      ],
+      "rollback_done": []
+    },
+    "common": "seq (1, 2, 3 ... over the whole file), event, at (UTC, whole seconds); exactly the listed members follow",
+    "frame": "decimal byte length of the JSON, one space, CRC-32 (IEEE) of the JSON bytes as 8 lower-case hexadecimal digits, one space, the JSON, one LF; length and checksum exclude the LF",
+    "paths": "scope project: relative to the project root; scope state: relative to <state>/aibox; folder and to: relative to migrations/<planId>",
+    "folderName": "rolled-back/<YYYY-MM-DDTHHMMSSZ>, created exclusively; the suffix -2, -3 ... is added where it exists; a kept file that would overwrite another gets the suffix .2, .3 ...",
+    "tail": "everything after the last valid line is cut, unless a later line is valid",
+    "canonicalJson": "keys sorted by Unicode code point, no insignificant whitespace, integers only, and no escape except \\\", \\\\, \\b, \\f, \\n, \\r, \\t and \\u00XX in lower case for other control characters; <, >, & and U+2028, U+2029 are written as themselves",
     "temporaryFiles": "`.<name>.<16 hex>.aibox-tmp` next to the target, created with O_EXCL after a `tmp` record names it; only recorded names are removed"
   },
   "registry": {
@@ -373,6 +420,10 @@
       "home_credentials_retained": {
         "class": "acknowledge",
         "remediation": "The retained home mounts private keys (read-only) and harness logins as v0 did; use mode new-home to end that."
+      },
+      "home_not_found": {
+        "class": "acknowledge",
+        "remediation": "No v0 home was found below the project; harness logins and history are lost with the container. Use mode new-home, or mount your home by hand."
       },
       "home_shadow": {
         "class": "acknowledge",
@@ -531,7 +582,7 @@
         "exit": 6
       },
       "recovery_required": {
-        "category": "incompatible",
+        "category": "partial_failure",
         "exit": 6
       },
       "not_a_v0_project": {
@@ -550,28 +601,36 @@
         "category": "invalid_input",
         "exit": 2
       },
+      "invalid_input": {
+        "category": "invalid_input",
+        "exit": 2
+      },
       "not_authorized": {
         "category": "denied",
         "exit": 3
+      },
+      "dependency_missing": {
+        "category": "missing_dependency",
+        "exit": 4
       },
       "operation_timeout": {
         "category": "timeout",
         "exit": 124
       },
       "operation_cancelled": {
-        "category": "cancelled",
+        "category": "interrupted",
         "exit": 130
       },
       "busy": {
-        "category": "incompatible",
-        "exit": 4
-      },
-      "no_space": {
         "category": "internal",
         "exit": 5
       },
+      "no_space": {
+        "category": "internal (failed) or partial_failure (partial)",
+        "exit": 5
+      },
       "io_error": {
-        "category": "internal or partial_failure",
+        "category": "internal (failed) or partial_failure (partial)",
         "exit": 5
       },
       "postcondition_failed": {
@@ -580,17 +639,28 @@
       }
     }
   },
+  "secretPatterns": {
+    "note": "normative (MG-060): the patterns of SECRET_NAME and SECRET_VALUE of the reference model, in RE2 syntax; they are a second net for values that come from a versioned file; a value from a private source never reaches a versioned file at all (MG-060)",
+    "name": "(?i)(token|secret|passw(or)?d|passphrase|api[_-]?key|private[_-]?key|credential|auth[_-]?(token|key|secret)|authorization|(^|[_-])(pass|pwd|key|pat)$)",
+    "value": "(gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|glpat-[A-Za-z0-9_-]{10,}|sk-[A-Za-z0-9_-]{16,}|(AKIA|ASIA)[0-9A-Z]{16}|-----BEGIN [A-Z ]*PRIVATE KEY-----|xox[abp]-[A-Za-z0-9-]{10,}|AIza[A-Za-z0-9_-]{30,}|hf_[A-Za-z0-9]{20,}|npm_[A-Za-z0-9]{20,}|eyJ[A-Za-z0-9_-]{8,}\\.[A-Za-z0-9_-]{8,}\\.|(?i:bearer\\s+[A-Za-z0-9+/=_.-]{8,}|authorization:\\s*\\S+\\s+[A-Za-z0-9+/=_.-]{8,})|://[^/\\s:@$]*:[^/\\s@$]+@|://[A-Za-z0-9_-]{12,}@|(?i:(password|passwd|token|secret|api[_-]?key))\\s*[=:]\\s*[^\\s\\\"'$]+|(?i:--?[a-z-]*(password|passwd|token|secret|api-?key))(\\\",\\\"|\\s+)[^\\s\\\"'$-]|(?im:^\\s*(ENV|ARG)\\s+\\S*(password|passwd|token|secret|api_?key)\\S*\\s+[^\\s\\\"'$]))",
+    "reference": "a value that is only a reference to a host variable ($VAR or ${VAR}) is not a credential; a command substitution $(...) is not one either",
+    "limit": "the patterns cannot find every credential"
+  },
   "exitTable": {
     "succeeded:ok": 0,
     "no_change:ok": 0,
     "refused:migration_conflict": 6,
     "refused:recovery_required": 6,
-    "refused:busy": 4,
+    "refused:busy": 5,
     "failed:not_a_v0_project": 2,
     "failed:unsupported_v0_version": 4,
     "failed:plan_not_found": 2,
-    "failed:input_changed": 2,
-    "failed:not_authorized": 3,
+    "refused:input_changed": 2,
+    "refused:not_authorized": 3,
+    "failed:invalid_input": 2,
+    "partial:no_space": 5,
+    "partial:operation_timeout": 124,
+    "partial:operation_cancelled": 130,
     "failed:no_space": 5,
     "failed:io_error": 5,
     "partial:io_error": 5,
@@ -606,6 +676,8 @@
       "AIBOX_TEST_CRASH_AFTER": "the number of durable effects after which the process dies",
       "AIBOX_TEST_TORN": "1 to leave a torn temporary file or journal line at the crash",
       "AIBOX_TEST_IO_ERROR": "N:ENOSPC|EIO|EACCES, the effect that fails",
+      "AIBOX_TEST_ENDPOINT": "the endpoint identity that the query of MG-082 returns; empty for a failed query (apply and rollback then end with dependency_missing before any effect)",
+      "AIBOX_TEST_CREATE": "rename_noreplace,link: the ways to create a file without replacing that the file system offers (empty: none)",
       "AIBOX_TEST_FREE_BYTES": "the free space that the check before the first change sees",
       "AIBOX_TEST_LOCK_HELD": "1 for a held environment lock",
       "AIBOX_TEST_KINDS": "path=symlink|special overrides",
@@ -1137,7 +1209,7 @@
         "MG-141",
         "MG-130"
       ],
-      "disposition": "nothing to convert: v0 keeps no preference outside `aibox.toml`; no environment variable of v0 is read"
+      "disposition": "nothing to convert: v0 keeps no preference outside `aibox.toml`; of its variables only `AIBOX_HOST_ROOT` matters (it can place the v0 home elsewhere) and it is not read (limit, MG-074 `home_not_found`)"
     },
     {
       "id": "H17",

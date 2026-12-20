@@ -52,7 +52,6 @@
     "target": "/home/dev",
     "user": "dev",
     "present": false,
-    "entries": [],
     "sensitive": [],
     "generated": [],
     "shadow": [],
@@ -85,7 +84,7 @@
       "rows": [
         "GEN:.devcontainer/devcontainer.json"
       ],
-      "sha256": "sha256:1a5523da5fbf4b706300609cb4ebb21fafbbcc39b6ecac9c5df0c09558d7cb85",
+      "sha256": "sha256:dab8d63bc369b91dcfcdd06d576424cc1d751e79f122b568569788446db83379",
       "mode": "0644",
       "before": "sha256:cdbae7fc10fc11cab1bba9699e3de0542b5b0d6c8532674d11f5b7a709f809aa",
       "action": "replace"
@@ -586,6 +585,15 @@
       "path": ".gitignore"
     },
     {
+      "code": "home_not_found",
+      "severity": "warning",
+      "status": "failed",
+      "message": "[no home below the project] home not found",
+      "source": "v0:.aibox-home",
+      "remediation": "No v0 home was found below the project; harness logins and history are lost with the container. Use mode new-home, or mount your home by hand.",
+      "path": ".aibox-home"
+    },
+    {
       "code": "latex_preview_manual",
       "severity": "warning",
       "status": "failed",
@@ -660,7 +668,7 @@
   ],
   "counts": {
     "blockers": 0,
-    "acknowledgements": 7,
+    "acknowledgements": 8,
     "create": 2,
     "replace": 3,
     "unchanged": 0
@@ -697,10 +705,11 @@
       "compose_override_manual",
       "credential_helper_manual",
       "gitignore_changed",
+      "home_not_found",
       "latex_preview_manual",
       "processkit_recommendation"
     ],
-    "digest": "sha256:1ccd82eecff7fb559e2bbe53baf72c4099834e8a709c03c774671be74f0d481a"
+    "digest": "sha256:624dafdbd517b9cd2978ae437462d6034877daa2e6746434b10aa46ec1fb75ae"
   },
-  "planId": "mg-1ccd82eecff7fb559e2b"
+  "planId": "mg-624dafdbd517b9cd2978"
 }

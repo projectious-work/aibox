@@ -249,7 +249,7 @@ def theme_rows():
         rows.append({"id": f"THEME:{t['id']}", "kind": "theme", "class": "theme", "path": t["id"], "source": {"file": "cli/src/config.rs"},
                      "disposition": "converted", "target": "`customizations.aibox.workspace.theme` / `mode` / `variant`", "transform": "theme_name",
                      "reason": "workspace-theme@v1 TH-026: every concrete v0 name maps to one (family, mode, variant)",
-                     "to": {"theme": t["family"], "mode": t["mode"], "variant": t["variant"]}})
+                     "to": {"theme": t["family"], "mode": None if t["id"] == t["family"] else t["mode"], "variant": None if t["id"] == t["family"] else t["variant"]}})  # v0 reads a name that is also a family as the family: mode and variant stay the user's
     return rows
 
 

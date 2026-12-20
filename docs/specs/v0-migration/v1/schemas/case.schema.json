@@ -74,6 +74,7 @@
               "harness_install_false",
               "harness_mistral_manual",
               "home_credentials_retained",
+              "home_not_found",
               "home_shadow",
               "home_unsafe",
               "input_not_read",

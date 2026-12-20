@@ -61,7 +61,8 @@
       "c02-full",
       "c19-version-mapping",
       "c31-real-init-rich",
-      "c32-repo-aibox"
+      "c32-repo-aibox",
+      "c33-version-release-line"
     ],
     "CFG:agents.canonical": [
       "c14-sweep"
@@ -111,7 +112,8 @@
     "CFG:ai.harness_order": [
       "c02-full",
       "c03-harness-only",
-      "c14-sweep"
+      "c14-sweep",
+      "c35-continue-and-mistral"
     ],
     "CFG:ai.harness.{key}.enabled": [
       "c14-sweep"
@@ -143,11 +145,13 @@
       "c28-atomic-group-and-mistral",
       "c30-real-init-minimal",
       "c31-real-init-rich",
-      "c32-repo-aibox"
+      "c32-repo-aibox",
+      "c35-continue-and-mistral"
     ],
     "CFG:ai.harnesses[].enabled": [
       "c02-full",
-      "c24-profile-and-install-false"
+      "c24-profile-and-install-false",
+      "c35-continue-and-mistral"
     ],
     "CFG:ai.harnesses[].harness": [
       "c02-full",
@@ -155,7 +159,8 @@
       "c24-profile-and-install-false",
       "c30-real-init-minimal",
       "c31-real-init-rich",
-      "c32-repo-aibox"
+      "c32-repo-aibox",
+      "c35-continue-and-mistral"
     ],
     "CFG:ai.harnesses[].install": [
       "c02-full",
@@ -163,13 +168,15 @@
       "c24-profile-and-install-false",
       "c30-real-init-minimal",
       "c31-real-init-rich",
-      "c32-repo-aibox"
+      "c32-repo-aibox",
+      "c35-continue-and-mistral"
     ],
     "CFG:ai.harnesses[].version": [
       "c02-full",
       "c19-version-mapping",
       "c24-profile-and-install-false",
-      "c32-repo-aibox"
+      "c32-repo-aibox",
+      "c35-continue-and-mistral"
     ],
     "CFG:ai.mcp.gateway.host": [
       "c14-sweep"
@@ -250,6 +257,10 @@
       "b27-environment-invalid-theme",
       "b28-source-unreadable",
       "b29-secret-last-resort",
+      "b30-invalid-latex-engine",
+      "b31-invalid-user-name",
+      "b32-invalid-user-name-in-snapshot",
+      "b33-snapshot-too-many-files",
       "c01-minimal",
       "c02-full",
       "c03-harness-only",
@@ -277,7 +288,20 @@
       "c25-environment-transforms",
       "c26-paths-outside-the-project",
       "c27-legacy-home-directory",
-      "c28-atomic-group-and-mistral"
+      "c28-atomic-group-and-mistral",
+      "c33-version-release-line",
+      "c34-theme-family-keeps-mode",
+      "c34b-theme-family-no-legacy-variant",
+      "c34c-theme-concrete-name",
+      "c35-continue-and-mistral",
+      "c36-credential-shapes",
+      "c37-private-values-never-versioned",
+      "c38-gitignore-not-utf8",
+      "c39-dockerfile-local-too-large",
+      "c40-retain-without-home",
+      "c41-mcp-env-reference-to-another-variable",
+      "c42-gitignore-mode-kept",
+      "c43-command-substitution-is-no-credential"
     ],
     "CFG:aibox.config_schema": [
       "b02-unknown-keys",
@@ -300,6 +324,10 @@
       "b27-environment-invalid-theme",
       "b28-source-unreadable",
       "b29-secret-last-resort",
+      "b30-invalid-latex-engine",
+      "b31-invalid-user-name",
+      "b32-invalid-user-name-in-snapshot",
+      "b33-snapshot-too-many-files",
       "c01-minimal",
       "c02-full",
       "c03-harness-only",
@@ -327,7 +355,20 @@
       "c25-environment-transforms",
       "c26-paths-outside-the-project",
       "c27-legacy-home-directory",
-      "c28-atomic-group-and-mistral"
+      "c28-atomic-group-and-mistral",
+      "c33-version-release-line",
+      "c34-theme-family-keeps-mode",
+      "c34b-theme-family-no-legacy-variant",
+      "c34c-theme-concrete-name",
+      "c35-continue-and-mistral",
+      "c36-credential-shapes",
+      "c37-private-values-never-versioned",
+      "c38-gitignore-not-utf8",
+      "c39-dockerfile-local-too-large",
+      "c40-retain-without-home",
+      "c41-mcp-env-reference-to-another-variable",
+      "c42-gitignore-mode-kept",
+      "c43-command-substitution-is-no-credential"
     ],
     "CFG:aibox.profile": [
       "b02-unknown-keys",
@@ -350,6 +391,10 @@
       "b27-environment-invalid-theme",
       "b28-source-unreadable",
       "b29-secret-last-resort",
+      "b30-invalid-latex-engine",
+      "b31-invalid-user-name",
+      "b32-invalid-user-name-in-snapshot",
+      "b33-snapshot-too-many-files",
       "c01-minimal",
       "c02-full",
       "c03-harness-only",
@@ -380,7 +425,20 @@
       "c28-atomic-group-and-mistral",
       "c30-real-init-minimal",
       "c31-real-init-rich",
-      "c32-repo-aibox"
+      "c32-repo-aibox",
+      "c33-version-release-line",
+      "c34-theme-family-keeps-mode",
+      "c34b-theme-family-no-legacy-variant",
+      "c34c-theme-concrete-name",
+      "c35-continue-and-mistral",
+      "c36-credential-shapes",
+      "c37-private-values-never-versioned",
+      "c38-gitignore-not-utf8",
+      "c39-dockerfile-local-too-large",
+      "c40-retain-without-home",
+      "c41-mcp-env-reference-to-another-variable",
+      "c42-gitignore-mode-kept",
+      "c43-command-substitution-is-no-credential"
     ],
     "CFG:aibox.project_name": [
       "b02-unknown-keys",
@@ -403,6 +461,10 @@
       "b27-environment-invalid-theme",
       "b28-source-unreadable",
       "b29-secret-last-resort",
+      "b30-invalid-latex-engine",
+      "b31-invalid-user-name",
+      "b32-invalid-user-name-in-snapshot",
+      "b33-snapshot-too-many-files",
       "c01-minimal",
       "c02-full",
       "c03-harness-only",
@@ -432,7 +494,20 @@
       "c28-atomic-group-and-mistral",
       "c30-real-init-minimal",
       "c31-real-init-rich",
-      "c32-repo-aibox"
+      "c32-repo-aibox",
+      "c33-version-release-line",
+      "c34-theme-family-keeps-mode",
+      "c34b-theme-family-no-legacy-variant",
+      "c34c-theme-concrete-name",
+      "c35-continue-and-mistral",
+      "c36-credential-shapes",
+      "c37-private-values-never-versioned",
+      "c38-gitignore-not-utf8",
+      "c39-dockerfile-local-too-large",
+      "c40-retain-without-home",
+      "c41-mcp-env-reference-to-another-variable",
+      "c42-gitignore-mode-kept",
+      "c43-command-substitution-is-no-credential"
     ],
     "CFG:aibox.version": [
       "c14-sweep"
@@ -498,7 +573,9 @@
       "c14-sweep",
       "c20-secrets-everywhere",
       "c21-volumes-and-variables",
-      "c22-personal-override-wins"
+      "c22-personal-override-wins",
+      "c36-credential-shapes",
+      "c37-private-values-never-versioned"
     ],
     "CFG:container.extra_volumes[].read_only": [
       "c02-full",
@@ -597,7 +674,8 @@
     "CFG:container.post_create_command": [
       "c02-full",
       "c14-sweep",
-      "c20-secrets-everywhere"
+      "c20-secrets-everywhere",
+      "c36-credential-shapes"
     ],
     "CFG:container.resource_thresholds.memory_mib_warn": [
       "c02-full",
@@ -614,6 +692,7 @@
       "c14-sweep"
     ],
     "CFG:container.user": [
+      "b31-invalid-user-name",
       "c02-full",
       "c14-sweep",
       "c23-root-user-and-layers",
@@ -663,7 +742,9 @@
       "c14-sweep",
       "c30-real-init-minimal",
       "c31-real-init-rich",
-      "c32-repo-aibox"
+      "c32-repo-aibox",
+      "c34-theme-family-keeps-mode",
+      "c34b-theme-family-no-legacy-variant"
     ],
     "CFG:customization.prompt": [
       "c02-full",
@@ -680,7 +761,10 @@
       "c14-sweep",
       "c30-real-init-minimal",
       "c31-real-init-rich",
-      "c32-repo-aibox"
+      "c32-repo-aibox",
+      "c34-theme-family-keeps-mode",
+      "c34b-theme-family-no-legacy-variant",
+      "c34c-theme-concrete-name"
     ],
     "CFG:customization.tmux.layout": [
       "c14-sweep"
@@ -1200,6 +1284,7 @@
       "c14-sweep"
     ],
     "CFG:latex.engine": [
+      "b30-invalid-latex-engine",
       "c02-full",
       "c08-audio-latex",
       "c14-sweep",
@@ -1255,18 +1340,21 @@
       "b10-local-env-not-ignored",
       "c05-local-overrides",
       "c14-sweep",
-      "c22-personal-override-wins"
+      "c22-personal-override-wins",
+      "c37-private-values-never-versioned"
     ],
     "CFG:local.container.extra_volumes[].read_only": [
       "c14-sweep"
     ],
     "CFG:local.container.extra_volumes[].source": [
       "c05-local-overrides",
-      "c14-sweep"
+      "c14-sweep",
+      "c37-private-values-never-versioned"
     ],
     "CFG:local.container.extra_volumes[].target": [
       "c05-local-overrides",
-      "c14-sweep"
+      "c14-sweep",
+      "c37-private-values-never-versioned"
     ],
     "CFG:local.mcp.gateway.host": [
       "c14-sweep"
@@ -1307,19 +1395,23 @@
       "c14-sweep"
     ],
     "CFG:local.mcp.servers[].args": [
-      "c14-sweep"
+      "c14-sweep",
+      "c37-private-values-never-versioned"
     ],
     "CFG:local.mcp.servers[].command": [
       "c05-local-overrides",
-      "c14-sweep"
+      "c14-sweep",
+      "c37-private-values-never-versioned"
     ],
     "CFG:local.mcp.servers[].env": [
       "c05-local-overrides",
-      "c14-sweep"
+      "c14-sweep",
+      "c37-private-values-never-versioned"
     ],
     "CFG:local.mcp.servers[].name": [
       "c05-local-overrides",
-      "c14-sweep"
+      "c14-sweep",
+      "c37-private-values-never-versioned"
     ],
     "CFG:mcp.gateway.host": [
       "c14-sweep"
@@ -1360,27 +1452,33 @@
     "CFG:mcp.servers[].args": [
       "c02-full",
       "c14-sweep",
-      "c20-secrets-everywhere"
+      "c20-secrets-everywhere",
+      "c36-credential-shapes"
     ],
     "CFG:mcp.servers[].command": [
       "b19-secret-mcp-env",
       "b24-managed-entry-invalid",
       "c02-full",
       "c14-sweep",
-      "c20-secrets-everywhere"
+      "c20-secrets-everywhere",
+      "c36-credential-shapes",
+      "c41-mcp-env-reference-to-another-variable"
     ],
     "CFG:mcp.servers[].env": [
       "b19-secret-mcp-env",
       "c02-full",
       "c14-sweep",
-      "c20-secrets-everywhere"
+      "c20-secrets-everywhere",
+      "c41-mcp-env-reference-to-another-variable"
     ],
     "CFG:mcp.servers[].name": [
       "b19-secret-mcp-env",
       "b24-managed-entry-invalid",
       "c02-full",
       "c14-sweep",
-      "c20-secrets-everywhere"
+      "c20-secrets-everywhere",
+      "c36-credential-shapes",
+      "c41-mcp-env-reference-to-another-variable"
     ],
     "CFG:metadata.name": [
       "c09-legacy-aliases",
@@ -1455,6 +1553,10 @@
       "b27-environment-invalid-theme",
       "b28-source-unreadable",
       "b29-secret-last-resort",
+      "b30-invalid-latex-engine",
+      "b31-invalid-user-name",
+      "b32-invalid-user-name-in-snapshot",
+      "b33-snapshot-too-many-files",
       "c01-minimal",
       "c02-full",
       "c03-harness-only",
@@ -1484,7 +1586,20 @@
       "c28-atomic-group-and-mistral",
       "c30-real-init-minimal",
       "c31-real-init-rich",
-      "c32-repo-aibox"
+      "c32-repo-aibox",
+      "c33-version-release-line",
+      "c34-theme-family-keeps-mode",
+      "c34b-theme-family-no-legacy-variant",
+      "c34c-theme-concrete-name",
+      "c35-continue-and-mistral",
+      "c36-credential-shapes",
+      "c37-private-values-never-versioned",
+      "c38-gitignore-not-utf8",
+      "c39-dockerfile-local-too-large",
+      "c40-retain-without-home",
+      "c41-mcp-env-reference-to-another-variable",
+      "c42-gitignore-mode-kept",
+      "c43-command-substitution-is-no-credential"
     ],
     "LOCK:aibox.synced_at": [
       "b01-malformed-toml",
@@ -1510,6 +1625,10 @@
       "b27-environment-invalid-theme",
       "b28-source-unreadable",
       "b29-secret-last-resort",
+      "b30-invalid-latex-engine",
+      "b31-invalid-user-name",
+      "b32-invalid-user-name-in-snapshot",
+      "b33-snapshot-too-many-files",
       "c01-minimal",
       "c02-full",
       "c03-harness-only",
@@ -1539,7 +1658,20 @@
       "c28-atomic-group-and-mistral",
       "c30-real-init-minimal",
       "c31-real-init-rich",
-      "c32-repo-aibox"
+      "c32-repo-aibox",
+      "c33-version-release-line",
+      "c34-theme-family-keeps-mode",
+      "c34b-theme-family-no-legacy-variant",
+      "c34c-theme-concrete-name",
+      "c35-continue-and-mistral",
+      "c36-credential-shapes",
+      "c37-private-values-never-versioned",
+      "c38-gitignore-not-utf8",
+      "c39-dockerfile-local-too-large",
+      "c40-retain-without-home",
+      "c41-mcp-env-reference-to-another-variable",
+      "c42-gitignore-mode-kept",
+      "c43-command-substitution-is-no-credential"
     ],
     "LOCK:processkit.source": [
       "c04-processkit",
@@ -1607,6 +1739,10 @@
       "b27-environment-invalid-theme",
       "b28-source-unreadable",
       "b29-secret-last-resort",
+      "b30-invalid-latex-engine",
+      "b31-invalid-user-name",
+      "b32-invalid-user-name-in-snapshot",
+      "b33-snapshot-too-many-files",
       "c01-minimal",
       "c02-full",
       "c03-harness-only",
@@ -1634,7 +1770,20 @@
       "c26-paths-outside-the-project",
       "c27-legacy-home-directory",
       "c28-atomic-group-and-mistral",
-      "c32-repo-aibox"
+      "c32-repo-aibox",
+      "c33-version-release-line",
+      "c34-theme-family-keeps-mode",
+      "c34b-theme-family-no-legacy-variant",
+      "c34c-theme-concrete-name",
+      "c35-continue-and-mistral",
+      "c36-credential-shapes",
+      "c37-private-values-never-versioned",
+      "c38-gitignore-not-utf8",
+      "c39-dockerfile-local-too-large",
+      "c40-retain-without-home",
+      "c41-mcp-env-reference-to-another-variable",
+      "c42-gitignore-mode-kept",
+      "c43-command-substitution-is-no-credential"
     ],
     "LOCK:addons.tools.{tool}": [
       "b01-malformed-toml",
@@ -1660,6 +1809,10 @@
       "b27-environment-invalid-theme",
       "b28-source-unreadable",
       "b29-secret-last-resort",
+      "b30-invalid-latex-engine",
+      "b31-invalid-user-name",
+      "b32-invalid-user-name-in-snapshot",
+      "b33-snapshot-too-many-files",
       "c01-minimal",
       "c02-full",
       "c03-harness-only",
@@ -1687,7 +1840,20 @@
       "c26-paths-outside-the-project",
       "c27-legacy-home-directory",
       "c28-atomic-group-and-mistral",
-      "c32-repo-aibox"
+      "c32-repo-aibox",
+      "c33-version-release-line",
+      "c34-theme-family-keeps-mode",
+      "c34b-theme-family-no-legacy-variant",
+      "c34c-theme-concrete-name",
+      "c35-continue-and-mistral",
+      "c36-credential-shapes",
+      "c37-private-values-never-versioned",
+      "c38-gitignore-not-utf8",
+      "c39-dockerfile-local-too-large",
+      "c40-retain-without-home",
+      "c41-mcp-env-reference-to-another-variable",
+      "c42-gitignore-mode-kept",
+      "c43-command-substitution-is-no-credential"
     ],
     "LOCK:addons.previous_selection.{addon}": [
       "b01-malformed-toml",
@@ -1713,6 +1879,10 @@
       "b27-environment-invalid-theme",
       "b28-source-unreadable",
       "b29-secret-last-resort",
+      "b30-invalid-latex-engine",
+      "b31-invalid-user-name",
+      "b32-invalid-user-name-in-snapshot",
+      "b33-snapshot-too-many-files",
       "c01-minimal",
       "c02-full",
       "c03-harness-only",
@@ -1740,7 +1910,20 @@
       "c26-paths-outside-the-project",
       "c27-legacy-home-directory",
       "c28-atomic-group-and-mistral",
-      "c32-repo-aibox"
+      "c32-repo-aibox",
+      "c33-version-release-line",
+      "c34-theme-family-keeps-mode",
+      "c34b-theme-family-no-legacy-variant",
+      "c34c-theme-concrete-name",
+      "c35-continue-and-mistral",
+      "c36-credential-shapes",
+      "c37-private-values-never-versioned",
+      "c38-gitignore-not-utf8",
+      "c39-dockerfile-local-too-large",
+      "c40-retain-without-home",
+      "c41-mcp-env-reference-to-another-variable",
+      "c42-gitignore-mode-kept",
+      "c43-command-substitution-is-no-credential"
     ],
     "LOCK:runtime_home.generated_at": [
       "b01-malformed-toml",
@@ -1766,6 +1949,10 @@
       "b27-environment-invalid-theme",
       "b28-source-unreadable",
       "b29-secret-last-resort",
+      "b30-invalid-latex-engine",
+      "b31-invalid-user-name",
+      "b32-invalid-user-name-in-snapshot",
+      "b33-snapshot-too-many-files",
       "c01-minimal",
       "c02-full",
       "c03-harness-only",
@@ -1793,7 +1980,20 @@
       "c26-paths-outside-the-project",
       "c27-legacy-home-directory",
       "c28-atomic-group-and-mistral",
-      "c32-repo-aibox"
+      "c32-repo-aibox",
+      "c33-version-release-line",
+      "c34-theme-family-keeps-mode",
+      "c34b-theme-family-no-legacy-variant",
+      "c34c-theme-concrete-name",
+      "c35-continue-and-mistral",
+      "c36-credential-shapes",
+      "c37-private-values-never-versioned",
+      "c38-gitignore-not-utf8",
+      "c39-dockerfile-local-too-large",
+      "c40-retain-without-home",
+      "c41-mcp-env-reference-to-another-variable",
+      "c42-gitignore-mode-kept",
+      "c43-command-substitution-is-no-credential"
     ],
     "LOCK:runtime_home.files.{path}": [
       "b01-malformed-toml",
@@ -1819,6 +2019,10 @@
       "b27-environment-invalid-theme",
       "b28-source-unreadable",
       "b29-secret-last-resort",
+      "b30-invalid-latex-engine",
+      "b31-invalid-user-name",
+      "b32-invalid-user-name-in-snapshot",
+      "b33-snapshot-too-many-files",
       "c01-minimal",
       "c02-full",
       "c03-harness-only",
@@ -1846,7 +2050,20 @@
       "c26-paths-outside-the-project",
       "c27-legacy-home-directory",
       "c28-atomic-group-and-mistral",
-      "c32-repo-aibox"
+      "c32-repo-aibox",
+      "c33-version-release-line",
+      "c34-theme-family-keeps-mode",
+      "c34b-theme-family-no-legacy-variant",
+      "c34c-theme-concrete-name",
+      "c35-continue-and-mistral",
+      "c36-credential-shapes",
+      "c37-private-values-never-versioned",
+      "c38-gitignore-not-utf8",
+      "c39-dockerfile-local-too-large",
+      "c40-retain-without-home",
+      "c41-mcp-env-reference-to-another-variable",
+      "c42-gitignore-mode-kept",
+      "c43-command-substitution-is-no-credential"
     ],
     "LOCK:harnesses.recorded_at": [
       "b01-malformed-toml",
@@ -1872,6 +2089,10 @@
       "b27-environment-invalid-theme",
       "b28-source-unreadable",
       "b29-secret-last-resort",
+      "b30-invalid-latex-engine",
+      "b31-invalid-user-name",
+      "b32-invalid-user-name-in-snapshot",
+      "b33-snapshot-too-many-files",
       "c01-minimal",
       "c02-full",
       "c03-harness-only",
@@ -1899,7 +2120,20 @@
       "c26-paths-outside-the-project",
       "c27-legacy-home-directory",
       "c28-atomic-group-and-mistral",
-      "c32-repo-aibox"
+      "c32-repo-aibox",
+      "c33-version-release-line",
+      "c34-theme-family-keeps-mode",
+      "c34b-theme-family-no-legacy-variant",
+      "c34c-theme-concrete-name",
+      "c35-continue-and-mistral",
+      "c36-credential-shapes",
+      "c37-private-values-never-versioned",
+      "c38-gitignore-not-utf8",
+      "c39-dockerfile-local-too-large",
+      "c40-retain-without-home",
+      "c41-mcp-env-reference-to-another-variable",
+      "c42-gitignore-mode-kept",
+      "c43-command-substitution-is-no-credential"
     ],
     "LOCK:harnesses.previous_selection": [
       "b01-malformed-toml",
@@ -1925,6 +2159,10 @@
       "b27-environment-invalid-theme",
       "b28-source-unreadable",
       "b29-secret-last-resort",
+      "b30-invalid-latex-engine",
+      "b31-invalid-user-name",
+      "b32-invalid-user-name-in-snapshot",
+      "b33-snapshot-too-many-files",
       "c01-minimal",
       "c02-full",
       "c03-harness-only",
@@ -1952,7 +2190,20 @@
       "c26-paths-outside-the-project",
       "c27-legacy-home-directory",
       "c28-atomic-group-and-mistral",
-      "c32-repo-aibox"
+      "c32-repo-aibox",
+      "c33-version-release-line",
+      "c34-theme-family-keeps-mode",
+      "c34b-theme-family-no-legacy-variant",
+      "c34c-theme-concrete-name",
+      "c35-continue-and-mistral",
+      "c36-credential-shapes",
+      "c37-private-values-never-versioned",
+      "c38-gitignore-not-utf8",
+      "c39-dockerfile-local-too-large",
+      "c40-retain-without-home",
+      "c41-mcp-env-reference-to-another-variable",
+      "c42-gitignore-mode-kept",
+      "c43-command-substitution-is-no-credential"
     ],
     "LOCK:legacy.flat": [
       "c16-legacy-flat-lock"
@@ -1986,6 +2237,10 @@
       "b27-environment-invalid-theme",
       "b28-source-unreadable",
       "b29-secret-last-resort",
+      "b30-invalid-latex-engine",
+      "b31-invalid-user-name",
+      "b32-invalid-user-name-in-snapshot",
+      "b33-snapshot-too-many-files",
       "c01-minimal",
       "c02-full",
       "c03-harness-only",
@@ -2013,7 +2268,19 @@
       "c28-atomic-group-and-mistral",
       "c30-real-init-minimal",
       "c31-real-init-rich",
-      "c32-repo-aibox"
+      "c32-repo-aibox",
+      "c33-version-release-line",
+      "c34-theme-family-keeps-mode",
+      "c34b-theme-family-no-legacy-variant",
+      "c34c-theme-concrete-name",
+      "c36-credential-shapes",
+      "c37-private-values-never-versioned",
+      "c38-gitignore-not-utf8",
+      "c39-dockerfile-local-too-large",
+      "c40-retain-without-home",
+      "c41-mcp-env-reference-to-another-variable",
+      "c42-gitignore-mode-kept",
+      "c43-command-substitution-is-no-credential"
     ],
     "ADDON:ai-codex/codex": [
       "c02-full",
@@ -2028,7 +2295,8 @@
     ],
     "ADDON:ai-continue/cn": [
       "c15-generated-clients",
-      "c17-all-tools"
+      "c17-all-tools",
+      "c35-continue-and-mistral"
     ],
     "ADDON:ai-copilot/copilot": [
       "c17-all-tools"
@@ -2161,7 +2429,8 @@
     ],
     "ADDON:go/go": [
       "c02-full",
-      "c17-all-tools"
+      "c17-all-tools",
+      "c33-version-release-line"
     ],
     "ADDON:go-quality/goimports": [
       "c02-full",
@@ -2327,7 +2596,8 @@
       "c17-all-tools",
       "c19-version-mapping",
       "c31-real-init-rich",
-      "c32-repo-aibox"
+      "c32-repo-aibox",
+      "c33-version-release-line"
     ],
     "ADDON:python/uv": [
       "c02-full",
@@ -2335,7 +2605,8 @@
       "c17-all-tools",
       "c19-version-mapping",
       "c31-real-init-rich",
-      "c32-repo-aibox"
+      "c32-repo-aibox",
+      "c33-version-release-line"
     ],
     "ADDON:python/pip": [
       "c17-all-tools"
@@ -2357,35 +2628,40 @@
       "c17-all-tools",
       "c19-version-mapping",
       "c31-real-init-rich",
-      "c32-repo-aibox"
+      "c32-repo-aibox",
+      "c33-version-release-line"
     ],
     "ADDON:rust/clippy": [
       "c02-full",
       "c17-all-tools",
       "c19-version-mapping",
       "c31-real-init-rich",
-      "c32-repo-aibox"
+      "c32-repo-aibox",
+      "c33-version-release-line"
     ],
     "ADDON:rust/rustfmt": [
       "c02-full",
       "c17-all-tools",
       "c19-version-mapping",
       "c31-real-init-rich",
-      "c32-repo-aibox"
+      "c32-repo-aibox",
+      "c33-version-release-line"
     ],
     "ADDON:rust/cargo-audit": [
       "c02-full",
       "c17-all-tools",
       "c19-version-mapping",
       "c31-real-init-rich",
-      "c32-repo-aibox"
+      "c32-repo-aibox",
+      "c33-version-release-line"
     ],
     "ADDON:rust/x86_64-cross": [
       "c02-full",
       "c17-all-tools",
       "c19-version-mapping",
       "c31-real-init-rich",
-      "c32-repo-aibox"
+      "c32-repo-aibox",
+      "c33-version-release-line"
     ],
     "ADDON:supply-chain/gitleaks": [
       "c17-all-tools",
@@ -2735,13 +3011,15 @@
       "b28-source-unreadable",
       "c05-local-overrides",
       "c14-sweep",
-      "c22-personal-override-wins"
+      "c22-personal-override-wins",
+      "c37-private-values-never-versioned"
     ],
     "LOCAL:.aibox-local.env": [
       "c05-local-overrides",
       "c22-personal-override-wins",
       "c30-real-init-minimal",
-      "c31-real-init-rich"
+      "c31-real-init-rich",
+      "c37-private-values-never-versioned"
     ],
     "GEN:.devcontainer/devcontainer.json": [
       "b01-malformed-toml",
@@ -2767,6 +3045,10 @@
       "b27-environment-invalid-theme",
       "b28-source-unreadable",
       "b29-secret-last-resort",
+      "b30-invalid-latex-engine",
+      "b31-invalid-user-name",
+      "b32-invalid-user-name-in-snapshot",
+      "b33-snapshot-too-many-files",
       "c01-minimal",
       "c02-full",
       "c03-harness-only",
@@ -2794,7 +3076,20 @@
       "c27-legacy-home-directory",
       "c28-atomic-group-and-mistral",
       "c30-real-init-minimal",
-      "c31-real-init-rich"
+      "c31-real-init-rich",
+      "c33-version-release-line",
+      "c34-theme-family-keeps-mode",
+      "c34b-theme-family-no-legacy-variant",
+      "c34c-theme-concrete-name",
+      "c35-continue-and-mistral",
+      "c36-credential-shapes",
+      "c37-private-values-never-versioned",
+      "c38-gitignore-not-utf8",
+      "c39-dockerfile-local-too-large",
+      "c40-retain-without-home",
+      "c41-mcp-env-reference-to-another-variable",
+      "c42-gitignore-mode-kept",
+      "c43-command-substitution-is-no-credential"
     ],
     "GEN:.devcontainer/Dockerfile": [
       "b01-malformed-toml",
@@ -2820,6 +3115,10 @@
       "b27-environment-invalid-theme",
       "b28-source-unreadable",
       "b29-secret-last-resort",
+      "b30-invalid-latex-engine",
+      "b31-invalid-user-name",
+      "b32-invalid-user-name-in-snapshot",
+      "b33-snapshot-too-many-files",
       "c01-minimal",
       "c02-full",
       "c03-harness-only",
@@ -2847,7 +3146,20 @@
       "c27-legacy-home-directory",
       "c28-atomic-group-and-mistral",
       "c30-real-init-minimal",
-      "c31-real-init-rich"
+      "c31-real-init-rich",
+      "c33-version-release-line",
+      "c34-theme-family-keeps-mode",
+      "c34b-theme-family-no-legacy-variant",
+      "c34c-theme-concrete-name",
+      "c35-continue-and-mistral",
+      "c36-credential-shapes",
+      "c37-private-values-never-versioned",
+      "c38-gitignore-not-utf8",
+      "c39-dockerfile-local-too-large",
+      "c40-retain-without-home",
+      "c41-mcp-env-reference-to-another-variable",
+      "c42-gitignore-mode-kept",
+      "c43-command-substitution-is-no-credential"
     ],
     "GEN:.devcontainer/docker-compose.yml": [
       "b01-malformed-toml",
@@ -2873,6 +3185,10 @@
       "b27-environment-invalid-theme",
       "b28-source-unreadable",
       "b29-secret-last-resort",
+      "b30-invalid-latex-engine",
+      "b31-invalid-user-name",
+      "b32-invalid-user-name-in-snapshot",
+      "b33-snapshot-too-many-files",
       "c01-minimal",
       "c02-full",
       "c03-harness-only",
@@ -2900,7 +3216,20 @@
       "c27-legacy-home-directory",
       "c28-atomic-group-and-mistral",
       "c30-real-init-minimal",
-      "c31-real-init-rich"
+      "c31-real-init-rich",
+      "c33-version-release-line",
+      "c34-theme-family-keeps-mode",
+      "c34b-theme-family-no-legacy-variant",
+      "c34c-theme-concrete-name",
+      "c35-continue-and-mistral",
+      "c36-credential-shapes",
+      "c37-private-values-never-versioned",
+      "c38-gitignore-not-utf8",
+      "c39-dockerfile-local-too-large",
+      "c40-retain-without-home",
+      "c41-mcp-env-reference-to-another-variable",
+      "c42-gitignore-mode-kept",
+      "c43-command-substitution-is-no-credential"
     ],
     "GEN:.devcontainer/docker-compose.override.yml": [
       "c06-modified-generated",
@@ -2913,7 +3242,10 @@
       "c20-secrets-everywhere",
       "c23-root-user-and-layers",
       "c30-real-init-minimal",
-      "c31-real-init-rich"
+      "c31-real-init-rich",
+      "c36-credential-shapes",
+      "c39-dockerfile-local-too-large",
+      "c43-command-substitution-is-no-credential"
     ],
     "GEN:.aibox-version": [
       "c16-legacy-flat-lock"
@@ -2964,6 +3296,10 @@
       "b27-environment-invalid-theme",
       "b28-source-unreadable",
       "b29-secret-last-resort",
+      "b30-invalid-latex-engine",
+      "b31-invalid-user-name",
+      "b32-invalid-user-name-in-snapshot",
+      "b33-snapshot-too-many-files",
       "c01-minimal",
       "c02-full",
       "c03-harness-only",
@@ -2991,7 +3327,20 @@
       "c27-legacy-home-directory",
       "c28-atomic-group-and-mistral",
       "c30-real-init-minimal",
-      "c31-real-init-rich"
+      "c31-real-init-rich",
+      "c33-version-release-line",
+      "c34-theme-family-keeps-mode",
+      "c34b-theme-family-no-legacy-variant",
+      "c34c-theme-concrete-name",
+      "c35-continue-and-mistral",
+      "c36-credential-shapes",
+      "c37-private-values-never-versioned",
+      "c38-gitignore-not-utf8",
+      "c39-dockerfile-local-too-large",
+      "c40-retain-without-home",
+      "c41-mcp-env-reference-to-another-variable",
+      "c42-gitignore-mode-kept",
+      "c43-command-substitution-is-no-credential"
     ],
     "GEN:CLAUDE.md": [
       "c04-processkit",
@@ -3005,6 +3354,8 @@
     ],
     "ENV:.aibox-env/state.toml": [
       "b27-environment-invalid-theme",
+      "b32-invalid-user-name-in-snapshot",
+      "b33-snapshot-too-many-files",
       "c07-named-environments",
       "c25-environment-transforms"
     ],
@@ -3013,11 +3364,14 @@
       "b21-too-many-environments",
       "b22-environment-name-invalid",
       "b27-environment-invalid-theme",
+      "b32-invalid-user-name-in-snapshot",
+      "b33-snapshot-too-many-files",
       "c07-named-environments",
       "c25-environment-transforms",
       "c26-paths-outside-the-project"
     ],
     "ENV:.aibox-env/<name>/AGENTS.md": [
+      "b33-snapshot-too-many-files",
       "c07-named-environments"
     ],
     "ENV:.aibox-env/<name>/CLAUDE.md": [
@@ -3025,6 +3379,7 @@
     ],
     "ENV:.aibox-env/<name>/context": [
       "b27-environment-invalid-theme",
+      "b33-snapshot-too-many-files",
       "c07-named-environments",
       "c25-environment-transforms",
       "c26-paths-outside-the-project"
@@ -3056,6 +3411,10 @@
       "b27-environment-invalid-theme",
       "b28-source-unreadable",
       "b29-secret-last-resort",
+      "b30-invalid-latex-engine",
+      "b31-invalid-user-name",
+      "b32-invalid-user-name-in-snapshot",
+      "b33-snapshot-too-many-files",
       "c01-minimal",
       "c02-full",
       "c03-harness-only",
@@ -3079,7 +3438,19 @@
       "c24-profile-and-install-false",
       "c25-environment-transforms",
       "c26-paths-outside-the-project",
-      "c28-atomic-group-and-mistral"
+      "c28-atomic-group-and-mistral",
+      "c33-version-release-line",
+      "c34-theme-family-keeps-mode",
+      "c34b-theme-family-no-legacy-variant",
+      "c34c-theme-concrete-name",
+      "c35-continue-and-mistral",
+      "c36-credential-shapes",
+      "c37-private-values-never-versioned",
+      "c38-gitignore-not-utf8",
+      "c39-dockerfile-local-too-large",
+      "c41-mcp-env-reference-to-another-variable",
+      "c42-gitignore-mode-kept",
+      "c43-command-substitution-is-no-credential"
     ],
     "HOME:.claude.json": [
       "b01-malformed-toml",
@@ -3105,6 +3476,10 @@
       "b27-environment-invalid-theme",
       "b28-source-unreadable",
       "b29-secret-last-resort",
+      "b30-invalid-latex-engine",
+      "b31-invalid-user-name",
+      "b32-invalid-user-name-in-snapshot",
+      "b33-snapshot-too-many-files",
       "c01-minimal",
       "c02-full",
       "c03-harness-only",
@@ -3128,7 +3503,19 @@
       "c24-profile-and-install-false",
       "c25-environment-transforms",
       "c26-paths-outside-the-project",
-      "c28-atomic-group-and-mistral"
+      "c28-atomic-group-and-mistral",
+      "c33-version-release-line",
+      "c34-theme-family-keeps-mode",
+      "c34b-theme-family-no-legacy-variant",
+      "c34c-theme-concrete-name",
+      "c35-continue-and-mistral",
+      "c36-credential-shapes",
+      "c37-private-values-never-versioned",
+      "c38-gitignore-not-utf8",
+      "c39-dockerfile-local-too-large",
+      "c41-mcp-env-reference-to-another-variable",
+      "c42-gitignore-mode-kept",
+      "c43-command-substitution-is-no-credential"
     ],
     "HOME:.asoundrc": [
       "c11-home-retain-shadow",
@@ -3158,6 +3545,10 @@
       "b27-environment-invalid-theme",
       "b28-source-unreadable",
       "b29-secret-last-resort",
+      "b30-invalid-latex-engine",
+      "b31-invalid-user-name",
+      "b32-invalid-user-name-in-snapshot",
+      "b33-snapshot-too-many-files",
       "c01-minimal",
       "c02-full",
       "c03-harness-only",
@@ -3181,7 +3572,19 @@
       "c24-profile-and-install-false",
       "c25-environment-transforms",
       "c26-paths-outside-the-project",
-      "c28-atomic-group-and-mistral"
+      "c28-atomic-group-and-mistral",
+      "c33-version-release-line",
+      "c34-theme-family-keeps-mode",
+      "c34b-theme-family-no-legacy-variant",
+      "c34c-theme-concrete-name",
+      "c35-continue-and-mistral",
+      "c36-credential-shapes",
+      "c37-private-values-never-versioned",
+      "c38-gitignore-not-utf8",
+      "c39-dockerfile-local-too-large",
+      "c41-mcp-env-reference-to-another-variable",
+      "c42-gitignore-mode-kept",
+      "c43-command-substitution-is-no-credential"
     ],
     "HOME:.cache": [
       "c11-home-retain-shadow",

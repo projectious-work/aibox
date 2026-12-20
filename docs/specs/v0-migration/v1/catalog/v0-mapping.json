@@ -7033,7 +7033,7 @@
    "reason": "workspace-theme@v1 TH-026: every concrete v0 name maps to one (family, mode, variant)",
    "to": {
     "theme": "andromeeda",
-    "mode": "dark",
+    "mode": null,
     "variant": null
    }
   },
@@ -7051,7 +7051,7 @@
    "reason": "workspace-theme@v1 TH-026: every concrete v0 name maps to one (family, mode, variant)",
    "to": {
     "theme": "aurora-x",
-    "mode": "dark",
+    "mode": null,
     "variant": null
    }
   },
@@ -7195,7 +7195,7 @@
    "reason": "workspace-theme@v1 TH-026: every concrete v0 name maps to one (family, mode, variant)",
    "to": {
     "theme": "dracula",
-    "mode": "dark",
+    "mode": null,
     "variant": null
    }
   },
@@ -7393,7 +7393,7 @@
    "reason": "workspace-theme@v1 TH-026: every concrete v0 name maps to one (family, mode, variant)",
    "to": {
     "theme": "houston",
-    "mode": "dark",
+    "mode": null,
     "variant": null
    }
   },
@@ -7465,7 +7465,7 @@
    "reason": "workspace-theme@v1 TH-026: every concrete v0 name maps to one (family, mode, variant)",
    "to": {
     "theme": "laserwave",
-    "mode": "dark",
+    "mode": null,
     "variant": null
    }
   },
@@ -7483,7 +7483,7 @@
    "reason": "workspace-theme@v1 TH-026: every concrete v0 name maps to one (family, mode, variant)",
    "to": {
     "theme": "material",
-    "mode": "dark",
+    "mode": null,
     "variant": null
    }
   },
@@ -7609,7 +7609,7 @@
    "reason": "workspace-theme@v1 TH-026: every concrete v0 name maps to one (family, mode, variant)",
    "to": {
     "theme": "monokai",
-    "mode": "dark",
+    "mode": null,
     "variant": null
    }
   },
@@ -7627,7 +7627,7 @@
    "reason": "workspace-theme@v1 TH-026: every concrete v0 name maps to one (family, mode, variant)",
    "to": {
     "theme": "moonlight",
-    "mode": "dark",
+    "mode": null,
     "variant": null
    }
   },
@@ -7645,7 +7645,7 @@
    "reason": "workspace-theme@v1 TH-026: every concrete v0 name maps to one (family, mode, variant)",
    "to": {
     "theme": "night-owl",
-    "mode": "dark",
+    "mode": null,
     "variant": null
    }
   },
@@ -7681,7 +7681,7 @@
    "reason": "workspace-theme@v1 TH-026: every concrete v0 name maps to one (family, mode, variant)",
    "to": {
     "theme": "nord",
-    "mode": "dark",
+    "mode": null,
     "variant": null
    }
   },
@@ -7735,7 +7735,7 @@
    "reason": "workspace-theme@v1 TH-026: every concrete v0 name maps to one (family, mode, variant)",
    "to": {
     "theme": "plastic",
-    "mode": "dark",
+    "mode": null,
     "variant": null
    }
   },
@@ -7753,7 +7753,7 @@
    "reason": "workspace-theme@v1 TH-026: every concrete v0 name maps to one (family, mode, variant)",
    "to": {
     "theme": "poimandres",
-    "mode": "dark",
+    "mode": null,
     "variant": null
    }
   },
@@ -7771,8 +7771,8 @@
    "reason": "workspace-theme@v1 TH-026: every concrete v0 name maps to one (family, mode, variant)",
    "to": {
     "theme": "projectious",
-    "mode": "dark",
-    "variant": "legacy"
+    "mode": null,
+    "variant": null
    }
   },
   {
@@ -7789,7 +7789,7 @@
    "reason": "workspace-theme@v1 TH-026: every concrete v0 name maps to one (family, mode, variant)",
    "to": {
     "theme": "red",
-    "mode": "dark",
+    "mode": null,
     "variant": null
    }
   },
@@ -7807,7 +7807,7 @@
    "reason": "workspace-theme@v1 TH-026: every concrete v0 name maps to one (family, mode, variant)",
    "to": {
     "theme": "rose-pine",
-    "mode": "dark",
+    "mode": null,
     "variant": null
    }
   },
@@ -7969,7 +7969,7 @@
    "reason": "workspace-theme@v1 TH-026: every concrete v0 name maps to one (family, mode, variant)",
    "to": {
     "theme": "tokyo-night",
-    "mode": "dark",
+    "mode": null,
     "variant": null
    }
   },
@@ -8023,7 +8023,7 @@
    "reason": "workspace-theme@v1 TH-026: every concrete v0 name maps to one (family, mode, variant)",
    "to": {
     "theme": "vesper",
-    "mode": "dark",
+    "mode": null,
     "variant": null
    }
   },

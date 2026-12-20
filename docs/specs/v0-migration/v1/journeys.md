@@ -52,11 +52,12 @@ Negative: `migrate_apply` with a wrong digest (`scenarios.json` `sequence/*` `wr
 
 **Covers:** MG-045, MG-056
 
-Fixtures `c03-harness-only`, `c24-profile-and-install-false`.
+Fixtures `c03-harness-only`, `c24-profile-and-install-false`, `c35-continue-and-mistral`.
 
 1. `openai` becomes `codex`; `cursor` has no Feature; the order is kept (MG-045).
 2. `context.mode = harness-only` is dropped (MG-040); no processkit finding appears because no processkit key is set (MG-051).
 3. A detailed harness entry with `install = false` gets no Feature and the information `harness_install_false`; `enable` is accepted as `enabled`; the profile `headless-runner` is the information `profile_headless_runner` (MG-045, MG-056).
+4. The v0 harness `continue` with a version gives the Feature `ai/continue` with the mapped version (its tool is `cn`); `mistral` is in neither `order` nor `launch` (MG-045, fixture `c35-continue-and-mistral`).
 
 Negative: a project that selects `mistral` gets the acknowledgement `harness_mistral_manual` (fixture `c28-atomic-group-and-mistral`).
 
@@ -79,12 +80,14 @@ Negative: an invalid reference in the decisions file gives `decisions_invalid` (
 
 **Covers:** MG-049, MG-054, MG-061, MG-062, MG-063, MG-131
 
-Fixtures `c05-local-overrides`, `c22-personal-override-wins`.
+Fixtures `c05-local-overrides`, `c22-personal-override-wins`, `c41-mcp-env-reference-to-another-variable`, `c37-private-values-never-versioned`.
 
 1. `container.environment` of `.aibox-local.toml` becomes the run argument `--env-file=${localWorkspaceFolder}/.aibox-local.env`; no value is copied (MG-061); where the same variable is also a team variable, the team variable is not written and `personal_override_wins` is the information (MG-054).
 2. The personal MCP server and the personal mount go to `private/` of the state directory with mode 0600, not to the project (MG-049, MG-063); `local.mcp.gateway` and `permissions` are dropped (MG-049).
 3. A pattern such as `*.env` in `.gitignore` counts as ignoring the private file (MG-061).
 4. A scan of the project, the state directory, the plan and the envelope finds no canary (MG-062, MG-131).
+5. An MCP value that refers to another host variable (`GITHUB_TOKEN = "${GH_PAT}"`) keeps only the name and gives `mcp_env_value_manual` (MG-049, fixture `c41-mcp-env-reference-to-another-variable`).
+6. Values of the private files that look like nothing (`c37-private-values-never-versioned`) reach no versioned output, whatever their shape (MG-060).
 
 Negative: see J-MG-15.
 
@@ -106,14 +109,15 @@ Negative: a definition without the v0 header is not replaced (J-MG-16).
 
 **Kind:** offline
 
-**Covers:** MG-052
+**Covers:** MG-042, MG-052
 
-Fixtures `c07-named-environments`, `c25-environment-transforms`, `b27-environment-invalid-theme`.
+Fixtures `c07-named-environments`, `c25-environment-transforms`, `b27-environment-invalid-theme`, `b32-invalid-user-name-in-snapshot`.
 
 1. `work` (current) and `Research_2` become `.devcontainer/environments/work/` and `.devcontainer/environments/research-2/`; each definition is converted from its own snapshot (MG-052).
 2. A snapshot gets the transforms of the default: build context `../..`, no secret, the Template user for `root`, its own managed entries, the audio recipe (MG-052, MG-054, MG-055).
 3. The private export manifest lists the snapshot files with sha256 and executable bit; `.aibox-env/` is untouched (MG-052).
 4. An invalid theme in a snapshot blocks the plan (`invalid_value`); it never fails during the apply.
+5. A snapshot with the user name `Foo Bar` blocks the plan with `invalid_value` (MG-042, fixture `b32-invalid-user-name-in-snapshot`).
 
 Negative: see J-MG-19.
 
@@ -160,12 +164,13 @@ Fixture `c10-conflicting-aliases`.
 
 **Covers:** MG-064, MG-070, MG-071, MG-073, MG-074
 
-Fixtures `c11-home-retain-shadow`, `c12-home-new`, `c18-home-absent`, `c27-legacy-home-directory`, `b18-home-symlink`.
+Fixtures `c11-home-retain-shadow`, `c12-home-new`, `c18-home-absent`, `c27-legacy-home-directory`, `b18-home-symlink`, `c40-retain-without-home`.
 
 1. Mode `retain` mounts exactly the entries v0 mounted (`.ssh` read-only, the harness directories of the selected harnesses, `.claude.json` for claude, cargo caches for rust, `.asoundrc` for audio), only those that exist (MG-074); generated files on override paths give `home_shadow`; `.ssh` gives `home_credentials_retained` (MG-064, MG-071).
 2. Mode `new-home` mounts one new volume and leaves the old home; the credentials finding is absent (MG-070).
 3. An absent home mounts nothing and does not refuse; the legacy `.root` directory is used when `.aibox-home` does not exist (MG-074).
 4. A tree hash of the old home is equal before and after apply and rollback (MG-073).
+5. Mode `retain` without any home adds `home_not_found` (logins and history are lost) and mounts nothing; a home that `AIBOX_HOST_ROOT` placed elsewhere looks the same, the variable is not read (MG-074, fixture `c40-retain-without-home`).
 
 Negative: a home that is a link gives `home_unsafe`; there is no mode that copies a home (MG-070).
 
@@ -185,12 +190,13 @@ Fixtures `c30-real-init-minimal`, `c31-real-init-rich`, `c32-repo-aibox` built f
 
 **Kind:** offline
 
-**Covers:** MG-013, MG-014, MG-020, MG-021, MG-080
+**Covers:** MG-013, MG-014, MG-020, MG-021, MG-042, MG-080
 
-Fixtures `b01-malformed-toml`, `b02-unknown-keys`, `b11-invalid-value`, `b23-unsupported-output-path`, `b24-managed-entry-invalid`.
+Fixtures `b01-malformed-toml`, `b02-unknown-keys`, `b11-invalid-value`, `b23-unsupported-output-path`, `b24-managed-entry-invalid`, `b30-invalid-latex-engine`, `b31-invalid-user-name`.
 
 1. Each gives the outcome `refused`, the error `migration_conflict`, exit 6 and the blocker named in the case; the other findings of the project are still listed (MG-020, MG-021, MG-013).
 2. `migrate_apply` with the digest of such a plan is refused and writes nothing (MG-080).
+3. A value that the Dev Container or customization schema rejects (`latex.engine = "foo"`) and a user name outside `[a-z_][a-z0-9_-]{0,31}` are blockers of the preview, never a failure of the apply (MG-083, MG-042, fixtures `b30-invalid-latex-engine`, `b31-invalid-user-name`).
 
 ### J-MG-15: Secrets
 
@@ -198,11 +204,13 @@ Fixtures `b01-malformed-toml`, `b02-unknown-keys`, `b11-invalid-value`, `b23-uns
 
 **Covers:** MG-060, MG-061, MG-062, MG-131
 
-Fixtures `b03-secret-in-team-env`, `b10-local-env-not-ignored`, `b19-secret-mcp-env`, `c20-secrets-everywhere`, `b29-secret-last-resort`, `c05-local-overrides`.
+Fixtures `b03-secret-in-team-env`, `b10-local-env-not-ignored`, `b19-secret-mcp-env`, `c20-secrets-everywhere`, `b29-secret-last-resort`, `c05-local-overrides`, `c36-credential-shapes`, `c43-command-substitution-is-no-credential`, `c37-private-values-never-versioned`.
 
 1. A credential in an environment value, a URL, the post-create command, MCP arguments or `Dockerfile.local` is written nowhere and named as `secret_not_written` (the place only); `GIT_AUTHOR_NAME` is not a credential; an MCP `env` literal is `mcp_env_value_manual` (MG-060, MG-049).
 2. Personal values without an ignored env file block (`local_env_not_ignored`) (MG-061); a value that only the last-resort scan finds blocks (`secret_in_versioned_config`).
 3. The finding names the place only; the checker scans every output, the plan and the envelope for the canaries (MG-062, MG-131).
+4. The shapes of review r2 (`--token`, `--api-key`, bearer headers, `hf_`, `npm_`, `AIza`, `ASIA`, JWTs, `redis://:pw@`, `DB_PASS`, `MYSQL_PWD`, `ENV API_TOKEN ...`) are omitted; `${HOST_TOKEN}` and `token=$(cat ...)` are no credentials (MG-060, fixtures `c36-credential-shapes`, `c43-command-substitution-is-no-credential`).
+5. A value of a private source never reaches a versioned file, whatever it looks like; the patterns are a second net and cannot find every credential, which the guide says (MG-060, MG-120).
 
 ### J-MG-16: Existing output files, `.gitignore` and unsafe paths
 
@@ -210,11 +218,12 @@ Fixtures `b03-secret-in-team-env`, `b10-local-env-not-ignored`, `b19-secret-mcp-
 
 **Covers:** MG-024, MG-026, MG-029, MG-030, MG-130
 
-Fixtures `b04-foreign-definition`, `b25-destination-symlink`, `c01-minimal`.
+Fixtures `b04-foreign-definition`, `b25-destination-symlink`, `c01-minimal`, `c42-gitignore-mode-kept`.
 
 1. A definition without the v0 header gives `destination_exists`; a link on an output path or its parent (`.devcontainer`) gives `destination_unsafe` (MG-024, MG-026).
 2. Nothing is written in either case (MG-130); the project is migrated in place, with no other destination (MG-029).
 3. `.gitignore` is replaced only by the removal of v0's two lines (MG-030).
+4. A replaced `.gitignore` keeps its permission bits (`c42-gitignore-mode-kept`; MG-083).
 
 ### J-MG-17: Not a v0 project and an unsupported version
 
@@ -233,11 +242,12 @@ Fixtures `b09-not-v0`, `b05-unsupported-v0`.
 
 **Covers:** MG-016, MG-024, MG-130, MG-141
 
-Fixtures `b06-symlink`, `b07-special-file`, `b08-foreign-owner`, `b20-source-too-large`, `b28-source-unreadable`, `c26-paths-outside-the-project`.
+Fixtures `b06-symlink`, `b07-special-file`, `b08-foreign-owner`, `b20-source-too-large`, `b28-source-unreadable`, `c26-paths-outside-the-project`, `c38-gitignore-not-utf8`, `c39-dockerfile-local-too-large`.
 
 1. A required input that is a link, a special file, foreign, too large or unreadable gives its blocker; the object is not read, hashed or followed (MG-024, MG-016, MG-130).
 2. An absolute or `..` path of `Dockerfile.local` or the Compose override, and a linked snapshot `context/`, give the acknowledgement `input_not_read`; nothing is read or copied (MG-024).
 3. The kinds, owners, sizes and readability are injected through the test seams (MG-141); fixtures hold no link.
+4. An optional input that is not valid UTF-8 (`.gitignore`) or larger than 1 MiB (`Dockerfile.local`) gives `input_not_read` and nothing of it is converted or changed (MG-024, fixtures `c38-gitignore-not-utf8`, `c39-dockerfile-local-too-large`).
 
 ### J-MG-19: Environment names and limits
 
@@ -245,9 +255,10 @@ Fixtures `b06-symlink`, `b07-special-file`, `b08-foreign-owner`, `b20-source-too
 
 **Covers:** MG-014, MG-016, MG-052
 
-Fixtures `b12-environment-collision`, `b21-too-many-environments`, `b22-environment-name-invalid`.
+Fixtures `b12-environment-collision`, `b21-too-many-environments`, `b22-environment-name-invalid`, `b33-snapshot-too-many-files`.
 
 1. `Work_1` and `work-1` collide; a name with a space is invalid; 65 environments exceed the limit (MG-052, MG-016, MG-014).
+2. A snapshot with 4100 files gives `plan_too_large`; the plan never cuts a list silently (MG-016, fixture `b33-snapshot-too-many-files`).
 
 ### J-MG-20: Versions that v1 does not offer map; atomic groups
 
@@ -255,10 +266,11 @@ Fixtures `b12-environment-collision`, `b21-too-many-environments`, `b22-environm
 
 **Covers:** MG-046
 
-Fixtures `c19-version-mapping`, `c28-atomic-group-and-mistral`, `c02-full`.
+Fixtures `c19-version-mapping`, `c28-atomic-group-and-mistral`, `c02-full`, `c33-version-release-line`.
 
 1. `python = 2.7`, `latest`, `v22` and an unknown release never block: each maps to a v1 value and gives `tool_version_mapped` with the old and the new value; `3.13` selects the highest 3.13 Feature version silently (MG-046).
 2. A per-tool switch inside an atomic group gives `tool_group_atomic` (MG-046).
+3. `go 1.26.3`, `rustc 1.96.0` and `python 3.13.2` map to the highest release of the same major and minor number (1.26.6, 1.96.1, 3.13.15), not to a newer line (MG-046, fixture `c33-version-release-line`).
 
 ### J-MG-21: Volumes, variables, the root user and the Dockerfile layers
 
@@ -288,11 +300,12 @@ Fixture `b17-bad-decisions`; schema `decisions.schema.json`.
 
 **Covers:** MG-020, MG-040, MG-044, MG-049, MG-050, MG-140, MG-143
 
-Fixture `c14-sweep`; `catalog/v0-mapping.json`; `fixtures/coverage.json`.
+Fixture `c14-sweep`; `catalog/v0-mapping.json`; `fixtures/coverage.json`, `c34-theme-family-keeps-mode`, `c34b-theme-family-no-legacy-variant`, `c34c-theme-concrete-name`.
 
 1. Every configuration path of the v0 ledger, with a type-shaped value, is accepted: no `unknown_key` (MG-020).
 2. The checker derives every v0 name from the v0 source at the recorded commit and finds exactly the rows of the catalogue; each row has one disposition; every row is exercised by a fixture or the table-driven conversion test (MG-140).
 3. The authority, gateway, credential-helper and retention keys give acknowledgements and write no file (MG-050).
+4. A theme name that is also a family (`tokyo-night`, `projectious`) is read as the family and keeps the project's `mode` and `variant`; a concrete legacy name gives family, mode and variant (MG-044, fixtures `c34-theme-family-keeps-mode`, `c34b-theme-family-no-legacy-variant`, `c34c-theme-concrete-name`).
 
 ### J-MG-24: All 98 tools
 
@@ -318,18 +331,27 @@ Fixture `c17-all-tools`.
 4. A file edited between the staging and the rename stops the apply with `migration_conflict`, survives, and leaves no temporary file (MG-084); user files named like `*.aibox-tmp` or `.aibox-stage-*` are never touched (MG-083).
 5. No space before the first change fails with nothing changed and no state; an I/O error during the apply gives `partial` with the confirmed and unknown effects, and a resume completes it (MG-090).
 6. The state files are mode 0600 and contain no secret (MG-062, MG-113); what cannot be made safe is written down (MG-091).
+7. A parent directory of an output that becomes a link during the apply stops it with `migration_conflict` and `changed_during_apply`; nothing is written through the link and no temporary file is removed through it (MG-084, `apply-through-linked-parent`).
+8. An output that is edited after its own activation, while later outputs are activated, stops the apply with `migration_conflict`; the edit survives and the plan stays in progress (MG-084, `edit-of-an-activated-output`).
+9. A new file is created by a no-replace rename, else by a hard link (with every interruption point resuming to the same tree), else the apply ends with `io_error` before the first change and writes no state (MG-084, `create-without-replace`, `link-only-interruptions`).
+10. Everything after the last valid journal line is cut, whether it is two damaged lines, zero bytes or half a line (MG-082, `journal-tail`); a new file in the old home between preview and apply does not change the digest (MG-011, `home-names-are-not-in-the-plan`).
+
+11. A project with private outputs is migrated once; a repeat gives `no_change` (MG-089, `private-outputs-migrate-once`).
+
 
 ### J-MG-26: Rollback restores and keeps; repeats are no-ops
 
 **Kind:** offline
 
-**Covers:** MG-028, MG-073, MG-089, MG-100, MG-103, MG-104, MG-105
+**Covers:** MG-028, MG-073, MG-089, MG-100, MG-101, MG-103, MG-104, MG-105
 
 `fixtures/scenarios.json` `sequence/*`.
 
 1. After apply, rollback gives the original tree and names `rolled-back/<time>/` (MG-100); a second rollback gives `no_change` (MG-103).
 2. Applying the same digest again runs from `begin` and gives the tree of the first apply (MG-103, MG-089).
 3. Rollback deletes nothing; empty directories the migration made stay (MG-105).
+4. A rollback through a parent directory that has become a link is refused with `migration_conflict`; nothing outside the project is changed (MG-101, `rollback-through-linked-parent`).
+5. A replaced file keeps its permission bits through the apply and the rollback (MG-083, `replaced-file-keeps-its-mode`).
 
 ### J-MG-27: Rollback after a user edit, a missing file and a damaged backup
 
@@ -342,6 +364,7 @@ Fixture `c17-all-tools`.
 1. A migrated definition edited by the user: rollback succeeds, the edit is kept in `rolled-back/<time>/` (reported as `kept_in_rolled_back`), the original is restored; a created file that is gone and a replaced file that is gone do not stop it (MG-101).
 2. A wrong plan id or project root fails with `plan_not_found`, a wrong digest with `input_changed`, a truncated backup is refused with `recovery_required` (exit 6); nothing changes in any case (MG-103, MG-104).
 3. The rollback dies at every durable effect, clean and torn, and resumes to the same tree (MG-104).
+4. A rollback that is interrupted and resumed loses no kept file: a second content of the same path gets the suffix `.2`; the result names every kept file, also those before the interruption; a file that the migration never wrote stays where it is (MG-101, `rollback-interrupted-keeps-every-edit`, `rollback-leaves-the-users-file`).
 
 ### J-MG-28: Another plan in progress, the lock and a damaged journal
 
@@ -354,6 +377,9 @@ Fixture `c17-all-tools`.
 1. Plan A is killed after some effects; `migrate_preview` of plan B shows `migration_in_progress` and answers `recovery_required` (exit 6); apply of plan B is refused and changes nothing (MG-088).
 2. A held environment lock gives `busy` for apply and for rollback (MG-082, MG-105).
 3. A journal damaged in the middle is refused with `recovery_required` (MG-082).
+4. Without a reachable engine the identity query of the lock fails: apply and rollback end with `dependency_missing` (exit 4) before any effect and write no state; a preview works (MG-082, `engine-unreachable`).
+5. Only a journal of the same project counts: the preview of an unrelated project is not blocked by an interrupted migration of another (MG-088, `journal-of-another-project`).
+6. A journal without a manifest (the crash came before it) has changed nothing: a new plan of that project is not blocked, and the old plan id gives `plan_not_found` for a rollback (MG-088, `journal-without-manifest`).
 
 ### J-MG-29: The result contract and the surface
 
