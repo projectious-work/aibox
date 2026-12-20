@@ -1,0 +1,33 @@
+{
+  "schemaVersion": "aibox.template-index/v1",
+  "storeVersion": "v1",
+  "product": {
+    "name": "aibox",
+    "version": "1.0.0-fixture"
+  },
+  "templates": [
+    {
+      "id": "gamma",
+      "title": "Gamma",
+      "summary": "Fixture template.",
+      "uri": "aibox://templates/v1/gamma",
+      "appliesTo": ">=1.0.0-0 <2.0.0",
+      "sourcePath": "templates/src/gamma",
+      "sourceDigest": "sha256:0e1746a55fe2052c51b8e81698e25b945b5eb8a22e0028597a327d238eeafed5",
+      "bytes": 99,
+      "files": [
+        {
+          "path": ".devcontainer/devcontainer.json",
+          "bytes": 82,
+          "sha256": "sha256:32f8f652e33dcad211118843cb06d2e3adff6b44a0ba0a219c0dd2a53793c851"
+        },
+        {
+          "path": "README.md",
+          "bytes": 17,
+          "sha256": "sha256:deda08d5ca7086ad6f37d4144b6c8d9753d818b5a01198aa2ae6ddd76d7aeed3"
+        }
+      ],
+      "relatedGuide": "alpha"
+    }
+  ]
+}

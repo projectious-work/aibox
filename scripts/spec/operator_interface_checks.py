@@ -14,7 +14,8 @@ def run(root=root, v2=False):
     val = {}
     for n, s in sch.items():
         Draft202012Validator.check_schema(s)
-        assert s["$id"] == "https://github.com/projectious-work/aibox/blob/main/spec/operator-interface/%s/schemas/" % ver + n, n
+        prefix = "docs/specs" if ver == "v5" else "spec"  # v5 carries the layout of the standards v3 (V1-16 triage OI-S4); the frozen versions keep the former prefix
+        assert s["$id"] == "https://github.com/projectious-work/aibox/blob/main/%s/operator-interface/%s/schemas/" % (prefix, ver) + n, n
         val[n] = Draft202012Validator(s, format_checker=FormatChecker())
     cnt = 0
     def ok(n, doc, valid=True, what=""):
@@ -202,9 +203,10 @@ def run(root=root, v2=False):
     assert [d["expectFailure"] for d in drift if d["id"] < "d99"] and len({d["id"] for d in drift}) == len(drift)
     # shipped sets
     sh = iface["store"]["shipped"]
-    if ver == "v4":
-        gc = load(REPO / "docs/specs/guidance/v1/fixtures/catalog.golden.json")
-        assert sh["guides"] == {g["id"]: g["source"] for g in gc["guides"]} and sh["templates"] == {t["id"]: t["source"] for t in gc["templates"]}, "store.shipped is the catalog of guidance@v1"
+    if ver in ("v4", "v5"):
+        gv = "v3" if ver == "v5" else "v1"
+        gc = load(REPO / ("docs/specs/guidance/%s/fixtures/catalog.golden.json" % gv))
+        assert sh["guides"] == {g["id"]: g["source"] for g in gc["guides"]} and sh["templates"] == {t["id"]: t["source"] for t in gc["templates"]}, "store.shipped is the catalog of guidance@" + gv
         assert iface["store"]["guideSectionExempt"] == ["processkit"]
     else:
         assert set(sh["guides"]) == {"start", "operations", "authority", "lifecycle"} and set(sh["templates"]) == {"minimal", "curated"}
@@ -212,7 +214,7 @@ def run(root=root, v2=False):
     for n, p in sh["schemas"].items():
         f = frozen_path(p); assert f.is_file(), p
         assert f.stat().st_size <= iface["resources"]["limits"]["schemaBytes"], p
-    assert sh["schemas"]["read-logs-result"] == "spec/operator-interface/%s/schemas/operation-result.schema.json" % ver  # standards-v3-paths: keep (frozen text)
+    assert sh["schemas"]["read-logs-result"] == ("docs/specs" if ver == "v5" else "spec") + "/operator-interface/%s/schemas/operation-result.schema.json" % ver  # standards-v3-paths: keep (frozen text)
     reserved = {x for k, v in iface["store"]["reserved"].items() if k != "V1-16 templates" for x in v}
     assert not (reserved & set(sh["guides"]))
     # ---- registries
@@ -276,7 +278,7 @@ def run(root=root, v2=False):
             else:
                 for f in sc["files"]: assert (root / f).is_file(), f
         if s.startswith("tw:"):
-            sc = load(REPO / ("docs/specs/terminal-workspace/v2" if ver in ("v3", "v4") else "docs/specs/terminal-workspace/v1") / "fixtures/scenarios" / f"{s[3:]}.json"); assert sc["id"] == "tw-" + s[3:], s
+            sc = load(REPO / ("docs/specs/terminal-workspace/v2" if ver in ("v3", "v4", "v5") else "docs/specs/terminal-workspace/v1") / "fixtures/scenarios" / f"{s[3:]}.json"); assert sc["id"] == "tw-" + s[3:], s
         assert s == "none" or s.split(":")[0] in ("oi", "lc", "tw"), ("unknown scenario prefix", c["id"], s)
         if s.startswith("lc:"):
             sc = load(lcdir / f"{s[3:]}.json")
@@ -329,10 +331,49 @@ def run(root=root, v2=False):
     for k, f in iface["docs"]["responseExamples"].items(): assert (root / f).is_file(), f
     for c in ("knowledge", "local", "operator"): assert (root / iface["registry"][c]["fixture"]).is_file()
     for g in sh["guides"].values(): assert g in iface["docs"]["pages"], g
+    if ver == "v5":
+        # gap G1 and G2 of v0-migration@v1, F23 and the V1-16 triage items, checked against the frozen specifications they cite
+        mg = load(REPO / "docs/specs/v0-migration/v1/interfaces.json")
+        g1 = mg["gaps"][0]; assert g1["id"] == "G1" and mg["gaps"][1]["id"] == "G2"
+        want = {"migrate_apply", "migrate_preview", "migrate_rollback"}
+        assert want == set(mg["mcp"]["tools"]) and mg["mcp"]["contexts"] == ["operator"]
+        assert want <= set(iface["registry"]["operator"]["tools"]) and not want & (set(iface["registry"]["local"]["tools"]) | set(iface["registry"]["knowledge"]["tools"])) and not want & set(iface["registry"]["absent"])
+        assert iface["registry"]["operator"]["tools"] == sorted(iface["registry"]["operator"]["tools"]) and len(iface["registry"]["operator"]["tools"]) == 14
+        for c in ("knowledge", "local"): assert want <= set(load(f"fixtures/registry/{c}.json")["absent"]), c
+        assert not want & set(load("fixtures/registry/operator.json")["absent"])
+        reg = {x["name"]: x for x in load("fixtures/registry/operator.json")["tools"]}
+        for n, hints in mg["mcp"]["tools"].items():
+            a = reg[n]["annotations"]
+            assert all(a[k] is v for k, v in hints.items() if isinstance(v, bool)), n
+        assert reg["migrate_preview"]["annotations"]["readOnlyHint"] and not reg["migrate_apply"]["annotations"]["readOnlyHint"] and reg["migrate_rollback"]["annotations"]["destructiveHint"]
+        ops = {o["operation"]: o for o in iface["operations"]}
+        assert all(ops[n]["contexts"] == ["operator"] and ops[n]["cli"] == "migrate " + n.split("_")[1] for n in want)
+        assert [ops[n]["class"] for n in sorted(want)] == ["mutating, destructive", "read", "mutating, destructive"]
+        assert not any(n in json.dumps(iface["notIncluded"]) for n in want) and "migrate" not in json.dumps(iface["notIncluded"]).replace("migration", "")
+        cm = {c["name"]: c for c in iface["cli"]["commands"]}
+        used = set()
+        for k in ("migrate preview", "migrate apply", "migrate rollback"):
+            used |= {f.split()[0] for f in cm[k]["flags"]} | set(cm[k]["selectors"])
+        common = {f["flag"] for f in iface["cli"]["commonFlags"]}
+        for f in mg["cli"]["flags"]: assert f in used | common, f
+        assert not set(mg["cli"]["forbidden"]) & (used | common)
+        assert "--migration-decisions ABSOLUTE_PATH (operator only)" in cm["mcp serve"]["flags"] and mg["mcp"]["processOption"] == "--migration-decisions PATH"
+        assert "migration" not in iface["store"]["reserved"].get("V1-20", []) and "V1-20" not in iface["store"]["reserved"] and "migration" in sh["guides"] and len(sh["guides"]) == 15
+        assert sh["schemas"]["check-result"] == "docs/specs/doctor/v3/schemas/check-result.schema.json" and "doctor@v1" not in json.dumps(iface)
+        assert (REPO / "docs/specs/doctor/v3/schemas/check-result.schema.json").is_file()
+        # F23: the reduced start is declared as a supersession, names only tools of the registries and keeps the registry unchanged
+        sup = [d for d in iface["baseline"]["supersededDeclarations"] if d["by"] == "operator-interface@v5 OI-346"]
+        assert len(sup) == 1 and "CFG-006" in sup[0]["frozen"] and "CFG-057" in sup[0]["frozen"]
+        rs = iface["authorization"]["reducedStart"]
+        assert rs["rule"] == "OI-346" and {"check_workspace (context local)", "check_environment (context operator)", "get_guide", "get_template"} <= set(rs["serves"])
+        assert set(rs["stillFailsTheStart"]) >= {"CFG-054 (plain log format)", "no_home"}
+        assert "OI-346" in reqs and "J-OI-38" in jr and "OI-347" in reqs
+        assert "docs-site/content/docs/guides/migration.md" in iface["docs"]["pages"] and "guides/migration.md" in iface["docs"]["sections"]
+        assert "check_workspace`, `inspect_operation` and `refresh_workspace`" in jr
     # words that must not survive the review
     allmd = reqs + jr + text("overview.md") + json.dumps(iface)
     assert "2026-07-28" not in json.dumps(iface["protocol"]["claimed"])
-    import tomllib; meta = tomllib.loads(text("SPEC.toml")); assert meta["decisions"] and meta["roadmap"] == ({"v3": ["V1-12"], "v4": ["V1-16"]}.get(ver) or (["V1-11"] if v2 else ["V1-09"])), "decisions recorded"
+    import tomllib; meta = tomllib.loads(text("SPEC.toml")); assert (meta["decisions"] or ver == "v5") and meta["roadmap"] == ({"v3": ["V1-12"], "v4": ["V1-16"], "v5": ["V1-16", "V1-20"]}.get(ver) or (["V1-11"] if v2 else ["V1-09"])), "decisions recorded"
     fz = root / "FREEZE.sha256"
     if meta["status"] == "frozen":
         got = {}
@@ -345,7 +386,7 @@ def run(root=root, v2=False):
     rm = (REPO / "roadmap.yaml").read_text()
     assert '"specs":["operator-interface@v1"]' in rm, "V1-09 keeps naming v1"
     if v2:
-        prev = {"v4": "v3", "v3": "v2"}.get(ver, "v1")
+        prev = {"v5": "v4", "v4": "v3", "v3": "v2"}.get(ver, "v1")
         assert meta["supersedes"] == "operator-interface@" + prev and meta["version"] == int(ver[1:])
         v1root = REPO / "docs/specs/operator-interface" / prev
         names = lambda r: {str(p.relative_to(r)) for p in r.rglob("*") if p.is_file() and p.name != "FREEZE.sha256"}

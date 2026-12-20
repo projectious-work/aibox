@@ -1,0 +1,25 @@
+{
+  "schemaVersion": "aibox.operation-result/v1",
+  "operation": "read_logs",
+  "requestId": "oi-r05",
+  "actors": {
+    "initiator": "cli",
+    "executor": "aibox"
+  },
+  "outcome": "refused",
+  "changedResources": [],
+  "warnings": [],
+  "evidence": [],
+  "target": {
+    "scope": "operator",
+    "workspaceRoot": "/ROOT",
+    "runtimeContext": "fake"
+  },
+  "error": {
+    "code": "not_authorized",
+    "category": "denied",
+    "message": "The operator policy does not allow read_logs for this request; nothing was read.",
+    "retryable": false,
+    "nextAction": "request_authorization"
+  }
+}

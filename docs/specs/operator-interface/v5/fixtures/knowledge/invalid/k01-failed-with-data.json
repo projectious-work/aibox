@@ -1,0 +1,18 @@
+{
+  "schemaVersion": "aibox.knowledge-result/v1",
+  "kind": "guide",
+  "outcome": "failed",
+  "warnings": [],
+  "data": {
+    "topic": "alpha",
+    "storeVersion": "v1",
+    "productVersion": "1.0.0-fixture",
+    "title": "Alpha",
+    "mimeType": "text/markdown",
+    "text": "# Alpha\n\n## applies-to\n\nFixture.\n\n## prerequisites\n\nNone.\n\n## procedure\n\nDo nothing.\n\n## validation\n\nNothing to check.\n\n## undo\n\nNothing to undo.\n\n## related\n\n- beta\n",
+    "sourceDigest": "sha256:9112e7dcdee56a603def123393bb413ee0dbf3f5f3b68ed4049ebd3213fe6837",
+    "related": [
+      "beta"
+    ]
+  }
+}
