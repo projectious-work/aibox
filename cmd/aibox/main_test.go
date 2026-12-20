@@ -245,6 +245,9 @@ func TestV104StarterCLIMCPParity(t *testing.T) {
 				"key": "devcontainer.features", "redacted": false, "layer": "project",
 				"source": ".devcontainer/devcontainer.json", "domain": "native", "invocationOnly": false,
 				"value": []any{"ghcr.io/devcontainers/features/hugo@sha256:15465c956810aa164c9644b6df5ca36f6cac3e7a86b7dcc474a1fb830b21c509",
+					// workspace-review@v2 RV-095: the example also selects workspace/review, git-ui/lazygit and git-ui/gh (sorted).
+					"ghcr.io/projectious-work/aibox-features/git-ui/gh:1", "ghcr.io/projectious-work/aibox-features/git-ui/lazygit:1",
+					"ghcr.io/projectious-work/aibox-features/workspace/review:1",
 					"ghcr.io/projectious-work/aibox-features/workspace/runtime:1", "ghcr.io/projectious-work/aibox-features/workspace/terminal:1", "ghcr.io/projectious-work/aibox-features/workspace/theme:1"},
 			}
 			if len(features) != 1 || !reflect.DeepEqual(features[0], want) {

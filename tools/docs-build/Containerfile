@@ -25,7 +25,7 @@ ARG STARSHIP_SHA256_ARM64=d29296faadd11db877086492dca0a3e8bb042ddaf9c3501323102a
 RUN set -eux; \
     arch="$(dpkg --print-architecture)"; \
     case "$arch" in amd64) node_arch=x64; uv_arch=x86_64 ;; arm64) node_arch=arm64; uv_arch=aarch64 ;; *) exit 1 ;; esac; \
-    apt-get update; apt-get install -y --no-install-recommends ca-certificates curl docker-registry git jq less lua5.4 p7zip-full python3 sqlite3 strace tmux unzip vim xz-utils; \
+    apt-get update; apt-get install -y --no-install-recommends ca-certificates curl docker-registry git jq less lua5.4 p7zip-full python3 sqlite3 strace tmux unzip vim xz-utils zstd; \
     rm -rf /var/lib/apt/lists/*; \
     cd /tmp; \
     curl -fsSLO "https://nodejs.org/dist/v${NODE_VERSION}/node-v${NODE_VERSION}-linux-${node_arch}.tar.xz"; \

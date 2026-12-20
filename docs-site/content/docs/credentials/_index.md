@@ -23,6 +23,8 @@ Each recipe below has the same sections, in the same order: when to use, do not 
 | [`broker-openbao`](broker-openbao.md) | manual | none (manual) | `lease_bound` | none |
 | [`buildkit`](buildkit.md) | conditional | `linux/amd64+docker` (when the probe selects a branch) | `build_time_only` | none |
 
+For GitHub (`gh`, `git`, lazygit and gh-dash) see [GitHub](github.md): it maps these recipes to the tools and says what `aibox-review doctor` reports.
+
 Status values: `qualified` (a recipe with an example, run on the qualified target), `manual` (a native workflow that aibox does not automate or advertise, listing what was not tested) and `conditional` (the invocation depends on the first host run).
 
 - **Qualification is `linux/amd64` with Docker only.** Docker Desktop on macOS (`darwin/arm64`), `linux/arm64`, Podman and a remote daemon are untested until V1-22. A bind source is resolved on the daemon host.

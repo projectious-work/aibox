@@ -70,15 +70,15 @@ publish() {
   if ((${#args[@]})); then
     selects_binaries=0
     for arg in "${args[@]}"; do
-      [[ "$arg" == workspace/runtime || "$arg" == audio/diagnostics || "$arg" == workspace/terminal || "$arg" == workspace/theme || "$arg" == workspace/preview ]] && selects_binaries=1
+      [[ "$arg" == workspace/runtime || "$arg" == audio/diagnostics || "$arg" == workspace/terminal || "$arg" == workspace/theme || "$arg" == workspace/review || "$arg" == workspace/preview ]] && selects_binaries=1
     done
   fi
   if ((selects_binaries)) && [[ -z "$features_dir" ]]; then
-    command -v go >/dev/null 2>&1 || fail 'the Go toolchain is required to build workspace/runtime, audio/diagnostics, workspace/terminal, workspace/theme and workspace/preview (go not found on PATH)'
+    command -v go >/dev/null 2>&1 || fail 'the Go toolchain is required to build workspace/runtime, audio/diagnostics, workspace/terminal, workspace/theme, workspace/review and workspace/preview (go not found on PATH)'
     local arch binary
     mkdir -p "$work/runtime-bin"
     for arch in amd64 arm64; do
-      for binary in aibox-harness aibox-audio aibox aibox-tmux aibox-agent-signal aibox-status aibox-theme aibox-preview aibox-tex aibox-copy aibox-pdf-server; do
+      for binary in aibox-harness aibox-audio aibox aibox-tmux aibox-agent-signal aibox-status aibox-theme aibox-review aibox-preview aibox-tex aibox-copy aibox-pdf-server; do
         (cd "$repo_root" && CGO_ENABLED=0 GOOS=linux GOARCH=$arch go build -trimpath -buildvcs=false \
           -ldflags "-s -w -buildid=" -o "$work/runtime-bin/$binary-linux-$arch" "./cmd/$binary") \
           || fail "building $binary for linux/$arch failed"
