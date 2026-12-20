@@ -99,7 +99,7 @@ func TestRejectedLayerIsLeftOutForEveryLayerKind(t *testing.T) {
 		t.Errorf("output.color of a rejected user file comes from %v", got)
 	}
 	w = newWorld(t)
-	w.write(filepath.Join(w.work, "a.env"), "AIBOX_OUTPUT_COLOR=always\nAIBOX_NOPE=1\n")
+	w.write(filepath.Join(w.work, "a.env"), "AIBOX_OUTPUT__COLOR=always\nAIBOX_NOPE=1\n")
 	w.request.EnvFiles = []string{"a.env"}
 	diagnostic = w.diagnose()
 	if diagnostic.Failure == nil || diagnostic.Failure.Layer != EnvFile || diagnostic.Resolved == nil {

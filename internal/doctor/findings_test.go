@@ -380,8 +380,13 @@ func TestPinnedDigestThatTheLockDoesNotHold(t *testing.T) {
 	}{"same": {resolved(strings.Repeat("a", 64)), "passed"}, "other": {resolved(strings.Repeat("b", 64)), "digest_mismatch"}} {
 		p := memProject{dc + "devcontainer.json": definition(pinned), dc + "devcontainer-lock.json": c.lock}
 		got := findings(t, Request{Context: ContextLocal, Offline: true}, p)["feature.lock"]
-		if len(got) != 1 || got[0].Status != Passed && !strings.HasPrefix(got[0].Message, "["+c.want+"]") || c.want == "passed" && got[0].Status != Passed {
+		switch {
+		case len(got) != 1:
 			t.Errorf("%s: %+v", name, got)
+		case c.want == "passed" && got[0].Status != Passed:
+			t.Errorf("%s: %+v", name, got)
+		case c.want != "passed" && (got[0].Status != Failed || !strings.HasPrefix(got[0].Message, "["+c.want+"]")):
+			t.Errorf("%s: want %s: %+v", name, c.want, got)
 		}
 	}
 }
