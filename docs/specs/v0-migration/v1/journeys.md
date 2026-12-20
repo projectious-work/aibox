@@ -8,10 +8,10 @@ Offline journeys J-MG-01 to J-MG-29 run in the gate image against the fixtures o
 
 **Covers:** MG-003, MG-011, MG-013, MG-015, MG-028, MG-041, MG-053, MG-085, MG-089
 
-Fixture `c01-minimal`; golden `plans/c01-minimal.plan.json`, `results/c01-minimal.preview.json`, `results/apply-sequence.json`.
+Fixture `c01-minimal`; golden `plans/c01-minimal.plan.json`, `results/preview-succeeded.json`, `scenarios.json` `sequence/c01-minimal`.
 
-1. `migrate_preview` returns `succeeded`, `data.activated` false and the plan; the tree hashes of source, destination and state are equal before and after (MG-003).
-2. `migrate_apply` with the digest returns `succeeded`; the outputs equal the plan; no default is written (MG-041); no container, build or network call happens (MG-085); the v0 files are untouched except the two replaced generated files (MG-028).
+1. `migrate_preview` returns `succeeded`, `data.activated` false and the plan; the tree hashes of project, state and home are equal before and after (MG-003).
+2. `migrate_apply` with the digest returns `succeeded`; the outputs equal the plan (five files: the two generated v0 files replaced, `install-tools.sh` and `.devcontainer/.gitignore` created, `.gitignore` reduced by v0's two lines); the Dockerfile is the Template's byte for byte; no default is written (MG-041); no container, build or network call happens (MG-085); the other v0 files are untouched (MG-028).
 3. The same apply again returns `no_change`, exit 0, and the tree is unchanged (MG-089).
 
 Negative: a source without `aibox.toml` fails with `not_a_v0_project` (J-MG-17).
@@ -20,16 +20,16 @@ Negative: a source without `aibox.toml` fails with `not_a_v0_project` (J-MG-17).
 
 **Kind:** offline
 
-**Covers:** MG-040, MG-041, MG-042, MG-043, MG-044, MG-046, MG-049, MG-083
+**Covers:** MG-040, MG-041, MG-042, MG-043, MG-044, MG-046, MG-049, MG-056, MG-083
 
 Fixture `c02-full`; outputs under `fixtures/outputs/c02-full`.
 
-1. The definition holds `name`, `containerUser`, `remoteUser`, the home mount, `mounts` for `~` and relative volumes, `containerEnv`, the hostname run argument, `postCreateCommand`, `postStartCommand.keepalive` and the Features of the tools with their versions (MG-042, MG-046).
-2. The theme `gruvbox-dark` is `gruvbox` and `dark`; `pastel-powerline` is `powerline-pastel`; the tmux status alias is `extended` (MG-044); the harness order and `launch` come from `ai` (MG-045).
-3. `Dockerfile.local` follows the starter Dockerfile verbatim; the team MCP server is in the managed-entries document with `envPassthrough` names only (MG-043, MG-049).
+1. The definition holds `name`, `containerUser`, `remoteUser`, the build arguments, the retained-home mounts, `mounts` for `~` and the named volume, `containerEnv`, the hostname run argument, `postCreateCommand`, `postStartCommand.keepalive` and the Features of the tools with their versions (MG-042, MG-046).
+2. The theme `gruvbox-dark` is `gruvbox` and `dark`; `pastel-powerline` is `powerline-pastel`; the tmux status alias is `extended` (MG-044); the harness order and `launch` come from `ai` (MG-045); the information about v0 defaults that are not carried is present (MG-056).
+3. `Dockerfile.local` follows the Template Dockerfile between `USER root` and `USER ${USERNAME}` (MG-043); the team MCP server is in the managed-entries document with `envPassthrough` names only (MG-049).
 4. The staged definition validates against `customization.schema.json` before activation (MG-083); the plan has no blocker.
 
-Negative: a tool with an explicit version that no Feature offers blocks (J-MG-20).
+Negative: see J-MG-20 for versions, J-MG-21 for volumes, J-MG-15 for secrets.
 
 ### J-MG-03: The confirmation is bound to the digest; the plan is deterministic
 
@@ -37,26 +37,28 @@ Negative: a tool with an explicit version that no Feature offers blocks (J-MG-20
 
 **Covers:** MG-010, MG-011, MG-012, MG-080, MG-081
 
-Fixture `c02-full`.
+Fixture `c02-full`; `scenarios.json` `clock-independent-digest`.
 
-1. Two previews give byte-equal plans and the same `planId` and digest (MG-010, MG-012).
-2. A change of one source byte gives another digest; `migrate_apply` with the old digest fails with `input_changed`, exit 2, and writes nothing (MG-080).
-3. The plan lists the acknowledgement codes; `--yes` with the digest acknowledges all of them and prompts for nothing (MG-081).
+1. Two previews give byte-equal plans and the same `planId` and digest; the plan holds no time value; a preview under another clock gives the same plan and digest and a different `observedAt` in the envelope (MG-010, MG-012).
+2. The digest is the hash of the canonical plan without `planId` and `confirmation.digest` and of nothing else out (MG-012).
+3. A change of one source byte gives another digest; `migrate_apply` with the old digest fails with `input_changed`, exit 2, and writes nothing (MG-080).
+4. The plan lists the acknowledgement codes; `--yes` with the digest acknowledges all of them and prompts for nothing (MG-081).
 
-Negative: `migrate_apply` with a wrong digest (`results/apply-sequence.json` `wrongDigest`).
+Negative: `migrate_apply` with a wrong digest (`scenarios.json` `sequence/*` `wrongDigest`).
 
-### J-MG-04: A harness-only project with a host-only harness
+### J-MG-04: A harness-only project with a host-only harness; install and profile
 
 **Kind:** offline
 
-**Covers:** MG-045
+**Covers:** MG-045, MG-056
 
-Fixture `c03-harness-only`.
+Fixtures `c03-harness-only`, `c24-profile-and-install-false`.
 
 1. `openai` becomes `codex`; `cursor` has no Feature; the order is kept (MG-045).
 2. `context.mode = harness-only` is dropped (MG-040); no processkit finding appears because no processkit key is set (MG-051).
+3. A detailed harness entry with `install = false` gets no Feature and the information `harness_install_false`; `enable` is accepted as `enabled`; the profile `headless-runner` is the information `profile_headless_runner` (MG-045, MG-056).
 
-Negative: a project that selects `mistral` gets the acknowledgement `harness_mistral_manual` (fixture `c14-sweep`).
+Negative: a project that selects `mistral` gets the acknowledgement `harness_mistral_manual` (fixture `c28-atomic-group-and-mistral`).
 
 ### J-MG-05: A processkit project becomes a recommendation
 
@@ -71,45 +73,47 @@ Fixtures `c04-processkit`, `c04b-processkit-owner-reference`.
 
 Negative: an invalid reference in the decisions file gives `decisions_invalid` (J-MG-22).
 
-### J-MG-06: Personal overrides stay personal
+### J-MG-06: Personal overrides stay personal and win as in v0
 
 **Kind:** offline
 
-**Covers:** MG-049, MG-061, MG-062, MG-063, MG-131
+**Covers:** MG-049, MG-054, MG-061, MG-062, MG-063, MG-131
 
-Fixture `c05-local-overrides`.
+Fixtures `c05-local-overrides`, `c22-personal-override-wins`.
 
-1. `container.environment` of `.aibox-local.toml` becomes the run argument `--env-file=${localWorkspaceFolder}/.aibox-local.env`; no value is copied (MG-061).
+1. `container.environment` of `.aibox-local.toml` becomes the run argument `--env-file=${localWorkspaceFolder}/.aibox-local.env`; no value is copied (MG-061); where the same variable is also a team variable, the team variable is not written and `personal_override_wins` is the information (MG-054).
 2. The personal MCP server and the personal mount go to `private/` of the state directory with mode 0600, not to the project (MG-049, MG-063); `local.mcp.gateway` and `permissions` are dropped (MG-049).
-3. A scan of the project, the state directory, the plan and the envelope finds no canary (MG-062, MG-131).
+3. A pattern such as `*.env` in `.gitignore` counts as ignoring the private file (MG-061).
+4. A scan of the project, the state directory, the plan and the envelope finds no canary (MG-062, MG-131).
 
 Negative: see J-MG-15.
 
-### J-MG-07: Modified generated files and files that stay
+### J-MG-07: Modified generated files, `.gitignore` and files that stay
 
 **Kind:** offline
 
-**Covers:** MG-026, MG-027, MG-028, MG-043, MG-083
+**Covers:** MG-026, MG-027, MG-028, MG-030, MG-043, MG-083
 
 Fixtures `c06-modified-generated`, `c15-generated-clients`.
 
 1. A generated definition with the key `forwardPorts` gets `generated_file_edited`; the original is in `backup/` (MG-027, MG-083).
-2. `docker-compose.override.yml` gets `compose_override_manual`; `Dockerfile.local` is appended (MG-043).
-3. The generated MCP client files and `docker-compose.yml` stay (MG-028).
+2. `docker-compose.override.yml` gets `compose_override_manual`; `Dockerfile.local` is appended as root layers (MG-043).
+3. The two `.gitignore` lines that v0 added for the generated definition are removed and nothing else; the generated MCP client files and `docker-compose.yml` stay (MG-028, MG-030).
 
 Negative: a definition without the v0 header is not replaced (J-MG-16).
 
-### J-MG-08: Named environments
+### J-MG-08: Named environments with the same transforms
 
 **Kind:** offline
 
 **Covers:** MG-052
 
-Fixture `c07-named-environments`.
+Fixtures `c07-named-environments`, `c25-environment-transforms`, `b27-environment-invalid-theme`.
 
 1. `work` (current) and `Research_2` become `.devcontainer/environments/work/` and `.devcontainer/environments/research-2/`; each definition is converted from its own snapshot (MG-052).
-2. The private export manifest lists the snapshot files with sha256 and executable bit; `.aibox-env/` is untouched (MG-052).
-3. A `current` that equals the live files gives no `environment_stale`.
+2. A snapshot gets the transforms of the default: build context `../..`, no secret, the Template user for `root`, its own managed entries, the audio recipe (MG-052, MG-054, MG-055).
+3. The private export manifest lists the snapshot files with sha256 and executable bit; `.aibox-env/` is untouched (MG-052).
+4. An invalid theme in a snapshot blocks the plan (`invalid_value`); it never fails during the apply.
 
 Negative: see J-MG-19.
 
@@ -150,32 +154,32 @@ Fixture `c10-conflicting-aliases`.
 1. `metadata.name` against `aibox.project_name`, `container.keepalive` against `container.lifecycle.keepalive`, `audio` against `container.audio` each give `conflicting_alias` with both paths and no value (MG-022).
 2. The outcome is `refused`; `migrate_apply` with the digest is refused and changes nothing (MG-080).
 
-### J-MG-12: Home modes retain and new-home
+### J-MG-12: Home modes retain and new-home; the mounts are those of v0
 
 **Kind:** offline
 
-**Covers:** MG-064, MG-070, MG-071, MG-073
+**Covers:** MG-064, MG-070, MG-071, MG-073, MG-074
 
-Fixtures `c11-home-retain-shadow`, `c12-home-new`, `b18-home-absent`.
+Fixtures `c11-home-retain-shadow`, `c12-home-new`, `c18-home-absent`, `c27-legacy-home-directory`, `b18-home-symlink`.
 
-1. Mode `retain` mounts the old home; generated files on override paths give `home_shadow`; `.ssh` gives `home_credentials_retained` (MG-064, MG-071).
-2. Mode `new-home` mounts a new volume and leaves the old home; the credentials finding is absent (MG-070).
-3. A tree hash of the old home is equal before and after apply and rollback (MG-073).
+1. Mode `retain` mounts exactly the entries v0 mounted (`.ssh` read-only, the harness directories of the selected harnesses, `.claude.json` for claude, cargo caches for rust, `.asoundrc` for audio), only those that exist (MG-074); generated files on override paths give `home_shadow`; `.ssh` gives `home_credentials_retained` (MG-064, MG-071).
+2. Mode `new-home` mounts one new volume and leaves the old home; the credentials finding is absent (MG-070).
+3. An absent home mounts nothing and does not refuse; the legacy `.root` directory is used when `.aibox-home` does not exist (MG-074).
+4. A tree hash of the old home is equal before and after apply and rollback (MG-073).
 
-Negative: mode `retain` without a home directory gives `home_unsafe`.
+Negative: a home that is a link gives `home_unsafe`; there is no mode that copies a home (MG-070).
 
-### J-MG-13: Home copy with consent
+### J-MG-13: Real v0.35.7 projects and this repository's own
 
 **Kind:** offline
 
-**Covers:** MG-064, MG-070, MG-071, MG-072
+**Covers:** MG-071, MG-143
 
-Fixture `c13-home-copy`.
+Fixtures `c30-real-init-minimal`, `c31-real-init-rich`, `c32-repo-aibox` built from `fixtures/real-init/*.json`.
 
-1. The decisions file asks for `copy-with-consent` at an absolute path; the engine fact says stopped; the copy holds the regular files except `.ssh` and unmodified v0-generated files; every copied file is verified by hash (MG-070, MG-071, MG-072).
-2. Rollback removes the copy and leaves the old home equal (MG-100).
-
-Negative: see J-MG-21.
+1. The files that the real v0.35.7 binary wrote (`enable = true`, `model-providers`, `install = true`, `version = "latest"`, the lock with the sectioned shape) convert without a blocker (MG-040, MG-045, MG-046).
+2. The reduced `aibox.toml` of this repository converts without a blocker and keeps its audio setting as the recipe (MG-047).
+3. The catalogue is checked against the tag `v0.35.7`: its configuration, lock, environment and home-mount source equal the recorded commit's (MG-023, MG-143).
 
 ### J-MG-14: Unknown, invalid and malformed input
 
@@ -194,21 +198,23 @@ Fixtures `b01-malformed-toml`, `b02-unknown-keys`, `b11-invalid-value`, `b23-uns
 
 **Covers:** MG-060, MG-061, MG-062, MG-131
 
-Fixtures `b03-secret-in-team-env`, `b10-local-env-not-ignored`, `b19-secret-mcp-env`, `c05-local-overrides`.
+Fixtures `b03-secret-in-team-env`, `b10-local-env-not-ignored`, `b19-secret-mcp-env`, `c20-secrets-everywhere`, `b29-secret-last-resort`, `c05-local-overrides`.
 
-1. A token in the versioned environment, an MCP server with a secret in `env`, and personal values without an ignored env file each block; no value appears in any output of the run (MG-060, MG-061, MG-062).
-2. The finding names the key only; the checker scans every output for the canaries (MG-131).
+1. A credential in an environment value, a URL, the post-create command, MCP arguments or `Dockerfile.local` is written nowhere and named as `secret_not_written` (the place only); `GIT_AUTHOR_NAME` is not a credential; an MCP `env` literal is `mcp_env_value_manual` (MG-060, MG-049).
+2. Personal values without an ignored env file block (`local_env_not_ignored`) (MG-061); a value that only the last-resort scan finds blocks (`secret_in_versioned_config`).
+3. The finding names the place only; the checker scans every output, the plan and the envelope for the canaries (MG-062, MG-131).
 
-### J-MG-16: Existing destination files and the new tree
+### J-MG-16: Existing output files, `.gitignore` and unsafe paths
 
 **Kind:** offline
 
-**Covers:** MG-024, MG-025, MG-026, MG-130
+**Covers:** MG-024, MG-026, MG-029, MG-030, MG-130
 
-Fixtures `b04-foreign-definition`, `b13-destination-not-empty`, `b25-destination-symlink`.
+Fixtures `b04-foreign-definition`, `b25-destination-symlink`, `c01-minimal`.
 
-1. A definition without the v0 header gives `destination_exists`; a non-empty new tree gives `destination_not_empty`; a link on an output path gives `destination_unsafe` (MG-024, MG-025, MG-026).
-2. Nothing is written in any of the three cases (MG-130).
+1. A definition without the v0 header gives `destination_exists`; a link on an output path or its parent (`.devcontainer`) gives `destination_unsafe` (MG-024, MG-026).
+2. Nothing is written in either case (MG-130); the project is migrated in place, with no other destination (MG-029).
+3. `.gitignore` is replaced only by the removal of v0's two lines (MG-030).
 
 ### J-MG-17: Not a v0 project and an unsupported version
 
@@ -221,16 +227,17 @@ Fixtures `b09-not-v0`, `b05-unsupported-v0`.
 1. A root without `aibox.toml` fails with `not_a_v0_project` (exit 2) and no `data` (MG-013).
 2. A lock that names 0.20.1 fails with `unsupported_v0_version` (exit 4) and no `data` (MG-013, MG-023).
 
-### J-MG-18: Links, special files, owners and size
+### J-MG-18: Links, special files, owners, size and paths outside the project
 
 **Kind:** offline
 
 **Covers:** MG-016, MG-024, MG-130, MG-141
 
-Fixtures `b06-symlink`, `b07-special-file`, `b08-foreign-owner`, `b20-source-too-large`.
+Fixtures `b06-symlink`, `b07-special-file`, `b08-foreign-owner`, `b20-source-too-large`, `b28-source-unreadable`, `c26-paths-outside-the-project`.
 
-1. Each gives its blocker; the object is not read, hashed or followed; its plan entry has no sha256 (MG-024, MG-016, MG-130).
-2. The kinds, owners and sizes are injected through the test seams (MG-141); fixtures hold no link.
+1. A required input that is a link, a special file, foreign, too large or unreadable gives its blocker; the object is not read, hashed or followed (MG-024, MG-016, MG-130).
+2. An absolute or `..` path of `Dockerfile.local` or the Compose override, and a linked snapshot `context/`, give the acknowledgement `input_not_read`; nothing is read or copied (MG-024).
+3. The kinds, owners, sizes and readability are injected through the test seams (MG-141); fixtures hold no link.
 
 ### J-MG-19: Environment names and limits
 
@@ -242,25 +249,27 @@ Fixtures `b12-environment-collision`, `b21-too-many-environments`, `b22-environm
 
 1. `Work_1` and `work-1` collide; a name with a space is invalid; 65 environments exceed the limit (MG-052, MG-016, MG-014).
 
-### J-MG-20: An explicit tool version that v1 does not offer
+### J-MG-20: Versions that v1 does not offer map; atomic groups
 
 **Kind:** offline
 
 **Covers:** MG-046
 
-Fixture `b14-tool-version`.
+Fixtures `c19-version-mapping`, `c28-atomic-group-and-mistral`, `c02-full`.
 
-1. `python = 2.7` gives `tool_version_unsupported`; in `c02-full` `3.13` selects the highest 3.13 Feature version and a changed default gives `tool_version_defaulted` (MG-046).
+1. `python = 2.7`, `latest`, `v22` and an unknown release never block: each maps to a v1 value and gives `tool_version_mapped` with the old and the new value; `3.13` selects the highest 3.13 Feature version silently (MG-046).
+2. A per-tool switch inside an atomic group gives `tool_group_atomic` (MG-046).
 
-### J-MG-21: Home copy prerequisites
+### J-MG-21: Volumes, variables, the root user and the Dockerfile layers
 
 **Kind:** offline
 
-**Covers:** MG-072
+**Covers:** MG-054, MG-055
 
-Fixtures `b15-copy-running`, `b16-copy-no-engine`, `b26-home-too-large`.
+Fixtures `c21-volumes-and-variables`, `c23-root-user-and-layers`.
 
-1. A running v0 container, an unreachable engine and a home above the limits each refuse the copy (MG-072).
+1. A bare volume name becomes `<project>_<name>` with the project sanitized as v0 did; `${VAR}` becomes `${localEnv:VAR}`; `${VAR:-x}` is `volume_manual` or `env_interpolation_manual` and is not written (MG-054).
+2. `container.user = root` keeps the Template user, mounts no retained home and gives `root_user_manual`; `Dockerfile.local` runs as root and returns to the user (MG-055, MG-043).
 
 ### J-MG-22: The decisions file
 
@@ -270,14 +279,14 @@ Fixtures `b15-copy-running`, `b16-copy-no-engine`, `b26-home-too-large`.
 
 Fixture `b17-bad-decisions`; schema `decisions.schema.json`.
 
-1. A mode outside the three, a relative copy destination, a `..` path and an unknown member give `decisions_invalid` (MG-065).
+1. A mode other than `retain` or `new-home` (there is no copy mode), a rollback member and an unknown member give `decisions_invalid` (MG-065).
 2. The digest of the decisions is part of the plan: another decisions file gives another digest (MG-065).
 
 ### J-MG-23: The inventory is complete
 
 **Kind:** offline
 
-**Covers:** MG-020, MG-040, MG-044, MG-049, MG-050, MG-140
+**Covers:** MG-020, MG-040, MG-044, MG-049, MG-050, MG-140, MG-143
 
 Fixture `c14-sweep`; `catalog/v0-mapping.json`; `fixtures/coverage.json`.
 
@@ -295,61 +304,67 @@ Fixture `c17-all-tools`.
 
 1. Every tool of every v0 addon is selected: 93 convert to a Feature, 5 are `tool_removed` (MG-046, MG-140).
 
-### J-MG-25: Interruption at every durable effect
+### J-MG-25: Interruption, edits during apply, I/O errors and temporary files
 
 **Kind:** offline
 
-**Covers:** MG-003, MG-082, MG-083, MG-084, MG-086, MG-087, MG-113, MG-141
+**Covers:** MG-003, MG-082, MG-083, MG-084, MG-086, MG-087, MG-090, MG-091, MG-113, MG-141
 
-`fixtures/interrupts.json`; cases `c01`, `c02`, `c05`, `c06`, `c07`, `c08`, `c13`.
+`fixtures/interrupts.json`, `fixtures/scenarios.json`; cases `c01`, `c06`, `c07`, `c23` (every durable effect) and the nine apply cases of `scenarios.json`.
 
-1. The reference run counts its durable effects (21 for `c01-minimal`). For each point k the run is killed after k effects, once cleanly and once with a torn temporary file or a torn journal line (MG-082, MG-086).
-2. At every point each output is in its before or planned state; a second `migrate_apply` resumes and gives the tree of the uninterrupted run (MG-086, MG-087).
-3. Rollback at every point gives the original tree; the old home is equal (MG-100).
-4. The state files are mode 0600 and contain no secret (MG-062, MG-113).
+1. The reference run counts its durable effects. For each point k the run is killed after k effects, once cleanly and once with a torn temporary file or a torn journal line (MG-082, MG-086).
+2. At every point each output is in its before or planned state; a second `migrate_apply` resumes and gives the tree of the uninterrupted run (MG-086, MG-087); a torn journal line is cut before the next append (MG-082).
+3. A rollback after every crash point, and after every torn resume, gives the original tree (MG-100, MG-104).
+4. A file edited between the staging and the rename stops the apply with `migration_conflict`, survives, and leaves no temporary file (MG-084); user files named like `*.aibox-tmp` or `.aibox-stage-*` are never touched (MG-083).
+5. No space before the first change fails with nothing changed and no state; an I/O error during the apply gives `partial` with the confirmed and unknown effects, and a resume completes it (MG-090).
+6. The state files are mode 0600 and contain no secret (MG-062, MG-113); what cannot be made safe is written down (MG-091).
 
-### J-MG-26: Rollback is exact; repeats are no-ops
+### J-MG-26: Rollback restores and keeps; repeats are no-ops
 
 **Kind:** offline
 
-**Covers:** MG-028, MG-073, MG-089, MG-100, MG-103
+**Covers:** MG-028, MG-073, MG-089, MG-100, MG-103, MG-104, MG-105
 
-`fixtures/results/apply-sequence.json`.
+`fixtures/scenarios.json` `sequence/*`.
 
-1. After apply, rollback gives the original tree (MG-100); a second rollback gives `no_change` (MG-103).
+1. After apply, rollback gives the original tree and names `rolled-back/<time>/` (MG-100); a second rollback gives `no_change` (MG-103).
 2. Applying the same digest again runs from `begin` and gives the tree of the first apply (MG-103, MG-089).
+3. Rollback deletes nothing; empty directories the migration made stay (MG-105).
 
-### J-MG-27: Rollback after a user edit
-
-**Kind:** offline
-
-**Covers:** MG-101, MG-102
-
-Reference run `interrupt_extra` of the checker.
-
-1. A migrated definition edited by the user: rollback is refused with `migration_conflict` (exit 6), lists the path as `edited_after_migration` and changes nothing (MG-101).
-2. With the path in `rollback.overwrite` the edit is saved under `rollback-saved/` and the original is restored (MG-102).
-
-### J-MG-28: A second plan while one is in progress
+### J-MG-27: Rollback after a user edit, a missing file and a damaged backup
 
 **Kind:** offline
 
-**Covers:** MG-088
+**Covers:** MG-064, MG-101, MG-104
 
-Reference run `interrupt_extra` of the checker; fixtures `c04`, `c04b`.
+`fixtures/scenarios.json` `rollback-after-edit`, `rollback-refusals`; `fixtures/interrupts.json` (rollback crash points).
 
-1. Plan A is killed after three effects; apply of plan B for the same destination is refused with `recovery_required` (exit 6) and changes nothing; apply of plan A resumes (MG-088).
+1. A migrated definition edited by the user: rollback succeeds, the edit is kept in `rolled-back/<time>/` (reported as `kept_in_rolled_back`), the original is restored; a created file that is gone and a replaced file that is gone do not stop it (MG-101).
+2. A wrong plan id or project root fails with `plan_not_found`, a wrong digest with `input_changed`, a truncated backup is refused with `recovery_required` (exit 6); nothing changes in any case (MG-103, MG-104).
+3. The rollback dies at every durable effect, clean and torn, and resumes to the same tree (MG-104).
+
+### J-MG-28: Another plan in progress, the lock and a damaged journal
+
+**Kind:** offline
+
+**Covers:** MG-082, MG-088, MG-105, MG-111
+
+`fixtures/scenarios.json` `lock`, `foreign-open-journal`, `damaged-journal`.
+
+1. Plan A is killed after some effects; `migrate_preview` of plan B shows `migration_in_progress` and answers `recovery_required` (exit 6); apply of plan B is refused and changes nothing (MG-088).
+2. A held environment lock gives `busy` for apply and for rollback (MG-082, MG-105).
+3. A journal damaged in the middle is refused with `recovery_required` (MG-082).
 
 ### J-MG-29: The result contract and the surface
 
 **Kind:** offline
 
-**Covers:** MG-001, MG-002, MG-004, MG-015, MG-080, MG-081, MG-103, MG-110, MG-111, MG-112, MG-113
+**Covers:** MG-001, MG-002, MG-004, MG-015, MG-029, MG-080, MG-081, MG-103, MG-110, MG-111, MG-112, MG-113
 
 `fixtures/results/exit-classes.json`; `interfaces.json` `mcp`, `cli`, `gaps`.
 
-1. Every outcome maps to its exit class: 0, 0, 6, 6, 2, 4, 2, 2, 3, 5, 124, 130 (MG-110, MG-111).
-2. An unknown plan identifier fails with `plan_not_found`; a wrong digest fails with `input_changed` (MG-080, MG-103).
+1. Every outcome maps to its exit class (MG-110, MG-111).
+2. An unknown plan identifier fails with `plan_not_found`; a wrong digest fails with `input_changed` (MG-080, MG-103); `sourceRoot` or `destinationRoot` that differ from `projectRoot` fail with `invalid_input` (MG-029).
 3. The registry of operator-interface@v4 lists the three operations as absent; the gap text of `interfaces.json` `gaps[0]` is the change that registers them in the operator context only (MG-001, MG-112).
 4. No `up`, `doctor`, `refresh` or lifecycle operation reads a v0 file (MG-002); CLI and MCP call one use case per operation (MG-004).
 
@@ -385,16 +400,16 @@ Expected shape `fixtures/host/J-MG-32.expected.json` (digests are zero in the sh
 
 1. `migrate rollback` restores the tree; the tree digest equals the digest before the migration; the v0 binary named by the plan starts the project with `aibox start` (MG-100).
 
-### J-MG-33: Host: home copy with a stopped container
+### J-MG-33: Host: the manual home copy and a new home
 
 **Kind:** host
 
-**Covers:** MG-142
+**Covers:** MG-120, MG-142
 
 Expected shape `fixtures/host/J-MG-33.expected.json` (digests are zero in the shape; a real run replaces them).
 
-1. With the v0 container stopped, mode `copy-with-consent` copies the home to a new path; the sample hashes match; the old home digest is unchanged; the container of the migrated definition starts with the copy mounted (MG-072, MG-100).
-2. With the v0 container running, the preview refuses with `v0_container_running` (MG-072).
+1. With the v0 container stopped, the guide's commands copy the old home into a new named volume with native tools; the sample hashes match; the old home digest is unchanged; the migrated definition with mode `new-home` starts with the copied volume mounted (MG-070, MG-120).
+2. The backup warning of the guide is followed: the backups and `rolled-back/` are removed with the native command of the guide (MG-120).
 
 ### J-MG-34: Host: the documented workflows
 

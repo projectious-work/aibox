@@ -2,7 +2,7 @@
   "schemaVersion": "aibox.migration-host-evidence/v1",
   "journey": "J-MG-33",
   "aiboxVersion": "1.0.0",
-  "v0Version": "0.35.6",
+  "v0Version": "0.35.7",
   "platform": "linux/amd64",
   "engine": {
     "name": "docker",
@@ -17,6 +17,13 @@
     {
       "id": "stop",
       "command": "docker stop <v0 container>",
+      "exit": 0,
+      "outcome": "succeeded",
+      "treeSha256After": "0000000000000000000000000000000000000000000000000000000000000000"
+    },
+    {
+      "id": "copy-home",
+      "command": "docker run --rm -v <old home>:/from:ro -v <new volume>:/to <image> cp -a /from/. /to/",
       "exit": 0,
       "outcome": "succeeded",
       "treeSha256After": "0000000000000000000000000000000000000000000000000000000000000000"
@@ -38,29 +45,35 @@
       "treeSha256After": "0000000000000000000000000000000000000000000000000000000000000000"
     },
     {
-      "id": "running-preview",
-      "command": "aibox migrate preview --decisions <file> (v0 container running)",
-      "exit": 6,
-      "outcome": "refused",
-      "planId": "mg-00000000000000000000",
+      "id": "start",
+      "command": "devcontainer up --workspace-folder <project>",
+      "exit": 0,
+      "outcome": "succeeded",
+      "treeSha256After": "0000000000000000000000000000000000000000000000000000000000000000"
+    },
+    {
+      "id": "remove-backups",
+      "command": "rm -r <state>/migrations/<planId>/backup <state>/migrations/<planId>/rolled-back",
+      "exit": 0,
+      "outcome": "succeeded",
       "treeSha256After": "0000000000000000000000000000000000000000000000000000000000000000"
     }
   ],
   "assertions": [
     {
-      "id": "copy-hash-sample-equal",
+      "id": "copied-sample-hashes-match",
       "holds": true
     },
     {
-      "id": "old-home-unchanged",
+      "id": "old-home-digest-unchanged",
       "holds": true
     },
     {
-      "id": "running-container-is-refused",
+      "id": "container-starts-with-copied-volume",
       "holds": true
     },
     {
-      "id": "migrated-container-starts-with-the-copy",
+      "id": "backups-removed",
       "holds": true
     }
   ],

@@ -278,7 +278,7 @@ case("c20-secrets-everywhere", f, ["J-MG-15"], {"outcome": "succeeded", "codes":
 f = base_files("vols", {"container": {"name": "My Project_1", "environment": {"WORK": "${HOME}/work", "FALLBACK": "${A:-b}", "PLAIN": "x$$y"},
                                       "extra_volumes": [{"source": "${DATA_DIR}/x", "target": "/x"}, {"source": "${DATA_DIR:-/tmp}", "target": "/y"}, {"source": "pgdata", "target": "/var/lib/pg", "read_only": True},
                                                         {"source": "./local", "target": "/l", "read_only": True}, {"source": "/abs/dir", "target": "/a"}]}})
-case("c21-volumes-and-variables", f, ["J-MG-25"], {"outcome": "succeeded", "codes": ["volume_manual", "env_interpolation_manual"]}, note="named volumes keep their Docker name <project>_<name>; ${VAR} becomes ${localEnv:VAR}; other interpolations are manual findings, never silently wrong")
+case("c21-volumes-and-variables", f, ["J-MG-21"], {"outcome": "succeeded", "codes": ["volume_manual", "env_interpolation_manual"]}, note="named volumes keep their Docker name <project>_<name>; ${VAR} becomes ${localEnv:VAR}; other interpolations are manual findings, never silently wrong")
 
 f = base_files("over", {"container": {"environment": {"APP_ENV": "development", "LOG_LEVEL": "info"}}})
 f[".aibox-local.toml"] = toml({"container": {"environment": {"APP_ENV": "personal"}}})
@@ -288,10 +288,10 @@ case("c22-personal-override-wins", f, ["J-MG-06"], {"outcome": "succeeded", "cod
 
 f = base_files("rooty", {"container": {"user": "root"}, "ai": {"harnesses": ["claude"]}})
 f[".devcontainer/Dockerfile.local"] = "RUN apt-get update && apt-get install -y jq\n"
-case("c23-root-user-and-layers", f, ["J-MG-26"], {"outcome": "succeeded", "codes": ["root_user_manual"]}, note="the Template cannot create root: a manual finding, no retained-home mount; Dockerfile.local runs as root and returns to the user")
+case("c23-root-user-and-layers", f, ["J-MG-21"], {"outcome": "succeeded", "codes": ["root_user_manual"]}, note="the Template cannot create root: a manual finding, no retained-home mount; Dockerfile.local runs as root and returns to the user")
 
 f = base_files("headless", {"aibox": {"profile": "headless-runner"}, "ai": {"harnesses": [{"harness": "claude", "enabled": True, "install": False}, {"harness": "codex", "enabled": True, "install": True, "version": "latest"}]}})
-case("c24-profile-and-install-false", f, ["J-MG-27"], {"outcome": "succeeded", "codes": ["profile_headless_runner", "harness_install_false"]}, note="headless-runner is information; install = false adds no Feature")
+case("c24-profile-and-install-false", f, ["J-MG-04"], {"outcome": "succeeded", "codes": ["profile_headless_runner", "harness_install_false"]}, note="headless-runner is information; install = false adds no Feature")
 
 f = base_files("envx", {"audio": {"enabled": False}})
 f[".aibox-env/state.toml"] = 'current = "ops"\n'
@@ -308,7 +308,7 @@ case("b27-environment-invalid-theme", f2, ["J-MG-08"], {"outcome": "refused", "c
 f = base_files("paths", {"container": {"paths": {"dockerfile_local": "/etc/hostname", "docker_compose_override": "../outside.yml"}}})
 f[".aibox-env/work/aibox.toml"] = f["aibox.toml"]
 f[".aibox-env/work/context/n.md"] = "n\n"
-case("c26-paths-outside-the-project", f, ["J-MG-28"], {"outcome": "succeeded", "codes": ["input_not_read"]}, facts={"kinds": {".aibox-env/work/context": "symlink"}},
+case("c26-paths-outside-the-project", f, ["J-MG-18"], {"outcome": "succeeded", "codes": ["input_not_read"]}, facts={"kinds": {".aibox-env/work/context": "symlink"}},
      note="an absolute or .. path and a linked context folder are findings; nothing outside the project is read or copied")
 
 f = base_files("legacyhome", home=False)
@@ -333,7 +333,7 @@ def real_cases():
     for cid, fn, note in (("c30-real-init-minimal", "v0.35.7-minimal.json", "the files of a real `aibox init` of v0.35.7 (harness-only context)"),
                           ("c31-real-init-rich", "v0.35.7-rich.json", "a real `aibox init` of v0.35.7 with two harnesses, a theme, a prompt, python and rust, user dev"),
                           ("c32-repo-aibox", "repo-aibox-reduced.json", "this repository's own aibox.toml and aibox.lock (0.35.4), comments removed")):
-        case(cid, real(fn), ["J-MG-29"], {"outcome": "succeeded"}, note=note)
+        case(cid, real(fn), ["J-MG-13"], {"outcome": "succeeded"}, note=note)
 
 
 real_cases()

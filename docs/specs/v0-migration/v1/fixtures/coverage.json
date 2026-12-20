@@ -1,8 +1,6 @@
 {
   "schemaVersion": "aibox.migration-coverage/v1",
-  "unexercised": [
-    "HOME:.root"
-  ],
+  "unexercised": [],
   "byKind": {
     "addon": {
       "rows": 98,
@@ -26,7 +24,7 @@
     },
     "home": {
       "rows": 23,
-      "exercised": 22
+      "exercised": 23
     },
     "layout": {
       "rows": 4,
@@ -3253,7 +3251,9 @@
       "c11-home-retain-shadow",
       "c12-home-new"
     ],
-    "HOME:.root": [],
+    "HOME:.root": [
+      "c27-legacy-home-directory"
+    ],
     "HOME:generated": [
       "c11-home-retain-shadow",
       "c12-home-new"
