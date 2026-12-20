@@ -181,32 +181,6 @@ def preview_round2(t: T, reqs=("PV-033", "PV-041", "PV-234", "PV-112", "PV-060")
         t.check(pager is not None and dead_within([pager], 3), "the pager is stopped", reqs=list(reqs), actual=pager)
         t.eq(left("view-"), [], "tmp/view-<pid> is removed", reqs=list(reqs))
 
-
-
-def pixel_round2(t: T, reqs=("PV-033", "PV-041", "PV-060")) -> None:
-    exe = release_bin(t, "aibox-preview")
-    need_namespace(t, t.tmp("ns"))
-    base = t.tmp("px2").resolve()
-    home = base / "home"
-    (home / ".cache").mkdir(parents=True)
-    ws = base / "ws"
-    ws.mkdir()
-    fakes = base / "fakes"
-    fakes.mkdir()
-    with t.case("X11: a small JPEG with a large EXIF block is displayed (its size is found beyond 4096 bytes)"):
-        sh(fakes / "chafa", "cat >/dev/null 2>&1\necho rendered\n")
-        sh(fakes / "timg", "exit 0\n")
-        (ws / "exif.jpg").write_bytes(jpeg_with_big_app1(100, 100))
-        env = clean_env(home)
-        rc, out, err, _ = finish(popen(in_namespace([exe, "render", str(ws / "exif.jpg"), "--format", "json"], fakes, env), env=env, cwd=ws), 60)
-        try:
-            d = _json.loads(out)
-        except ValueError:
-            d = {}
-        ids = [f.get("id") for f in d.get("findings", [])]
-        t.check(d.get("status") == "rendered" and "pixel_limit" not in ids, "a 100 x 100 JPEG with a 60 kB APP1 block is rendered", reqs=list(reqs), actual=(rc, d.get("status"), ids, err[:100]))
-
-
     with t.case("F10: a watch whose directory was pruned renders again"):
         (ws / "p.pdf").write_bytes(b"%PDF-1.4\n%%EOF\n")
         calls = base / "timg.calls"
@@ -233,6 +207,31 @@ def pixel_round2(t: T, reqs=("PV-033", "PV-041", "PV-060")) -> None:
         rc, out, err, _ = finish(popen([exe, "edit", str(ws / "e.txt")], env=env, cwd=ws), 30)
         t.check(rc == 1 and err.strip() != b"" and b"\x1b" not in err + out and b"\x07" not in err + out and b"\x9b" not in err + out and "\u009b".encode() not in err + out,
                 "edit with an editor that does not exist: one clean line and exit 1", reqs=list(reqs), actual=(rc, err[:200]))
+
+
+def pixel_round2(t: T, reqs=("PV-033", "PV-041", "PV-060")) -> None:
+    exe = release_bin(t, "aibox-preview")
+    need_namespace(t, t.tmp("ns"))
+    base = t.tmp("px2").resolve()
+    home = base / "home"
+    (home / ".cache").mkdir(parents=True)
+    ws = base / "ws"
+    ws.mkdir()
+    fakes = base / "fakes"
+    fakes.mkdir()
+    with t.case("X11: a small JPEG with a large EXIF block is displayed (its size is found beyond 4096 bytes)"):
+        sh(fakes / "chafa", "cat >/dev/null 2>&1\necho rendered\n")
+        sh(fakes / "timg", "exit 0\n")
+        (ws / "exif.jpg").write_bytes(jpeg_with_big_app1(100, 100))
+        env = clean_env(home)
+        rc, out, err, _ = finish(popen(in_namespace([exe, "render", str(ws / "exif.jpg"), "--format", "json"], fakes, env), env=env, cwd=ws), 60)
+        try:
+            d = _json.loads(out)
+        except ValueError:
+            d = {}
+        ids = [f.get("id") for f in d.get("findings", [])]
+        t.check(d.get("status") == "rendered" and "pixel_limit" not in ids, "a 100 x 100 JPEG with a 60 kB APP1 block is rendered", reqs=list(reqs), actual=(rc, d.get("status"), ids, err[:100]))
+
 
 
 def tmux_round2(t: T, reqs=("PV-076", "PV-050", "PV-060")) -> None:
