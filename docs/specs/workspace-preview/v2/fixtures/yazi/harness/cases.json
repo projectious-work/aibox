@@ -1,0 +1,149 @@
+{
+  "plugins": [
+    "aibox-preview",
+    "preview-options"
+  ],
+  "cases": [
+    {
+      "id": "p01-helper-ok-text",
+      "plugin": "aibox-preview",
+      "entry": "peek",
+      "skip": 0,
+      "job": {
+        "file": {
+          "url": "/w/readme.md",
+          "cha": {
+            "len": 10
+          }
+        },
+        "area": {
+          "w": 80,
+          "h": 24
+        },
+        "skip": 0
+      },
+      "helper": {
+        "exit": 0,
+        "stdout": "{\"status\":\"rendered\",\"output\":{\"kind\":\"text\",\"text\":\"hello\"}}"
+      },
+      "expectCalls": [
+        "spawn aibox-preview render /w/readme.md --width 80 --height 24 --page 1 --format json",
+        "ui.Text.parse hello",
+        "ya.preview_widget 1"
+      ]
+    },
+    {
+      "id": "p02-helper-exit3",
+      "plugin": "aibox-preview",
+      "entry": "peek",
+      "skip": 0,
+      "job": {
+        "file": {
+          "url": "/w/p.pdf"
+        },
+        "area": {
+          "w": 80,
+          "h": 24
+        },
+        "skip": 2
+      },
+      "helper": {
+        "exit": 3,
+        "stdout": ""
+      },
+      "expectCalls": [
+        "spawn aibox-preview render /w/p.pdf --width 80 --height 24 --page 3 --format json",
+        "ui.Text preview failed",
+        "ya.preview_widget 1"
+      ]
+    },
+    {
+      "id": "p03-helper-garbage",
+      "plugin": "aibox-preview",
+      "entry": "peek",
+      "skip": 0,
+      "job": {
+        "file": {
+          "url": "/w/p.pdf"
+        },
+        "area": {
+          "w": 80,
+          "h": 24
+        },
+        "skip": 0
+      },
+      "helper": {
+        "exit": 0,
+        "stdout": "not json"
+      },
+      "expectCalls": [
+        "spawn aibox-preview render /w/p.pdf --width 80 --height 24 --page 1 --format json",
+        "ui.Text preview failed",
+        "ya.preview_widget 1"
+      ]
+    },
+    {
+      "id": "p04-helper-crash",
+      "plugin": "aibox-preview",
+      "entry": "peek",
+      "skip": 0,
+      "job": {
+        "file": {
+          "url": "/w/a b;c.pdf"
+        },
+        "area": {
+          "w": 80,
+          "h": 24
+        },
+        "skip": 0
+      },
+      "helper": {
+        "crash": true
+      },
+      "expectCalls": [
+        "spawn aibox-preview render /w/a b;c.pdf --width 80 --height 24 --page 1 --format json",
+        "ui.Text preview failed",
+        "ya.preview_widget 1"
+      ]
+    },
+    {
+      "id": "p05-helper-timeout",
+      "plugin": "aibox-preview",
+      "entry": "peek",
+      "skip": 0,
+      "job": {
+        "file": {
+          "url": "/w/p.pdf"
+        },
+        "area": {
+          "w": 80,
+          "h": 24
+        },
+        "skip": 0
+      },
+      "helper": {
+        "timeout": true
+      },
+      "expectCalls": [
+        "spawn aibox-preview render /w/p.pdf --width 80 --height 24 --page 1 --format json",
+        "ui.Text preview failed",
+        "ya.preview_widget 1"
+      ]
+    },
+    {
+      "id": "p06-toggle-numbers",
+      "plugin": "preview-options",
+      "entry": "entry",
+      "skip": 0,
+      "job": {
+        "args": [
+          "toggle-numbers"
+        ]
+      },
+      "helper": {
+        "exit": 0
+      },
+      "expectFlagFile": "line-numbers"
+    }
+  ]
+}

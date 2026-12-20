@@ -36,7 +36,8 @@ TERMINAL_WORKSPACE_V3 = REPO / "docs/specs/terminal-workspace/v3"
 WORKSPACE_THEME = REPO / "docs/specs/workspace-theme/v1"
 DOCS_MATRIX = REPO / "docs/specs/docs-matrix/v1"
 TEMPLATES = REPO / "templates/src"
-WORKSPACE_PREVIEW = REPO / "docs/specs/workspace-preview/v1"
+WORKSPACE_PREVIEW_V1 = REPO / "docs/specs/workspace-preview/v1"
+WORKSPACE_PREVIEW = REPO / "docs/specs/workspace-preview/v2"
 DOCTOR = REPO / "docs/specs/doctor/v1"
 GUIDANCE = REPO / "docs/specs/guidance/v1"
 HARNESS_SIDEBAR = REPO / "docs/specs/harness-sidebar/v1"
@@ -45,7 +46,7 @@ WORKSPACE_REVIEW_V2 = REPO / "docs/specs/workspace-review/v2"
 
 
 def frozen_path(path):
-    """Resolve a path as written in a frozen version (``docs/specs/<slug>/vN/...``) to the file in this repository."""
+    """Resolve a path as written in a frozen version (``spec/`` plus slug and version: the location before MIG-002) to the file in this repository."""
     p = str(path)
     if p.startswith("spec/"):
         p = "docs/specs/" + p[len("spec/"):]
