@@ -31,10 +31,10 @@ def build_case(box: Box, case: dict, *, installed: list[str] | None = None) -> P
         os.mkfifo(p)
     else:
         head = hexb(case["headHex"])
-        if "pixels" in case:
+        if case.get("pixels") is not None:
             h = 1000 if case["pixels"] <= 10_000_000 else 10000
             head = png_head(case["pixels"] // h, h)
-        elif head.startswith(b"\x89PNG\r\n\x1a\n") and len(head) < 33:
+        elif "pixels" not in case and head.startswith(b"\x89PNG\r\n\x1a\n") and len(head) < 33:
             head = png_head(10, 10)
         box.file(rel, head, size=case.get("size"))
     box.install(case["installed"] if installed is None else installed)
@@ -71,9 +71,8 @@ def argv_equal(got, want, cache: Path) -> bool:
     if len(got) != len(want):
         return False
     for g, w in zip(got, want):
-        m = re.fullmatch(re.escape(str(cache)) + r"/tmp/([0-9a-f]{32})/empty", w)
-        if m:   # READINGS PV-R4: the golden names the key where the spec names <renderId>; any one directory name below tmp/ is accepted
-            if not re.fullmatch(re.escape(str(cache)) + r"/tmp/[^/]+/empty", g):
+        if "<renderId>" in w:   # PV-233: `tmp/<renderId>/` is a fresh 32-hex directory of that render
+            if not re.fullmatch(re.escape(w).replace(re.escape("<renderId>"), "[0-9a-f]{32}"), g):
                 return False
         elif g != w:
             return False
@@ -162,7 +161,7 @@ def j04(t: T) -> None:
                 vecs = want["argv"] if isinstance(want["argv"][0], list) else [want["argv"]]
                 for v in vecs:
                     if v[0] in case["installed"]:
-                        box.set(v[0], expect=[v] if not any(re.search(r"/tmp/[0-9a-f]{32}/empty", a) for a in v) else None)
+                        box.set(v[0], expect=[v] if not any("<renderId>" in a for a in v) else None)
             r = box.preview(render_args(case, p), timeout=45)
             res = try_json(r)
             if not t.check(res is not None, "render --format json prints exactly one JSON object and nothing else", reqs="PV-035", result=r):

@@ -7,7 +7,7 @@ Nothing here weakens a check: an open name is one constant in `pv13/lib.py` and 
 
 | ID | Where | What |
 | --- | --- | --- |
-| D1 | `fixtures/render/*.golden.json` `{emptyDir}` against `sandbox.md`/PV-049 | the golden names the directory below `<cache>/tmp/` by the cache key; the requirement says `<renderId>`. The suite accepts any single path segment (PV-R4). |
+| D1 | resolved by workspace-preview@v2 (PV-233): the golden names `<cache>/tmp/<renderId>/…` and the suite accepts exactly 32 lowercase hexadecimal digits for `<renderId>`. | resolved |
 | D2 | `interfaces.json` `testSeams` | the seams are named (`PV_TEST_PATH`, `PV_TEST_CLOCK`, `PV_TEST_TTY`, `PV_TEST_CACHE_ROOT`, `PV_TEST_SECCOMP`, `PV_TEST_CONNECT_LOG`) but no value format is given (PV-R2). |
 | D3 | J-PV-18 "a seam that logs `open` flags" | the seam has no name in the specification; `PV_TEST_OPEN_LOG` is a guess and the suite uses strace and `/proc/<pid>/fdinfo` instead (PV-R7). |
 | D4 | `journeys.md` J-PV-01 against a clone | `check-specs --base origin/main` and the v0 sources of the fixtures checker need the remote refs `origin/main` and `origin/lts/v0`; a clone has neither (PV-R12). |

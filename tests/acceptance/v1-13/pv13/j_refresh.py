@@ -49,7 +49,7 @@ def j23(t: T) -> None:
                     it["value"] = pin
             if not kw.get("omit"):
                 write(self.marker_root / "terminal" / "feature.json", json.dumps(m, indent=1))
-            fakes.install(self.bin / "yazi", fakes.SHEBANG + f"print({pin!r})\n")
+            fakes.install(self.bin / "yazi", fakes.SHEBANG + f"print({chr(10).join(['Yazi', '    Version: ' + pin + ' (8dd895c 2026-09-01)', '    Debug  : false'])!r})\n")
         return m
     Home.write_marker = write_terminal_marker
     try:
