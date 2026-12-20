@@ -24,6 +24,9 @@ RULES
      and data keep the URL, because frozen versions carry it in `$id`).
  R2  `dev-notes/` becomes `docs/dev-notes/`, `docs/adr/` becomes `docs/adrs/`
      (same preceding-character rule).
+ R1b Path parts in code: `"spec" / "<slug>"` (pathlib) and `"spec", "<slug>"`
+     (os.path.join, filepath.Join) become `"docs" / "specs" / ...` and
+     `"docs", "specs", ...`.
  R3  Markdown links `](relative)` and `]: relative` are resolved against the
      OLD location of the file and re-expressed relative to its NEW location,
      so links in moved files (docs/dev-notes/, docs/adrs/) and links to moved
@@ -77,6 +80,8 @@ PRE_CODE = r"(?:(?<![\w./-])|(?<=\.\./))"  # code also rewrites after `../`; Mar
 R1 = re.compile(PRE + r"spec/(?=" + SLUG + r"(?![\w-]))")
 R1C = re.compile(PRE_CODE + r"spec/(?=" + SLUG + r"(?![\w-]))")
 R1_URL = re.compile(r"(?<=/(?:blob|tree)/main/)spec/(?=" + SLUG + r"(?![\w-]))")
+R1B_SLASH = re.compile(r"([\"'])spec\1(\s*/\s*)(?=([\"'])" + SLUG + r"\3)")
+R1B_COMMA = re.compile(r"([\"'])spec\1(\s*,\s*)(?=([\"'])" + SLUG + r"\3)")
 R2 = [  # (pattern for Markdown, pattern for other files, replacement)
     (re.compile(PRE + r"dev-notes/"), re.compile(PRE_CODE + r"dev-notes/"), "docs/dev-notes/"),
     (re.compile(r"(?<![\w.-])docs/adr/"), re.compile(r"(?<![\w.-])docs/adr/"), "docs/adrs/"),
@@ -144,6 +149,9 @@ def fix_text(text: str, ambiguous: list, rel: str) -> str:
         line = (R1 if md else R1C).sub(r1, line)
         if rel.endswith((".md", ".mdx")):
             line = R1_URL.sub("docs/specs/", line)
+        if not md:
+            line = R1B_SLASH.sub(lambda m: f"{m[1]}docs{m[1]} / {m[1]}specs{m[1]}{m[2]}", line)
+            line = R1B_COMMA.sub(lambda m: f"{m[1]}docs{m[1]}, {m[1]}specs{m[1]}{m[2]}", line)
         for rx_md, rx_code, rep in R2:
             line = (rx_md if md else rx_code).sub(rep, line)
         out.append(line)

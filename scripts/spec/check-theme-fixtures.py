@@ -41,7 +41,7 @@ def load(p):
 
 # ---- registry of every schema in the repository (frozen ones are referenced by $id)
 resources = []
-for p in sorted((REPO / "spec").glob("*/v*/schemas/*.json")):
+for p in sorted((REPO / "docs" / "specs").glob("*/v*/schemas/*.json")):
     s = json.loads(p.read_text())
     if "$id" in s:
         resources.append((s["$id"], Resource.from_contents(s)))

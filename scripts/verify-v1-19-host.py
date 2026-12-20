@@ -42,7 +42,7 @@ from dm19 import model as M  # noqa: E402
 from dm19 import schema as JS  # noqa: E402
 from dm19.mcp import MCPSession, structured  # noqa: E402
 
-SPEC = REPO / "spec" / "docs-matrix" / "v1"
+SPEC = REPO / "docs" / "specs" / "docs-matrix" / "v1"
 REAL_REPO = re.compile(r"github\.com[:/]projectious-work/aibox(\.git)?/?$", re.I)
 JOURNEYS = ("J-DM-30", "J-DM-31", "J-DM-32", "J-DM-33")
 FACTS = ["archiveTreeSha256Matches", "menuCandidateMatches", "v0PreservedAfterV1Deploy", "v1PreservedAfterV0Deploy", "noJavascriptMenuComplete",

@@ -140,7 +140,7 @@ def j_hs_01(t: T) -> None:
             bad = [v for v in node["options"]["version"]["enum"] if semver_tuple(v) < (22, 19, 0)]
             t.eq(bad, [], "every node/node version satisfies engines >=22.19.0", reqs="HS-121")
         # newest registered tool-catalog version has no ai/pi row
-        versions = sorted((p for p in (c.repo / "spec" / "tool-catalog").glob("v*") if p.is_dir()),
+        versions = sorted((p for p in (c.repo / "docs" / "specs" / "tool-catalog").glob("v*") if p.is_dir()),
                           key=lambda p: int(p.name[1:]))
         if t.check(bool(versions), "a tool-catalog version is registered", reqs="HS-121"):
             newest = versions[-1]

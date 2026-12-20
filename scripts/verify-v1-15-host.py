@@ -57,7 +57,7 @@ from pk15 import schema as js  # noqa: E402
 from pk15.canary import new_canary, scan_bytes, scanner_self_test  # noqa: E402
 from pk15.j_merge import markers  # noqa: E402
 
-SPEC = REPO / "spec" / "processkit-integration" / "v1"
+SPEC = REPO / "docs" / "specs" / "processkit-integration" / "v1"
 FIX = SPEC / "fixtures"
 ALL_JOURNEYS = ["J-PK-06", "J-PK-07"]
 CLI_VERSION = "0.89.0"

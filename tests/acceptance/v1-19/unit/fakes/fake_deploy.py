@@ -30,7 +30,7 @@ import docs_matrix_reference as R  # noqa: E402
 MUT = set(filter(None, sys.argv[1].split(","))) if sys.argv[1] != "-" else set()
 ARGV = sys.argv[2:]
 SRC = Path.cwd()
-SPEC = SRC / "spec" / "docs-matrix" / "v1"
+SPEC = SRC / "docs" / "specs" / "docs-matrix" / "v1"
 FX = SPEC / "fixtures"
 DM = str(SRC / "scripts" / "docs-matrix")
 ENV = os.environ

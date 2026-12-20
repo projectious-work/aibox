@@ -20,10 +20,10 @@ SPEC_ID = "credential-transfer@v2"
 class Contract:
     def __init__(self, repo: Path = REPO):
         self.repo = repo
-        self.spec = repo / "spec" / "credential-transfer" / "v2"
-        self.sl = repo / "spec" / "settings-and-logging" / "v1"
-        self.ns = repo / "spec" / "native-starters" / "v1"
-        self.hs = repo / "spec" / "harness-state" / "v1"
+        self.spec = repo / "docs" / "specs" / "credential-transfer" / "v2"
+        self.sl = repo / "docs" / "specs" / "settings-and-logging" / "v1"
+        self.ns = repo / "docs" / "specs" / "native-starters" / "v1"
+        self.hs = repo / "docs" / "specs" / "harness-state" / "v1"
 
     # --- files ------------------------------------------------------------
     @cached_property

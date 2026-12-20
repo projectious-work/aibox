@@ -2,7 +2,7 @@
 # Shared check that a frozen specification version is unchanged since its tag or contract commit.
 #
 # A tag `spec/<slug>/vN` keeps the name it was made with. The tree it points to stores the version
-# directory at `spec/<slug>/vN` (tags made before the move to docs/specs, MIG-002/MIG-003) or at
+# directory at `spec/<slug>/vN` (tags made before the move to docs/specs, MIG-002/MIG-003; standards-v3-paths: keep) or at
 # `docs/specs/<slug>/vN` (later tags). The check therefore compares the CONTENT of the version
 # directory in the tag (wherever it was stored) with `docs/specs/<slug>/vN` in HEAD, by tree hash:
 # a changed byte, an added file and a deleted file all change the hash.

@@ -18,7 +18,7 @@ from unittest import mock
 
 REPO = Path(__file__).resolve().parents[4]
 SCRIPT = REPO / "scripts" / "verify-v1-09-host.py"
-FIX = REPO / "spec" / "operator-interface" / "v3" / "fixtures" / "evidence"
+FIX = REPO / "docs" / "specs" / "operator-interface" / "v3" / "fixtures" / "evidence"
 
 spec = importlib.util.spec_from_file_location("verify_v1_09_host", SCRIPT)
 V = importlib.util.module_from_spec(spec)
