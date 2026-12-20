@@ -1,6 +1,6 @@
 # READINGS: how the specification was read (V1-18 tests track)
 
-Written from `spec/workspace-review/v1` only; moved to `spec/workspace-review/v2` on 2026-12-19 (the integration owner's version 2 states SD-9 to SD-13 and the readings RV-R15, RV-R20 and the SD-11 reading below). The product code was never read. Precedence: schemas > interfaces.json > requirements.md > journeys.md > fixtures.
+Written from `docs/specs/workspace-review/v1` only; moved to `docs/specs/workspace-review/v2` on 2026-12-19 (the integration owner's version 2 states SD-9 to SD-13 and the readings RV-R15, RV-R20 and the SD-11 reading below). The product code was never read. Precedence: schemas > interfaces.json > requirements.md > journeys.md > fixtures.
 
 ## Readings
 

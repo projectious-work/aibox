@@ -139,7 +139,7 @@ Merged into READINGS.md by the integrator. Requirement text beats a contradictin
 | R-HOST-12 | OI-324, J-OI-36 | The scan rule for "no path, name, log line, prompt or client output": every string of the evidence (keys included) must hold no whitespace, no `/` or `\` (except the two `target` values and the `schemaVersion` constant), at most 80 characters, and none of: the run canaries, the spec canary, the run directory, the run home, the user name. The documentation's client table is the table of the section `tested-clients` of `docs-site/content/docs/interfaces/clients.md`; its first-column names must equal the clients with `passed` true. Absent page or section fails the check. J-OI-36 validates the evidence assembled from J-OI-30..35 and records its own entry afterwards. |
 | R-HOST-13 | OI-323 | Diagnostics (`diagnostics.json` in the evidence directory) are written on a refusal, a crash before the run, after cleanup and again after the evidence decision. They hold stage, stop reason, per-journey failed check labels, cleanup and recorder tallies, inventory counts and tool versions; every string passes through the redaction (run paths, home, user name, canaries, secret shapes, 600 characters). |
 | R-HOST-14 | OI-323 | Cleanup is the V1-08 code with the prefix `aibox-v109-` (labels `aibox-v109-run`, `aibox-v109-decoy`): the harness derives it at start from `scripts/verify-v1-08-host.py` by replacing `v108` with `v109`; a unit test and `--selftest` exercise it against a fake runtime that holds foreign containers, decoys and a swapped container. The V1-08 script is not modified. |
-| R-GATE-01 | OI-177, OI-322 | `scripts/verify-v1-09.sh` records the acceptance run only through `--acceptance-summary` (as V1-08); the summary must name the gate's binary digest and commit, `spec` `operator-interface@v1`, and `counts.failed` and `counts.not_run` 0. `check-specs` is run and its output filtered: any line that names `spec/operator-interface` fails the gate, the 91 upstream errors are tolerated (overview.md, J-OI-01). The interface documentation checks are part of J-OI-25 (acceptance), not of the gate; the gate runs the existing lifecycle docs check and the Hugo build. |
+| R-GATE-01 | OI-177, OI-322 | `scripts/verify-v1-09.sh` records the acceptance run only through `--acceptance-summary` (as V1-08); the summary must name the gate's binary digest and commit, `spec` `operator-interface@v1`, and `counts.failed` and `counts.not_run` 0. `check-specs` is run and its output filtered: any line that names `docs/specs/operator-interface` fails the gate, the 91 upstream errors are tolerated (overview.md, J-OI-01). The interface documentation checks are part of J-OI-25 (acceptance), not of the gate; the gate runs the existing lifecycle docs check and the Hugo build. |
 
 ## Integration run 1 (triage `v109-int1-triage.md`): decisions and test fixes
 
@@ -211,8 +211,8 @@ the servers are the documented ones, unchanged.
 
 ## V2. operator-interface@v2 migration (V1-11 tests track)
 
-`spec/operator-interface/v2/CHANGES.md`, "Test impact", is applied to this suite. The v1 spec files stay frozen and unchanged; the suite
-now reads `spec/operator-interface/v2`. One row per CHANGES.md row (the files named are under `tests/acceptance/v1-09/`), then the readings.
+`docs/specs/operator-interface/v2/CHANGES.md`, "Test impact", is applied to this suite. The v1 spec files stay frozen and unchanged; the suite
+now reads `docs/specs/operator-interface/v2`. One row per CHANGES.md row (the files named are under `tests/acceptance/v1-09/`), then the readings.
 
 ### V2.1 Change table (CHANGES.md "Test impact", suite side)
 
@@ -248,12 +248,12 @@ now reads `spec/operator-interface/v2`. One row per CHANGES.md row (the files na
 
 ## V3. operator-interface@v3 migration (V1-12 tests track)
 
-`spec/operator-interface/v3/CHANGES.md`, "Test impact", applied. The v2 spec files stay frozen; the suite now reads `spec/operator-interface/v3`
+`docs/specs/operator-interface/v3/CHANGES.md`, "Test impact", applied. The v2 spec files stay frozen; the suite now reads `docs/specs/operator-interface/v3`
 (content byte-equal to v2 except the version references named in CHANGES.md C-1).
 
 | Row | Change | Files changed |
 |---|---|---|
 | V3-1 parity | `SPEC`, `SPEC_ID`, the `$id` checks of J-OI-01 and the `$id` of the advertised schema read `operator-interface/v3`; `tests/acceptance/v1-09/runner.py` reads `journeys.md` of v3; `unit/test_core.py` still expects 35 journeys and 129 requirements (v3 adds none). | `runner.py`, `run.sh`, `v109/contract.py`, `v109/journeys_*.py`, `v109/schema.py`, `unit/` |
-| V3-2 tw scenarios | The `tw:` scenarios, result fixtures and schemas resolve to `spec/terminal-workspace/v3` (`TW_SPEC`; moved from v2 by the V1-12 integration, owner decision: the earlier suites move with the code). `operator-interface@v3` `interfaces.json` `parity` names `fixtures/scenarios` of terminal-workspace@v2, and `terminal-workspace@v3` has the same scenario and result bytes (checked by `diff -r` of `fixtures/scenarios`), so the journey reads the same data. | `v109/contract.py`, `v109/schema.py` |
+| V3-2 tw scenarios | The `tw:` scenarios, result fixtures and schemas resolve to `docs/specs/terminal-workspace/v3` (`TW_SPEC`; moved from v2 by the V1-12 integration, owner decision: the earlier suites move with the code). `operator-interface@v3` `interfaces.json` `parity` names `fixtures/scenarios` of terminal-workspace@v2, and `terminal-workspace@v3` has the same scenario and result bytes (checked by `diff -r` of `fixtures/scenarios`), so the journey reads the same data. | `v109/contract.py`, `v109/schema.py` |
 | V3-3 fixtures | `refresh-succeeded.json` of terminal-workspace@v2 carries the warning `reload_skipped_no_server` and `sessionRestartRequired` false (TW C-14), and the paths already read `file:aibox/...` (TW C-19): the workarounds R-V2-TW2 and R-V2-FILESBASE are now no-ops where the fixture agrees; they are kept because they only apply where the fixture differs. | `v109/journeys_tw.py` |
 | V3-4 sets | SD-09 (`required` and `optional` as sets) is a candidate for a later version (CHANGES.md); the suite keeps comparing them as lists. | none |

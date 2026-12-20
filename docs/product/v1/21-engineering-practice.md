@@ -158,7 +158,7 @@ engine are details behind ports. In addition:
   It lives under `docs-site/content/docs/architecture/`; V1-05 creates it and
   each later phase updates the sections it affects. Architecture decisions
   use *ADR according to Nygard* structure (context, decision, consequences)
-  and are recorded under `docs/adr/` in this repository; decisions made
+  and are recorded under `docs/adrs/` in this repository; decisions made
   before 2026-11-11 are the `DEC-*` records under
   `archive/processkit/decisions/`. The arc42 decisions section links them.
 

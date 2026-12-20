@@ -12,7 +12,7 @@ import (
 // the policy loader gives is one of authorization.policyRejectedReasons, and
 // every reason of the list is given somewhere.
 func TestPolicyRejectedReasonsAreTheSpecifiedSet(t *testing.T) {
-	raw, err := os.ReadFile("../../spec/operator-interface/v3/interfaces.json")
+	raw, err := os.ReadFile("../../docs/specs/operator-interface/v3/interfaces.json")
 	if err != nil {
 		t.Fatal(err)
 	}

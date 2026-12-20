@@ -1,6 +1,6 @@
 # Readings of environment-lifecycle@v1 and v2 by the V1-08 tests track
 
-The tests read `spec/environment-lifecycle/v2` (frozen 2026-12-06, tag `spec/environment-lifecycle/v2`). Entries below that name v1 fixtures or deviations are history; the last section, "Migration to environment-lifecycle@v2", says which of them v2 carries and which still apply.
+The tests read `docs/specs/environment-lifecycle/v2` (frozen 2026-12-06, tag `spec/environment-lifecycle/v2`). Entries below that name v1 fixtures or deviations are history; the last section, "Migration to environment-lifecycle@v2", says which of them v2 carries and which still apply.
 
 Each entry names the requirement (or journey step), the reading and the reason. Where two parts of the
 frozen spec disagree, the integration owner's decision applies: the requirement text wins over a fixture
@@ -182,7 +182,7 @@ Remaining or disputable:
 
 ## Migration to environment-lifecycle@v2
 
-The offline suite, the host harness and their unit tests read `spec/environment-lifecycle/v2`; the evidence `spec` constant is `environment-lifecycle@v2`. Everything the v2 text, fixtures and goldens now carry is compared as written.
+The offline suite, the host harness and their unit tests read `docs/specs/environment-lifecycle/v2`; the evidence `spec` constant is `environment-lifecycle@v2`. Everything the v2 text, fixtures and goldens now carry is compared as written.
 
 Deviations dropped (v2 carries them):
 
@@ -217,5 +217,5 @@ P1, P2, P3, P4, P6 and P9 passed; P5, P8 and "container UID observed" failed, an
 ## R-OI-REG: MCP registries after operator-interface@v1 (V1-09)
 J-LC-10 step 1 compared the operator and local tool lists with environment-lifecycle@v2's own lists. operator-interface@v1
 (frozen later, V1-09) adds `get_guide`, `get_template` and `read_logs` to those registries and freezes them in
-`spec/operator-interface/v1/fixtures/registry/*.json`. Step 1 now compares with those fixtures and still requires the seven
+`docs/specs/operator-interface/v1/fixtures/registry/*.json`. Step 1 now compares with those fixtures and still requires the seven
 environment-lifecycle@v2 operator tools and no lifecycle tool in the local context.

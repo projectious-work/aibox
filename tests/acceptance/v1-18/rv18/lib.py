@@ -38,9 +38,9 @@ from v107.scanner import Scanner  # noqa: E402
 
 from .fakes import Fakes  # noqa: E402
 
-SPEC_REL = "spec/workspace-review/v2"
+SPEC_REL = "docs/specs/workspace-review/v2"
 SPEC_ID = "workspace-review@v2"
-TW_REL = "spec/terminal-workspace/v3"      # READINGS RV-R1: the contract says v2; v3 only adds background-work attention
+TW_REL = "docs/specs/terminal-workspace/v3"      # READINGS RV-R1: the contract says v2; v3 only adds background-work attention
 BUILD_TAG = "rvtest"
 SEAM_ROOT = "AIBOX_TEST_RV_ROOT"
 SEAM_ANSWER = "AIBOX_TEST_RV_ANSWER_FILE"
@@ -66,9 +66,9 @@ class ReviewContract(Contract):
         return json.loads(p.read_text())
 
     def ext(self, rel: str) -> Any:
-        p = self.repo / "spec" / rel
+        p = self.repo / "docs/specs" / rel
         if not p.exists():
-            raise MissingInput(f"spec/{rel}")
+            raise MissingInput(f"docs/specs/{rel}")
         return json.loads(p.read_text())
 
     @property

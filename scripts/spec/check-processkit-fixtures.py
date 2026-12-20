@@ -29,7 +29,7 @@ import harness_state_reference as H
 from spec_paths import PROCESSKIT_INTEGRATION as SPEC, REPO
 
 FIX = SPEC / "fixtures"
-HS = REPO / "spec/harness-state/v2/schemas"
+HS = REPO / "docs/specs/harness-state/v2/schemas"
 OWN = {p.name.split(".")[0]: json.loads(p.read_text()) for p in sorted((SPEC / "schemas").glob("*.schema.json"))}
 MANAGED = json.loads((HS / "managed-entries.schema.json").read_text())
 registry = Registry().with_resources((s["$id"], Resource.from_contents(s)) for s in [*OWN.values(), MANAGED])
@@ -357,7 +357,7 @@ def check_independence():
             text = p.read_text(errors="ignore").replace("processkit_mcp_python_warn", "")
             if pat.search(text) or pat.search(rel):
                 problems.append(f"independence: {rel} names processkit (PK-150)")
-    if pat.search((REPO / "spec/tool-catalog/v1/interfaces.json").read_text()):
+    if pat.search((REPO / "docs/specs/tool-catalog/v1/interfaces.json").read_text()):
         problems.append("independence: tool-catalog@v1 names processkit")
     for d in (REPO / "examples").iterdir():
         for p in d.rglob("*"):
@@ -449,7 +449,7 @@ def check_ledger():
     if '"specs":["processkit-integration@v1"]' not in rt:
         problems.append("roadmap.yaml: V1-15 does not name processkit-integration@v1 in specs (PK-169)")
     for f in ("scripts/spec/spec_paths.py", "scripts/spec/paths.mjs"):
-        if "spec/processkit-integration/v1" not in (REPO / f).read_text():
+        if "docs/specs/processkit-integration/v1" not in (REPO / f).read_text():
             problems.append(f"{f}: does not register the specification (PK-169)")
     for d in iface["productDeltas"]["edits"][:5]:
         f = d["file"].split(" ")[0]

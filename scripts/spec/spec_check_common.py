@@ -6,6 +6,7 @@ from pathlib import Path
 
 from jsonschema import Draft202012Validator, FormatChecker
 
+import v0_baseline
 from spec_paths import REPO
 
 
@@ -75,9 +76,8 @@ def traceability(root, prefix, jprefix, fail):
 
 def check_v0_sources(sources, fail):
     for src in sources:
-        r = subprocess.run(["git", "-C", str(REPO), "cat-file", "-e", f"origin/lts/v0:{src}"], capture_output=True)
-        if r.returncode:
-            fail(f"v0 source missing on origin/lts/v0: {src}")
+        if not v0_baseline.blob(src):
+            fail(f"v0 source missing in the v0 baseline: {src}")
 
 
 def v0_output_calls(commit, path):

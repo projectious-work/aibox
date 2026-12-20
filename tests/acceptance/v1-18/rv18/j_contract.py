@@ -45,15 +45,15 @@ def j01(t: T) -> None:
                 if r.exit != 0 and re.search(r"unknown revision|bad revision|ambiguous argument|not a valid (ref|object)|Needed a single revision", r.out + r.err):
                     t.missing("origin/main", "check-specs --base origin/main needs the remote branch main in this checkout", reqs="RV-124")
                     continue
-                mine = [ln for ln in (r.out + r.err).splitlines() if ln.startswith("error:") and "spec/workspace-review/" in ln]
-                t.check(not mine, "check-specs reports no error under spec/workspace-review/ (errors of other specifications are not counted)", reqs="RV-124", result=r, actual=mine[:5])
+                mine = [ln for ln in (r.out + r.err).splitlines() if ln.startswith("error:") and "docs/specs/workspace-review/" in ln]
+                t.check(not mine, "check-specs reports no error under docs/specs/workspace-review/ (errors of other specifications are not counted)", reqs="RV-124", result=r, actual=mine[:5])
             else:
                 t.check(r.exit == 0, "validate-contracts exits 0 with the checks of workspace_review_checks.py registered", reqs="RV-124", result=r)
     with t.case("schemas"):
         for p in sorted((c.spec / "schemas").glob("*.json")):
             d = json.loads(p.read_text())
             t.eq(d.get("$schema"), "https://json-schema.org/draft/2020-12/schema", f"{p.name} is Draft 2020-12", reqs="RV-124")
-            t.eq(d.get("$id"), f"https://github.com/projectious-work/aibox/blob/main/{SPEC_REL}/schemas/{p.name}", f"{p.name} has its $id", reqs="RV-124")
+            t.eq(d.get("$id"), f"https://github.com/projectious-work/aibox/blob/main/{SPEC_REL.replace("docs/specs/", "spec/", 1)}/schemas/{p.name}", f"{p.name} has its $id", reqs="RV-124")
     with t.case("fixtures validate and invalid fixtures are rejected"):
         fx = c.fixture
         t.eq(c.validate("pins", fx("delivery/pins.draft.json")), [], "pins.draft.json validates", reqs="RV-003")
@@ -114,7 +114,7 @@ def j01(t: T) -> None:
         for row in inv["inventory"]:
             t.check(row.get("disposition") in ("preserved", "changed", "dropped", "new") and row.get("reason"), f"row {row['id']} has a disposition and a reason", reqs="RV-110")
             t.check(set(row.get("requirements", [])) <= req_ids, f"row {row['id']} cites existing requirements", reqs=["RV-110", "RV-111"])
-        ref_ = inv["ref"]
+        ref_ = inv["commit"]    # the recorded commit; the branch inv["ref"] moves with every v0 fix
         if subprocess.run(["git", "rev-parse", "--verify", f"{ref_}^{{commit}}"], cwd=repo, capture_output=True).returncode == 0:
             for s in inv["sources"]:
                 got = subprocess.run(["git", "rev-parse", f"{ref_}:{s['path']}"], cwd=repo, capture_output=True, text=True).stdout.strip()

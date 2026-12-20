@@ -12,6 +12,7 @@ from pathlib import Path
 from jsonschema import Draft202012Validator, FormatChecker
 from referencing import Registry, Resource
 
+import v0_baseline
 import workspace_review_reference as ref
 from spec_paths import REPO, SETTINGS_AND_LOGGING, TERMINAL_WORKSPACE_V2, WORKSPACE_THEME, WORKSPACE_REVIEW_V1 as ROOT_V1
 SCHEMAS = {"review-status", "diff-summary", "repo-status", "web-result", "review-error", "generation-manifest", "pins", "host-evidence", "log-event"}
@@ -368,11 +369,10 @@ def run(root_=ROOT_V1):
             path = part.split(":")[0]
             assert path in srcs, (r["id"], path)
             assert re.match(r"^[^:]+(:\d+(-\d+)?(,\d+(-\d+)?)*)?( \([A-Za-z_()\s]+\))?$", part), (r["id"], part)
-    have = subprocess.run(["git", "-C", str(REPO), "rev-parse", "--verify", "-q", "origin/lts/v0^{commit}"], capture_output=True, text=True)
-    if have.returncode == 0:
+    assert iface["v0Mapping"]["commit"] == v0_baseline.COMMIT, "v0Mapping.commit"
+    if v0_baseline.available():
         for path, blob in srcs.items():
-            got = subprocess.run(["git", "-C", str(REPO), "rev-parse", f"origin/lts/v0:{path}"], capture_output=True, text=True).stdout.strip()
-            assert got == blob, path
+            assert v0_baseline.blob(path) == blob, path
     # interfaces name only files that exist
     text = json.dumps(iface)
     for m in re.findall(r"(?:fixtures|schemas)/[A-Za-z0-9_./-]+\.(?:json|yml|schema\.json)", text):

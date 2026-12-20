@@ -17,6 +17,7 @@
 # The V1-12 acceptance suite (tests/acceptance/v1-12) runs when it exists; the host journeys
 # J-TW-24 to J-TW-26 (scripts/verify-v1-11-host.py) and J-TH-30 to J-TH-36 (scripts/verify-v1-12-host.py) run separately on a disposable host.
 set -euo pipefail
+source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/lib/frozen-spec.sh"
 
 acceptance_summary=""
 require_verified_pins=0
@@ -44,21 +45,15 @@ started_at="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
 
 # The frozen contracts are unchanged: their checksum lists and their freeze tags.
 for contract in workspace-theme/v1 terminal-workspace/v3 operator-interface/v3; do
-  (cd "spec/$contract" && sha256sum --quiet -c FREEZE.sha256)
-  if [[ -n "$(git diff --name-only "spec/$contract" HEAD -- "spec/$contract")" ]]; then
-    printf 'spec/%s differs from its tag.\n' "$contract" >&2
-    exit 1
-  fi
+  (cd "docs/specs/$contract" && sha256sum --quiet -c FREEZE.sha256)
+  frozen_spec_unchanged "spec/$contract" "$contract" || exit 1
 done
 # settings-and-logging@v2 (CFG-045, registered by V1-12) has no tag: the commit that last changed it is its contract commit.
-(cd spec/settings-and-logging/v2 && sha256sum --quiet -c FREEZE.sha256)
-if [[ -n "$(git diff --name-only 9b052b60a9ec7a79266f9fcc20b3ba944dd3c5c5 HEAD -- spec/settings-and-logging/v2)" ]]; then
-  printf 'spec/settings-and-logging/v2 differs from its contract commit.\n' >&2
-  exit 1
-fi
-contract_commit="$(git rev-parse "spec/terminal-workspace/v3^{commit}")"
-theme_commit="$(git rev-parse "spec/workspace-theme/v1^{commit}")"
-oi_commit="$(git rev-parse "spec/operator-interface/v3^{commit}")"
+(cd docs/specs/settings-and-logging/v2 && sha256sum --quiet -c FREEZE.sha256)
+frozen_spec_unchanged 9b052b60a9ec7a79266f9fcc20b3ba944dd3c5c5 settings-and-logging/v2 || exit 1
+contract_commit="$(git rev-parse "spec/terminal-workspace/v3^{commit}")"  # standards-v3-paths: keep (git tag)
+theme_commit="$(git rev-parse "spec/workspace-theme/v1^{commit}")"  # standards-v3-paths: keep (git tag)
+oi_commit="$(git rev-parse "spec/operator-interface/v3^{commit}")"  # standards-v3-paths: keep (git tag)
 
 python3 scripts/check-starship-pin.py
 unformatted="$(gofmt -l cmd internal)"
@@ -290,7 +285,7 @@ const evidence = {
   tmux: {required: '3.5a', status: tmuxBlocked === '1' ? 'blocked' : 'present'},
   documentation: {command: './scripts/build-docs.sh', pages, result: 'passed', check: 'scripts/spec/check-terminal-docs.py, scripts/spec/check-theme-docs.py'},
   acceptance: {runner: 'scripts/run-acceptance-parallel.py (tests/acceptance/v1-11 and tests/acceptance/v1-12 run.sh)', status: acceptanceStatus, summary: acceptancePath || null},
-  checks: ['FREEZE.sha256 and no change to spec/terminal-workspace/v3 and spec/operator-interface/v3 since their tags, and to spec/settings-and-logging/v2 since its contract commit', 'gofmt -l', 'go vet ./...',
+  checks: ['FREEZE.sha256 and no change to docs/specs/terminal-workspace/v3 and docs/specs/operator-interface/v3 since their tags, and to docs/specs/settings-and-logging/v2 since its contract commit', 'gofmt -l', 'go vet ./...',
     'go test ./...', 'go test -race ./...', 'go mod verify', 'dependency families of the helpers', 'static Linux build and macOS arm64 cross build',
     'reproducible builds of the five executables for amd64 and arm64', 'no test seam in the shipped helpers',
     'specification, example and contract checks', 'Feature sources, component tests with a test pins file, SHA256SUMS of workspace/terminal',

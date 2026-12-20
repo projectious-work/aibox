@@ -1,8 +1,8 @@
 # V1-09 acceptance suite (operator-interface@v3)
 
-Black-box acceptance tests written from the frozen contract `spec/operator-interface/v3`
+Black-box acceptance tests written from the frozen contract `docs/specs/operator-interface/v3`
 (129 requirements, 35 journeys; written against v1, moved to v2 by the V1-11 tests track and to v3 by the V1-12 tests track as
-`spec/operator-interface/v3/CHANGES.md` "Test impact" says; every change is a row of `READINGS.md` sections V2 and V3). No product code of V1-09 is
+`docs/specs/operator-interface/v3/CHANGES.md` "Test impact" says; every change is a row of `READINGS.md` sections V2 and V3). No product code of V1-09 is
 read or used. The suite follows the V1-08 suite (`tests/acceptance/v1-08`) and reuses its sandbox,
 fake `devcontainer`/runtime and schema validator through `import v108`.
 

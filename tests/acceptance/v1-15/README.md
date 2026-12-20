@@ -1,6 +1,6 @@
 # V1-15 acceptance suite: third-party content Features
 
-Tests of `spec/processkit-integration/v1` (journeys J-PK-01 to J-PK-07), written from the frozen contract alone. Python standard library only. Readings and spec defects: [READINGS.md](READINGS.md).
+Tests of `docs/specs/processkit-integration/v1` (journeys J-PK-01 to J-PK-07), written from the frozen contract alone. Python standard library only. Readings and spec defects: [READINGS.md](READINGS.md).
 
 ## Offline journeys J-PK-01 to J-PK-05
 

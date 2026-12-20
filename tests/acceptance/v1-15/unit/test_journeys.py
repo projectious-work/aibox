@@ -83,10 +83,10 @@ class OverlayMutations(unittest.TestCase):
         self.assertIn(jid, support.failed_journeys(summary), cp.stdout[-2000:])
 
     def test_pkfix_script_changed(self):
-        self.fails("J-PK-03", self.mutated("spec/processkit-integration/v1/fixtures/project/.devcontainer/pkfix/pkfix-merge.sh", lambda t: t.replace("postcreate", "postcreat3", 1)))
+        self.fails("J-PK-03", self.mutated("docs/specs/processkit-integration/v1/fixtures/project/.devcontainer/pkfix/pkfix-merge.sh", lambda t: t.replace("postcreate", "postcreat3", 1)))
 
     def test_golden_changed(self):
-        self.fails("J-PK-01", self.mutated("spec/processkit-integration/v1/fixtures/project/.devcontainer/pkfix/managed-entries.json", lambda t: t.replace("pkfix-beta", "pkfix-betx", 1)))
+        self.fails("J-PK-01", self.mutated("docs/specs/processkit-integration/v1/fixtures/project/.devcontainer/pkfix/managed-entries.json", lambda t: t.replace("pkfix-beta", "pkfix-betx", 1)))
 
     def test_processkit_source_file(self):
         self.fails("J-PK-02", self.mutated(None, add=("internal/foo/processkit.go", "package foo\n")))

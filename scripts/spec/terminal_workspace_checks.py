@@ -5,9 +5,9 @@ from jsonschema import Draft202012Validator, FormatChecker
 from referencing import Registry, Resource
 from spec_paths import REPO, OPERATION_CORE, OPERATOR_INTERFACE_V2, OPERATOR_INTERFACE_V3, HARNESS_STATE
 
-ROOT_V1 = REPO / "spec/terminal-workspace/v1"
-ROOT_V2 = REPO / "spec/terminal-workspace/v2"
-ROOT_V3 = REPO / "spec/terminal-workspace/v3"
+ROOT_V1 = REPO / "docs/specs/terminal-workspace/v1"
+ROOT_V2 = REPO / "docs/specs/terminal-workspace/v2"
+ROOT_V3 = REPO / "docs/specs/terminal-workspace/v3"
 
 
 def run(root=ROOT_V1):
@@ -100,7 +100,7 @@ def run(root=ROOT_V1):
         for m in re.finditer(re.escape(tool) + r" (--?[a-z-]+|[a-z-]+)", blob):
             assert m.group(1) in vs, (tool, m.group(1))
     # fields.map covers every schema leaf
-    wc = load(REPO / "spec/workspace-customization/v1/schemas/customization.schema.json")
+    wc = load(REPO / "docs/specs/workspace-customization/v1/schemas/customization.schema.json")
     def find(n):
         if isinstance(n, dict):
             if "tmux" in n.get("properties", {}): return n["properties"]["tmux"]

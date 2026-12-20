@@ -111,7 +111,7 @@ def main(argv) -> int:
         os.chmod(work, 0o755)
         tools = ThTools(repo=repo, work=work, tmux=args.tmux or shutil.which("tmux"), uv=args.uv or shutil.which("uv"), hugo=args.hugo or shutil.which("hugo"),
                         go=args.go or shutil.which("go"), git=shutil.which("git"), canaries=canaries, starship=args.starship or shutil.which("starship"),
-                        powerkit=args.powerkit, v0_ref=args.v0_ref or "origin/lts/v0", **found)
+                        powerkit=args.powerkit, v0_ref=args.v0_ref or "7d5b9310d4448785498742d53f30759afda61573", **found)
         summary["products"] = {a: {"name": os.path.basename(p), "sha256": sha256_file(p)} for a, p in found.items() if p}
         summary["tmux"] = rc.tool_version([tools.tmux, "-V"]) if tools.tmux else None
         summary["frozenInputs"] = freeze_problems(c)

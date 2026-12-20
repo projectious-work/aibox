@@ -19,7 +19,7 @@ func validRecord() map[string]any {
 // The hand-written check of ParseSelection agrees with the frozen schema of workspace-theme@v1 on a valid record and on
 // every single-member mutation.
 func TestSelectionCheckAgreesWithTheFrozenSchema(t *testing.T) {
-	schemaPath := filepath.Join(reviewtest.RepoRoot(), "spec", "workspace-theme", "v1", "schemas", "selection-record.schema.json")
+	schemaPath := filepath.Join(reviewtest.RepoRoot(), "docs", "specs", "workspace-theme", "v1", "schemas", "selection-record.schema.json")
 	if _, err := os.Stat(schemaPath); err != nil {
 		t.Fatal(err)
 	}

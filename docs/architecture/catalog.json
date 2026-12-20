@@ -1,0 +1,554 @@
+{
+  "schemaVersion": "aibox.architecture-catalog/v1",
+  "spec": "architecture@v1",
+  "note": "The live list of today's building blocks. The rules are in docs/specs/architecture/v1; a new package or executable needs an entry here, in the same pull request. A new role, a changed role matrix or a new kind of external system needs a new architecture version.",
+  "packages": [
+    {
+      "path": "cmd/aibox",
+      "role": "entry-root",
+      "owns": "Composition root and CLI adapter of the operator, local and knowledge contexts"
+    },
+    {
+      "path": "cmd/aibox-agent-signal",
+      "role": "entry-helper",
+      "owns": "Composition root of the helper executable aibox-agent-signal"
+    },
+    {
+      "path": "cmd/aibox-audio",
+      "role": "entry-helper",
+      "owns": "Composition root of the helper executable aibox-audio"
+    },
+    {
+      "path": "cmd/aibox-harness",
+      "role": "entry-helper",
+      "owns": "Composition root of the helper executable aibox-harness"
+    },
+    {
+      "path": "cmd/aibox-review",
+      "role": "entry-helper",
+      "owns": "Composition root of the helper executable aibox-review"
+    },
+    {
+      "path": "cmd/aibox-status",
+      "role": "entry-helper",
+      "owns": "Composition root of the helper executable aibox-status",
+      "network": [
+        {
+          "package": "net/http",
+          "allowedBy": {
+            "spec": "terminal-workspace@v3",
+            "id": "TW-003"
+          }
+        }
+      ]
+    },
+    {
+      "path": "cmd/aibox-theme",
+      "role": "entry-helper",
+      "owns": "Composition root of the helper executable aibox-theme",
+      "network": [
+        {
+          "package": "net",
+          "allowedBy": {
+            "spec": "workspace-theme@v1",
+            "id": "TH-105"
+          }
+        }
+      ]
+    },
+    {
+      "path": "cmd/aibox-tmux",
+      "role": "entry-helper",
+      "owns": "Composition root of the helper executable aibox-tmux"
+    },
+    {
+      "path": "internal/architecture",
+      "role": "test-support",
+      "owns": "Fitness-function tests A1 to A5 of operator-interface@v4 (tests only)"
+    },
+    {
+      "path": "internal/audiobridge",
+      "role": "domain",
+      "owns": "Audio bridge recognition shared by inspection and the audio helper"
+    },
+    {
+      "path": "internal/audiodiag",
+      "role": "helper-lib",
+      "owns": "Checks and plans of aibox-audio"
+    },
+    {
+      "path": "internal/contract",
+      "role": "contract",
+      "owns": "Result envelope, operation payloads, outcomes, error codes, exit-code mapping; no behaviour that reaches outside the process"
+    },
+    {
+      "path": "internal/credentialdelivery",
+      "role": "domain",
+      "owns": "Classification of credential delivery and sensitive requests in a definition"
+    },
+    {
+      "path": "internal/harnesslaunch",
+      "role": "helper-lib",
+      "owns": "Launch decision and exec of a harness"
+    },
+    {
+      "path": "internal/harnessmerge",
+      "role": "helper-lib",
+      "owns": "Merge of registrations into harness configuration files"
+    },
+    {
+      "path": "internal/harnessstate",
+      "role": "domain",
+      "owns": "Harness catalogue, selection, state model and plan"
+    },
+    {
+      "path": "internal/inspection",
+      "role": "core",
+      "owns": "Reads the native declaration and returns the inspection payload"
+    },
+    {
+      "path": "internal/knowledge",
+      "role": "core",
+      "owns": "Embedded knowledge store: product resource, guides, templates, schemas"
+    },
+    {
+      "path": "internal/knowledge/cmd/storegen",
+      "role": "tool",
+      "owns": "Deterministic generator of the embedded knowledge store (build tool, not distributed)"
+    },
+    {
+      "path": "internal/lifecycle",
+      "role": "core",
+      "owns": "Operator lifecycle: policy, identity, approval, delegation to the Dev Container CLI and the runtime, effects, records"
+    },
+    {
+      "path": "internal/logging",
+      "role": "foundation",
+      "owns": "Semantic events, level filter, plain and JSON Lines encoders, bounded queue, stderr and file sinks"
+    },
+    {
+      "path": "internal/logread",
+      "role": "core",
+      "owns": "read_logs use case over the sources aibox, session and runtime"
+    },
+    {
+      "path": "internal/mcpserver",
+      "role": "adapter-mcp",
+      "owns": "MCP adapter: fixed registry, stdio lifecycle, dispatch to use-case entry points"
+    },
+    {
+      "path": "internal/operation",
+      "role": "foundation",
+      "owns": "Per-environment advisory lock, durable operation records, interruption classification"
+    },
+    {
+      "path": "internal/output",
+      "role": "adapter-cli",
+      "owns": "CLI adapter rendering: human, JSON and YAML projections of typed results"
+    },
+    {
+      "path": "internal/process",
+      "role": "foundation",
+      "owns": "No-shell child runner with absolute executable, bounded environment and output, process-group cancellation; executable resolution"
+    },
+    {
+      "path": "internal/project",
+      "role": "foundation",
+      "owns": "Canonical project root, confined paths, input manifest and digest"
+    },
+    {
+      "path": "internal/redact",
+      "role": "foundation",
+      "owns": "Known secrets, secret shapes and the home prefix; streaming redaction"
+    },
+    {
+      "path": "internal/review",
+      "role": "helper-lib",
+      "owns": "Local diff, classification, credential-visibility report of aibox-review"
+    },
+    {
+      "path": "internal/review/gitx",
+      "role": "helper-lib",
+      "owns": "Safe git reader of aibox-review"
+    },
+    {
+      "path": "internal/review/reviewlog",
+      "role": "helper-lib",
+      "owns": "Review log events"
+    },
+    {
+      "path": "internal/review/reviewtest",
+      "role": "test-support",
+      "owns": "Test repositories for aibox-review"
+    },
+    {
+      "path": "internal/schematest",
+      "role": "test-support",
+      "owns": "Test-only checker of documents against the frozen schemas"
+    },
+    {
+      "path": "internal/settings",
+      "role": "foundation",
+      "owns": "Layered process settings: catalog, files, environment, flags, precedence, authority"
+    },
+    {
+      "path": "internal/terminal/attention",
+      "role": "domain",
+      "owns": "Attention state model of tmux windows"
+    },
+    {
+      "path": "internal/terminal/featureversion",
+      "role": "domain",
+      "owns": "Reads the Feature marker files"
+    },
+    {
+      "path": "internal/terminal/localstore",
+      "role": "domain",
+      "owns": "Local (container) operation record store"
+    },
+    {
+      "path": "internal/terminal/plan",
+      "role": "domain",
+      "owns": "Window and layout plans"
+    },
+    {
+      "path": "internal/terminal/refresh",
+      "role": "core",
+      "owns": "RefreshWorkspace: validate, render, select and reload container-local UX output"
+    },
+    {
+      "path": "internal/terminal/render",
+      "role": "domain",
+      "owns": "Renders tmux, keymap and Yazi output from a plan"
+    },
+    {
+      "path": "internal/terminal/seam",
+      "role": "domain",
+      "owns": "Replaceable system calls of the terminal helpers (test seam)"
+    },
+    {
+      "path": "internal/terminal/session",
+      "role": "helper-lib",
+      "owns": "tmux session, pane, title and notification handling"
+    },
+    {
+      "path": "internal/terminal/sessionlog",
+      "role": "helper-lib",
+      "owns": "Session log events"
+    },
+    {
+      "path": "internal/terminal/signals",
+      "role": "domain",
+      "owns": "Terminal capability signals"
+    },
+    {
+      "path": "internal/terminal/status",
+      "role": "helper-lib",
+      "owns": "Status line segments and optional provider status",
+      "network": [
+        {
+          "package": "net/http",
+          "allowedBy": {
+            "spec": "terminal-workspace@v3",
+            "id": "TW-003"
+          }
+        }
+      ]
+    },
+    {
+      "path": "internal/theme",
+      "role": "domain",
+      "owns": "Theme catalogue, resolution and selection record"
+    },
+    {
+      "path": "internal/usecase",
+      "role": "core",
+      "owns": "InspectWorkspace and the shared Execute wrapper (time limit, cancellation, required-sink rule)"
+    }
+  ],
+  "executables": [
+    {
+      "name": "aibox",
+      "source": "cmd/aibox",
+      "owner": "operator-interface"
+    },
+    {
+      "name": "aibox-tmux",
+      "source": "cmd/aibox-tmux",
+      "owner": "terminal-workspace",
+      "feature": "workspace/terminal"
+    },
+    {
+      "name": "aibox-agent-signal",
+      "source": "cmd/aibox-agent-signal",
+      "owner": "terminal-workspace",
+      "feature": "workspace/terminal"
+    },
+    {
+      "name": "aibox-status",
+      "source": "cmd/aibox-status",
+      "owner": "terminal-workspace",
+      "feature": "workspace/terminal",
+      "network": [
+        {
+          "package": "net/http",
+          "allowedBy": {
+            "spec": "terminal-workspace@v3",
+            "id": "TW-003"
+          }
+        }
+      ]
+    },
+    {
+      "name": "aibox-theme",
+      "source": "cmd/aibox-theme",
+      "owner": "workspace-theme",
+      "feature": "workspace/theme",
+      "network": [
+        {
+          "package": "net",
+          "allowedBy": {
+            "spec": "workspace-theme@v1",
+            "id": "TH-105"
+          },
+          "note": "dials the unix socket of the tmux server; not a network connection"
+        }
+      ]
+    },
+    {
+      "name": "aibox-harness",
+      "source": "cmd/aibox-harness",
+      "owner": "harness-state",
+      "feature": "workspace/runtime"
+    },
+    {
+      "name": "aibox-review",
+      "source": "cmd/aibox-review",
+      "owner": "workspace-review",
+      "feature": "workspace/review"
+    },
+    {
+      "name": "aibox-audio",
+      "source": "cmd/aibox-audio",
+      "owner": "audio-bridge",
+      "feature": "audio/diagnostics"
+    }
+  ],
+  "hostEffects": {
+    "shellDashC": [
+      {
+        "file": "internal/terminal/session/build.go",
+        "allowedBy": {
+          "spec": "terminal-workspace@v3",
+          "id": "TW-052"
+        },
+        "note": "fixed scripts; a harness name is an argument, never part of the script"
+      }
+    ],
+    "runtimeSocket": [
+      {
+        "file": "internal/harnessstate/probe.go",
+        "allowedBy": {
+          "spec": "harness-state@v2",
+          "id": "HS-083"
+        },
+        "note": "lists socket paths to report that none is present"
+      }
+    ]
+  },
+  "dependencies": [
+    {
+      "module": "github.com/modelcontextprotocol/go-sdk",
+      "purpose": "the sole MCP protocol implementation",
+      "usedBy": [
+        "internal/mcpserver"
+      ],
+      "source": "07 Build and dependency discipline"
+    },
+    {
+      "module": "github.com/google/jsonschema-go",
+      "purpose": "JSON Schema of MCP tool inputs and test validation",
+      "usedBy": [
+        "internal/mcpserver",
+        "internal/review/reviewtest"
+      ],
+      "source": "07"
+    },
+    {
+      "module": "github.com/tailscale/hujson",
+      "purpose": "JSONC parsing of Dev Container definitions and settings",
+      "usedBy": [
+        "internal/audiobridge",
+        "internal/credentialdelivery",
+        "internal/harnessstate",
+        "internal/inspection",
+        "internal/lifecycle",
+        "internal/settings"
+      ],
+      "source": "07; 08"
+    },
+    {
+      "module": "github.com/pelletier/go-toml/v2",
+      "purpose": "TOML harness configuration files",
+      "usedBy": [
+        "internal/harnessmerge"
+      ],
+      "source": "harness-state@v2"
+    },
+    {
+      "module": "go.yaml.in/yaml/v3",
+      "purpose": "reads Compose files",
+      "usedBy": [
+        "internal/lifecycle"
+      ],
+      "source": "environment-lifecycle@v2 (open point: ADR-0003 says the module needs no YAML)"
+    }
+  ],
+  "state": [
+    {
+      "id": "ST-01",
+      "what": "Project definition (.devcontainer/devcontainer.json, Dockerfile, Compose)",
+      "location": "the project root",
+      "context": "project",
+      "writer": "the user and the Dev Container CLI; aibox never writes it in normal operation",
+      "owner": "native-starters",
+      "class": "user content",
+      "retention": "user-owned"
+    },
+    {
+      "id": "ST-02",
+      "what": "Process settings",
+      "location": "/etc/aibox/settings.json (system); ${XDG_CONFIG_HOME:-$HOME/.config}/aibox/settings.json (user)",
+      "context": "host or container",
+      "writer": "the administrator or the user; aibox reads only",
+      "owner": "settings-and-logging",
+      "class": "configuration",
+      "retention": "user-owned"
+    },
+    {
+      "id": "ST-03",
+      "what": "Operator policy",
+      "location": "${XDG_CONFIG_HOME:-$HOME/.config}/aibox/operator-policy.json or --policy PATH, outside the project root",
+      "context": "operator",
+      "writer": "the human; aibox reads only",
+      "owner": "environment-lifecycle",
+      "class": "authorization",
+      "retention": "user-owned"
+    },
+    {
+      "id": "ST-04",
+      "what": "Operator operation records and locks",
+      "location": "${XDG_STATE_HOME:-$HOME/.local/state}/aibox/operations and .../aibox/locks",
+      "context": "operator",
+      "writer": "aibox lifecycle",
+      "owner": "environment-lifecycle",
+      "class": "non-secret operational",
+      "retention": "kept; no deletion by aibox in this version"
+    },
+    {
+      "id": "ST-05",
+      "what": "Local operation records",
+      "location": "${XDG_STATE_HOME:-$HOME/.local/state}/aibox/local-operations/",
+      "context": "container",
+      "writer": "aibox refresh",
+      "owner": "terminal-workspace",
+      "class": "non-secret operational",
+      "retention": "terminal 30 days, tombstone 180 days"
+    },
+    {
+      "id": "ST-06",
+      "what": "Log file and session log",
+      "location": "setting logging.file inside the state root; ${XDG_STATE_HOME:-$HOME/.local/state}/aibox/logs/",
+      "context": "host or container",
+      "writer": "aibox and the helpers, redacted",
+      "owner": "settings-and-logging",
+      "class": "diagnostic, redacted",
+      "retention": "rotation and retention of logging settings"
+    },
+    {
+      "id": "ST-07",
+      "what": "Generated terminal and theme output",
+      "location": "${XDG_CONFIG_HOME:-$HOME/.config}/aibox/generated/<generationId>/ with pointer generated/current",
+      "context": "container",
+      "writer": "aibox refresh",
+      "owner": "terminal-workspace",
+      "class": "generated configuration",
+      "retention": "previous generation kept until reload succeeds"
+    },
+    {
+      "id": "ST-08",
+      "what": "Theme choice",
+      "location": "${XDG_STATE_HOME:-$HOME/.local/state}/aibox/theme-choice.json",
+      "context": "container",
+      "writer": "aibox-theme choose",
+      "owner": "workspace-theme",
+      "class": "user preference",
+      "retention": "until cleared"
+    },
+    {
+      "id": "ST-09",
+      "what": "Persistent home (harness login, history, caches)",
+      "location": "the home mount of the container, a project-scoped named volume or a bind mount",
+      "context": "container",
+      "writer": "the user and the harnesses",
+      "owner": "harness-state",
+      "class": "sensitive user data",
+      "retention": "kept on remove; deleted only by remove --purge-home"
+    },
+    {
+      "id": "ST-10",
+      "what": "Feature marker files",
+      "location": "/usr/local/share/aibox/<feature>/feature.json",
+      "context": "container image",
+      "writer": "the Feature install at build",
+      "owner": "tool-catalog",
+      "class": "build metadata",
+      "retention": "image lifetime"
+    },
+    {
+      "id": "ST-11",
+      "what": "Harness registrations merged into project files",
+      "location": ".mcp.json, .claude/settings.json, .cursor/*.json, .gemini/settings.json, .codex/*",
+      "context": "container",
+      "writer": "aibox-harness merge",
+      "owner": "harness-state",
+      "class": "project configuration",
+      "retention": "user-owned"
+    },
+    {
+      "id": "ST-12",
+      "what": "Embedded knowledge store",
+      "location": "inside the aibox executable",
+      "context": "any",
+      "writer": "the build (internal/knowledge/cmd/storegen)",
+      "owner": "guidance",
+      "class": "public product content",
+      "retention": "binary lifetime"
+    },
+    {
+      "id": "ST-13",
+      "what": "Sidebar and review state",
+      "location": "${XDG_STATE_HOME:-$HOME/.local/state}/aibox/sidebar/ and .../logs/review.log, sidebar.log",
+      "context": "container",
+      "writer": "aibox-sidebar (planned), aibox-review",
+      "owner": "workspace-review",
+      "class": "diagnostic, redacted",
+      "retention": "per feature specification"
+    }
+  ],
+  "chapter7Mapping": {
+    "note": "Chapter 7 names a proposed source tree. The code uses other names; operation-core@v1 `packages` and the maintainer documentation use the names of this catalogue. Open point of the report.",
+    "internal/app": "internal/usecase, internal/lifecycle, internal/logread, internal/knowledge, internal/terminal/refresh",
+    "internal/config": "internal/settings",
+    "internal/mcp": "internal/mcpserver",
+    "internal/cli": "cmd/aibox (cmdline.go and the command files)",
+    "internal/devcontainer": "internal/lifecycle (runtime.go, ops_build_up.go)",
+    "internal/runtime": "internal/lifecycle (runtime.go, ops_stop_remove.go)",
+    "internal/policy": "internal/lifecycle (policy.go, approval.go)",
+    "internal/identity": "internal/lifecycle (identity.go)",
+    "internal/workspace": "internal/terminal/refresh",
+    "internal/guidance": "internal/knowledge",
+    "internal/diagnostic": "planned (V1-16)",
+    "internal/migration": "planned (V1-20)"
+  }
+}

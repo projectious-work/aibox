@@ -45,8 +45,8 @@ def j01(ctx: Ctx):
     ctx.check(have_base, "the base ref origin/main exists (check-specs --base origin/main needs it)", "origin/main is not a ref of this clone")
     if have_base:
         code, out = sh(["python3", ".standards/standards.py", "check-specs", "--base", "origin/main"])
-        mine = [l for l in out.splitlines() if "spec/operator-interface/" in l and re.search(r"error", l, re.I)]
-        ctx.check(code is not None and not mine, "check-specs reports no error for a path under spec/operator-interface/", mine[:5] or f"exit {code}: {tail(out)}")
+        mine = [l for l in out.splitlines() if "docs/specs/operator-interface/" in l and re.search(r"error", l, re.I)]
+        ctx.check(code is not None and not mine, "check-specs reports no error for a path under docs/specs/operator-interface/", mine[:5] or f"exit {code}: {tail(out)}")
     # schemas and fixtures, with this suite's own validator
     idx = C.INDEX["valid"]
     for p in sorted(C.SCHEMAS.glob("*.schema.json")):
@@ -88,12 +88,12 @@ def j01(ctx: Ctx):
         verified |= js
     ctx.eq(sorted(verified), sorted(j for j, _ in C.journeys()), "every journey is cited by a requirement")
     # tracked files equal files on disk, nothing ignored
-    code, tracked = sh(["git", "ls-files", "spec/operator-interface/v3"])
+    code, tracked = sh(["git", "ls-files", "docs/specs/operator-interface/v3"])
     on_disk = sorted(os.path.relpath(os.path.join(dp, f), REPO) for dp, _d, fn in os.walk(C.SPEC) for f in fn)
     ctx.eq(sorted(tracked.split()), on_disk, "tracked files equal the files on disk")
     code, ign = sh(["git", "check-ignore", *on_disk[:200]])
     ctx.check(code == 1, "no file of the specification is ignored", ign[:200])
-    listed = sorted("spec/operator-interface/v3/" + f for f in C.INDEX["files"])
+    listed = sorted("docs/specs/operator-interface/v3/" + f for f in C.INDEX["files"])
     ctx.check(set(listed) <= set(on_disk), "every file of fixtures/INDEX.json exists", sorted(set(listed) - set(on_disk))[:5])
     code, out = sh(["sha256sum", "--quiet", "-c", "FREEZE.sha256"], cwd=C.SPEC)
     ctx.check(code == 0, "the freeze checksums hold", tail(out))
@@ -228,7 +228,7 @@ def j25(ctx: Ctx):
     ctx.check(not cp, "clients.md: no client is named as tested without evidence; the table equals the clients with passed true", cp)
     # the ADR and the applicability row
     adr = (REPO / "docs" / "adr" / "0005-cli-command-grammar.md")
-    ctx.check(adr.is_file(), "docs/adr/0005-cli-command-grammar.md exists")
+    ctx.check(adr.is_file(), "docs/adrs/0005-cli-command-grammar.md exists")
     if adr.is_file():
         a = adr.read_text()
         ctx.check(re.search(r"git-style|subcommand", a, re.I) is not None and "Unix" in a, "the ADR records the style (Unix utility, Git-style subcommands)")

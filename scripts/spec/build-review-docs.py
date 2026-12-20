@@ -14,7 +14,7 @@ import sys
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
-SPEC = json.loads((REPO / "spec/workspace-review/v2/interfaces.json").read_text())
+SPEC = json.loads((REPO / "docs/specs/workspace-review/v2/interfaces.json").read_text())
 PAGE = REPO / "docs-site/content/docs/workspace/review/network-writes.md"
 
 

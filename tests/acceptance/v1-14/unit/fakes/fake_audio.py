@@ -16,7 +16,7 @@ REPO = Path(__file__).resolve().parents[5]
 sys.path.insert(0, str(REPO / "scripts/spec"))
 import audio_bridge_reference as ref  # noqa: E402
 
-SPEC = REPO / "spec/audio-bridge/v1"
+SPEC = REPO / "docs/specs/audio-bridge/v1"
 MODE = "release" if os.path.basename(sys.argv[0]) == "aibox-audio" else "test"
 BREAK = os.environ.get("FAKE_AUDIO_BREAK", "")
 

@@ -22,7 +22,7 @@ C4Container
     Container(exe, "aibox executable", "Go 1.27", "CLI and stdio MCP server; read-only inspect_workspace; layered settings, events to stderr and a rotating log file")
     Container(tpl, "Templates", "Dev Container Templates", "templates/src/minimal, templates/src/curated; render.mjs")
     Container(feat, "Tool Features", "Dev Container Features, POSIX sh", "features/src: 117 aibox-owned Features")
-    ContainerDb(cat, "Interface catalog", "JSON", "spec/tool-catalog/v1/catalog/v1-05-features.json")
+    ContainerDb(cat, "Interface catalog", "JSON", "docs/specs/tool-catalog/v1/catalog/v1-05-features.json")
     Container(gen, "Feature tooling", "Bash, Node.js", "scripts/v1-05-features.sh: generate, check, docs, test, publish")
     Container(acc, "AC-TOOLS harness", "Python 3", "tests/acceptance/v1-05")
     Container(docs, "Documentation site", "Hugo", "docs-site")
@@ -64,6 +64,8 @@ responsibility each one realizes.
 | [`internal/process`](https://github.com/projectious-work/aibox/tree/main/internal/process) | No-shell child runner with bounded, redacted output and process-group cancellation; executable resolution with byte digest | `internal/process` |
 | [`internal/operation`](https://github.com/projectious-work/aibox/tree/main/internal/operation) | Exact-environment advisory lock, durable operation records, interruption classification | `internal/operation` |
 | [`internal/schematest`](https://github.com/projectious-work/aibox/tree/main/internal/schematest) | Test-only checker of documents against the frozen contract schemas | Test support |
+
+The contract for these rules (roles, the role-to-role import matrix, helper limits, owners) is the specification `architecture@v1` (`docs/specs/architecture/v1/` in the repository); this page explains it. The list of packages is the catalogue `docs/architecture/catalog.json`.
 
 Dependencies point inwards. `cmd/aibox` composes the graph; the two adapters
 call the use case; the use case returns `contract` values.
@@ -152,7 +154,7 @@ schema checks, host runs and the inspection demo.
 ### Tool Features
 
 The frozen interface catalog,
-[`spec/tool-catalog/v1/catalog/v1-05-features.json`](https://github.com/projectious-work/aibox/blob/main/spec/tool-catalog/v1/catalog/v1-05-features.json),
+[`docs/specs/tool-catalog/v1/catalog/v1-05-features.json`](https://github.com/projectious-work/aibox/blob/main/docs/specs/tool-catalog/v1/catalog/v1-05-features.json),
 defines 39 groups and 120 Features: 117 owned by aibox and 3 upstream
 Features referenced by digest. Groups take one of three shapes:
 
@@ -191,7 +193,7 @@ fronts `scripts/v1-05-features.mjs`:
 |---|---|---|
 | Go unit, component and black-box tests | `internal/*/*_test.go`, `cmd/aibox/*_test.go` | Path safety, runner limits and cancellation, records, exit codes; settings precedence per key and layer pair, failure order, sinks, rotation, 16 concurrent writers, redaction, time limits and signals; CLI/MCP parity on the built binary; drift tests against the frozen settings-and-logging contract |
 | Feature component tests | `features/test/*.test.mjs` | Guards, error lines, download and verification failures, metadata and publish staging, with fakes for `apt-get`, `dpkg`, `curl` and the filesystem root |
-| AC-TOOLS acceptance | [`tests/acceptance/v1-05/`](https://github.com/projectious-work/aibox/tree/main/tests/acceptance/v1-05) | Every `AC-TOOLS/*` item on a real engine: publish to a local registry, build disposable workspaces from `spec/tool-catalog/v1/fixtures/v1-05-base`, probe as the remote user and as root, then clean up |
+| AC-TOOLS acceptance | [`tests/acceptance/v1-05/`](https://github.com/projectious-work/aibox/tree/main/tests/acceptance/v1-05) | Every `AC-TOOLS/*` item on a real engine: publish to a local registry, build disposable workspaces from `docs/specs/tool-catalog/v1/fixtures/v1-05-base`, probe as the remote user and as root, then clean up |
 | Phase verifiers | `scripts/verify-v1-03.sh`, `scripts/verify-v1-04.sh`, `scripts/verify-v1-04-host.sh` | Reproducible evidence for a candidate commit, stored under `evidence/v1/` |
 | Specification checks | `scripts/spec/validate.mjs`, `scripts/spec/validate-v1-05-catalog.py` | Requirement, roadmap, schema, catalog and link consistency |
 

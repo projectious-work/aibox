@@ -16,7 +16,7 @@ from docs_matrix import archive, core, guard, jsonschema_lite, testkit  # noqa: 
 from docs_matrix.schemas import schema_errors  # noqa: E402
 
 CHECKER = ROOT / "scripts/docs-matrix"
-SPEC = ROOT / "spec/docs-matrix/v1"
+SPEC = ROOT / "docs/specs/docs-matrix/v1"
 
 
 def run(*args, **kw):

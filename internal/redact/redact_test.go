@@ -110,7 +110,7 @@ func splitEvery(text string, size int) []string {
 
 func TestShapesMatchTheContract(t *testing.T) {
 	// Drift test against interfaces.json, which go:embed cannot reach.
-	contents, err := os.ReadFile("../../spec/settings-and-logging/v1/interfaces.json")
+	contents, err := os.ReadFile("../../docs/specs/settings-and-logging/v1/interfaces.json")
 	if err != nil {
 		t.Fatal(err)
 	}
