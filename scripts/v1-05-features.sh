@@ -64,7 +64,7 @@ publish() {
 
   # workspace/runtime ships aibox-harness, audio/diagnostics ships aibox-audio and workspace/terminal
   # ships aibox, aibox-tmux, aibox-agent-signal and aibox-status, each built from this commit
-  # (harness-state@v2, audio-bridge@v1, terminal-workspace@v3, workspace-theme@v1, harness-sidebar@v1, workspace-review@v2): one reproducible static binary per
+  # (harness-state@v2, audio-bridge@v1, terminal-workspace@v3, workspace-theme@v1, harness-sidebar@v2, workspace-review@v2): one reproducible static binary per
   # architecture, with a SHA256SUMS file.
   local selects_binaries=1 arg
   if ((${#args[@]})); then

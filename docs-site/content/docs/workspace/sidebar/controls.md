@@ -6,7 +6,7 @@ weight: 91
 
 # Sidebar controls
 
-`harness-sidebar@v1`, Feature `workspace/sidebar` 1.0.0. See the [overview](_index.md) first.
+`harness-sidebar@v2`, Feature `workspace/sidebar` 1.0.0. See the [overview](_index.md) first.
 
 ## Commands
 

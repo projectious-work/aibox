@@ -1,11 +1,11 @@
-// Package sidebar is the model of the harness sidebar of harness-sidebar@v1 (roadmap V1-17): the parser of the
+// Package sidebar is the model of the harness sidebar of harness-sidebar@v2 (roadmap V1-17): the parser of the
 // tmux listing, the state of a harness pane, the evaluation of the metrics, the ingest of a status-line payload,
 // the settings, the layout, the snapshot and its rendering. It mirrors scripts/spec/harness_sidebar_reference.py
-// and reproduces the goldens of docs/specs/harness-sidebar/v1/fixtures. Time is always an explicit argument; the package
+// and reproduces the goldens of docs/specs/harness-sidebar/v2/fixtures. Time is always an explicit argument; the package
 // opens no network connection and starts no program except through the Runner of its tmux client.
 package sidebar
 
-// The constants below are the values of docs/specs/harness-sidebar/v1/interfaces.json.
+// The constants below are the values of docs/specs/harness-sidebar/v2/interfaces.json.
 const (
 	CollectionStaleSeconds = 10
 	WorkingStaleSeconds    = 600

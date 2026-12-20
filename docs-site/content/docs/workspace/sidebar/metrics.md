@@ -6,7 +6,7 @@ weight: 92
 
 # Sidebar metrics and freshness
 
-`harness-sidebar@v1`, Feature `workspace/sidebar` 1.0.0.
+`harness-sidebar@v2`, Feature `workspace/sidebar` 1.0.0.
 
 A metric is shown only if a documented local source supplied it, the source is qualified for that metric, the record is valid, fresh and of this pane or this account. Otherwise it reads `unavailable` and says why. A metric is **never estimated**: aibox computes nothing from a price, a transcript, a count of requests or keystrokes, a process figure or a provider API, and shows no zero, no percentage and no empty value for an unavailable metric.
 

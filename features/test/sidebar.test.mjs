@@ -1,4 +1,4 @@
-// Component tests for the Feature workspace/sidebar (harness-sidebar@v1 SB-003 to SB-006, SB-055, J-SB-08).
+// Component tests for the Feature workspace/sidebar (harness-sidebar@v2 SB-003 to SB-006, SB-055, J-SB-08).
 // Ports replaced with Test Doubles as in theme.test.mjs: the filesystem root (features/test/fakes). The pins file of
 // the scenarios is a test pins file (the seam of install.sh); the packaged pins.json is checked as a document.
 import assert from 'node:assert/strict';
@@ -11,7 +11,7 @@ import {errorLines, installedVersion, makeContainer, runFeature, tempDir, writeF
 
 const catalog = loadCatalog();
 const sourceDir = join(process.cwd(), 'features/src/workspace/sidebar');
-const specDir = join(process.cwd(), 'docs/specs/harness-sidebar/v1');
+const specDir = join(process.cwd(), 'docs/specs/harness-sidebar/v2');
 const draftPins = readFileSync(join(specDir, 'fixtures/delivery/pins.draft.json'), 'utf8');
 const verifiedPins = readFileSync(join(specDir, 'fixtures/delivery/pins.verified-example.json'), 'utf8');
 

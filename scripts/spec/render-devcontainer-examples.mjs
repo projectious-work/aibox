@@ -16,7 +16,7 @@ const check = process.argv.includes('--check');
 // documentedChoice of delivery.example (theme, mode, variant, prompt); docs/workspace/themes explains it.
 export const terminalFeatures = ['ghcr.io/projectious-work/aibox-features/workspace/runtime:1', 'ghcr.io/projectious-work/aibox-features/workspace/terminal:1',
   'ghcr.io/projectious-work/aibox-features/workspace/theme:1', 'ghcr.io/projectious-work/aibox-features/workspace/sidebar:1'];
-// harness-sidebar@v1 (V1-17, SB-106): the customized example also selects the opt-in workspace/sidebar and sets
+// harness-sidebar@v2 (V1-17, SB-106): the customized example also selects the opt-in workspace/sidebar and sets
 // customizations.aibox.workspace.sidebar.enabled; docs/workspace/sidebar/ explains it.
 // workspace-review@v2 (V1-18, RV-095): the customized example also selects the opt-in workspace/review with the Features
 // git-ui/lazygit and git-ui/gh of tool-catalog@v1, and sets customizations.aibox.workspace.review (inert in this version).
@@ -320,7 +320,7 @@ function render(flavor) {
     ...(flavor === 'customized' ? [
       '// Themes and prompts (Feature workspace/theme, workspace-theme@v1): the theme, mode, variant and prompt below are the choice that the',
       '// documentation page docs/workspace/themes explains; a change needs `aibox refresh` (docs/workspace/live-versus-rebuild).',
-      '// Harness sidebar (Feature workspace/sidebar, harness-sidebar@v1): the Feature and workspace.sidebar.enabled below turn it on;',
+      '// Harness sidebar (Feature workspace/sidebar, harness-sidebar@v2): the Feature and workspace.sidebar.enabled below turn it on;',
       '// the page docs/workspace/sidebar/ explains the keys, the metrics and the one step you take to see them.',
       '// Review (Feature workspace/review, workspace-review@v2): docs/workspace/review/ explains the local diff, lazygit and the optional',
       '// pull-request browser. The keys workspace.review.enabled and workspace.review.githubTui are inert in this version: they change no behaviour.',

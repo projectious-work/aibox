@@ -328,6 +328,12 @@ func (r *runner) collected(m collectMsg) bool {
 	if !found {
 		return true
 	}
+	if r.self != "" && sidebar.AloneInWindow(m.res.Rows, r.self) {
+		// SB-123: the sidebar never keeps a window or a session alive: it ends its own pane with the last other pane.
+		r.term.restore()
+		_, _ = r.tm.Run("kill-pane", "-t", r.self)
+		return true
+	}
 	if r.selected == "" && len(r.view.Harnesses) > 0 {
 		r.selected = r.view.Harnesses[0].PaneID
 	}
@@ -347,6 +353,9 @@ func (r *runner) reconcile() {
 		return
 	}
 	lay := sidebar.ResolveLayout(r.desired, r.settings.Width, r.winW, r.winH)
+	if pw == lay.Width {
+		r.lastTried = [3]int{} // the width is right: the next drag is corrected again (m1)
+	}
 	if lay.State == "refused" || pw == lay.Width {
 		return
 	}
@@ -364,7 +373,9 @@ func (r *runner) reconcile() {
 	if lay.State == "refused" || pw == lay.Width || r.self == "" {
 		return
 	}
-	_, _ = r.tm.Run("resize-pane", "-t", r.self, "-x", strconv.Itoa(lay.Width))
+	if _, err := r.tm.Run("resize-pane", "-t", r.self, "-x", strconv.Itoa(lay.Width)); err == nil {
+		r.lastTried = [3]int{} // the correction was made: a drag that follows at once is corrected too (m1)
+	}
 }
 
 // key handles one key of keys.inPane; it returns true where the process ends.

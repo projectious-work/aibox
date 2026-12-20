@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""V1-17 black-box acceptance suite for harness-sidebar@v1 (offline and offline-tmux journeys). See run.sh for the arguments."""
+"""V1-17 black-box acceptance suite for harness-sidebar@v2 (offline and offline-tmux journeys). See run.sh for the arguments."""
 from __future__ import annotations
 
 import argparse

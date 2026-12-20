@@ -6,7 +6,7 @@ weight: 93
 
 # Sidebar sources and limits
 
-`harness-sidebar@v1`, Feature `workspace/sidebar` 1.0.0.
+`harness-sidebar@v2`, Feature `workspace/sidebar` 1.0.0.
 
 ## Per harness
 

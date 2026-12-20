@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""STAND-IN for aibox-sidebar, built from the reference model of harness-sidebar@v1 for the self-tests of the V1-17 suite.
+"""STAND-IN for aibox-sidebar, built from the reference model of harness-sidebar@v2 for the self-tests of the V1-17 suite.
 It is a correct product for the behaviours the suite observes; SBSTANDIN_BREAK=a,b injects named defects (see unit/test_selftest.py).
 Invoked as `aibox-sidebar-release` it is the release build: no seam is read and every AIBOX_TEST_ name is refused."""
 import json, os, re, select, signal, subprocess, sys, termios, time, tty

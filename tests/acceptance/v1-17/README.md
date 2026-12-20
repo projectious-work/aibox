@@ -1,6 +1,6 @@
-# V1-17 acceptance suite (harness-sidebar@v1)
+# V1-17 acceptance suite (harness-sidebar@v2)
 
-Black-box journeys J-SB-01 to J-SB-20 from `docs/specs/harness-sidebar/v1/journeys.md`; readings, specification defects and the requirement table are in `READINGS.md`.
+Black-box journeys J-SB-01 to J-SB-20 from `docs/specs/harness-sidebar/v2/journeys.md`; readings, specification defects and the requirement table are in `READINGS.md`.
 
     ./run.sh --aibox-sidebar P --aibox-sidebar-release P --aibox P --aibox-tmux P --aibox-agent-signal P \
              --repo ROOT --evidence DIR [--journey J-SB-nn ...] [--jobs N]

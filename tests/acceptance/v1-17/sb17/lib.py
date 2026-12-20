@@ -1,4 +1,4 @@
-"""Shared plumbing of the V1-17 suite (harness-sidebar@v1): contract access, the reference model, the sandbox with its stub tmux,
+"""Shared plumbing of the V1-17 suite (harness-sidebar@v2): contract access, the reference model, the sandbox with its stub tmux,
 the process runner with a pseudo-terminal, canary scanning and the journey registry.  Standard library only.  The journey framework
 (`T`, `Result`, `run`, the JSON-Schema validator) of the V1-11 suite is imported, not copied."""
 from __future__ import annotations
@@ -31,8 +31,8 @@ from tw11 import schema as jschema  # noqa: E402
 from tw11.core import (ABSENT, InfrastructureError, Journey, MissingInput, Result, T, Tools, canon, jeq, new_canary, run,  # noqa: E402,F401
                        run_journey, sha256_bytes, sha256_file, tree_files, write)
 
-SPEC_REL = "docs/specs/harness-sidebar/v1"
-SPEC_ID = "harness-sidebar@v1"
+SPEC_REL = "docs/specs/harness-sidebar/v2"
+SPEC_ID = "harness-sidebar@v2"
 NOW = 1796000000
 TMUX_VERSION = "3.5a"
 SEAM = {"marker": "AIBOX_TEST_SB_MARKER_ROOT", "now": "AIBOX_TEST_SB_NOW", "tmux": "AIBOX_TEST_SB_TMUX", "trace": "AIBOX_TEST_SB_TRACE",

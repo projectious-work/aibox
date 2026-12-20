@@ -6,7 +6,7 @@ weight: 90
 
 # Harness sidebar
 
-Specification `harness-sidebar@v1`, Feature `workspace/sidebar` version 1.0.0.
+Specification `harness-sidebar@v2`, Feature `workspace/sidebar` version 1.0.0.
 
 The harness sidebar is an optional, collapsible pane at the left of a tmux window. It lists the harness panes of the **current tmux session** and shows, for each, its state (`working`, `waiting for you`, `done`, `idle`, `error`, `stopped` or `unknown`), how old that state is and where it came from. Where a qualified local source provides them it also shows the context-window use of a pane and the account allowances of a harness (five-hour and weekly). Everything else says `unavailable` and why.
 

@@ -1,4 +1,4 @@
-"""Offline journeys J-SB-01 to J-SB-11 of harness-sidebar@v1 (black box: only the contract, the products and the stub tmux)."""
+"""Offline journeys J-SB-01 to J-SB-11 of harness-sidebar@v2 (black box: only the contract, the products and the stub tmux)."""
 from __future__ import annotations
 
 import json

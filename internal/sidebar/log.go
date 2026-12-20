@@ -38,14 +38,20 @@ type Logger struct {
 }
 
 // OpenLog prepares the logger; a failure to open the file never fails the caller.
-func OpenLog(path string, now func() time.Time) *Logger {
+func OpenLog(path string, now func() time.Time) *Logger { return OpenLogWait(path, now, 2*time.Second) }
+
+// OpenLogWait is OpenLog with a bound on the wait for the lock of the log; ingest uses a short one (SB-040).
+func OpenLogWait(path string, now func() time.Time, lockWait time.Duration) *Logger {
 	l := &Logger{path: path, pid: os.Getpid(), now: now}
+	if path == "" {
+		return l // no state directory (SB-124): nothing is written
+	}
 	if l.now == nil {
 		l.now = time.Now
 	}
 	l.requestID = fmt.Sprintf("sidebar:%d", l.pid)
 	sink, reason := logging.OpenFileSink(logging.FileSinkConfig{
-		Path: path, RotationMiB: 10, RetentionFiles: 7, RetentionDays: 7, LockWait: 2 * time.Second, Now: l.now,
+		Path: path, RotationMiB: 10, RetentionFiles: 7, RetentionDays: 7, LockWait: lockWait, Now: l.now,
 	})
 	if reason == "" {
 		l.sink = sink

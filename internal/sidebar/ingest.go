@@ -231,7 +231,7 @@ func Ingest(source string, payload any, env IngestEnv, now int64, existing map[s
 			}
 			rec.PaneID, rec.TmuxServerPid = env.PaneID, env.ServerPid
 		}
-		if old := existing[scope]; old != nil && sameValues(old, rec) {
+		if old := existing[scope]; old != nil && !aheadOfClock(old, now) && sameValues(old, rec) {
 			if s, ok := old["observedAt"].(string); ok {
 				rec.ObservedAt = s // SB-033: observedAt is the last change, never the last receipt
 			}
@@ -276,10 +276,18 @@ func sameValues(old Record, rec *OutRecord) bool {
 	return reflect.DeepEqual(normalize(old["metrics"]), normalize(rec.Metrics))
 }
 
+// aheadOfClock tells whether a record is dated more than SkewSeconds after the time of receipt: such a record is ignored
+// as if it did not exist (records.futureRecord, SB-045), so that a clock that was once ahead blocks no later update.
+func aheadOfClock(r Record, now int64) bool {
+	s, _ := r["observedAt"].(string)
+	ts, ok := ParseTS(s)
+	return ok && ts > now+SkewSeconds
+}
+
 // MergeAccount keeps the existing account record where it is newer than the new one (SB-045); an equal or later
 // observation replaces it. The returned bool is true where the new record wins.
-func MergeAccount(existing Record, rec *OutRecord) bool {
-	if existing == nil {
+func MergeAccount(existing Record, rec *OutRecord, now int64) bool {
+	if existing == nil || aheadOfClock(existing, now) {
 		return true
 	}
 	if s, ok := existing["observedAt"].(string); ok && s > rec.ObservedAt {

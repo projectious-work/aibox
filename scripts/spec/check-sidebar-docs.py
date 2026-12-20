@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Check the documentation of harness-sidebar@v1 (SB-100 to SB-102, SB-121, J-SB-11).
+"""Check the documentation of harness-sidebar@v2 (SB-100 to SB-102, SB-121, J-SB-11).
 
 Usage: check-sidebar-docs.py [<built-site-dir>]
 
-* the four pages of interfaces.json docs.pages exist, each names `harness-sidebar@v1` and the Feature version;
+* the four pages of interfaces.json docs.pages exist, each names `harness-sidebar@v2` and the Feature version;
 * every string of fixtures/docs/required.json is on the page that the file names;
 * the pages state what is not delivered, the premises U1 to U8, that v0 had no harness sidebar and that its quota
   polling is not carried over, that a changed setting applies at the next open and the integration level per harness;
@@ -16,7 +16,7 @@ import sys
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
-SPEC = REPO / "docs/specs/harness-sidebar/v1"
+SPEC = REPO / "docs/specs/harness-sidebar/v2"
 spec = json.loads((SPEC / "interfaces.json").read_text())
 required = json.loads((SPEC / "fixtures/docs/required.json").read_text())["pages"]
 version = spec["delivery"]["feature"]["featureVersion"]
@@ -31,7 +31,7 @@ for rel in spec["docs"]["pages"]:
         problems.append(f"missing page {rel}")
         continue
     texts[name] = path.read_text()
-    for needed in ("harness-sidebar@v1", version):
+    for needed in ("harness-sidebar@v2", version):
         if needed not in texts[name]:
             problems.append(f"{name}: does not name {needed}")
 for name, strings in required.items():

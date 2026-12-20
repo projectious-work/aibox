@@ -188,7 +188,7 @@ const [directory, sourceCommit, contractCommit, tmuxBlocked, acceptanceStatus, a
 const digest = name => 'sha256:' + createHash('sha256').update(readFileSync(join(directory, name))).digest('hex');
 const pages = Number((readFileSync(join(directory, 'hugo-build.txt'), 'utf8').match(/Pages\s*\│?\s*(\d+)/) || [])[1]);
 const evidence = {
-  phase: 'V1-17', verification: 'offline', specs: ['harness-sidebar@v1'], contractCommit, sourceCommit,
+  phase: 'V1-17', verification: 'offline', specs: ['harness-sidebar@v2'], contractCommit, sourceCommit,
   finishedAt: new Date().toISOString(), actor: process.env.AIBOX_VERIFY_ACTOR || 'local-verifier',
   executable: {name: 'aibox-sidebar', reproducible: true, builds: 2, amd64Digest: digest('aibox-sidebar-linux-amd64'), arm64Digest: digest('aibox-sidebar-linux-arm64')},
   feature: {id: 'workspace/sidebar', packageSums: 'verified', pins: readFileSync(join(directory, 'sidebar-pins.txt'), 'utf8').trim().split('\n')},

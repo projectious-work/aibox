@@ -36,7 +36,7 @@ const terminalTool = {name: 'aibox-tmux', docsUrl: 'docs-site/content/docs/works
 // The tool of workspace/theme (workspace-theme@v1 delivery.feature): the helper aibox-theme; the Feature also installs
 // Starship, the shell init and a marker.
 const themeTool = {name: 'aibox-theme', docsUrl: 'docs-site/content/docs/workspace/themes.md'};
-// The tool of workspace/sidebar (harness-sidebar@v1 delivery.feature): the helper aibox-sidebar; the Feature also installs
+// The tool of workspace/sidebar (harness-sidebar@v2 delivery.feature): the helper aibox-sidebar; the Feature also installs
 // the pins, the tmux snippet and a marker.
 const sidebarTool = {name: 'aibox-sidebar', docsUrl: 'docs-site/content/docs/workspace/sidebar/_index.md'};
 // The tool of workspace/review (workspace-review@v2 delivery.feature): the helper aibox-review; the Feature also installs
@@ -469,7 +469,7 @@ function filesUnder(root, path) {
 // workspace/runtime, audio/diagnostics and workspace/terminal ship the binaries that the publish step built from the
 // commit under publication, and a SHA256SUMS file over them (and, for workspace/terminal, over the
 // other package files) that install.sh verifies (harness-state@v2 ownedFeatures[workspace/runtime]
-// .tool.shipping, audio-bridge@v1 ownedFeature.tool.shipping, terminal-workspace@v3 delivery.feature.shipping, workspace-theme@v1 aibox-theme, harness-sidebar@v1 delivery.feature.shipping).
+// .tool.shipping, audio-bridge@v1 ownedFeature.tool.shipping, terminal-workspace@v3 delivery.feature.shipping, workspace-theme@v1 aibox-theme, harness-sidebar@v2 delivery.feature.shipping).
 function addRuntimeBinaries(target, runtimeBinDir, featureId) {
   if (!runtimeBinDir) throw new Error(`${featureId} needs --runtime-bin-dir with the binaries built from this commit`);
   const {binaries, covered} = shippedFeatures.get(featureId);

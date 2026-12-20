@@ -49,6 +49,14 @@ func metricLines(names [2]string, ms [2]Metric, w int) []string {
 
 // Render renders the snapshot at w columns and h lines (SB-080 to SB-084); the lines hold SGR sequences only where color is set.
 func Render(s Snapshot, w, h int, color bool, selected int) []string {
+	if w < CollapsedWidth {
+		// render.narrow: below the strip every line is the expanded form (20 columns) cut to the width, without colour.
+		lines := Render(s, CollapsedWidth+16, h, false, selected)
+		for i, l := range lines {
+			lines[i] = Cut(l, w)
+		}
+		return lines
+	}
 	hs := s.Harnesses
 	if w == CollapsedWidth {
 		head := "HS"

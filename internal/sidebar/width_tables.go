@@ -1,4 +1,4 @@
-// Code generated from Python unicodedata 16.0.0 (the reference model of harness-sidebar@v1); DO NOT EDIT.
+// Code generated from Python unicodedata 16.0.0 (the reference model of harness-sidebar@v2); DO NOT EDIT.
 
 package sidebar
 

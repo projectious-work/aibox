@@ -1,5 +1,5 @@
 #!/usr/bin/env sh
-# V1-17 offline acceptance suite (harness-sidebar@v1, journeys J-SB-01 to J-SB-17: offline and offline-tmux).
+# V1-17 offline acceptance suite (harness-sidebar@v2, journeys J-SB-01 to J-SB-17: offline and offline-tmux).
 #   run.sh --aibox-sidebar BIN --aibox-sidebar-release BIN --aibox BIN --aibox-tmux BIN --aibox-agent-signal BIN --repo ROOT --evidence DIR
 #          [--journey ID ...] [--jobs N] [--tmux PATH] [--uv PATH] [--go PATH] [--strace PATH] [--allow-exec NAME ...] [--work-dir DIR] [--keep] [--list]
 # --aibox-sidebar is the build with the tag `sbtest`; --aibox-sidebar-release is the release build (J-SB-08, J-SB-09).

@@ -3,7 +3,7 @@
 package main
 
 // Black-box tests of the built helper against a real tmux on a private socket (journeys J-SB-12 to J-SB-17 of
-// harness-sidebar@v1). They build the helper with the tag sbtest, which is the tag of this file, and need tmux.
+// harness-sidebar@v2). They build the helper with the tag sbtest, which is the tag of this file, and need tmux.
 
 import (
 	"encoding/json"
@@ -601,7 +601,7 @@ func TestIngestFilesAndSecrets(t *testing.T) {
 func TestSnippetKeysAndAttachHook(t *testing.T) {
 	f := newFixture(t, 160, 50, true)
 	win := f.window()
-	snippet, _ := filepath.Abs("../../docs/specs/harness-sidebar/v1/fixtures/snippet/sidebar.tmux.conf")
+	snippet, _ := filepath.Abs("../../docs/specs/harness-sidebar/v2/fixtures/snippet/sidebar.tmux.conf")
 	before := f.tmux("list-keys", "-T", "prefix")
 	f.tmux("source-file", "-q", snippet)
 	after := f.tmux("list-keys", "-T", "prefix")

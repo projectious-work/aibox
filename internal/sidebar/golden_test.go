@@ -10,7 +10,7 @@ import (
 	"testing"
 )
 
-const fixtures = "../../docs/specs/harness-sidebar/v1/fixtures"
+const fixtures = "../../docs/specs/harness-sidebar/v2/fixtures"
 
 // load decodes a fixture file with numbers kept as written.
 func load(t *testing.T, rel string) map[string]any {
@@ -184,7 +184,7 @@ func TestIngestGolden(t *testing.T) {
 		var newRec OutRecord
 		decodeInto(t, cc["new"], &newRec)
 		want := cc["new"]
-		if !MergeAccount(recordOf(cc["existing"]), &newRec) {
+		if !MergeAccount(recordOf(cc["existing"]), &newRec, now) {
 			want = cc["existing"]
 		}
 		expect(t, "merge/"+id, canon(t, want), canon(t, merge[id]))

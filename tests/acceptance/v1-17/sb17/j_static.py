@@ -341,7 +341,7 @@ def j11(t: T):
                 continue
             tx = p.read_text(encoding="utf-8")
             texts[page] = tx
-            t.check("harness-sidebar@v1" in tx and FEATURE_VERSION in tx, "the page names harness-sidebar@v1 and the Feature version", reqs="SB-100")
+            t.check("harness-sidebar@v2" in tx and FEATURE_VERSION in tx, "the page names harness-sidebar@v2 and the Feature version", reqs="SB-100")
             for s in strings:
                 t.check(s in tx, f"contains {s!r}", reqs="SB-101", )
     allt = "\n".join(texts.values())

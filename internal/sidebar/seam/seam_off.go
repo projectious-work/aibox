@@ -1,7 +1,7 @@
 //go:build !sbtest
 
 // Package seam holds the few values that a test may replace. In the release build (no tag sbtest) every function
-// returns the fixed production value and no AIBOX_TEST_ name is read (harness-sidebar@v1 SB-111).
+// returns the fixed production value and no AIBOX_TEST_ name is read (harness-sidebar@v2 SB-111).
 package seam
 
 import (

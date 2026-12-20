@@ -26,27 +26,49 @@ const (
 	RecordReadLimit  = 64
 )
 
-// Dirs holds the resolved directories of the helper.
+// Dirs holds the resolved directories of the helper. State is empty where no absolute state directory could be resolved.
 type Dirs struct{ Home, State string }
 
-// DirsFrom resolves HOME and XDG_STATE_HOME (executables.inputsFromEnvironment).
+// DirsFrom resolves HOME and XDG_STATE_HOME (executables.inputsFromEnvironment, executables.homeRule, SB-124): an
+// XDG_STATE_HOME that is empty or not absolute is ignored; then HOME must be absolute. Nothing is ever relative to the
+// current directory.
 func DirsFrom(getenv func(string) string) Dirs {
 	d := Dirs{Home: getenv("HOME")}
-	d.State = getenv("XDG_STATE_HOME")
-	if d.State == "" {
+	if !filepath.IsAbs(d.Home) {
+		d.Home = ""
+	}
+	if xdg := getenv("XDG_STATE_HOME"); filepath.IsAbs(xdg) {
+		d.State = xdg
+	} else if d.Home != "" {
 		d.State = filepath.Join(d.Home, ".local", "state")
 	}
 	return d
 }
 
+// Usable tells whether a state directory could be resolved (SB-124).
+func (d Dirs) Usable() bool { return d.State != "" }
+
 // Records is the records directory ${XDG_STATE_HOME:-$HOME/.local/state}/aibox/sidebar.
-func (d Dirs) Records() string { return filepath.Join(d.State, "aibox", "sidebar") }
+func (d Dirs) Records() string { return d.under("aibox", "sidebar") }
 
 // LogFile is logs.file.
-func (d Dirs) LogFile() string { return filepath.Join(d.State, "aibox", "logs", "sidebar.log") }
+func (d Dirs) LogFile() string { return d.under("aibox", "logs", "sidebar.log") }
 
 // Socket is the default socket of the aibox tmux server (TW-004).
-func (d Dirs) Socket() string { return filepath.Join(d.Home, ".tmux", "aibox.sock") }
+func (d Dirs) Socket() string {
+	if d.Home == "" {
+		return ""
+	}
+	return filepath.Join(d.Home, ".tmux", "aibox.sock")
+}
+
+// under joins below the state directory; "" where there is none, so that no path is relative.
+func (d Dirs) under(parts ...string) string {
+	if d.State == "" {
+		return ""
+	}
+	return filepath.Join(append([]string{d.State}, parts...)...)
+}
 
 // SessionFile is the name of the session record of a pane id.
 func SessionFile(paneID string) string { return "session-" + strings.TrimPrefix(paneID, "%") + ".json" }
@@ -102,6 +124,9 @@ func WriteRecord(dir, name string, rec any) error {
 	if err := os.MkdirAll(dir, RecordDirMode); err != nil {
 		return err
 	}
+	if fi, err := os.Lstat(dir); err != nil || !fi.IsDir() {
+		return errors.New("the records directory is not a directory of its own (a link is refused)")
+	}
 	_ = os.Chmod(dir, RecordDirMode)
 	tmp, err := os.CreateTemp(dir, "."+name+".tmp-")
 	if err != nil {
@@ -132,7 +157,11 @@ func WriteRecord(dir, name string, rec any) error {
 var (
 	sessionFileRe = regexp.MustCompile(`^session-([0-9]+)\.json$`)
 	accountFileRe = regexp.MustCompile(`^account-([a-z]+)\.json$`)
+	tempFileRe    = regexp.MustCompile(`^\.(session-[0-9]+\.json|account-[a-z]+\.json)\.tmp-[0-9]+$`)
 )
+
+// TempRetention is records.retention.temporaryFile: seconds.
+const TempRetention = 3600
 
 // Retention applies records.retention (SB-047): a session record whose pane is absent from the listing and that is
 // older than 3600 seconds, and an account record older than 604800 seconds, are unlinked, one file each. It deletes
@@ -147,11 +176,17 @@ func Retention(dir string, present map[string]bool, now int64) int {
 		name := e.Name()
 		m := sessionFileRe.FindStringSubmatch(name)
 		a := accountFileRe.FindStringSubmatch(name)
-		if (m == nil && a == nil) || !e.Type().IsRegular() {
+		if (m == nil && a == nil && !tempFileRe.MatchString(name)) || !e.Type().IsRegular() {
 			continue
 		}
 		fi, err := e.Info()
 		if err != nil || !ownedByUser(fi) {
+			continue
+		}
+		if m == nil && a == nil { // a temporary file that a killed ingest left behind: by its modification time
+			if now-fi.ModTime().Unix() > TempRetention && os.Remove(filepath.Join(dir, name)) == nil {
+				deleted++
+			}
 			continue
 		}
 		age := recordAge(filepath.Join(dir, name), fi, now)

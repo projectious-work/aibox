@@ -2,6 +2,7 @@ package main
 
 import (
 	"fmt"
+	"os"
 	"strconv"
 	"strings"
 
@@ -108,7 +109,11 @@ func controlRun(p process, l *sidebarLogger, cmd string, auto bool, window strin
 	}
 	var settings sidebar.Settings
 	if cmd != "close" {
-		s, rf := p.loadSettings(p.definitionPath(""))
+		def := p.definitionPath("")
+		if fi, err := os.Stat(def); def == "" || err != nil || !fi.Mode().IsRegular() {
+			return refuseOut(refuse("sidebar_disabled", "no definition was found, so the sidebar is not enabled; run the command in the project folder or set configPath in the terminal marker"))
+		}
+		s, rf := p.loadSettings(def)
 		if rf != nil {
 			return refuseOut(rf)
 		}
@@ -171,9 +176,19 @@ func controlRun(p process, l *sidebarLogger, cmd string, auto bool, window strin
 		return refuseOut(refuse(*lay.Reason, fmt.Sprintf("the window is %dx%d; the sidebar needs at least %d columns and %d rows", t.winW, t.winH, sidebar.RefuseBelowCols, sidebar.RefuseBelowRows)))
 	}
 	if t.sidebarPane != "" {
+		// the option first: a collection of the pane between the two calls must not undo the change (m2)
+		if _, err := tm.Run("set-option", "-t", t.session, stateOption, desired); err != nil {
+			return refuseOut(tmuxRefusal(err))
+		}
 		if _, err := tm.Run("resize-pane", "-t", t.sidebarPane, "-x", strconv.Itoa(lay.Width)); err != nil {
 			return refuseOut(tmuxRefusal(err))
 		}
+		ev := "sidebar.opened"
+		if cmd == "fold" || cmd == "collapse" || cmd == "expand" {
+			ev = "sidebar.folded"
+		}
+		l.Emit(ev, map[string]string{"window": t.window, "state": desired})
+		return 0
 	} else if rf := p.createPane(tm, t, lay.Width); rf != nil {
 		return refuseOut(rf)
 	}

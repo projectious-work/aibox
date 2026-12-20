@@ -1,4 +1,4 @@
-// Command aibox-sidebar is the helper of the opt-in Feature workspace/sidebar (harness-sidebar@v1, roadmap V1-17).
+// Command aibox-sidebar is the helper of the opt-in Feature workspace/sidebar (harness-sidebar@v2, roadmap V1-17).
 // It shows the harness panes of the current tmux session in a collapsible pane at the left of a window: their state,
 // its age and source and, where a qualified local source provides them, the context use and the account allowances.
 // It is observational: it sends nothing to another pane, opens no network connection, starts no program but tmux and
@@ -90,6 +90,11 @@ func (p process) logger() *sidebar.Logger {
 	return sidebar.OpenLog(p.dirs().LogFile(), p.now)
 }
 
+// ingestLogger opens the log of ingest with a short wait for its lock: ingest has 2 seconds in all (SB-040).
+func (p process) ingestLogger() *sidebar.Logger {
+	return sidebar.OpenLogWait(p.dirs().LogFile(), p.now, 500*time.Millisecond)
+}
+
 // tmux returns the client of the socket of TMUX, or of the default socket of the aibox server (TW-004).
 func (p process) tmux() *sidebar.Tmux {
 	sock := ""
@@ -159,12 +164,22 @@ func run(p process) int {
 		fmt.Fprintln(p.stdout, version)
 		return 0
 	}
+	if cmd == "ingest" {
+		// SB-040: the limit starts here, before any file, lock or standard input is touched, and covers every wait.
+		deadline := time.AfterFunc(ingestTotal, func() { os.Exit(0) })
+		defer deadline.Stop()
+		if !p.dirs().Usable() {
+			return 0 // SB-124: no record, no log, no file relative to the current directory; silent
+		}
+	} else if !p.dirs().Usable() {
+		return fail(p, refuse("invalid_input", "HOME is not an absolute path (and XDG_STATE_HOME is not an absolute directory)"), false)
+	}
 	// SB-007, SB-111: the release binary reads no AIBOX_TEST_ name; every one of them is refused. ingest ignores it.
 	if !seam.Enabled() {
 		for _, kv := range p.environ() {
 			if strings.HasPrefix(kv, "AIBOX_TEST_") {
 				if cmd == "ingest" {
-					l := p.logger()
+					l := p.ingestLogger()
 					l.EmitOnce("sidebar.refused", map[string]string{"code": "usage_error"}, time.Minute)
 					l.Close()
 					return 0

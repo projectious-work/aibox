@@ -1,5 +1,5 @@
 #!/bin/sh
-# workspace/sidebar: the opt-in harness-status sidebar Feature of harness-sidebar@v1 (SB-003 to SB-006, SB-055).
+# workspace/sidebar: the opt-in harness-status sidebar Feature of harness-sidebar@v2 (SB-003 to SB-006, SB-055).
 #
 # Installs, as root at image build and never at run time:
 #   /usr/local/bin/aibox-sidebar                         the helper, built from this repository (the package holds
