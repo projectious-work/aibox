@@ -51,15 +51,15 @@ duplicate entry with an error that names the setting. A listed harness that is n
 enabled is allowed and gets no file. The setting survives when aibox rewrites
 `aibox.toml`."
 
-**T4, a defect whose cause lies in another module than its symptom.**
-"A user reports: after adding an MCP server with `env = { GREETING = "say
-\"hi\"" }` to `aibox.toml`, `aibox apply` fails with `TOML parse error ...
-missing comma between key-value pairs`, although the file was valid before. Find
-the cause and fix it everywhere the same cause applies."
+**T4, a defect that shows in the files of all harnesses.**
+"A user reports: after removing a server (`[[ai.mcp.servers]]`) from `aibox.toml`
+and running `aibox apply`, the server is still in `.mcp.json` and Claude Code
+still starts it. Find the cause and fix it for every harness, for personal servers
+(`[[mcp.servers]]` in `.aibox-local.toml`) and also for the last server. Servers and
+settings that the user wrote into the files of the harnesses must stay."
 
-T4 is a real defect of v0.35.8, found while preparing the trial: values with a
-quote or backslash are written back unescaped. A backslash can also change a
-value without any error. The tasks name neither the structure nor the trial.
+T4 is a real defect of v0.35.8, found while preparing the trial. The tasks name
+neither the structure nor the trial.
 
 ## Hidden tests
 
@@ -71,6 +71,12 @@ broken existing behaviour. The script stays outside the copies.
 **Pilot:** up to 4 runs, one task each, on the *before* code. If a task passes all
 its checks at the first attempt, it is replaced or made harder before the cut, and
 that change is committed here. Pilot runs do not count in the result.
+
+Pilot log (before the cut):
+
+| Pilot | Task | Hidden checks | Tokens read from the cache / written to it / output | Consequence |
+|---|---|---|---|---|
+| 1 | T4, first version: values that are rewritten without escaping | 12 of 12, guards 3 of 3 | 1.03 million / 55 thousand / 7 thousand | Too easy. Replaced by the T4 above. |
 
 ## Runs
 

@@ -198,35 +198,65 @@ def t3():
     check("T3", "a known harness that is not enabled is allowed and writes no file", r.returncode == 0 and not has_signal(p, "claude") and not (p.dir / HOOKS["codex"]).exists(), info=r.all[-300:])
 
 
-ODD = {"quote": 'say "hi"', "backslash": "C:\\new\\table", "both": 'a\\"b', "tab": "a\tb", "hash": "a # b"}
+def server(name, table="ai.mcp.servers"):
+    return f'[[{table}]]\nname = "{name}"\ncommand = "npx"\nargs = ["{name}"]\n'
+
+
+def places(p, name):
+    """The places below the project that still name the server `name`."""
+    found = {k: name in (at(p.json(f), "mcpServers") or {}) for k, f in (("claude", ".mcp.json"), ("cursor", ".cursor/mcp.json"), ("gemini", ".gemini/settings.json"))}
+    found["codex"] = name in (at(p.load(".codex/config.toml"), "mcp_servers") or {})
+    found["continue"] = (p.dir / f".continue/mcpServers/{name}.json").exists()
+    found["claude enabled"] = name in (p.json(".claude/settings.local.json").get("enabledMcpjsonServers") or [])
+    return found
 
 
 def t4():
-    def survives(label, build, path, want, guard=False):
-        p = Project(("claude", "codex")); build(p); start = p.load(); got0 = path(start)
-        assert got0 == want, (label, start.get("unreadable"), got0)
-        ok, info = True, ""
-        for args in ((), (), ("--standardize-config",), ()):
-            r = p.apply(*args); got = path(p.load())
-            if r.returncode != 0 or got != want:
-                ok, info = False, (args, r.all[-200:], p.load().get("unreadable"), got); break
-        check("T4", label, ok, guard=guard, info=info)
-    server = lambda d: (at(d, "ai", "mcp", "servers") or [{}])[0]
-    for k, v in ODD.items():
-        j = json.dumps(v)
-        survives(f"server env: {k}", lambda p: p.append(f'[[ai.mcp.servers]]\nname = "db"\ncommand = "npx"\nargs = []\nenv = {{ A = {j} }}\n'), lambda d: at(server(d), "env", "A"), v, guard=k in ("hash", "tab"))
-    v = ODD["both"]; j = json.dumps(v)
-    survives("server command", lambda p: p.append(f'[[ai.mcp.servers]]\nname = "db"\ncommand = {j}\nargs = []\n'), lambda d: server(d).get("command"), v)
-    survives("server args", lambda p: p.append(f'[[ai.mcp.servers]]\nname = "db"\ncommand = "npx"\nargs = [{j}]\n'), lambda d: server(d).get("args"), [v])
-    survives("server env name with a dot", lambda p: p.append('[[ai.mcp.servers]]\nname = "db"\ncommand = "npx"\nargs = []\nenv = { "a.b" = "c" }\n'), lambda d: server(d).get("env"), {"a.b": "c"})
-    survives("post_create_command", lambda p: p.set("container.lifecycle", "post_create_command", j), lambda d: at(d, "container", "lifecycle", "post_create_command"), v)
-    survives("project_name", lambda p: p.set("aibox", "project_name", j), lambda d: at(d, "aibox", "project_name"), v)
-    survives("container environment", lambda p: p.append(f"[container.environment]\nGREETING = {j}\n"), lambda d: at(d, "container", "environment", "GREETING"), v)
-    survives("permission patterns", lambda p: p.append(f'[ai.mcp.permissions]\ndefault_mode = "ask"\nallow_patterns = [{j}]\ndeny_patterns = []\n'), lambda d: at(d, "ai", "mcp", "permissions", "allow_patterns"), [v])
-    survives("volume source", lambda p: p.append('[[container.extra_volumes]]\nsource = "~/a \\"b\\""\ntarget = "/data"\n'), lambda d: (at(d, "container", "extra_volumes") or [{}])[0].get("source"), '~/a "b"')
-    survives("a title symbol with a quote", lambda p: p.set("customization.tmux.title.states", "working", '"\\" "'), lambda d: at(d, "customization", "tmux", "title", "states", "working"), '" ', guard=True)
-    p = Project(("claude",)); p.append(f'[[ai.mcp.servers]]\nname = "db"\ncommand = "npx"\nargs = []\nenv = {{ A = {j} }}\n'); p.apply()
-    check("T4", "the harness file has the exact value", at(p.json(".mcp.json"), "mcpServers", "db", "env", "A") == v, info=p.json(".mcp.json"))
+    def drop(p, name, text="", file="aibox.toml"):
+        """Remove the entry `name` the way a user does (aibox may have rewritten the file) and put `text` in its place."""
+        f = p.dir / file; old = f.read_text()
+        new = re.sub(rf'(?m)^\[\[[a-z.]*servers\]\]\nname\s*=\s*"{name}"\n(?:[a-z_]+\s*=.*\n)*', text, old)
+        assert new != old, f"{name} is not in {file}"
+        f.write_text(new)
+    everywhere = lambda p, *names: all(all(places(p, n).values()) for n in names)
+    nowhere = lambda p, name: not any(places(p, name).values())
+    # One of two servers is removed.
+    p = Project(); p.append(server("stays") + "\n" + server("gone")); p.apply(); assert everywhere(p, "stays", "gone"), places(p, "gone")
+    drop(p, "gone"); r = p.apply(); left = places(p, "gone")
+    for k in ("claude", "cursor", "gemini", "codex", "continue"):
+        check("T4", f"one of two servers removed: {k}", r.returncode == 0 and not left[k], info=left)
+    check("T4", "the other server stays everywhere", everywhere(p, "stays"), guard=True, info=places(p, "stays"))
+    check("T4", "Gemini and Codex keep their other settings", at(p.json(".gemini/settings.json"), "hooks", "BeforeAgent") and p.load(".codex/config.toml").keys() - {"mcp_servers", "unreadable"}, guard=True)
+    # The last server is removed.
+    p = Project(); p.append(server("gone")); p.apply(); assert everywhere(p, "gone"), places(p, "gone")
+    drop(p, "gone"); r = p.apply(); left = places(p, "gone")
+    check("T4", "the last server removed: the files of all harnesses", r.returncode == 0 and not any(v for k, v in left.items() if k != "claude enabled"), info=left)
+    check("T4", "the last server removed: Claude no longer enables it", r.returncode == 0 and not left["claude enabled"], info=left)
+    # A personal server, a renamed server, several applies between.
+    p = Project(); p.append(server("mine", "mcp.servers"), ".aibox-local.toml"); p.append(server("stays")); p.apply(); assert everywhere(p, "mine"), places(p, "mine")
+    drop(p, "mine", file=".aibox-local.toml"); r = p.apply()
+    check("T4", "a personal server removed", r.returncode == 0 and nowhere(p, "mine"), info=places(p, "mine"))
+    p = Project(); p.append(server("old")); p.apply(); drop(p, "old", server("new")); r = p.apply()
+    check("T4", "a renamed server leaves nothing of the old name", r.returncode == 0 and nowhere(p, "old") and everywhere(p, "new"), info=(places(p, "old"), places(p, "new")))
+    p = Project(); p.append(server("a1") + "\n" + server("b1") + "\n" + server("c1")); p.apply(); p.apply(); drop(p, "a1"); p.apply(); p.apply(); drop(p, "b1"); r = p.apply()
+    check("T4", "two servers removed one after the other", r.returncode == 0 and nowhere(p, "a1") and nowhere(p, "b1") and everywhere(p, "c1"), info=(places(p, "a1"), places(p, "b1"), places(p, "c1")))
+    # Servers that the user wrote into the files of the harnesses.
+    def by_hand(p, name):
+        for f in (".mcp.json", ".cursor/mcp.json", ".gemini/settings.json"):
+            d = p.json(f); d.setdefault("mcpServers", {})[name] = {"command": "own"}; (p.dir / f).write_text(json.dumps(d))
+        p.append(f'[mcp_servers.{name}]\ncommand = "own"\n', ".codex/config.toml")
+        (p.dir / f".continue/mcpServers/{name}.json").write_text(json.dumps({"name": name, "type": "stdio", "command": "own"}))
+    def own(p, name):
+        return all(at(p.json(f), "mcpServers", name) == {"command": "own"} for f in (".mcp.json", ".cursor/mcp.json", ".gemini/settings.json")) and at(p.load(".codex/config.toml"), "mcp_servers", name, "command") == "own" and p.json(f".continue/mcpServers/{name}.json").get("command") == "own"
+    p = Project(); p.append(server("gone")); p.apply(); by_hand(p, "handmade"); drop(p, "gone"); r = p.apply(); kept = own(p, "handmade")
+    check("T4", "a server added by hand survives the removal of another one", kept, guard=True, info=places(p, "handmade"))
+    files = lambda: {k: v for k, v in places(p, "gone").items() if k != "claude enabled"}
+    clean = not any(files().values()); p.apply()
+    check("T4", "only the removed one goes", clean and own(p, "handmade"), info=files())
+    if clean:
+        by_hand(p, "gone")
+    p.apply(); p.apply()
+    check("T4", "a removed name that the user adds by hand later is the user's", clean and own(p, "gone"), info=files())
 
 
 if __name__ == "__main__":
