@@ -281,6 +281,7 @@ def j_pk_05(t: T) -> None:
     demo = (road.get("demos") or {}).get("V1-15")
     if t.check(isinstance(demo, dict), "roadmap.yaml has the V1-15 demo", reqs="PK-169"):
         run_cmd = re.sub(r"\s*\([^)]*\)\s*$", "", word["demoRun"])  # R-PK-7 (SPEC DEFECT SD-3): the parenthetical of roadmapWording.demoRun is a gloss, not part of the command
+        run_cmd = re.sub(r"(?<![\w./-])spec/(?=[a-z])", "docs/specs/", run_cmd)  # the frozen wording names the location before MIG-002; the roadmap names the file that exists
         t.eq(demo.get("run"), run_cmd, "the demo run is the inspect command of roadmapWording", reqs="PK-169")
         m = re.search(r"demo `expect`:\*\* (.+?)\.?\s*$", c.text("overview.md"), re.M)
         want = (m.group(1) if m else "").strip().rstrip(".")
