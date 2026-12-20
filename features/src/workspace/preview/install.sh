@@ -1,5 +1,5 @@
 #!/bin/sh
-# workspace/preview: the preview and LaTeX Feature of workspace-preview@v2 (PV-002 to PV-012, PV-073, PV-090).
+# workspace/preview: the preview and LaTeX Feature of workspace-preview@v3 (PV-002 to PV-012, PV-073, PV-090).
 #
 # Installs, as root at image build and never at run time:
 #   aibox-preview, aibox-tex, aibox-copy, aibox-pdf-server   built from this repository; the package holds

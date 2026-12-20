@@ -1,4 +1,4 @@
-// aibox v1 example: file previews and LaTeX (Feature workspace/preview, workspace-preview@v2).
+// aibox v1 example: file previews and LaTeX (Feature workspace/preview, workspace-preview@v3).
 // A Compose definition: the workspace service builds from the Dockerfile and the service latex-preview is the
 // read-only sidecar recipe `compose-loopback` of docs/workspace/latex-preview. Nothing runs on the host and no
 // lifecycle command is set; building or starting this project through aibox needs the host approval of the

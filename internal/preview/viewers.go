@@ -138,6 +138,9 @@ func (r *Runner) View(args []string, stdout, stderr io.Writer) error {
 }
 
 func (r *Runner) page(text string, stdout, stderr io.Writer) error {
+	if r.Ctx != nil && r.Ctx.Err() != nil { // stopped by a signal: nothing is shown
+		return nil
+	}
 	pager := r.Getenv("PAGER")
 	if pager == "" {
 		pager = "less"
@@ -170,7 +173,24 @@ func (r *Runner) page(text string, stdout, stderr io.Writer) error {
 	if f, ok := stdout.(*os.File); ok {
 		cmd.Stdout = f
 	}
-	if err := cmd.Run(); err != nil {
+	if err := cmd.Start(); err != nil {
+		_, werr := io.WriteString(stdout, text)
+		return werr
+	}
+	// a signal of the helper ends the pager too (PV-234): `view` is a foreground command of the terminal
+	stopped := make(chan struct{})
+	if r.Ctx != nil {
+		go func() {
+			select {
+			case <-r.Ctx.Done():
+				_ = cmd.Process.Signal(syscall.SIGTERM)
+			case <-stopped:
+			}
+		}()
+	}
+	err := cmd.Wait()
+	close(stopped)
+	if err != nil {
 		if _, isExit := err.(*exec.ExitError); !isExit {
 			_, werr := io.WriteString(stdout, text)
 			return werr
@@ -261,10 +281,14 @@ func (r *Runner) Watch(args []string, stdout, stderr io.Writer) error {
 	cleanup := func() { _ = os.RemoveAll(dir) }
 	defer cleanup()
 	sig := make(chan os.Signal, 1)
-	signal.Notify(sig, syscall.SIGINT, syscall.SIGTERM)
+	signal.Notify(sig, syscall.SIGINT, syscall.SIGTERM, syscall.SIGHUP)
 	defer signal.Stop(sig)
 	// a signal during a render stops the renderer at once (m4, PV-234), not after its time limit
-	ctx, cancelCtx := context.WithCancel(context.Background())
+	parent := r.Ctx
+	if parent == nil {
+		parent = context.Background()
+	}
+	ctx, cancelCtx := context.WithCancel(parent)
 	defer cancelCtx()
 	go func() {
 		select {

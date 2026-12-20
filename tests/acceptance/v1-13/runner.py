@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""V1-13 black-box acceptance suite for workspace-preview@v2 (the offline journeys J-PV-01 to J-PV-23 of journeys.md).
+"""V1-13 black-box acceptance suite for workspace-preview@v3 (the offline journeys J-PV-01 to J-PV-23 of journeys.md).
 
 Usage:
   tests/acceptance/v1-13/run.sh --aibox-preview PATH --aibox-tex PATH --aibox-copy PATH --aibox-pdf-server PATH --evidence DIR
@@ -179,7 +179,7 @@ def main(argv) -> int:
         code = 2
     finally:
         summary["finished"] = rc.now()
-        rc.write_summary(evidence, summary, [canary], "V1-13 offline acceptance (workspace-preview@v2)")
+        rc.write_summary(evidence, summary, [canary], "V1-13 offline acceptance (workspace-preview@v3)")
     if code != 2:
         print((evidence / "summary.txt").read_text(), file=sys.stderr)
     return code

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build and push the preview sidecar image without a container engine (workspace-preview@v2 previewSite.image.test, PV-007).
+"""Build and push the preview sidecar image without a container engine (workspace-preview@v3 previewSite.image.test, PV-007).
 
 The gate image holds no container engine (a nested one is refused by the host), so the gate builds the image itself. The
 Containerfile stays the source of truth: this script reads it, accepts only the instructions of a `FROM scratch` image

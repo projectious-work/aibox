@@ -1,4 +1,4 @@
-// Command aibox-tex builds, watches and previews the LaTeX documents of a project (workspace-preview@v2).
+// Command aibox-tex builds, watches and previews the LaTeX documents of a project (workspace-preview@v3).
 package main
 
 import (
@@ -144,6 +144,7 @@ func run(argv []string) int {
 	r.Timeout = time.Duration(o.timeout) * time.Second
 	// SIGTERM, SIGHUP and SIGINT stop the engine tree (PV-234); a build then exits 143, 129 or 130, a watch 0.
 	procctl.SetSubreaper()
+	procctl.MarkBaseline()
 	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()
 	sigc := make(chan os.Signal, 1)

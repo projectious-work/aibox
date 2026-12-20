@@ -1,4 +1,4 @@
-// Package previewcopy implements aibox-copy (workspace-preview@v2 PV-092 to PV-094): standard input to the
+// Package previewcopy implements aibox-copy (workspace-preview@v3 PV-092 to PV-094): standard input to the
 // clipboard of the machine that holds the terminal, through the tmux buffer or one OSC 52 write, never through a
 // desktop clipboard program and never with a network connection.
 package previewcopy

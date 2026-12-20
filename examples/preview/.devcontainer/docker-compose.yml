@@ -1,5 +1,5 @@
 # The workspace service builds from the Dockerfile. The service latex-preview is the recipe compose-loopback of
-# workspace-preview@v2 with the test-registry image: read-only, user 65532, no capability, the cache directory
+# workspace-preview@v3 with the test-registry image: read-only, user 65532, no capability, the cache directory
 # mounted read-only, published on 127.0.0.1:8765 only. The digest below is the placeholder of the recipe fixtures;
 # the digest of the image that the gate builds and pushes is the item preview-sidecar-image of the Feature's pins.json, and the host
 # journey J-PV-36 writes it here when it starts the example.

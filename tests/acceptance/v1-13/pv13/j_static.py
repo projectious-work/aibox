@@ -16,7 +16,7 @@ from .j_latex import jres
 from .j_vim_yazi import find_assets
 from .lib import FEATURE_SRC, Box, MissingInput, PLUGIN_ENV, T, exe_of, journey, pv, run, sha256_file, write
 
-SPEC = "spec/workspace-preview/v2"
+SPEC = "spec/workspace-preview/v3"
 
 
 def sh(t: T, argv: list[str], timeout: float = 600, extra: dict | None = None):
@@ -325,7 +325,7 @@ def j22(t: T) -> None:
         m = re.search(r"""["']?id["']?\s*:\s*["']V1-13["'].*?(?=["']?id["']?\s*:\s*["']V1-\d+["']|\Z)""", rm, re.S)     # flow style ({"id":"V1-13",...}) or block style
         if t.check(m is not None, "V1-13 exists in roadmap.yaml", reqs="PV-222"):
             blk = m.group(0)
-            t.check("workspace-preview@v2" in blk, "V1-13 names workspace-preview@v2 in specs", reqs="PV-222")
+            t.check("workspace-preview@v3" in blk, "V1-13 names workspace-preview@v3 in specs", reqs="PV-222")
             dm = re.search(r"""["']V1-13["']\s*:\s*\{\s*["']run["']\s*:\s*["']([^"']+)["']""", rm)      # the demos are a map of the roadmap, apart from the phase list
             t.check(dm is not None and dm.group(1) == I["demo"]["cli"], "and the demo path of demo.cli (the demo entry of V1-13)", reqs="PV-222", actual=(I["demo"]["cli"], dm.group(1) if dm else None))
         g = run(["git", "diff", "--stat", "origin/main", "--", "roadmap.yaml"], env={"PATH": "/usr/bin:/bin", "HOME": "/tmp"}, cwd=repo)
@@ -334,7 +334,7 @@ def j22(t: T) -> None:
         else:
             d = run(["git", "diff", "-U0", "origin/main", "--", "roadmap.yaml"], env={"PATH": "/usr/bin:/bin", "HOME": "/tmp"}, cwd=repo).out
             changed = [ln for ln in d.splitlines() if ln[:1] in "+-" and not ln.startswith(("+++", "---"))]
-            ok = all(re.search(r"workspace-preview@v2|examples/preview|examples/customized|specs|^[+-]\s*-\s*workspace", ln) for ln in changed)
+            ok = all(re.search(r"workspace-preview@v3|examples/preview|examples/customized|specs|^[+-]\s*-\s*workspace", ln) for ln in changed)
             t.check(ok, "no field of V1-13 other than specs and the demo path differs from main", reqs="PV-222", actual=changed[:6])
     with t.case("examples"):
         ex = repo / "examples" / "preview"

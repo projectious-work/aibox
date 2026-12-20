@@ -1,4 +1,4 @@
--- aibox-preview.yazi: the one previewer of every helper-routed format (workspace-preview@v2 PV-032, PV-040,
+-- aibox-preview.yazi: the one previewer of every helper-routed format (workspace-preview@v3 PV-032, PV-040,
 -- PV-041, PV-061). peek calls `aibox-preview render FILE --width W --height H --page P --format json` as an
 -- argument vector (no shell, no string composition) and shows the text, the card or the image. A non-zero exit,
 -- unparseable output, a crash or a timeout of the helper shows the one-line card `preview failed`.

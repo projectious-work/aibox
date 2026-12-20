@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Write the six documentation pages of workspace-preview@v2 (interfaces.json docs.pages).
+"""Write the six documentation pages of workspace-preview@v3 (interfaces.json docs.pages).
 
 The tables and snippets come from the embedded contract (internal/preview/data/contract.json) and the fixtures of the
 specification; the prose is in this file. Usage: gen-preview-docs.py [write|check]
@@ -9,7 +9,7 @@ import pathlib
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-SPEC = ROOT / "spec/workspace-preview/v2"
+SPEC = ROOT / "spec/workspace-preview/v3"
 OUT = ROOT / "docs-site/content/docs/workspace"
 C = json.loads((ROOT / "internal/preview/data/contract.json").read_text())
 I = json.loads((SPEC / "interfaces.json").read_text())

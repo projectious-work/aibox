@@ -1,4 +1,4 @@
-" aibox default vim configuration (workspace/preview, workspace-preview@v2 PV-090 to PV-098).
+" aibox default vim configuration (workspace/preview, workspace-preview@v3 PV-090 to PV-098).
 " Sourced from /etc/vim/vimrc.local by a managed block; a user ~/.vimrc is read afterwards and wins.
 set nocompatible
 let mapleader=" "

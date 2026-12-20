@@ -170,7 +170,10 @@ def git_safety(t: T, reqs=("PV-231", "PV-079", "PV-060")) -> None:
             p = popen([exe, "git-status", "--short", "--with-branch", "--color", "--ignored", "--all-untracked", "."], env=clean_env(home), cwd=repo)
             rc, out, err, _ = finish(p, 60)
             t.check(not marker.exists(), f"({name}) git-status runs no program of the repository", reqs=list(reqs), actual=f"marker {marker.name} exists")
-            t.check(rc == 5 and out == b"" and err.rstrip().endswith(b")"), f"({name}) git-status refuses with exit 5, nothing on standard output and one line ending with the refusal id", reqs=list(reqs), actual=(rc, out[:80], err[:200]))
+            if name == "fsmonitor":   # version 3: core.fsmonitor may stand in the configuration, the command line of the helper overrides it
+                t.check(rc == 0 and b"?? " not in err and err == b"", "(fsmonitor) git-status shows the status and starts nothing (the override wins)", reqs=list(reqs), actual=(rc, out[:80], err[:200]))
+            else:
+                t.check(rc == 5 and out == b"" and err.rstrip().endswith(b")"), f"({name}) git-status refuses with exit 5, nothing on standard output and one line ending with the refusal id", reqs=list(reqs), actual=(rc, out[:80], err[:200]))
             # the same through render of the directory (the tree reads no git)
             p = popen([exe, "render", str(repo), "--format", "json"], env=clean_env(home), cwd=root)
             finish(p, 60)
@@ -752,16 +755,24 @@ def preview_edges(t: T, reqs=("PV-033", "PV-041", "PV-056", "PV-059", "PV-111", 
                              capture_output=True, text=True, timeout=30, env={"PATH": "/usr/bin:/bin"})
         t.check(ctl.returncode == 0 and "STARTED" in ctl.stdout, "control: with a hard limit that allows it the renderer starts", reqs=list(reqs), actual=(ctl.returncode, ctl.stdout, ctl.stderr[:200]))
 
-    with t.case("m4: SIGTERM of watch while a renderer runs"):
+    with t.case("m4: SIGTERM and SIGHUP of watch while a renderer runs"):
+        # the renderer of a PDF is `mutool` (watchFormats); the test proves that it STARTED (its pid file) before it signals
         (ws / "w.pdf").write_bytes(b"%PDF-1.4\n%%EOF\n")
-        sh(fakes / "pdftoppm", "exec sleep 30\n")
         sh(fakes / "timg", "exit 0\n")
-        env = clean_env(home)
-        p = popen(in_namespace([exe, "watch", str(ws / "w.pdf")], fakes, env), env=env, cwd=ws)
-        time.sleep(2.0)
-        p.send_signal(signal.SIGTERM)
-        rc, out, err, secs = finish(p, 30)
-        t.check(rc is not None and secs < 4, "watch ends within 4 s of SIGTERM although a renderer is running", reqs=list(reqs), actual=(rc, round(secs, 1), err[:200]))
+        for sig in (signal.SIGTERM, signal.SIGHUP):
+            mpid = base / "mutool.pid"
+            mpid.unlink(missing_ok=True)
+            sh(fakes / "mutool", f"echo $$ > {mpid}\nexec sleep 30\n")
+            env = clean_env(home)
+            p = popen(in_namespace([exe, "watch", str(ws / "w.pdf")], fakes, env), env=env, cwd=ws)
+            tool = read_pid(mpid, 10)
+            t.check(tool is not None, f"the renderer (mutool) of the watch started ({sig.name})", reqs=list(reqs), actual="no pid file: the watch never ran its renderer, the test proves nothing")
+            p.send_signal(sig)
+            rc, out, err, secs = finish(p, 30)
+            t.check(rc == 0 and secs < 4, f"watch ends with 0 within 4 s of {sig.name} although the renderer runs", reqs=list(reqs), actual=(rc, round(secs, 1), err[:200]))
+            t.check(tool is not None and dead_within([tool], 3), f"the renderer is stopped, not left to its time limit ({sig.name})", reqs=list(reqs), actual=tool)
+            left = list((home / ".cache" / "aibox" / "preview" / "tmp").glob("watch-*")) if (home / ".cache/aibox/preview/tmp").exists() else []
+            t.eq([x.name for x in left], [], f"the directory tmp/watch-<pid> is removed ({sig.name})", reqs=list(reqs))
 
 
 # ------------------------------------------------------------------------------------------------------ aibox-pdf-server: M11, M12, m5
@@ -877,3 +888,13 @@ HOOKS: dict[str, list] = {
     "J-PV-05": [preview_edges],
     "J-PV-15": [tex_descendants, tex_edges],
 }
+
+
+# the permanent tests of round 2 (pv13/round2.py) hook into the same journeys
+def _merge_round2() -> None:
+    from . import round2
+    for jid, hooks in round2.HOOKS.items():
+        HOOKS.setdefault(jid, []).extend(hooks)
+
+
+_merge_round2()

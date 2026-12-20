@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Write internal/preview/data/contract.json: the machine-readable part of spec/workspace-preview/v2/interfaces.json
+"""Write internal/preview/data/contract.json: the machine-readable part of spec/workspace-preview/v3/interfaces.json
 that the executables of the Feature workspace/preview embed. A Go test checks that the file equals this projection."""
 import json, sys
 from pathlib import Path
@@ -10,7 +10,7 @@ KEEP = ["classification", "limits", "sqliteSchemaQuery", "formatMatrixVersion", 
 
 
 def projection():
-    d = json.loads((REPO / "spec/workspace-preview/v2/interfaces.json").read_text())
+    d = json.loads((REPO / "spec/workspace-preview/v3/interfaces.json").read_text())
     out = {k: d[k] for k in KEEP}
     # Two prose notes name a test seam. They are dropped from the embedded copy so that a release executable holds no
     # test-seam name (the gate greps for it); no code reads them.

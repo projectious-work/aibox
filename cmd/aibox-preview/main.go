@@ -1,5 +1,5 @@
 // Command aibox-preview is the safe renderer, the standalone viewer and the helper of the Yazi preview plugin of
-// the Feature workspace/preview (workspace-preview@v2 PV-030 to PV-079, PV-110 to PV-113). It starts every
+// the Feature workspace/preview (workspace-preview@v3 PV-030 to PV-079, PV-110 to PV-113). It starts every
 // renderer by execve with an argument vector under a scrubbed environment, resource limits and a socket filter,
 // writes only below its cache root and opens no network connection.
 package main
@@ -90,8 +90,16 @@ func run(argv []string, stdout, stderr io.Writer) int {
 	case "cache":
 		return doCache(r, args[1:], stdout, stderr)
 	case "view":
+		// the temporary directory of a view is removed on SIGTERM, SIGHUP and SIGINT too, and the pager is stopped (F3)
+		stop, sig := watchSignals(r)
+		defer stop()
 		err = r.View(args[1:], stdout, stderr)
+		if n := sig(); n != 0 {
+			return 128 + n
+		}
 	case "watch":
+		stop, _ := watchSignals(r) // a signal ends the watch with 0 (PV-112); Watch removes its directory
+		defer stop()
 		err = r.Watch(args[1:], stdout, stderr)
 	case "edit":
 		err = r.Edit(args[1:])
@@ -109,6 +117,7 @@ func run(argv []string, stdout, stderr io.Writer) int {
 // this process the subreaper of every orphaned descendant of its children.
 func watchSignals(r *preview.Runner) (stop func(), got func() int) {
 	procctl.SetSubreaper()
+	procctl.MarkBaseline()
 	ctx, cancel := context.WithCancel(context.Background())
 	r.Ctx = ctx
 	ch := make(chan os.Signal, 1)

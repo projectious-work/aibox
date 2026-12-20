@@ -1,5 +1,5 @@
 #!/usr/bin/env sh
-# V1-13 offline acceptance suite (workspace-preview@v2, journeys J-PV-01 to J-PV-23).
+# V1-13 offline acceptance suite (workspace-preview@v3, journeys J-PV-01 to J-PV-23).
 #   run.sh --aibox-preview PATH --aibox-tex PATH --aibox-copy PATH --aibox-pdf-server PATH --evidence DIR
 #          [--journey ID ...] [--jobs N] [--aibox PATH ... (J-PV-23)] [--vim PATH] [--lua PATH] [--strace PATH] [--list]
 # Exit 0: every selected journey passed; 1: a journey failed (a missing input fails the journey and is named "missing input: ...");

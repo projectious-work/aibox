@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Hostile proofs of the security checks of the V1-13 suite (workspace-preview@v2).
+"""Hostile proofs of the security checks of the V1-13 suite (workspace-preview@v3).
 
 A security check proves nothing until it is seen to fail against a product that lacks the protection. This script builds the unmodified
 sources (the control: every selected journey must pass) and then, per mutant, a copy of the sources with ONE protection removed on purpose,
@@ -26,6 +26,7 @@ HERE = Path(__file__).resolve().parent
 SUITE = HERE.parent
 
 # id, [(file, old, new)], journeys, [words of the expected failed check (any one)], what is removed
+G = "internal/preview/gitsafe.go"
 MUTANTS = [
     ("S1-seccomp-filter-not-installed", [("internal/preview/seccomp_linux.go",
         "\tif _, _, e := syscall.RawSyscall(syscall.SYS_PRCTL, 22, 2, uintptr(unsafe.Pointer(&fp))); e != 0 {",
@@ -129,6 +130,23 @@ MUTANTS = [
         ["J-PV-15"], ["replaced by rename"], "A18: atomic write of the state file and the manifest"),
     ("R-A19-edit-without-real-path", [("internal/preview/viewers.go", "real, err := filepath.EvalSymlinks(args[0])\n\tif err != nil {", "real, err := args[0], error(nil)\n\tif err != nil {")],
         ["J-PV-10"], ["real directory and the real path"], "A19: the real path in edit"),
+    # round 2 (reviews/v113-verify-r2.md): the seven mutants that survived, and the protections of the new findings
+    ("R2-X2-git-caller-env", [(G, "cmd.Env = gitEnv(r.Getenv, d, r.pathList())", "cmd.Env = append(os.Environ(), gitEnv(r.Getenv, d, r.pathList())...)")],
+        ["J-PV-08"], ["named by the environment"], "git without the caller's environment (GIT_CONFIG_COUNT would win over -c)"),
+    ("R2-X3-git-no-timeout", [(G, "procctl.Limit{Timeout: gitTimeout, KillAfter", "procctl.Limit{KillAfter")],
+        ["J-PV-08"], ["5 s limit", "git process is gone"], "the 5 second limit of the git child"),
+    ("R2-X4-git-output-raw", [(G, "_, _ = io.WriteString(stdout, Sanitize(cw.buf.Bytes(), class))", "_ = class\n\t_, _ = stdout.Write(cw.buf.Bytes())")],
+        ["J-PV-08"], ["escape, bell", "only SGR"], "the sanitizer of the output of git"),
+    ("R2-X5-watch-ignores-signal-in-render", [("internal/preview/viewers.go", "\tr.Ctx = ctx\n", "\tr.Ctx = nil\n")],
+        ["J-PV-06"], ["watch ends", "renderer is stopped", "m4"], "the signal context of a render inside watch"),
+    ("R2-X8-pdf-size-unbounded", [("internal/tex/run.go", "ReadRegular(r.abs(p.StagePDF), maxPDFBytes)", "ReadRegular(r.abs(p.StagePDF), 1<<40)")],
+        ["J-PV-15"], ["not published", "bound is 512"], "the size bound of the stage PDF"),
+    ("R2-X11-pixel-head-4096", [("internal/preview/imagesize.go", "const PixelHeadBytes = 262144", "const PixelHeadBytes = 4096")],
+        ["J-PV-05"], ["EXIF", "APP1"], "the 256 KiB head that the pixel size is read from"),
+    ("R2-X14-render-ignores-sighup", [("cmd/aibox-preview/main.go", "signal.Notify(ch, syscall.SIGTERM, syscall.SIGHUP, syscall.SIGINT)", "signal.Notify(ch, syscall.SIGTERM, syscall.SIGINT)")],
+        ["J-PV-06"], ["SIGHUP"], "SIGHUP handling of render"),
+    ("R2-F3-view-no-signal-handling", [("cmd/aibox-preview/main.go", "\t\tstop, sig := watchSignals(r)\n\t\tdefer stop()\n\t\terr = r.View(", "\t\tvar sig = func() int { return 0 }\n\t\terr = r.View(")],
+        ["J-PV-06"], ["view"], "the signal handling of view (temporary directory, renderer, pager)"),
 ]
 
 

@@ -5,7 +5,7 @@
 # Needs docker, git, python3, curl and script(1) on the host; installs Go 1.27.0 (SHA-256 pinned here,
 # verified) into a temporary directory to build the host aibox from this checkout.
 # Writes ABS_DIR/host-run.json (journey results and counts), ABS_DIR/J-PV-30.json to
-# J-PV-38.json (the host-evidence schema of workspace-preview@v2), ABS_DIR/tool-versions.txt and ABS_DIR/summary.txt.
+# J-PV-38.json (the host-evidence schema of workspace-preview@v3), ABS_DIR/tool-versions.txt and ABS_DIR/summary.txt.
 # The Dev Container CLI 0.89.0 and Node.js are installed by scripts/verify-v1-13-host.py from the
 # vendored, checksum-verified archive and a checksum-verified download.
 set -Eeuo pipefail
