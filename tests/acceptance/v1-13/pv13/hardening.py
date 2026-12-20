@@ -35,11 +35,16 @@ def release_bin(t: T, name: str) -> str:
         raise MissingInput("go", "the release build of the product needs the Go toolchain (gate image)")
     out = t.tmp("release") / name
     env = {**os.environ, "CGO_ENABLED": "0"}
-    p = subprocess.run([go, "build", "-trimpath", "-o", str(out), f"./cmd/{name}"], cwd=str(t.tools.repo), env=env, capture_output=True, text=True, timeout=600)
+    p = subprocess.run([go, "build", "-trimpath", "-o", str(out), f"./cmd/{name}"], cwd=release_src(t), env=env, capture_output=True, text=True, timeout=600)
     if p.returncode != 0:
         raise MissingInput(f"release build of {name}", p.stderr[-300:])
     RELEASE[name] = str(out)
     return str(out)
+
+
+def release_src(t: T) -> str:
+    """The sources of the release build: the tree under test, or (mutation runs, mutants/run_mutants.py) the mutated copy."""
+    return os.environ.get("PV_V113_RELEASE_SRC") or str(t.tools.repo)
 
 
 def has_no_seam(path: str) -> bool:
@@ -234,6 +239,18 @@ def tmux_edit(t: T, reqs=("PV-076", "PV-050", "PV-060")) -> None:
         t.check(not (w / "PWNED").exists(), "aibox-preview edit runs no command named by the directory", reqs=list(reqs))
         cwd = (w / "vimcwd").read_text().strip() if (w / "vimcwd").exists() else None
         t.eq(cwd, str(d), "the popup opens in the directory of the file (the name is not interpreted)", reqs=list(reqs))
+        # a link: the popup opens in the directory of the real file and edits the real path (PV-076)
+        (w / "vimcwd").unlink(missing_ok=True)
+        sh(w / "bin" / "vim", f'echo "$PWD" > {w}/vimcwd\necho "$@" > {w}/vimargs\nsleep 1\n')
+        real_dir = w / "real"
+        real_dir.mkdir()
+        (real_dir / "target.txt").write_text("x\n")
+        link_dir = w / "links"
+        link_dir.mkdir()
+        (link_dir / "l.txt").symlink_to(real_dir / "target.txt")
+        with_client(f"cd '{link_dir}' && {exe} edit l.txt")
+        t.eq(((w / "vimcwd").read_text().strip() if (w / "vimcwd").exists() else None, (w / "vimargs").read_text().strip() if (w / "vimargs").exists() else None),
+             (str(real_dir), str(real_dir / "target.txt")), "edit of a link opens the real directory and the real path", reqs=list(reqs))
 
 
 # ------------------------------------------------------------------------------------------------------ B1 in real Yazi (PV-231, PV-032)
@@ -489,6 +506,30 @@ def tex_edges(t: T, reqs=("PV-124", "PV-125", "PV-127", "PV-128", "PV-131", "PV-
         rc, out, err, secs = finish(popen([exe, "build", "--project", str(box.ws), "--format", "json"], env=env, cwd=box.ws), 60)
         t.check(all(v.read_text() == "VICTIM\n" for v in victims.values()), "no file outside the project is changed by the build", reqs=list(reqs), actual={k: v.read_text() for k, v in victims.items()})
 
+    with t.case("A2, A18, A14: atomic publication, atomic state files, private directories"):
+        box, bin_, env = tex_box_release(t, "a2")
+        sh(bin_ / "latexmk", ENGINE % PDF)
+        os.umask(0o022)
+        finish(popen([exe, "build", "--project", str(box.ws), "--format", "json"], env=env, cwd=box.ws), 60)
+        cache = box.ws / ".latex-cache"
+        watched = [cache / "a" / "a.pdf", cache / "state" / "a.json", cache / "preview" / "documents.json", cache / "logs" / "a.build.log"]
+        before = {p: p.stat().st_ino for p in watched}
+        finish(popen([exe, "build", "--project", str(box.ws), "--format", "json"], env=env, cwd=box.ws), 60)
+        after = {p: p.stat().st_ino for p in watched}
+        t.check(all(before[p] != after[p] for p in watched), "the PDF, the state, the manifest and the log are replaced by rename, not rewritten in place", reqs=list(reqs), actual={p.name: (before[p], after[p]) for p in watched})
+        modes = {d: stat.S_IMODE((cache / d).stat().st_mode) for d in ("logs", "state", "texmf-var", "texmf-config")}
+        t.check(all(m == 0o700 for m in modes.values()), "logs, state, texmf-var and texmf-config are mode 0700", reqs=list(reqs), actual={k: oct(v) for k, v in modes.items()})
+
+    with t.case("A3: an engine that exits 0 and leaves something that is not a PDF"):
+        box, bin_, env = tex_box_release(t, "a3")
+        sh(bin_ / "latexmk", ENGINE % PDF)
+        finish(popen([exe, "build", "--project", str(box.ws), "--format", "json"], env=env, cwd=box.ws), 60)
+        good = (box.ws / ".latex-cache/a/a.pdf").read_bytes()
+        sh(bin_ / "latexmk", ENGINE % "echo 'not a pdf' > \"$o/a.pdf\"")
+        rc, out, err, _ = finish(popen([exe, "build", "--project", str(box.ws), "--format", "json"], env=env, cwd=box.ws), 60)
+        t.check((box.ws / ".latex-cache/a/a.pdf").read_bytes() == good, "the last good PDF stays published", reqs=list(reqs), actual=(box.ws / ".latex-cache/a/a.pdf").read_bytes()[:40])
+        t.check(rc not in (None, 0), "the build does not report success", reqs=list(reqs), actual=(rc, out[:200]))
+
     with t.case("M7: clean --project X with AIBOX_WORKSPACE naming another project"):
         a, abin, aenv = tex_box_release(t, "m7a")
         b, bbin, benv = tex_box_release(t, "m7b")
@@ -635,6 +676,31 @@ def preview_edges(t: T, reqs=("PV-033", "PV-041", "PV-056", "PV-059", "PV-111", 
         rc, out, err, secs = run_ns(["view", str(fifo)], limit=15)
         t.check(rc == 4 and secs < 5, "view of a FIFO ends at once with exit 4 (it is not opened)", reqs=list(reqs), actual=(rc, round(secs, 1), err[:100]))
 
+    with t.case("M11: view prints no raw control byte on any of its paths"):
+        osc = b"\x1b]52;c;QUFB\x07"
+        (ws / "esc.txt").write_bytes(b"line one " + osc + b"\x1b[2J\x9b31m end\n")
+        (ws / "esc.md").write_text("# t\n")
+        (ws / ("n\x1b]52;c;QQ\x07.bin")).write_bytes(bytes(range(0, 255)) * 8)
+        sh(fakes / "glow", "printf '\\033]52;c;QQ\\007\\033[31mred\\033[0m\\n'\n")
+        (ws / ("i\x1b]52;c;QQ\x07.png")).write_bytes(png(10, 10))
+        sh(fakes / "chafa", "exit 1\n")
+        for fname, what, mode in (("esc.txt", "text head", []), ("esc.md", "renderer output", []), ("i\x1b]52;c;QQ\x07.png", "card of an image", ["image"])):
+            rc, out, err, _ = run_ns(["view", *mode, str(ws / fname)])
+            raw = out + err
+            t.check(b"\x1b]" not in raw and b"\x07" not in raw and b"\x9b" not in raw and b"\x1b[2J" not in raw, f"view ({what}): no operating-system command, bell or cursor sequence reaches the terminal", reqs=list(reqs), actual=raw[:200])
+            t.check(len(raw) > 0, f"view ({what}) printed something", reqs=list(reqs))
+
+    with t.case("A10: a renderer that never stops writing is killed at the output cap"):
+        sh(fakes / "glow", "exec yes 'xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx'\n")
+        t0 = time.monotonic()
+        rc, out, err, secs = run_ns(["render", str(ws / "a.md"), "--format", "json"], limit=40)
+        t.check(rc is not None and secs < 6, "the render ends within 6 s (not at the 10 s time limit)", reqs=list(reqs), actual=(rc, round(secs, 1)))
+        try:
+            ids = [f.get("id") for f in _json.loads(out).get("findings", [])]
+        except ValueError:
+            ids = []
+        t.check("output_truncated" in ids or "tool_failed" in ids, "the result names the cap", reqs=list(reqs), actual=ids)
+
     with t.case("m4: SIGTERM of watch while a renderer runs"):
         (ws / "w.pdf").write_bytes(b"%PDF-1.4\n%%EOF\n")
         sh(fakes / "pdftoppm", "exec sleep 30\n")
@@ -728,11 +794,34 @@ def server_edges(t: T, reqs=("PV-179", "PV-185", "PV-186", "PV-175", "PV-176")) 
         t.tools.aibox_pdf_server = saved
 
 
+# ------------------------------------------------------------------------------------------------------ A1: the sandbox thread (PV-054)
+
+def sandbox_thread(t: T, reqs=("PV-054", "PV-051")) -> None:
+    """no_new_privs and the seccomp filter belong to the OS thread that installs them and survive execve only from that thread: sandbox-exec
+    keeps its goroutine on one thread from the prctl to the exec. The loss of that lock fails rarely and by chance, so besides 120 runs that
+    must all show the filter, the source of the executable under test is read: runtime.LockOSThread() must come before the installation."""
+    import re as _re
+    exe = release_bin(t, "aibox-preview")
+    src = (Path(release_src(t)) / "cmd" / "aibox-preview" / "main.go").read_text()
+    m = _re.search(r"func sandboxExec\(.*?\n}\n", src, _re.S)
+    body = m.group(0) if m else ""
+    with t.case("A1: sandbox-exec"):
+        lock, install = body.find("runtime.LockOSThread()"), body.find("InstallSocketFilter()")
+        t.check(0 <= lock < install, "runtime.LockOSThread() comes before the filter is installed in sandboxExec", reqs=list(reqs), actual=(lock, install))
+        probe = "import socket,sys\ntry:\n    socket.socket(socket.AF_INET, socket.SOCK_STREAM)\nexcept OSError:\n    sys.exit(0)\nsys.exit(7)\n"
+        py = shutil.which("python3") or "/usr/bin/python3"
+        bad = 0
+        for _ in range(120):
+            p = subprocess.run([exe, "sandbox-exec", "--", py, "-c", probe], capture_output=True, timeout=30, env={"PATH": "/usr/bin:/bin"})
+            bad += p.returncode != 0
+        t.check(bad == 0, "in 120 of 120 runs the renderer starts under the socket filter", reqs=list(reqs), actual=bad)
+
+
 HOOKS: dict[str, list] = {
     "J-PV-08": [git_safety],
     "J-PV-10": [tmux_edit],
     "J-PV-09": [yazi_hover],
-    "J-PV-06": [preview_descendants],
+    "J-PV-06": [preview_descendants, sandbox_thread],
     "J-PV-18": [server_edges],
     "J-PV-05": [preview_edges],
     "J-PV-15": [tex_descendants, tex_edges],
