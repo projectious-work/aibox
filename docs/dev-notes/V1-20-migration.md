@@ -100,6 +100,10 @@ Waiting for the merge of V1-16 (nothing of this exists here, nothing was started
 - the guide topic `migration` (MG-120, `guidance@v3`) and the embedded knowledge store, and the `docs.mustMention` terms of the pages (OI-303);
 - the `doctor` entry of the help text (grammar g03).
 
+Open in this phase:
+
+- the operation record of a run that is killed stays in the state `executing`; `migrate` does not reconcile such records (the lifecycle service does this in `BeginMutation`, LC-354, for the records of its own environments). The journal of the plan is the authority for what happened and the next apply resumes from it; a decision is needed whether the next migrate call shall close the stale record (operation-core@v1 states no rule for a record without a lifecycle environment).
+
 Not done and not claimed:
 
 - no run with a real container engine, no host journey (J-MG-30 to J-MG-34), no network;
