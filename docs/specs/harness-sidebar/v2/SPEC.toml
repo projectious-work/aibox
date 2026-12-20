@@ -1,0 +1,13 @@
+# Frozen 2026-12-20 for roadmap phase V1-17 on the small-change path, after the first independent verification of the implementation
+# (reviews/v117-verify-r1.md) and the readings SD-11 to SD-14 of the test track. Decided by the integration owner under the owner's
+# delegated approval of 2026-12-04, not an answer of the owner, who may veto (overview.md, Approval; CHANGES.md).
+# Complete copy of harness-sidebar@v1 (frozen, tagged, never edited) with the changes listed in CHANGES.md.
+slug = "harness-sidebar"
+kind = "feature"
+basis = ["architecture@v1"]
+version = 2
+status = "frozen"
+supersedes = "harness-sidebar@v1"
+roadmap = ["V1-17"]
+issues = []
+decisions = []

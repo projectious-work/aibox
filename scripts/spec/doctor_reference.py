@@ -1,9 +1,9 @@
-"""Reference model of doctor@v2 (roadmap V1-16).
+"""Reference model of doctor@v3 (roadmap V1-16).
 
 A pure model of the closed finding registry, the read-only checks over a project tree plus injected facts,
 the message and remediation texts, the ordering, the `complete` flag and the exit class. It reads files only
 (no network, no child process, no write) and holds no product name. The goldens of
-docs/specs/doctor/v2/fixtures are produced by this module (scripts/spec/check-doctor-fixtures.py goldens).
+docs/specs/doctor/v3/fixtures are produced by this module (scripts/spec/check-doctor-fixtures.py goldens).
 """
 import json
 import re
@@ -94,7 +94,7 @@ REASONS = {
     "project.definition": {"missing": ("failed", "The definition file {d} does not exist."), "unreadable": ("failed", "The definition file {d} cannot be read."),
                            "malformed": ("failed", "The definition file {d} is not valid JSON with comments."), "not_object": ("failed", "The definition file {d} does not hold one object.")},
     "project.build-inputs": {"missing_dockerfile": ("failed", "The Dockerfile {d} does not exist."), "missing_compose": ("failed", "The Compose file {d} does not exist."),
-                             "missing_context": ("failed", "The build context {d} does not exist.")},
+                             "missing_context": ("failed", "The build context {d} does not exist or leaves the project.")},
     "project.legacy-v0": {"present": ("failed", "The v0 file {d} is present and is not read by aibox v1.")},
     "settings.resolve": {r: ("failed", "The settings cannot be resolved: " + r + " at {d}.") for r in
                          ["malformed", "unreadable", "missing_selected_file", "not_regular_file", "duplicate_key", "unknown_key", "unsupported_version", "null_value",
@@ -109,8 +109,8 @@ REASONS = {
                         "value_outside_enum": ("failed", "An option of {d} is outside its enum.")},
     "feature.dependencies": {"invalid_reference": ("failed", "A dependsOn entry of {d} is not a valid reference."), "local_missing": ("failed", "A local dependency of {d} does not exist."),
                              "cycle": ("failed", "The local dependencies of {d} form a cycle.")},
-    "feature.adaptation": {"catalog_enum_mismatch": ("failed", "The versions in lib/catalog.sh and in the manifest of {d} differ."), "default_not_listed": ("failed", "The default version of {d} is not in its version list."),
-                           "digest_missing": ("failed", "A version of {d} has no pinned digest for an architecture."), "digest_malformed": ("failed", "A pinned digest of {d} is not 64 hexadecimal digits or is the all-zero placeholder.")},
+    "feature.adaptation": {"catalog_enum_mismatch": ("failed", "The versions in lib/catalog.sh and in the manifest of {d} differ, or the manifest has no version enum."), "default_not_listed": ("failed", "The default version of {d} is not in its version list or differs from the default of lib/catalog.sh."),
+                           "digest_missing": ("failed", "A version of {d} has no pinned digest for an architecture, or lib/catalog.sh names no target."), "digest_malformed": ("failed", "A pinned digest of {d} is not 64 hexadecimal digits or is the all-zero placeholder.")},
     "feature.ownership": {"generated_header": ("failed", "The copy {d} still carries a generated-file header.")},
     "feature.lock": {"lock_missing": ("failed", "There is no lock file for the registry Features."), "lock_malformed": ("failed", "The lock file {d} is not valid."),
                      "entry_missing": ("failed", "The lock file has no entry for {d}."), "entry_stale": ("failed", "The lock file has an entry for {d} that no Feature selects."),
@@ -204,6 +204,34 @@ def subject(value):
     return value if SUBJECT_RE.match(value or "") else "<invalid>"
 
 
+CONTROL_RE = re.compile("[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u202a-\u202e\u2060-\u2064\u2066-\u2069\ufeff]")
+MAX_DEPTH = 10000
+
+
+def safe_path(path):
+    """DR-013: a path with a control or bidirectional character is replaced as a whole."""
+    return "<invalid>" if CONTROL_RE.search(path) else path
+
+
+def too_deep(text, limit=MAX_DEPTH):
+    """limits.nestingDepth: the one depth check that precedes every JSONC parse."""
+    depth = deepest = 0
+    in_s = esc = False
+    for c in text:
+        if in_s:
+            esc = (not esc and c == "\\")
+            if c == '"' and not esc:
+                in_s = False
+        elif c == '"':
+            in_s = True
+        elif c in "[{":
+            depth += 1
+            deepest = max(deepest, depth)
+        elif c in "]}":
+            depth -= 1
+    return deepest > limit
+
+
 def finding(code, status, reason, d="", source="probe:fs", path=None):
     if status == "passed":
         msg = GENERIC["passed"]
@@ -213,7 +241,7 @@ def finding(code, status, reason, d="", source="probe:fs", path=None):
         msg = "[%s] %s" % (reason, GENERIC[status][reason])
     f = {"code": code, "severity": SEVERITY[code], "status": status, "message": msg, "source": source}
     if path:
-        f["path"] = path
+        f["path"] = safe_path(path)
     f["observedAt"] = OBSERVED_AT
     f["remediation"] = remediation(code)
     return f
@@ -251,7 +279,10 @@ def read_definition(r):
         r.add(finding("project.definition", "failed", "unreadable", r.cfg, "probe:fs", r.cfg))
     else:
         try:
-            d = load_jsonc(p)
+            text = p.read_text()
+            if too_deep(text):
+                raise ValueError("nesting")
+            d = json.loads(strip_jsonc(text))
         except (ValueError, UnicodeDecodeError):
             r.add(finding("project.definition", "failed", "malformed", r.cfg, "layer:project", r.cfg))
             return
@@ -266,10 +297,21 @@ def check_build_inputs(r):
     d, base = r.defn, (r.root / r.cfg).parent
     bad = []
     b = d.get("build") or {}
-    if isinstance(b, dict) and "dockerfile" in b and not (base / b["dockerfile"]).is_file():
-        bad.append(("missing_dockerfile", b["dockerfile"], ".build.dockerfile"))
-    if isinstance(b, dict) and "context" in b and not (base / b["context"]).is_dir():
-        bad.append(("missing_context", b["context"], ".build.context"))
+    b = b if isinstance(b, dict) else {}
+    # DR-070: the members of the legacy top level, dockerFile and context, are examined like build.dockerfile and build.context
+    for member, value, ptr in (("dockerfile", b.get("dockerfile"), ".build.dockerfile"), ("dockerfile", d.get("dockerFile"), ".dockerFile")):
+        if isinstance(value, str) and not (base / value).is_file():
+            bad.append(("missing_dockerfile", value, ptr))
+    for value, ptr in ((b.get("context"), ".build.context"), (d.get("context"), ".context")):
+        if isinstance(value, str):
+            q = (base / value).resolve()
+            inside = True
+            try:
+                q.relative_to(r.root.resolve())
+            except ValueError:
+                inside = False
+            if not q.is_dir() or not inside:
+                bad.append(("missing_context", value, ptr))
     dc = d.get("dockerComposeFile")
     for f in ([dc] if isinstance(dc, str) else dc or []):
         if not (base / f).is_file():
@@ -352,6 +394,11 @@ def local_dir(r, ref):
     return p
 
 
+def dotted(ref):
+    """DR-072: a reference with a `.` or `..` path segment is not valid."""
+    return any(seg in (".", "..") for seg in ref.split("@")[0].split(":")[0].split("/"))
+
+
 def check_references(r):
     bad = []
     for ref, _ in feature_refs(r):
@@ -361,7 +408,7 @@ def check_references(r):
                 bad.append(("local_escape", ref))
             elif not p.is_dir():
                 bad.append(("local_missing", ref))
-        elif not OCI.match(ref):
+        elif not OCI.match(ref) or dotted(ref):
             bad.append(("invalid_reference", ref))
     if not bad:
         r.passed("feature.reference", "layer:project", r.cfg)
@@ -384,7 +431,10 @@ def manifest_of(p):
     if not m.is_file():
         return None, "manifest_missing"
     try:
-        d = json.loads(m.read_text())
+        text = m.read_text()
+        if too_deep(text):
+            return None, "manifest_invalid"
+        d = json.loads(strip_jsonc(text))
     except ValueError:
         return None, "manifest_invalid"
     if not isinstance(d, dict) or not isinstance(d.get("id"), str) or not isinstance(d.get("version"), str) or not isinstance(d.get("options", {}), dict):
@@ -464,10 +514,11 @@ def check_dependencies(r):
     if not lf:
         r.skip("feature.dependencies", "not_applicable")
         return
-    graph, bad = {}, []
+    graph, bad, unexamined = {}, [], 0
     for ref, p, _ in lf:
         d, why = manifest_of(p)
         if why:
+            unexamined += 1
             continue
         deps = d.get("dependsOn") or {}
         graph[ref] = []
@@ -478,16 +529,42 @@ def check_dependencies(r):
                     bad.append(("local_missing", ref))
                 else:
                     graph[ref].append(dep)
-            elif not OCI.match(dep):
+            elif not OCI.match(dep) or dotted(dep):
                 bad.append(("invalid_reference", ref))
 
-    def cyclic(n, seen):
-        if n in seen:
-            return True
-        return any(cyclic(m, seen | {n}) for m in graph.get(n, []))
+    # DR-044: a three-colour depth-first search visits each Feature once; a Feature is reported where it reaches a cycle
+    state, reaches = {}, {}
+
+    def visit(n):
+        stack = [(n, iter(graph.get(n, [])))]
+        state[n] = 1
+        reaches[n] = False
+        while stack:
+            node, it = stack[-1]
+            for m in it:
+                if state.get(m) == 1:
+                    reaches[node] = True
+                elif m not in state:
+                    state[m] = 1
+                    reaches[m] = False
+                    stack.append((m, iter(graph.get(m, []))))
+                    break
+                elif reaches[m]:
+                    reaches[node] = True
+            else:
+                state[node] = 2
+                stack.pop()
+                if stack and reaches[node]:
+                    reaches[stack[-1][0]] = True
     for n in sorted(graph):
-        if cyclic(n, frozenset()):
+        if n not in state:
+            visit(n)
+    for n in sorted(graph):
+        if reaches.get(n):
             bad.append(("cycle", n))
+    if not bad and unexamined:
+        r.skip("feature.dependencies", "prerequisite_failed")
+        return
     if not bad:
         r.passed("feature.dependencies", "layer:project", r.cfg)
     for reason, ref in sorted(set(bad), key=lambda x: (x[1], x[0])):
@@ -508,24 +585,28 @@ def check_adaptation(r):
         r.skip("feature.adaptation", "not_applicable")
         r.skip("feature.ownership", "not_applicable")
         return
-    bad, own = [], []
+    bad, own, unexamined = [], [], 0
     for ref, p, _ in lf:
         d, why = manifest_of(p)
         v = catalog_vars(p)
         if why or v is None:
+            unexamined += 1
             continue
         versions = v.get("AIBOX_FEATURE_VERSIONS", "").split()
-        enum = (d.get("options", {}).get("version") or {}).get("enum")
-        if enum is not None and sorted(enum) != sorted(versions):
+        vopt = (d.get("options", {}).get("version") or {})
+        enum = vopt.get("enum")
+        # DR-073: the manifest holds the option `version` with an enum equal to the versions of lib/catalog.sh
+        if enum is None or sorted(enum) != sorted(versions):
             bad.append(("catalog_enum_mismatch", ref))
             continue
-        if v.get("AIBOX_FEATURE_DEFAULT_VERSION") not in versions:
+        default = v.get("AIBOX_FEATURE_DEFAULT_VERSION")
+        if default not in versions or ("default" in vopt and vopt["default"] != default):
             bad.append(("default_not_listed", ref))
             continue
         archs = sorted({t.split(":")[3] for t in v.get("AIBOX_FEATURE_TARGETS", "").split() if t.count(":") >= 4})
         inst = (p / "install.sh").read_text() if (p / "install.sh").is_file() else ""
         pinned = dict(((a, b), c) for a, b, c in re.findall(r"^\s*([0-9][0-9A-Za-z.+-]*)/(amd64|arm64)\) sha256=(\S+?)\s*;;", inst, re.M))
-        problem = None
+        problem = None if archs else "digest_missing"
         for ver in versions:
             for a in archs:
                 if (ver, a) not in pinned:
@@ -536,11 +617,15 @@ def check_adaptation(r):
             bad.append((problem, ref))
         if (p / "lib/catalog.sh").read_text().startswith("# Generated by") and "do not edit" in (p / "lib/catalog.sh").read_text().split("\n")[0]:
             own.append(ref)
-    if not bad:
+    if not bad and unexamined:
+        r.skip("feature.adaptation", "prerequisite_failed")
+    elif not bad:
         r.passed("feature.adaptation", "layer:project", r.cfg)
     for reason, ref in sorted(bad, key=lambda x: x[1]):
         r.add(finding("feature.adaptation", "failed", reason, ref, "layer:project", r.cfg + "#features"))
-    if not own:
+    if not own and unexamined:
+        r.skip("feature.ownership", "prerequisite_failed")
+    elif not own:
         r.passed("feature.ownership", "layer:project", r.cfg)
     for ref in sorted(own):
         r.add(finding("feature.ownership", "failed", "generated_header", ref, "layer:project", r.cfg + "#features"))
@@ -556,8 +641,12 @@ def check_lock(r):
         r.add(finding("feature.lock", "failed", "lock_missing", "", "probe:lock", ".devcontainer/devcontainer-lock.json"))
         return
     try:
-        entries = json.loads(lock.read_text())["features"]
+        text = lock.read_text()
+        assert not too_deep(text)
+        entries = json.loads(strip_jsonc(text))["features"]
         assert isinstance(entries, dict)
+        # DR-074: every entry holds `resolved` as <reference>@sha256:<64 hexadecimal digits>
+        assert all(isinstance(e, dict) and re.search(r"@sha256:[0-9a-f]{64}$", str(e.get("resolved", ""))) for e in entries.values())
     except (ValueError, KeyError, AssertionError):
         r.add(finding("feature.lock", "failed", "lock_malformed", ".devcontainer/devcontainer-lock.json", "probe:lock", ".devcontainer/devcontainer-lock.json"))
         return
@@ -576,6 +665,28 @@ def check_lock(r):
         r.add(finding("feature.lock", "failed", reason, ref, "probe:lock", ".devcontainer/devcontainer-lock.json"))
 
 
+REGISTRY_STATES = {
+    "changed": ("failed", "digest_changed"), "token_changed": ("failed", "digest_changed"),
+    "unreachable": ("unavailable", "registry_unreachable"), "token_huge": ("unavailable", "registry_unreachable"), "token_endless": ("unavailable", "registry_unreachable"),
+    "garbage": ("unavailable", "registry_unreachable"), "redirect_userinfo": ("unavailable", "registry_unreachable"),
+    "auth_required": ("unavailable", "registry_auth_required"), "foreign_realm": ("unavailable", "registry_auth_required"), "http_realm": ("unavailable", "registry_auth_required"),
+    "second_401": ("unavailable", "registry_auth_required"),
+}
+
+
+def lock_entries(r):
+    """The usable entries of the lock file by reference, or None where the lock is missing or malformed (the findings of feature.lock)."""
+    lock = (r.root / r.cfg).parent / "devcontainer-lock.json"
+    try:
+        text = lock.read_text()
+        assert not too_deep(text)
+        entries = json.loads(strip_jsonc(text))["features"]
+        assert isinstance(entries, dict) and all(isinstance(e, dict) and re.search(r"@sha256:[0-9a-f]{64}$", str(e.get("resolved", ""))) for e in entries.values())
+    except (OSError, ValueError, KeyError, AssertionError):
+        return None
+    return entries
+
+
 def check_lock_current(r):
     if r.case.get("request", {}).get("offline", True):
         r.skip("feature.lock-current", "offline")
@@ -583,14 +694,27 @@ def check_lock_current(r):
     if r.ctx == "local":
         r.add(finding("feature.lock-current", "not_authorized", "network_not_allowed"))
         return
+    # DR-074: a reference is compared only where the lock file has a usable entry for it and it names a tag or a digest;
+    # where nothing was compared the finding is skipped, never passed
     states = {ref: "changed" for ref in r.facts.get("registryChanged", [])}
     states.update(r.facts.get("registry", {}))
-    bad = sorted((ref, st) for ref, st in states.items() if st != "same")
-    if not bad:
+    entries = lock_entries(r) if r.defn is not None else None
+    out, compared = [], 0
+    refs = [ref for ref, _ in feature_refs(r) if not ref.startswith(".") and OCI.match(ref) and not dotted(ref)] if r.defn is not None else []
+    for ref in sorted(set(refs) | set(states)):
+        if ref in refs and not re.search(r"(:[A-Za-z0-9._-]+|@sha256:[0-9a-f]{64})$", ref.rsplit("/", 1)[-1]):
+            out.append(finding("feature.lock-current", "skipped", "not_applicable", ref, "probe:registry", ".devcontainer/devcontainer-lock.json"))
+        elif ref in refs and (entries is None or ref not in entries):
+            out.append(finding("feature.lock-current", "skipped", "prerequisite_failed", ref, "probe:registry", ".devcontainer/devcontainer-lock.json"))
+        elif ref in states and states[ref] not in ("same", "token_same"):
+            status, reason = REGISTRY_STATES[states[ref]]
+            out.append(finding("feature.lock-current", status, reason, ref, "probe:registry", ".devcontainer/devcontainer-lock.json"))
+        elif ref in states:
+            compared += 1
+    if not out:
         r.passed("feature.lock-current", "probe:registry")
-    for ref, st in bad:
-        status, reason = {"changed": ("failed", "digest_changed"), "unreachable": ("unavailable", "registry_unreachable"), "auth_required": ("unavailable", "registry_auth_required")}[st]
-        r.add(finding("feature.lock-current", status, reason, ref, "probe:registry", ".devcontainer/devcontainer-lock.json"))
+    for f in out:
+        r.add(f)
 
 
 def check_mounts(r):
@@ -598,9 +722,11 @@ def check_mounts(r):
     bad = []
     for m in mounts if isinstance(mounts, list) else []:
         s = m if isinstance(m, str) else "type=%s,source=%s,target=%s" % (m.get("type"), m.get("source"), m.get("target"))
-        src = dict(kv.split("=", 1) for kv in s.split(",") if "=" in kv).get("source", "")
+        kv = dict(kv.split("=", 1) for kv in s.split(",") if "=" in kv)
+        src = kv.get("source", kv.get("src", ""))
         if src.startswith("${localWorkspaceFolder}/"):
             rel = src[len("${localWorkspaceFolder}/"):]
+            # a dangling link is missing: exists() follows links
             if not (r.root / rel).exists():
                 bad.append(rel)
     if not bad:
@@ -667,7 +793,8 @@ def check_container(r):
     if needs_container(r, c):
         sel = sorted(i for i in r.facts.get("selectedFeatureIds", []))
         inst = set(r.facts.get("installedFeatures", []))
-        if not sel:
+        # DR-077: only the Features with a record (selectedFeatureIds), and only in the container of the project (ownContainer)
+        if not r.facts.get("ownContainer", True) or not sel:
             r.skip(c, "not_applicable")
         else:
             miss = [s for s in sel if s not in inst]
@@ -684,7 +811,8 @@ def check_container(r):
         cg = r.facts.get("cgroup")
         if not active:
             r.skip(c, "not_configured")
-        elif cg is None:
+        elif cg is None or any(cg.get(use[k]) is None for k in active):
+            # a metric that cannot be read is unavailable, never zero
             r.add(finding(c, "unavailable", "probe_failed"))
         else:
             over = sorted(k for k, v in active.items() if cg[use[k]] >= v)
@@ -701,35 +829,53 @@ def check_operator(r):
         r.add(finding("runtime.devcontainer-cli", "failed", "missing", "", "probe:engine"))
     elif cli == "other":
         r.add(finding("runtime.devcontainer-cli", "failed", "version_mismatch", "", "probe:engine"))
+    elif cli == "crashed":
+        # DR-078: a launcher that exits with an error or hangs says nothing about its version
+        r.add(finding("runtime.devcontainer-cli", "unavailable", "probe_failed", "", "probe:engine"))
     else:
         r.passed("runtime.devcontainer-cli", "probe:engine")
     engine_down = op.get("engine") == "down"
+    endpoint = op.get("endpoint")
     if engine_down:
         r.add(finding("runtime.engine", "failed", "engine_unreachable", "", "probe:engine"))
         r.skip("runtime.endpoint", "prerequisite_failed")
     else:
         r.passed("runtime.engine", "probe:engine")
-        if op.get("endpoint") == "changed":
+        if endpoint == "changed":
             r.add(finding("runtime.endpoint", "failed", "fingerprint_changed", "", "probe:engine"))
+        elif endpoint == "unreadable":
+            # the engine answered but its endpoint could not be read: not a change of the endpoint
+            r.add(finding("runtime.endpoint", "unavailable", "probe_failed", "", "probe:engine"))
         else:
             r.passed("runtime.endpoint", "probe:engine")
-    if engine_down or op.get("endpoint") == "changed":
+    envs = op.get("environments", 1)
+    if engine_down or endpoint in ("changed", "unreadable") or r.defn is None:
+        # DR-025: no environment can be found without an engine, a trusted endpoint and a loadable definition
         r.skip("environment.state", "prerequisite_failed")
         r.skip("environment.drift", "prerequisite_failed")
-    elif op.get("environments", 1) > 1:
+    elif envs == "unreadable":
+        r.add(finding("environment.state", "unavailable", "probe_failed", "", "probe:engine"))
+        r.skip("environment.drift", "prerequisite_failed")
+    elif envs > 1:
         r.add(finding("environment.state", "failed", "ambiguous", "", "probe:engine"))
         r.skip("environment.drift", "prerequisite_failed")
     else:
         r.passed("environment.state", "probe:engine")
         if op.get("drift"):
             r.add(finding("environment.drift", "failed", "input_changed", "", "probe:engine"))
+        elif envs == 1 and (op.get("creationRecord") is False or op.get("records") == "unreadable"):
+            # without a readable record of the creation the inputs of the container are unknown
+            r.add(finding("environment.drift", "unavailable", "probe_failed", "", "probe:engine"))
         else:
             r.passed("environment.drift", "probe:engine")
     recs = sorted(op.get("interrupted", []))
-    if not recs:
-        r.passed("operation.records", "probe:records")
-    for rec in recs:
-        r.add(finding("operation.records", "failed", "interrupted", rec, "probe:records"))
+    if op.get("records") == "unreadable":
+        r.add(finding("operation.records", "unavailable", "probe_failed", "", "probe:records"))
+    else:
+        if not recs:
+            r.passed("operation.records", "probe:records")
+        for rec in recs:
+            r.add(finding("operation.records", "failed", "interrupted", rec, "probe:records"))
     cs = op.get("credentialSources", [])
     if not cs:
         r.skip("credential.source", "not_applicable")

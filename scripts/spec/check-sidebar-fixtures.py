@@ -3,9 +3,9 @@
 # requires-python = ">=3.11"
 # dependencies = ["jsonschema[format]==4.23.0", "referencing==0.35.1"]
 # ///
-"""Check the contract of harness-sidebar@v1 (roadmap V1-17): schemas, fixtures, goldens and traceability.
+"""Check the contract of harness-sidebar@v1 or @v2 (roadmap V1-17): schemas, fixtures, goldens and traceability.
 
-Usage: check-sidebar-fixtures.py [check|goldens]
+Usage: check-sidebar-fixtures.py [check|goldens] [--version 1|2]   (default: check, version 2)
 
 * check (default): schemas are Draft 2020-12 with the $id of this version; valid fixtures validate and invalid
   ones are rejected; every golden equals harness_sidebar_reference.py; INDEX.json lists exactly the files under
@@ -14,20 +14,35 @@ Usage: check-sidebar-fixtures.py [check|goldens]
   no key of terminal-workspace@v3; the v0 inventory cites existing requirements and, where the v0 baseline commit
   resolves, the git blob of each source; the rendering holds no escape sequence outside the allowed set; no
   canary reaches a golden; the status in SPEC.toml agrees with the presence of FREEZE.sha256.
+* version 2 also checks the snippet against tmux 3.5a where tmux is found (fixtures/snippet/refusal.json: a refused or missing
+  command never puts a pane into a mode), the argument rule of tmux (fixtures/tmux/args.json) and the new goldens.
 * goldens: regenerate the golden files and INDEX.json from the reference model.
 Exits non-zero on any difference.
 """
 import json
+import os
 import re
+import shutil
 import subprocess
 import sys
+import tempfile
+import time
 
 from jsonschema import Draft202012Validator, FormatChecker
 from referencing import Registry, Resource
 
 import v0_baseline
-from spec_paths import HARNESS_SIDEBAR as ROOT, REPO, TERMINAL_WORKSPACE_V3 as TW, HARNESS_STATE as HS, WORKSPACE_CUSTOMIZATION as WC, SETTINGS_AND_LOGGING as SL
+import spec_paths
+from spec_paths import REPO, TERMINAL_WORKSPACE_V3 as TW, HARNESS_STATE as HS, WORKSPACE_CUSTOMIZATION as WC, SETTINGS_AND_LOGGING as SL
 import harness_sidebar_reference as ref
+
+VERSION = 2
+for _i, _a in enumerate(sys.argv):
+    if _a == "--version":
+        VERSION = int(sys.argv[_i + 1])
+        del sys.argv[_i:_i + 2]
+        break
+ROOT = spec_paths.HARNESS_SIDEBAR_V1 if VERSION == 1 else spec_paths.HARNESS_SIDEBAR_V2
 
 FX = ROOT / "fixtures"
 problems: list[str] = []
@@ -45,7 +60,7 @@ def dump(obj):
     return json.dumps(obj, indent=2, ensure_ascii=False) + "\n"
 
 
-I = ref.load()
+I = ref.load(ROOT)
 ALLOWED_SGR = {"\x1b[0m", "\x1b[1m", "\x1b[2m", "\x1b[31m", "\x1b[32m", "\x1b[33m", "\x1b[36m"}
 
 
@@ -71,9 +86,13 @@ def compute():
     g["metrics/cases.golden.json"] = dump({c["id"]: ref.evaluate_metric(I, c["metric"], c["harness"], c["record"], pins(c["pin"]), c["now"], c["pane"]) for c in load("fixtures/metrics/cases.json")["cases"]})
     ing = load("fixtures/ingest/cases.json")
     g["ingest/cases.golden.json"] = dump({"cases": {c["id"]: ingest_case(ing, c) for c in ing["cases"]},
-                                          "accountMerge": {c["id"]: ref.merge_account(c["existing"], c["new"]) for c in ing["accountMerge"]}})
+                                          "accountMerge": {c["id"]: (ref.merge_account(c["existing"], c["new"], ing["now"]) if VERSION >= 2 else ref.merge_account(c["existing"], c["new"])) for c in ing["accountMerge"]}})
     g["settings/cases.golden.json"] = dump({c["id"]: ref.resolve_settings(I, c["definition"]) for c in load("fixtures/settings/cases.json")["cases"]})
     g["layout/cases.golden.json"] = dump({c["id"]: ref.resolve_layout(I, c["desired"], c["configured"], c["windowWidth"], c["windowHeight"]) for c in load("fixtures/layout/cases.json")["cases"]})
+    if VERSION >= 2:
+        g["lastpane/cases.golden.json"] = dump({c["id"]: ref.sidebar_alone(c["rows"], c["paneId"]) for c in load("fixtures/lastpane/cases.json")["cases"]})
+        g["dirs/cases.golden.json"] = dump({c["id"]: ref.resolve_dirs(c["env"]) for c in load("fixtures/dirs/cases.json")["cases"]})
+        g["tmux/args.golden.json"] = dump({v: ref.tmux_arg(v) for v in load("fixtures/tmux/args.json")["values"]})
     snaps = snapshots()
     g["snapshot/cases.golden.json"] = dump(snaps)
     g["render/cases.golden.json"] = dump({c["id"]: ref.render(I, snaps[c["snapshot"]], c["width"], c["height"], c["color"], c["selected"]) for c in load("fixtures/render/cases.json")["cases"]})
@@ -113,13 +132,137 @@ def registry():
     return Registry().with_resources(res)
 
 
+def tmux_proof(snippet):
+    """SB-122: with real tmux, a refused or missing command shows the message and puts no pane into a mode. Skipped (printed)
+    where no tmux 3.x is found; the gate image has tmux 3.5a."""
+    import fcntl
+    import pty
+    import select
+    import struct
+    import termios
+    tmux = shutil.which("tmux")
+    if not tmux:
+        print("note: tmux not found, the snippet is not run against tmux")
+        return
+    cfg = load("fixtures/snippet/refusal.json")
+    for trig in cfg["triggers"]:
+        for case in cfg["cases"]:
+            d = tempfile.mkdtemp(prefix="sbspec")
+            sock, calls, binp = f"{d}/sock", f"{d}/calls", f"{d}/bin"
+            os.mkdir(binp)
+            if not case.get("missing"):
+                body = f"#!/bin/sh\necho \"$@\" >> {calls}\n"
+                if case["exit"]:
+                    text = case["output"].replace("touch MARK", f"touch {d}/MARK")
+                    body += f"printf '%s\\n' '{text}' >&2\n"
+                body += f"exit {case['exit']}\n"
+                with open(f"{binp}/aibox-sidebar", "w") as f:
+                    f.write(body)
+                os.chmod(f"{binp}/aibox-sidebar", 0o755)
+            conf = f"{d}/t.conf"
+            only = "client-attached" if trig["keys"] is None else f"bind-key -T prefix {trig['keys'].split()[-1]} "
+            with open(conf, "w") as f:  # one binding or the hook per run, so that the attach hook does not answer a key
+                f.write("\n".join(l for l in snippet.splitlines() if l.startswith("#") or only in l) + "\n")
+            env = dict(os.environ, PATH=(f"{binp}:" if not case.get("missing") else "") + "/usr/bin:/bin", TERM="xterm-256color", HOME=d, LC_ALL="C.UTF-8")
+            env.pop("TMUX", None)
+            run = lambda *a: subprocess.run([tmux, "-S", sock, *a], env=env, capture_output=True, text=True, timeout=20)
+            pid = None
+            try:
+                sub_ = subprocess.run([tmux, "-S", sock, "-f", conf, "new-session", "-d", "-s", "s", "-x", "100", "-y", "30", "sh -c 'while :; do sleep 1; done'"], env=env, capture_output=True, text=True, timeout=20)
+                if sub_.returncode:
+                    fail(f"refusal {trig['id']}/{case['id']}: tmux did not start: {sub_.stderr[:100]}")
+                    continue
+                run("split-window", "-d", "-t", "s", "sh -c 'while :; do sleep 1; done'")
+                pid, fd = pty.fork()
+                if pid == 0:
+                    os.execvpe(tmux, [tmux, "-S", sock, "attach", "-t", "s"], env)
+                fcntl.ioctl(fd, termios.TIOCSWINSZ, struct.pack("HHHH", 30, 100, 0, 0))
+
+                def drain(sec):
+                    end = time.time() + sec
+                    while time.time() < end:
+                        if select.select([fd], [], [], 0.1)[0]:
+                            try:
+                                os.read(fd, 65536)
+                            except OSError:
+                                return
+                drain(1.0)
+                if trig["keys"]:
+                    os.write(fd, b"\x02" + trig["keys"].split()[-1].encode())
+                drain(1.5)
+                modes = [l for l in run("list-panes", "-t", "s", "-F", "#{pane_in_mode}").stdout.split() if l != "0"]
+                shown = [l for l in run("show-messages").stdout.splitlines() if " message: " in l and cfg["message"] in l]
+                called = os.path.exists(calls)
+                where = f"snippet {trig['id']}/{case['id']}"
+                if modes:
+                    fail(f"{where}: a pane is in a mode")
+                if bool(shown) != case["expectMessage"]:
+                    fail(f"{where}: message shown {bool(shown)}, expected {case['expectMessage']}")
+                if len(shown) > 1:
+                    fail(f"{where}: the message is shown more than once")
+                if called != case["expectCalled"]:
+                    fail(f"{where}: called {called}")
+                if called and open(calls).read().split() != trig["argv"]:
+                    fail(f"{where}: argv {open(calls).read().split()}")
+                if os.path.exists(f"{d}/MARK"):
+                    fail(f"{where}: the marker file exists: a format was executed")
+            finally:
+                run("kill-server")
+                if pid:
+                    try:
+                        os.kill(pid, 9)
+                        os.waitpid(pid, 0)
+                    except OSError:
+                        pass
+                shutil.rmtree(d, ignore_errors=True)
+
+
+def tmux_args_proof():
+    tmux = shutil.which("tmux")
+    if not tmux:
+        return
+    d = tempfile.mkdtemp(prefix="sbspec")
+    sock = f"{d}/sock"
+    try:
+        subprocess.run([tmux, "-S", sock, "-f", "/dev/null", "new-session", "-d", "-s", "q", "sleep 30"], check=True, capture_output=True, timeout=20)
+        for v in load("fixtures/tmux/args.json")["values"]:
+            if v == "":
+                continue
+            out = subprocess.run([tmux, "-S", sock, "display-message", "-p", "-t", "q", "--", ref.tmux_arg(v)], capture_output=True, text=True, timeout=20).stdout.rstrip("\n")
+            if out != v:
+                fail(f"tmux.argumentRule: {v!r} reads as {out!r}")
+    finally:
+        subprocess.run([tmux, "-S", sock, "kill-server"], capture_output=True)
+        shutil.rmtree(d, ignore_errors=True)
+
+
+def check_v2(snippet):
+    msg = I["keys"]["refusal"]["message"]
+    if snippet.count(msg) != 3:
+        fail("the snippet must hold the refusal message exactly three times (two keys and the hook)")
+    if I["keys"]["hookCommand"].replace('"', '\\"') not in snippet:
+        fail("the snippet lacks keys.hookCommand")
+    for line in snippet.splitlines():
+        if line.startswith("#"):
+            continue
+        if "run-shell" in line:
+            fail("the snippet runs a command with run-shell, which shows the output of a refusal in a pane")
+        if re.search(r"#\(|\$\(|\$\{|`", line):
+            fail("the snippet holds a command or format substitution")
+    for c in load("fixtures/cli/triggers.json")["cases"]:
+        if c["code"] is not None and (c["code"] not in I["errors"]["codes"] or I["errors"]["codes"][c["code"]]["exit"] != c["exit"]):
+            fail(f"cli trigger {c['argv']}: code and exit differ from errors.codes")
+    tmux_proof(snippet)
+    tmux_args_proof()
+
+
 def check():
     reg = registry()
     schemas = {}
     for p in sorted((ROOT / "schemas").glob("*.schema.json")):
         s = json.loads(p.read_text())
         Draft202012Validator.check_schema(s)
-        want = f"https://github.com/projectious-work/aibox/blob/main/spec/harness-sidebar/v1/schemas/{p.name}"
+        want = f"https://github.com/projectious-work/aibox/blob/main/spec/harness-sidebar/v{VERSION}/schemas/{p.name}"
         if s.get("$id") != want:
             fail(f"{p.name}: $id {s.get('$id')}")
         schemas[p.name.removesuffix(".schema.json")] = Draft202012Validator(s, format_checker=FormatChecker(), registry=reg)
@@ -148,6 +291,8 @@ def check():
     for p in sorted((FX / "delivery/invalid").glob("*.json")):
         invalid("pins", json.loads(p.read_text()), str(p.relative_to(FX)))
     valid("host-evidence", load("fixtures/evidence/host-evidence.example.json"), "evidence example")
+    if VERSION >= 2:
+        valid("host-evidence", load("fixtures/evidence/incomplete.example.json"), "evidence with an incomplete check")
     for p in sorted((FX / "evidence/invalid").glob("*.json")):
         invalid("host-evidence", json.loads(p.read_text()), str(p.relative_to(FX)))
     for e in load("fixtures/logs/valid.json")["events"]:
@@ -218,7 +363,10 @@ def check():
                 fail(f"render {cid}: line wider than {cwid}: {plain!r}")
         if len(lines) > chei:
             fail(f"render {cid}: more lines than the height")
-        if lines and not re.match(r"(\x1b\[1m)?(HS|Harnesses)", lines[0]) :
+        if cwid < 4:  # version 2: the header is cut to the width (SB-084)
+            if lines and not ("Harnesses".startswith(lines[0].rstrip("…")) and lines[0] != ""):
+                fail(f"render {cid}: the first line is not the cut header")
+        elif lines and not re.match(r"(\x1b\[1m)?(HS|Harnesses)", lines[0]) :
             fail(f"render {cid}: the first line is not the header")
 
     # keys
@@ -228,6 +376,8 @@ def check():
     if not all(k["collides"] for k in kg["negatives"]):
         fail("a negative key does not collide: the used set is incomplete")
     snippet = (FX / "snippet/sidebar.tmux.conf").read_text()
+    if VERSION >= 2:
+        check_v2(snippet)
     for row in I["keys"]["prefixTable"]:
         if f"bind-key -T prefix {row['key']} {row['command']}" not in snippet:
             fail(f"snippet lacks the binding of {row['key']}")
@@ -376,4 +526,4 @@ if __name__ == "__main__":
         print("\n".join(problems[:60]))
         print(f"{len(problems)} problems")
         sys.exit(1)
-    print(f"harness-sidebar@v1: {n[0]} requirements, {n[1]} journeys, {n[2]} fixtures ok")
+    print(f"harness-sidebar@v{VERSION}: {n[0]} requirements, {n[1]} journeys, {n[2]} fixtures ok")

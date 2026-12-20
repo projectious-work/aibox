@@ -1,0 +1,69 @@
+{
+  "description": "SB-124: the state directory for the records and the log, or the refusal. The current directory never takes part.",
+  "cases": [
+    {
+      "id": "home-only",
+      "env": {
+        "HOME": "/home/u"
+      }
+    },
+    {
+      "id": "xdg-absolute",
+      "env": {
+        "HOME": "/home/u",
+        "XDG_STATE_HOME": "/var/state"
+      }
+    },
+    {
+      "id": "xdg-absolute-no-home",
+      "env": {
+        "XDG_STATE_HOME": "/var/state"
+      }
+    },
+    {
+      "id": "xdg-relative-home",
+      "env": {
+        "HOME": "/home/u",
+        "XDG_STATE_HOME": "state"
+      },
+      "note": "an XDG_STATE_HOME that is not absolute is ignored"
+    },
+    {
+      "id": "xdg-empty-home",
+      "env": {
+        "HOME": "/home/u",
+        "XDG_STATE_HOME": ""
+      }
+    },
+    {
+      "id": "home-unset",
+      "env": {},
+      "note": "nothing below the current directory"
+    },
+    {
+      "id": "home-empty",
+      "env": {
+        "HOME": ""
+      }
+    },
+    {
+      "id": "home-relative",
+      "env": {
+        "HOME": "work"
+      }
+    },
+    {
+      "id": "home-relative-xdg-relative",
+      "env": {
+        "HOME": ".",
+        "XDG_STATE_HOME": "x"
+      }
+    },
+    {
+      "id": "home-root",
+      "env": {
+        "HOME": "/"
+      }
+    }
+  ]
+}

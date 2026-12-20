@@ -1,6 +1,6 @@
-"""Reference model of harness-sidebar@v1 (roadmap V1-17), standard library only.
+"""Reference model of harness-sidebar@v1 and @v2 (roadmap V1-17), standard library only.
 
-It computes the goldens of docs/specs/harness-sidebar/v1/fixtures from the constants of interfaces.json. A test track may
+It computes the goldens of docs/specs/harness-sidebar/v1/fixtures and v2/fixtures from the constants of interfaces.json. A test track may
 compare an implementation with the goldens without reading this file. Time is always an explicit `now` (Unix
 seconds); nothing here reads a clock, a file of the host or the network.
 """
@@ -13,8 +13,8 @@ from datetime import datetime, timezone
 from spec_paths import HARNESS_SIDEBAR as ROOT
 
 
-def load():
-    return json.loads((ROOT / "interfaces.json").read_text())
+def load(root=None):
+    return json.loads(((root or ROOT) / "interfaces.json").read_text())
 
 
 # ------------------------------------------------------------------ text helpers
@@ -333,6 +333,8 @@ def ingest(I, source, payload, env, now, existing=None, text=None):
                 continue
             rec["paneId"], rec["tmuxServerPid"] = env["paneId"], env["tmuxServerPid"]
         old = (existing or {}).get(scope)
+        if old and _ahead(old, now, skew):
+            old = None  # SB-045 (v2): a record dated beyond the tolerance is ignored as if it did not exist
         if old and old.get("metrics") == m and old.get("providerVersion") == pv and old.get("paneId") == rec.get("paneId"):
             rec["observedAt"] = old["observedAt"]  # SB-033: observedAt is the last change, never the last receipt
         recs.append(rec)
@@ -341,11 +343,42 @@ def ingest(I, source, payload, env, now, existing=None, text=None):
     return {"outcome": "written", "reason": None, "records": recs}
 
 
-def merge_account(existing, new):
-    """SB-045: a record of an older observation never replaces a newer one."""
+def _ahead(record, now, skew):
+    ts = parse_ts(record.get("observedAt", "")) if re.fullmatch(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z", str(record.get("observedAt", ""))) else None
+    return ts is not None and ts > now + skew
+
+
+def merge_account(existing, new, now=None, skew=5):
+    """SB-045: a record of an older observation never replaces a newer one; with `now` (version 2) an existing record dated
+    more than `skew` seconds after the time of receipt is ignored, so that a clock that was once ahead blocks nothing."""
+    if existing and now is not None and _ahead(existing, now, skew):
+        return new
     if existing and existing.get("observedAt", "") > new["observedAt"]:
         return existing
     return new
+
+
+def resolve_dirs(env):
+    """SB-124: the state directory of ${XDG_STATE_HOME:-$HOME/.local/state} (XDG: an empty or relative XDG_STATE_HOME is
+    ignored). Returns {"state": path} or {"refused": "invalid_input"}; nothing is ever relative to the current directory."""
+    xdg = env.get("XDG_STATE_HOME") or ""
+    if xdg.startswith("/"):
+        return {"state": xdg}
+    home = env.get("HOME") or ""
+    if home.startswith("/"):
+        return {"state": home.rstrip("/") + "/.local/state" if home != "/" else "/.local/state"}
+    return {"refused": "invalid_input"}
+
+
+def sidebar_alone(rows, pane_id):
+    """SB-123: True where the window of `pane_id` holds no pane other than panes with the role sidebar (a dead pane counts)."""
+    me = next(r for r in rows if r["paneId"] == pane_id)
+    return all(r["role"] == "sidebar" for r in rows if r["windowId"] == me["windowId"])
+
+
+def tmux_arg(value):
+    """tmux.argumentRule: a value that ends in `;` is written with that last character as `\\;`."""
+    return value[:-1] + "\\;" if value.endswith(";") else value
 
 
 # ------------------------------------------------------------------ settings and layout (SB-060 to SB-069)
@@ -506,6 +539,9 @@ def render(I, snap, w, h, color=False, selected=0):
     S = I["state"]["states"]
     hs = snap["harnesses"]
     coll = snap["collection"]
+    if w < I["layout"]["collapsedWidth"]:
+        # SB-084 (version 2): below the strip every line is cut to the width and no colour is written, the header stays first
+        return [cut(l, w) for l in render(I, snap, I["layout"]["collapsedWidth"] + 16, h, False, selected)]
     if w == I["layout"]["collapsedWidth"]:
         head = _paint("HS!" if coll["stale"] else "HS", "1", color)
         rows = []

@@ -1,0 +1,21 @@
+{
+  "schemaVersion": "aibox.doctor-case/v1",
+  "id": "c31-operator-probes-crashed",
+  "description": "A launcher that crashes and an endpoint that cannot be read are not a version mismatch or a changed fingerprint.",
+  "context": "operator",
+  "project": "projects/ok",
+  "request": {
+    "offline": true
+  },
+  "facts": {
+    "inContainer": false,
+    "operator": {
+      "devcontainerCli": "crashed",
+      "engine": "up",
+      "endpoint": "unreadable",
+      "environments": 1,
+      "drift": false,
+      "interrupted": []
+    }
+  }
+}

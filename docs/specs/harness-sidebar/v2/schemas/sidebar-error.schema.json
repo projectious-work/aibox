@@ -1,0 +1,53 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/projectious-work/aibox/blob/main/spec/harness-sidebar/v2/schemas/sidebar-error.schema.json",
+  "title": "sidebar error (harness-sidebar@v2)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "code",
+    "message",
+    "nextAction",
+    "exit"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": "aibox.sidebar-error/v1"
+    },
+    "code": {
+      "enum": [
+        "usage_error",
+        "invalid_input",
+        "sidebar_disabled",
+        "definition_invalid",
+        "terminal_too_narrow",
+        "terminal_too_small",
+        "not_in_tmux",
+        "terminal_feature_missing",
+        "tmux_unavailable"
+      ]
+    },
+    "message": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200,
+      "pattern": "^[^\\x00-\\x1f\\x7f]*$"
+    },
+    "nextAction": {
+      "enum": [
+        "none",
+        "edit_input",
+        "edit_configuration",
+        "install_feature"
+      ]
+    },
+    "exit": {
+      "enum": [
+        2,
+        3,
+        4
+      ]
+    }
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "schemaVersion": "aibox.doctor-case/v1",
+  "id": "c37-registry-token-flows",
+  "description": "The anonymous token flow: a resolved flow, a realm on another host, a realm over http, a huge and an endless token answer, a second 401, a redirect with userinfo, a garbage answer.",
+  "context": "operator",
+  "project": "projects/ok",
+  "request": {
+    "offline": false
+  },
+  "facts": {
+    "inContainer": false,
+    "registry": {
+      "ghcr.io/example/token/same:1": "token_same",
+      "ghcr.io/example/token/changed:1": "token_changed",
+      "ghcr.io/example/token/foreign:1": "foreign_realm",
+      "ghcr.io/example/token/http:1": "http_realm",
+      "ghcr.io/example/token/huge:1": "token_huge",
+      "ghcr.io/example/token/endless:1": "token_endless",
+      "ghcr.io/example/token/second:1": "second_401",
+      "ghcr.io/example/token/userinfo:1": "redirect_userinfo",
+      "ghcr.io/example/token/garbage:1": "garbage"
+    },
+    "operator": {
+      "devcontainerCli": "pinned",
+      "engine": "up",
+      "endpoint": "same",
+      "environments": 1,
+      "drift": false,
+      "interrupted": []
+    }
+  }
+}
