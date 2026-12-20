@@ -8,7 +8,7 @@ import (
 	"testing"
 )
 
-const specRoot = "../../spec/workspace-preview/v2/"
+const specRoot = "../../spec/workspace-preview/v3/"
 
 func read(t *testing.T, rel string, v any) {
 	t.Helper()
@@ -213,6 +213,44 @@ func TestExposureEqualsTheGolden(t *testing.T) {
 		got := norm(t, Exposure(tc.Compose, in.ComposeDir, in.CacheDir))
 		if !reflect.DeepEqual(got, golden[tc.ID]) {
 			t.Errorf("%s: %v want %v", tc.ID, got, golden[tc.ID])
+		}
+	}
+}
+
+// F2 (PV-122, latex.build.order): `build b a` builds b, then a; a name given twice builds once, at its first place.
+// The two documents are given in the reverse of the definition order, which is what the old code could not do.
+func TestBuildOrderIsTheOrderGiven(t *testing.T) {
+	var cfg any
+	read(t, "fixtures/latex/valid/two-documents.json", &cfg)
+	c := Load()
+	v := c.Validate(cfg)
+	if !v.OK || len(v.Documents) < 2 {
+		t.Fatalf("the fixture needs two documents: %+v", v)
+	}
+	first, second := v.Documents[0].Name, v.Documents[1].Name
+	for _, tc := range []struct {
+		names, want []string
+	}{
+		{[]string{second, first}, []string{second, first}},
+		{[]string{second, first, second}, []string{second, first}},
+		{[]string{first, second}, []string{first, second}},
+		{[]string{first}, []string{first}},
+		{nil, []string{first, second}}, // without names: the definition order
+	} {
+		var got []string
+		res := c.Build(cfg, tc.names, "/ws", Deps{
+			Have: func(string) bool { return true }, LastGood: func(string) bool { return false }, SourceHere: func(string) bool { return true },
+			Run: func(p Plan, d Document) Outcome { got = append(got, d.Name); return Outcome{Status: "built"} },
+		})
+		if !reflect.DeepEqual(got, tc.want) {
+			t.Errorf("build %v: the engine ran %v, want %v", tc.names, got, tc.want)
+		}
+		var listed []string
+		for _, d := range res.Documents {
+			listed = append(listed, d.Name)
+		}
+		if !reflect.DeepEqual(listed, tc.want) {
+			t.Errorf("build %v: the result lists %v, want %v", tc.names, listed, tc.want)
 		}
 	}
 }

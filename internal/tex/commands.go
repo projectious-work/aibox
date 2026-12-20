@@ -114,8 +114,47 @@ func (r *Runner) Clean(names []string, all, deep bool) Result {
 		}
 		paths = append(paths, p)
 	}
+	// clean takes the lock of every selected document first (latex.clean.lock): a document whose lock it does not get
+	// within the bound is not cleaned and the command exits 1
+	locked := map[string]bool{}
+	var releases []func()
+	defer func() {
+		for _, rel := range releases {
+			rel()
+		}
+	}()
+	for _, d := range r.V.Documents {
+		if !all && !want[d.Name] {
+			continue
+		}
+		if fi, err := os.Lstat(r.abs(cache + "/state")); err != nil || !fi.IsDir() {
+			locked[d.Name] = true // no state directory: no build can hold a lock, and clean creates none
+			continue
+		}
+		rel, err := LockDocument(context.Background(), r.abs(cache+"/state/"+d.Name+".lock"), r.CleanLockWait, r.lockNotice(d.Name))
+		if err != nil {
+			r.note("clean: " + preview.Sanitize([]byte(d.Name), "data") + " was not cleaned: its lock is held by a running build")
+			res.Status, res.Exit = "failed", 1
+			continue
+		}
+		locked[d.Name] = true
+		releases = append(releases, rel)
+	}
+	skip := map[string]bool{}
+	for _, d := range r.V.Documents {
+		if (all || want[d.Name]) && !locked[d.Name] {
+			for _, s := range []string{*d.OutputDir + "/.stage", *d.OutputDir + "/" + d.Name + ".pdf", cache + "/logs/" + d.Name + ".build.log", cache + "/logs/" + d.Name + ".tex.log", cache + "/state/" + d.Name + ".json"} {
+				p, err := Safe(r.P.Workspace, s)
+				if err == nil {
+					skip[p] = true
+				}
+			}
+		}
+	}
 	for _, p := range paths {
-		_ = os.RemoveAll(p)
+		if !skip[p] {
+			_ = os.RemoveAll(p)
+		}
 	}
 	if deep {
 		_ = r.WriteManifest() // not Prepare: the texmf directories that were just removed stay removed (PV-131)

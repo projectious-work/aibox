@@ -5,6 +5,8 @@ import (
 	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
+	"errors"
+	"fmt"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -24,12 +26,30 @@ type Runner struct {
 	Kind     string // build or watch
 	Now      func() time.Time
 	pathList func() string
+	// Notice receives the one-line notes for standard error (a lock wait over two seconds); nil: standard error.
+	Notice func(string)
+	// CleanLockWait is how long clean waits for the lock of one document (latex.clean.lock).
+	CleanLockWait time.Duration
+}
+
+func (r *Runner) note(s string) {
+	if r.Notice != nil {
+		r.Notice(s)
+		return
+	}
+	fmt.Fprintln(os.Stderr, s)
+}
+
+func (r *Runner) lockNotice(name string) func() {
+	return func() {
+		r.note("waiting for the lock of " + preview.Sanitize([]byte(name), "data") + " (held by another build or clean)")
+	}
 }
 
 // NewRunner validates the project's configuration; the caller checks V.OK.
 func NewRunner(p *Project) *Runner {
 	c := Load()
-	r := &Runner{C: c, P: p, V: c.Validate(p.LatexConfig()), Timeout: time.Duration(c.BuildCfg.TimeoutSeconds.Default) * time.Second, Kind: "build", Now: time.Now}
+	r := &Runner{C: c, P: p, V: c.Validate(p.LatexConfig()), Timeout: time.Duration(c.BuildCfg.TimeoutSeconds.Default) * time.Second, Kind: "build", Now: time.Now, CleanLockWait: 30 * time.Second}
 	return r
 }
 
@@ -164,11 +184,20 @@ func (r *Runner) BuildOne(ctx context.Context, name string) Outcome {
 	stageRel := p.Stage
 	stage := r.abs(stageRel)
 	// one build of a document at a time (PV-236)
-	release, lerr := LockDocument(ctx, r.abs(*r.V.CacheDir+"/state/"+name+".lock"))
+	// the wait counts against the timeout of the document: the engine gets the rest of the budget
+	began := r.Now()
+	release, lerr := LockDocument(ctx, r.abs(*r.V.CacheDir+"/state/"+name+".lock"), r.Timeout, r.lockNotice(name))
 	if lerr != nil {
+		if errors.Is(lerr, ErrLockWait) {
+			return Outcome{Status: "timeout", LockTimeout: true}
+		}
 		return fail
 	}
 	defer release()
+	engineBudget := r.Timeout - r.Now().Sub(began)
+	if engineBudget < time.Second {
+		engineBudget = time.Second
+	}
 	// the stage belongs to the lock holder: clear and make it only now
 	_ = os.RemoveAll(stage)
 	if err := os.Mkdir(stage, 0o700); err != nil {
@@ -184,7 +213,7 @@ func (r *Runner) BuildOne(ctx context.Context, name string) Outcome {
 	cmd.Dir, cmd.Env = r.P.Workspace, r.env(p)
 	cmd.Stdout, cmd.Stderr = &lb, &lb
 	status, code := "failed", -1
-	o := procctl.RunLimited(cmd, procctl.Limit{Timeout: r.Timeout, KillAfter: 5 * time.Second, Ctx: ctx, Session: false, Pipes: time.Second})
+	o := procctl.RunLimited(cmd, procctl.Limit{Timeout: engineBudget, KillAfter: 5 * time.Second, Ctx: ctx, Session: false, Pipes: time.Second})
 	switch {
 	case o.StartErr != nil:
 	case o.TimedOut:
@@ -253,6 +282,7 @@ func (r *Runner) BuildOne(ctx context.Context, name string) Outcome {
 func (r *Runner) Build(ctx context.Context, names []string) Result {
 	prepared := false
 	cacheBad := false
+	lockTimedOut := map[string]bool{}
 	res := r.C.Build(r.P.LatexConfig(), names, r.P.Workspace, Deps{
 		Have: r.Have, LastGood: r.LastGood, SourceHere: r.SourceHere,
 		Run: func(p Plan, d Document) Outcome {
@@ -263,9 +293,19 @@ func (r *Runner) Build(ctx context.Context, names []string) Result {
 				}
 				prepared = true
 			}
-			return r.BuildOne(ctx, d.Name)
+			o := r.BuildOne(ctx, d.Name)
+			if o.LockTimeout {
+				lockTimedOut[d.Name] = true
+			}
+			return o
 		},
 	})
+	for _, d := range res.Documents {
+		if d.Status == "timeout" && lockTimedOut[d.Name] {
+			res.Findings = sortFindings(append(res.Findings, Finding{"timeout"}))
+			break
+		}
+	}
 	if cacheBad {
 		res.Findings = sortFindings(append(res.Findings, Finding{"cache_unavailable"}))
 	}

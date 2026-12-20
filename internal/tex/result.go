@@ -48,6 +48,8 @@ type Outcome struct {
 	ExitCode   *int
 	DurationMs *int64
 	Log        string
+	// LockTimeout: the budget was spent waiting for the lock of the document (latex.lock); a finding `timeout` follows.
+	LockTimeout bool
 }
 
 // Selection errors.
@@ -104,14 +106,22 @@ func (c *Contract) Build(cfg any, names []string, workspace string, deps Deps) R
 			return r
 		}
 	}
-	want := map[string]bool{}
-	for _, n := range names {
-		want[n] = true
-	}
+	// the order given on the command line (latex.build.order): a name given twice builds once, at its first place;
+	// without names, the definition order
 	var sel []Document
-	for _, d := range v.Documents {
-		if len(names) == 0 || want[d.Name] {
-			sel = append(sel, d)
+	if len(names) == 0 {
+		sel = append(sel, v.Documents...)
+	} else {
+		byName := map[string]Document{}
+		for _, d := range v.Documents {
+			byName[d.Name] = d
+		}
+		seen := map[string]bool{}
+		for _, n := range names {
+			if !seen[n] {
+				seen[n] = true
+				sel = append(sel, byName[n])
+			}
 		}
 	}
 	r := base

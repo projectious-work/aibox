@@ -6,6 +6,7 @@ import (
 	"context"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 	"time"
 )
@@ -86,5 +87,102 @@ func TestCleanRefusesSymlinkedCache(t *testing.T) {
 	res := NewRunner(p).Clean(nil, true, true)
 	if res.Exit != 4 {
 		t.Fatalf("%+v", res)
+	}
+}
+
+// holdLock takes the lock of document a as another build would, and returns its release.
+func holdLock(t *testing.T, ws string) func() {
+	t.Helper()
+	dir := filepath.Join(ws, ".latex-cache", "state")
+	if err := os.MkdirAll(dir, 0o700); err != nil {
+		t.Fatal(err)
+	}
+	rel, err := LockDocument(context.Background(), filepath.Join(dir, "a.lock"), 0, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return rel
+}
+
+// F15 (latex.lock): the wait for the lock counts against the timeout; at the end of the budget the document has the
+// status timeout, the finding timeout and no stage and no engine process was made; one line after 2 seconds.
+func TestBuildWaitForTheLockCountsAgainstTheTimeout(t *testing.T) {
+	p, ws := project(t, "pdflatex")
+	ran := filepath.Join(t.TempDir(), "ran")
+	fakeBin(t, "touch "+ran+"\n"+okEngine)
+	rel := holdLock(t, ws)
+	defer rel()
+	r := NewRunner(p)
+	r.Timeout = 2500 * time.Millisecond
+	var notes []string
+	r.Notice = func(s string) { notes = append(notes, s) }
+	start := time.Now()
+	res := r.Build(context.Background(), nil)
+	if el := time.Since(start); el < 2*time.Second || el > 8*time.Second {
+		t.Fatalf("waited %v for a budget of 2.5 s", el)
+	}
+	d := res.Documents[0]
+	if d.Status != "timeout" || res.Exit != 1 || d.ExitCode != nil {
+		t.Fatalf("%+v", res)
+	}
+	found := false
+	for _, f := range res.Findings {
+		found = found || f.ID == "timeout"
+	}
+	if !found {
+		t.Fatalf("no finding timeout: %+v", res.Findings)
+	}
+	if _, err := os.Stat(ran); err == nil {
+		t.Fatal("an engine process was started without the lock")
+	}
+	if _, err := os.Stat(filepath.Join(ws, ".latex-cache", "a", ".stage")); err == nil {
+		t.Fatal("a stage was made without the lock")
+	}
+	if len(notes) != 1 || notes[0] != "waiting for the lock of a (held by another build or clean)" {
+		t.Fatalf("notes %q", notes)
+	}
+}
+
+func TestBuildWaitUnderTwoSecondsSaysNothingAndTheEngineGetsTheRest(t *testing.T) {
+	p, ws := project(t, "pdflatex")
+	fakeBin(t, okEngine)
+	rel := holdLock(t, ws)
+	r := NewRunner(p)
+	var notes []string
+	r.Notice = func(s string) { notes = append(notes, s) }
+	go func() { time.Sleep(600 * time.Millisecond); rel() }()
+	res := r.Build(context.Background(), nil)
+	if res.Exit != 0 || len(notes) != 0 {
+		t.Fatalf("%+v notes %q", res, notes)
+	}
+}
+
+// clean takes the same lock: it does not delete the stage of a document that is being built, waits at most
+// the bound, names the document and exits 1 (latex.clean.lock).
+func TestCleanDoesNotCleanADocumentThatIsLocked(t *testing.T) {
+	p, ws := project(t, "pdflatex")
+	rel := holdLock(t, ws)
+	stage := filepath.Join(ws, ".latex-cache", "a", ".stage")
+	_ = os.MkdirAll(stage, 0o700)
+	r := NewRunner(p)
+	r.CleanLockWait = 300 * time.Millisecond
+	var notes []string
+	r.Notice = func(s string) { notes = append(notes, s) }
+	res := r.Clean([]string{"a"}, false, false)
+	if res.Exit != 1 {
+		t.Fatalf("%+v", res)
+	}
+	if _, err := os.Stat(stage); err != nil {
+		t.Fatal("clean deleted the stage of a document that is being built")
+	}
+	if len(notes) == 0 || !strings.Contains(notes[len(notes)-1], "a") {
+		t.Fatalf("notes %q", notes)
+	}
+	rel()
+	if res = r.Clean([]string{"a"}, false, false); res.Exit != 0 {
+		t.Fatalf("%+v", res)
+	}
+	if _, err := os.Stat(stage); err == nil {
+		t.Fatal("the stage stayed")
 	}
 }

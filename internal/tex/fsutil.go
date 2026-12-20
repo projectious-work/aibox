@@ -243,22 +243,44 @@ func lastLines(data []byte, n int) string {
 	return fmt.Sprintf("%s\n", strings.Join(lines, "\n"))
 }
 
+// ErrLockWait is returned by LockDocument when the lock was not obtained within the wait.
+var ErrLockWait = errors.New("lock not obtained within the wait")
+
+// lockNoticeAfter is the wait after which one line says that the lock is held by another process.
+const lockNoticeAfter = 2 * time.Second
+
 // LockDocument takes the lock of one document (an exclusive flock on <state>/<name>.lock) and returns its release;
-// two builds of one document are serialized (PV-236). It gives up where ctx ends.
-func LockDocument(ctx context.Context, path string) (release func(), err error) {
+// two builds of one document are serialized (PV-236, latex.lock). It waits at most `wait` (0: one try) and gives up
+// where ctx ends; notice, if not nil, is called once when the wait passes two seconds.
+func LockDocument(ctx context.Context, path string, wait time.Duration, notice func()) (release func(), err error) {
 	f, err := os.OpenFile(path, os.O_RDWR|os.O_CREATE|syscall.O_NOFOLLOW|syscall.O_NONBLOCK, 0o600)
 	if err != nil {
 		return nil, err
 	}
+	start := time.Now()
+	noticed := false
 	for {
 		if err := syscall.Flock(int(f.Fd()), syscall.LOCK_EX|syscall.LOCK_NB); err == nil {
 			return func() { _ = syscall.Flock(int(f.Fd()), syscall.LOCK_UN); f.Close() }, nil
+		}
+		el := time.Since(start)
+		if el >= wait {
+			f.Close()
+			return nil, ErrLockWait
+		}
+		if !noticed && notice != nil && el >= lockNoticeAfter {
+			noticed = true
+			notice()
+		}
+		step := 50 * time.Millisecond
+		if rest := wait - el; rest < step {
+			step = rest
 		}
 		select {
 		case <-ctx.Done():
 			f.Close()
 			return nil, ctx.Err()
-		case <-time.After(50 * time.Millisecond):
+		case <-time.After(step):
 		}
 	}
 }
