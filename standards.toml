@@ -1,0 +1,28 @@
+# Repository settings for the company standards (schema: .standards/schemas/repository-settings-v1.schema.json).
+# The reasoning behind the profiles is in docs/engineering/standards-applicability.md.
+schema = 1
+
+[repository]
+profiles = ["cli", "mcp-server", "infrastructure", "schema-package", "documentation", "agent"]
+overlays = ["host-gated-release"]
+classification = "public"
+# Languages that occur in the repository and have a guide: Go (v1 and the MCP server), Rust (the v0 CLI that
+# is still in the tree), Python (gates and checkers), JavaScript (.mjs tools and Feature tests), shell (Features
+# and gates) and Dockerfile (images, devcontainers).
+languages = ["go", "rust", "python", "typescript", "shell", "dockerfile"]
+
+[writing]
+language = "en"
+
+[approval]
+mode = "owner"
+
+[tickets]
+system = "github-issues"
+
+[agents]
+ai_services = ["Anthropic API (Claude Code)"]
+
+[agents.models]
+default = "claude-opus-5-5"
+review = "claude-opus-5-5"
