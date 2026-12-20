@@ -11,6 +11,7 @@ import (
 	"time"
 
 	"github.com/projectious-work/aibox/internal/contract"
+	"github.com/projectious-work/aibox/internal/operation"
 	"github.com/projectious-work/aibox/internal/project"
 )
 
@@ -23,6 +24,16 @@ type Service struct {
 	Clock func() time.Time
 	// Facts overlays the test seams of a build with the tag mgtest; nil in a product build.
 	Facts *Facts
+	// Seams are the test inputs of the durable effects (MG-141); zero in a product build.
+	Seams Seams
+	// Endpoint answers the read-only identity query of the container engine that the environment lock needs (MG-082); nil
+	// or an error ends apply and rollback with dependency_missing before any effect.
+	Endpoint func(ctx context.Context) (string, error)
+	// LockDir is the directory of the environment locks; LockWait how long to wait for one (0: one attempt).
+	LockDir  string
+	LockWait time.Duration
+	// Store keeps the operation records (MG-113); nil means that none is written.
+	Store *operation.OperationRecordStore
 }
 
 // PreviewRequest is the closed request of `migrate_preview` (MG-029): the migration is in place.

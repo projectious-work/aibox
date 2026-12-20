@@ -1,0 +1,513 @@
+package migrate
+
+import (
+	"context"
+	"crypto/sha256"
+	"encoding/hex"
+	"errors"
+	"fmt"
+	"io/fs"
+	"os"
+	"path/filepath"
+	"regexp"
+	"strings"
+	"syscall"
+	"time"
+
+	"github.com/projectious-work/aibox/internal/contract"
+	"github.com/projectious-work/aibox/internal/operation"
+)
+
+// Seams are the test inputs of MG-141. A product build leaves them zero.
+type Seams struct {
+	Faults        Faults
+	HasFaults     bool
+	CreateCaps    []string
+	HasCreateCaps bool
+	FreeBytes     int64
+	HasFreeBytes  bool
+	LockHeld      bool
+	// Hook is called with each output path after staging and directly before the comparison of the activation (tests edit a file there).
+	Hook func(path string)
+	// StepClock makes the journal time the stepping clock of the reference model.
+	StepClock bool
+	// Effects receives the number of durable effects of the run that ends (also where it is cut off by a crash).
+	Effects *int
+}
+
+// ApplyRequest is the closed request of `migrate_apply` (MG-080).
+type ApplyRequest struct {
+	Meta                Meta
+	ProjectRoot         string
+	PlanID              string
+	ExpectedInputDigest string
+	DecisionsPath       string
+	// Confirmed is the acknowledgement of every code of confirmation.acknowledges: the CLI flag --yes with the digest, or the
+	// MCP policy grant for the exact digest (MG-081). aibox never prompts.
+	Confirmed bool
+}
+
+// RollbackRequest is the closed request of `migrate_rollback`.
+type RollbackRequest struct {
+	Meta                Meta
+	ProjectRoot         string
+	PlanID              string
+	ExpectedInputDigest string
+	Confirmed           bool
+}
+
+var (
+	planIDRE = regexp.MustCompile(`^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$`)
+	digestRE = regexp.MustCompile(`^sha256:[0-9a-f]{64}$`)
+)
+
+func (s *Service) faults() Faults {
+	if s.Seams.HasFaults {
+		return s.Seams.Faults
+	}
+	return NoFaults
+}
+
+// lockKey is the key of MG-082: canonical project root, the file aibox.toml of the project (a v0 project always has it, and
+// the migration neither replaces nor removes it, so the key is the same before and after), endpoint fingerprint.
+func lockKey(root, endpoint string) (operation.LockKey, error) {
+	return operation.LockKey{ProjectRoot: root, ConfigPath: filepath.Join(root, "aibox.toml"), Endpoint: endpoint}, nil
+}
+
+// lockedOp takes the identity of the engine and the exclusive environment lock (MG-082, MG-105). The result is non-nil
+// where the operation must end before any effect.
+func (s *Service) lockedOp(ctx context.Context, meta Meta, op contract.Operation, root string) (release func(), refusal *contract.Result) {
+	endpoint := ""
+	var err error
+	if s.Endpoint != nil {
+		endpoint, err = s.Endpoint(ctx)
+	}
+	if s.Endpoint == nil || err != nil || endpoint == "" {
+		r := s.envelope(meta, op, contract.Failed, nil, envelopeOpts{err: errorOf("dependency_missing", "missing_dependency", "The container engine does not answer the identity query that the environment lock needs.", "install_dependency", false)})
+		return nil, &r
+	}
+	busy := func() (func(), *contract.Result) {
+		r := s.envelope(meta, op, contract.Refused, nil, envelopeOpts{err: errorOf("busy", "internal", "The environment lock is held by another operation.", "inspect_operation", true)})
+		return nil, &r
+	}
+	if s.Seams.LockHeld {
+		return busy()
+	}
+	key, err := lockKey(root, endpoint)
+	if err != nil {
+		r := invalidInput(s, meta, op, "The project has neither a devcontainer.json nor an aibox.toml.")
+		return nil, &r
+	}
+	if err := os.MkdirAll(s.LockDir, 0o700); err != nil {
+		r := s.envelope(meta, op, contract.Failed, nil, envelopeOpts{err: errorOf("io_error", "internal", "The directory of the environment locks cannot be made.", "manual_recovery", false)})
+		return nil, &r
+	}
+	var lock *operation.Lock
+	if s.LockWait > 0 {
+		wctx, cancel := context.WithTimeout(ctx, s.LockWait)
+		defer cancel()
+		lock, err = operation.Acquire(wctx, s.LockDir, key)
+		if err != nil && ctx.Err() == nil && wctx.Err() != nil {
+			err = operation.ErrBusy
+		}
+	} else {
+		lock, err = operation.TryAcquire(ctx, s.LockDir, key)
+	}
+	switch {
+	case err == nil:
+		return func() { _ = lock.Release() }, nil
+	case errors.Is(err, operation.ErrBusy):
+		return busy()
+	case ctx.Err() != nil:
+		r := s.interrupted(meta, op, ctx.Err())
+		return nil, &r
+	}
+	r := s.envelope(meta, op, contract.Failed, nil, envelopeOpts{err: errorOf("io_error", "internal", "The environment lock cannot be taken.", "manual_recovery", false)})
+	return nil, &r
+}
+
+// recorder writes the operation record (MG-113): the states of operation-core@v1 and the non-secret members of the plan.
+type recorder struct {
+	store *operation.OperationRecordStore
+	rec   operation.OperationRecord
+	now   func() time.Time
+}
+
+func (s *Service) openRecord(meta Meta, op contract.Operation, root, digest, planID string) *recorder {
+	if s.Store == nil {
+		return nil
+	}
+	meta = meta.withDefaults()
+	fp := sha256.Sum256([]byte(Canon(O("operation", string(op), "projectRoot", root, "planId", planID, "expectedInputDigest", digest))))
+	now := s.nowTime()
+	if !digestRE.MatchString(digest) {
+		digest = "sha256:" + strings.Repeat("0", 64)
+	}
+	r := &recorder{store: s.Store, now: s.nowTime, rec: operation.OperationRecord{
+		SchemaVersion: operation.OperationRecordSchemaVersion, OperationID: meta.RequestID, RequestFingerprint: "sha256:" + hex.EncodeToString(fp[:]),
+		Operation: op, ProjectRoot: root, InputDigest: digest, CreatedAt: now.Format(time.RFC3339Nano), UpdatedAt: now.Format(time.RFC3339Nano),
+		Executor: "aibox", State: "validated", LastConfirmedStep: "validated",
+		Resources: []operation.Resource{}, CompletedEffects: []contract.Effect{}, UnknownEffects: []contract.Effect{},
+	}}
+	if err := s.Store.Save(r.rec); err != nil {
+		return nil
+	}
+	return r
+}
+
+func (r *recorder) step(state, step string) {
+	if r == nil {
+		return
+	}
+	r.rec.State, r.rec.LastConfirmedStep, r.rec.UpdatedAt = state, step, r.now().Format(time.RFC3339Nano)
+	_ = r.store.Save(r.rec)
+}
+
+func (r *recorder) finish(res contract.Result, completed, unknown []contract.Effect) contract.Result {
+	if r == nil {
+		return res
+	}
+	own := "operation-record:" + r.rec.OperationID
+	res.Evidence = append(res.Evidence, own)
+	r.rec.State, r.rec.LastConfirmedStep, r.rec.UpdatedAt = string(res.Outcome), "recorded", r.now().Format(time.RFC3339Nano)
+	if completed != nil {
+		r.rec.CompletedEffects = completed
+	}
+	if unknown != nil {
+		r.rec.UnknownEffects = unknown
+	}
+	rc := res
+	r.rec.Result = &rc
+	if err := r.store.Save(r.rec); err != nil {
+		return res
+	}
+	return res
+}
+
+func (s *Service) nowTime() time.Time {
+	if s.Clock != nil {
+		return s.Clock().UTC()
+	}
+	return time.Now().UTC()
+}
+
+func (s *Service) createCaps(root string) []string {
+	if s.Seams.HasCreateCaps {
+		return s.Seams.CreateCaps
+	}
+	return probeCreate(root)
+}
+
+func freeBytesOf(dir string) int64 {
+	for d := dir; ; d = filepath.Dir(d) {
+		var st syscall.Statfs_t
+		if err := syscall.Statfs(d, &st); err == nil {
+			return int64(st.Bavail) * int64(st.Bsize)
+		}
+		if d == filepath.Dir(d) {
+			return -1
+		}
+	}
+}
+
+func (s *Service) free(root string) int64 {
+	if s.Seams.HasFreeBytes {
+		return s.Seams.FreeBytes
+	}
+	a, b := freeBytesOf(root), freeBytesOf(filepath.Join(s.StateRoot, "aibox"))
+	switch {
+	case a < 0:
+		return b
+	case b < 0:
+		return a
+	case a < b:
+		return a
+	}
+	return b
+}
+
+func refusedResult(s *Service, meta Meta, op contract.Operation, x *refusedErr, doc *Obj) contract.Result {
+	if x.code == "postcondition_failed" { // a staged definition did not validate, or a kept copy differs: nothing activated
+		return s.envelope(meta, op, contract.Failed, doc, envelopeOpts{err: errorOf("postcondition_failed", "internal", x.message, "manual_recovery", false), conflicts: x.findings, setConflict: true})
+	}
+	cat := "incompatible"
+	if x.code == "recovery_required" {
+		cat = "partial_failure"
+	}
+	return s.envelope(meta, op, contract.Refused, doc, envelopeOpts{err: errorOf(x.code, cat, x.message, x.next, false), conflicts: x.findings, setConflict: true})
+}
+
+func ioFailure(s *Service, meta Meta, op contract.Operation, err error, run *Run, doc *Obj) contract.Result {
+	code, text := "io_error", err.Error()
+	var errno syscall.Errno
+	if errors.As(err, &errno) {
+		text = errno.Error()
+		if errno == syscall.ENOSPC {
+			code = "no_space"
+		}
+	}
+	text = strings.ToUpper(text[:1]) + text[1:]
+	if run != nil && len(run.completed) > 0 {
+		changed := make([]string, len(run.completed))
+		for i, c := range run.completed {
+			changed[i] = c.Resource
+		}
+		return s.envelope(meta, op, contract.Partial, doc, envelopeOpts{err: errorOf(code, "partial_failure", fmt.Sprintf("%s; %d change(s) were made.", text, len(run.completed)), "inspect_operation", false),
+			changed: changed, completed: run.completed, unknown: run.unknown, partial: true})
+	}
+	next := "manual_recovery"
+	if code == "no_space" {
+		next = "inspect_environment"
+	}
+	return s.envelope(meta, op, contract.Failed, doc, envelopeOpts{err: errorOf(code, "internal", text+"; no project file was changed.", next, false)})
+}
+
+// resumeChanged says whether a resume still holds: the sources, the decisions and the content of every output equal those
+// of the confirmed plan. An output that is already in its planned state is progress, not a change.
+func resumeChanged(manifest, now *Obj, run *Run) bool {
+	outs := map[string]bool{}
+	for _, o := range Outputs(manifest) {
+		outs[o.Path] = true
+	}
+	keep := func(doc *Obj) string {
+		var kept []any
+		for _, f := range asList(getOr(doc, "source.files", nil)) {
+			if !outs[strOf(asObj(f), "path")] {
+				kept = append(kept, f)
+			}
+		}
+		return Canon(kept)
+	}
+	if keep(manifest) != keep(now) || !jsonEqual(manifest.M["decisions"], now.M["decisions"]) || !jsonEqual(manifest.M["privateOutputs"], now.M["privateOutputs"]) {
+		return true
+	}
+	fresh := map[string]PlanOutput{}
+	for _, o := range Outputs(now) {
+		fresh[o.Path] = o
+	}
+	for _, o := range Outputs(manifest) {
+		n, ok := fresh[o.Path]
+		if ok && n.SHA256 != o.SHA256 {
+			return true
+		}
+		if !ok {
+			if c, present := run.cur(o.Path); !present || c != o.SHA256 {
+				return true
+			}
+		}
+	}
+	for p := range fresh {
+		if !outs[p] {
+			return true
+		}
+	}
+	return false
+}
+
+// Apply is `migrate_apply`: it recomputes the plan under the environment lock and continues only if its digest equals the
+// confirmed one; a plan whose journal is in progress is resumed (MG-080, MG-086, MG-087).
+func (s *Service) Apply(ctx context.Context, req ApplyRequest) contract.Result {
+	op := contract.MigrateApply
+	root, bad := canonicalProject(req.Meta, s, op, req.ProjectRoot, "", "")
+	if bad != nil {
+		return *bad
+	}
+	if !planIDRE.MatchString(req.PlanID) || !digestRE.MatchString(req.ExpectedInputDigest) {
+		return invalidInput(s, req.Meta, op, "planId and expectedInputDigest must name a plan and its digest.")
+	}
+	if !req.Confirmed {
+		return s.envelope(req.Meta, op, contract.Refused, nil, envelopeOpts{err: errorOf("not_authorized", "denied", "The apply needs the confirmation of the digest (--yes with --digest, or the policy grant).", "request_authorization", false)})
+	}
+	release, refusal := s.lockedOp(ctx, req.Meta, op, root)
+	if refusal != nil {
+		return *refusal
+	}
+	defer release()
+	rec := s.openRecord(req.Meta, op, root, req.ExpectedInputDigest, req.PlanID)
+	rec.step("authorized", "authorized")
+	rec.step("authorized", "locked")
+	res, completed, unknown := s.applyLocked(ctx, req, root, rec)
+	return rec.finish(res, completed, unknown)
+}
+
+func (s *Service) applyLocked(ctx context.Context, req ApplyRequest, root string, rec *recorder) (contract.Result, []contract.Effect, []contract.Effect) {
+	op, meta := contract.MigrateApply, req.Meta
+	pl, perr, err := s.computePlan(root, req.DecisionsPath)
+	if err != nil {
+		return invalidInput(s, meta, op, "The project root cannot be read."), nil, nil
+	}
+	if perr != nil {
+		return s.envelope(meta, op, contract.Failed, nil, envelopeOpts{err: errorOf(perr.Code, perr.Category, perr.Message, perr.NextAction, false)}), nil, nil
+	}
+	rec.step("authorized", "revalidated")
+	pid := "mg-" + req.ExpectedInputDigest[7:27]
+	if req.PlanID != pid {
+		return s.envelope(meta, op, contract.Failed, nil, envelopeOpts{err: errorOf("plan_not_found", "invalid_input", "No plan with that identifier is recorded for this project.", "inspect_operation", false)}), nil, nil
+	}
+	js := JournalState(s.StateRoot, pid)
+	if js == jDamaged {
+		return s.envelope(meta, op, contract.Refused, pl.Doc, envelopeOpts{err: errorOf("recovery_required", "partial_failure", "The journal of this plan is damaged.", "manual_recovery", false)}), nil, nil
+	}
+	if js == jRollingBack {
+		return s.envelope(meta, op, contract.Refused, pl.Doc, envelopeOpts{err: errorOf("recovery_required", "partial_failure", "A rollback of this plan is in progress; finish it first.", "inspect_operation", false)}), nil, nil
+	}
+	proj, err := openTree(root)
+	if err != nil {
+		return invalidInput(s, meta, op, "The project root cannot be opened."), nil, nil
+	}
+	doc, texts, private := pl.Doc, pl.Texts, pl.Private
+	manifest, merr := ReadManifest(s.StateRoot, pid)
+	if (js == jInProgress || js == jCommitted) && merr == nil {
+		probe := newRun(proj, s.StateRoot, manifest, nil, nil, NoFaults, nil, nil)
+		if js == jCommitted {
+			var changed []Finding
+			for _, o := range probe.outs {
+				if c, present := probe.cur(o.Path); !present || c != o.SHA256 {
+					changed = append(changed, newFinding("changed_during_apply", "differs from the plan", o.Path, "dest:"+o.Path, ""))
+				}
+			}
+			if len(changed) > 0 {
+				return s.envelope(meta, op, contract.Refused, manifest, envelopeOpts{err: errorOf("migration_conflict", "incompatible", fmt.Sprintf("%d migrated file(s) changed after the migration.", len(changed)), "edit_configuration", false), conflicts: changed, setConflict: true}), nil, nil
+			}
+			return s.envelope(meta, op, contract.NoChange, manifest, envelopeOpts{activated: true}), nil, nil
+		}
+		if resumeChanged(manifest, pl.Doc, probe) {
+			return s.envelope(meta, op, contract.Refused, nil, envelopeOpts{err: errorOf("input_changed", "invalid_input", "A source file changed since the plan; the plan cannot be resumed.", "edit_configuration", false)}), nil, nil
+		}
+		doc = manifest
+	} else {
+		if req.ExpectedInputDigest != pl.Digest {
+			return s.envelope(meta, op, contract.Refused, nil, envelopeOpts{err: errorOf("input_changed", "invalid_input", "The confirmed digest differs from the plan of the current sources.", "edit_configuration", false)}), nil, nil
+		}
+		if n := planBlockers(pl.Doc); n > 0 {
+			code, cat, next := "migration_conflict", "incompatible", "edit_configuration"
+			if hasCode(pl.Findings, "migration_in_progress") {
+				code, cat, next = "recovery_required", "partial_failure", "inspect_operation"
+			}
+			return s.envelope(meta, op, contract.Refused, pl.Doc, envelopeOpts{err: errorOf(code, cat, fmt.Sprintf("The plan has %d blocking finding(s).", n), next, false)}), nil, nil
+		}
+		if c := pl.Doc.M["counts"].(*Obj); c.M["create"] == 0 && c.M["replace"] == 0 {
+			return s.envelope(meta, op, contract.NoChange, pl.Doc, envelopeOpts{activated: true}), nil, nil
+		}
+	}
+	rec.step("executing", "executing")
+	run := newRun(proj, s.StateRoot, doc, texts, private, s.faults(), s.Clock, s.createCaps(root))
+	run.hook, run.step = s.Seams.Hook, s.Seams.StepClock
+	if s.Seams.Effects != nil {
+		defer func() { *s.Seams.Effects = run.n }()
+	}
+	out, err := run.Apply(s.free(root))
+	var stopped *stoppedErr
+	var refused *refusedErr
+	switch {
+	case err == nil:
+		rec.step("inspected", "inspected")
+		changed := make([]string, len(run.completed))
+		for i, c := range run.completed {
+			changed[i] = c.Resource
+		}
+		outcome := contract.Succeeded
+		if out == "no_change" {
+			outcome = contract.NoChange
+		}
+		return s.envelope(meta, op, outcome, doc, envelopeOpts{activated: true, changed: changed, evidence: []string{"planId " + docString(doc, "planId")}}), nil, nil
+	case errors.As(err, &stopped):
+		return s.envelope(meta, op, contract.Refused, doc, envelopeOpts{err: errorOf("migration_conflict", "incompatible", "A file differs from the plan; nothing was overwritten. Resume after you restore it, or roll back.", "inspect_operation", false),
+			conflicts: []Finding{newFinding("changed_during_apply", "differs from the plan", stopped.path, "dest:"+stopped.path, "")}, setConflict: true}), nil, nil
+	case errors.As(err, &refused):
+		return refusedResult(s, meta, op, refused, doc), nil, nil
+	case IsCrash(err):
+		panic(crashPanic{})
+	}
+	rec.step("inspected", "inspected")
+	res := ioFailure(s, meta, op, err, run, doc)
+	return res, run.completed, run.unknown
+}
+
+// crashPanic ends the process of the crash seam from inside a use case; only a build with the tag mgtest can raise it.
+type crashPanic struct{}
+
+// Rollback is `migrate_rollback` (MG-100 to MG-105).
+func (s *Service) Rollback(ctx context.Context, req RollbackRequest) contract.Result {
+	op := contract.MigrateRollback
+	root, bad := canonicalProject(req.Meta, s, op, req.ProjectRoot, "", "")
+	if bad != nil {
+		return *bad
+	}
+	if !planIDRE.MatchString(req.PlanID) || !digestRE.MatchString(req.ExpectedInputDigest) {
+		return invalidInput(s, req.Meta, op, "planId and expectedInputDigest must name a plan and its digest.")
+	}
+	if !req.Confirmed {
+		return s.envelope(req.Meta, op, contract.Refused, nil, envelopeOpts{err: errorOf("not_authorized", "denied", "The rollback needs the confirmation of the digest (--yes with --digest, or the policy grant).", "request_authorization", false)})
+	}
+	release, refusal := s.lockedOp(ctx, req.Meta, op, root)
+	if refusal != nil {
+		return *refusal
+	}
+	defer release()
+	rec := s.openRecord(req.Meta, op, root, req.ExpectedInputDigest, req.PlanID)
+	rec.step("authorized", "authorized")
+	rec.step("authorized", "locked")
+	res, completed, unknown := s.rollbackLocked(req, root, rec)
+	return rec.finish(res, completed, unknown)
+}
+
+func (s *Service) rollbackLocked(req RollbackRequest, root string, rec *recorder) (contract.Result, []contract.Effect, []contract.Effect) {
+	op, meta := contract.MigrateRollback, req.Meta
+	notFound := func(msg string) (contract.Result, []contract.Effect, []contract.Effect) {
+		return s.envelope(meta, op, contract.Failed, nil, envelopeOpts{err: errorOf("plan_not_found", "invalid_input", msg, "inspect_operation", false)}), nil, nil
+	}
+	doc, err := ReadManifest(s.StateRoot, req.PlanID)
+	if err != nil {
+		return notFound("No plan with that identifier is recorded for this project.")
+	}
+	if docString(doc, "source.root") != root {
+		return notFound("The plan belongs to another project root.")
+	}
+	if req.ExpectedInputDigest != docString(doc, "confirmation.digest") {
+		return s.envelope(meta, op, contract.Refused, nil, envelopeOpts{err: errorOf("input_changed", "invalid_input", "The expected digest differs from the recorded plan.", "inspect_operation", false)}), nil, nil
+	}
+	rec.step("authorized", "revalidated")
+	if JournalState(s.StateRoot, req.PlanID) == jDamaged {
+		return s.envelope(meta, op, contract.Refused, doc, envelopeOpts{err: errorOf("recovery_required", "partial_failure", "The journal of this plan is damaged.", "manual_recovery", false)}), nil, nil
+	}
+	proj, err := openTree(root)
+	if err != nil {
+		return invalidInput(s, meta, op, "The project root cannot be opened."), nil, nil
+	}
+	rec.step("executing", "executing")
+	run := newRun(proj, s.StateRoot, doc, nil, nil, s.faults(), s.Clock, s.createCaps(root))
+	run.step = s.Seams.StepClock
+	if s.Seams.Effects != nil {
+		defer func() { *s.Seams.Effects = run.n }()
+	}
+	out, err := run.Rollback()
+	var refused *refusedErr
+	switch {
+	case err == nil:
+		rec.step("inspected", "inspected")
+		if out.Outcome == "no_change" {
+			return s.envelope(meta, op, contract.NoChange, doc, envelopeOpts{}), nil, nil
+		}
+		var infos []Finding
+		ev := []string{"planId " + docString(doc, "planId"), "rolled-back " + out.Folder}
+		var changed []string
+		for _, k := range out.Kept {
+			infos = append(infos, newFinding("kept_in_rolled_back", k.State, k.Path, "plan", ""))
+			ev = append(ev, fmt.Sprintf("kept %s %s %s", k.State, k.Path, k.To))
+			changed = append(changed, k.Path)
+		}
+		return s.envelope(meta, op, contract.Succeeded, doc, envelopeOpts{conflicts: infos, setConflict: true, evidence: ev, changed: changed}), nil, nil
+	case errors.As(err, &refused):
+		return refusedResult(s, meta, op, refused, doc), nil, nil
+	case IsCrash(err):
+		panic(crashPanic{})
+	}
+	rec.step("inspected", "inspected")
+	return ioFailure(s, meta, op, err, run, doc), run.completed, run.unknown
+}
+
+func isExist(err error) bool { return errors.Is(err, fs.ErrExist) }
+
+// IsCrashPanic reports a value recovered from a use case that the crash seam ended.
+func IsCrashPanic(v any) bool { _, ok := v.(crashPanic); return ok }
