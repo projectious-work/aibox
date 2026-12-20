@@ -224,6 +224,9 @@ def installed_marker_case(t: T) -> None:
     from tw11.sandbox import Home
     from .j_static import Root
     with t.case("aibox refresh accepts the marker that install.sh writes"):
+        if os.environ.get("SB17_SELFTEST_NO_GENERATION"):
+            t.missing("a real aibox", "aibox refresh reads the marker (the self-test has no real aibox: SB17_SELFTEST_NO_GENERATION)", reqs="SB-055")
+            return
         if not (t.tools.aibox and t.tools.aibox_tmux and t.tools.aibox_agent_signal and t.tools.tmux):
             t.missing("--aibox, --aibox-tmux, --aibox-agent-signal and tmux", "aibox refresh reads the marker", reqs="SB-055")
             return
