@@ -25,7 +25,7 @@ def set_repo(repo: Path) -> None:
 
 
 def frozen_path(rel: str) -> Path:
-    """A path that a frozen contract names with the layout of its freeze (spec/<slug>/...) in the current checkout (docs/specs/<slug>/...)."""
+    """A path that a frozen contract names with the layout of its freeze (the old prefix spec/ before the slug) in the current checkout (the prefix docs/specs/)."""
     return REPO / ("docs/" + rel.replace("spec/", "specs/", 1) if rel.startswith("spec/") else rel)
 
 

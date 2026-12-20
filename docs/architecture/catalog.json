@@ -87,6 +87,37 @@
       "owns": "Classification of credential delivery and sensitive requests in a definition"
     },
     {
+      "path": "internal/doctor",
+      "role": "contract",
+      "owns": "Check model: findings, registry types, shared by every layer"
+    },
+    {
+      "path": "internal/doctor/seam",
+      "role": "foundation",
+      "owns": "Replaceable system calls of the checks (test seam)"
+    },
+    {
+      "path": "internal/doctorfacts",
+      "role": "core",
+      "owns": "Read-only facts and the registry of the checks of doctor@v1",
+      "network": [
+        {
+          "package": "net/http",
+          "allowedBy": {
+            "spec": "doctor@v1",
+            "id": "DR-015"
+          }
+        },
+        {
+          "package": "crypto/tls",
+          "allowedBy": {
+            "spec": "doctor@v1",
+            "id": "DR-015"
+          }
+        }
+      ]
+    },
+    {
       "path": "internal/harnesslaunch",
       "role": "helper-lib",
       "owns": "Launch decision and exec of a harness"
@@ -270,7 +301,23 @@
     {
       "name": "aibox",
       "source": "cmd/aibox",
-      "owner": "operator-interface"
+      "owner": "operator-interface",
+      "network": [
+        {
+          "package": "net/http",
+          "allowedBy": {
+            "spec": "doctor@v1",
+            "id": "DR-015"
+          }
+        },
+        {
+          "package": "crypto/tls",
+          "allowedBy": {
+            "spec": "doctor@v1",
+            "id": "DR-015"
+          }
+        }
+      ]
     },
     {
       "name": "aibox-tmux",
@@ -380,6 +427,8 @@
       "usedBy": [
         "internal/audiobridge",
         "internal/credentialdelivery",
+        "internal/doctor",
+        "internal/doctorfacts",
         "internal/harnessstate",
         "internal/inspection",
         "internal/lifecycle",
