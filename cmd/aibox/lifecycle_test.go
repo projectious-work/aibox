@@ -160,7 +160,7 @@ func lifecycleHarness(t *testing.T) (*harness, string) {
 		Executables:     lifecycle.Executables{Devcontainer: "/fake/bin/devcontainer", Runtime: "/fake/bin/docker", Compose: "/fake/bin/docker-compose"},
 		RuntimeContexts: []lifecycle.RuntimeContext{{Name: "fake", Kind: "docker", EndpointFingerprint: lifecycle.EndpointFingerprint("FAKE:ENGN:0001")}},
 		Operations: []string{"build_environment", "start_environment", "stop_environment", "remove_environment",
-			"rebuild_environment", "inspect_environment", "inspect_operation"},
+			"rebuild_environment", "inspect_environment", "inspect_operation", "check_environment"},
 		Grants: []lifecycle.Grant{},
 	}
 	encoded, err := json.Marshal(policy)
