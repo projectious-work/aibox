@@ -10,17 +10,17 @@ import re
 from pathlib import Path
 
 REPO = Path(os.environ.get("AIBOX_V116_REPO") or Path(__file__).resolve().parents[4])
-SPECS = {"doctor": REPO / "spec/doctor/v1", "guidance": REPO / "spec/guidance/v1", "oi": REPO / "spec/operator-interface/v4"}
+SPECS = {"doctor": REPO / "docs/specs/doctor/v1", "guidance": REPO / "docs/specs/guidance/v1", "oi": REPO / "docs/specs/operator-interface/v4"}
 DOC, GUI, OI = SPECS["doctor"], SPECS["guidance"], SPECS["oi"]
-LC = REPO / "spec/environment-lifecycle/v2"
-OC = REPO / "spec/operation-core/v1"
+LC = REPO / "docs/specs/environment-lifecycle/v2"
+OC = REPO / "docs/specs/operation-core/v1"
 
 
 def set_repo(repo: Path) -> None:
     global REPO, DOC, GUI, OI, LC, OC
     REPO = Path(repo)
-    DOC, GUI, OI = REPO / "spec/doctor/v1", REPO / "spec/guidance/v1", REPO / "spec/operator-interface/v4"
-    LC, OC = REPO / "spec/environment-lifecycle/v2", REPO / "spec/operation-core/v1"
+    DOC, GUI, OI = REPO / "docs/specs/doctor/v1", REPO / "docs/specs/guidance/v1", REPO / "docs/specs/operator-interface/v4"
+    LC, OC = REPO / "docs/specs/environment-lifecycle/v2", REPO / "docs/specs/operation-core/v1"
     SPECS.update(doctor=DOC, guidance=GUI, oi=OI)
 
 

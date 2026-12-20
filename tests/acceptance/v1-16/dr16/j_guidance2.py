@@ -172,7 +172,7 @@ def g09(ctx: Ctx):
             ctx.check(got.get(k) == v, f"template {tid}: {k} is byte-equal to the fixture")
     s.close()
     mj = json.loads((ft / "feature/devcontainer-feature.json").read_text())
-    forb = C.load(C.REPO / "spec/tool-catalog/v1/interfaces.json")["forbiddenMetadata"]
+    forb = C.load(C.REPO / "docs/specs/tool-catalog/v1/interfaces.json")["forbiddenMetadata"]
     ctx.check(not (set(forb) & set(mj)), "the manifest has none of the forbidden metadata of tool-catalog@v1", sorted(set(forb) & set(mj)))
     ctx.check("0" * 64 in (ft / "feature/install.sh").read_text(), "the placeholder digest is 64 zeros")
     ctx.check(all(k in (ft / "local-feature/.devcontainer/devcontainer.json").read_text() for k in ('"customizations"', '"aibox"')), "local-feature is a definition with the aibox customization")

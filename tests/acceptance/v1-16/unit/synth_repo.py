@@ -66,9 +66,9 @@ def page(g, facts, codes_by_guide, titles):
 
 def make(src: Path, dst: Path) -> Path:
     copy_tree(src, dst)
-    cat = json.loads((src / "spec/guidance/v1/fixtures/catalog.golden.json").read_text())
-    facts = json.loads((src / "spec/guidance/v1/interfaces.json").read_text())["taskFacts"]
-    doc = json.loads((src / "spec/doctor/v1/interfaces.json").read_text())["registry"]["checks"]
+    cat = json.loads((src / "docs/specs/guidance/v1/fixtures/catalog.golden.json").read_text())
+    facts = json.loads((src / "docs/specs/guidance/v1/interfaces.json").read_text())["taskFacts"]
+    doc = json.loads((src / "docs/specs/doctor/v1/interfaces.json").read_text())["registry"]["checks"]
     by = {}
     for c in doc:
         by.setdefault(c["guide"], []).append(c["code"])
@@ -76,18 +76,18 @@ def make(src: Path, dst: Path) -> Path:
     for g in cat["guides"]:
         p = dst / g["source"]
         relwrite(p, page(g, facts, by, titles))
-    gf = src / "spec/guidance/v1/fixtures"
+    gf = src / "docs/specs/guidance/v1/fixtures"
     for t in ("feature", "local-feature"):
         for f in (gf / "templates" / t).rglob("*"):
             if f.is_file():
                 relwrite(dst / "templates/knowledge" / t / f.relative_to(gf / "templates" / t), f.read_text(), 0o755 if f.suffix == ".sh" else None)
     relwrite(dst / "templates/knowledge/feature/lib/aibox-feature.sh", (src / "features/lib/aibox-feature.sh").read_text())
     shutil.rmtree(dst / "examples/doctor-fault", ignore_errors=True)
-    copy_tree(src / "spec/doctor/v1/fixtures/projects/fault", dst / "examples/doctor-fault")
+    copy_tree(src / "docs/specs/doctor/v1/fixtures/projects/fault", dst / "examples/doctor-fault")
     stale = json.loads((gf / "guides/profile.json").read_text())
     relwrite(dst / "docs-site/guide-lint.json", json.dumps(stale, indent=2) + "\n")
-    dd = json.loads((src / "spec/doctor/v1/interfaces.json").read_text())["docs"]
-    gold = (src / "spec/doctor/v1/fixtures/reference-table.golden.md").read_text()
+    dd = json.loads((src / "docs/specs/doctor/v1/interfaces.json").read_text())["docs"]
+    gold = (src / "docs/specs/doctor/v1/fixtures/reference-table.golden.md").read_text()
     for pg in dd["pages"]:
         body = f"---\ntitle: {pg['title']}\ndescription: {pg['title']}\nweight: 10\n---\n\n"
         for sec in pg["sections"]:
@@ -103,7 +103,7 @@ def make(src: Path, dst: Path) -> Path:
     old = (src / "docs-site/content/docs/interfaces/resources.md").read_text() if (src / "docs-site/content/docs/interfaces/resources.md").exists() else "# Resources\n"
     tab = "\n## Guide index\n\n| topic | title |\n|---|---|\n" + "".join(f"| `{g['id']}` | {g['title']} |\n" for g in cat["guides"])
     tab += "\n## Template index\n\n| template |\n|---|\n" + "".join(f"| `{t['id']}` |\n" for t in cat["templates"])
-    tab += "\nThe resources are optional. Reserved identifiers: " + ", ".join(f"`{k}`" for k in json.loads((src / "spec/guidance/v1/interfaces.json").read_text())["reserved"]) + ".\n"
+    tab += "\nThe resources are optional. Reserved identifiers: " + ", ".join(f"`{k}`" for k in json.loads((src / "docs/specs/guidance/v1/interfaces.json").read_text())["reserved"]) + ".\n"
     relwrite(rp, old + tab)
     return dst
 

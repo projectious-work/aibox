@@ -462,7 +462,7 @@ def j_gd32(h: Host):
     checks = []
     home = h.work / "home-gd32"
     home.mkdir(exist_ok=True)
-    cat = json.loads((h.repo / "spec/guidance/v1/fixtures/catalog.golden.json").read_text())
+    cat = json.loads((h.repo / "docs/specs/guidance/v1/fixtures/catalog.golden.json").read_text())
     m = MCP([h.a.aibox, "mcp", "serve", "--context", "knowledge"], {"HOME": str(home)})
     rl = m.rpc("resources/list", {}).get("result", {}).get("resources", [])
     guides = [r for r in rl if re.fullmatch(r"aibox://guides/v1/(?!index$)[a-z0-9-]+", r["uri"])]

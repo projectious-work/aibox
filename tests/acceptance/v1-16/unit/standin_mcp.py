@@ -24,8 +24,8 @@ def body_of(raw: bytes) -> str:
 
 
 def build_store(repo: Path):
-    cat = json.loads((repo / "spec/guidance/v1/fixtures/catalog.golden.json").read_text())
-    oi = json.loads((repo / "spec/operator-interface/v4/interfaces.json").read_text())
+    cat = json.loads((repo / "docs/specs/guidance/v1/fixtures/catalog.golden.json").read_text())
+    oi = json.loads((repo / "docs/specs/operator-interface/v4/interfaces.json").read_text())
     guides, templates, schemas = {}, {}, {}
     for g in cat["guides"]:
         raw = (repo / g["source"]).read_bytes()
@@ -131,7 +131,7 @@ def inspect(argv, repo, digest_of):
     cid = os.environ.get("DR16_CASE")
     cfg, findings = [], []
     if cid:
-        f = json.loads((repo / "spec/doctor/v1/fixtures/cases" / f"{cid}.json").read_text())["facts"]
+        f = json.loads((repo / "docs/specs/doctor/v1/fixtures/cases" / f"{cid}.json").read_text())["facts"]
         cfg = (f.get("settings") or {}).get("effectiveConfig", [])
         findings = [{"code": c} for c in f.get("harnessFindings", [])]
     env = {"schemaVersion": "aibox.operation-result/v1", "operation": "inspect_workspace", "requestId": "i1", "actors": {"initiator": "cli", "executor": "aibox"},
@@ -149,7 +149,7 @@ def serve(argv, repo, do_doctor, parse, mut):
             ctx = argv[i + 1]
         if a == "--policy":
             pol = argv[i + 1]
-    reg = json.loads((repo / f"spec/operator-interface/v4/fixtures/registry/{ctx}.json").read_text())
+    reg = json.loads((repo / f"docs/specs/operator-interface/v4/fixtures/registry/{ctx}.json").read_text())
     store = Store(repo, ctx)
     if "wrong_title" in mut:
         for g in store.g.values():

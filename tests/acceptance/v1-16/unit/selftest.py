@@ -65,15 +65,15 @@ ALTERED = {
 }
 # contract-level alterations: a copy of a frozen spec file changed (the journeys read the copy through --repo)
 SPEC = {
-    "golden-exit-changed": (lambda r: page(r, "spec/doctor/v1/fixtures/results/c06-demo-fault.golden.json", lambda t: t.replace('"exit": 2', '"exit": 3', 1)), ["J-DR-03"]),
-    "golden-message-changed": (lambda r: page(r, "spec/doctor/v1/fixtures/results/c06-demo-fault.golden.json", lambda t: t.replace("[value_outside_enum]", "[value_outside_enum2]", 1)), ["J-DR-03"]),
-    "catalog-title-changed": (lambda r: page(r, "spec/guidance/v1/fixtures/catalog.golden.json", lambda t: t.replace("Diagnose a workspace with doctor", "Diagnose", 1)), ["J-GD-03"]),
-    "queries-expect-changed": (lambda r: page(r, "spec/guidance/v1/fixtures/queries.json", lambda t: t.replace('"expect": "adapt-feature"', '"expect": "themes"', 1)), ["J-GD-04"]),
-    "recipe-golden-changed": (lambda r: page(r, "spec/guidance/v1/fixtures/adapt/recipe.golden.json", lambda t: t.replace("\"lib/catalog.sh\"", "\"lib/x.sh\"", 1)), ["J-GD-20"]),
-    "registry-golden-code-changed": (lambda r: page(r, "spec/doctor/v1/fixtures/registry.golden.json", lambda t: t.replace("project.build-inputs", "project.build-input", 1)), ["J-DR-01"]),
-    "registry-fixture-description-changed": (lambda r: page(r, "spec/operator-interface/v4/fixtures/registry/local.json", lambda t: t.replace("check_workspace", "check_workspace2", 1)), ["J-DR-02", "J-OI-02"]),
-    "healthy-golden-changed": (lambda r: page(r, "spec/doctor/v1/fixtures/results/c01-local-host-healthy.golden.json", lambda t: t.replace('"status": "passed"', '"status": "failed"', 1)), ["J-DR-03"]),
-    "grammar-case-changed": (lambda r: page(r, "spec/operator-interface/v4/fixtures/cli/grammar.json", lambda t: t.replace('"exit": 0', '"exit": 7', 1)), ["J-OI-08"]),
+    "golden-exit-changed": (lambda r: page(r, "docs/specs/doctor/v1/fixtures/results/c06-demo-fault.golden.json", lambda t: t.replace('"exit": 2', '"exit": 3', 1)), ["J-DR-03"]),
+    "golden-message-changed": (lambda r: page(r, "docs/specs/doctor/v1/fixtures/results/c06-demo-fault.golden.json", lambda t: t.replace("[value_outside_enum]", "[value_outside_enum2]", 1)), ["J-DR-03"]),
+    "catalog-title-changed": (lambda r: page(r, "docs/specs/guidance/v1/fixtures/catalog.golden.json", lambda t: t.replace("Diagnose a workspace with doctor", "Diagnose", 1)), ["J-GD-03"]),
+    "queries-expect-changed": (lambda r: page(r, "docs/specs/guidance/v1/fixtures/queries.json", lambda t: t.replace('"expect": "adapt-feature"', '"expect": "themes"', 1)), ["J-GD-04"]),
+    "recipe-golden-changed": (lambda r: page(r, "docs/specs/guidance/v1/fixtures/adapt/recipe.golden.json", lambda t: t.replace("\"lib/catalog.sh\"", "\"lib/x.sh\"", 1)), ["J-GD-20"]),
+    "registry-golden-code-changed": (lambda r: page(r, "docs/specs/doctor/v1/fixtures/registry.golden.json", lambda t: t.replace("project.build-inputs", "project.build-input", 1)), ["J-DR-01"]),
+    "registry-fixture-description-changed": (lambda r: page(r, "docs/specs/operator-interface/v4/fixtures/registry/local.json", lambda t: t.replace("check_workspace", "check_workspace2", 1)), ["J-DR-02", "J-OI-02"]),
+    "healthy-golden-changed": (lambda r: page(r, "docs/specs/doctor/v1/fixtures/results/c01-local-host-healthy.golden.json", lambda t: t.replace('"status": "passed"', '"status": "failed"', 1)), ["J-DR-03"]),
+    "grammar-case-changed": (lambda r: page(r, "docs/specs/operator-interface/v4/fixtures/cli/grammar.json", lambda t: t.replace('"exit": 0', '"exit": 7', 1)), ["J-OI-08"]),
 }
 
 

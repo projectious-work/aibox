@@ -115,7 +115,7 @@ def compute(o, context):
     cid = os.environ.get("DR16_CASE")
     case = {"context": context, "request": {"checks": o["check"] or None, "offline": not o["online"]}, "facts": {"inContainer": False}}
     if cid:
-        c = json.loads((REPO / "spec/doctor/v1/fixtures/cases" / f"{cid}.json").read_text())
+        c = json.loads((REPO / "docs/specs/doctor/v1/fixtures/cases" / f"{cid}.json").read_text())
         case["facts"] = c["facts"]
         case["request"] = c["request"] | ({"checks": o["check"]} if o["check"] else {})
     root = o.get("--project") or os.getcwd()
@@ -296,7 +296,7 @@ def main():
         return
     # a table of the grammar cases that the stand-in does not implement: the answer is the one the case expects
     try:
-        cases = json.loads((REPO / "spec/operator-interface/v4/fixtures/cli/grammar.json").read_text())
+        cases = json.loads((REPO / "docs/specs/operator-interface/v4/fixtures/cli/grammar.json").read_text())
     except OSError:
         cases = []
     pol = {a for a in argv if a.endswith("operator-policy.json")}

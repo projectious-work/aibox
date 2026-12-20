@@ -217,7 +217,7 @@ def _register():
     global _loaded
     if _loaded:
         return
-    for d in (C.DOC, C.GUI, C.OI, C.LC, C.OC, C.REPO / "spec/settings-and-logging/v1"):
+    for d in (C.DOC, C.GUI, C.OI, C.LC, C.OC, C.REPO / "docs/specs/settings-and-logging/v1"):
         for p in sorted((d / "schemas").glob("*.json")) if (d / "schemas").exists() else []:
             try:
                 doc = C.load(p)

@@ -188,7 +188,7 @@ def _user(box, text):
 @journey("J-DR-10")
 def j10(ctx: Ctx):
     ctx.need(ctx.t.aibox_seams, "--aibox-seams")
-    order = C.load(C.REPO / "spec/settings-and-logging/v1/interfaces.json")
+    order = C.load(C.REPO / "docs/specs/settings-and-logging/v1/interfaces.json")
     for reason, layer, setup, env in SETTINGS_VARIANTS:
         box = Box(ctx.t, "j10" + reason[:4], project="projects/ok")
         ctx.cleanups.append(box.cleanup)

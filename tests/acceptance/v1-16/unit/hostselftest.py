@@ -160,7 +160,7 @@ if cmd == "build":
     signal.signal(signal.SIGINT, onint); time.sleep(300); sys.exit(0)
 if cmd == "mcp":
     ctx = flags.get("--context")
-    cat = json.load(open(os.path.join(REPO, "spec/guidance/v1/fixtures/catalog.golden.json")))
+    cat = json.load(open(os.path.join(REPO, "docs/specs/guidance/v1/fixtures/catalog.golden.json")))
     def body(g):
         t = open(os.path.join(REPO, g["source"])).read(); return t.split("\n---\n", 1)[1].lstrip("\n") if t.startswith("---\n") else t
     for line in sys.stdin:

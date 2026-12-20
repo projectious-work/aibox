@@ -1,6 +1,6 @@
 # Readings of the V1-16 acceptance suite
 
-Written from `spec/doctor/v1`, `spec/guidance/v1` and `spec/operator-interface/v4` alone (requirements, interfaces, journeys, schemas, fixtures, and the
+Written from `docs/specs/doctor/v1`, `docs/specs/guidance/v1` and `docs/specs/operator-interface/v4` alone (requirements, interfaces, journeys, schemas, fixtures, and the
 reference models and checkers in `scripts/spec`). The implementation of the phase was not read. Where the text leaves room the suite makes one reading and
 names it here; where a requirement and a fixture or journey disagree the requirement wins. A SPEC DEFECT is for the owner of the spec to close.
 
@@ -19,7 +19,7 @@ input is missing fails with "missing input" (never a pass). Journeys that need t
 - **DR-S4 (drift).** The contract does not say which label or record carries the input digest of a built environment, so `environment.drift` cannot be set up offline.
   It is compared by shape in the operator cases and proved by the host journey J-DR-32.
 - **DR-S5 (c11/c12/refresh-pending).** The file form of the terminal-workspace generation directory is not stated, so `workspace.refresh-pending` is compared by shape only.
-- **DR-S6.** `spec/doctor/v1/SPEC.toml` still carries a header comment "Draft ... Not frozen" although the spec is frozen (cosmetic).
+- **DR-S6.** `docs/specs/doctor/v1/SPEC.toml` still carries a header comment "Draft ... Not frozen" although the spec is frozen (cosmetic).
 - **GD-S1.** `guidance/v1/fixtures/evidence/host-evidence.example.json` shows `guideCount` 16 where J-GD-32 expects the 14 guides of the catalog.
 - **GD-S2.** The front-matter member `examples` (GD-024: "the exit code of its front-matter `examples` entry") has no stated form. The suite accepts a list of `{command, exit}`
   or a map command to exit, and defaults to 0.
