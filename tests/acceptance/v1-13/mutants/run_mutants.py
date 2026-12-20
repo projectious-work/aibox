@@ -104,7 +104,7 @@ MUTANTS = [
         ["J-PV-18"], ["symbolic link is not used", "FIFO"], "M12: the manifest is a regular file that is no link and is opened without blocking"),
     ("R-m5-host-suffix", [("internal/pdfserver/decide.go", "func hostPart(hv string) string {\n", "func hostPart(hv string) string {\n\tif i := strings.Index(hv, \"]\"); i >= 0 {\n\t\treturn hv[:i+1]\n\t}\n\tif i := strings.Index(hv, \":\"); i >= 0 {\n\t\treturn hv[:i]\n\t}\n\treturn hv\n}\n\nfunc hostPartOld(hv string) string {\n")],
         ["J-PV-18"], ["Host:"], "m5: the exact form of the Host value"),
-    ("R-A1-no-os-thread-lock", [("cmd/aibox-preview/main.go", "\truntime.LockOSThread()\n\tcpu, filter, probe := 10, true, false", "\tcpu, filter, probe := 10, true, false")],
+    ("R-A1-no-os-thread-lock", [("cmd/aibox-preview/main.go", "\truntime.LockOSThread()\n\tcpu, filter, probe := 10, true, false", "\t_ = runtime.GOOS\n\tcpu, filter, probe := 10, true, false")],
         ["J-PV-06"], ["LockOSThread"], "A1: the OS thread of sandbox-exec stays the same from filter to exec"),
     ("R-A2-pdf-published-in-place", [("internal/tex/run.go", "if WriteAtomic(r.abs(p.PublishedPDF), data, 0o644) == nil {", "if os.WriteFile(r.abs(p.PublishedPDF), data, 0o644) == nil {")],
         ["J-PV-15"], ["replaced by rename"], "A2: atomic publication of the PDF"),
