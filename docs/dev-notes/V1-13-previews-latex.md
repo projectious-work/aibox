@@ -187,6 +187,8 @@ Source: `reviews/v113-verify-r2.md` (F1 to F19). The specification question of t
 
 **Known limits after round 2.** A child that a process of the baseline starts later (after the baseline was taken) cannot be told from the engine's own and is not stopped; where `/proc` is not the own PID namespace nothing is scanned. The host script cannot write through the mount from the service nor request from the workspace container (named gaps). `tests/acceptance/v1-13/unit` has two failures that exist before round 2 (`test_argv_equal_can_fail`, `test_summary_is_partial...`, also at `671a9231d`).
 
+**Proofs of round 2** (clean committed tree `e32a4936`, gate image `v113`): `go vet ./...` (also with `-tags pvtest`), `go test ./...`, the pvtest tests of the changed packages and `go test -race` pass; acceptance J-PV-01 to J-PV-23 **23 of 23** (an earlier run on the same code had three timing failures under load, J-PV-10 and J-PV-19, and one environment failure, the stale generated skill views of `standards.py check`, fixed by `standards.py sync`); J-TW-29 passes; `scripts/verify-v1-19.sh` passes. Mutants of round 2: `R2-X2`, `X3`, `X4`, `X5`, `X8`, `X11`, `X14`, `F3`, `F9`, `F10`, `F13` and the changed `R-B2`, `R-M12` are all caught. Not run: `scripts/verify-v1-13.sh` (needs the tag of v3), the host journeys. `workspace-preview@v3` is a draft on the new layout (basis `architecture@v1`, still a draft): the suite accepts a draft without `FREEZE.sha256` and ignores the one expected basis error of `check-specs`.
+
 ## Open work
 
 - Host journeys on a real Docker host: the rig covers the runnable parts; the named gaps above remain (tool Features, TeX Live with tectonic, browser, port forwarding, `aibox up` approval).
