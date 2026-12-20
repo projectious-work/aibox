@@ -1,0 +1,19 @@
+{
+  "v0.x": {
+    "archivePath": "v0.x/",
+    "channels": [
+      "stable"
+    ],
+    "currentPath": "",
+    "role": "stable"
+  },
+  "v1.x": {
+    "archivePath": "v1.x/",
+    "channels": [
+      "alpha",
+      "beta"
+    ],
+    "currentPath": "v1.x/",
+    "role": "preview"
+  }
+}

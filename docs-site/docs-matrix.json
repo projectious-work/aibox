@@ -1,0 +1,25 @@
+{
+  "line": "v1.x",
+  "menu": {
+    "summaryClass": "chipbtn target"
+  },
+  "metaPrefix": "aibox-docs",
+  "notices": {
+    "alpha": "This is the documentation of {product} {version}, an alpha prerelease. It is not the current product release.",
+    "archived": "This is the documentation of {product} {version}, an archived release. It may differ from the current release.",
+    "beta": "This is the documentation of {product} {version}, a beta prerelease. It is not the current product release."
+  },
+  "product": "aibox",
+  "repositoryURL": "https://github.com/projectious-work/aibox",
+  "schema": "docs-matrix.site-profile/v1",
+  "stale": {
+    "assetPattern": "docsy|bootstrap|fontawesome|font-awesome",
+    "exemptAttribute": "data-docs-history",
+    "exemptPagePrefixes": [
+      "docs/migration/",
+      "changelog/",
+      "docs/releases/"
+    ],
+    "textPattern": "aibox\\.toml|\\baibox (sync|apply)\\b"
+  }
+}

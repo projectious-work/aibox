@@ -79,4 +79,4 @@ The home path follows `remoteUser`, else `containerUser`: `/home/aibox` for the 
 
 ## Not a secret store {#not-a-secret-store}
 
-The home volume is a convenience for logins that the harnesses make, not a vault. Do not rely on it to protect a credential, and do not store a credential there that you cannot revoke. aibox never transfers a host credential to a harness. To deliver one, use the explicit paths of the [credentials](../credentials/) pages and read their review cards first.
+The home volume is a convenience for logins that the harnesses make, not a vault. Do not rely on it to protect a credential, and do not store a credential there that you cannot revoke. aibox never transfers a host credential to a harness. To deliver one, use the explicit paths of the [credentials](../credentials/_index.md) pages and read their review cards first.

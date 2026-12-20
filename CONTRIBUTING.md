@@ -139,6 +139,20 @@ metadata, validates the root README and contributor guidance, and completes a
 production Hugo/Docsy build before it permits tag or GitHub-release
 publication.
 
+The documentation of a release is published from its candidate record. After
+the build step and before the tag, write the record from the clean HEAD of the
+release branch (it names HEAD's tree, the binaries with their SHA-256 and the
+committed release notes; it never tags, publishes or deploys):
+
+```sh
+scripts/docs-matrix candidate record --version vX.Y.Z \
+  --binary linux/amd64=dist/<amd64 file> --binary linux/arm64=dist/<arm64 file>
+```
+
+The release command then demands `dist/candidate-vX.Y.Z.json` and a passing
+documentation dry run before it creates the tag (see `docs-site/README.md`,
+"The candidate record"). An unattended release passes `--yes`.
+
 Release validation and publication run locally. Do not introduce GitHub Actions
 or another hosted CI release path. The local release tooling runs independent
 gates concurrently, records exact-commit evidence under `dist/release-evidence/`,
@@ -152,7 +166,7 @@ and produced artifact checksums still match.
 | `cli/` | The Rust CLI — the only shipped artifact besides addon YAMLs |
 | `addons/` | YAML addon definitions (python, rust, node, latex, …) |
 | `images/` | Container image build recipes published to GHCR |
-| `docs-site/` | Hugo/Docsy documentation site |
+| `docs-site/` | Hugo documentation site (brand theme) |
 | `scripts/` | Release and maintenance tooling |
 | `archive/processkit/` | Read-only records of the former processkit setup (work items, decisions, notes, …) |
 | `docs/adr/` | Architecture decision records |
@@ -190,3 +204,18 @@ Rust source — add constants to `processkit_vocab.rs` instead.
 
 Never confuse these two. Changes to `.devcontainer/` affect our development.
 Changes to `images/` affect downstream projects.
+
+## Documentation commands
+
+Run the Hugo and checker commands in the gate image (`localhost/aibox-docs-build:go1.27.0`); see `docs-site/README.md` and the maintainer pages.
+
+| Command | Purpose |
+|---------|---------|
+| `./scripts/maintain.sh docs-serve` | Serve the v1 preview |
+| `./scripts/build-docs.sh [--candidate RECORD]` | Build the site, or an archive from a candidate record |
+| `scripts/docs-matrix manifest check releases.json` | Validate the release manifest |
+| `scripts/docs-matrix archive check DIR ...` / `site audit` | Check an archive or a whole published tree |
+| `scripts/docs-matrix preserve check` | The preservation guard |
+| `./scripts/maintain.sh docs-deploy --line LINE --version V --candidate RECORD [--dry-run]` | Publish a release (fast-forward only) |
+| `./scripts/maintain.sh docs-deploy --line LINE --withdraw V` / `--unlist V` / `--migrate` | Withdraw, unlist or migrate |
+| `scripts/verify-v1-19.sh` | The documentation matrix gate |
