@@ -53,7 +53,7 @@ def j01(t: T) -> None:
         for p in sorted((c.spec / "schemas").glob("*.json")):
             d = json.loads(p.read_text())
             t.eq(d.get("$schema"), "https://json-schema.org/draft/2020-12/schema", f"{p.name} is Draft 2020-12", reqs="RV-124")
-            t.eq(d.get("$id"), f"https://github.com/projectious-work/aibox/blob/main/{SPEC_REL}/schemas/{p.name}", f"{p.name} has its $id", reqs="RV-124")
+            t.eq(d.get("$id"), f"https://github.com/projectious-work/aibox/blob/main/{SPEC_REL.replace("docs/specs/", "spec/", 1)}/schemas/{p.name}", f"{p.name} has its $id", reqs="RV-124")
     with t.case("fixtures validate and invalid fixtures are rejected"):
         fx = c.fixture
         t.eq(c.validate("pins", fx("delivery/pins.draft.json")), [], "pins.draft.json validates", reqs="RV-003")
