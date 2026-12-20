@@ -108,7 +108,8 @@ Tools that no preview chain uses but that other commands need, with their Featur
 
 Previews parse untrusted files, so aibox treats every previewer as hostile:
 
-- **Bounds.** The input, output, line and pixel limits above and a per-format timeout apply; a process that exceeds its timeout gets SIGTERM and, after one second, SIGKILL of its process group.
+- **Bounds.** The input, output, line and pixel limits above and a per-format timeout apply; a process that exceeds its timeout gets SIGTERM and, after one second, SIGKILL of its process group. An image whose pixel size cannot be read from its first 256 KiB (a TIFF, a header that is cut, a size that does not fit in 64 bits) counts as over the limit and gets the card with the finding `pixel_limit`.
+- **Descendants.** `aibox-preview` waits at most one second for a renderer's output after the renderer has ended, and then kills every process that is still a descendant of it, also one that started a new session. Every renderer is also started with a parent-death signal: if `aibox-preview` is killed with SIGKILL the renderer it started is killed, but a program that the renderer started in a new session of its own may stay, because Linux has no signal for that case and nothing can run after SIGKILL. SIGTERM, SIGHUP and SIGINT of `aibox-preview` stop the whole tree of the current renderer and remove its directory.
 - **No network.** Every renderer runs through `aibox-preview sandbox-exec`, which sets resource limits, `no_new_privs` and a seccomp filter that refuses every socket that is not `AF_UNIX`. Where the filter cannot be installed the preview is a card and the finding `sandbox_network_filter_unavailable` is reported, not a weaker preview.
 - **No shell, no file content in messages.** Commands are argument vectors; a file name starting with `-` is never taken for an option; the text that reaches a terminal is sanitized (control sequences are removed except colours).
 - **Confined writes.** A renderer writes only below the cache directory.
@@ -132,6 +133,14 @@ The plugin `preview-options` toggles line numbers and wrapping of the code previ
 ## Opening files {{#opening-files}}
 
 `Enter` opens a file in place; `e` opens it in a Vim popup of the tmux session (`open-in-editor`, the same as `aibox-preview edit`); `O` asks which opener to use; `p` shows the file in a full pane (`aibox-preview view`). There is no persistent editor pane.
+
+## Git signs and `g s`, `g c` {{#git-signs}}
+
+Yazi shows git signs in the file list and in the directory preview, and the keys `g s` and `g c` print a status. All of them read the repository only through `aibox-preview git-status`, never with `git` itself. The reason is that a repository that came from somewhere else can name a program in its own configuration (`core.fsmonitor`, a `filter` driver, an `include` of another file), and `git status` would run it when the cursor moves onto the directory.
+
+`git-status` reads `.git/config` as text first and refuses the repository, with one line on standard error and exit 5, when the configuration holds any key that is not on a short list of harmless ones, when the repository or its configuration is owned by someone else, when `.git` is a file or a link, a worktree or a bare repository. Nothing is printed on standard output then, the signs of that directory are left out and the one line is shown in the status bar. Outside a repository the exit status is 1 and nothing is printed. When it does read a repository it starts `git` with a fixed environment, with the system and global configuration switched off, no hooks, no fsmonitor, no optional locks and no object fetching, and with a time limit of five seconds.
+
+Two limits of this rule: a filter driver that you configured yourself in your own repository is also refused (a repository that you trust has to be read with `git` in a terminal), and a submodule is never looked into (`--ignore-submodules=all`), so its sign shows no change.
 
 ## Configuration part and upgrades {{#configuration-part-and-upgrades}}
 
@@ -212,6 +221,10 @@ Without the toolchain `aibox-tex build` exits 3, names the missing commands with
 ## Security of builds {{#security-of-builds}}
 
 A build runs project code inside the container: LaTeX is a programming language and a `latexmkrc` in the project can change anything. aibox adds `-no-shell-escape` unless the project enables shell escape in `options` (then `check` reports `shell_escape_enabled`), sets `openout_any=p`, runs the engine in its own process group with a timeout and a scrubbed environment and never starts a build by itself.
+
+`options` is an allowlist, not a list of forbidden words: an option is accepted only when its name is on the list of `aibox-tex` for the engine (for `latexmk` the switches such as `-silent`, `-g`, `-f-`, `-time` and `-bibtex-cond`; for `tectonic` `--untrusted` and the two-part `-Z` forms `shell-escape` and `shell-escape-cwd`). Every other option, including every spelling of an option that names a program (`-pdflualatex=CMD`, `-pdfxelatex=CMD`, `-bibtex=CMD`, `-deps-out=FILE`, `-outdir`), is refused with the finding `option_forbidden` and nothing is started. After the engine has ended, `aibox-tex` waits at most one second for its output and kills any process that the engine left behind, also one that started a new session; SIGTERM, SIGHUP and SIGINT of `aibox-tex build` stop the engine at once. A SIGKILL of `aibox-tex` kills the engine it started, but not a program that the engine started in a session of its own.
+
+Two builds of one document never run at the same time: the second waits for the first. The cache is written only through exclusive temporary files and renames, a link inside the cache is never followed, and a PDF that is not a regular file of at most 512 MiB beginning with `%PDF-` is not published.
 """
 
 PREVIEW_SITE = fm("LaTeX browser preview", "Serve built PDFs read-only in a browser, on loopback only.", 76) + f"""
@@ -237,7 +250,7 @@ To choose another port, change the published port and the `--port` of the servic
 
 ## Exposure and access {{#exposure-and-access}}
 
-There is no authentication. The default is loopback only: the PDFs are reachable from the browser of the engine host and by every local user of that host, from no other machine. A public bind (`host_ip` that is not a loopback address) is an operator decision that the lifecycle does not review: aibox documents it, never generates it and `aibox-tex check` reports it as `preview_public_bind` (error). The server refuses a `Host` header that is not `localhost`, `127.0.0.1` or `[::1]` (or a value of `--allowed-host`) and every request that a browser marks as cross-site or same-site.
+There is no authentication. The default is loopback only: the PDFs are reachable from the browser of the engine host and by every local user of that host, from no other machine. A public bind (`host_ip` that is not a loopback address) is an operator decision that the lifecycle does not review: aibox documents it, never generates it and `aibox-tex check` reports it as `preview_public_bind` (error). The server refuses a `Host` header that is not `localhost`, `127.0.0.1` or `[::1]` (or a value of `--allowed-host`), either alone or followed by `:` and a port of up to five digits and nothing else, and every request that a browser marks as cross-site or same-site. The log of the server never holds a control character of a request.
 
 ## Approvals {{#approvals}}
 

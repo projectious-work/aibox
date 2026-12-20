@@ -35,8 +35,8 @@ Yazi is the file manager of the terminal workspace. Its preview of every format 
 | `c f` | Copy selected filenames | `shell 'for path in %s; do basename "$path"; done \| aibox-copy'` |
 | `c n` | Copy names without extension | `shell 'for path in %s; do name=${path##*/}; printf "%s\n" "${name%.*}"; done \| aibox-copy'` |
 | `c c` | Copy file contents to host clipboard | `shell 'aibox-copy < %h'` |
-| `g s` | Git summary | `shell 'GIT_OPTIONAL_LOCKS=0 git -c color.status=always status --short --branch --ignored=matching --untracked-files=all \| ${PAGER:-less} -R' --block` |
-| `g c` | Show git changes | `shell 'GIT_OPTIONAL_LOCKS=0 git -c color.status=always status --short --ignored=matching --untracked-files=all \| ${PAGER:-less} -R' --block` |
+| `g s` | Git summary | `shell 'aibox-preview git-status --short --with-branch --color --ignored --all-untracked . 2>&1 \| ${PAGER:-less} -R' --block` |
+| `g c` | Show git changes | `shell 'aibox-preview git-status --short --color --ignored --all-untracked . 2>&1 \| ${PAGER:-less} -R' --block` |
 | `g r` | Refresh directory | `cd .` |
 
 ## Preview controls {#preview-controls}
@@ -46,6 +46,14 @@ The plugin `preview-options` toggles line numbers and wrapping of the code previ
 ## Opening files {#opening-files}
 
 `Enter` opens a file in place; `e` opens it in a Vim popup of the tmux session (`open-in-editor`, the same as `aibox-preview edit`); `O` asks which opener to use; `p` shows the file in a full pane (`aibox-preview view`). There is no persistent editor pane.
+
+## Git signs and `g s`, `g c` {#git-signs}
+
+Yazi shows git signs in the file list and in the directory preview, and the keys `g s` and `g c` print a status. All of them read the repository only through `aibox-preview git-status`, never with `git` itself. The reason is that a repository that came from somewhere else can name a program in its own configuration (`core.fsmonitor`, a `filter` driver, an `include` of another file), and `git status` would run it when the cursor moves onto the directory.
+
+`git-status` reads `.git/config` as text first and refuses the repository, with one line on standard error and exit 5, when the configuration holds any key that is not on a short list of harmless ones, when the repository or its configuration is owned by someone else, when `.git` is a file or a link, a worktree or a bare repository. Nothing is printed on standard output then, the signs of that directory are left out and the one line is shown in the status bar. Outside a repository the exit status is 1 and nothing is printed. When it does read a repository it starts `git` with a fixed environment, with the system and global configuration switched off, no hooks, no fsmonitor, no optional locks and no object fetching, and with a time limit of five seconds.
+
+Two limits of this rule: a filter driver that you configured yourself in your own repository is also refused (a repository that you trust has to be read with `git` in a terminal), and a submodule is never looked into (`--ignore-submodules=all`), so its sign shows no change.
 
 ## Configuration part and upgrades {#configuration-part-and-upgrades}
 

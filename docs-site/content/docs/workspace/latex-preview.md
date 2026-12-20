@@ -80,7 +80,7 @@ To choose another port, change the published port and the `--port` of the servic
 
 ## Exposure and access {#exposure-and-access}
 
-There is no authentication. The default is loopback only: the PDFs are reachable from the browser of the engine host and by every local user of that host, from no other machine. A public bind (`host_ip` that is not a loopback address) is an operator decision that the lifecycle does not review: aibox documents it, never generates it and `aibox-tex check` reports it as `preview_public_bind` (error). The server refuses a `Host` header that is not `localhost`, `127.0.0.1` or `[::1]` (or a value of `--allowed-host`) and every request that a browser marks as cross-site or same-site.
+There is no authentication. The default is loopback only: the PDFs are reachable from the browser of the engine host and by every local user of that host, from no other machine. A public bind (`host_ip` that is not a loopback address) is an operator decision that the lifecycle does not review: aibox documents it, never generates it and `aibox-tex check` reports it as `preview_public_bind` (error). The server refuses a `Host` header that is not `localhost`, `127.0.0.1` or `[::1]` (or a value of `--allowed-host`), either alone or followed by `:` and a port of up to five digits and nothing else, and every request that a browser marks as cross-site or same-site. The log of the server never holds a control character of a request.
 
 ## Approvals {#approvals}
 
