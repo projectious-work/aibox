@@ -1,0 +1,12 @@
+{
+  "b01-dark": "dark",
+  "b02-light": "light",
+  "b03-absent": "dark",
+  "b04-not-json": "dark",
+  "b05-other-value": "dark",
+  "b06-array": "dark",
+  "b07-missing-member": "dark",
+  "b08-empty": "dark",
+  "b09-null-mode": "dark",
+  "b10-light-upper": "dark"
+}

@@ -43,3 +43,11 @@ Implement the encoder in `internal/output/yaml.go`:
   acceptance suite, which parses the output with a vendored YAML 1.2 parser
   (`ruamel.yaml` 0.19.1) and compares it with the JSON form.
 - Member order in YAML follows the JSON form, so the two are easy to diff.
+
+## Note (2026-12-20)
+
+`go.yaml.in/yaml/v3` is now a direct module of `go.mod`. It is imported by
+`internal/lifecycle` to read Compose files (V1-08), not to write results. The
+result encoder in `internal/output` stays hand-written, and `internal/output`
+imports no YAML module; `scripts/spec/check-architecture.py` (rule C17) checks
+that. The decision above is unchanged.
