@@ -1,0 +1,8 @@
+{
+  "documents": [
+    {
+      "name": "paper",
+      "source": "paper/main.tex"
+    }
+  ]
+}

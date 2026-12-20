@@ -1,0 +1,12 @@
+{
+  "engine": "lualatex",
+  "options": [
+    "-shell-escape"
+  ],
+  "documents": [
+    {
+      "name": "code",
+      "source": "code.tex"
+    }
+  ]
+}

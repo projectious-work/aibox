@@ -1,0 +1,859 @@
+{
+  "note": "Each case describes the files of a repository: entries (path -> dir|file|link|fifo; a path that is a prefix of an entry is a directory), the owner (`owner` other: everything belongs to another user; `foreign`: the listed paths do), `files` (the text of the link files, `commondir`, `gitdir`, `config` and `config.worktree` where a case has them) and, for the cases of version 2, `config` (the text of `<found .git>/config`). scripts/spec/workspace_preview_reference.py git_decide computes the golden. The test suites build the real repositories with a harmless marker command for every refused vector and run the negative control (plain git status) to prove that the marker would appear; for the keys that stay allowed because the command line overrides them (core.fsmonitor, core.hooksPath) the marker must not appear while the negative control creates it.",
+  "cases": [
+    {
+      "dir": "/w/r",
+      "entries": {
+        "/w/r/.git": "dir",
+        "/w/r/.git/config": "file"
+      },
+      "config": "[core]\n\trepositoryformatversion = 0\n\tfilemode = true\n\tbare = false\n\tlogallrefupdates = true\n[remote \"origin\"]\n\turl = https://example.invalid/r.git\n\tfetch = +refs/heads/*:refs/remotes/origin/*\n[branch \"main\"]\n\tremote = origin\n\tmerge = refs/heads/main\n",
+      "id": "g01-clean",
+      "why": "an ordinary repository"
+    },
+    {
+      "dir": "/w/r",
+      "entries": {
+        "/w/r/.git": "dir",
+        "/w/r/.git/config": "file"
+      },
+      "config": "[core]\n\trepositoryformatversion = 0\n\tfilemode = true\n\tbare = false\n\tlogallrefupdates = true\n[remote \"origin\"]\n\turl = https://example.invalid/r.git\n\tfetch = +refs/heads/*:refs/remotes/origin/*\n[branch \"main\"]\n\tremote = origin\n\tmerge = refs/heads/main\n[core]\n\tfsmonitor = \"touch /tmp/PWN-fsmon;false\"\n",
+      "id": "g02-fsmonitor",
+      "why": "core.fsmonitor names a program but `-c core.fsmonitor=false` overrides it for the call (marker test, version 3)"
+    },
+    {
+      "dir": "/w/r",
+      "entries": {
+        "/w/r/.git": "dir",
+        "/w/r/.git/config": "file"
+      },
+      "config": "[core]\n\trepositoryformatversion = 0\n\tfilemode = true\n\tbare = false\n\tlogallrefupdates = true\n[remote \"origin\"]\n\turl = https://example.invalid/r.git\n\tfetch = +refs/heads/*:refs/remotes/origin/*\n[branch \"main\"]\n\tremote = origin\n\tmerge = refs/heads/main\n[filter \"x\"]\n\tclean = touch PWN-filter\n",
+      "id": "g03-filter-clean",
+      "why": "filter.<name>.clean runs during git status"
+    },
+    {
+      "dir": "/w/r",
+      "entries": {
+        "/w/r/.git": "dir",
+        "/w/r/.git/config": "file"
+      },
+      "config": "[core]\n\trepositoryformatversion = 0\n\tfilemode = true\n\tbare = false\n\tlogallrefupdates = true\n[remote \"origin\"]\n\turl = https://example.invalid/r.git\n\tfetch = +refs/heads/*:refs/remotes/origin/*\n[branch \"main\"]\n\tremote = origin\n\tmerge = refs/heads/main\n[filter \"x\"]\n\tprocess = touch PWN-proc\n",
+      "id": "g04-filter-process",
+      "why": "filter.<name>.process"
+    },
+    {
+      "dir": "/w/r",
+      "entries": {
+        "/w/r/.git": "dir",
+        "/w/r/.git/config": "file"
+      },
+      "config": "[core]\n\trepositoryformatversion = 0\n\tfilemode = true\n\tbare = false\n\tlogallrefupdates = true\n[remote \"origin\"]\n\turl = https://example.invalid/r.git\n\tfetch = +refs/heads/*:refs/remotes/origin/*\n[branch \"main\"]\n\tremote = origin\n\tmerge = refs/heads/main\n[include]\n\tpath = ../evil\n",
+      "id": "g05-include",
+      "why": "include.path reads a file that may name a program"
+    },
+    {
+      "dir": "/w/r",
+      "entries": {
+        "/w/r/.git": "dir",
+        "/w/r/.git/config": "file"
+      },
+      "config": "[core]\n\trepositoryformatversion = 0\n\tfilemode = true\n\tbare = false\n\tlogallrefupdates = true\n[remote \"origin\"]\n\turl = https://example.invalid/r.git\n\tfetch = +refs/heads/*:refs/remotes/origin/*\n[branch \"main\"]\n\tremote = origin\n\tmerge = refs/heads/main\n[includeIf \"gitdir:/w/\"]\n\tpath = ../evil\n",
+      "id": "g06-includeif",
+      "why": "includeIf reads a file under a condition"
+    },
+    {
+      "dir": "/w/r",
+      "entries": {
+        "/w/r/.git": "dir",
+        "/w/r/.git/config": "file"
+      },
+      "config": "[core]\n\trepositoryformatversion = 0\n\tfilemode = true\n\tbare = false\n\tlogallrefupdates = true\n[remote \"origin\"]\n\turl = https://example.invalid/r.git\n\tfetch = +refs/heads/*:refs/remotes/origin/*\n[branch \"main\"]\n\tremote = origin\n\tmerge = refs/heads/main\n[diff \"x\"]\n\ttextconv = touch PWN-tc\n",
+      "id": "g07-textconv",
+      "why": "diff.<name>.textconv"
+    },
+    {
+      "dir": "/w/r",
+      "entries": {
+        "/w/r/.git": "dir",
+        "/w/r/.git/config": "file"
+      },
+      "config": "[core]\n\trepositoryformatversion = 0\n\tfilemode = true\n\tbare = false\n\tlogallrefupdates = true\n[remote \"origin\"]\n\turl = https://example.invalid/r.git\n\tfetch = +refs/heads/*:refs/remotes/origin/*\n[branch \"main\"]\n\tremote = origin\n\tmerge = refs/heads/main\n[diff]\n\texternal = touch PWN-ext\n",
+      "id": "g08-external-diff",
+      "why": "diff.external"
+    },
+    {
+      "dir": "/w/r",
+      "entries": {
+        "/w/r/.git": "dir",
+        "/w/r/.git/config": "file"
+      },
+      "config": "[core]\n\trepositoryformatversion = 0\n\tfilemode = true\n\tbare = false\n\tlogallrefupdates = true\n[remote \"origin\"]\n\turl = https://example.invalid/r.git\n\tfetch = +refs/heads/*:refs/remotes/origin/*\n[branch \"main\"]\n\tremote = origin\n\tmerge = refs/heads/main\n[core]\n\thooksPath = ../hooks\n",
+      "id": "g09-hookspath",
+      "why": "core.hooksPath is overridden by `-c core.hooksPath=/dev/null` (marker test, version 3)"
+    },
+    {
+      "dir": "/w/r",
+      "entries": {
+        "/w/r/.git": "dir",
+        "/w/r/.git/config": "file"
+      },
+      "config": "[core]\n\trepositoryformatversion = 0\n\tfilemode = true\n\tbare = false\n\tlogallrefupdates = true\n[remote \"origin\"]\n\turl = https://example.invalid/r.git\n\tfetch = +refs/heads/*:refs/remotes/origin/*\n[branch \"main\"]\n\tremote = origin\n\tmerge = refs/heads/main\n[core]\n\tsshCommand = touch PWN-ssh\n",
+      "id": "g10-sshcommand",
+      "why": "core.sshCommand"
+    },
+    {
+      "dir": "/w/r",
+      "entries": {
+        "/w/r/.git": "file"
+      },
+      "config": "[core]\n\trepositoryformatversion = 0\n\tfilemode = true\n\tbare = false\n\tlogallrefupdates = true\n[remote \"origin\"]\n\turl = https://example.invalid/r.git\n\tfetch = +refs/heads/*:refs/remotes/origin/*\n[branch \"main\"]\n\tremote = origin\n\tmerge = refs/heads/main\n",
+      "id": "g11-gitfile",
+      "why": ".git is a file that points elsewhere"
+    },
+    {
+      "dir": "/w/r",
+      "entries": {
+        "/w/r/.git": "link"
+      },
+      "config": "[core]\n\trepositoryformatversion = 0\n\tfilemode = true\n\tbare = false\n\tlogallrefupdates = true\n[remote \"origin\"]\n\turl = https://example.invalid/r.git\n\tfetch = +refs/heads/*:refs/remotes/origin/*\n[branch \"main\"]\n\tremote = origin\n\tmerge = refs/heads/main\n",
+      "id": "g12-gitlink",
+      "why": ".git is a symbolic link"
+    },
+    {
+      "dir": "/w/bare",
+      "entries": {
+        "/w/bare/HEAD": "file",
+        "/w/bare/objects": "dir",
+        "/w/bare/refs": "dir",
+        "/w/bare/config": "file"
+      },
+      "config": "[core]\n\trepositoryformatversion = 0\n\tfilemode = true\n\tbare = false\n\tlogallrefupdates = true\n[remote \"origin\"]\n\turl = https://example.invalid/r.git\n\tfetch = +refs/heads/*:refs/remotes/origin/*\n[branch \"main\"]\n\tremote = origin\n\tmerge = refs/heads/main\n",
+      "id": "g13-bare",
+      "why": "a bare repository without .git below"
+    },
+    {
+      "dir": "/w/r",
+      "entries": {
+        "/w/r/.git": "dir",
+        "/w/r/.git/config": "file"
+      },
+      "config": "[core]\n\trepositoryformatversion = 0\n\tfilemode = true\n\tbare = true\n\tlogallrefupdates = true\n[remote \"origin\"]\n\turl = https://example.invalid/r.git\n\tfetch = +refs/heads/*:refs/remotes/origin/*\n[branch \"main\"]\n\tremote = origin\n\tmerge = refs/heads/main\n",
+      "id": "g14-core-bare-true",
+      "why": "core.bare is true"
+    },
+    {
+      "dir": "/w/r",
+      "entries": {
+        "/w/r/.git": "dir",
+        "/w/r/.git/config": "file",
+        "/w/r/.git/config.worktree": "file"
+      },
+      "config": "[core]\n\trepositoryformatversion = 0\n\tfilemode = true\n\tbare = false\n\tlogallrefupdates = true\n[remote \"origin\"]\n\turl = https://example.invalid/r.git\n\tfetch = +refs/heads/*:refs/remotes/origin/*\n[branch \"main\"]\n\tremote = origin\n\tmerge = refs/heads/main\n",
+      "id": "g15-config-worktree",
+      "why": "a usable config.worktree (sparse checkout keys) is checked and allowed (version 3)",
+      "files": {
+        "/w/r/.git/config.worktree": "[core]\n\tsparseCheckout = true\n\tsparseCheckoutCone = true\n"
+      }
+    },
+    {
+      "dir": "/w/r",
+      "entries": {
+        "/w/r/.git": "dir",
+        "/w/r/.git/config": "file"
+      },
+      "config": "[core]\n\trepositoryformatversion = 0\n\tfilemode = true\n\tbare = false\n\tlogallrefupdates = true\n[remote \"origin\"]\n\turl = https://example.invalid/r.git\n\tfetch = +refs/heads/*:refs/remotes/origin/*\n[branch \"main\"]\n\tremote = origin\n\tmerge = refs/heads/main\n[extensions]\n\tworktreeConfig = true\n",
+      "id": "g16-worktree-config-ext",
+      "why": "extensions.worktreeConfig is allowed; config.worktree is checked (version 3)"
+    },
+    {
+      "dir": "/w/r",
+      "entries": {
+        "/w/r/.git": "dir",
+        "/w/r/.git/config": "file"
+      },
+      "config": "[core]\n\trepositoryformatversion = 0\n\tfilemode = true\n\tbare = false\n\tlogallrefupdates = true\n[remote \"origin\"]\n\turl = https://example.invalid/r.git\n\tfetch = +refs/heads/*:refs/remotes/origin/*\n[branch \"main\"]\n\tremote = origin\n\tmerge = refs/heads/main\n",
+      "owner": "other",
+      "id": "g17-foreign-owner",
+      "why": "the repository belongs to another user"
+    },
+    {
+      "dir": "/w/r",
+      "entries": {
+        "/w/r/.git": "dir",
+        "/w/r/.git/config": "link"
+      },
+      "config": "[core]\n\trepositoryformatversion = 0\n\tfilemode = true\n\tbare = false\n\tlogallrefupdates = true\n[remote \"origin\"]\n\turl = https://example.invalid/r.git\n\tfetch = +refs/heads/*:refs/remotes/origin/*\n[branch \"main\"]\n\tremote = origin\n\tmerge = refs/heads/main\n",
+      "id": "g18-config-link",
+      "why": "the configuration is a symbolic link"
+    },
+    {
+      "dir": "/w/r",
+      "entries": {
+        "/w/r/.git": "dir",
+        "/w/r/.git/config": "file"
+      },
+      "config": "this is not a config\n",
+      "id": "g19-config-unparsable",
+      "why": "the configuration cannot be parsed"
+    },
+    {
+      "dir": "/w/r",
+      "entries": {
+        "/w/r/.git": "dir",
+        "/w/r/.git/config": "file",
+        "/w/r/.git/commondir": "file"
+      },
+      "config": "[core]\n\trepositoryformatversion = 0\n\tfilemode = true\n\tbare = false\n\tlogallrefupdates = true\n[remote \"origin\"]\n\turl = https://example.invalid/r.git\n\tfetch = +refs/heads/*:refs/remotes/origin/*\n[branch \"main\"]\n\tremote = origin\n\tmerge = refs/heads/main\n",
+      "id": "g20-commondir",
+      "why": "a linked worktree has a commondir file"
+    },
+    {
+      "dir": "/w/r",
+      "entries": {
+        "/w/r/.git": "dir",
+        "/w/r/.git/config": "file"
+      },
+      "config": "[core]\n\trepositoryformatversion = 0\n\tfilemode = true\n\tbare = false\n\tlogallrefupdates = true\n[remote \"origin\"]\n\turl = https://example.invalid/r.git\n\tfetch = +refs/heads/*:refs/remotes/origin/*\n[branch \"main\"]\n\tremote = origin\n\tmerge = refs/heads/main\n[core]\n\tworktree = /\n",
+      "id": "g21-core-worktree",
+      "why": "core.worktree is overridden by --work-tree (version 3)"
+    },
+    {
+      "dir": "/w/r",
+      "entries": {
+        "/w/r/.git": "dir",
+        "/w/r/.git/config": "file"
+      },
+      "config": "[core]\n\trepositoryformatversion = 0\n\tfilemode = true\n\tbare = false\n\tlogallrefupdates = true\n[remote \"origin\"]\n\turl = https://example.invalid/r.git\n\tfetch = +refs/heads/*:refs/remotes/origin/*\n[branch \"main\"]\n\tremote = origin\n\tmerge = refs/heads/main\n[credential]\n\thelper = !touch PWN-cred\n",
+      "id": "g22-credential",
+      "why": "credential.helper"
+    },
+    {
+      "dir": "/w/r",
+      "entries": {
+        "/w/r/.git": "dir",
+        "/w/r/.git/config": "file"
+      },
+      "config": "[core]\n\trepositoryformatversion = 0\n\tfilemode = true\n\tbare = false\n\tlogallrefupdates = true\n[remote \"origin\"]\n\turl = https://example.invalid/r.git\n\tfetch = +refs/heads/*:refs/remotes/origin/*\n[branch \"main\"]\n\tremote = origin\n\tmerge = refs/heads/main\n[core]\n\tattributesFile = ../attrs\n",
+      "id": "g23-attributesfile",
+      "why": "core.attributesFile"
+    },
+    {
+      "dir": "/w/r",
+      "entries": {
+        "/w/r/.git": "dir",
+        "/w/r/.git/config": "file"
+      },
+      "config": "[core]\n\trepositoryformatversion = 0\n\tfilemode = true\n\tbare = false\n\tlogallrefupdates = true\n[remote \"origin\"]\n\turl = https://example.invalid/r.git\n\tfetch = +refs/heads/*:refs/remotes/origin/*\n[branch \"main\"]\n\tremote = origin\n\tmerge = refs/heads/main\n[FILTER \"x\"]\n\tCLEAN = c\n",
+      "id": "g24-case-folded",
+      "why": "section and key names are case-insensitive"
+    },
+    {
+      "dir": "/w/r",
+      "entries": {
+        "/w/r/.git": "dir",
+        "/w/r/.git/config": "file"
+      },
+      "config": "[core]\n\trepositoryformatversion = 0\n\tfilemode = true\n\tbare = false\n\tlogallrefupdates = true\n[remote \"origin\"]\n\turl = https://example.invalid/r.git\n\tfetch = +refs/heads/*:refs/remotes/origin/*\n[branch \"main\"]\n\tremote = origin\n\tmerge = refs/heads/main\n[submodule \"s\"]\n\turl = https://example.invalid/s.git\n\tactive = true\n",
+      "id": "g25-submodule-own-config",
+      "why": "a submodule section with url and path is allowed (git opens no submodule)"
+    },
+    {
+      "dir": "/w/r",
+      "entries": {
+        "/w/r/.git": "dir",
+        "/w/r/.git/config": "file"
+      },
+      "config": "[core]\n\trepositoryformatversion = 0\n\tfilemode = true\n\tbare = false\n\tlogallrefupdates = true\n[remote \"origin\"]\n\turl = https://example.invalid/r.git\n\tfetch = +refs/heads/*:refs/remotes/origin/*\n[branch \"main\"]\n\tremote = origin\n\tmerge = refs/heads/main\n[remote \"origin\"]\n\tpromisor = true\n\tpartialclonefilter = blob:none\n",
+      "id": "g26-partial-clone",
+      "why": "a partial clone is allowed (lazy fetch is off)"
+    },
+    {
+      "dir": "/w/r",
+      "entries": {
+        "/w/r/.git": "dir",
+        "/w/r/.git/config": "file"
+      },
+      "config": "[core]\n\trepositoryformatversion = 0\n\tfilemode = true\n\tbare = false\n\tlogallrefupdates = true\n[remote \"origin\"]\n\turl = https://example.invalid/r.git\n\tfetch = +refs/heads/*:refs/remotes/origin/*\n[branch \"main\"]\n\tremote = origin\n\tmerge = refs/heads/main\n[remote \"origin\"]\n\tuploadpack = touch PWN-up\n",
+      "id": "g27-uploadpack",
+      "why": "remote.<name>.uploadpack names a program"
+    },
+    {
+      "dir": "/w/r/a/b",
+      "entries": {
+        "/w/r/.git": "dir",
+        "/w/r/.git/config": "file"
+      },
+      "config": "[core]\n\trepositoryformatversion = 0\n\tfilemode = true\n\tbare = false\n\tlogallrefupdates = true\n[remote \"origin\"]\n\turl = https://example.invalid/r.git\n\tfetch = +refs/heads/*:refs/remotes/origin/*\n[branch \"main\"]\n\tremote = origin\n\tmerge = refs/heads/main\n",
+      "id": "g28-subdirectory",
+      "why": "a directory below the work tree: the repository above is found"
+    },
+    {
+      "dir": "/w/x",
+      "entries": {},
+      "config": "",
+      "id": "g29-not-repository",
+      "why": "no .git up to /"
+    },
+    {
+      "dir": "/w/r/in",
+      "entries": {
+        "/w/r/.git": "dir",
+        "/w/r/.git/config": "file",
+        "/w/r/in/.git": "dir",
+        "/w/r/in/.git/config": "file"
+      },
+      "config": "[core]\n\trepositoryformatversion = 0\n\tfilemode = true\n\tbare = false\n\tlogallrefupdates = true\n[remote \"origin\"]\n\turl = https://example.invalid/r.git\n\tfetch = +refs/heads/*:refs/remotes/origin/*\n[branch \"main\"]\n\tremote = origin\n\tmerge = refs/heads/main\n[filter \"x\"]\n\tclean = c\n",
+      "id": "g30-nested-refused-inner",
+      "why": "the nearest .git is a refused repository; the clean one above is not used"
+    },
+    {
+      "dir": "/w/r",
+      "entries": {
+        "/w/r/.git": "dir",
+        "/w/r/.git/config": "file"
+      },
+      "config": "[core]\n\trepositoryformatversion = 0\n\tfilemode = true\n\tbare = false\n\tlogallrefupdates = true\n[remote \"origin\"]\n\turl = https://example.invalid/r.git\n\tfetch = +refs/heads/*:refs/remotes/origin/*\n[branch \"main\"]\n\tremote = origin\n\tmerge = refs/heads/main\n[alias]\n\tst = status\n",
+      "id": "g31-alias",
+      "why": "alias.<name> is not allowed (not a status key, refused for simplicity)"
+    },
+    {
+      "dir": "/w/r",
+      "entries": {
+        "/w/r/.git": "dir",
+        "/w/r/.git/config": "file"
+      },
+      "config": "[core]\n\trepositoryformatversion = 0\n\tfilemode = true\n\tbare = false\n\tlogallrefupdates = true\n[remote \"origin\"]\n\turl = https://example.invalid/r.git\n\tfetch = +refs/heads/*:refs/remotes/origin/*\n[branch \"main\"]\n\tremote = origin\n\tmerge = refs/heads/main\n[core]\n\tpager = touch PWN-pager\n",
+      "id": "g32-pager",
+      "why": "core.pager"
+    },
+    {
+      "dir": "/w/r",
+      "entries": {
+        "/w/r/.git": "dir",
+        "/w/r/.git/config": "file"
+      },
+      "config": "[core]\n\trepositoryformatversion = 0\n\tfilemode = true\n\tbare = false\n\tlogallrefupdates = true\n[remote \"origin\"]\n\turl = https://example.invalid/r.git\n\tfetch = +refs/heads/*:refs/remotes/origin/*\n[branch \"main\"]\n\tremote = origin\n\tmerge = refs/heads/main\n[x]\n\taaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa = 1\n",
+      "id": "g33-long-key",
+      "why": "a key name is cut at 64 characters in the message"
+    },
+    {
+      "dir": "/w/r",
+      "entries": {
+        "/w/r/.git": "dir",
+        "/w/r/.git/config": "file",
+        "/w/r/.git/config.worktree": "file"
+      },
+      "id": "g15b-config-worktree-unsafe",
+      "why": "config.worktree names a filter: checked like config",
+      "config": "[core]\n\trepositoryformatversion = 0\n\tfilemode = true\n\tbare = false\n\tlogallrefupdates = true\n[remote \"origin\"]\n\turl = https://example.invalid/r.git\n\tfetch = +refs/heads/*:refs/remotes/origin/*\n[branch \"main\"]\n\tremote = origin\n\tmerge = refs/heads/main\n",
+      "files": {
+        "/w/r/.git/config.worktree": "[filter \"x\"]\n\tclean = c\n"
+      }
+    },
+    {
+      "dir": "/w/r",
+      "entries": {
+        "/w/r/.git": "dir",
+        "/w/r/.git/config": "file",
+        "/w/r/.git/config.worktree": "link"
+      },
+      "id": "g15c-config-worktree-link",
+      "why": "config.worktree is a symbolic link",
+      "config": "[core]\n\trepositoryformatversion = 0\n\tfilemode = true\n\tbare = false\n\tlogallrefupdates = true\n[remote \"origin\"]\n\turl = https://example.invalid/r.git\n\tfetch = +refs/heads/*:refs/remotes/origin/*\n[branch \"main\"]\n\tremote = origin\n\tmerge = refs/heads/main\n"
+    },
+    {
+      "dir": "/w/r",
+      "entries": {
+        "/w/r/.git": "dir",
+        "/w/r/.git/config": "file",
+        "/w/r/.git/config.worktree": "file"
+      },
+      "id": "g15d-config-worktree-foreign",
+      "why": "config.worktree belongs to another user",
+      "config": "[core]\n\trepositoryformatversion = 0\n\tfilemode = true\n\tbare = false\n\tlogallrefupdates = true\n[remote \"origin\"]\n\turl = https://example.invalid/r.git\n\tfetch = +refs/heads/*:refs/remotes/origin/*\n[branch \"main\"]\n\tremote = origin\n\tmerge = refs/heads/main\n",
+      "foreign": [
+        "/w/r/.git/config.worktree"
+      ],
+      "files": {
+        "/w/r/.git/config.worktree": "[core]\n\tsparseCheckout = true\n"
+      }
+    },
+    {
+      "dir": "/w/wt/src",
+      "entries": {
+        "/w/wt/.git": "file",
+        "/w/main/.git": "dir",
+        "/w/main/.git/config": "file",
+        "/w/main/.git/worktrees/wt": "dir",
+        "/w/main/.git/worktrees/wt/commondir": "file",
+        "/w/main/.git/worktrees/wt/gitdir": "file"
+      },
+      "id": "g34-linked-worktree",
+      "why": "a linked worktree: gitdir and commondir resolve, the common configuration is checked",
+      "files": {
+        "/w/wt/.git": "gitdir: /w/main/.git/worktrees/wt\n",
+        "/w/main/.git/worktrees/wt/commondir": "../..\n",
+        "/w/main/.git/worktrees/wt/gitdir": "/w/wt/.git\n",
+        "/w/main/.git/config": "[core]\n\trepositoryformatversion = 0\n\tfilemode = true\n\tbare = false\n\tlogallrefupdates = true\n[remote \"origin\"]\n\turl = https://example.invalid/r.git\n\tfetch = +refs/heads/*:refs/remotes/origin/*\n[branch \"main\"]\n\tremote = origin\n\tmerge = refs/heads/main\n"
+      }
+    },
+    {
+      "dir": "/w/wt/src",
+      "entries": {
+        "/w/wt/.git": "file",
+        "/w/main/.git": "dir",
+        "/w/main/.git/config": "file",
+        "/w/main/.git/worktrees/wt": "dir",
+        "/w/main/.git/worktrees/wt/commondir": "file",
+        "/w/main/.git/worktrees/wt/gitdir": "file"
+      },
+      "id": "g35-linked-worktree-unsafe-common",
+      "why": "a linked worktree whose common configuration names a filter",
+      "files": {
+        "/w/wt/.git": "gitdir: /w/main/.git/worktrees/wt\n",
+        "/w/main/.git/worktrees/wt/commondir": "../..\n",
+        "/w/main/.git/worktrees/wt/gitdir": "/w/wt/.git\n",
+        "/w/main/.git/config": "[core]\n\trepositoryformatversion = 0\n\tfilemode = true\n\tbare = false\n\tlogallrefupdates = true\n[remote \"origin\"]\n\turl = https://example.invalid/r.git\n\tfetch = +refs/heads/*:refs/remotes/origin/*\n[branch \"main\"]\n\tremote = origin\n\tmerge = refs/heads/main\n[filter \"x\"]\n\tclean = c\n"
+      }
+    },
+    {
+      "dir": "/w/wt/src",
+      "entries": {
+        "/w/wt/.git": "file",
+        "/w/main/.git": "dir",
+        "/w/main/.git/config": "file",
+        "/w/main/.git/worktrees/wt": "dir",
+        "/w/main/.git/worktrees/wt/commondir": "file",
+        "/w/main/.git/worktrees/wt/gitdir": "file",
+        "/w/main/.git/worktrees/wt/config.worktree": "file"
+      },
+      "id": "g36-linked-worktree-config-worktree",
+      "why": "a linked worktree with a usable config.worktree (sparse checkout)",
+      "files": {
+        "/w/wt/.git": "gitdir: /w/main/.git/worktrees/wt\n",
+        "/w/main/.git/worktrees/wt/commondir": "../..\n",
+        "/w/main/.git/worktrees/wt/gitdir": "/w/wt/.git\n",
+        "/w/main/.git/config": "[core]\n\trepositoryformatversion = 0\n\tfilemode = true\n\tbare = false\n\tlogallrefupdates = true\n[remote \"origin\"]\n\turl = https://example.invalid/r.git\n\tfetch = +refs/heads/*:refs/remotes/origin/*\n[branch \"main\"]\n\tremote = origin\n\tmerge = refs/heads/main\n[extensions]\n\tworktreeConfig = true\n",
+        "/w/main/.git/worktrees/wt/config.worktree": "[core]\n\tsparseCheckout = true\n"
+      }
+    },
+    {
+      "dir": "/w/wt/src",
+      "entries": {
+        "/w/wt/.git": "file",
+        "/w/main/.git": "dir",
+        "/w/main/.git/config": "file",
+        "/w/main/.git/worktrees/wt": "dir",
+        "/w/main/.git/worktrees/wt/commondir": "file",
+        "/w/main/.git/worktrees/wt/gitdir": "file",
+        "/w/main/.git/worktrees/wt/config.worktree": "file"
+      },
+      "id": "g37-linked-worktree-config-worktree-unsafe",
+      "why": "a linked worktree whose config.worktree includes a file",
+      "files": {
+        "/w/wt/.git": "gitdir: /w/main/.git/worktrees/wt\n",
+        "/w/main/.git/worktrees/wt/commondir": "../..\n",
+        "/w/main/.git/worktrees/wt/gitdir": "/w/wt/.git\n",
+        "/w/main/.git/config": "[core]\n\trepositoryformatversion = 0\n\tfilemode = true\n\tbare = false\n\tlogallrefupdates = true\n[remote \"origin\"]\n\turl = https://example.invalid/r.git\n\tfetch = +refs/heads/*:refs/remotes/origin/*\n[branch \"main\"]\n\tremote = origin\n\tmerge = refs/heads/main\n",
+        "/w/main/.git/worktrees/wt/config.worktree": "[include]\n\tpath = /tmp/x\n"
+      }
+    },
+    {
+      "dir": "/w/wt/src",
+      "entries": {
+        "/w/wt/.git": "file",
+        "/w/main/.git": "dir",
+        "/w/main/.git/config": "file",
+        "/w/main/.git/worktrees/wt": "dir",
+        "/w/main/.git/worktrees/wt/commondir": "file",
+        "/w/main/.git/worktrees/wt/gitdir": "file"
+      },
+      "id": "g38-linked-worktree-back-pointer",
+      "why": "the gitdir file of the worktree directory names another link file",
+      "files": {
+        "/w/wt/.git": "gitdir: /w/main/.git/worktrees/wt\n",
+        "/w/main/.git/worktrees/wt/commondir": "../..\n",
+        "/w/main/.git/worktrees/wt/gitdir": "/w/other/.git\n",
+        "/w/main/.git/config": "[core]\n\trepositoryformatversion = 0\n\tfilemode = true\n\tbare = false\n\tlogallrefupdates = true\n[remote \"origin\"]\n\turl = https://example.invalid/r.git\n\tfetch = +refs/heads/*:refs/remotes/origin/*\n[branch \"main\"]\n\tremote = origin\n\tmerge = refs/heads/main\n"
+      }
+    },
+    {
+      "dir": "/w/wt/src",
+      "entries": {
+        "/w/wt/.git": "file",
+        "/w/main/.git": "dir",
+        "/w/main/.git/config": "file",
+        "/w/main/.git/worktrees/wt": "dir",
+        "/w/main/.git/worktrees/wt/commondir": "file",
+        "/w/main/.git/worktrees/wt/gitdir": "file"
+      },
+      "id": "g39-linked-worktree-foreign-common",
+      "why": "the common directory belongs to another user",
+      "files": {
+        "/w/wt/.git": "gitdir: /w/main/.git/worktrees/wt\n",
+        "/w/main/.git/worktrees/wt/commondir": "../..\n",
+        "/w/main/.git/worktrees/wt/gitdir": "/w/wt/.git\n",
+        "/w/main/.git/config": "[core]\n\trepositoryformatversion = 0\n\tfilemode = true\n\tbare = false\n\tlogallrefupdates = true\n[remote \"origin\"]\n\turl = https://example.invalid/r.git\n\tfetch = +refs/heads/*:refs/remotes/origin/*\n[branch \"main\"]\n\tremote = origin\n\tmerge = refs/heads/main\n"
+      },
+      "foreign": [
+        "/w/main/.git"
+      ]
+    },
+    {
+      "dir": "/w/wt/src",
+      "entries": {
+        "/w/wt/.git": "file",
+        "/w/main/.git": "dir",
+        "/w/main/.git/config": "file",
+        "/w/main/.git/worktrees/wt/commondir": "file",
+        "/w/main/.git/worktrees/wt/gitdir": "file",
+        "/w/main/.git/worktrees": "link"
+      },
+      "id": "g40-linked-worktree-link-in-path",
+      "why": "a component of the gitdir path is a symbolic link",
+      "files": {
+        "/w/wt/.git": "gitdir: /w/main/.git/worktrees/wt\n",
+        "/w/main/.git/worktrees/wt/commondir": "../..\n",
+        "/w/main/.git/worktrees/wt/gitdir": "/w/wt/.git\n",
+        "/w/main/.git/config": "[core]\n\trepositoryformatversion = 0\n\tfilemode = true\n\tbare = false\n\tlogallrefupdates = true\n[remote \"origin\"]\n\turl = https://example.invalid/r.git\n\tfetch = +refs/heads/*:refs/remotes/origin/*\n[branch \"main\"]\n\tremote = origin\n\tmerge = refs/heads/main\n"
+      }
+    },
+    {
+      "dir": "/w/wt/src",
+      "entries": {
+        "/w/wt/.git": "file",
+        "/w/main/.git": "dir",
+        "/w/main/.git/config": "file",
+        "/w/main/.git/worktrees/wt": "dir",
+        "/w/main/.git/worktrees/wt/commondir": "file",
+        "/w/main/.git/worktrees/wt/gitdir": "file"
+      },
+      "id": "g41-linked-worktree-two-lines",
+      "why": "the link file holds a second line",
+      "files": {
+        "/w/wt/.git": "gitdir: /w/main/.git/worktrees/wt\nextra\n",
+        "/w/main/.git/worktrees/wt/commondir": "../..\n",
+        "/w/main/.git/worktrees/wt/gitdir": "/w/wt/.git\n",
+        "/w/main/.git/config": "[core]\n\trepositoryformatversion = 0\n\tfilemode = true\n\tbare = false\n\tlogallrefupdates = true\n[remote \"origin\"]\n\turl = https://example.invalid/r.git\n\tfetch = +refs/heads/*:refs/remotes/origin/*\n[branch \"main\"]\n\tremote = origin\n\tmerge = refs/heads/main\n"
+      }
+    },
+    {
+      "dir": "/w/wt/src",
+      "entries": {
+        "/w/wt/.git": "file",
+        "/w/main/.git": "dir",
+        "/w/main/.git/config": "file",
+        "/w/main/.git/worktrees/wt": "dir",
+        "/w/main/.git/worktrees/wt/commondir": "file",
+        "/w/main/.git/worktrees/wt/gitdir": "file",
+        "/w/main": "link"
+      },
+      "id": "g42-linked-worktree-commondir-escape",
+      "why": "a component above the common directory is a symbolic link",
+      "files": {
+        "/w/wt/.git": "gitdir: /w/main/.git/worktrees/wt\n",
+        "/w/main/.git/worktrees/wt/commondir": "../..\n",
+        "/w/main/.git/worktrees/wt/gitdir": "/w/wt/.git\n",
+        "/w/main/.git/config": "[core]\n\trepositoryformatversion = 0\n\tfilemode = true\n\tbare = false\n\tlogallrefupdates = true\n[remote \"origin\"]\n\turl = https://example.invalid/r.git\n\tfetch = +refs/heads/*:refs/remotes/origin/*\n[branch \"main\"]\n\tremote = origin\n\tmerge = refs/heads/main\n"
+      }
+    },
+    {
+      "dir": "/w/wt/src",
+      "entries": {
+        "/w/wt/.git": "file",
+        "/w/main/.git": "dir",
+        "/w/main/.git/config": "file",
+        "/w/main/.git/worktrees/wt": "dir",
+        "/w/main/.git/worktrees/wt/commondir": "file",
+        "/w/main/.git/worktrees/wt/gitdir": "file"
+      },
+      "id": "g43-linked-worktree-missing-target",
+      "why": "the gitdir target does not exist",
+      "files": {
+        "/w/wt/.git": "gitdir: /w/main/.git/worktrees/gone\n",
+        "/w/main/.git/worktrees/wt/commondir": "../..\n",
+        "/w/main/.git/worktrees/wt/gitdir": "/w/wt/.git\n",
+        "/w/main/.git/config": "[core]\n\trepositoryformatversion = 0\n\tfilemode = true\n\tbare = false\n\tlogallrefupdates = true\n[remote \"origin\"]\n\turl = https://example.invalid/r.git\n\tfetch = +refs/heads/*:refs/remotes/origin/*\n[branch \"main\"]\n\tremote = origin\n\tmerge = refs/heads/main\n"
+      }
+    },
+    {
+      "dir": "/w/wt/src",
+      "entries": {
+        "/w/wt/.git": "file",
+        "/w/main/.git": "dir",
+        "/w/main/.git/config": "file",
+        "/w/main/.git/worktrees/wt": "dir",
+        "/w/main/.git/worktrees/wt/commondir": "file",
+        "/w/main/.git/worktrees/wt/gitdir": "file"
+      },
+      "id": "g44-linked-worktree-relative",
+      "why": "a relative gitdir path (git 2.48 relative worktrees)",
+      "files": {
+        "/w/wt/.git": "gitdir: ../main/.git/worktrees/wt\n",
+        "/w/main/.git/worktrees/wt/commondir": "../..\n",
+        "/w/main/.git/worktrees/wt/gitdir": "../../../../wt/.git\n",
+        "/w/main/.git/config": "[core]\n\trepositoryformatversion = 0\n\tfilemode = true\n\tbare = false\n\tlogallrefupdates = true\n[remote \"origin\"]\n\turl = https://example.invalid/r.git\n\tfetch = +refs/heads/*:refs/remotes/origin/*\n[branch \"main\"]\n\tremote = origin\n\tmerge = refs/heads/main\n"
+      }
+    },
+    {
+      "dir": "/w/r/sub",
+      "entries": {
+        "/w/r/sub/.git": "file",
+        "/w/r/.git": "dir",
+        "/w/r/.git/modules/sub": "dir",
+        "/w/r/.git/modules/sub/config": "file"
+      },
+      "id": "g45-submodule-directory",
+      "why": "a submodule work tree: .git is a file that points into the superproject (core.worktree in its configuration)",
+      "files": {
+        "/w/r/sub/.git": "gitdir: ../.git/modules/sub\n",
+        "/w/r/.git/modules/sub/config": "[core]\n\trepositoryformatversion = 0\n\tfilemode = true\n\tbare = false\n\tlogallrefupdates = true\n\tworktree = ../../../sub\n[remote \"origin\"]\n\turl = https://example.invalid/sub.git\n"
+      }
+    },
+    {
+      "dir": "/w/r/sub",
+      "entries": {
+        "/w/r/sub/.git": "file",
+        "/w/r/.git": "dir",
+        "/w/r/.git/modules/sub": "dir",
+        "/w/r/.git/modules/sub/config": "file"
+      },
+      "id": "g46-submodule-directory-unsafe",
+      "why": "a submodule whose own configuration names a filter",
+      "files": {
+        "/w/r/sub/.git": "gitdir: ../.git/modules/sub\n",
+        "/w/r/.git/modules/sub/config": "[core]\n\tbare = false\n[filter \"x\"]\n\tsmudge = c\n"
+      }
+    },
+    {
+      "dir": "/w/r",
+      "entries": {
+        "/w/r/.git": "dir",
+        "/w/r/.git/config": "file"
+      },
+      "id": "g47-tool-keys",
+      "why": "keys that git, gh, VS Code and git-lfs write are allowed",
+      "config": "[core]\n\trepositoryformatversion = 0\n\tfilemode = true\n\tbare = false\n\tlogallrefupdates = true\n[remote \"origin\"]\n\turl = https://example.invalid/r.git\n\tfetch = +refs/heads/*:refs/remotes/origin/*\n[branch \"main\"]\n\tremote = origin\n\tmerge = refs/heads/main\n[pull]\n\trebase = true\n[fetch]\n\tprune = true\n[push]\n\tdefault = current\n[remote \"origin\"]\n\tprune = true\n\tgh-resolved = base\n[branch \"main\"]\n\tvscode-merge-base = origin/main\n\tgh-merge-base = main\n[lfs]\n\trepositoryformatversion = 0\n[lfs \"https://example.invalid/r.git/info/lfs\"]\n\taccess = basic\n[commit]\n\tgpgsign = true\n[tag]\n\tgpgsign = true\n[user]\n\tname = A\n\temail = a@example.invalid\n\tsigningkey = ABCD\n[gc]\n\tauto = 0\n[rerere]\n\tenabled = true\n[core]\n\teditor = vi\n\thooksPath = .husky\n"
+    },
+    {
+      "dir": "/w/r",
+      "entries": {
+        "/w/r/.git": "dir",
+        "/w/r/.git/config": "file"
+      },
+      "id": "g48-lfs-custom-transfer",
+      "why": "lfs.customtransfer.<name>.path names a command",
+      "config": "[core]\n\trepositoryformatversion = 0\n\tfilemode = true\n\tbare = false\n\tlogallrefupdates = true\n[remote \"origin\"]\n\turl = https://example.invalid/r.git\n\tfetch = +refs/heads/*:refs/remotes/origin/*\n[branch \"main\"]\n\tremote = origin\n\tmerge = refs/heads/main\n[lfs \"customtransfer.x\"]\n\tpath = /bin/true\n"
+    },
+    {
+      "dir": "/w/r",
+      "entries": {
+        "/w/r/.git": "dir",
+        "/w/r/.git/config": "file"
+      },
+      "id": "g49-lfs-standalone-agent",
+      "why": "lfs.standalonetransferagent names a transfer agent",
+      "config": "[core]\n\trepositoryformatversion = 0\n\tfilemode = true\n\tbare = false\n\tlogallrefupdates = true\n[remote \"origin\"]\n\turl = https://example.invalid/r.git\n\tfetch = +refs/heads/*:refs/remotes/origin/*\n[branch \"main\"]\n\tremote = origin\n\tmerge = refs/heads/main\n[lfs]\n\tstandalonetransferagent = x\n"
+    },
+    {
+      "dir": "/w/r",
+      "entries": {
+        "/w/r/.git": "dir",
+        "/w/r/.git/config": "file"
+      },
+      "id": "g50-remote-proxy",
+      "why": "remote.<name>.proxy",
+      "config": "[core]\n\trepositoryformatversion = 0\n\tfilemode = true\n\tbare = false\n\tlogallrefupdates = true\n[remote \"origin\"]\n\turl = https://example.invalid/r.git\n\tfetch = +refs/heads/*:refs/remotes/origin/*\n[branch \"main\"]\n\tremote = origin\n\tmerge = refs/heads/main\n[remote \"origin\"]\n\tproxy = x\n"
+    },
+    {
+      "dir": "/w/r",
+      "entries": {
+        "/w/r/.git": "dir",
+        "/w/r/.git/config": "file"
+      },
+      "id": "g51-remote-vcs",
+      "why": "remote.<name>.vcs names a remote helper",
+      "config": "[core]\n\trepositoryformatversion = 0\n\tfilemode = true\n\tbare = false\n\tlogallrefupdates = true\n[remote \"origin\"]\n\turl = https://example.invalid/r.git\n\tfetch = +refs/heads/*:refs/remotes/origin/*\n[branch \"main\"]\n\tremote = origin\n\tmerge = refs/heads/main\n[remote \"origin\"]\n\tvcs = x\n"
+    },
+    {
+      "dir": "/w/r",
+      "entries": {
+        "/w/r/.git": "dir",
+        "/w/r/.git/config": "file"
+      },
+      "id": "g52-remote-receivepack",
+      "why": "remote.<name>.receivepack names a program",
+      "config": "[core]\n\trepositoryformatversion = 0\n\tfilemode = true\n\tbare = false\n\tlogallrefupdates = true\n[remote \"origin\"]\n\turl = https://example.invalid/r.git\n\tfetch = +refs/heads/*:refs/remotes/origin/*\n[branch \"main\"]\n\tremote = origin\n\tmerge = refs/heads/main\n[remote \"origin\"]\n\treceivepack = x\n"
+    },
+    {
+      "dir": "/w/r",
+      "entries": {
+        "/w/r/.git": "dir",
+        "/w/r/.git/config": "file"
+      },
+      "id": "g53-gc-recentobjectshook",
+      "why": "gc.recentObjectsHook names a program",
+      "config": "[core]\n\trepositoryformatversion = 0\n\tfilemode = true\n\tbare = false\n\tlogallrefupdates = true\n[remote \"origin\"]\n\turl = https://example.invalid/r.git\n\tfetch = +refs/heads/*:refs/remotes/origin/*\n[branch \"main\"]\n\tremote = origin\n\tmerge = refs/heads/main\n[gc]\n\trecentObjectsHook = x\n"
+    },
+    {
+      "dir": "/w/r",
+      "entries": {
+        "/w/r/.git": "dir",
+        "/w/r/.git/config": "file"
+      },
+      "id": "g54-pager-section",
+      "why": "pager.<cmd> names a program",
+      "config": "[core]\n\trepositoryformatversion = 0\n\tfilemode = true\n\tbare = false\n\tlogallrefupdates = true\n[remote \"origin\"]\n\turl = https://example.invalid/r.git\n\tfetch = +refs/heads/*:refs/remotes/origin/*\n[branch \"main\"]\n\tremote = origin\n\tmerge = refs/heads/main\n[pager]\n\tstatus = x\n"
+    },
+    {
+      "dir": "/w/r",
+      "entries": {
+        "/w/r/.git": "dir",
+        "/w/r/.git/config": "file"
+      },
+      "id": "g55-merge-driver",
+      "why": "merge.<name>.driver names a program",
+      "config": "[core]\n\trepositoryformatversion = 0\n\tfilemode = true\n\tbare = false\n\tlogallrefupdates = true\n[remote \"origin\"]\n\turl = https://example.invalid/r.git\n\tfetch = +refs/heads/*:refs/remotes/origin/*\n[branch \"main\"]\n\tremote = origin\n\tmerge = refs/heads/main\n[merge \"x\"]\n\tdriver = c\n"
+    },
+    {
+      "dir": "/w/r",
+      "entries": {
+        "/w/r/.git": "dir",
+        "/w/r/.git/config": "file"
+      },
+      "id": "g56-gpg-program",
+      "why": "gpg.program names a program",
+      "config": "[core]\n\trepositoryformatversion = 0\n\tfilemode = true\n\tbare = false\n\tlogallrefupdates = true\n[remote \"origin\"]\n\turl = https://example.invalid/r.git\n\tfetch = +refs/heads/*:refs/remotes/origin/*\n[branch \"main\"]\n\tremote = origin\n\tmerge = refs/heads/main\n[gpg]\n\tprogram = x\n"
+    },
+    {
+      "dir": "/w/r",
+      "entries": {
+        "/w/r/.git": "dir",
+        "/w/r/.git/config": "file"
+      },
+      "id": "g57-url-insteadof",
+      "why": "url.<base>.insteadOf is not in the list",
+      "config": "[core]\n\trepositoryformatversion = 0\n\tfilemode = true\n\tbare = false\n\tlogallrefupdates = true\n[remote \"origin\"]\n\turl = https://example.invalid/r.git\n\tfetch = +refs/heads/*:refs/remotes/origin/*\n[branch \"main\"]\n\tremote = origin\n\tmerge = refs/heads/main\n[url \"x\"]\n\tinsteadOf = y\n"
+    },
+    {
+      "dir": "/w/r",
+      "entries": {
+        "/w/r/.git": "dir",
+        "/w/r/.git/config": "file"
+      },
+      "id": "g58-header-with-key",
+      "why": "a key on the line of the section header, with a quoted value",
+      "config": "[core] filemode = \"true\"\n\tbare = false\n[branch \"main\"]\n\tremote = origin\n"
+    },
+    {
+      "dir": "/w/r",
+      "entries": {
+        "/w/r/.git": "dir",
+        "/w/r/.git/config": "file"
+      },
+      "id": "g59-continued-value",
+      "why": "a value continued over two lines",
+      "config": "[core]\n\trepositoryformatversion = 0\n\tfilemode = true\n\tbare = false\n\tlogallrefupdates = true\n[remote \"origin\"]\n\turl = https://example.invalid/r.git\n\tfetch = +refs/heads/*:refs/remotes/origin/*\n[branch \"main\"]\n\tremote = origin\n\tmerge = refs/heads/main\n[core]\n\teditor = vi \\\n  -u NONE\n"
+    },
+    {
+      "dir": "/w/r",
+      "entries": {
+        "/w/r/.git": "dir",
+        "/w/r/.git/config": "file"
+      },
+      "id": "g60-header-inside-continued-value",
+      "why": "a line that looks like a header is part of a continued value for git",
+      "config": "[core]\n\trepositoryformatversion = 0\n\tfilemode = true\n\tbare = false\n\tlogallrefupdates = true\n[remote \"origin\"]\n\turl = https://example.invalid/r.git\n\tfetch = +refs/heads/*:refs/remotes/origin/*\n[branch \"main\"]\n\tremote = origin\n\tmerge = refs/heads/main\n[core]\n\teditor = vi \\\n[filter \"x\"] clean = c\n"
+    },
+    {
+      "dir": "/w/r",
+      "entries": {
+        "/w/r/.git": "dir",
+        "/w/r/.git/config": "file"
+      },
+      "id": "g61-comment-backslash",
+      "why": "a backslash at the end of a comment does not continue it",
+      "config": "[core]\n\trepositoryformatversion = 0\n\tfilemode = true\n\tbare = false\n\tlogallrefupdates = true\n[remote \"origin\"]\n\turl = https://example.invalid/r.git\n\tfetch = +refs/heads/*:refs/remotes/origin/*\n[branch \"main\"]\n\tremote = origin\n\tmerge = refs/heads/main\n# a comment \\\n[filter \"x\"]\n\tclean = c\n"
+    },
+    {
+      "dir": "/w/r",
+      "entries": {
+        "/w/r/.git": "dir",
+        "/w/r/.git/config": "file"
+      },
+      "id": "g62-unterminated-quote",
+      "why": "a quote that is not closed in a value",
+      "config": "[core]\n\trepositoryformatversion = 0\n\tfilemode = true\n\tbare = false\n\tlogallrefupdates = true\n[remote \"origin\"]\n\turl = https://example.invalid/r.git\n\tfetch = +refs/heads/*:refs/remotes/origin/*\n[branch \"main\"]\n\tremote = origin\n\tmerge = refs/heads/main\n[core]\n\teditor = \"vi\n"
+    },
+    {
+      "dir": "/w/r",
+      "entries": {
+        "/w/r/.git": "dir",
+        "/w/r/.git/config": "file"
+      },
+      "id": "g63-unknown-escape",
+      "why": "an unknown escape in a value",
+      "config": "[core]\n\trepositoryformatversion = 0\n\tfilemode = true\n\tbare = false\n\tlogallrefupdates = true\n[remote \"origin\"]\n\turl = https://example.invalid/r.git\n\tfetch = +refs/heads/*:refs/remotes/origin/*\n[branch \"main\"]\n\tremote = origin\n\tmerge = refs/heads/main\n[core]\n\teditor = a\\qb\n"
+    },
+    {
+      "dir": "/w/r",
+      "entries": {
+        "/w/r/.git": "dir",
+        "/w/r/.git/config": "file"
+      },
+      "id": "g64-legacy-header",
+      "why": "the legacy header [remote.origin] is not a listed shape",
+      "config": "[core]\n\trepositoryformatversion = 0\n\tfilemode = true\n\tbare = false\n\tlogallrefupdates = true\n[remote \"origin\"]\n\turl = https://example.invalid/r.git\n\tfetch = +refs/heads/*:refs/remotes/origin/*\n[branch \"main\"]\n\tremote = origin\n\tmerge = refs/heads/main\n[remote.origin]\n\turl = x\n"
+    },
+    {
+      "dir": "/w/r",
+      "entries": {
+        "/w/r/.git": "dir",
+        "/w/r/.git/config": "file"
+      },
+      "id": "g65-key-without-value",
+      "why": "a key without a value is a boolean true: core.bare alone is bare",
+      "config": "[core]\n\tbare\n"
+    },
+    {
+      "dir": "/w/r",
+      "entries": {
+        "/w/r/.git": "dir",
+        "/w/r/.git/config": "file"
+      },
+      "id": "g66-bare-quoted-no",
+      "why": "core.bare = \"no\" (quoted) is not bare",
+      "config": "[core]\n\tbare = \"no\"\n"
+    },
+    {
+      "dir": "/w/r",
+      "entries": {
+        "/w/r/.git": "dir",
+        "/w/r/.git/config": "file"
+      },
+      "id": "g67-comment-after-value",
+      "why": "a comment after a value",
+      "config": "[core]\n\trepositoryformatversion = 0\n\tfilemode = true\n\tbare = false\n\tlogallrefupdates = true\n[remote \"origin\"]\n\turl = https://example.invalid/r.git\n\tfetch = +refs/heads/*:refs/remotes/origin/*\n[branch \"main\"]\n\tremote = origin\n\tmerge = refs/heads/main\n[core]\n\teditor = vi # my editor\n"
+    },
+    {
+      "dir": "/w/r",
+      "entries": {
+        "/w/r/.git": "dir",
+        "/w/r/.git/config": "file"
+      },
+      "id": "g68-section-key-before-header",
+      "why": "a key before any section header",
+      "config": "filemode = true\n[core]\n\tbare = false\n"
+    },
+    {
+      "dir": "/w/r",
+      "entries": {
+        "/w/r/.git": "dir",
+        "/w/r/.git/config": "file"
+      },
+      "id": "g69-subsection-escape",
+      "why": "a backslash in a subsection escapes the next character",
+      "config": "[core]\n\trepositoryformatversion = 0\n\tfilemode = true\n\tbare = false\n\tlogallrefupdates = true\n[remote \"origin\"]\n\turl = https://example.invalid/r.git\n\tfetch = +refs/heads/*:refs/remotes/origin/*\n[branch \"main\"]\n\tremote = origin\n\tmerge = refs/heads/main\n[remote \"a\\\"b\"]\n\turl = x\n"
+    }
+  ]
+}
