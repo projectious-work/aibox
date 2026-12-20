@@ -1,0 +1,112 @@
+{
+  "q01": [
+    "adapt-feature",
+    "features",
+    "processkit"
+  ],
+  "q02": [
+    "features",
+    "adapt-feature",
+    "processkit"
+  ],
+  "q03": [
+    "themes",
+    "tools",
+    "adapt-feature"
+  ],
+  "q04": [
+    "tmux-header",
+    "terminal-title",
+    "themes"
+  ],
+  "q05": [
+    "terminal-title",
+    "themes",
+    "doctor"
+  ],
+  "q06": [
+    "doctor",
+    "audio",
+    "harnesses"
+  ],
+  "q07": [
+    "tools",
+    "adapt-feature",
+    "features"
+  ],
+  "q10": [
+    "audio",
+    "doctor",
+    "adapt-feature"
+  ],
+  "q11": [
+    "harnesses",
+    "adapt-feature",
+    "doctor"
+  ],
+  "q12": [
+    "authority",
+    "doctor",
+    "features"
+  ],
+  "q13": [
+    "lifecycle",
+    "authority",
+    "harnesses"
+  ],
+  "q14": [
+    "start",
+    "features",
+    "harnesses"
+  ],
+  "q15": [
+    "operations",
+    "doctor",
+    "features"
+  ],
+  "q16": [
+    "processkit",
+    "adapt-feature",
+    "features"
+  ],
+  "h01": [
+    "themes",
+    "adapt-feature",
+    "audio"
+  ],
+  "h02": [
+    "tools",
+    "features",
+    "adapt-feature"
+  ],
+  "h03": [
+    "features",
+    "authority",
+    "lifecycle"
+  ],
+  "h04": [
+    "themes",
+    "adapt-feature",
+    "features"
+  ],
+  "h05": [
+    "harnesses",
+    "audio",
+    "lifecycle"
+  ],
+  "h06": [
+    "doctor",
+    "adapt-feature",
+    "audio"
+  ],
+  "h07": [
+    "adapt-feature",
+    "tools",
+    "features"
+  ],
+  "h08": [
+    "audio",
+    "harnesses",
+    "adapt-feature"
+  ]
+}

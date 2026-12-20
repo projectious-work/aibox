@@ -1,0 +1,3010 @@
+{
+ "classification": {
+  "order": "directory; compound extension; last extension (case-insensitive); magic; unsupported extension; unsupported signature; text probe",
+  "textProbeBytes": 8192,
+  "unsupportedExtensions": [
+   "rar",
+   "docx",
+   "doc",
+   "pptx",
+   "ppt",
+   "odt",
+   "ods",
+   "exe",
+   "dll",
+   "iso",
+   "dmg",
+   "jar",
+   "so"
+  ],
+  "unsupportedSignatures": [
+   {
+    "hex": "526172211a07",
+    "id": "rar"
+   },
+   {
+    "hex": "7f454c46",
+    "id": "elf"
+   },
+   {
+    "hex": "4d5a",
+    "id": "pe"
+   }
+  ]
+ },
+ "clipboard": {
+  "destinations": [
+   {
+    "action": "tmux load-buffer -w - with the payload on standard input",
+    "id": "tmux-buffer",
+    "note": "-w makes tmux pass the buffer to the clipboard of the attached terminals according to set-clipboard (external, terminal-workspace); on success this is the only destination used, so a terminal that asks for permission per write is asked once",
+    "when": "TMUX is set and `tmux` is executable"
+   },
+   {
+    "action": "write the sequence below to /dev/tty, never to standard output or standard error",
+    "id": "tty-osc52",
+    "when": "the tmux buffer was not loaded (no tmux, or load-buffer failed) and the controlling terminal /dev/tty can be opened for writing"
+   }
+  ],
+  "maxBytes": 75000,
+  "maxBytesNote": "75000 bytes of payload are 100000 base64 characters, the default selection limit of xterm and a size that tmux and Ghostty accept",
+  "pasteDirection": "paste from the host uses the terminal's paste shortcut (bracketed paste); aibox does not read the host clipboard",
+  "purpose": "copy standard input to the clipboard of the machine that holds the terminal, without any desktop clipboard program",
+  "rules": [
+   "the query form of OSC 52 (payload `?`) is never sent: the clipboard is write-only",
+   "an empty payload sends nothing and exits 0, because an empty OSC 52 clears the clipboard in some terminals",
+   "a payload longer than the limit (maxBytes, or a smaller --max-bytes; a larger one is usage error exit 2) sends nothing to any destination and exits 3 with `payload_too_large` on standard error",
+   "exit 0 if a destination accepted the payload: the tmux buffer when it loaded, otherwise the terminal write; exit 0 means sent, not that the clipboard changed",
+   "exit 4 with `no_destination` if neither destination exists and with `destination_failed` if one existed and failed",
+   "the payload is never written to standard output, standard error, a file or a log, and no network connection is opened",
+   "no X11, Wayland, pbcopy, xclip, xsel or wl-copy program is ever started and no display variable is read; a headless target is not an error and receives no desktop clipboard",
+   "the program reads only the inputs of executables.inputsFromEnvironment"
+  ],
+  "sequence": {
+   "direct": "ESC ] 52 ; c ; <base64 of the payload, standard alphabet with padding, no line breaks> BEL",
+   "tmux": "ESC P tmux ; <the direct sequence with every ESC byte doubled> ESC \\ (DCS passthrough; terminal-workspace@v3 sets allow-passthrough on)"
+  },
+  "terminalPrerequisite": "the terminal must accept OSC 52 writes (for example Ghostty, WezTerm, kitty, iTerm2 with the setting enabled, Windows Terminal); aibox does not change the terminal's settings and the documentation says so",
+  "tool": "aibox-copy",
+  "vimIntegration": "vim.mappings.yankToHostClipboard calls `aibox-copy` through system() with the register text on standard input; the yank itself always happens first; exit 3 shows a one-line warning, any other failure is silent"
+ },
+ "errors": {
+  "aibox-copy": [
+   "payload_too_large",
+   "no_destination",
+   "destination_failed",
+   "usage"
+  ],
+  "aibox-pdf-server": [
+   "bad_request",
+   "host_not_allowed",
+   "cross_site_refused",
+   "method_not_allowed",
+   "not_found",
+   "not_built",
+   "not_a_pdf",
+   "too_large",
+   "too_many_streams"
+  ],
+  "aibox-preview": [
+   "file_not_found",
+   "not_regular_file",
+   "cache_unavailable",
+   "unknown_format",
+   "usage"
+  ],
+  "aibox-tex": [
+   "latex_config_invalid",
+   "toolchain_missing",
+   "unknown_document",
+   "no_documents",
+   "clean_outside_cache",
+   "cache_unavailable",
+   "project_not_found",
+   "unsupported_watch_engine"
+  ],
+  "installer": [
+   "AIBOX_FEATURE_VERIFICATION_FAILED",
+   "AIBOX_FEATURE_UNSUPPORTED_TARGET"
+  ]
+ },
+ "findings": {
+  "cache_unavailable": [
+   "warning",
+   "the cache root is missing, not owned by the user or a symbolic link; image output is unavailable"
+  ],
+  "input_too_large": [
+   "notice",
+   "the file is larger than the bound of its format; no renderer ran"
+  ],
+  "latex_config_invalid": [
+   "error",
+   "customizations.aibox.latex violates the rules of latex.validation"
+  ],
+  "magic_mismatch": [
+   "notice",
+   "the content does not match the signature that the extension promises; the file is treated as binary"
+  ],
+  "not_regular_file": [
+   "error",
+   "the path is a FIFO, socket, device or directory where a file was required"
+  ],
+  "optional_tool_missing": [
+   "notice",
+   "an optional LaTeX tool (biber) is not installed"
+  ],
+  "output_truncated": [
+   "notice",
+   "the output was cut at the byte or line cap"
+  ],
+  "pixel_limit": [
+   "notice",
+   "the image has more pixels than the bound, or its pixel size could not be read from the header (an unknown size is treated as over the bound; the arithmetic is overflow-safe: a width times height that overflows 64-bit signed integers is over the bound)"
+  ],
+  "preview_cache_dir_missing": [
+   "notice",
+   "the cache directory does not exist yet; nothing to preview"
+  ],
+  "preview_environment_set": [
+   "warning",
+   "the preview service has environment, env_file or secrets"
+  ],
+  "preview_image_unpinned": [
+   "warning",
+   "the preview image is not referenced by digest"
+  ],
+  "preview_lifecycle_approval": [
+   "notice",
+   "the preview service has a relative bind mount: aibox lifecycle operations on this definition need the host approval of environment-lifecycle@v2 LC-076 and LC-082 for every build, up and rebuild"
+  ],
+  "preview_mounts_workspace": [
+   "error",
+   "the preview service mounts more than the cache directory"
+  ],
+  "preview_privileged": [
+   "error",
+   "the preview service is privileged, adds capabilities, devices or security options, shares a host namespace or mounts the container socket"
+  ],
+  "preview_public_bind": [
+   "error",
+   "the preview port is published on a non-loopback host address"
+  ],
+  "preview_publishes_extra_port": [
+   "warning",
+   "the preview service publishes a port other than its target"
+  ],
+  "preview_rootfs_writable": [
+   "warning",
+   "the preview service root file system is writable"
+  ],
+  "preview_service_absent": [
+   "notice",
+   "no Compose service latex-preview is defined"
+  ],
+  "preview_user_root": [
+   "warning",
+   "the preview service runs as root"
+  ],
+  "preview_writable_mount": [
+   "error",
+   "the preview service has a writable bind mount"
+  ],
+  "sandbox_network_filter_unavailable": [
+   "notice",
+   "the socket filter of sandbox.network could not be installed; renderers run with the environment and argument restrictions only"
+  ],
+  "shell_escape_enabled": [
+   "warning",
+   "the project options enable TeX shell escape (latexmk -shell-escape or -shell-restricted, tectonic -Z shell-escape)"
+  ],
+  "timeout": [
+   "warning",
+   "a renderer exceeded the timeout of its format and its process group was killed"
+  ],
+  "tool_failed": [
+   "warning",
+   "a renderer exited non-zero or produced no usable output"
+  ],
+  "tool_missing": [
+   "warning",
+   "an optional renderer of the chain is not installed; the detail names the tool and the catalog Feature that provides it"
+  ],
+  "toolchain_missing": [
+   "error",
+   "a command required by the configured TeX engine is not installed"
+  ],
+  "unsupported_format": [
+   "notice",
+   "the content is of a known type that is not in the matrix"
+  ],
+  "vim_absent": [
+   "warning",
+   "vim is not installed"
+  ],
+  "yazi_absent": [
+   "notice",
+   "Yazi is not installed (reported by check; the Yazi preview part is skipped by terminal-workspace)"
+  ]
+ },
+ "formatMatrixVersion": "1",
+ "formats": [
+  {
+   "bounds": {
+    "maxInputBytes": 4194304,
+    "maxLines": 2000,
+    "maxOutputBytes": 262144,
+    "timeoutSeconds": 10
+   },
+   "chain": [
+    {
+     "argv": [
+      "bat",
+      "--theme=ansi",
+      "--color=always",
+      "--style=plain",
+      "--paging=never",
+      "--wrap=never",
+      "{file}"
+     ],
+     "feature": "preview/enhanced/bat",
+     "output": "stdout-text",
+     "sanitize": "sgr",
+     "tool": "bat"
+    },
+    {
+     "builtin": "text-head"
+    },
+    {
+     "builtin": "card"
+    }
+   ],
+   "extensions": [],
+   "id": "text",
+   "label": "Text and code",
+   "magic": [],
+   "note": "Yazi's built-in code previewer (with the preview-options plugin for numbers and wrapping); no helper process, no external tool.",
+   "previewer": "yazi-code",
+   "textLike": true,
+   "v0": "yazi.toml prepend_previewers mime text/* -> preview-options"
+  },
+  {
+   "bounds": {
+    "maxInputBytes": 4194304,
+    "maxLines": 2000,
+    "maxOutputBytes": 262144,
+    "timeoutSeconds": 10
+   },
+   "chain": [
+    {
+     "argv": [
+      "bat",
+      "--theme=ansi",
+      "--color=always",
+      "--style=plain",
+      "--paging=never",
+      "--wrap=never",
+      "--language=json",
+      "{file}"
+     ],
+     "feature": "preview/enhanced/bat",
+     "output": "stdout-text",
+     "sanitize": "sgr",
+     "tool": "bat"
+    },
+    {
+     "builtin": "text-head"
+    },
+    {
+     "builtin": "card"
+    }
+   ],
+   "extensions": [
+    "excalidraw"
+   ],
+   "id": "excalidraw",
+   "label": "Excalidraw",
+   "magic": [],
+   "note": "Native JSON shown as text; a graphical preview needs a browser (v0 documented limitation, preserved).",
+   "previewer": "yazi-code",
+   "textLike": true,
+   "v0": "file-preview.md .excalidraw files"
+  },
+  {
+   "bounds": {
+    "maxInputBytes": 0,
+    "maxLines": 2000,
+    "maxOutputBytes": 262144,
+    "timeoutSeconds": 0
+   },
+   "chain": [
+    {
+     "builtin": "yazi-dir"
+    }
+   ],
+   "extensions": [],
+   "id": "directory",
+   "label": "Directory",
+   "magic": [],
+   "note": "Columnar listing with git status, size, date, owner and permissions (dir-preview plugin); lists names only.",
+   "previewer": "yazi-dir",
+   "textLike": false
+  },
+  {
+   "bounds": {
+    "maxInputBytes": 2097152,
+    "maxLines": 2000,
+    "maxOutputBytes": 262144,
+    "timeoutSeconds": 10
+   },
+   "chain": [
+    {
+     "argv": [
+      "glow",
+      "-s",
+      "dark",
+      "-w",
+      "{cols}",
+      "{file}"
+     ],
+     "feature": "preview/enhanced/glow",
+     "output": "stdout-text",
+     "sanitize": "sgr",
+     "tool": "glow"
+    },
+    {
+     "argv": [
+      "bat",
+      "--theme=ansi",
+      "--color=always",
+      "--style=plain",
+      "--paging=never",
+      "--wrap=never",
+      "--language=md",
+      "{file}"
+     ],
+     "feature": "preview/enhanced/bat",
+     "output": "stdout-text",
+     "sanitize": "sgr",
+     "tool": "bat"
+    },
+    {
+     "builtin": "text-head"
+    },
+    {
+     "builtin": "card"
+    }
+   ],
+   "extensions": [
+    "md",
+    "markdown",
+    "mdown",
+    "mkd"
+   ],
+   "id": "markdown",
+   "label": "Markdown",
+   "magic": [],
+   "previewer": "aibox-preview",
+   "textLike": true,
+   "v0": "rich-preview.yazi (python3-rich) / aibox-preview glow, bat"
+  },
+  {
+   "bounds": {
+    "maxInputBytes": 4194304,
+    "maxLines": 2000,
+    "maxOutputBytes": 262144,
+    "timeoutSeconds": 10
+   },
+   "chain": [
+    {
+     "argv": [
+      "bat",
+      "--theme=ansi",
+      "--color=always",
+      "--style=plain",
+      "--paging=never",
+      "--wrap=never",
+      "--language=rst",
+      "{file}"
+     ],
+     "feature": "preview/enhanced/bat",
+     "output": "stdout-text",
+     "sanitize": "sgr",
+     "tool": "bat"
+    },
+    {
+     "builtin": "text-head"
+    },
+    {
+     "builtin": "card"
+    }
+   ],
+   "extensions": [
+    "rst"
+   ],
+   "id": "rst",
+   "label": "reStructuredText",
+   "magic": [],
+   "previewer": "aibox-preview",
+   "textLike": true,
+   "v0": "rich-preview.yazi"
+  },
+  {
+   "bounds": {
+    "maxInputBytes": 4194304,
+    "maxLines": 2000,
+    "maxOutputBytes": 262144,
+    "timeoutSeconds": 10
+   },
+   "chain": [
+    {
+     "argv": [
+      "bat",
+      "--theme=ansi",
+      "--color=always",
+      "--style=plain",
+      "--paging=never",
+      "--wrap=never",
+      "--language=json",
+      "{file}"
+     ],
+     "feature": "preview/enhanced/bat",
+     "output": "stdout-text",
+     "sanitize": "sgr",
+     "tool": "bat"
+    },
+    {
+     "builtin": "text-head"
+    },
+    {
+     "builtin": "card"
+    }
+   ],
+   "extensions": [
+    "json"
+   ],
+   "id": "json",
+   "label": "JSON",
+   "magic": [],
+   "previewer": "aibox-preview",
+   "textLike": true,
+   "v0": "rich-preview.yazi"
+  },
+  {
+   "bounds": {
+    "maxInputBytes": 8388608,
+    "maxLines": 2000,
+    "maxOutputBytes": 262144,
+    "timeoutSeconds": 10
+   },
+   "chain": [
+    {
+     "argv": [
+      "bat",
+      "--theme=ansi",
+      "--color=always",
+      "--style=plain",
+      "--paging=never",
+      "--wrap=never",
+      "--language=json",
+      "{file}"
+     ],
+     "feature": "preview/enhanced/bat",
+     "output": "stdout-text",
+     "sanitize": "sgr",
+     "tool": "bat"
+    },
+    {
+     "builtin": "text-head"
+    },
+    {
+     "builtin": "card"
+    }
+   ],
+   "extensions": [
+    "ipynb"
+   ],
+   "id": "ipynb",
+   "label": "Jupyter notebook",
+   "magic": [],
+   "note": "Shown as JSON source; cells are never executed.",
+   "previewer": "aibox-preview",
+   "textLike": true,
+   "v0": "rich-preview.yazi"
+  },
+  {
+   "bounds": {
+    "maxInputBytes": 67108864,
+    "maxLines": 2000,
+    "maxOutputBytes": 262144,
+    "timeoutSeconds": 10
+   },
+   "chain": [
+    {
+     "builtin": "image-native",
+     "modes": [
+      "auto",
+      "image"
+     ]
+    },
+    {
+     "argv": [
+      "chafa",
+      "--format=symbols",
+      "--animate=off",
+      "--colors=full",
+      "--size={cols}x{rows}",
+      "{file}"
+     ],
+     "feature": "preview/archive/chafa",
+     "modes": [
+      "text"
+     ],
+     "output": "stdout-text",
+     "sanitize": "sgr",
+     "tool": "chafa"
+    },
+    {
+     "builtin": "card"
+    }
+   ],
+   "extensions": [
+    "jpg",
+    "jpeg",
+    "png",
+    "gif",
+    "webp",
+    "bmp",
+    "tiff",
+    "tif"
+   ],
+   "id": "image",
+   "label": "Raster image",
+   "magic": [
+    {
+     "ext": [
+      "jpg",
+      "jpeg"
+     ],
+     "hex": "ffd8ff",
+     "offset": 0
+    },
+    {
+     "ext": [
+      "png"
+     ],
+     "hex": "89504e470d0a1a0a",
+     "offset": 0
+    },
+    {
+     "ext": [
+      "gif"
+     ],
+     "hex": "47494638",
+     "note": "GIF87a or GIF89a",
+     "offset": 0
+    },
+    {
+     "also": {
+      "hex": "57454250",
+      "offset": 8
+     },
+     "ext": [
+      "webp"
+     ],
+     "hex": "52494646",
+     "offset": 0
+    },
+    {
+     "ext": [
+      "bmp"
+     ],
+     "hex": "424d",
+     "offset": 0
+    },
+    {
+     "ext": [
+      "tiff",
+      "tif"
+     ],
+     "hex": [
+      "49492a00",
+      "4d4d002a"
+     ],
+     "offset": 0
+    }
+   ],
+   "note": "Displayed by Yazi's native image previewer after the helper's prechecks (size, 100000000 pixels, magic); mode text renders ANSI symbols with chafa (terminal-safe inside tmux).",
+   "previewer": "aibox-preview",
+   "textLike": false,
+   "v0": "yazi image previewer, chafa"
+  },
+  {
+   "bounds": {
+    "maxInputBytes": 16777216,
+    "maxLines": 2000,
+    "maxOutputBytes": 262144,
+    "timeoutSeconds": 10
+   },
+   "chain": [
+    {
+     "argv": [
+      "resvg",
+      "--width",
+      "{pxWidth}",
+      "--height",
+      "{pxHeight}",
+      "--resources-dir",
+      "{emptyDir}",
+      "{file}",
+      "{out}"
+     ],
+     "feature": "preview/archive/resvg",
+     "modes": [
+      "auto",
+      "image"
+     ],
+     "output": "png-file",
+     "sanitize": "none",
+     "tool": "resvg"
+    },
+    {
+     "argv": [
+      "rsvg-convert",
+      "--width",
+      "{pxWidth}",
+      "--height",
+      "{pxHeight}",
+      "--keep-aspect-ratio",
+      "--output",
+      "{out}",
+      "{file}"
+     ],
+     "feature": "preview/archive/librsvg",
+     "modes": [
+      "auto",
+      "image"
+     ],
+     "output": "png-file",
+     "sanitize": "none",
+     "tool": "rsvg-convert"
+    },
+    {
+     "builtin": "text-head"
+    },
+    {
+     "builtin": "card"
+    }
+   ],
+   "extensions": [
+    "svg"
+   ],
+   "id": "svg",
+   "label": "SVG",
+   "magic": [],
+   "previewer": "aibox-preview",
+   "textLike": true,
+   "v0": "svg.yazi (resvg, rsvg-convert)"
+  },
+  {
+   "bounds": {
+    "maxInputBytes": 33554432,
+    "maxLines": 2000,
+    "maxOutputBytes": 262144,
+    "timeoutSeconds": 15
+   },
+   "chain": [
+    {
+     "argv": [
+      "gs",
+      "-q",
+      "-dSAFER",
+      "-dNOPAUSE",
+      "-dBATCH",
+      "-dEPSCrop",
+      "-sDEVICE=png16m",
+      "-r150",
+      "-sOutputFile={out}",
+      "{file}"
+     ],
+     "feature": "preview/enhanced/ghostscript",
+     "modes": [
+      "auto",
+      "image"
+     ],
+     "output": "png-file",
+     "sanitize": "none",
+     "tool": "gs"
+    },
+    {
+     "builtin": "text-head"
+    },
+    {
+     "builtin": "card"
+    }
+   ],
+   "extensions": [
+    "eps"
+   ],
+   "id": "eps",
+   "label": "EPS",
+   "magic": [
+    {
+     "ext": [
+      "eps"
+     ],
+     "hex": [
+      "25215053",
+      "c5d0d3c6"
+     ],
+     "offset": 0
+    }
+   ],
+   "previewer": "aibox-preview",
+   "textLike": false,
+   "v0": "eps.yazi (gs)"
+  },
+  {
+   "bounds": {
+    "maxInputBytes": 268435456,
+    "maxLines": 2000,
+    "maxOutputBytes": 262144,
+    "timeoutSeconds": 10
+   },
+   "chain": [
+    {
+     "argv": [
+      "pdftoppm",
+      "-png",
+      "-singlefile",
+      "-f",
+      "{page}",
+      "-l",
+      "{page}",
+      "-r",
+      "144",
+      "{file}",
+      "{outBase}"
+     ],
+     "feature": "preview/archive/poppler",
+     "modes": [
+      "auto",
+      "image"
+     ],
+     "output": "png-file",
+     "sanitize": "none",
+     "tool": "pdftoppm"
+    },
+    {
+     "argv": [
+      "mutool",
+      "draw",
+      "-q",
+      "-r",
+      "144",
+      "-o",
+      "{out}",
+      "{file}",
+      "{page}"
+     ],
+     "feature": "preview/archive/mupdf",
+     "modes": [
+      "auto",
+      "image"
+     ],
+     "output": "png-file",
+     "sanitize": "none",
+     "tool": "mutool"
+    },
+    {
+     "argv": [
+      "pdftotext",
+      "-f",
+      "{page}",
+      "-l",
+      "{page}",
+      "-layout",
+      "{file}",
+      "-"
+     ],
+     "feature": "preview/archive/poppler",
+     "output": "stdout-text",
+     "sanitize": "data",
+     "tool": "pdftotext"
+    },
+    {
+     "builtin": "card"
+    }
+   ],
+   "extensions": [
+    "pdf"
+   ],
+   "id": "pdf",
+   "label": "PDF",
+   "magic": [
+    {
+     "ext": [
+      "pdf"
+     ],
+     "hex": "255044462d",
+     "offset": 0,
+     "window": 1024
+    }
+   ],
+   "previewer": "aibox-preview",
+   "textLike": false,
+   "v0": "Yazi pdf previewer (pdftoppm), pdf-watch (mutool)"
+  },
+  {
+   "bounds": {
+    "maxInputBytes": 4294967296,
+    "maxLines": 2000,
+    "maxOutputBytes": 262144,
+    "timeoutSeconds": 20
+   },
+   "chain": [
+    {
+     "argv": [
+      "ffmpeg",
+      "-nostdin",
+      "-hide_banner",
+      "-loglevel",
+      "error",
+      "-protocol_whitelist",
+      "file",
+      "-ss",
+      "1",
+      "-i",
+      "{file}",
+      "-frames:v",
+      "1",
+      "-vf",
+      "scale={pxWidth}:-2",
+      "-y",
+      "{out}"
+     ],
+     "feature": "preview/enhanced/ffmpeg",
+     "modes": [
+      "auto",
+      "image"
+     ],
+     "output": "png-file",
+     "sanitize": "none",
+     "tool": "ffmpeg"
+    },
+    {
+     "argv": [
+      "ffprobe",
+      "-v",
+      "error",
+      "-protocol_whitelist",
+      "file",
+      "-show_format",
+      "-show_streams",
+      "-of",
+      "default=noprint_wrappers=1",
+      "{file}"
+     ],
+     "feature": "preview/enhanced/ffmpeg",
+     "output": "stdout-text",
+     "sanitize": "data",
+     "tool": "ffprobe"
+    },
+    {
+     "builtin": "card"
+    }
+   ],
+   "extensions": [
+    "mp4",
+    "mkv",
+    "webm",
+    "avi"
+   ],
+   "id": "video",
+   "label": "Video",
+   "magic": [],
+   "previewer": "aibox-preview",
+   "textLike": false,
+   "v0": "Yazi video previewer (ffmpeg)"
+  },
+  {
+   "bounds": {
+    "maxInputBytes": 1073741824,
+    "maxLines": 2000,
+    "maxOutputBytes": 262144,
+    "timeoutSeconds": 10
+   },
+   "chain": [
+    {
+     "argv": [
+      "ffprobe",
+      "-v",
+      "error",
+      "-protocol_whitelist",
+      "file",
+      "-show_format",
+      "-show_streams",
+      "-of",
+      "default=noprint_wrappers=1",
+      "{file}"
+     ],
+     "feature": "preview/enhanced/ffmpeg",
+     "output": "stdout-text",
+     "sanitize": "data",
+     "tool": "ffprobe"
+    },
+    {
+     "builtin": "card"
+    }
+   ],
+   "extensions": [
+    "mp3",
+    "flac",
+    "ogg",
+    "opus",
+    "wav",
+    "m4a"
+   ],
+   "id": "audio",
+   "label": "Audio",
+   "magic": [],
+   "previewer": "aibox-preview",
+   "textLike": false,
+   "v0": "none (v1 chapter 11 names audio)"
+  },
+  {
+   "bounds": {
+    "maxInputBytes": 2147483648,
+    "maxLines": 500,
+    "maxOutputBytes": 262144,
+    "timeoutSeconds": 10
+   },
+   "chain": [
+    {
+     "argv": [
+      "7z",
+      "l",
+      "-ba",
+      "{file}"
+     ],
+     "feature": "preview/archive/p7zip",
+     "output": "stdout-text",
+     "sanitize": "data",
+     "tool": "7z"
+    },
+    {
+     "builtin": "card"
+    }
+   ],
+   "extensions": [
+    "zip",
+    "tar",
+    "tgz",
+    "tar.gz",
+    "tar.bz2",
+    "tar.xz",
+    "gz",
+    "bz2",
+    "xz",
+    "7z"
+   ],
+   "id": "archive",
+   "label": "Archive",
+   "magic": [],
+   "previewer": "aibox-preview",
+   "textLike": false,
+   "v0": "Yazi archive previewer (7z), preview-archive addon p7zip"
+  },
+  {
+   "bounds": {
+    "maxInputBytes": 16777216,
+    "maxLines": 250,
+    "maxOutputBytes": 262144,
+    "timeoutSeconds": 10
+   },
+   "chain": [
+    {
+     "argv": [
+      "csvlook",
+      "--max-rows",
+      "200",
+      "--max-columns",
+      "40",
+      "{file}"
+     ],
+     "feature": "data/preview/csvkit",
+     "output": "stdout-text",
+     "sanitize": "data",
+     "tool": "csvlook"
+    },
+    {
+     "builtin": "text-head"
+    },
+    {
+     "builtin": "card"
+    }
+   ],
+   "extensions": [
+    "csv"
+   ],
+   "id": "csv",
+   "label": "CSV",
+   "magic": [],
+   "previewer": "aibox-preview",
+   "textLike": true,
+   "v0": "tabular-preview.yazi (csvlook)"
+  },
+  {
+   "bounds": {
+    "maxInputBytes": 16777216,
+    "maxLines": 250,
+    "maxOutputBytes": 262144,
+    "timeoutSeconds": 10
+   },
+   "chain": [
+    {
+     "argv": [
+      "csvlook",
+      "--tabs",
+      "--max-rows",
+      "200",
+      "--max-columns",
+      "40",
+      "{file}"
+     ],
+     "feature": "data/preview/csvkit",
+     "output": "stdout-text",
+     "sanitize": "data",
+     "tool": "csvlook"
+    },
+    {
+     "builtin": "text-head"
+    },
+    {
+     "builtin": "card"
+    }
+   ],
+   "extensions": [
+    "tsv"
+   ],
+   "id": "tsv",
+   "label": "TSV",
+   "magic": [],
+   "previewer": "aibox-preview",
+   "textLike": true,
+   "v0": "tabular-preview.yazi (csvlook --tabs)"
+  },
+  {
+   "bounds": {
+    "maxInputBytes": 16777216,
+    "maxLines": 250,
+    "maxOutputBytes": 262144,
+    "timeoutSeconds": 20
+   },
+   "chain": [
+    {
+     "argv": [
+      "in2csv",
+      "{file}"
+     ],
+     "feature": "data/preview/csvkit",
+     "output": "stdout-text",
+     "pipe": {
+      "argv": [
+       "csvlook",
+       "--max-rows",
+       "200",
+       "--max-columns",
+       "40"
+      ],
+      "feature": "data/preview/csvkit",
+      "output": "stdout-text",
+      "sanitize": "data",
+      "tool": "csvlook"
+     },
+     "sanitize": "data",
+     "tool": "in2csv"
+    },
+    {
+     "builtin": "card"
+    }
+   ],
+   "extensions": [
+    "xls",
+    "xlsx"
+   ],
+   "id": "spreadsheet",
+   "label": "Excel",
+   "magic": [
+    {
+     "ext": [
+      "xlsx"
+     ],
+     "hex": "504b0304",
+     "offset": 0
+    },
+    {
+     "ext": [
+      "xls"
+     ],
+     "hex": "d0cf11e0a1b11ae1",
+     "offset": 0
+    }
+   ],
+   "previewer": "aibox-preview",
+   "textLike": false,
+   "v0": "tabular-preview.yazi (in2csv | csvlook)"
+  },
+  {
+   "bounds": {
+    "maxInputBytes": 8589934592,
+    "maxLines": 400,
+    "maxOutputBytes": 262144,
+    "timeoutSeconds": 10
+   },
+   "chain": [
+    {
+     "argv": [
+      "sqlite3",
+      "-readonly",
+      "-safe",
+      "-init",
+      "/dev/null",
+      "-cmd",
+      ".mode box",
+      "-cmd",
+      ".headers on",
+      "{file}",
+      "{sql}"
+     ],
+     "feature": "data/preview/sqlite3",
+     "output": "stdout-text",
+     "sanitize": "data",
+     "tool": "sqlite3"
+    },
+    {
+     "builtin": "card"
+    }
+   ],
+   "extensions": [
+    "sqlite",
+    "sqlite3",
+    "db"
+   ],
+   "id": "sqlite",
+   "label": "SQLite database",
+   "magic": [
+    {
+     "ext": [
+      "sqlite",
+      "sqlite3",
+      "db"
+     ],
+     "hex": "53514c69746520666f726d6174203300",
+     "offset": 0
+    }
+   ],
+   "previewer": "aibox-preview",
+   "textLike": false,
+   "v0": "sqlite-preview.yazi (sqlite3 -readonly)"
+  },
+  {
+   "bounds": {
+    "maxInputBytes": 0,
+    "maxLines": 2000,
+    "maxOutputBytes": 262144,
+    "timeoutSeconds": 0
+   },
+   "chain": [
+    {
+     "builtin": "card"
+    }
+   ],
+   "extensions": [],
+   "id": "binary",
+   "label": "Other or unsupported",
+   "magic": [],
+   "note": "Anything not classified above, including known but unsupported types (for example rar, docx, exe): a metadata card, never a parse.",
+   "previewer": "aibox-preview",
+   "textLike": false
+  }
+ ],
+ "gitSafety": {
+  "argvPrefix": [
+   "git",
+   "--no-pager",
+   "--no-optional-locks",
+   "-c",
+   "core.fsmonitor=false",
+   "-c",
+   "core.hooksPath=/dev/null",
+   "-c",
+   "diff.external=",
+   "-c",
+   "core.pager=cat",
+   "-c",
+   "core.quotepath=off",
+   "-c",
+   "protocol.ext.allow=never",
+   "-c",
+   "core.splitIndex=false",
+   "-c",
+   "core.untrackedCache=false",
+   "-c",
+   "status.submoduleSummary=false"
+  ],
+  "bounds": "One git child at a time; SIGTERM after 5 seconds, SIGKILL one second later, to its whole process group (PV-234); standard output at most 4194304 bytes (then the child is stopped and the helper exits 1).",
+  "branchName": "`--branch-name` and `--prefix` start no git: the branch is read from `HEAD` of the `.git` directory (`ref: refs/heads/<name>`, else `HEAD` for a detached head) and the prefix is the path of DIR below the work tree with a trailing `/` (empty at the root); both are printed sanitized as data.",
+  "configAllowlist": {
+   "families": [
+    {
+     "exceptNames": [],
+     "exceptSubsections": [],
+     "section": "pull",
+     "subsection": "none",
+     "why": "settings of `git pull`; read by no status code"
+    },
+    {
+     "exceptNames": [],
+     "exceptSubsections": [],
+     "section": "fetch",
+     "subsection": "any",
+     "why": "`fetch.prune`, `fetch.parallel`, `fetch.fsck.<id>` and others; git status fetches nothing and the helper sets `GIT_NO_LAZY_FETCH=1`"
+    },
+    {
+     "exceptNames": [],
+     "exceptSubsections": [],
+     "section": "push",
+     "subsection": "none",
+     "why": "settings of `git push`"
+    },
+    {
+     "exceptNames": [],
+     "exceptSubsections": [],
+     "section": "branch",
+     "subsection": "any",
+     "why": "`branch.<name>.{remote,merge,rebase,description,pushremote,mergeoptions}` and the keys that editors and `gh` write (`vscode-merge-base`, `gh-merge-base`), `branch.autosetupmerge`; none names a program"
+    },
+    {
+     "exceptNames": [
+      "uploadpack",
+      "receivepack",
+      "vcs",
+      "proxy",
+      "proxyauthmethod"
+     ],
+     "exceptSubsections": [],
+     "section": "remote",
+     "subsection": "any",
+     "why": "`remote.<name>.{url,pushurl,fetch,push,mirror,prune,prunetags,tagopt,skipdefaultupdate,skipfetchall,promisor,partialclonefilter,gh-resolved}` and `remote.pushdefault`; the keys that name a program for a transport stay refused"
+    },
+    {
+     "exceptNames": [
+      "*program",
+      "*command",
+      "*cmd",
+      "standalonetransferagent",
+      "path",
+      "args"
+     ],
+     "exceptSubsections": [
+      "customtransfer.*",
+      "extension.*"
+     ],
+     "section": "lfs",
+     "subsection": "any",
+     "why": "`lfs.repositoryformatversion`, `lfs.url`, `lfs.<url>.access`, `lfs.<url>.locksverify`, `lfs.concurrenttransfers` and the like; a custom transfer, an extension, a standalone transfer agent and any key that names a command stay refused"
+    },
+    {
+     "exceptNames": [],
+     "exceptSubsections": [],
+     "section": "user",
+     "subsection": "none",
+     "why": "`user.name`, `user.email`, `user.signingkey`, `user.useconfigonly`; `gpg.program` is not allowed and status verifies no signature"
+    },
+    {
+     "exceptNames": [
+      "recentobjectshook"
+     ],
+     "exceptSubsections": [],
+     "section": "gc",
+     "subsection": "any",
+     "why": "`gc.auto` and the other limits; `git status` starts no maintenance; the key that names a program stays refused"
+    },
+    {
+     "exceptNames": [],
+     "exceptSubsections": [],
+     "section": "rerere",
+     "subsection": "none",
+     "why": "`rerere.enabled`, `rerere.autoupdate`"
+    },
+    {
+     "exceptNames": [],
+     "exceptSubsections": [],
+     "section": "index",
+     "subsection": "none",
+     "why": "`index.version`, `index.threads`, `index.sparse`, `index.skiphash`"
+    },
+    {
+     "exceptNames": [],
+     "exceptSubsections": [],
+     "section": "status",
+     "subsection": "none",
+     "why": "options of `git status` itself; none names a program"
+    },
+    {
+     "exceptNames": [],
+     "exceptSubsections": [],
+     "section": "color",
+     "subsection": "any",
+     "why": "colour names; `color.status.<slot>`"
+    },
+    {
+     "exceptNames": [],
+     "exceptSubsections": [],
+     "section": "advice",
+     "subsection": "none",
+     "why": "booleans"
+    },
+    {
+     "exceptNames": [],
+     "exceptSubsections": [],
+     "section": "extensions",
+     "subsection": "none",
+     "why": "`extensions.worktreeconfig` (sparse checkouts set it, and `config.worktree` is checked), `extensions.objectformat`, `extensions.refstorage`; git itself refuses an unknown extension"
+    },
+    {
+     "exceptNames": [],
+     "exceptSubsections": [],
+     "section": "submodule",
+     "subsection": "any",
+     "why": "`submodule.<name>.*` and `submodule.recurse`; `git status --ignore-submodules=all` opens no submodule (`submodule.<name>.update` may hold `!command`, which only `git submodule update` runs)"
+    },
+    {
+     "exceptNames": [],
+     "exceptSubsections": [],
+     "section": "rebase",
+     "subsection": "none",
+     "why": "settings of `git rebase`"
+    },
+    {
+     "exceptNames": [],
+     "exceptSubsections": [],
+     "section": "checkout",
+     "subsection": "none",
+     "why": "`checkout.defaultremote`, `checkout.guess`, `checkout.workers`"
+    },
+    {
+     "exceptNames": [],
+     "exceptSubsections": [],
+     "section": "clone",
+     "subsection": "none",
+     "why": "`clone.defaultremotename`, `clone.filtersubmodules`"
+    },
+    {
+     "exceptNames": [],
+     "exceptSubsections": [],
+     "section": "worktree",
+     "subsection": "none",
+     "why": "`worktree.guessremote`, `worktree.userelativepaths`"
+    },
+    {
+     "exceptNames": [],
+     "exceptSubsections": [],
+     "section": "pack",
+     "subsection": "none",
+     "why": "pack limits"
+    },
+    {
+     "exceptNames": [],
+     "exceptSubsections": [],
+     "section": "repack",
+     "subsection": "none",
+     "why": "repack limits"
+    },
+    {
+     "exceptNames": [],
+     "exceptSubsections": [],
+     "section": "transfer",
+     "subsection": "none",
+     "why": "`transfer.fsckobjects`, `transfer.hiderefs`"
+    },
+    {
+     "exceptNames": [],
+     "exceptSubsections": [],
+     "section": "feature",
+     "subsection": "none",
+     "why": "`feature.manyfiles`, `feature.experimental`"
+    },
+    {
+     "exceptNames": [],
+     "exceptSubsections": [],
+     "section": "init",
+     "subsection": "none",
+     "why": "`init.defaultbranch` and `init.templatedir` (read by `git init` only)"
+    }
+   ],
+   "keys": [
+    "core.repositoryformatversion",
+    "core.filemode",
+    "core.bare",
+    "core.logallrefupdates",
+    "core.symlinks",
+    "core.ignorecase",
+    "core.precomposeunicode",
+    "core.autocrlf",
+    "core.safecrlf",
+    "core.eol",
+    "core.quotepath",
+    "core.trustctime",
+    "core.checkstat",
+    "core.sparsecheckout",
+    "core.sparsecheckoutcone",
+    "remote.<name>.url",
+    "remote.<name>.pushurl",
+    "remote.<name>.fetch",
+    "remote.<name>.push",
+    "remote.<name>.tagopt",
+    "remote.<name>.mirror",
+    "remote.<name>.promisor",
+    "remote.<name>.partialclonefilter",
+    "branch.<name>.remote",
+    "branch.<name>.merge",
+    "branch.<name>.rebase",
+    "branch.<name>.description",
+    "branch.<name>.pushremote",
+    "submodule.<name>.url",
+    "submodule.<name>.path",
+    "submodule.<name>.active",
+    "submodule.<name>.branch",
+    "submodule.<name>.update",
+    "submodule.<name>.ignore",
+    "user.name",
+    "user.email",
+    "init.defaultbranch",
+    "extensions.objectformat",
+    "extensions.partialclone",
+    "core.worktree",
+    "core.editor",
+    "core.excludesfile",
+    "core.ignorestat",
+    "core.untrackedcache",
+    "core.splitindex",
+    "core.hookspath",
+    "core.fsmonitor",
+    "core.commentchar",
+    "core.abbrev",
+    "core.whitespace",
+    "core.preloadindex",
+    "core.compression",
+    "core.loosecompression",
+    "core.fsync",
+    "core.fsyncmethod",
+    "core.protecthfs",
+    "core.protectntfs",
+    "core.longpaths",
+    "core.bigfilethreshold",
+    "core.packedgitlimit",
+    "core.packedgitwindowsize",
+    "core.deltabasecachelimit",
+    "core.disambiguate",
+    "core.warnambiguousrefs",
+    "core.sharedrepository",
+    "core.createobject",
+    "core.checkroundtripencoding",
+    "commit.gpgsign",
+    "commit.template",
+    "commit.verbose",
+    "commit.cleanup",
+    "tag.gpgsign",
+    "tag.sort"
+   ],
+   "notAllowed": "every key not listed, in particular `filter.*` (a `git lfs install --local` repository has `filter.lfs.*` in its own configuration and is refused; the same filter in the global configuration is not read by this check, see knownLimits), `include.*`, `includeIf.*`, `diff.*`, `textconv`, `credential.*`, `alias.*`, `core.sshCommand`, `core.gitProxy`, `core.askPass`, `core.attributesFile`, `core.pager`, `pager.*`, `url.*`, `protocol.*`, `http.*`, `gpg.*`, `merge.*`, `mergetool.*`, `difftool.*`, `interactive.*`, `maintenance.*`, `uploadpack.*`, `receive.*`",
+   "overridden": {
+    "decision": "The two keys that aibox sets on the git command line, `core.fsmonitor` and `core.hooksPath`, may stand in the repository configuration, because a `-c` option is the last scope git reads and wins for the call. The acceptance test proves it with a marker file: a repository whose `core.fsmonitor` and `core.hooksPath` name a marker command, run with `argvPrefix`, leaves no marker, while plain git creates it (negative control). If a git version ever fails the proof the keys go back to the refusals.",
+    "keys": [
+     "core.fsmonitor",
+     "core.hookspath"
+    ]
+   },
+   "rule": "The `config` of the common directory and the `config.worktree` of the git directory are parsed by aibox (sections, subsections, keys, no evaluation); a section header may be followed by a key on the same line and a value may be quoted or continued over lines with a trailing backslash, without any evaluation (version 3, F19). Section and key names are compared case-insensitively, subsections exactly. Every key must be listed in `keys` or matched by a family of `families`; the first key that is not (in file order, `config` before `config.worktree`) gives `repository_config_unsafe` with the key name, sanitized as data and cut at 64 characters. Every `include.*`, `includeIf.*`, `filter.*`, `diff.*`, `credential.*`, `alias.*`, `url.*`, `pager.*`, `core.sshCommand`, `core.gitProxy`, `core.askPass`, `core.attributesFile`, `merge.*`, `mergetool.*`, `difftool.*` and every key not listed is therefore refused, with no further list to keep complete. The reported key is `section[.subsection].name` with section and name in lower case and the subsection as written. `core.bare` must be `false` (`bare_repository` otherwise). An unparsable file is `config_unreadable`. A family is a section with the form of its subsection (`none`: no subsection, `any`: with or without) and exceptions: `exceptNames` (names of the key, glob with `*`, case-insensitive) and `exceptSubsections` (globs on the subsection, case-insensitive; a key with such a subsection is refused). The keys of `keys` that carry a subsection use `<name>` for it as in version 2."
+  },
+  "decision": "Decision of the integration owner under the owner's delegated approval, 2026-12-20, not an answer of the owner (verification round 1, B1): no preview, status bar, linemode or key of the Yazi configuration may run a program that a repository's own configuration names. The risk is not accepted, and not because v0 has it. `-c core.fsmonitor=false` alone does not suffice (a `filter.<name>.clean` of the same file still runs during `git status`). Version 3 (decision of the integration owner under the owner's delegated approval of 2026-12-04, not an answer of the owner (verification round 2, F8): ordinary repositories must work, so the allowlist grows by the keys and families below, which cannot name a program that `git status` runs, and linked worktrees and submodule directories are resolved by `lstat` instead of refused; the rule stays an allowlist and every unknown key refuses.",
+  "discovery": "From DIR upward, the nearest entry named `.git`. It is read with lstat and never followed. A directory is a repository (the git directory is that directory, the work tree is its parent). A regular file is the link of a linked worktree or a submodule and is resolved as follows; a symbolic link or any other type gives `gitdir_link`. Resolving a link file: it must be a regular file of at most 4096 bytes, owned by the effective user, holding exactly one line `gitdir: <path>`; a relative path is relative to the directory that holds the link file. The path is walked component by component from `/` with lstat: every component must be a directory and none a symbolic link, a `..` component is applied to a component that was just checked, and a component that is missing, a link or not a directory gives `gitdir_link`. The target is the git directory. If the git directory holds `commondir`, it must be a regular file of at most 4096 bytes owned by the user, holding one line that is a path (relative to the git directory, as `../..`); that path is walked in the same way and names the common directory; the file `gitdir` of the git directory must name the `.git` link file that was found (a different name gives `gitdir_link`). Without `commondir` (a submodule directory or a repository with a separate git directory) the common directory is the git directory. A `.git` directory that itself holds `commondir` is `gitdir_link`. The work tree is the directory that holds the `.git` entry. A directory that holds `HEAD`, `objects` and `refs` and has no `.git` below it is a bare repository: `bare_repository`. No entry up to `/` is `not_repository` (exit 1, silent). The search stops at the first `.git`; a repository nested in a refused one is never reached by passing it.",
+  "environment": {
+   "cwd": "DIR",
+   "rule": "allowlist; every other variable is dropped, in particular every GIT_* variable of the caller",
+   "stdin": "/dev/null",
+   "variables": {
+    "GIT_CEILING_DIRECTORIES": "the parent of the work tree",
+    "GIT_COMMON_DIR": "the common directory found by discovery (equal to GIT_DIR where there is no `commondir`)",
+    "GIT_DIR": "the git directory found by discovery (the `.git` directory, or the target of a `gitdir:` link)",
+    "GIT_NO_LAZY_FETCH": "1 (a partial clone connects to no remote)",
+    "GIT_NO_REPLACE_OBJECTS": "1 (a replace ref changes nothing)",
+    "GIT_OPTIONAL_LOCKS": "0",
+    "GIT_TERMINAL_PROMPT": "0",
+    "GIT_WORK_TREE": "its parent",
+    "HOME": "unchanged",
+    "LANG": "unchanged",
+    "LC_ALL": "unchanged",
+    "NO_COLOR": "unchanged where set",
+    "PATH": "/usr/local/bin:/usr/bin:/bin",
+    "TERM": "unchanged",
+    "XDG_CONFIG_HOME": "unchanged where set"
+   }
+  },
+  "fixtures": "fixtures/git/cases.json, goldens fixtures/git/cases.golden.json (reference: scripts/spec/workspace_preview_reference.py `git_decide`)",
+  "gitDirOptions": {
+   "commonDir": "`GIT_COMMON_DIR` names the common directory that discovery checked, so that git reads the configuration that was checked and not another one named by a `commondir` file that changed since",
+   "rule": "git is started as `git --git-dir=<gitDir> --work-tree=<workTree>` followed by the rest of `argvPrefix` after its first element, where `gitDir` is the git directory and `workTree` the work tree that discovery checked; `core.worktree` of the configuration is thereby overridden (it is allowed for that reason: submodule git directories carry it)"
+  },
+  "helper": "`aibox-preview git-status`. It is the only way the plugins `git`, `status-git` and `dir-preview` and the keys `g s` and `g c` read a repository; none of them starts `git` itself. (`aibox-preview tree` reads no git.)",
+  "knownLimits": [
+   "A filter driver, textconv or hook that the user's own global or system git configuration defines, and that the repository's `.gitattributes` selects, runs as the user configured it: that program is the user's own, not the repository's. This differs from workspace-review@v2, which does not refuse a repository for its filter drivers (it runs them and prints the notice `repository_filter_driver`, so that repositories set up with `git lfs install --local` work); here a repository whose own configuration defines `filter.*` shows no status, because a preview runs unattended. Each contract rules its own program. The documentation says so.",
+   "The configuration of a submodule is never read while its superproject is shown, and the dirty mark of a submodule work tree is not shown; a directory inside a submodule is a repository of its own and is checked like any other (its `.git` link file is resolved by `discovery`).",
+   "A repository whose configuration holds a key outside the allowlist shows no git status at all; the status bar and the directory preview name the key.",
+   "A `.git` link or a path that passes a symbolic link (also a directory such as `/home/<user>` that is a link) is refused with `gitdir_link`; git itself would follow it.",
+   "A replaced `config` between the check and the start of git is not detected (the window exists and needs a process that already runs as the user)."
+  ],
+  "ownership": "The work tree, the `.git` entry (directory or link file), the git directory, the common directory, `commondir`, `gitdir`, every `config` and `config.worktree` that is read must be owned by the effective user of the process; one directory or file of another owner gives `foreign_owner`. The `config` of the common directory must be a regular file of at most 1048576 bytes that is not a symbolic link, otherwise `config_unreadable`. `config.worktree` of the git directory (the file git reads for this work tree where `extensions.worktreeConfig` is set) is not refused any more: if it exists it must be a regular file owned by the user, of at most 1048576 bytes and not a link, and it is parsed and checked by the same allowlist as `config`; one that is not usable gives `config_worktree`, one with a key outside the allowlist gives `repository_config_unsafe`. `objects/info/alternates` is data and stays allowed.",
+  "prefixRelation": "`argvPrefix` extends the prefix of workspace-review@v2 `gitInvocation`: it holds the same elements and adds `core.untrackedCache=false` and `status.submoduleSummary=false`; `status` runs with `--ignore-submodules=all` where workspace-review@v2 uses `--ignore-submodules=dirty`.",
+  "principle": "Git is started only after aibox has read the repository's own files without git and found nothing that can name a program. The repository configuration is read by an allowlist: a key that is not listed makes the helper refuse. Where git status cannot be run safely the helper prints no status and one line that says why; the plugins show that line (the status bar shows `git: not shown (<reason id>)`; the message of every refusal ends with its id in parentheses, which the status bar reads, the directory preview ends with the same one line, the keys print the helper's line).",
+  "refusals": [
+   {
+    "id": "repository_config_unsafe",
+    "message": "git status not shown: repository configuration key `<key>` is not trusted (repository_config_unsafe)",
+    "when": "a key of `.git/config` is not in configAllowlist.keys"
+   },
+   {
+    "id": "gitdir_link",
+    "message": "git status not shown: `.git` is a link that cannot be followed safely (gitdir_link)",
+    "when": "`.git` is a symbolic link or another type of entry, or a `gitdir:` link or `commondir` that does not resolve by the rules of `discovery` (a link component, a missing target, a malformed file, a `gitdir` that names another link, a `.git` directory that holds `commondir`)"
+   },
+   {
+    "id": "bare_repository",
+    "message": "git status not shown: bare repository (bare_repository)",
+    "when": "core.bare is true or DIR is inside a bare repository"
+   },
+   {
+    "id": "config_worktree",
+    "message": "git status not shown: per-worktree configuration cannot be read safely (config_worktree)",
+    "when": "`config.worktree` exists and is not a regular file, is too large, is a link, is owned by another user or cannot be parsed (a usable one is checked by the allowlist like `config`)"
+   },
+   {
+    "id": "foreign_owner",
+    "message": "git status not shown: repository owned by another user (foreign_owner)",
+    "when": "the work tree, the `.git` entry, the git directory, the common directory or a configuration file that is read is owned by another user"
+   },
+   {
+    "id": "config_unreadable",
+    "message": "git status not shown: repository configuration unreadable (config_unreadable)",
+    "when": "`config` is not a regular file, too large, a link or cannot be parsed"
+   },
+   {
+    "id": "git_missing",
+    "message": "git status not shown: git is not installed (git_missing)",
+    "when": "git is not found on the PATH of the environment"
+   }
+  ],
+  "statusArgv": "`status --ignore-submodules=all` followed by the flags of the mode (`--short`, `--porcelain`, `--branch`, `--ignored=matching`, `--untracked-files=normal|all`, `--no-renames`, `--color`/`-c color.status=always`) and, after `--`, the paths; git opens no submodule, so no configuration, filter or program of a submodule runs; a dirty submodule work tree is not shown."
+ },
+ "latex": {
+  "build": {
+   "documentStatus": [
+    "built",
+    "failed",
+    "timeout",
+    "missing_source",
+    "not_attempted"
+   ],
+   "exit": "priority 4, 3, 1, 0: 4 if the configuration is invalid, there are no documents, a name is unknown or the project is not found; else 3 if the toolchain check failed; else 1 if any selected document is failed, timeout or missing_source; else 0",
+   "lockWait": "see `latex.lock`",
+   "missingSource": "a document whose source file does not exist gets status missing_source and no build; it counts as a failure (exit 1, not 4) and does not stop the others; there is no error id for it",
+   "order": "named documents in the order given on the command line (`build b a` builds b, then a; a name given twice builds once, at its first place), or all documents in definition order; sequential; a failure does not stop the others",
+   "timeoutSeconds": {
+    "default": 600,
+    "max": 3600,
+    "min": 10,
+    "signal": "SIGTERM then SIGKILL of the process group after 5 seconds"
+   },
+   "toolchainCheck": "once before the first document: every command of engines.<engine>.requires must be found on PATH; if one is missing nothing starts (no process, no stage), every selected document gets status not_attempted, exit 3"
+  },
+  "check": {
+   "exit": "0 even with findings, except 4 for an invalid configuration",
+   "read_only": "writes nothing, starts no engine, opens no network connection",
+   "reports": [
+    "configuration findings",
+    "per engine command: present or missing with the catalog Feature id",
+    "optional tools: biber",
+    "documents whose source is missing",
+    "the preview exposure analysis of previewSite.exposure for the Compose files named by dockerComposeFile (static, from the files)",
+    "shell_escape_enabled"
+   ]
+  },
+  "clean": {
+   "deep": "also remove the published PDF, the document's logs and state, and <cache_dir>/texmf-var and texmf-config; then rewrite the manifest",
+   "default": "remove <output_dir>/.stage of the selected documents (intermediate and auxiliary files); keep the published PDF, logs and state",
+   "lock": "see `latex.lock`: `clean` takes the lock of every selected document before it deletes anything of it (version 3)",
+   "safety": "every path is resolved first and must stay below <cache_dir> without crossing a symbolic link; otherwise nothing is deleted, error clean_outside_cache, exit 4",
+   "selection": "NAME... or --all; neither is a usage error (exit 2)"
+  },
+  "commandLine": {
+   "cwd": "the workspace root (the directory that holds the definition's workspace folder), so that \\input paths are relative to it as in v0",
+   "environment": {
+    "set": {
+     "HOME": "inherited",
+     "LANG": "C.UTF-8",
+     "PATH": "inherited",
+     "TERM": "dumb",
+     "TEXMFCONFIG": "<workspace>/<cache_dir>/texmf-config",
+     "TEXMFVAR": "<workspace>/<cache_dir>/texmf-var",
+     "openout_any": "p"
+    },
+    "unsetAll": "every other variable, in particular all proxy variables and every AIBOX_, GH_, GITHUB_, ANTHROPIC_, OPENAI_ and AWS_ variable; the variables TEXINPUTS, BIBINPUTS, BSTINPUTS, TEXMFHOME and every other variable whose name starts with TEX, BIB or BST, and SOURCE_DATE_EPOCH, are kept as inherited (users set them through containerEnv); TEXMFVAR and TEXMFCONFIG are set as above"
+   },
+   "latexmk": [
+    "latexmk",
+    "<engine flag>",
+    "-interaction=nonstopmode",
+    "-halt-on-error",
+    "-file-line-error",
+    "-recorder",
+    "-no-shell-escape (unless the options contain -shell-escape or -shell-restricted)",
+    "-outdir=<stage>",
+    "<options...>",
+    "<source>"
+   ],
+   "networkAndPrivilege": "aibox-tex opens no network connection and starts no process other than the engine commands, latexmk's children and kill; it does not use sudo",
+   "projectCode": "a build runs project-controlled code by design (a latexmkrc, shell escape if enabled, macros that call \\directlua); a project latexmkrc can change any command line and is outside the guarantees of aibox-tex; the boundary is the workspace container, not aibox-tex; documentation says so (PV-129)",
+   "shellEscape": "TeX Live's own default is restricted shell escape (shell_escape=p: a whitelist of programs may run), so without a flag a document could start those programs. aibox therefore adds -no-shell-escape to every latexmk build unless the project's options contain -shell-escape or -shell-restricted (with one or two hyphens); in that case aibox adds nothing and build, watch and check report shell_escape_enabled. tectonic's own switch is `-Z shell-escape` (also `-Z shell-escape-cwd`): it is accepted as an option, reported as shell_escape_enabled, and never added by aibox; tectonic is given no switch that disables it.",
+   "stage": "<output_dir>/.stage",
+   "tectonic": [
+    "tectonic",
+    "--only-cached",
+    "--outdir",
+    "<stage>",
+    "<options...>",
+    "<source>"
+   ]
+  },
+  "configPath": "customizations.aibox.latex of the project definition (.devcontainer/devcontainer.json or .devcontainer.json, JSON with comments), frozen schema workspace-customization@v1; found from --project DIR or by walking up from the current directory (at most 8 levels) to a directory that holds the definition",
+  "defaults": {
+   "cache_dir": ".latex-cache",
+   "document.output_dir": "<cache_dir>/<name>",
+   "documents": [],
+   "engine": "lualatex",
+   "options": []
+  },
+  "engines": {
+   "lualatex": {
+    "flag": "-lualatex",
+    "requires": [
+     "latexmk",
+     "lualatex"
+    ],
+    "watch": true
+   },
+   "pdflatex": {
+    "flag": "-pdf",
+    "requires": [
+     "latexmk",
+     "pdflatex"
+    ],
+    "watch": true
+   },
+   "tectonic": {
+    "flag": null,
+    "note": "one-shot builds only; user-supplied, because no Feature of tool-catalog@v1 installs tectonic (v0 did not either). aibox passes --only-cached so that tectonic never downloads a bundle or a package at build time; the user warms the cache beforehand (Q15); a cold cache is an ordinary build failure",
+    "requires": [
+     "tectonic"
+    ],
+    "watch": false
+   },
+   "xelatex": {
+    "flag": "-xelatex",
+    "requires": [
+     "latexmk",
+     "xelatex"
+    ],
+    "watch": true
+   }
+  },
+  "fallbackMatrix": [
+   {
+    "condition": "engine command or latexmk missing",
+    "result": "exit 3, status toolchain_missing, missingTools with Feature ids, previous PDFs untouched, preview keeps serving them"
+   },
+   {
+    "condition": "TeX error in a document",
+    "result": "status failed, exit 1, log kept, previous PDF retained"
+   },
+   {
+    "condition": "build exceeds the timeout",
+    "result": "status timeout, process group killed, exit 1, previous PDF retained"
+   },
+   {
+    "condition": "source missing",
+    "result": "status missing_source, exit 1"
+   },
+   {
+    "condition": "biber missing",
+    "result": "the build proceeds; check reports optional_tool_missing; a bibliography error is an ordinary build failure"
+   },
+   {
+    "condition": "cache directory not writable",
+    "result": "exit 1, status failed for every document, finding cache_unavailable; no file elsewhere"
+   },
+   {
+    "condition": "tectonic with a cold cache",
+    "result": "status failed, exit 1, the engine message in the log; nothing is downloaded (--only-cached)"
+   }
+  ],
+  "files": {
+   "buildLog": "<cache_dir>/logs/<name>.build.log",
+   "logs": {
+    "capBytes": 4194304,
+    "content": "the combined standard output and standard error of the build command, in order; the TeX log of the last run copied from the stage",
+    "overflow": "the first 1048576 bytes, then the line `[... truncated ...]`, then the last 3145728 bytes",
+    "retention": "one build log and one tex log per document, overwritten by every attempt",
+    "secrets": "nothing but the engine's own output is logged; no environment, no path outside the workspace is added by aibox-tex"
+   },
+   "manifest": "<cache_dir>/preview/documents.json",
+   "mode": {
+    "private": "<output_dir>/.stage, <cache_dir>/logs, <cache_dir>/state, <cache_dir>/texmf-var and texmf-config with mode 0700 and their files 0600",
+    "published": "<cache_dir>, <cache_dir>/preview and every <output_dir> are created with mode 0755, the published PDF and the manifest with mode 0644, so that the preview container's user 65532 can read them"
+   },
+   "pdf": "<output_dir>/<name>.pdf",
+   "stage": "<output_dir>/.stage/",
+   "state": "<cache_dir>/state/<name>.json",
+   "texLog": "<cache_dir>/logs/<name>.tex.log",
+   "texmf": [
+    "<cache_dir>/texmf-var",
+    "<cache_dir>/texmf-config"
+   ],
+   "writeScope": "aibox-tex writes only below <cache_dir> (the staging, published PDF and logs live there because output_dir is inside it); it never writes a source file or another path of the workspace"
+  },
+  "list": "documents in definition order with name, source, outputDir, pdf path, state (never_built, built, failed, timeout, toolchain_missing) and lastGood presence, so that people and agents get the same deterministic list that v0 wrote into AGENTS.md",
+  "lock": {
+   "clean": "`clean` waits for the lock of each selected document for at most 30 seconds (one line after 2 seconds, as above); a document whose lock it did not get is not cleaned (nothing of it is deleted), a line on standard error names it, and the command exits 1 after the others were cleaned; a running build is therefore never made to fail by a clean",
+   "decision": "decision of the integration owner under the owner's delegated approval of 2026-12-04, not an answer of the owner (verification round 2, F15)",
+   "lock": "one exclusive lock per document, `<cache_dir>/state/<name>.lock`, opened without following a link, held by `build` and `watch` for the stage and the publication of that document and taken by `clean` for every document it cleans",
+   "message": "a wait of more than 2 seconds writes exactly one line to standard error, `waiting for the lock of <name> (held by another build or clean)` with the name sanitized as data; a shorter wait writes nothing",
+   "wait": "the wait for the lock of a build counts against the timeout of that document (`--timeout`, else `latex.build.timeoutSeconds`): a build that has not got the lock when the budget is spent starts no process, creates no stage and ends with the document status `timeout`, `exitCode` null and the finding `timeout`, and the command exits 1 as for a build timeout; the engine then gets the rest of the budget, not a new one"
+  },
+  "logsCommand": "logs NAME [--tail N]: prints the last N lines (default 200, 1 to 5000) of the build log, sanitized by class data; exit 4 if the document is unknown, 0 with an empty output if there is no log yet",
+  "preview": "preview [--port N] [--allowed-host HOST]... [--project DIR]: runs `aibox-pdf-server serve --root <workspace>/<cache_dir> --bind 127.0.0.1 --port N` in the foreground (the variant in-container); it is the only command of aibox-tex that starts a listener, and it ends on SIGINT or SIGTERM. From the host a CLI user reaches it with `docker exec` of this command and a port forward (SSH -L or `docker exec`/socat of the user's choice); the Dev Container CLI forwards nothing (premise U14)",
+  "publish": {
+   "action": "copy to <output_dir>/.<name>.pdf.tmp, then rename to <output_dir>/<name>.pdf (atomic); then rewrite the manifest",
+   "retention": "a failed, timed-out or interrupted build never changes <output_dir>/<name>.pdf, the manifest or the state's lastGood; the previous PDF stays byte-identical",
+   "success": "the engine exited 0, <stage>/<stem>.pdf exists, begins with `%PDF-` and contains `%%EOF` in its last 1024 bytes"
+  },
+  "stateSchema": "schemas/tex-state.schema.json",
+  "validation": {
+   "allowedOptions": {
+    "decision": "decision of the integration owner under the owner's delegated approval, 2026-12-20, not an answer of the owner (verification round 1, M9): an allowlist is the rule; every option that is not allowed is refused with `option_forbidden`, in every spelling.",
+    "latexmk": [
+     "-shell-escape",
+     "-shell-restricted",
+     "-no-shell-escape",
+     "-bibtex",
+     "-bibtex-",
+     "-bibtex-cond",
+     "-bibtex-cond1",
+     "-bibfudge",
+     "-bibfudge-",
+     "-rules",
+     "-norules",
+     "-emulate-aux-dir",
+     "-recorder",
+     "-silent",
+     "-quiet",
+     "-verbose",
+     "-time",
+     "-time-",
+     "-f",
+     "-f-",
+     "-g",
+     "-gg",
+     "-draftmode",
+     "-halt-on-error",
+     "-file-line-error"
+    ],
+    "match": "after turning a leading `--` into `-` (for the latexmk names; the tectonic names are compared as written), the option string equals one of the names exactly: no `=`, no other space, no prefix or abbreviation (latexmk accepts unique prefixes of its options and the equivalent spellings `-pdflualatex=` and `-pdfxelatex=`; none of those is allowed), no case folding. For tectonic the two-element form (`-Z`, then `shell-escape` or `shell-escape-cwd` as the next option) is read as the one option `-Z <value>`; a `-Z` whose next option does not complete a listed name is refused. A name is allowed for the engine whose list holds it; a tectonic option under latexmk or the reverse is refused.",
+    "refusedFamilies": "for the record, not as the rule: engines and engine command lines (`-pdf`, `-pdflatex=`, `-pdflualatex=`, `-pdfxelatex=`, `-lualatex=`, `-xelatex=`, `-latex=`, `-dvilualatex=`, `-dvipdf=`, `-ps2pdf=`, `-xdvipdfmx=`, `-dvips=`), Perl code and rc files (`-e`, `-r`, `-rc`, `-norc`), TeX injection (`-usepretex`, `-pretex=`, `-latexoption=`), directories and output names (`-outdir`, `-output-directory`, `-auxdir`, `-aux-directory`, `-out2dir=`, `-aux2dir=`, `-deps-out=`, `-jobname`, `-cd`), previewers and printing (`-pv`, `-pvc`, `-view`, `-lpr=`, `-lpr_dvi=`, `-lpr_pdf=`, `-print`), make and dependency programs (`-makeindex=`, `-bibtex=`, `-biber=`, `-M`, `-MF`, `-MP`, `-use-make`), and tectonic bundles and web (`--web-bundle`, `--bundle`).",
+    "tectonic": [
+     "-Z shell-escape",
+     "-Z shell-escape-cwd",
+     "--untrusted",
+     "--keep-logs",
+     "--keep-intermediates"
+    ]
+   },
+   "forbiddenOptions": [
+    "-M",
+    "-MF",
+    "-MP",
+    "-aux-directory",
+    "-aux2dir",
+    "-auxdir",
+    "-biber",
+    "-bundle",
+    "-cd",
+    "-deps-out",
+    "-dvilualatex",
+    "-dvipdf",
+    "-dvips",
+    "-e",
+    "-jobname",
+    "-latex",
+    "-latexoption",
+    "-lpr",
+    "-lualatex",
+    "-makeindex",
+    "-norc",
+    "-out2dir",
+    "-outdir",
+    "-outfmt",
+    "-output-directory",
+    "-pdf",
+    "-pdflatex",
+    "-pdflualatex",
+    "-pdfxelatex",
+    "-pretex",
+    "-print",
+    "-ps2pdf",
+    "-pv",
+    "-pvc",
+    "-pvctimeout",
+    "-r",
+    "-rc",
+    "-use-make",
+    "-usepretex",
+    "-view",
+    "-w",
+    "-web-bundle",
+    "-xdvipdfmx",
+    "-xelatex"
+   ],
+   "forbiddenWithValue": [
+    "-dvilualatex",
+    "-dvipdf",
+    "-ps2pdf",
+    "-makeindex",
+    "-bibtex",
+    "-biber",
+    "-xdvipdfmx",
+    "-dvips",
+    "-lpr",
+    "-lpr_dvi",
+    "-lpr_pdf"
+   ],
+   "limits": {
+    "documents": 32,
+    "optionLength": 256,
+    "options": 32
+   },
+   "nameRegex": "^[A-Za-z0-9_-]{1,64}$",
+   "optionNormalization": "a leading `--` is read as `-` (latexmk accepts both); the option name is the text up to the first `=` or space; an option is valid if and only if it is in `allowedOptions` for the engine (exact match, `allowedOptions.match`); `forbiddenOptions` and `forbiddenWithValue` name refused families for the record and add no further condition (an option in them is not in the allowlist either); `-bibtex` as a switch stays valid, `-bibtex=cmd` is refused, `-emulate-aux-dir` and `-rules` are valid, `-emulate-aux` and `-rule` (prefixes) are refused",
+   "order": "the findings of one validation are the sorted distinct rule ids; latex_config_invalid is the single error of the result",
+   "pathRule": "a project-relative path: non-empty, at most 256 characters, no NUL, no backslash, not absolute, not starting with ~, no component equal to .. ; normalized by dropping `.` components, repeated slashes and a trailing slash",
+   "rules": [
+    {
+     "id": "unknown_member",
+     "when": "a member other than engine, cache_dir, options, documents or preview, or in a document other than name, source, output_dir, or in preview other than document"
+    },
+    {
+     "id": "engine_unsupported",
+     "when": "engine is not one of the keys of engines"
+    },
+    {
+     "id": "cache_dir_unsafe",
+     "when": "cache_dir violates the path rule or normalizes to `.` (the workspace root itself)"
+    },
+    {
+     "id": "documents_too_many",
+     "when": "more documents than limits.documents"
+    },
+    {
+     "id": "document_name_invalid",
+     "when": "a name does not match nameRegex"
+    },
+    {
+     "id": "document_name_duplicate",
+     "when": "two documents have the same name"
+    },
+    {
+     "id": "document_source_unsafe",
+     "when": "source violates the path rule"
+    },
+    {
+     "id": "document_source_not_tex",
+     "when": "source does not end in .tex (case-sensitive)"
+    },
+    {
+     "id": "document_output_dir_unsafe",
+     "when": "output_dir violates the path rule"
+    },
+    {
+     "id": "document_output_dir_outside_cache",
+     "when": "the normalized output_dir is not a strict descendant of the normalized cache_dir (so the preview mount can be the cache directory alone)"
+    },
+    {
+     "id": "document_output_dir_duplicate",
+     "when": "two documents have equal output_dir, or one output_dir is inside another (v0 defaulted every document to one shared directory)"
+    },
+    {
+     "id": "options_too_many",
+     "when": "more options than limits.options"
+    },
+    {
+     "id": "option_invalid",
+     "when": "an option is empty, longer than limits.optionLength, or contains NUL, CR or LF"
+    },
+    {
+     "id": "option_forbidden",
+     "when": "an option, after the normalization of optionNormalization, has a name in forbiddenOptions, or a name in forbiddenWithValue together with a value: options that redirect output, set an engine or tool command line, run Perl or read an rc file, inject TeX or choose a tectonic bundle (including its web bundle) would defeat the staging, the publish rule and the shell-escape reporting"
+    },
+    {
+     "id": "preview_document_unknown",
+     "when": "preview.document names no document"
+    }
+   ],
+   "schemaRelation": "workspace-customization@v1 requires none of name, source or output_dir and gives no default; these rules are checked at run time by aibox-tex and are stricter, never looser, than the frozen schema"
+  },
+  "watch": {
+   "loop": {
+    "debounceMilliseconds": 750,
+    "initialBuild": "immediately",
+    "pollMilliseconds": 500,
+    "rule": "a build starts when at least debounceMilliseconds have passed since the last observed change and no build is running; changes during a build cause exactly one further build after it; at most one build runs at a time"
+   },
+   "output": "text: one line per build `<name>: built|failed|timeout (<ms> ms)`; json: one tex-result object per line (NDJSON)",
+   "perBuild": "the same build, publish and retention rules as the build command, with the timeout per build",
+   "rule": "one foreground process per document; without NAME it is allowed only if exactly one document is configured (otherwise exit 2); tectonic is refused with exit 2 and the message `watch requires a latexmk engine`",
+   "stop": "SIGINT or SIGTERM: kill the running build's process group, leave every published file unchanged, exit 0; the watcher also ends when its parent session ends (SIGHUP)",
+   "watchSet": "the source file plus every regular file listed as INPUT in <stage>/<stem>.fls of the previous run that lies inside the workspace and outside <cache_dir>; the source file alone before the first run; a change is a different (mtime_ns, size) or a deletion"
+  }
+ },
+ "limits": {
+  "maxPage": 100000,
+  "maxPixels": 100000000,
+  "unknownPixels": "decision of the integration owner under the owner's delegated approval, 2026-12-20, not an answer of the owner (M10): for the formats with the step `image-native`, an unknown pixel size (a header that is not parsed within the first 262144 bytes, or a format without a size reader such as TIFF) gives `pixel_limit` and the next step of the chain, never the native render; `pixels: null` in `fixtures/matrix/render-cases.json` means unknown"
+ },
+ "previewSite": {
+  "component": "aibox-pdf-server",
+  "exposure": {
+   "analysis": "aibox-tex check reads the Compose files that dockerComposeFile names (YAML, `extends` and `include` not followed), takes the service latex-preview and reports the findings of `rules`; it never starts anything",
+   "classes": "findings of class error make `check` print the line `preview exposure: not read-only loopback`; with none of them the line is `preview exposure: loopback, read-only`; `check` also reports preview_lifecycle_approval (notice) for the relative bind mount",
+   "publicBind": "chapter 19 asks for an operator-reviewed public-bind request. environment-lifecycle@v2 classifies `ports` as an ordinary key, so the operator's lifecycle command never reviews a non-loopback publication that was written into the Compose file; the only review is the static `aibox-tex check` inside the container (gap G9). aibox documents a public bind, never generates it, and always reports it as preview_public_bind (error)",
+   "rules": [
+    {
+     "id": "preview_service_absent",
+     "when": "no service named latex-preview"
+    },
+    {
+     "id": "preview_public_bind",
+     "when": "a ports entry has no host_ip, or a host_ip that is not 127.0.0.1, ::1 or localhost, or is written in the short string form without a loopback address (the engine then publishes on all interfaces)"
+    },
+    {
+     "id": "preview_writable_mount",
+     "when": "a volume or bind mount without read_only true (long syntax) or without the :ro suffix (short syntax), or a tmpfs or named volume that is not read_only"
+    },
+    {
+     "id": "preview_mounts_workspace",
+     "when": "a bind whose source is not the cache directory (source resolved against the Compose file's directory and compared with the normalized workspace cache_dir), including the workspace root, its parents and any path that contains it"
+    },
+    {
+     "id": "preview_privileged",
+     "when": "privileged true, cap_add, security_opt, devices, network_mode, pid or ipc set, volumes_from, or a mount of /var/run/docker.sock or /run/docker.sock"
+    },
+    {
+     "id": "preview_image_unpinned",
+     "when": "image has no @sha256: digest"
+    },
+    {
+     "id": "preview_environment_set",
+     "when": "environment, env_file or secrets present"
+    },
+    {
+     "id": "preview_rootfs_writable",
+     "when": "read_only is not true"
+    },
+    {
+     "id": "preview_user_root",
+     "when": "user is absent, 0 or root"
+    },
+    {
+     "id": "preview_publishes_extra_port",
+     "when": "more than one ports entry, or a target different from the --port of command"
+    }
+   ]
+  },
+  "image": {
+   "contents": "FROM scratch with the single static executable /usr/local/bin/aibox-pdf-server as entrypoint; no shell, no package manager, no TeX, no certificate bundle; user 65532:65532; built from features/src/workspace/preview/share/image/Containerfile (the Feature installs it as `<assetRoot>image/Containerfile`; version 3 corrects the path of versions 1 and 2)",
+   "digestKind": "The digest of `preview-sidecar-image` is the digest of the OCI image index (linux/amd64 and linux/arm64) that the gate's builder pushes; a push of a single-architecture build has another digest and is not comparable (version 3).",
+   "digestPlaceholder": "sha256:0000000000000000000000000000000000000000000000000000000000000000 (recipe fixtures only)",
+   "release": {
+    "reference": "ghcr.io/projectious-work/aibox-preview@sha256:<digest>",
+    "use": "built, signed and published by the V1-23 release for linux/amd64 and linux/arm64 with provenance (Q5); the digest is recorded in the pins item preview-sidecar-image-release, which is the only item allowed to be unverified until then"
+   },
+   "test": {
+    "reference": "localhost:5000/aibox-preview@sha256:<digest>",
+    "use": "the gate, the example and the host journeys: the committed pins item preview-sidecar-image holds the digest of the reproducible build (two builds with SOURCE_DATE_EPOCH=0 and rewrite-timestamp, premise U15); the gate rebuilds, pushes to the test registry of tool-catalog@v1 (localhost:5000) and checks that the pushed repository digest equals the committed one; where the two builds differ (U15 false) the item is recorded as unverified with the reason and the gate uses the digest of the single pushed image without changing the committed file; the recipe always refers to an image by digest (exposure rule preview_image_unpinned holds)"
+   }
+  },
+  "lifecycle": {
+   "approvals": "Starting `examples/preview` through aibox needs the approval of environment-lifecycle@v2 LC-082 for `latex-preview/bind_mount:sensitive` (LC-076) at every build, up and rebuild; the host journeys run with that approval and the documentation names it. A recipe with security_opt, cap_add or devices would be refused outright by LC-074."
+  },
+  "port": {
+   "collision": "a published port that is already in use on the engine host makes `compose up` fail and so the whole workspace start; this is not detectable from the files; the documentation says how to pick another port",
+   "default": "8765",
+   "owner": "native Compose (ports long syntax); aibox-tex never edits a Compose file",
+   "published": "chosen per project in the `published` member of the ports entry (default 8765); the target and the --port of the command and of the health check stay 8765 (Q13)",
+   "range": [
+    1024,
+    65535
+   ],
+   "target": 8765
+  },
+  "purpose": "read-only browser preview of completed PDFs; it cannot compile, never reads a source file, and has no route that starts a build",
+  "requiredServiceMembers": {
+   "cap_drop": [
+    "ALL"
+   ],
+   "command": [
+    "serve",
+    "--root",
+    "/preview",
+    "--bind",
+    "0.0.0.0",
+    "--port",
+    "8765"
+   ],
+   "forbidden": [
+    "privileged",
+    "cap_add",
+    "devices",
+    "network_mode",
+    "pid",
+    "ipc",
+    "volumes_from",
+    "env_file",
+    "environment",
+    "secrets",
+    "extra_hosts",
+    "dns",
+    "security_opt",
+    "sysctls"
+   ],
+   "lifecycle": "no member that environment-lifecycle@v2 classifies as privileged (cap_add, security_opt, devices, privileged, host namespaces: LC-074 refuses the operation and no approval exists); the one bind mount is a sensitive bind_mount (LC-076) and needs the host approval of LC-082 for every build, up and rebuild; this cannot be removed, because the read-only cache mount is the safety property",
+   "mem_limit": "128m",
+   "pids_limit": 64,
+   "ports": "compose-loopback: exactly one long-syntax entry with host_ip 127.0.0.1 (or ::1), a published port of the project's choice (default 8765) and target equal to the --port of the command; forward-port: none (expose only)",
+   "read_only": true,
+   "user": "65532:65532",
+   "volumes": "exactly one: a bind of the cache directory, read_only true, target /preview"
+  },
+  "server": {
+   "authentication": "none (Q3): there is no login, token or cookie. The protections are the loopback publication, the Host check, the cross-site refusal, the read-only PDF-only surface and the absence of any state-changing route. Every local user of the engine host can read the PDFs through the loopback port; a non-loopback publication exposes them to that network and is reported by aibox-tex check as an error.",
+   "badRequest": "400 bad_request for a request target that is not origin-form, contains a NUL, a backslash, `..`, `//`, a percent-encoded `/`, `\\`, NUL or `.` sequence after one decoding, a name that does not match the name regex, a request body (Content-Length above 0 or a Transfer-Encoding header), or more than one Host header",
+   "crossSite": {
+    "purpose": "cross-site and same-site requests from a browser",
+    "rule": "a request is accepted only where `Sec-Fetch-Site` is absent, `same-origin` or `none`; any other value (`cross-site`, `same-site`, anything else) is answered 403 cross_site_refused after the Host check and before the method check (fetch-metadata resource isolation: a page of another site, or of another port of the same host, can neither hold the event streams nor probe which documents exist)"
+   },
+   "errorBody": "{\"error\":\"<id>\"} as application/json, with the same security headers; ids: not_found, not_built, not_a_pdf, too_large, bad_request, method_not_allowed, host_not_allowed, cross_site_refused, too_many_streams",
+   "filesystem": {
+    "manifestPoll": "re-read every 2 seconds, size at most 65536 bytes",
+    "reads": "only <root>/preview/documents.json and the PDF paths that it lists; each path must be relative, free of `..`, and resolve (symbolic links followed) to a regular file inside the root, otherwise the document is served as not_built",
+    "root": "--root DIR (the read-only mount)",
+    "writes": "none: the server opens no file for writing and creates no file, directory or socket other than its listening socket"
+   },
+   "headers": {
+    "all": {
+     "Cache-Control": "no-store",
+     "Cross-Origin-Opener-Policy": "same-origin",
+     "Cross-Origin-Resource-Policy": "same-origin",
+     "Permissions-Policy": "camera=(), microphone=(), geolocation=()",
+     "Referrer-Policy": "no-referrer",
+     "X-Content-Type-Options": "nosniff"
+    },
+    "html": {
+     "Content-Security-Policy": "default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; frame-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+    },
+    "never": [
+     "Access-Control-Allow-Origin",
+     "Access-Control-Allow-Credentials",
+     "Set-Cookie",
+     "Server",
+     "Strict-Transport-Security"
+    ],
+    "pdf": {
+     "Content-Disposition": "inline; filename=\"<name>.pdf\"",
+     "Content-Security-Policy": "frame-ancestors 'self'",
+     "X-Frame-Options": "SAMEORIGIN"
+    }
+   },
+   "hostCheck": {
+    "purpose": "DNS rebinding",
+    "rule": "the Host header must be present and its host part (without port) must be localhost, 127.0.0.1, [::1] or one of the values of --allowed-host; otherwise 403 host_not_allowed; the value is exactly `<host>` or `<host>:<port>` with one to five decimal digits as the port, so `[::1].evil.example`, `localhost:evil`, `::1` and a value with a second colon are refused; the port is not compared because the published port may differ from the container port"
+   },
+   "limits": {
+    "idleTimeoutSeconds": 60,
+    "maxConnections": 128,
+    "maxEventStreams": 32,
+    "maxHeaderBytes": 8192,
+    "maxPdfBytes": 268435456,
+    "readHeaderTimeoutSeconds": 10,
+    "writeTimeoutSecondsPdf": 120
+   },
+   "logging": "one line per request on standard error: `<method> <path up to 200 characters, control bytes shown as ?> <status> <bytes>`; no query string, no header, no client address, no content",
+   "manifest": {
+    "path": "<root>/preview/documents.json",
+    "schema": "schemas/preview-site.schema.json",
+    "writer": "aibox-tex, atomically, after every publish and clean and by `aibox-tex list`"
+   },
+   "methods": [
+    "GET",
+    "HEAD"
+   ],
+   "network": "the server makes no outbound connection and loads no external resource: the viewer page and script are embedded; the browser fetches nothing from another origin (CSP connect-src, frame-src and script-src are 'self')",
+   "otherMethod": "405 method_not_allowed with `Allow: GET, HEAD` (OPTIONS and TRACE included)",
+   "otherPath": "404 not_found",
+   "revision": {
+    "formula": "(mtime_ns XOR (size << 17)) AND (2^53 - 1) of the manifest-listed PDF; 0 when it does not exist",
+    "poll": {
+     "intervalMilliseconds": 250,
+     "stablePolls": 2
+    },
+    "rule": "an event is sent only after the revision stayed equal for stablePolls consecutive polls, so a PDF that is being written is never announced"
+   },
+   "routes": [
+    {
+     "body": "{\"status\":\"ok\"}",
+     "methods": [
+      "GET",
+      "HEAD"
+     ],
+     "path": "/health",
+     "status": 200,
+     "type": "application/json"
+    },
+    {
+     "body": "the viewer page of the only document when exactly one is listed; the index page of names otherwise; the index page with an empty list when none is",
+     "path": "/",
+     "status": 200,
+     "type": "text/html; charset=utf-8"
+    },
+    {
+     "body": "the viewer page of the document",
+     "path": "/documents/<name>/",
+     "status": 200,
+     "type": "text/html; charset=utf-8"
+    },
+    {
+     "path": "/documents/<name>/document.pdf",
+     "range": "a single `bytes=a-b` range is honoured with 206; anything else is ignored",
+     "status": "200 | 206 | 404 not_built | 404 not_a_pdf | 404 too_large",
+     "type": "application/pdf"
+    },
+    {
+     "body": "`event: revision` with data the decimal revision when it changes, a comment line `: keepalive` every 15 seconds, and no other event",
+     "methods": [
+      "GET"
+     ],
+     "path": "/documents/<name>/events",
+     "status": 200,
+     "type": "text/event-stream"
+    },
+    {
+     "alias": "the document of manifest.preferred",
+     "path": "/document.pdf"
+    },
+    {
+     "alias": "the events of manifest.preferred",
+     "path": "/events"
+    },
+    {
+     "body": "embedded, at most 4096 bytes",
+     "path": "/assets/viewer.js",
+     "status": 200,
+     "type": "text/javascript; charset=utf-8"
+    },
+    {
+     "body": "embedded, at most 4096 bytes",
+     "path": "/assets/viewer.css",
+     "status": 200,
+     "type": "text/css; charset=utf-8"
+    }
+   ],
+   "stop": {
+    "behaviour": "stop accepting at once, send `event: stopping` and close every event stream, finish in-flight responses for at most 5 seconds, exit 0",
+    "noHostProcess": "no process runs on the host and none outlives its container; v0's legacy host process clean-up is dropped",
+    "paths": [
+     "docker compose stop or down",
+     "Dev Container shutdown (shutdownAction stopCompose)",
+     "closing the foreground aibox-tex preview"
+    ],
+    "signals": [
+     "SIGTERM",
+     "SIGINT"
+    ]
+   }
+  },
+  "serviceName": "latex-preview",
+  "serviceRecipes": {
+   "compose-loopback": "fixtures/recipes/compose-loopback.json",
+   "forward-port": "fixtures/recipes/compose-forward-port.json"
+  },
+  "variants": {
+   "compose-loopback": {
+    "default": true,
+    "devcontainer": {
+     "dockerComposeFile": "[\"docker-compose.yml\"]",
+     "portsAttributes": {
+      "8765": {
+       "label": "LaTeX preview",
+       "onAutoForward": "ignore"
+      }
+     },
+     "runServices": [
+      "workspace",
+      "latex-preview"
+     ],
+     "service": "workspace"
+    },
+    "exposure": "published by the container engine on 127.0.0.1 of the engine host only: reachable from that host's browser and by every local user of the engine host, from no other machine; on a remote engine host the operator forwards the port (SSH tunnel)",
+    "when": "the definition uses dockerComposeFile"
+   },
+   "forward-port": {
+    "default": false,
+    "devcontainer": {
+     "dockerComposeFile": "[\"docker-compose.yml\"]",
+     "forwardPorts": [
+      "latex-preview:8765"
+     ],
+     "portsAttributes": {
+      "latex-preview:8765": {
+       "label": "LaTeX preview",
+       "onAutoForward": "notify"
+      }
+     },
+     "runServices": [
+      "workspace",
+      "latex-preview"
+     ],
+     "service": "workspace"
+    },
+    "exposure": "no host publish; the client forwards latex-preview:8765 to its own loopback. Codespaces sends a Host header that the server refuses unless `--allowed-host <name>` is added to the service command; the recipe does not add it",
+    "when": "the definition uses dockerComposeFile and a client that implements forwardPorts (VS Code, Codespaces, another Dev Container client) is used; the Dev Container CLI of native-starters@v1 does not forward ports (premise U14)"
+   },
+   "in-container": {
+    "default": false,
+    "devcontainer": {
+     "forwardPorts": [
+      8765
+     ],
+     "portsAttributes": {
+      "8765": {
+       "label": "LaTeX preview",
+       "onAutoForward": "notify"
+      }
+     }
+    },
+    "exposure": "`aibox-tex preview` runs aibox-pdf-server in the workspace container on 127.0.0.1:8765 and the definition has forwardPorts [8765] for clients that forward; with the Dev Container CLI the port is reached through `docker exec` and a user-made forward (premise U14); weaker isolation (it shares the container with the compiler, but is read-only and PDF-only); documented as the fallback",
+    "when": "the definition has no Compose file (image or build)"
+   }
+  }
+ },
+ "sandbox": {
+  "argv": "Every renderer is started by execve with an argument vector; no shell, no `sh -c`, no string composition. The placeholder {file} is always an absolute path that starts with `/`, so it can never be read as an option.",
+  "cache": {
+   "atomic": "an entry is written to a temporary name in <root>/e and renamed",
+   "bounds": {
+    "maxBytes": 268435456,
+    "maxEntries": 2000,
+    "prune": "at the start of every render: delete least recently modified entries first until both bounds hold; delete tmp/<renderId> directories at the end of every render and any older than one hour at the start"
+   },
+   "formatMatrixVersion": "1",
+   "keyFormula": "first 32 hexadecimal characters of the SHA-256 of the canonical JSON (sorted keys) of {path: absolute path, size, mtimeNs, format, mode, page, cols, rows, matrix: formatMatrixVersion}",
+   "layout": {
+    "entries": "<root>/e/<key>.<ext>",
+    "home": "<root>/home",
+    "lock": "<root>/.lock",
+    "tmp": "<root>/tmp/<renderId>"
+   },
+   "modes": {
+    "directory": "0700",
+    "file": "0600"
+   },
+   "ownership": "the root and its parents below the home must be owned by the user and not be symbolic links; otherwise finding cache_unavailable and no cache write",
+   "root": "${XDG_CACHE_HOME:-$HOME/.cache}/aibox/preview",
+   "writeScope": "aibox-preview render writes only below the cache root, plus standard output"
+  },
+  "cwd": "<cacheRoot>/tmp/<renderId>",
+  "environment": {
+   "set": {
+    "GIT_OPTIONAL_LOCKS": "0",
+    "HOME": "<cacheRoot>/home",
+    "LANG": "C.UTF-8",
+    "LC_ALL": "C.UTF-8",
+    "PATH": "/usr/local/bin:/usr/bin:/bin",
+    "TMPDIR": "<cacheRoot>/tmp/<renderId>",
+    "XDG_CACHE_HOME": "<cacheRoot>/home/.cache",
+    "XDG_CONFIG_HOME": "<cacheRoot>/home/.config"
+   },
+   "unsetAll": "every other variable of the parent, in particular http_proxy, https_proxy, all_proxy, no_proxy (any case), DISPLAY, WAYLAND_DISPLAY, SSH_AUTH_SOCK, XDG_RUNTIME_DIR and every variable that starts with AIBOX_, GH_, GITHUB_, ANTHROPIC_, OPENAI_ or AWS_"
+  },
+  "network": {
+   "filterPolicy": {
+    "allowedDomain": "AF_UNIX",
+    "architectures": [
+     "x86_64",
+     "aarch64"
+    ],
+    "decision": "KILL | EPERM | ALLOW; goldens fixtures/sandbox/filter-cases.golden.json",
+    "denySyscalls": [
+     "io_uring_setup",
+     "io_uring_enter",
+     "io_uring_register"
+    ],
+    "otherArchitecture": "the process is killed",
+    "socketCalls": [
+     "socket",
+     "socketpair"
+    ],
+    "x32": "every system call number with bit 0x40000000 set under the x86-64 architecture is refused with EPERM (the x32 ABI would otherwise reach socket through a different number)"
+   },
+   "layers": [
+    "scrubbed environment (no proxy variables)",
+    "protocol restriction in the argument vector where the tool has network protocols (ffmpeg and ffprobe: -protocol_whitelist file)",
+    "a seccomp-bpf filter (the guarantee): aibox-preview re-executes itself as `aibox-preview sandbox-exec -- <argv>`, which sets PR_SET_NO_NEW_PRIVS, installs the filter of `filterPolicy` and then execve's the renderer: socket(2) and socketpair(2) of any domain other than AF_UNIX, every x32-ABI call number on x86-64 and io_uring_setup, io_uring_enter and io_uring_register (IORING_OP_SOCKET would create a socket without socket(2)) fail with EPERM; any other architecture is killed; filters nest under Docker's default profile, so no privilege and no namespace is needed",
+    "optional extras where the kernel allows them and that add no finding when absent: Landlock confining writes to the cache root, and an unprivileged network namespace"
+   ],
+   "rule": "Where the seccomp filter below is installed, a renderer shall be unable to create a socket of any family other than AF_UNIX by socket(2), socketpair(2), the x32 ABI or io_uring; where it is not, the render still runs and the finding sandbox_network_filter_unavailable says so. The environment and protocol restrictions are defence in depth, not the guarantee."
+  },
+  "outputCaps": {
+   "columns": 1000,
+   "imageBytes": 20971520,
+   "lines": "format bound maxLines",
+   "stdoutBytes": 262144
+  },
+  "placeholders": {
+   "publish": "after a step that wrote a PNG succeeded and the file passed the size, magic and pixel checks, aibox renames it to `<cacheRoot>/e/<key>.png` (rename within one filesystem is atomic; the last of several parallel renders wins and every winner is a complete file); a reader never sees a partial entry",
+   "{emptyDir}": "<cacheRoot>/tmp/<renderId>/empty",
+   "{outBase}": "<cacheRoot>/tmp/<renderId>/out",
+   "{out}": "<cacheRoot>/tmp/<renderId>/out.png"
+  },
+  "processGroup": "own session and process group",
+  "processes": {
+   "decision": "decision of the integration owner under the owner's delegated approval, 2026-12-20, not an answer of the owner (verification round 1, B3 and M4)",
+   "decision3": "decision of the integration owner under the owner's delegated approval of 2026-12-04, not an answer of the owner (verification round 2, F1 and F16)",
+   "descendants": "Where the kernel allows it, no descendant of a child outlives the limit: aibox-preview and aibox-tex mark themselves as child subreaper (`prctl PR_SET_CHILD_SUBREAPER`) at start, so an orphaned descendant is reparented to them, and at the end of every step and every build they kill every process whose parent chain leads to the child (a scan of `/proc` limited to their own descendants that were created after the first child started, by parent id and start time, never by name; see `preexisting` and `pidNamespace`) and reap them. What cannot be guaranteed: a descendant that forks faster than one scan (the scan repeats until none is left or one second passed); a kernel without `PR_SET_CHILD_SUBREAPER` or without `/proc`, where the guarantee falls back to the process group (the documentation says so); a descendant of another user, which is never signalled. After SIGKILL of aibox-preview or aibox-tex itself nothing can scan: only the direct child dies (`Pdeathsig`), and a descendant of it that left the group or the session is not stopped; the documentation says so.",
+   "limitRule": "A time limit of this contract (renderer timeout, `latex.build.timeoutSeconds`, the `git-status` bound, the bounds of viewers and watch) ends the run at the limit: SIGTERM, then SIGKILL one second later (five for builds) to the process group; aibox stops waiting for the child's output at the limit even where a descendant still holds the pipe (it closes its end of each pipe and the read ends, with a `WaitDelay` of at most one second after the kill), reports the status or finding of the limit and returns. A descendant that left the process group or the session (`setsid`, `setpgid`, double fork) must not extend the limit by one second.",
+   "parentDeath": "Every child of aibox-preview, aibox-tex, aibox-pdf-server and `git-status` is started with `Pdeathsig` SIGKILL (the starting thread locked to its OS thread), and aibox-preview and aibox-tex handle SIGTERM, SIGHUP and SIGINT by stopping the tree of the current child as the limit rule does, removing `tmp/<renderId>` and the stage, and exiting with 143, 129 and 130 (`aibox-tex watch` keeps exit 0 on a signal); a render that is killed with SIGKILL leaves no running child and only a `tmp/<renderId>` directory that the next render prunes.",
+   "pidNamespace": "The scan of `/proc` runs only where `/proc` belongs to the own PID namespace, which the command checks by reading `/proc/self` and requiring that it names its own process id (`os.Getpid()`). Where it does not (a container with a private PID namespace and the host's `/proc`, as `podman run` without `--pid=host` on a host that mounts it), no scan is made and no process is signalled by id: only the process group and the session of the child and the wait of the subreaper stop the tree, and a descendant that left the group or the session may survive; the documentation says so.",
+   "preexisting": "Before the command starts its first child, aibox-preview and aibox-tex record every process that already exists below their own process id (children that a shell left behind before `exec`, for example `sh -c 'sleep 41 & exec aibox-tex build'`), each with its start time (field 22 of `/proc/<pid>/stat`), and never signal such a process nor any descendant of one; a process is identified by its id and its start time, so a reused id is not mistaken for the recorded one, and a process whose start time differs from the record that was made at the scan is not signalled. Only a process that was created after the first child started and whose parent chain leads to a child of the command is stopped.",
+   "standaloneCommands": "The subreaper mark and the signal handling of `parentDeath` hold for every command of aibox-preview that runs a child or waits: `render`, `view`, `watch` and `git-status` (not `edit`, which replaces the process by the editor); `view` and `watch` also stop on SIGHUP and remove their temporary directories (`tmp/view-<pid>`, `tmp/watch-<pid>`) on SIGTERM, SIGHUP and SIGINT *(version 3, F3)*."
+  },
+  "renderId": "decision of the integration owner under the owner's delegated approval, 2026-12-20, not an answer of the owner (verification round 1, M3): `<renderId>` is 32 lowercase hexadecimal characters from the system random source, chosen once per `aibox-preview render` invocation and never derived from the cache key or the file; `tmp/<renderId>` is created with mode 0700, exclusively (an existing one is an error), and holds everything that one render writes: `empty`, `out.png` and `out`. Parallel renders of one file therefore share nothing but the final cache entry. In the argument vectors of `fixtures/matrix/render-cases.golden.json` the value appears as the literal text `<renderId>`.",
+  "rlimits": {
+   "RLIMIT_AS": 2147483648,
+   "RLIMIT_CORE": 0,
+   "RLIMIT_CPU": "timeoutSeconds of the format",
+   "RLIMIT_FSIZE": 67108864,
+   "RLIMIT_NOFILE": 256
+  },
+  "sanitizer": {
+   "applies": "to every byte that reaches standard output of a text render and every text member of a result",
+   "classes": {
+    "data": "text derived from file content (csvlook, sqlite3, 7z, ffprobe, pdftotext, text-head, card): CR is dropped; every other byte below 0x20 except LF and TAB, 0x7f, and every code point 0x80 to 0x9f (C1) is replaced by U+FFFD; invalid UTF-8 is replaced by U+FFFD",
+    "none": "image output is not text and is not sanitized",
+    "sgr": "text from a styling tool (glow, bat, chafa): the only escape sequences kept are SGR sequences ESC [ <digits and semicolons and colons> m; ESC followed by anything else, every other CSI, OSC, DCS, APC, PM, SOS and every C1 control is dropped; remaining controls as in data"
+   },
+   "linesAndColumns": "after sanitizing, at most maxLines lines of at most 1000 columns (counted in code points); longer lines are cut and the finding output_truncated is set",
+   "paths": "decision of the integration owner under the owner's delegated approval, 2026-12-20, not an answer of the owner (verification round 1, M11; PV-035 against PV-059): every path, file name, method, header value or other text that a file system or a client controls and that an executable of this phase writes in a text form (standard output, standard error, a log line, a message, `tree`, `render` without `--format json`, the logs of `aibox-pdf-server`) first passes the class `data` (C0 other than LF and TAB, 0x7f and every code point 0x80 to 0x9f, also a 0x9b byte that is not part of valid UTF-8, become U+FFFD) and is cut at 1024 bytes; in a JSON form the same value is the exact path as a JSON string with every control character, 0x7f and U+0080 to U+009F escaped as `\\u00XX` and invalid UTF-8 replaced by U+FFFD, so the JSON member is exact where the text is sanitized. `output.path` of an image result is a path below the cache root and needs neither."
+  },
+  "stdin": "/dev/null",
+  "timeout": {
+   "finding": "timeout",
+   "kill": "SIGKILL of the whole process group",
+   "killAfterSeconds": 1,
+   "signal": "SIGTERM"
+  }
+ },
+ "sqliteSchemaQuery": "SELECT 'SQLite database: ' || sqlite_version() AS summary; SELECT ''; SELECT type, name, tbl_name AS owner FROM sqlite_schema WHERE type IN ('table', 'view', 'index', 'trigger') ORDER BY type, name LIMIT 120; SELECT ''; SELECT m.name AS table_name, p.cid, p.name AS column_name, p.type, p.pk FROM sqlite_schema AS m JOIN pragma_table_info(m.name) AS p WHERE m.type IN ('table', 'view') ORDER BY m.name, p.cid LIMIT 240;",
+ "toolFeatures": {
+  "7z": "preview/archive/p7zip",
+  "bat": "preview/enhanced/bat",
+  "biber": "latex/biber",
+  "chafa": "preview/archive/chafa",
+  "csvlook": "data/preview/csvkit",
+  "entr": "preview/archive/entr",
+  "ffmpeg": "preview/enhanced/ffmpeg",
+  "ffprobe": "preview/enhanced/ffmpeg",
+  "glow": "preview/enhanced/glow",
+  "gs": "preview/enhanced/ghostscript",
+  "in2csv": "data/preview/csvkit",
+  "latexmk": "latex/recommended",
+  "lualatex": "latex/fonts",
+  "mutool": "preview/archive/mupdf",
+  "pdflatex": "latex/core",
+  "pdftoppm": "preview/archive/poppler",
+  "pdftotext": "preview/archive/poppler",
+  "resvg": "preview/archive/resvg",
+  "rsvg-convert": "preview/archive/librsvg",
+  "sqlite3": "data/preview/sqlite3",
+  "tectonic": null,
+  "timg": "preview/archive/timg",
+  "xelatex": "latex/recommended"
+ },
+ "viewers": {
+  "direct": [
+   "chafa",
+   "timg",
+   "glow",
+   "bat",
+   "mutool",
+   "pdftoppm",
+   "resvg",
+   "gs"
+  ],
+  "view": {
+   "code": "bat --theme=ansi --paging=never --style=full --color=always FILE, then the plain file",
+   "errors": "no file argument: exit 2; file absent or not regular: exit 4",
+   "image": "chafa --animate=off --colors=truecolor --size=<COLUMNS or 100>x<LINES or 30> FILE, then a two-line metadata text",
+   "markdown": "glow -s dark -w <COLUMNS or 100> FILE, then bat --theme=ansi --paging=never --style=full --color=always --language=md, then the plain file",
+   "modes": {
+    "auto": "by extension as the format matrix classifies it",
+    "code": "also text, txt",
+    "image": "also img",
+    "json": "also ipynb",
+    "markdown": "also md, rst, rich",
+    "pdf": ""
+   },
+   "pager": "${PAGER:-less}; when it is less, with -R and, if `less --help` lists --mouse, with --mouse --wheel-lines=3",
+   "pdf": "the watch of this table",
+   "sanitize": "all text passes the sanitizer classes of sandbox.sanitizer before it reaches the pager"
+  },
+  "watch": {
+   "cleanup": "the temporary directory under the cache root is removed on exit and on SIGINT or SIGTERM",
+   "entr": "entr is not required: the poll above replaces the entr pipeline of v0; the Feature preview/archive/entr stays available to users",
+   "formats": {
+    "eps": [
+     "gs -q -dSAFER -dNOPAUSE -dBATCH -dEPSCrop -sDEVICE=png16m -r150 -sOutputFile=<out> FILE",
+     "timg --clear <out>"
+    ],
+    "pdf": [
+     "mutool draw -q -r 144 -o <out> FILE <page>",
+     "timg --clear <out>"
+    ],
+    "svg": [
+     "resvg FILE <out>",
+     "timg --clear <out>"
+    ]
+   },
+   "once": "--once renders once and exits 0 (a seam for tests and for scripts)",
+   "poll": {
+    "intervalMilliseconds": 250,
+    "signature": "(mtime_ns, size)",
+    "stablePolls": 2
+   },
+   "required": "the render tool and timg must be installed, otherwise exit 3 with the catalog Feature ids, before any output",
+   "unreadable": "a failed render prints `waiting for a readable file...` on standard error and retries at the next change"
+  }
+ },
+ "vim": {
+  "autocommands": [
+   "FileType yaml,json,kdl,html,css,javascript: tabstop=2 shiftwidth=2",
+   "FileType markdown: nowrap nolinebreak",
+   "VimEnter: redraw!"
+  ],
+  "background": {
+   "cases": "fixtures/vim/background-cases.json",
+   "fallback": "dark",
+   "rule": "aibox.vim reads the file with readfile and json_decode and sets `background` to effectiveMode where it is light or dark; where the file is absent, unreadable, not JSON or has another value, `background` is the fallback dark; the line is evaluated at each Vim start, applies no colour scheme and is read before the user's ~/.vimrc, which wins",
+   "source": "$XDG_CONFIG_HOME/aibox/generated/current/theme/selection.json (default $HOME/.config), member effectiveMode of schemas/selection-record.schema.json of workspace-theme@v1"
+  },
+  "excluded": {
+   "colorscheme": "no colorscheme line (the v0 AIBOX_VIM_COLORSCHEME); the Vim colour scheme file stays with the user or a later phase",
+   "root undodir": "the v0 path /root/.vim/undo of the repository home file is not used"
+  },
+  "file": "/usr/local/share/aibox/<featureVersion>/preview/vim/aibox.vim",
+  "grepprg": "rg --vimgrep --smart-case when rg is executable",
+  "inputrc": "the v0 readline bindings (images/base-debian/config/inputrc, seeded .inputrc) are shell input, not preview or editor behaviour, and are outside this phase",
+  "managedBlock": {
+   "begin": "\" aibox-managed:preview BEGIN",
+   "body": "source /usr/local/share/aibox/<featureVersion>/preview/vim/aibox.vim",
+   "end": "\" aibox-managed:preview END",
+   "file": "/etc/vim/vimrc.local",
+   "rules": "the block is added if absent and replaced in place if present; nothing else in the file is read, changed or removed; a user ~/.vimrc is read after the system file and wins"
+  },
+  "mapleader": " ",
+  "mappings": {
+   "altWord": "A-Left, A-Right, M-b, M-f in insert, normal, visual, operator-pending and command-line modes (word back, word end; the insert-mode forms stay in insert mode); per-letter M-<letter> key codes for a to z and A to Z (not punctuation)",
+   "shiftAltSelect": "S-A-Left, S-A-Right, M-B, M-F start or extend a word selection",
+   "smartHomeEnd": "insert-mode Home goes to the first non-blank, then column 0; normal and visual Home is ^ and End is $",
+   "yankToHostClipboard": "visual y, normal yy and Y copy the unnamed or given register with aibox-copy after the yank; <leader>y and <leader>Y do the same; paste uses the terminal's paste"
+  },
+  "netrw": {
+   "g:netrw_banner": 0,
+   "g:netrw_liststyle": 3,
+   "g:netrw_winsize": 25
+  },
+  "package": "vim (Debian package, debian-package method, TOOL-024)",
+  "settings": [
+   [
+    "nocompatible",
+    true
+   ],
+   [
+    "number",
+    true
+   ],
+   [
+    "relativenumber",
+    true
+   ],
+   [
+    "tabstop",
+    4
+   ],
+   [
+    "shiftwidth",
+    4
+   ],
+   [
+    "expandtab",
+    true
+   ],
+   [
+    "smartindent",
+    true
+   ],
+   [
+    "undofile",
+    true
+   ],
+   [
+    "undodir",
+    "~/.vim/undo"
+   ],
+   [
+    "swapfile",
+    false
+   ],
+   [
+    "colorcolumn",
+    "88"
+   ],
+   [
+    "scrolloff",
+    8
+   ],
+   [
+    "signcolumn",
+    "yes"
+   ],
+   [
+    "cursorline",
+    true
+   ],
+   [
+    "wildmenu",
+    true
+   ],
+   [
+    "wildmode",
+    "longest:full,full"
+   ],
+   [
+    "incsearch",
+    true
+   ],
+   [
+    "hlsearch",
+    true
+   ],
+   [
+    "ignorecase",
+    true
+   ],
+   [
+    "smartcase",
+    true
+   ],
+   [
+    "backspace",
+    "indent,eol,start"
+   ],
+   [
+    "wrap",
+    false
+   ],
+   [
+    "linebreak",
+    false
+   ],
+   [
+    "sidescroll",
+    1
+   ],
+   [
+    "sidescrolloff",
+    4
+   ],
+   [
+    "mouse",
+    "a"
+   ],
+   [
+    "ttymouse",
+    "sgr"
+   ],
+   [
+    "laststatus",
+    2
+   ],
+   [
+    "ruler",
+    true
+   ],
+   [
+    "showcmd",
+    true
+   ],
+   [
+    "ttimeout",
+    true
+   ],
+   [
+    "ttimeoutlen",
+    100
+   ],
+   [
+    "t_u7",
+    ""
+   ],
+   [
+    "t_RV",
+    ""
+   ],
+   [
+    "termguicolors",
+    true
+   ]
+  ]
+ },
+ "yazi": {
+  "configFiles": {
+   "init.lua": "<assetRoot>yazi/init.lua",
+   "keymap.toml": "<assetRoot>yazi/keymap.toml",
+   "plugins": "<assetRoot>yazi/plugins/<name>.yazi/<file>.lua",
+   "yazi.toml": "<assetRoot>yazi/yazi.toml"
+  },
+  "editorPopup": "open-in-editor FILE (alias of aibox-preview edit): resolves FILE to its real path, then inside tmux (TMUX set and tmux installed) runs the argument-vector form `tmux display-popup -E -w 100% -h 100% -d <directory of FILE> <editor> <FILE>` in which the editor ($EDITOR split on whitespace, default vim) and FILE are separate arguments and no shell string is composed, otherwise executes ${EDITOR:-vim} FILE; there is no persistent editor pane",
+  "fetchers": [
+   {
+    "group": "git",
+    "id": "git",
+    "run": "git",
+    "url": "*"
+   },
+   {
+    "group": "git",
+    "id": "git",
+    "run": "git",
+    "url": "*/"
+   },
+   {
+    "group": "status-git",
+    "id": "status-git",
+    "run": "status-git",
+    "url": "*"
+   }
+  ],
+  "gitRule": "no plugin, status bar, linemode or key of the Yazi files starts `git` itself: the static check of J-PV-09 finds no `Command(\"git\")` and no `git ` in a `shell` key outside `aibox-preview git-status`",
+  "keymap": [
+   {
+    "desc": "Edit in-place",
+    "on": [
+     "<Enter>"
+    ],
+    "run": "open"
+   },
+   {
+    "desc": "Open in vim popup",
+    "on": [
+     "e"
+    ],
+    "run": "shell 'open-in-editor %h'"
+   },
+   {
+    "desc": "Open interactively",
+    "on": [
+     "O"
+    ],
+    "run": "open --interactive"
+   },
+   {
+    "desc": "Full-pane preview",
+    "on": [
+     "p"
+    ],
+    "run": "shell 'aibox-preview view %h' --block"
+   },
+   {
+    "desc": "Toggle parent pane",
+    "on": [
+     "z",
+     "h"
+    ],
+    "run": "plugin toggle-pane min-parent"
+   },
+   {
+    "desc": "Toggle preview pane",
+    "on": [
+     "z",
+     "l"
+    ],
+    "run": "plugin toggle-pane min-preview"
+   },
+   {
+    "desc": "Maximize preview pane",
+    "on": [
+     "z",
+     "m"
+    ],
+    "run": "plugin toggle-pane max-preview"
+   },
+   {
+    "desc": "Maximize current pane",
+    "on": [
+     "z",
+     "c"
+    ],
+    "run": "plugin toggle-pane max-current"
+   },
+   {
+    "desc": "Reset pane layout",
+    "on": [
+     "z",
+     "0"
+    ],
+    "run": "plugin toggle-pane"
+   },
+   {
+    "desc": "Tree size details",
+    "on": [
+     "w",
+     "s"
+    ],
+    "run": "shell 'aibox-size-tree %s | ${PAGER:-less} -R -S' --block"
+   },
+   {
+    "desc": "Preview with horizontal scroll",
+    "on": [
+     "w",
+     "h"
+    ],
+    "run": "shell 'aibox-preview render --mode text %h | less -R -S' --block"
+   },
+   {
+    "desc": "Select preview text in read-only Vim",
+    "on": [
+     "w",
+     "v"
+    ],
+    "run": "shell 'vim -R %h' --block"
+   },
+   {
+    "desc": "Watch PDF preview",
+    "on": [
+     "w",
+     "p"
+    ],
+    "run": "shell 'pdf-watch %h' --block"
+   },
+   {
+    "desc": "Toggle preview line numbers",
+    "on": [
+     "w",
+     "n"
+    ],
+    "run": "plugin preview-options toggle-numbers"
+   },
+   {
+    "desc": "Toggle preview line wrapping",
+    "on": [
+     "w",
+     "l"
+    ],
+    "run": "plugin preview-options toggle-wrap"
+   },
+   {
+    "desc": "Scroll preview down",
+    "on": [
+     "J"
+    ],
+    "run": "seek 5"
+   },
+   {
+    "desc": "Scroll preview up",
+    "on": [
+     "K"
+    ],
+    "run": "seek -5"
+   },
+   {
+    "desc": "Copy selected paths",
+    "on": [
+     "c",
+     "p"
+    ],
+    "run": "shell 'printf \"%s\\n\" %s | aibox-copy'"
+   },
+   {
+    "desc": "Copy selected directories",
+    "on": [
+     "c",
+     "d"
+    ],
+    "run": "shell 'for path in %s; do dirname \"$path\"; done | aibox-copy'"
+   },
+   {
+    "desc": "Copy selected filenames",
+    "on": [
+     "c",
+     "f"
+    ],
+    "run": "shell 'for path in %s; do basename \"$path\"; done | aibox-copy'"
+   },
+   {
+    "desc": "Copy names without extension",
+    "on": [
+     "c",
+     "n"
+    ],
+    "run": "shell 'for path in %s; do name=${path##*/}; printf \"%s\\n\" \"${name%.*}\"; done | aibox-copy'"
+   },
+   {
+    "desc": "Copy file contents to host clipboard",
+    "on": [
+     "c",
+     "c"
+    ],
+    "run": "shell 'aibox-copy < %h'"
+   },
+   {
+    "desc": "Git summary",
+    "on": [
+     "g",
+     "s"
+    ],
+    "run": "shell 'aibox-preview git-status --short --with-branch --color --ignored --all-untracked . 2>&1 | ${PAGER:-less} -R' --block"
+   },
+   {
+    "desc": "Show git changes",
+    "on": [
+     "g",
+     "c"
+    ],
+    "run": "shell 'aibox-preview git-status --short --color --ignored --all-untracked . 2>&1 | ${PAGER:-less} -R' --block"
+   },
+   {
+    "desc": "Refresh directory",
+    "on": [
+     "g",
+     "r"
+    ],
+    "run": "cd ."
+   }
+  ],
+  "optionFlags": {
+   "directory": "${XDG_CACHE_HOME:-$HOME/.cache}/aibox-yazi-preview-options",
+   "files": {
+    "numbers": "line-numbers",
+    "wrap": "line-wrap"
+   },
+   "semantics": "a flag is on when its file exists; both are off by default; toggling creates or removes the empty file and shows a notice; unchanged from v0"
+  },
+  "pagerFlags": "less -R -S: -R keeps SGR colour, -S disables wrapping so long lines scroll horizontally",
+  "pluginHarness": {
+   "cases": "fixtures/yazi/harness/cases.json: for each plugin entry, the stubbed helper result (exit code, stdout, crash, timeout) and the expected recorded calls",
+   "interpreter": "lua5.4 (Debian package, added to the gate image, feature.gateImage); a test executes `lua5.4 fixtures/yazi/harness/run.lua <plugin> <case.json>`",
+   "premise": "U3: the stub is a model of the Yazi API at the pin and is checked against real Yazi in J-PV-31",
+   "purpose": "lets the offline journeys run the Lua of the plugins without Yazi",
+   "stub": "fixtures/yazi/harness/yazi-stub.lua defines exactly the Yazi API names that the plugins use: Command (new, arg, env, stdout, stderr, spawn, wait_with_output), ya.preview_widget, ya.notify, ui.Text.parse, ui.Text, Image, fs.cha, cx.active.preview.skip, th, and a recorder; a name outside the stub fails the case"
+  },
+  "plugins": {
+   "aibox-preview": "peek calls `aibox-preview render FILE --width <cols> --height <rows> --page <skip+1 for pdf> --format json` as an argument vector (no shell, no string composition), then shows the text with ui.Text.parse or the image with Image; a non-zero exit, unparseable output or a crash of the helper shows a one-line card `preview failed` and never an error in the Yazi UI",
+   "dir-preview": "directory listing rows: git status sign, icon, name, size or child count, mtime, owner, permissions; read-only; the signs come from `aibox-preview git-status --prefix DIR` and `--porcelain --no-renames --ignored DIR -- .`; on exit 5 the signs are blank and the last line of the preview is the one line of the helper",
+   "git": "git status signs in the file list; reads the repository only through `aibox-preview git-status --porcelain --no-renames --ignored DIR -- PATH...` (argument vector; gitSafety); on exit 5 it shows no signs",
+   "preview-options": "text previews through bat with --theme=ansi and --style=numbers or plain and --wrap=never (wrapping applied by Yazi when the wrap flag is on), falling back to Yazi's code previewer",
+   "status-git": "branch and summary on the left of the status bar and free disk space on the right; the branch is `aibox-preview git-status --branch-name DIR` and the counts are those of `--porcelain DIR`; on exit 5 the left part reads `git: not shown (<reason id>)`",
+   "toggle-pane": "min-<pane> and max-<pane> toggles that preserve the base ratio of settings.mgr.ratio"
+  },
+  "previewerRows": {
+   "first": {
+    "run": "dir-preview",
+    "url": "*/"
+   },
+   "helper": "one row { url = <case-insensitive glob>, run = \"aibox-preview\" } for every distinct last extension of the formats whose previewer is aibox-preview, in the order of `formats`, with each letter of the extension written as a two-letter class (for example *.[pP][dD][fF])",
+   "last": {
+    "mime": "text/*",
+    "run": "preview-options"
+   }
+  },
+  "removedPlugins": [
+   "svg.yazi",
+   "eps.yazi",
+   "rich-preview.yazi",
+   "sqlite-preview.yazi",
+   "tabular-preview.yazi"
+  ],
+  "scrolling": "J and K seek the preview by 5 lines; lowercase j and k keep moving the selection",
+  "settings": {
+   "mgr": {
+    "ratio": [
+     3,
+     5,
+     18
+    ],
+    "show_hidden": true,
+    "show_symlink": true,
+    "sort_by": "natural",
+    "sort_dir_first": true,
+    "sort_sensitive": false
+   },
+   "open": {
+    "rules": [
+     {
+      "mime": "text/*",
+      "use": "edit"
+     },
+     {
+      "url": "*",
+      "use": "edit"
+     }
+    ]
+   },
+   "opener": {
+    "edit": [
+     {
+      "block": true,
+      "desc": "Edit in-place",
+      "run": "${EDITOR:-vim} \"$@\""
+     }
+    ],
+    "edit-pane": [
+     {
+      "block": false,
+      "desc": "Open in vim popup",
+      "run": "open-in-editor \"$1\""
+     }
+    ]
+   },
+   "preview": {
+    "image_delay": 30,
+    "image_filter": "nearest",
+    "max_height": 900,
+    "max_width": 600
+   },
+   "sectionName": "mgr (Yazi 25 and later; the old name manager is ignored by Yazi)"
+  },
+  "sync": {
+   "assetDirectory": "<assetRoot>yazi/",
+   "owner": "terminal-workspace@v3 (TW-290 to TW-292)",
+   "rule": "nothing of this phase writes under ~/.config/yazi or any home directory, and nothing of this phase exports or unsets YAZI_CONFIG_HOME (TW-291); there is no sync command and no profile hook; a user's own ~/.config/yazi directory is the native override of terminal-workspace@v3 and wins",
+   "yaziPin": "feature.marker.members.yaziPin"
+  },
+  "treeFormat": "aibox-preview tree PATH...: for each PATH a table with the header `TREE  MODE  LINKS  OWNER  GROUP  MODIFIED  SIZE`, one row per entry (directories first, then names case-folded, branch glyphs ├── └── │), SIZE as disk usage in K/M/G with directory totals including children; symbolic links are not followed; at most 20000 rows, then a final line `... truncated`; unreadable entries print `aibox-preview: PATH: ERROR` on standard error and are skipped"
+ },
+ "yaziVersion": {
+  "decision": "decision of the integration owner under the owner's delegated approval of 2026-12-04, not an answer of the owner (verification round 2, F7, which replaces the decision of round 1, M13): this contract has no Yazi version rule of its own. The observed Yazi version is the one that terminal-workspace@v3 TW-290 defines (`delivery.previewPart.yaziVersion`: the first token of the form `<digits>.<digits>.<digits>` in the standard output of `yazi --version`, string equality with `yaziPin`, a null pin or no token never matches) because that contract owns the comparison and is frozen; the strict rule of version 2 contradicted its fixture `yazi-version-cases.json` (`Yazi nightly 25.5.31-dev` is `25.5.31`).",
+  "fixtures": "none of this contract: terminal-workspace@v3 fixtures/refresh/yazi-version-cases.json",
+  "knownLimits": [
+   "A build whose version has a suffix, such as `26.9.1-nightly`, counts as `26.9.1`; a nightly build of the pinned version is therefore accepted by the preview part (TW-290).",
+   "A line before the version line that holds a token of that form (`error 26.9.1`) is read as the version; real Yazi 26.9.1 prints `Yazi` and, indented, `Version: 26.9.1 (8dd895c 2026-09-01)`."
+  ],
+  "rule": "the rule and the cases of terminal-workspace@v3 `delivery.previewPart.yaziVersion` and `fixtures/refresh/yazi-version-cases.json`, unchanged; `aibox-preview check` does not compare `yaziPin` and reports only `yazi_absent`; no executable of this phase reads `yazi --version` for a comparison"
+ }
+}

@@ -1,0 +1,36 @@
+// aibox v1 example: file previews and LaTeX (Feature workspace/preview, workspace-preview@v3).
+// A Compose definition: the workspace service builds from the Dockerfile and the service latex-preview is the
+// read-only sidecar recipe `compose-loopback` of docs/workspace/latex-preview. Nothing runs on the host and no
+// lifecycle command is set; building or starting this project through aibox needs the host approval of the
+// relative bind mount ../.latex-cache.
+{
+  "name": "aibox preview example",
+  "dockerComposeFile": ["docker-compose.yml"],
+  "service": "workspace",
+  "runServices": ["workspace", "latex-preview"],
+  "workspaceFolder": "/workspaces/project",
+  "containerUser": "aibox",
+  "remoteUser": "aibox",
+  "features": {
+    "ghcr.io/projectious-work/aibox-features/workspace/runtime:1": {},
+    "ghcr.io/projectious-work/aibox-features/workspace/terminal:1": {},
+    "ghcr.io/projectious-work/aibox-features/workspace/preview:1": {},
+    "ghcr.io/projectious-work/aibox-features/preview/archive/resvg:1": {},
+    "ghcr.io/projectious-work/aibox-features/preview/archive/poppler:1": {},
+    "ghcr.io/projectious-work/aibox-features/latex/recommended:1": {}
+  },
+  "portsAttributes": {
+    "8765": {"label": "LaTeX preview", "onAutoForward": "ignore"}
+  },
+  "customizations": {
+    "aibox": {
+      "latex": {
+        "engine": "pdflatex",
+        "documents": [
+          {"name": "overview", "source": "docs/overview.tex"},
+          {"name": "appendix", "source": "docs/appendix.tex"}
+        ]
+      }
+    }
+  }
+}

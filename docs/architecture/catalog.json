@@ -19,9 +19,33 @@
       "owns": "Composition root of the helper executable aibox-audio"
     },
     {
+      "path": "cmd/aibox-copy",
+      "role": "entry-helper",
+      "owns": "Composition root of the helper executable aibox-copy"
+    },
+    {
       "path": "cmd/aibox-harness",
       "role": "entry-helper",
       "owns": "Composition root of the helper executable aibox-harness"
+    },
+    {
+      "path": "cmd/aibox-pdf-server",
+      "role": "entry-helper",
+      "owns": "Composition root of the helper executable aibox-pdf-server",
+      "network": [
+        {
+          "package": "net",
+          "allowedBy": {
+            "spec": "workspace-preview@v3",
+            "id": "PV-009"
+          }
+        }
+      ]
+    },
+    {
+      "path": "cmd/aibox-preview",
+      "role": "entry-helper",
+      "owns": "Composition root of the helper executable aibox-preview"
     },
     {
       "path": "cmd/aibox-review",
@@ -46,6 +70,11 @@
           }
         }
       ]
+    },
+    {
+      "path": "cmd/aibox-tex",
+      "role": "entry-helper",
+      "owns": "Composition root of the helper executable aibox-tex"
     },
     {
       "path": "cmd/aibox-theme",
@@ -150,6 +179,41 @@
       "path": "internal/output",
       "role": "adapter-cli",
       "owns": "CLI adapter rendering: human, JSON and YAML projections of typed results"
+    },
+    {
+      "path": "internal/pdfserver",
+      "role": "helper-lib",
+      "owns": "Read-only PDF server of aibox-pdf-server",
+      "network": [
+        {
+          "package": "net",
+          "allowedBy": {
+            "spec": "workspace-preview@v3",
+            "id": "PV-009"
+          },
+          "note": "accepts connections; opens none"
+        }
+      ]
+    },
+    {
+      "path": "internal/preview",
+      "role": "helper-lib",
+      "owns": "Preview rendering, formats and viewers of aibox-preview"
+    },
+    {
+      "path": "internal/previewassets",
+      "role": "helper-lib",
+      "owns": "Embedded preview assets"
+    },
+    {
+      "path": "internal/previewcopy",
+      "role": "helper-lib",
+      "owns": "Clipboard copy of aibox-copy"
+    },
+    {
+      "path": "internal/procctl",
+      "role": "foundation",
+      "owns": "Process control helpers of the preview helpers"
     },
     {
       "path": "internal/process",
@@ -271,6 +335,11 @@
       ]
     },
     {
+      "path": "internal/tex",
+      "role": "helper-lib",
+      "owns": "LaTeX tasks and the preview exposure analysis of aibox-tex"
+    },
+    {
       "path": "internal/theme",
       "role": "domain",
       "owns": "Theme catalogue, resolution and selection record"
@@ -353,6 +422,39 @@
       "source": "cmd/aibox-sidebar",
       "owner": "harness-sidebar",
       "feature": "workspace/sidebar"
+    },
+    {
+      "name": "aibox-preview",
+      "source": "cmd/aibox-preview",
+      "owner": "workspace-preview",
+      "feature": "workspace/preview"
+    },
+    {
+      "name": "aibox-tex",
+      "source": "cmd/aibox-tex",
+      "owner": "workspace-preview",
+      "feature": "workspace/preview"
+    },
+    {
+      "name": "aibox-copy",
+      "source": "cmd/aibox-copy",
+      "owner": "workspace-preview",
+      "feature": "workspace/preview"
+    },
+    {
+      "name": "aibox-pdf-server",
+      "source": "cmd/aibox-pdf-server",
+      "owner": "workspace-preview",
+      "feature": "workspace/preview",
+      "network": [
+        {
+          "package": "net",
+          "allowedBy": {
+            "spec": "workspace-preview@v3",
+            "id": "PV-009"
+          }
+        }
+      ]
     }
   ],
   "hostEffects": {
@@ -374,6 +476,14 @@
           "id": "HS-083"
         },
         "note": "lists socket paths to report that none is present"
+      },
+      {
+        "file": "internal/tex/exposure.go",
+        "allowedBy": {
+          "spec": "workspace-preview@v3",
+          "id": "PV-187"
+        },
+        "note": "the exposure analysis reads Compose files and reports a runtime-socket mount"
       }
     ]
   },
@@ -405,7 +515,8 @@
         "internal/inspection",
         "internal/lifecycle",
         "internal/settings",
-        "internal/sidebar"
+        "internal/sidebar",
+        "internal/tex"
       ],
       "source": "07; 08"
     },
@@ -421,7 +532,8 @@
       "module": "go.yaml.in/yaml/v3",
       "purpose": "reads Compose files",
       "usedBy": [
-        "internal/lifecycle"
+        "internal/lifecycle",
+        "internal/tex"
       ],
       "source": "environment-lifecycle@v2 (open point: ADR-0003 says the module needs no YAML)"
     }

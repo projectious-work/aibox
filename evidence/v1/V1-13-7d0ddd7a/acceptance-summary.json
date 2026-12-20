@@ -1,0 +1,433 @@
+{
+  "spec": "workspace-preview@v3",
+  "commit": "7d0ddd7a76e3e6bbcbab604753e26fc454fd9701",
+  "started": "2026-12-20T14:05:06Z",
+  "journeys": [
+    {
+      "journey": "J-PV-01",
+      "covers": [
+        "PV-001",
+        "PV-225",
+        "PV-226",
+        "PV-227"
+      ],
+      "outcome": "passed",
+      "checksPassed": 10,
+      "checksFailed": 0,
+      "durationSeconds": 4.732
+    },
+    {
+      "journey": "J-PV-02",
+      "covers": [
+        "PV-002",
+        "PV-003",
+        "PV-006",
+        "PV-007",
+        "PV-008",
+        "PV-009",
+        "PV-010",
+        "PV-011",
+        "PV-012",
+        "PV-135"
+      ],
+      "outcome": "passed",
+      "checksPassed": 75,
+      "checksFailed": 0,
+      "durationSeconds": 2.763
+    },
+    {
+      "journey": "J-PV-03",
+      "covers": [
+        "PV-030",
+        "PV-031",
+        "PV-043"
+      ],
+      "outcome": "passed",
+      "checksPassed": 109,
+      "checksFailed": 0,
+      "durationSeconds": 0.213
+    },
+    {
+      "journey": "J-PV-04",
+      "covers": [
+        "PV-006",
+        "PV-033",
+        "PV-034",
+        "PV-035",
+        "PV-036",
+        "PV-039",
+        "PV-040",
+        "PV-041",
+        "PV-042",
+        "PV-043",
+        "PV-044",
+        "PV-045",
+        "PV-046",
+        "PV-047",
+        "PV-048",
+        "PV-049",
+        "PV-098",
+        "PV-233"
+      ],
+      "outcome": "passed",
+      "checksPassed": 1069,
+      "checksFailed": 0,
+      "durationSeconds": 12.341
+    },
+    {
+      "journey": "J-PV-05",
+      "covers": [
+        "PV-037",
+        "PV-038",
+        "PV-045",
+        "PV-059",
+        "PV-232"
+      ],
+      "outcome": "passed",
+      "checksPassed": 127,
+      "checksFailed": 0,
+      "durationSeconds": 2.637
+    },
+    {
+      "journey": "J-PV-06",
+      "covers": [
+        "PV-009",
+        "PV-049",
+        "PV-050",
+        "PV-051",
+        "PV-052",
+        "PV-053",
+        "PV-054",
+        "PV-062",
+        "PV-125",
+        "PV-234"
+      ],
+      "outcome": "passed",
+      "checksPassed": 328,
+      "checksFailed": 0,
+      "durationSeconds": 47.384
+    },
+    {
+      "journey": "J-PV-07",
+      "covers": [
+        "PV-055",
+        "PV-056",
+        "PV-057",
+        "PV-127",
+        "PV-233"
+      ],
+      "outcome": "passed",
+      "checksPassed": 59,
+      "checksFailed": 0,
+      "durationSeconds": 0.7
+    },
+    {
+      "journey": "J-PV-08",
+      "covers": [
+        "PV-031",
+        "PV-039",
+        "PV-042",
+        "PV-044",
+        "PV-047",
+        "PV-048",
+        "PV-050",
+        "PV-058",
+        "PV-059",
+        "PV-060",
+        "PV-079",
+        "PV-231"
+      ],
+      "outcome": "passed",
+      "checksPassed": 274,
+      "checksFailed": 0,
+      "durationSeconds": 6.546
+    },
+    {
+      "journey": "J-PV-09",
+      "covers": [
+        "PV-032",
+        "PV-061",
+        "PV-070",
+        "PV-071",
+        "PV-072",
+        "PV-073",
+        "PV-074",
+        "PV-079",
+        "PV-231"
+      ],
+      "outcome": "passed",
+      "checksPassed": 146,
+      "checksFailed": 0,
+      "durationSeconds": 69.833
+    },
+    {
+      "journey": "J-PV-10",
+      "covers": [
+        "PV-041",
+        "PV-071",
+        "PV-072",
+        "PV-075",
+        "PV-076",
+        "PV-077",
+        "PV-078"
+      ],
+      "outcome": "passed",
+      "checksPassed": 62,
+      "checksFailed": 0,
+      "durationSeconds": 22.835
+    },
+    {
+      "journey": "J-PV-11",
+      "covers": [
+        "PV-090",
+        "PV-091",
+        "PV-095",
+        "PV-097",
+        "PV-098"
+      ],
+      "outcome": "passed",
+      "checksPassed": 103,
+      "checksFailed": 0,
+      "durationSeconds": 1.258
+    },
+    {
+      "journey": "J-PV-12",
+      "covers": [
+        "PV-092",
+        "PV-093",
+        "PV-094"
+      ],
+      "outcome": "passed",
+      "checksPassed": 110,
+      "checksFailed": 0,
+      "durationSeconds": 0.158
+    },
+    {
+      "journey": "J-PV-13",
+      "covers": [
+        "PV-110",
+        "PV-111",
+        "PV-112",
+        "PV-232"
+      ],
+      "outcome": "passed",
+      "checksPassed": 120,
+      "checksFailed": 0,
+      "durationSeconds": 5.102
+    },
+    {
+      "journey": "J-PV-14",
+      "covers": [
+        "PV-120",
+        "PV-121",
+        "PV-122",
+        "PV-129",
+        "PV-133",
+        "PV-235"
+      ],
+      "outcome": "passed",
+      "checksPassed": 427,
+      "checksFailed": 0,
+      "durationSeconds": 0.73
+    },
+    {
+      "journey": "J-PV-15",
+      "covers": [
+        "PV-122",
+        "PV-123",
+        "PV-124",
+        "PV-125",
+        "PV-126",
+        "PV-127",
+        "PV-129",
+        "PV-134",
+        "PV-135",
+        "PV-180",
+        "PV-234",
+        "PV-236"
+      ],
+      "outcome": "passed",
+      "checksPassed": 387,
+      "checksFailed": 0,
+      "durationSeconds": 65.819
+    },
+    {
+      "journey": "J-PV-16",
+      "covers": [
+        "PV-124",
+        "PV-128",
+        "PV-236"
+      ],
+      "outcome": "passed",
+      "checksPassed": 70,
+      "checksFailed": 0,
+      "durationSeconds": 32.509
+    },
+    {
+      "journey": "J-PV-17",
+      "covers": [
+        "PV-126",
+        "PV-130",
+        "PV-131",
+        "PV-132",
+        "PV-238"
+      ],
+      "outcome": "passed",
+      "checksPassed": 86,
+      "checksFailed": 0,
+      "durationSeconds": 0.479
+    },
+    {
+      "journey": "J-PV-18",
+      "covers": [
+        "PV-170",
+        "PV-175",
+        "PV-176",
+        "PV-177",
+        "PV-180",
+        "PV-182",
+        "PV-183",
+        "PV-184",
+        "PV-185",
+        "PV-232"
+      ],
+      "outcome": "passed",
+      "checksPassed": 1038,
+      "checksFailed": 0,
+      "durationSeconds": 1.964
+    },
+    {
+      "journey": "J-PV-19",
+      "covers": [
+        "PV-178",
+        "PV-179",
+        "PV-181",
+        "PV-182",
+        "PV-186",
+        "PV-236"
+      ],
+      "outcome": "passed",
+      "checksPassed": 30,
+      "checksFailed": 0,
+      "durationSeconds": 28.938
+    },
+    {
+      "journey": "J-PV-20",
+      "covers": [
+        "PV-121",
+        "PV-170",
+        "PV-171",
+        "PV-172",
+        "PV-173",
+        "PV-174",
+        "PV-187",
+        "PV-189"
+      ],
+      "outcome": "passed",
+      "checksPassed": 255,
+      "checksFailed": 0,
+      "durationSeconds": 0.284
+    },
+    {
+      "journey": "J-PV-21",
+      "covers": [
+        "PV-030",
+        "PV-096",
+        "PV-113",
+        "PV-129",
+        "PV-183",
+        "PV-184",
+        "PV-210",
+        "PV-211"
+      ],
+      "outcome": "passed",
+      "checksPassed": 76,
+      "checksFailed": 0,
+      "durationSeconds": 4.038
+    },
+    {
+      "journey": "J-PV-22",
+      "covers": [
+        "PV-001",
+        "PV-133",
+        "PV-220",
+        "PV-222",
+        "PV-223",
+        "PV-230"
+      ],
+      "outcome": "passed",
+      "checksPassed": 125,
+      "checksFailed": 0,
+      "durationSeconds": 0.295
+    },
+    {
+      "journey": "J-PV-23",
+      "covers": [
+        "PV-005",
+        "PV-035",
+        "PV-073",
+        "PV-074",
+        "PV-126",
+        "PV-221",
+        "PV-237"
+      ],
+      "outcome": "passed",
+      "checksPassed": 352,
+      "checksFailed": 0,
+      "durationSeconds": 7.513
+    }
+  ],
+  "partial": false,
+  "products": {
+    "aibox_preview": {
+      "name": "aibox-preview",
+      "sha256": "90d58890c19f33f2d16f7c058a347849ba1fe6a367477561f76d69cced87c2e1"
+    },
+    "aibox_tex": {
+      "name": "aibox-tex",
+      "sha256": "8ce9fbc0e41f0868301a17d3071539624f3125a03384be2cc77dbb540ec287eb"
+    },
+    "aibox_copy": {
+      "name": "aibox-copy",
+      "sha256": "fcb9eb7acf5de27ad9090c4c402c97e58d5507bb9b3bc3682f71bfc5a9833ccd"
+    },
+    "aibox_pdf_server": {
+      "name": "aibox-pdf-server",
+      "sha256": "50a97e004a5b58b4f1ca34fb890a87f58417a594885f3b50338b2c914b8d7f47"
+    },
+    "aibox": {
+      "name": "aibox",
+      "sha256": "1a23d6bd29a1de64a6d30f4ee8d51a0a7afab7fca8a8f780b08bc01324feef96"
+    },
+    "aibox_tmux": {
+      "name": "aibox-tmux",
+      "sha256": "13dac8b7a4effe92a557c35265073dfb1475b92cf0daa9f0580e30b5f5a39992"
+    },
+    "aibox_agent_signal": {
+      "name": "aibox-agent-signal",
+      "sha256": "3b60742da1e11baa04e83e00bf368a6fceef54458e99485f1ecc2e97c47ca6e0"
+    },
+    "aibox_status": {
+      "name": "aibox-status",
+      "sha256": "bde4caaa4a54a8a16ca4f8565f9a62552531bb126c0f755e26142099750b0c81"
+    },
+    "aibox_harness": {
+      "name": "aibox-harness",
+      "sha256": "283c352191c46e55c71666c13489a948a3010e2f4eaa1c0d1b775857328c3ae0"
+    }
+  },
+  "frozenInputs": {
+    "missing": [],
+    "changed": []
+  },
+  "readings": {
+    "terminal-workspace": "spec frozen against terminal-workspace@v2; read as @v3 (READINGS PV-R1)"
+  },
+  "counts": {
+    "passed": 23,
+    "failed": 0,
+    "not_run": 0,
+    "total": 23
+  },
+  "finished": "2026-12-20T14:07:00Z"
+}

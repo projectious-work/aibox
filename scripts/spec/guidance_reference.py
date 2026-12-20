@@ -1,9 +1,9 @@
-"""Reference model of guidance@v1 (roadmap V1-16).
+"""Reference model of guidance@v2 (roadmap V1-16).
 
 Pure functions for: the guide and template catalog, the guide lint (structure, size, injection, stale claims,
 commands, URIs), the task retrieval ranking over the guide index, the Feature skeleton templates, the adaptation
 recipe, and the deterministic fixture archives. It reads no network and holds no product-specific name. The goldens
-of docs/specs/guidance/v1/fixtures are produced by this module (scripts/spec/check-guidance-fixtures.py goldens).
+of docs/specs/guidance/v2/fixtures are produced by this module (scripts/spec/check-guidance-fixtures.py goldens).
 """
 from pathlib import Path as _Path
 import gzip
@@ -38,7 +38,7 @@ NEW = [
          related=["doctor", "tools"], files=[".devcontainer/devcontainer.json"], actor="user", activation="rebuild", validate=["aibox doctor --context local --project . --format json"], doctor=["audio.delegated"], source="audio-bridge@v1"),
     dict(id="doctor", title="Diagnose a workspace with doctor", summary="Run doctor in the local or operator context, read a warning or error finding and its remediation, understand the exit code and the layer that set a value, and fix one fault safely.",
          related=["operations", "features", "start"], files=[".devcontainer/devcontainer.json"], actor="user or project agent", activation="none", validate=["aibox doctor --context local --project . --format json"],
-         doctor=["project.definition", "project.build-inputs", "project.legacy-v0", "settings.resolve", "settings.shadowed", "customization.schema", "assets.mount-sources", "diagnostics.resource-pressure"], source="doctor@v1"),
+         doctor=["project.definition", "project.build-inputs", "project.legacy-v0", "settings.resolve", "settings.shadowed", "customization.schema", "assets.mount-sources", "diagnostics.resource-pressure"], source="doctor@v2"),
     dict(id="features", title="Create a Feature from the template", summary="Create a project-local Dev Container Feature from the read-only feature template, give it a version option and a pinned digest, select it in devcontainer.json, check it and fix a stale lock file.",
          related=["adapt-feature", "doctor", "tools"], files=[".devcontainer/features/<id>/devcontainer-feature.json", ".devcontainer/features/<id>/install.sh", ".devcontainer/features/<id>/lib/catalog.sh", ".devcontainer/devcontainer.json"],
          actor="user or project agent", activation="rebuild", validate=["aibox doctor --context local --project . --format json"], doctor=["feature.reference", "feature.manifest", "feature.options", "feature.lock", "feature.lock-current"], source="tool-catalog@v1; native-starters@v1"),

@@ -1,9 +1,9 @@
-"""Reference model of doctor@v1 (roadmap V1-16).
+"""Reference model of doctor@v2 (roadmap V1-16).
 
 A pure model of the closed finding registry, the read-only checks over a project tree plus injected facts,
 the message and remediation texts, the ordering, the `complete` flag and the exit class. It reads files only
 (no network, no child process, no write) and holds no product name. The goldens of
-docs/specs/doctor/v1/fixtures are produced by this module (scripts/spec/check-doctor-fixtures.py goldens).
+docs/specs/doctor/v2/fixtures are produced by this module (scripts/spec/check-doctor-fixtures.py goldens).
 """
 import json
 import re
