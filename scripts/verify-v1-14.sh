@@ -38,6 +38,10 @@ contract_tag=spec/audio-bridge/v1
 (cd docs/specs/audio-bridge/v1 && sha256sum --quiet -c FREEZE.sha256)
 contract_commit="$(git rev-parse "$contract_tag^{commit}")"
 frozen_spec_unchanged "$contract_tag" audio-bridge/v1 || exit 1
+# audio-bridge@v2 (the read-only audio guide of AU-084) is frozen too: its checksum list and its tag.
+(cd docs/specs/audio-bridge/v2 && sha256sum --quiet -c FREEZE.sha256)
+git rev-parse "spec/audio-bridge/v2^{commit}" >/dev/null
+frozen_spec_unchanged spec/audio-bridge/v2 audio-bridge/v2 || exit 1
 
 unformatted="$(gofmt -l cmd internal)"
 if [[ -n "$unformatted" ]]; then
@@ -250,7 +254,7 @@ const evidence = {
   network: {method: networkMethod},
   documentation: {command: './scripts/build-docs.sh', pages, result: 'passed', check: 'scripts/spec/check-audio-docs.py'},
   v0: {current: true, check: `no change under cli/ or images/ since ${v1Base}`},
-  checks: ['FREEZE.sha256 and no change to docs/specs/audio-bridge/v1 since its tag', 'gofmt -l', 'go vet ./... and with the audiotest tag',
+  checks: ['FREEZE.sha256 and no change to docs/specs/audio-bridge/v1 and v2 since their tags', 'gofmt -l', 'go vet ./... and with the audiotest tag',
     'go test ./... and with the audiotest tag', 'go test -race ./...', 'go mod verify', 'dependency families of aibox-audio',
     'static Linux build and macOS arm64 cross builds', 'reproducible aibox-audio builds for amd64 and arm64',
     'no test seam in the shipped binary', 'roadmap demo on examples/audio', 'host plan fixtures through the binary',

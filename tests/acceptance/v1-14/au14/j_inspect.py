@@ -313,6 +313,43 @@ def registry_view(resp_tools: dict) -> list[dict]:
     return sorted(out, key=lambda x: x["name"])
 
 
+GUIDE_URI = "aibox://guides/v1/audio"
+
+
+def audio_mentions(tools: dict, res: dict, tpl: dict) -> list[tuple[str, dict]]:
+    """Every entry of the three listings of a registry that mentions audio: (kind, entry)."""
+    out = []
+    for kind, resp, key in (("tool", tools, "tools"), ("resource", res, "resources"), ("template", tpl, "resourceTemplates")):
+        for e in (resp.get("result") or {}).get(key, []):
+            if "audio" in json.dumps(e).lower().replace("audiodriver", ""):
+                out.append((kind, e))
+    return out
+
+
+def audio_mention_problems(mentions: list[tuple[str, dict]], guide: dict) -> list[str]:
+    """AU-084 (audio-bridge@v2): the only mention of audio is the read-only guide entry, with its URI, name, title and description.
+    `guide` holds the expected members. Anything else, and any difference in those four members, is a problem."""
+    problems = []
+    entries = [e for k, e in mentions if k == "resource" and e.get("uri") == GUIDE_URI]
+    for kind, e in mentions:
+        if not (kind == "resource" and e.get("uri") == GUIDE_URI):
+            problems.append(f"{kind} {e.get('name') or e.get('uriTemplate') or e.get('uri')} ({e.get('uri') or e.get('uriTemplate') or '-'}) mentions audio")
+    if len(entries) != 1:
+        problems.append(f"the guide entry {GUIDE_URI} occurs {len(entries)} times, once is required")
+    for e in entries:
+        for k in ("uri", "name", "title", "description"):
+            if e.get(k) != guide[k]:
+                problems.append(f"the guide entry differs in {k}: {e.get(k)!r}")
+    return problems
+
+
+def expected_guide(repo: Path) -> dict:
+    """The guide entry of audio as guidance@v2 (the catalog) gives it to the listing."""
+    cat = json.loads((repo / "docs/specs/guidance/v2/interfaces.json").read_text())["catalog"]["guides"]
+    g = next(x for x in cat if x["id"] == "audio")
+    return {"uri": GUIDE_URI, "name": "guide-audio", "title": g["title"], "description": g["summary"]}
+
+
 def freeze_ok(c, rel: str) -> list[str]:
     base = c.repo / "docs/specs" / rel
     bad = []
@@ -359,8 +396,14 @@ def j11(ctx: Ctx):
             wi = {"required": sorted(w["input"]["required"]), "optional": sorted(w["input"]["optional"])}
             ctx.check(g["description"] == w["description"] and g["annotations"] == w["annotations"] and g["input"] == wi,
                       f"{context}: {w['name']} equals its golden description, annotations and members", json_diff(g, w))
-        blob = json.dumps([tools, res, tpl]).lower()
-        ctx.check("audio" not in blob.replace("audiodriver", ""), f"{context}: no tool or resource mentions audio (AU-084)")
+        wr = [r["uri"] for r in want["resources"]]
+        gr = [r.get("uri") for r in res.get("result", {}).get("resources", [])]
+        ctx.check(sorted(gr) == sorted(wr), f"{context}: the resource URIs equal the registry golden (AU-084)", sorted(set(gr) ^ set(wr))[:6])
+        gt = sorted(t.get("uriTemplate") for t in tpl.get("result", {}).get("resourceTemplates", []))
+        ctx.check(gt == sorted(t["uriTemplate"] for t in want["resourceTemplates"]), f"{context}: the resource templates equal the registry golden (AU-084)", gt)
+        # audio-bridge@v2 AU-084: the one mention of audio is the read-only guide entry
+        problems = audio_mention_problems(audio_mentions(tools, res, tpl), expected_guide(repo))
+        ctx.check(not problems, f"{context}: the only mention of audio is the guide entry {GUIDE_URI} with its URI, name, title and description (AU-084)", problems)
     pol = oi / "fixtures/policy/operator-policy.logs.json"
     if pol.is_file():
         p = json.loads(pol.read_text())
@@ -380,6 +423,33 @@ def j11(ctx: Ctx):
         except MCPError as exc:
             ctx.note("operatorRegistry", f"the operator context could not be started with the stand-in policy: {exc} (R-O1)")
         s.close()
+    # (a2) reading the guide starts no process and writes no file (AU-084): a server that only starts and a server that also reads the guide
+    # leave the same journal of process starts and of written files
+    strace = ctx.tools.strace
+    if not strace:
+        ctx.missing("strace", "the recorder of process starts and written files while the audio guide is read (J-AU-11 a)")
+    else:
+        from .j_diag import WRITE_TRACE, parse_writes
+        journals = {}
+        for label, read in (("start", False), ("read", True)):
+            log = work / f"guide-{label}.log"
+            s = Session([strace, "-f", "-qq", "-e", WRITE_TRACE, "-o", str(log), "--", aibox, "mcp", "serve", "--context", "knowledge"], clean_env(ctx, home), str(work))
+            try:
+                s.initialize()
+                if read:
+                    got = s.request("resources/read", {"uri": GUIDE_URI})
+                    text = "".join(x.get("text", "") for x in (got.get("result") or {}).get("contents", []))
+                    ctx.check(bool(text.strip()), "the audio guide can be read through the resource (AU-084)", str(got)[:200])
+            except MCPError as exc:
+                ctx.check(False, f"the server can be started and the guide read ({label})", str(exc))
+            s.close()
+            text = log.read_text(errors="replace") if log.exists() else ""
+            journals[label] = ([ln.split("execve(", 1)[1].split(",")[0] for ln in text.splitlines() if " execve(" in ln and re.search(r"\)\s+= 0$", ln)],
+                               parse_writes(text, (), ignore=(str(log),)))
+        ctx.check(len(journals["read"][0]) == len(journals["start"][0]) and len(journals["read"][0]) >= 1,
+                  "reading the audio guide starts no process (AU-084)", journals["read"][0])
+        ctx.check(journals["read"][1] == journals["start"][1], "reading the audio guide writes no file beyond what starting the server writes (AU-084)",
+                  sorted(set(journals["read"][1]) ^ set(journals["start"][1]))[:5])
     # (b) help
     for args in (["--help"], ["help"], ["inspect", "--help"], ["mcp", "serve", "--help"], ["version"]):
         r = run([aibox, *args], env=clean_env(ctx, home), cwd=work, timeout=30)

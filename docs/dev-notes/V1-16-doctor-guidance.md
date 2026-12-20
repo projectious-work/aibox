@@ -53,7 +53,7 @@ doctor@v2 and guidance@v2 (frozen 2026-12-20, tags `spec/doctor/v2` and `spec/gu
 
 - Settled by v2: D-1 (c16 facts), D-2 (DR-029), DR-S1 to DR-S9, D-3, GD-S1 to GD-S5. Product changes with a test that failed before: an `unknown` credential source carries the mount source as written (`internal/doctorfacts`), a rejected invocation layer keeps a valid `--format` and `--log-format` (`internal/settings`), the lint grammar gives lifecycle commands the selector flags (`internal/knowledge`), `examples` of a guide is a list of `command` and `exit`. The c16 exception of `internal/doctor/golden_test.go` is gone.
 - OI-S3 is a reading, not a defect: OI-053 and OI-067 give `sourceDigest` to guides and schemas only, so the J-OI-05 check of the product resource was a suite defect (class b, READINGS IN-13).
-- D-4 (AU-084 against the audio guide) is untouched; the owner has been asked.
+- D-4 (AU-084 against the audio guide): **decided** by the owner on 2026-12-20: the read-only audio guide is allowed. audio-bridge@v2 (tag `spec/audio-bridge/v2`, commit 85eb6f98a) is merged into this branch; the J-AU-11 check of the V1-14 suite accepts the guide entry `aibox://guides/v1/audio` as the only mention of audio (two negative controls), and `scripts/verify-v1-14.sh` also checks the freeze of version 2.
 - Still open in the suite: `harness.*` of c15 and c16 is compared by shape (READINGS "Still compared by shape").
 
 ### For operator-interface@v5 (not drafted now)
@@ -106,3 +106,7 @@ With an unknown key in the user settings file the CLI doctor reports `settings.r
 ### Left for the next version of the guidance contract
 
 The guide lint still does not look at inline commands outside code fences, at fences without a language, and at injection phrases that span lines; the contract says so for none of them yet.
+
+### D-4 and the V1-14 suite (2026-12-20)
+
+audio-bridge@v2 is merged (no fetch; the object was in the shared repository). The suite of V1-14 compares J-AU-11 with the goldens of `operator-interface@v4`, accepts as the one mention of audio the guide entry (URI, name, title, description) and fails any other (an audio tool, a second audio resource, a template, a changed member); reading the guide starts no process and writes no file beyond what starting the server writes. READINGS R-I6a and R-I6b of `tests/acceptance/v1-14`. `operator-interface@v5` and `guidance@v3` are implemented with V1-20, not here.

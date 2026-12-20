@@ -90,6 +90,16 @@ the suite works around it as stated.
   members; required lists as sets). The `operator` context needs an operator policy and fake engine executables; the suite
   starts it with the logs policy fixture adapted (principal, roots, stand-in executables) and compares names; if it cannot
   start with that stand-in policy it records a note and does not fail (R-O1).
+- **R-I6a** - J-AU-11 (a), audio-bridge@v2 (AU-084, owner decision of 2026-12-20: the read-only audio guide is allowed). The registries are compared
+  with the goldens of `operator-interface@v4` (the version the product implements): tool names, descriptions, annotations and members as before, and now also the
+  resource URIs and the resource templates. Every entry of the three listings that mentions audio (`audiodriver` apart) is collected; the only one that may exist is
+  the resource `aibox://guides/v1/audio` with exactly one occurrence and its URI, name (`guide-audio`), title and description (the title and summary of the guide in the
+  catalog of `guidance@v2`). Any further mention fails: `unit/test_suite.py` `AudioMentions` holds the two negative controls (an audio tool, a second audio resource) and
+  the controls for a template, a changed member and a missing or doubled entry. Nothing else of the journey is loosened: the help, the commands, the policy, the error
+  codes and the recorder of host-writing calls are as before.
+- **R-I6b** - reading the guide starts no process and writes no file: the server is started twice under `strace -f -e trace=%file,%process,connect`, once only
+  initialized and once also asked `resources/read` for the guide; the processes that were executed and the files that were created or changed must be the same in both
+  journals, and the guide text must be non-empty. Without strace the check is a recorded missing input, never a pass.
 - **R-I7** - J-AU-11 (d): "imports and calls" are read as a source scan of `cmd/aibox-audio` and the non-test Go files of
   `internal/*audio*` for listeners, dials, HTTP and shells, and of the non-test Go files that mention `devcontainer.audio`
   for `os/exec`, `net` and `net/http`.
