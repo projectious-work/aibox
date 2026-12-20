@@ -941,7 +941,7 @@ index 6aa2fe2..e0eaf24 100755
 +  fi
 +fi
 diff --git a/scripts/deploy-docs.sh b/scripts/deploy-docs.sh
-index 48fd47c..5c2f4a6 100755
+index 48fd47c..19aef85 100755
 --- a/scripts/deploy-docs.sh
 +++ b/scripts/deploy-docs.sh
 @@ -1,152 +1,17 @@
@@ -952,7 +952,7 @@ index 48fd47c..5c2f4a6 100755
 +#                          [--candidate RECORD] [--yes] [--dry-run]
 +#
 +# One script per source line (this one for the line of docs-site/docs-matrix.json; the lts/v0 copy implements the same contract).
-+# The logic is scripts/docs-matrix deploy; read dev-notes/V1-19-docs-matrix.md and docs-site/README.md before using it.
++# The logic is scripts/docs-matrix deploy; read docs/dev-notes/V1-19-docs-matrix.md and docs-site/README.md before using it.
 +# Environment: SITE_BASE_URL (must equal the siteBase of the published manifest), PAGES_BRANCH (default gh-pages), PAGES_REMOTE
 +# (default origin; a git remote name, path or URL, including a local bare repository).
 +# Exit: 0 published, nothing to change or dry run passed; 1 refused (nothing published); 2 usage error.
@@ -1112,12 +1112,12 @@ index 48fd47c..5c2f4a6 100755
 +exec python3 -B "${ROOT_DIR}/scripts/docs-matrix" deploy "$@"
 diff --git a/scripts/docs-matrix b/scripts/docs-matrix
 new file mode 100755
-index 0000000..d4e4055
+index 0000000..23dce39
 --- /dev/null
 +++ b/scripts/docs-matrix
 @@ -0,0 +1,12 @@
 +#!/usr/bin/env python3
-+"""scripts/docs-matrix: checker, guard and deployment of the documentation matrix (docs-matrix@v1). See dev-notes/V1-19-docs-matrix.md."""
++"""scripts/docs-matrix: checker, guard and deployment of the documentation matrix (docs-matrix@v1). See docs/dev-notes/V1-19-docs-matrix.md."""
 +import os
 +import sys
 +
@@ -1877,15 +1877,15 @@ index 0000000..7ab9dc1
 +        return 2
 diff --git a/scripts/docs_matrix/conformance.py b/scripts/docs_matrix/conformance.py
 new file mode 100644
-index 0000000..b493f7b
+index 0000000..0f7cefa
 --- /dev/null
 +++ b/scripts/docs_matrix/conformance.py
 @@ -0,0 +1,201 @@
 +#!/usr/bin/env python3
-+"""Fixture conformance of scripts/docs-matrix against every fixture of spec/docs-matrix/v1 (J-DM-01 to J-DM-09, J-DM-14 c).
++"""Fixture conformance of scripts/docs-matrix against every fixture of docs/specs/docs-matrix/v1 (J-DM-01 to J-DM-09, J-DM-14 c).
 +
 +Every case is run through the executable, never through the library, and compared with its golden. Usage:
-+  python3 scripts/docs_matrix/conformance.py [--spec spec/docs-matrix/v1] [--checker scripts/docs-matrix]
++  python3 scripts/docs_matrix/conformance.py [--spec docs/specs/docs-matrix/v1] [--checker scripts/docs-matrix]
 +Prints one line per group and a total; exits 1 on any difference."""
 +from __future__ import annotations
 +
@@ -2065,7 +2065,7 @@ index 0000000..b493f7b
 +def main() -> int:
 +    root = Path(__file__).resolve().parents[2]
 +    ap = argparse.ArgumentParser()
-+    ap.add_argument("--spec", default=str(root / "spec/docs-matrix/v1"))
++    ap.add_argument("--spec", default=str(root / "docs/specs/docs-matrix/v1"))
 +    ap.add_argument("--checker", default=str(root / "scripts/docs-matrix"))
 +    a = ap.parse_args()
 +    t = run_all(Path(a.checker), Path(a.spec))
@@ -4098,12 +4098,12 @@ index 0000000..89e666c
 +    return 0
 diff --git a/scripts/docs_matrix/schemas.py b/scripts/docs_matrix/schemas.py
 new file mode 100644
-index 0000000..cba2c0f
+index 0000000..c7cd01b
 --- /dev/null
 +++ b/scripts/docs_matrix/schemas.py
 @@ -0,0 +1,20 @@
 +"""The schemas the checker validates against: byte-identical copies of the frozen contract's schemas
-+(spec/docs-matrix/v1/schemas/), kept next to the code so that a source tree without spec/ (lts/v0) can run it."""
++(docs/specs/docs-matrix/v1/schemas/), kept next to the code so that a source tree without docs/specs/ (lts/v0) can run it."""
 +from __future__ import annotations
 +
 +import functools
@@ -5502,7 +5502,7 @@ index 0000000..de93f71
 +    sys.exit(main(sys.argv[1:]))
 diff --git a/scripts/docs_matrix/tests/release-menu.test.mjs b/scripts/docs_matrix/tests/release-menu.test.mjs
 new file mode 100644
-index 0000000..dc22925
+index 0000000..1ac0a94
 --- /dev/null
 +++ b/scripts/docs_matrix/tests/release-menu.test.mjs
 @@ -0,0 +1,53 @@
@@ -5516,7 +5516,7 @@ index 0000000..dc22925
 +
 +const root = path.resolve(process.argv[2] || ".");
 +const script = fs.readFileSync(path.join(root, "docs-site/static/js/release-menu.js"), "utf8");
-+const manifest = JSON.parse(fs.readFileSync(path.join(root, "spec/docs-matrix/v1/fixtures/manifests/m03-matrix.json"), "utf8"));
++const manifest = JSON.parse(fs.readFileSync(path.join(root, "docs/specs/docs-matrix/v1/fixtures/manifests/m03-matrix.json"), "utf8"));
 +
 +const el = (tag) => { const o = { tag, children: [], attrs: {}, dataset: {}, href: "", className: "", _t: "", appendChild(c) { this.children.push(c); return c; },
 +  setAttribute(k, v) { this.attrs[k] = v; }, removeAttribute(k) { delete this.attrs[k]; }, addEventListener() {},
@@ -5561,7 +5561,7 @@ index 0000000..dc22925
 +console.log("release-menu.js: ok");
 diff --git a/scripts/docs_matrix/tests/test_checker.py b/scripts/docs_matrix/tests/test_checker.py
 new file mode 100644
-index 0000000..e506ed6
+index 0000000..1d190e3
 --- /dev/null
 +++ b/scripts/docs_matrix/tests/test_checker.py
 @@ -0,0 +1,367 @@
@@ -5583,7 +5583,7 @@ index 0000000..e506ed6
 +from docs_matrix.schemas import schema_errors  # noqa: E402
 +
 +CHECKER = ROOT / "scripts/docs-matrix"
-+SPEC = ROOT / "spec/docs-matrix/v1"
++SPEC = ROOT / "docs/specs/docs-matrix/v1"
 +
 +
 +def run(*args, **kw):
@@ -6159,7 +6159,7 @@ index 0000000..b6eb4b2
 +    unittest.main()
 diff --git a/scripts/docs_matrix/tests/test_release_order.py b/scripts/docs_matrix/tests/test_release_order.py
 new file mode 100644
-index 0000000..ba73536
+index 0000000..6a05a27
 --- /dev/null
 +++ b/scripts/docs_matrix/tests/test_release_order.py
 @@ -0,0 +1,258 @@
@@ -6183,7 +6183,7 @@ index 0000000..ba73536
 +
 +ROOT = Path(__file__).resolve().parents[3]
 +MAINTAIN = ROOT / "scripts/maintain.sh"
-+PORT = ROOT / "dev-notes/V1-19-lts-v0-port.patch"
++PORT = ROOT / "docs/dev-notes/V1-19-lts-v0-port.patch"
 +VERSION, TAG = "1.1.0-alpha.1", "v1.1.0-alpha.1"
 +STEPS = "e2e,docs-check,tag,github-release,docs"
 +TOOLS = ("aarch64-unknown-linux-gnu", "x86_64-unknown-linux-gnu")
