@@ -1,29 +1,49 @@
-# aibox v0.35.8 — 2026-12-20
+# aibox v0.35.9 — 2026-12-20
 
-**Summary:** v0.35.8 brings the changes of v0.35.7 to the published container images, with
-one difference: the images ship fzf 0.75.0 instead of 0.76.0.
+**Summary:** v0.35.9 fixes two defects of aibox and brings the changes of v0.35.7 to the published container images, with fzf built so that the security scan of the release passes.
 
 ## Fixed
 
-- **fzf 0.75.0 instead of 0.76.0.** On Linux, fzf 0.76.0 is the first release
-  that uses the library `golang.org/x/text`, in version 0.28.0. That version
-  has a known vulnerability (`GO-2026-5970`, also `CVE-2026-56852`): invalid
-  UTF-8 input can cause an infinite loop. It is fixed in 0.39.0, but no fzf
-  release contains the fix yet. The security scan of the release stopped
-  v0.35.7 for this reason, before any image was published. fzf moves on as soon
-  as a release with the fixed library exists.
+- **A removed MCP server is removed everywhere.** After a server was deleted
+  from `[[ai.mcp.servers]]` in `aibox.toml` or from `[[mcp.servers]]` in
+  `.aibox-local.toml`, `aibox apply` left it in `.mcp.json`, in the list of
+  enabled servers of Claude Code, and in the files of Codex, Cursor, Gemini and
+  Continue, so the harness still started it. This was also true when the last
+  server was removed. `aibox apply` now removes it from all of them. Servers
+  and settings that you wrote into these files yourself stay. aibox keeps the
+  names of the servers it wrote in `.aibox/mcp-extra-servers.json`.
+- **Rewritten settings keep quotes and backslashes.** Where aibox rewrites
+  `aibox.toml`, a value with a quote, a backslash or a line break (in a
+  command, an environment value, a path or a name) is now escaped, so the file
+  stays valid and keeps the value.
+- **fzf without known vulnerabilities.** The published fzf 0.76.0 uses
+  `golang.org/x/text` 0.28.0 (`GO-2026-5970`, fixed in 0.39.0), and fzf 0.75.0
+  was built with a Go before 1.27.5 (`GO-2026-7038`). The security scan stopped
+  the images of v0.35.7 and v0.35.8 for these. The images now build fzf 0.76.0
+  from its release source, checked against its SHA-256, with Go 1.27.5 and
+  `golang.org/x/text` 0.39.0, after fzf's own tests pass. The images go back to
+  the published fzf once a release contains the fixed library.
+- The base image page now says where each tool comes from: ripgrep, fd, bat,
+  eza, zoxide and delta are the projects' own release files, not Debian
+  packages.
 
 ## Changed
 
-- Nothing else changed since v0.35.7. v0.35.7 was published with the Linux
-  command-line files only, without macOS files and container images. For the
-  changes that reach the images with this release (untrusted directories in
-  Yazi and tmux, the dot for background work, safer previews, tool updates), see
-  [the v0.35.7 release notes](https://github.com/projectious-work/aibox/releases/tag/v0.35.7).
+- v0.35.7 and v0.35.8 were published with the Linux command-line files only.
+  With v0.35.9 their changes reach the images and macOS: untrusted directories
+  start no program in Yazi and tmux, the tab title keeps its dot while Claude's
+  background work runs, safer previews and the tool updates.
 
 ## Upgrade
 
 Run `aibox apply` (or `aibox up`) in each project and rebuild the image. If you
 come from v0.35.6 or earlier, restart Yazi and your tmux session as well.
 
-[Full v0.35.8 release notes](https://github.com/projectious-work/aibox/releases/tag/v0.35.8)
+A server that you removed before v0.35.9 is not known to aibox, so remove it
+once by hand from `.mcp.json`, `.claude/settings.local.json`,
+`.codex/config.toml`, `.cursor/mcp.json`, `.gemini/settings.json` and
+`.continue/mcpServers/`. Later removals need nothing.
+
+For the changes of v0.35.7 see [the v0.35.7 release notes](https://github.com/projectious-work/aibox/releases/tag/v0.35.7).
+
+[Full v0.35.9 release notes](https://github.com/projectious-work/aibox/releases/tag/v0.35.9)
