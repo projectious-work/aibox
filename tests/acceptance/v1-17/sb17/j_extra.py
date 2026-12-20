@@ -120,6 +120,14 @@ def retention_timing_case(t: T) -> None:
         for n in (1, 91, 92):
             p = b.put_record(f"session-{n}.json", old)
             os.utime(p, (0, 0))
+        iso = lambda ago: time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(time.time() - ago))
+        for n, ago in ((94, 600), (95, 3000)):  # younger than 3600 seconds: kept although the pane is absent
+            p = b.put_record(f"session-{n}.json", {"schemaVersion": "aibox.sidebar-metrics/v1", "observedAt": iso(ago)})
+            os.utime(p, (time.time() - ago, time.time() - ago))
+        pa = b.put_record("account-claude.json", {"schemaVersion": "aibox.sidebar-metrics/v1", "observedAt": iso(86400)})  # a day: kept (7 days)
+        os.utime(pa, (time.time() - 86400, time.time() - 86400))
+        pb = b.put_record("account-codex.json", {"schemaVersion": "aibox.sidebar-metrics/v1", "observedAt": OLD})  # years: deleted
+        os.utime(pb, (0, 0))
         write(b.records / "notes.txt", "keep", 0o600)
         write(b.records / "session-x.json", "{}", 0o600)
         write(b.records / "sub" / "session-93.json", "{}", 0o600)
@@ -147,13 +155,15 @@ def retention_timing_case(t: T) -> None:
             t.check(gone(93), "the next pass deletes it (within 100 seconds more)", reqs="SB-047")
         p.close()
         t.check((b.records / "session-1.json").exists(), "the record of a present pane is kept however old", reqs="SB-047")
+        t.check((b.records / "session-94.json").exists() and (b.records / "session-95.json").exists(), "a record of an absent pane younger than 3600 seconds is kept", reqs="SB-047")
+        t.check((b.records / "account-claude.json").exists() and not (b.records / "account-codex.json").exists(), "an account record is deleted after 7 days and not before", reqs="SB-047")
         t.check((b.records / "notes.txt").exists() and (b.records / "session-x.json").exists() and (b.records / "sub" / "session-93.json").exists(), "no other file or directory is touched", reqs="SB-047")
         names = re.findall(r'unlink(?:at)?\((?:AT_FDCWD, )?"([^"]+)"', out.read_text() if out.exists() else "")
         recs = [n for n in names if "/sidebar/" in n or n.startswith(str(b.records))]
         counts = {}
         for n in recs:
             counts[os.path.basename(n)] = counts.get(os.path.basename(n), 0) + 1
-        t.check(all(v == 1 for v in counts.values()) and set(counts) <= {"session-91.json", "session-92.json", "session-93.json"}, "one unlink each, of expired records only", reqs="SB-047", actual=counts)
+        t.check(all(v == 1 for v in counts.values()) and set(counts) <= {"session-91.json", "session-92.json", "session-93.json", "account-codex.json"}, "one unlink each, of expired records only", reqs="SB-047", actual=counts)
 
 
 HOSTILE = [

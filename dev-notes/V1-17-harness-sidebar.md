@@ -78,6 +78,29 @@ V1-17 implements the frozen specification `harness-sidebar@v1` (tag `spec/harnes
 
 8. Gate `scripts/verify-v1-17.sh --no-chain` in the gate image (tmux 3.5a, via `gorun-v112.sh`): exit 0 at commit 86087eca (about 56 s): contract checks, gofmt, vet (also `-tags sbtest`), `go test ./...`, `go test -tags sbtest` and `-race` (both tags) for `./cmd/aibox-sidebar ./internal/sidebar/...`, forbidden-dependency check, two reproducible builds per architecture, no `AIBOX_TEST_SB_` string in the release binary, all Feature component tests (1682 of 1682), the staged package and its SHA256SUMS, the v1 Hugo build and `check-sidebar-docs.py`. `tests/acceptance/v1-17/run.sh` was absent in this worktree. The chained V1-12 gate was not run.
 
+## Integration (the product and the acceptance suite meet)
+
+Decisions of this section are the integration owner's, not the owner's. Triage of the first run: `/home/aibox/worktrees/reviews/v117-int1-triage.md`
+(P product, T test, S specification, I infrastructure). The readings of the suite side are in `tests/acceptance/v1-17/READINGS.md` (R-SOCKET, R-REAL-SESSION,
+R-SEAM-ENV, R-COMMENTS, R-GATE-NESTED, R-GENERATION-*, R-FRAMEWORK-STATE, R-INVALID-INPUT, R-TRAILING-SEMICOLON, SD-11 to SD-14).
+
+Product changes (Spec: harness-sidebar@v1; none changes `spec/`):
+
+- `run` checks the terminal marker before TMUX (SB-004: every subcommand but `ingest`, `once` and `--version` exits 4 without the marker).
+- `ingest` logs the reason of a refused document (`invalid_json` for a document that is no object).
+- `once --width x` (no integer) is a `usage_error` (exit 2); an integer outside 4 to 1000 stays `invalid_input` (reading changed; SD-12).
+- `install.sh` reads any JSON text of `schemas/pins.schema.json` (white space and member order free), not only its own canonical form; the failure reasons are
+  `unexpected-member-<path>` and the earlier ones.
+- Every tmux argument that ends in `;` is sent as `\;` (`NO_COLOR=1;` made `-P` a command and `open` failed). SD-13 asks the contract to say it.
+
+Seams: `aibox` (twtest) rejects `AIBOX_TEST_SB_*` as unknown environment names (CFG-045), so a test sets them in the global environment of the tmux server and
+never in the environment of a client that runs `aibox` (SD-14).
+
+Host rig: `scripts/verify-v1-17-host-rig.{sh,py}` and `scripts/host-rig-v1-17/` follow the V1-12 precedent and have **not run**. Podman refused the first
+container (`crun: open /proc/sys/net/ipv4/ping_group_range: Read-only file system`, with `--network none`); a rerun with `--network host` was attempted and blocked
+by the auto-mode check, and the rig was not pursued further. The host script `verify-v1-17-host.py` was corrected by reading (private socket, `docker save`) and is
+still unproven on a host.
+
 ## Open work
 
 - Host journeys J-SB-18 to J-SB-20 and the unverified premises U3, U5, U6, U8 need a disposable host (human phase); the three metric pins stay `unverified` until J-SB-19.

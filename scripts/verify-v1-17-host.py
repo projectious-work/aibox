@@ -104,11 +104,13 @@ def tm(env: Env, *a):
     return env.run(["tmux", "-S", SOCK, *a])
 
 
-SOCK = "/tmp/sb17-host.sock"
+# R-SOCKET (READINGS.md): aibox-agent-signal acts only on $HOME/.tmux/aibox.sock (TW-004); a private socket made every signal a no-op.
+SOCK = "/root/.tmux/aibox.sock"
 SETUP = {"home": "/tmp/sb17-home", "share": "/usr/local/share/aibox", "bin": "/usr/local/bin/aibox-sidebar", "owner": "755:root"}
 
 
 def start_server(env: Env, panes: int, conf: str | None = None):
+    env.sh(f"mkdir -p {os.path.dirname(SOCK)}")
     env.run(["tmux", "-S", SOCK, "kill-server"])
     cmd = ["tmux", "-S", SOCK] + (["-f", conf] if conf else ["-f", "/dev/null"]) + ["new-session", "-d", "-s", "main", "-n", "w1", "-x", "160", "-y", "50", "sh -c 'claude 3600; exec sh'"]
     env.run(cmd)
@@ -281,7 +283,11 @@ class Ctx:
             r = env.sh(f"grep -rIl --exclude-dir=proc --exclude-dir=sys --exclude=sb17-* -e '{f}' {" ".join([SETUP["home"], *self.scan_roots])} 2>/dev/null | head -3")
             hits += [f"{h}" for h in r[1].split()]
         if not self.local:
-            r = subprocess.run(["docker", "save", self.args.container], capture_output=True)
+            # R-DOCKER-SAVE (READINGS.md): `docker save` takes an image, not a container (it fails for a container name and then nothing was
+            # scanned); `docker export` writes the file system of the running container, which is what a left-over canary would be in.
+            r = subprocess.run(["docker", "export", self.args.container], capture_output=True)
+            if r.returncode != 0:
+                hits.append("container-export-failed")
             hits += ["image-layer" for f in forms if f.encode() in r.stdout]
         return hits
 

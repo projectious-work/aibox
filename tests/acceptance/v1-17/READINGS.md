@@ -43,6 +43,24 @@ Identifiers `R-*` are readings of an ambiguous sentence, `SD-*` are defects of t
 - **SD-8** `install.sh` has no invocation interface in the contract (R-INSTALL).
 - **SD-9** `delivery.feature.marker.assetRoot` is a constant `/usr/local/share/aibox/1.0.0/sidebar/`, so a test root (SD-8) cannot place assets where the marker says; the seam root replaces `/usr/local/share/aibox` (R-SEAMS).
 - **SD-10** `docs/required.json` requires `terminal-workspace@v4` and `harness-state@v3` on `sources.md` although the pages must state "no change to frozen specifications": the pages must name them as proposed successors.
+- **SD-11** `delivery.feature.installs` is silent about the framework record `var/lib/aibox-features/<id>/version` that every Feature writes (`aibox-feature.sh af_finish`); SB-005 says "exactly". Smallest proposal: name the file in `installs` or exclude the framework state.
+- **SD-12** `invalid_input` has no stated trigger; SB-007 gives `usage_error` for unknown subcommands, options and test names only. Smallest proposal: say that a value of the wrong syntax is `usage_error` and a well-formed value outside its range is `invalid_input`.
+- **SD-13** `tmux.allowedCommands` and the call forms do not say that an argument that ends in `;` must be written `\;`; every value that a user controls (NO_COLOR, a path) can end in one. Smallest proposal: a sentence in `tmux` and a fixture case.
+- **SD-14** The seam environment names (`AIBOX_TEST_SB_*`) cannot be in the environment of a process that runs `aibox` (CFG-045 rejects them), but `delivery.feature.testSeams` has no word on where a test sets them for a pane started by `open`. Smallest proposal: the seam is the global tmux environment for panes and `run-shell`.
+
+## Readings of the integration (V1-17 first run against the real builds)
+
+- **R-SOCKET.** `aibox-agent-signal` and `aibox-tmux` act only on `$HOME/.tmux/aibox.sock` (TW-004). The plain-tmux builder of J-SB-12 to J-SB-17 therefore uses that socket; with a private socket every signal was a silent no-op and the first run showed every pane `unknown` (J-SB-13, J-SB-14) and the attention-untouched checks of J-SB-12 held for nothing.
+- **R-REAL-SESSION** (closes the open work of the builder). `sb17/j_real.py` starts the real `aibox-tmux session LAYOUT` on a pseudo-terminal (`tw11.j_tmux.Client`) in a `tw11` Home laid over the directories of a `Box`. The harness panes of the plan hold an interactive shell; the case starts a link to `sleep` named after the harness there (`R-STUB-JOBCONTROL`). J-SB-12 runs the four layouts, one sidebar per window, `aibox-tmux switch-layout ai --no-confirm` and `open --auto`, and the owner's request of terminal-workspace@v3 (a `done` hook with a running background task keeps the pane `working`; the sidebar changes neither the options of the pane nor any title, name or window flag).
+- **R-SEAM-ENV.** `aibox` rejects an `AIBOX_TEST_` name that is not one of its own seams (CFG-045), so the sidebar seams are never in the environment of the session client; `RealSess` sets them in the global environment of the tmux server after the start, where only panes created later inherit them.
+- **R-COMMENTS.** `install.sh` says in a comment that it installs no `profile.d` file; the check "no profile.d file" reads code lines only.
+- **R-GATE-NESTED.** SB-113 asks J-SB-01 to run `scripts/verify-v1-17.sh`; the gate runs this suite, so J-SB-01 starts it as `verify-v1-17.sh --no-chain` with `V117_NESTED_GATE=1`, which skips the acceptance step and the chained gate. It is run by its own interpreter line (`bash`), not by `sh` (the first run used `sh`; `build-docs.sh` and the gate need bash).
+- **R-GENERATION-ROOT / R-GENERATION-DEFINITION.** The generation id and the input digest contain the project path, so the comparison of J-SB-10 uses one home: refresh, read, remove the generation, add the marker, refresh, read. Both runs have the same definition (the section enabled). `aibox` needs `--aibox-status` for the observable of the terminal marker (optional flag of the runner).
+- **R-FRAMEWORK-STATE** (SD-11). The Feature framework records the installed version at `var/lib/aibox-features/<id>/version`; `delivery.feature.installs` does not name it. That one file is accepted, and nothing else below `var/lib`.
+- **R-INVALID-INPUT** (SD-12). A `--width` that is no integer is a `usage_error` (exit 2), an integer outside 4 to 1000 is `invalid_input` (exit 3). The contract names `invalid_input` and gives no trigger.
+- **R-TRAILING-SEMICOLON.** tmux reads a final `;` of an argument vector as the end of a command. A value such as `NO_COLOR=1;` made `-P` a command and `open` failed; the product writes `\;` (tmux turns it back into `;`). J-SB-12 runs `open` with `NO_COLOR=x;` and reads the value in the pane process.
+- **R-RETENTION-TIMING.** J-SB-04 starts `run` under strace with an expired record of an absent pane, an expired record of a present pane, a non-record file and a directory; after the first deletion a new expired record must survive 45 seconds and go within 100 seconds more; one `unlink` per record.
+- **R-STRACE-IDS.** The user check traces `set*uid`, `set*gid`, `chown*`, `setns`, `unshare` and `capset` of `once`, `ingest` and `open` and expects none (signal and exit lines are not syscalls).
 
 ## Self-tests
 
@@ -63,9 +81,9 @@ Two steps are skipped only in the self-test and by an explicit variable, because
 | SB-002 | J-SB-16, J-SB-09 | J-SB-16, J-SB-09 | covered |
 | SB-003 | J-SB-08, J-SB-18 | J-SB-08, J-SB-18 (host) | covered |
 | SB-004 | J-SB-08, J-SB-06 | J-SB-08, J-SB-06 | covered |
-| SB-005 | J-SB-08 | J-SB-08 | partial: owner root cannot be observed in a fake root run by a non-root user; no command at container start is read from install.sh text only |
+| SB-005 | J-SB-08 | J-SB-08 | covered in the gate image (root): owner root:root of every installed file is read in J-SB-08; where the suite does not run as root the check says so; no command at container start is read from `devcontainer-feature.json` and `install.sh` |
 | SB-006 | J-SB-08, J-SB-01 | J-SB-08, J-SB-01 | covered |
-| SB-007 | J-SB-08, J-SB-06 | J-SB-08, J-SB-06 | partial: the refusal of unknown subcommands, options and AIBOX_TEST_ names is tested; that no other environment variable is honoured (no directory, socket, tmux binary, threshold override) and that the helper runs as the container user are not |
+| SB-007 | J-SB-08, J-SB-06 | J-SB-08, J-SB-06 | covered: foreign environment variables (directory, socket, tmux binary, threshold, interval, credential names) change nothing (J-SB-06); no change of user, group or owner under strace |
 | SB-008 | J-SB-05, J-SB-12 | J-SB-05, J-SB-12 | covered |
 | SB-009 | J-SB-09 | J-SB-09 | covered |
 | SB-010 | J-SB-09, J-SB-16 | J-SB-09, J-SB-16 | covered |
@@ -95,7 +113,7 @@ Two steps are skipped only in the self-test and by an explicit variable, because
 | SB-044 | J-SB-04, J-SB-09, J-SB-18 | J-SB-04, J-SB-09, J-SB-18 (host) | covered |
 | SB-045 | J-SB-04, J-SB-17 | J-SB-04, J-SB-17 | covered |
 | SB-046 | J-SB-04 | J-SB-04 | covered |
-| SB-047 | J-SB-04, J-SB-17 | J-SB-04, J-SB-17 | partial: deletion of the old record of an absent pane and of no other file; one unlink per file and at most once per 60 seconds are not observed |
+| SB-047 | J-SB-04, J-SB-17 | J-SB-04, J-SB-17 | covered: J-SB-04 starts `run` under strace; one `unlink` each, at most one pass per 60 seconds (a record that expires after a pass survives 45 seconds), no other file or directory is touched |
 | SB-048 | J-SB-04, J-SB-11 | J-SB-04, J-SB-11 | covered |
 | SB-049 | J-SB-04, J-SB-11 | J-SB-04, J-SB-11 | covered |
 | SB-050 | J-SB-12, J-SB-07 | J-SB-12, J-SB-07 | covered |
@@ -105,14 +123,14 @@ Two steps are skipped only in the self-test and by an explicit variable, because
 | SB-054 | J-SB-10, J-SB-16 | J-SB-10, J-SB-16 | covered |
 | SB-055 | J-SB-10, J-SB-12, J-SB-16 | J-SB-10, J-SB-12, J-SB-16 | covered |
 | SB-056 | J-SB-05, J-SB-12, J-SB-15 | J-SB-05, J-SB-12, J-SB-15 | covered |
-| SB-057 | J-SB-12 | J-SB-12 | partial: the plain-tmux builder emulates a layout switch; `aibox-tmux switch-layout` and the four layouts need the real `aibox-tmux session` (open work) |
+| SB-057 | J-SB-12 | J-SB-12 | covered: J-SB-12 runs the real `aibox-tmux session` of the four layouts and `aibox-tmux switch-layout`, then `open --auto` |
 | SB-058 | J-SB-12, J-SB-14 | J-SB-12, J-SB-14 | covered |
 | SB-059 | J-SB-15 | J-SB-15 | covered |
 | SB-060 | J-SB-05 | J-SB-05 | covered |
 | SB-061 | J-SB-05 | J-SB-05 | covered |
 | SB-062 | J-SB-05 | J-SB-05 | covered |
 | SB-063 | J-SB-05, J-SB-11 | J-SB-05, J-SB-11 | covered |
-| SB-066 | J-SB-14 | J-SB-14 | partial: one collection per second is measured; that `r` is limited to once per second is not measured |
+| SB-066 | J-SB-14 | J-SB-14 | covered: 25 presses of `r` in one second give no two collections closer than 0.8 of the forced minimum (J-SB-14) |
 | SB-067 | J-SB-14, J-SB-20 | J-SB-14, J-SB-20 (host) | partial: calls, reads, rows and RSS offline; the 95th percentile of 30 collections at 50 ms is host-only (J-SB-20 measures `once`, see R-HOST-P95) |
 | SB-068 | J-SB-14 | J-SB-14 | partial: the header, the age, the log event and the recovery are observed; the exact recomputed values of `fixtures/redraw` are not (no moving clock seam, R-REDRAW) |
 | SB-069 | J-SB-14, J-SB-20 | J-SB-14, J-SB-20 (host) | covered |
@@ -120,7 +138,7 @@ Two steps are skipped only in the self-test and by an explicit variable, because
 | SB-075 | J-SB-06, J-SB-18 | J-SB-06, J-SB-18 (host) | covered |
 | SB-076 | J-SB-06, J-SB-16 | J-SB-06, J-SB-16 | covered |
 | SB-077 | J-SB-03, J-SB-06 | J-SB-03, J-SB-06 | covered |
-| SB-078 | J-SB-12, J-SB-16 | J-SB-12, J-SB-16 | partial: exit on `close`/`q` within a generous limit; SIGTERM, SIGHUP and the restore of terminal modes are not observed |
+| SB-078 | J-SB-12, J-SB-16 | J-SB-12, J-SB-16 | covered: SIGTERM, SIGHUP and SIGINT end the pane process within the limit; the terminal attributes and the paired modes (alternate screen, cursor, wrap, mouse, paste) are given back (J-SB-12) |
 | SB-079 | J-SB-01, J-SB-16 | J-SB-01, J-SB-16 | covered |
 | SB-080 | J-SB-07 | J-SB-07 | covered |
 | SB-081 | J-SB-07 | J-SB-07 | partial: render goldens by `once --format text` and by the frame of `run`; `fixtures/redraw` goldens only in the contract (J-SB-01), not against the product |
@@ -145,11 +163,10 @@ Two steps are skipped only in the self-test and by an explicit variable, because
 | SB-120 | J-SB-01 | J-SB-01 | by scripts/spec/check-sidebar-fixtures.py (git blob identifiers); the journey adds the disposition and the reason of every row |
 | SB-121 | J-SB-01, J-SB-11 | J-SB-01, J-SB-11 | by regular expressions on the pages (R-DOCS) |
 
-Not covered at all by this suite: SB-007 (environment inputs outside the list), the exact redraw values (SB-068, SB-081), the 95th percentile of the collection time offline (SB-067), SIGTERM/SIGHUP and the restore of terminal modes (SB-078), the rate limit of `r` (SB-066), `unlink` counts (SB-047), the four layouts through the real `aibox-tmux session` and `switch-layout` (SB-057), the root ownership of installed files (SB-005).
+Not covered by this suite: the exact redraw values (SB-068, SB-081; SD-7) and the 95th percentile of the collection time (SB-067; host only).
 
 ## Open work
 
-- The real-session builder of J-SB-12 to J-SB-17 (`aibox-tmux session <layout>` through `tw11.j_tmux.Client`, as V1-11 does) is not written; the journeys run on a plain tmux session. Add a `Sess` subclass that starts the real session, marks the panes as `aibox-tmux` does, and put the layout in the case label.
-- The host script was never run against a host; `_up_equal` (MCP `start_environment`, command `aibox mcp serve`, argument `project`) and `docker save` scanning are untested.
-- The generation comparison of J-SB-10 and `scripts/verify-v1-17.sh` of J-SB-01 are untested in this clone (no real `aibox`, no remote).
-- Run the full suite against the real `aibox-sidebar` as soon as it exists and compare the readings above.
+- The real-session builder (`sb17/j_real.py`, `RealSess`) is used by J-SB-12 only (four layouts, switch-layout, the owner's mark request, the environment); J-SB-13 to J-SB-17 still run on the plain tmux session (now on `$HOME/.tmux/aibox.sock`, so that the real signals reach it).
+- The host script was never run against a host; `_up_equal` (MCP `start_environment`, command `aibox mcp serve`, argument `project`) is untested. Two defects were found by reading against the real products (not run on a host): its private socket made every signal a no-op (now `$HOME/.tmux/aibox.sock`), and `docker save` takes an image, not a container (now `docker export`). `scripts/verify-v1-17-host-rig.py` (a Podman rig after the V1-12 precedent) was written and never ran: Podman refused its container (`crun: open /proc/sys/net/ipv4/ping_group_range: Read-only file system`).
+- The suite has run against the real builds (integration triage `v117-int1-triage.md` of the integration owner); the stand-in self-tests were not rerun after the integration changes.

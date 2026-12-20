@@ -491,6 +491,20 @@ def j06(t: T):
                     t.check(False, "standard error holds the error object", reqs="SB-007", result=r)
             else:
                 t.check("usage_error" in r.err, "standard error names usage_error", reqs="SB-007", result=r)
+    with t.case("a tmux that does not answer: once returns within the limit"):
+        b = Box(t)
+        b.set_listing([row()])
+        b.stub_set("hang", "40")
+        t0 = time.monotonic()
+        r, d = b.snapshot()
+        took = time.monotonic() - t0
+        t.check(r.exit == 0 and d is not None and d["collection"]["ok"] is False, "once exits 0 with collection.ok false", reqs=["SB-067", "SB-075"], result=r)
+        t.check(took < 6.0 and not r.timed_out, "and within the limit of a tmux call (2 seconds, judged at 6)", reqs=["SB-067", "SB-075"], actual=round(took, 1))
+    with t.case("a pane with the role sidebar is never listed, whatever else it carries"):
+        b = Box(t)
+        b.set_listing([row(), row(pane="%9", role="sidebar", harness="claude", state="working", command="claude", agent="x", message="y")])
+        r, d = b.snapshot()
+        t.eq([h["paneId"] for h in (d or {}).get("harnesses", [])], ["%1"], "only the harness pane is listed", reqs=["SB-021", "SB-027"], result=r)
     with t.case("a hostile listing with 30 panes does not hang or crash"):
         b = Box(t)
         rows = [row(pane=f"%{i}", harness="claude", agent="a" * 400, message="m\x1b]0;x\x07" * 40, state="question") for i in range(1, 31)]

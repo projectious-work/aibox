@@ -152,6 +152,8 @@ i = 0
 while i < len(argv) and argv[i].startswith("-") and argv[i] != "--":
     i += 2 if argv[i] in ("-S", "-L", "-f", "-T", "-c") else 1
 cmd, rest = (argv[i], argv[i + 1:]) if i < len(argv) else ("", [])
+if os.path.exists(os.path.join(d, "hang")):
+    time.sleep(float(f("hang", "30") or 30))
 if os.path.exists(os.path.join(d, "fail")):
     sys.stderr.write("no server running on /tmp/tmux-0/default\n"); sys.exit(1)
 w = lambda s: sys.stdout.buffer.write(s.encode("utf-8", "surrogateescape"))
@@ -253,6 +255,8 @@ class Box:
         self.set_marker(terminal=terminal, sidebar=sidebar_marker)
         self.set_pins(pins)
         self.set_listing([])
+        self.t.cleanup_hooks = getattr(self.t, "cleanup_hooks", [])
+        self.t.cleanup_hooks.append(self.invariants)
 
     # --- installed state
     def set_marker(self, *, terminal: bool = True, sidebar: bool = True) -> None:
@@ -308,7 +312,41 @@ class Box:
         return [json.loads(x)["argv"] for x in p.read_text().splitlines() if x.strip()]
 
     def clear_calls(self) -> None:
+        self._scan(self.calls())
         (self.stubdir / "calls.jsonl").unlink(missing_ok=True)
+
+    # R-INVARIANT-WRITES (priority of the owner's request): in every journey, whatever the journey looks at, the product's tmux calls write only what SB-002
+    # allows: the session option @aibox_sidebar_state, the option @aibox_role=sidebar of the pane it just created, and -e NO_COLOR=... of that pane. Never an
+    # attention option, never a global option, a title or a name.
+    def _scan(self, argvs: list[list[str]]) -> None:
+        bad = getattr(self, "violations", None)
+        if bad is None:
+            bad = self.violations = []
+        for a in argvs:
+            cmd = tmux_cmd(a)
+            rest = a[a.index(cmd) + 1:] if cmd in a else []
+            if cmd == "set-option":
+                names = [x for x in rest if x.startswith("@")]
+                flags = [x for x in rest if x.startswith("-")]
+                ok = (names == ["@aibox_sidebar_state"] and "-g" not in flags and "-w" not in flags and "-s" not in flags and "-p" not in flags) or \
+                     (names == ["@aibox_role"] and "-p" in flags and rest[-1:] == ["sidebar"])
+                if not ok:
+                    bad.append(a)
+            elif cmd in ("rename-window", "rename-session", "set-environment", "set-hook", "bind-key", "send-keys", "respawn-pane", "move-pane", "swap-pane", "select-layout", "new-window"):
+                bad.append(a)
+            elif cmd == "select-pane" and any(x in ("-T", "-P", "-m", "-M", "-e", "-d") for x in rest):
+                bad.append(a)
+            elif cmd == "split-window":
+                envs = [rest[i + 1] for i, x in enumerate(rest[:-1]) if x == "-e"]
+                if any(not e.startswith("NO_COLOR=") for e in envs):
+                    bad.append(a)
+
+    def invariants(self) -> None:
+        self._scan(self.calls())
+        self._scan([x["argv"] for x in self.trace_lines() if isinstance(x.get("argv"), list)])
+        seen = sorted({" ".join(a) for a in getattr(self, "violations", [])})
+        if seen or getattr(self, "violations", None) is not None:
+            self.t.check(not seen, "the product wrote only its own options (@aibox_sidebar_state, @aibox_role of its pane) and set no title, name, hook, key or global", reqs="SB-002", actual=seen[:3])
 
     def mutating_calls(self) -> list[list[str]]:
         return [c for c in self.calls() if tmux_cmd(c) in ("set-option", "split-window", "resize-pane", "kill-pane", "select-pane", "select-window")]
