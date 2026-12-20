@@ -3,7 +3,7 @@
 # requires-python = ">=3.11"
 # dependencies = ["jsonschema[format]==4.23.0", "referencing==0.35.1"]
 # ///
-"""Check the contract of workspace-preview@v2 (roadmap V1-13): schemas, fixtures, goldens and traceability.
+"""Check the contract of workspace-preview@v3 (roadmap V1-13): schemas, fixtures, goldens and traceability.
 
 Usage: check-preview-fixtures.py [check|goldens]
 
@@ -95,7 +95,6 @@ def compute():
     g["sandbox/filter-cases.golden.json"] = dump({c["id"]: ref.filter_decide(I, c) for c in load("fixtures/sandbox/filter-cases.json")["cases"]})
     gc = load("fixtures/git/cases.json")["cases"]
     g["git/cases.golden.json"] = dump({c["id"]: ref.git_decide(I, c) for c in gc})
-    g["yazi/version-cases.golden.json"] = dump({c["id"]: ref.yazi_version(I, c["output"]) for c in load("fixtures/yazi/version-cases.json")["cases"]})
     g["vim/background-cases.golden.json"] = dump({c["id"]: ref.vim_background(I, c["selectionJson"]) for c in load("fixtures/vim/background-cases.json")["cases"]})
     ec = load("fixtures/recipes/exposure-cases.json")
     g["recipes/exposure.golden.json"] = dump({c["id"]: ref.exposure_findings(I, {"compose": c["compose"], "composeDir": ec["composeDir"], "cacheDir": ec["cacheDir"]}) for c in ec["cases"]})
@@ -131,7 +130,7 @@ def check():
     for p in sorted((ROOT / "schemas").glob("*.schema.json")):
         s = json.loads(p.read_text())
         Draft202012Validator.check_schema(s)
-        want = f"https://github.com/projectious-work/aibox/blob/main/spec/workspace-preview/v2/schemas/{p.name}"
+        want = f"https://github.com/projectious-work/aibox/blob/main/spec/workspace-preview/v3/schemas/{p.name}"
         if s.get("$id") != want:
             fail(f"{p.name}: $id {s.get('$id')}")
         schemas[p.name.removesuffix(".schema.json")] = Draft202012Validator(s, format_checker=FormatChecker())
@@ -256,4 +255,4 @@ if __name__ == "__main__":
         print("\n".join(problems[:60]))
         print(f"{len(problems)} problems")
         sys.exit(1)
-    print(f"workspace-preview@v2: {n[0]} requirements, {n[1]} journeys, {n[2]} fixtures ok")
+    print(f"workspace-preview@v3: {n[0]} requirements, {n[1]} journeys, {n[2]} fixtures ok")

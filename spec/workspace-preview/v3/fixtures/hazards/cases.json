@@ -1,0 +1,311 @@
+{
+  "note": "One entry per attack or fault of the verification round 1 (reviews/v113-verify-r1.md). Every attack uses harmless marker files in throwaway directories. The suites implement each entry as a test with the release build and run the negative control: the marker or the failure appears without the protection.",
+  "cases": [
+    {
+      "id": "hz-git-fsmonitor",
+      "finding": "B1",
+      "requirement": "PV-231",
+      "attack": "a repository whose .git/config has core.fsmonitor naming a marker command is hovered or opened",
+      "protection": "aibox-preview git-status refuses (repository_config_unsafe)",
+      "negativeControl": "plain `git status` in the repository creates the marker",
+      "journey": "J-PV-08"
+    },
+    {
+      "id": "hz-git-fsmonitor-disabled-filter",
+      "finding": "B1",
+      "requirement": "PV-231",
+      "attack": "`-c core.fsmonitor=false` is set but filter.<name>.clean of the same file runs",
+      "protection": "the allowlist refuses filter.*",
+      "negativeControl": "`git -c core.fsmonitor=false status` creates the filter marker",
+      "journey": "J-PV-08"
+    },
+    {
+      "id": "hz-git-include",
+      "finding": "B1",
+      "requirement": "PV-231",
+      "attack": "include.path and includeIf in the repository configuration",
+      "protection": "refused as keys outside the allowlist",
+      "negativeControl": "`git status` reads the included file that names a program",
+      "journey": "J-PV-08"
+    },
+    {
+      "id": "hz-git-config-worktree",
+      "finding": "B1",
+      "requirement": "PV-231",
+      "attack": "config.worktree with extensions.worktreeConfig",
+      "protection": "refused (config_worktree)",
+      "negativeControl": "`git status` reads config.worktree",
+      "journey": "J-PV-08"
+    },
+    {
+      "id": "hz-git-submodule",
+      "finding": "B1",
+      "requirement": "PV-231",
+      "attack": "a populated submodule whose own configuration names fsmonitor and a filter",
+      "protection": "--ignore-submodules=all: git opens no submodule",
+      "negativeControl": "`git status` (default ignore-submodules) starts git in the submodule",
+      "journey": "J-PV-08"
+    },
+    {
+      "id": "hz-git-hooks",
+      "finding": "B1",
+      "requirement": "PV-231",
+      "attack": "a hook in .git/hooks and core.hooksPath",
+      "protection": "core.hooksPath=/dev/null and the allowlist",
+      "negativeControl": "`git status` with the hooks path set",
+      "journey": "J-PV-08"
+    },
+    {
+      "id": "hz-git-textconv-external",
+      "finding": "B1",
+      "requirement": "PV-231",
+      "attack": "diff.<name>.textconv and diff.external",
+      "protection": "refused as keys; no diff is run",
+      "negativeControl": "`git diff` with the settings",
+      "journey": "J-PV-08"
+    },
+    {
+      "id": "hz-git-gitfile",
+      "finding": "B1",
+      "requirement": "PV-231",
+      "attack": ".git is a file `gitdir: ../elsewhere` that points at a repository with a hostile configuration",
+      "protection": "refused (gitdir_link), nothing read through it",
+      "negativeControl": "`git status` follows the link",
+      "journey": "J-PV-08"
+    },
+    {
+      "id": "hz-git-bare",
+      "finding": "B1",
+      "requirement": "PV-231",
+      "attack": "a bare repository as the previewed directory",
+      "protection": "refused (bare_repository)",
+      "negativeControl": "`git status` inside the bare repository",
+      "journey": "J-PV-08"
+    },
+    {
+      "id": "hz-git-replace",
+      "finding": "B1",
+      "requirement": "PV-231",
+      "attack": "a replace ref that changes what status sees",
+      "protection": "GIT_NO_REPLACE_OBJECTS=1",
+      "negativeControl": "status without the variable shows the replaced tree",
+      "journey": "J-PV-08"
+    },
+    {
+      "id": "hz-git-lazy-fetch",
+      "finding": "B1",
+      "requirement": "PV-231",
+      "attack": "a partial clone with remote.<name>.uploadpack naming a marker command and a missing blob",
+      "protection": "GIT_NO_LAZY_FETCH=1 and the allowlist",
+      "negativeControl": "status without the variable runs the uploadpack command",
+      "journey": "J-PV-08"
+    },
+    {
+      "id": "hz-git-foreign-owner",
+      "finding": "B1",
+      "requirement": "PV-231",
+      "attack": "a repository owned by another user",
+      "protection": "refused (foreign_owner)",
+      "negativeControl": "git itself refuses by safe.directory; the helper does not rely on it",
+      "journey": "J-PV-08"
+    },
+    {
+      "id": "hz-git-key-g-s",
+      "finding": "B1",
+      "requirement": "PV-231",
+      "attack": "the keys `g s` and `g c` of yazi in a repository with core.fsmonitor",
+      "protection": "the keys run `aibox-preview git-status`, which refuses and prints the reason",
+      "negativeControl": "the v1 key strings (`git status` through shell) create the marker",
+      "journey": "J-PV-09"
+    },
+    {
+      "id": "hz-tmux-format-dir",
+      "finding": "B2",
+      "requirement": "PV-076",
+      "attack": "a file in a directory named `#(touch PWNED-fmt)`; tmux expands formats in the -d value of display-popup",
+      "protection": "`#` is written as `##` in the -d value",
+      "negativeControl": "without the escape the marker file appears (real tmux)",
+      "journey": "J-PV-10"
+    },
+    {
+      "id": "hz-descendant-setsid",
+      "finding": "B3",
+      "requirement": "PV-234",
+      "attack": "a fake renderer starts `setsid sleep 47 &` and exits 0; the descendant holds the output pipe",
+      "protection": "the pipe is closed at the limit; the subreaper scan kills own descendants",
+      "negativeControl": "without WaitDelay and the scan the render returns only when the descendant exits",
+      "journey": "J-PV-06"
+    },
+    {
+      "id": "hz-descendant-latexmk",
+      "finding": "B3",
+      "requirement": "PV-125",
+      "attack": "a fake latexmk starts a setsid child that holds the pipe; `build --timeout 10`",
+      "protection": "returns at 10 s plus the kill delay, descendant gone",
+      "negativeControl": "returns after the descendant exits",
+      "journey": "J-PV-15"
+    },
+    {
+      "id": "hz-signal-render",
+      "finding": "M4",
+      "requirement": "PV-234",
+      "attack": "SIGTERM or SIGKILL to aibox-preview render while the renderer runs",
+      "protection": "Pdeathsig and the signal handler stop the tree and remove tmp/<renderId>",
+      "negativeControl": "the renderer keeps running",
+      "journey": "J-PV-06"
+    },
+    {
+      "id": "hz-signal-build-hup",
+      "finding": "M4",
+      "requirement": "PV-125",
+      "attack": "SIGHUP to aibox-tex build",
+      "protection": "the engine tree is stopped",
+      "negativeControl": "the engine keeps running without a limit",
+      "journey": "J-PV-15"
+    },
+    {
+      "id": "hz-watch-fresh-cache",
+      "finding": "M1",
+      "requirement": "PV-236",
+      "attack": "two `aibox-tex watch` started together on a fresh cache",
+      "protection": "EEXIST of mkdir is accepted after Lstat",
+      "negativeControl": "one of them exits 1 without output",
+      "journey": "J-PV-16"
+    },
+    {
+      "id": "hz-build-twice",
+      "finding": "M2",
+      "requirement": "PV-236",
+      "attack": "two builds of one document at once",
+      "protection": "a lock per document; random temporary names",
+      "negativeControl": "one fails because they share and remove .stage",
+      "journey": "J-PV-15"
+    },
+    {
+      "id": "hz-render-parallel",
+      "finding": "M3",
+      "requirement": "PV-233",
+      "attack": "three parallel renders of one file",
+      "protection": "tmp/<renderId> per render and atomic publish",
+      "negativeControl": "28 of 45 renders failed with a shared tmp/<key>",
+      "journey": "J-PV-04"
+    },
+    {
+      "id": "hz-stage-fifo",
+      "finding": "M5",
+      "requirement": "PV-236",
+      "attack": "the stage PDF is a FIFO",
+      "protection": "regular-file check and O_NONBLOCK, O_NOFOLLOW; size cap",
+      "negativeControl": "aibox-tex blocks for ever",
+      "journey": "J-PV-15"
+    },
+    {
+      "id": "hz-link-log-tmp",
+      "finding": "M6",
+      "requirement": "PV-236",
+      "attack": "`<cache_dir>/logs/a.build.log` and `<output_dir>/.a.pdf.tmp` are symbolic links to a file outside the cache",
+      "protection": "exclusive random temporary file and rename",
+      "negativeControl": "the file outside the cache is overwritten",
+      "journey": "J-PV-15"
+    },
+    {
+      "id": "hz-clean-project-env",
+      "finding": "M7",
+      "requirement": "PV-238",
+      "attack": "`clean --project X` with AIBOX_WORKSPACE naming another project",
+      "protection": "the explicit --project wins",
+      "negativeControl": "the project of AIBOX_WORKSPACE is cleaned",
+      "journey": "J-PV-17"
+    },
+    {
+      "id": "hz-check-compose",
+      "finding": "M8",
+      "requirement": "PV-238",
+      "attack": "a Compose file without services, unparsable or missing",
+      "protection": "a finding and no exposure claim",
+      "negativeControl": "a panic or `preview exposure: loopback, read-only`",
+      "journey": "J-PV-17"
+    },
+    {
+      "id": "hz-option-pdflualatex",
+      "finding": "M9",
+      "requirement": "PV-235",
+      "attack": "`-pdflualatex=CMD`, `-pdfxelatex=CMD`, `-deps-out=FILE`, `-out2dir=DIR` in the options",
+      "protection": "allowlist: option_forbidden",
+      "negativeControl": "the denylist of v1 accepted them",
+      "journey": "J-PV-14"
+    },
+    {
+      "id": "hz-png-overflow",
+      "finding": "M10",
+      "requirement": "PV-041",
+      "attack": "a PNG of 0xFFFFFFFF x 0xFFFFFFFF",
+      "protection": "overflow-safe check: pixel_limit",
+      "negativeControl": "int64 overflow passed the check",
+      "journey": "J-PV-04"
+    },
+    {
+      "id": "hz-jpeg-big-app1",
+      "finding": "M10",
+      "requirement": "PV-041",
+      "attack": "a JPEG of 30000x30000 with a 60 KB APP1 before SOF",
+      "protection": "unknown size gives pixel_limit",
+      "negativeControl": "the header was not parsed and the render went on",
+      "journey": "J-PV-04"
+    },
+    {
+      "id": "hz-tiff-unknown",
+      "finding": "M10",
+      "requirement": "PV-041",
+      "attack": "a TIFF (no size reader)",
+      "protection": "unknown size gives pixel_limit",
+      "negativeControl": "the render went on",
+      "journey": "J-PV-04"
+    },
+    {
+      "id": "hz-path-osc52",
+      "finding": "M11",
+      "requirement": "PV-232",
+      "attack": "a file name that holds an OSC 52 sequence, a C1 byte 0x9b and a title sequence",
+      "protection": "text forms are sanitized; JSON is escaped",
+      "negativeControl": "render, tree and the server log wrote the raw bytes",
+      "journey": "J-PV-05"
+    },
+    {
+      "id": "hz-manifest-link-fifo",
+      "finding": "M12",
+      "requirement": "PV-236",
+      "attack": "documents.json as a symbolic link out of the root or a FIFO",
+      "protection": "O_NOFOLLOW, regular file only",
+      "negativeControl": "the link is read, the FIFO blocks the start",
+      "journey": "J-PV-19"
+    },
+    {
+      "id": "hz-yazi-version",
+      "finding": "M13",
+      "requirement": "PV-237",
+      "attack": "`26.9.1-nightly`, `error 26.9.1` before `Version: 25.1.1`, `Version: nightly` before `Ya: 26.9.1`",
+      "protection": "the exact line rule",
+      "negativeControl": "the first x.y.z token anywhere was accepted",
+      "journey": "J-PV-23"
+    },
+    {
+      "id": "hz-build-order",
+      "finding": "m6",
+      "requirement": "PV-122",
+      "attack": "`build b a`",
+      "protection": "builds b, then a",
+      "negativeControl": "definition order",
+      "journey": "J-PV-15"
+    },
+    {
+      "id": "hz-pins-vim-arch",
+      "finding": "SD-6",
+      "requirement": "PV-007",
+      "attack": "a pins file that marks an architecture verified that the run did not check",
+      "protection": "checkedArchitectures",
+      "negativeControl": "`verified` stood for a fixed sentence",
+      "journey": "J-PV-02"
+    }
+  ]
+}

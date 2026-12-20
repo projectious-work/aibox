@@ -1,6 +1,6 @@
-"""Reference model of workspace-preview@v2 (roadmap V1-13).
+"""Reference model of workspace-preview@v3 (roadmap V1-13).
 
-Computes, from spec/workspace-preview/v2/interfaces.json alone, every golden of the fixtures:
+Computes, from spec/workspace-preview/v3/interfaces.json alone, every golden of the fixtures:
 classification and render plans of the format matrix, the sanitizer, the Yazi previewer rows and keymap,
 the clipboard plan, the LaTeX configuration rules, command lines, build results and watch schedules,
 the preview server's request decisions, the Compose exposure findings and the YAML of the recipes.
@@ -837,43 +837,208 @@ def vim_background(I, text):
     return m if m in ("light", "dark") else B["fallback"]
 
 
-# ---------------------------------------------------------------- git safety (B1) and the Yazi version (M13)
-def _cfg_keys(text):
-    """Parse a git config file without evaluating it: returns (keys, ok). A key is `section[.subsection].name`."""
-    keys, section, ok = [], None, True
-    for raw in text.splitlines():
-        line = raw.strip()
-        if not line or line[0] in "#;":
-            continue
-        m = re.fullmatch(r'\[([A-Za-z0-9.-]+)(?:\s+"((?:[^"\\]|\\.)*)")?\]', line)
-        if m:
-            section = (m.group(1).lower(), m.group(2))
-            continue
-        m = re.match(r"([A-Za-z][A-Za-z0-9-]*)\s*(?:=|$)", line)
-        if not m or section is None:
-            ok = False
-            continue
-        sec, sub = section
-        keys.append((sec + ("." + sub if sub is not None else "") + "." + m.group(1).lower(), sec, sub is not None, m.group(1).lower(), line))
-    return keys, ok
+# ---------------------------------------------------------------- git safety (B1, F8, F19)
+def _git_isspace(c):
+    return c in " \t\n\v\f\r"
 
 
-def _allowed_key(I, sec, has_sub, name):
-    pats = I["gitSafety"]["configAllowlist"]["keys"]
-    shape = f"{sec}.<name>.{name}" if has_sub else f"{sec}.{name}"
-    return shape in pats
+def _git_keychar(c):
+    return c.isascii() and (c.isalnum() or c == "-")
+
+
+def parse_git_config(text):
+    """Tokenize a git configuration file the way git's parser (config.c git_parse_source) does, without evaluating it.
+
+    Returns (entries, ok): an entry is (section, subsection or None, name, value or None); section and name are lower
+    case, the subsection is as written (a backslash escapes the next character), a legacy `[a.b]` header keeps its dot in
+    the section. ok is False where git itself would report a syntax error."""
+    s = text.replace("\r\n", "\n")
+    n = len(s)
+    i = 0
+    out = []
+    sec = sub = None
+    have = False
+    comment = False
+    while i < n:
+        c = s[i]
+        i += 1
+        if c == "\n":
+            comment = False
+            continue
+        if comment or _git_isspace(c):
+            continue
+        if c in "#;":
+            comment = True
+            continue
+        if c == "[":
+            name = ""
+            sub = None
+            while True:
+                if i >= n:
+                    return out, False
+                c = s[i]
+                i += 1
+                if c == "]":
+                    break
+                if _git_isspace(c):
+                    # extended form: [base "sub"]
+                    while True:
+                        if c == "\n":
+                            return out, False
+                        if i >= n:
+                            return out, False
+                        c = s[i]
+                        i += 1
+                        if not _git_isspace(c):
+                            break
+                    if c != '"':
+                        return out, False
+                    sb = ""
+                    while True:
+                        if i >= n:
+                            return out, False
+                        c = s[i]
+                        i += 1
+                        if c == "\n":
+                            return out, False
+                        if c == '"':
+                            break
+                        if c == "\\":
+                            if i >= n:
+                                return out, False
+                            c = s[i]
+                            i += 1
+                            if c == "\n":
+                                return out, False
+                        sb += c
+                    if i >= n or s[i] != "]":
+                        return out, False
+                    i += 1
+                    sub = sb
+                    break
+                if not (_git_keychar(c) or c == "."):
+                    return out, False
+                name += c.lower()
+            if not name:
+                return out, False
+            sec, have = name, True
+            continue
+        if not (c.isascii() and c.isalpha()):
+            return out, False
+        if not have:
+            return out, False
+        key = c.lower()
+        while i < n and _git_keychar(s[i]):
+            key += s[i].lower()
+            i += 1
+        while i < n and s[i] in " \t":
+            i += 1
+        if i < n and s[i] != "\n":
+            if s[i] != "=":
+                return out, False
+            i += 1
+            val = ""
+            quote = cm = False
+            space = 0
+            while True:
+                if i >= n:
+                    if quote:
+                        return out, False
+                    break
+                c = s[i]
+                i += 1
+                if c == "\n":
+                    if quote:
+                        return out, False
+                    break
+                if cm:
+                    continue
+                if _git_isspace(c) and not quote:
+                    if val:
+                        space += 1
+                    continue
+                if not quote and c in ";#":
+                    cm = True
+                    continue
+                if space:
+                    val += " " * space
+                    space = 0
+                if c == "\\":
+                    if i >= n:
+                        return out, False
+                    c = s[i]
+                    i += 1
+                    if c == "\n":
+                        continue
+                    if c == "t":
+                        c = "\t"
+                    elif c == "b":
+                        c = "\b"
+                    elif c == "n":
+                        c = "\n"
+                    elif c not in '\\"':
+                        return out, False
+                    val += c
+                    continue
+                if c == '"':
+                    quote = not quote
+                    continue
+                val += c
+            out.append((sec, sub, key, val))
+        else:
+            out.append((sec, sub, key, None))
+    return out, True
+
+
+def _glob(pat, s):
+    return re.fullmatch(re.escape(pat).replace(r"\*", ".*"), s, re.I | re.S) is not None
+
+
+def _allowed_key(I, sec, sub, name):
+    A = I["gitSafety"]["configAllowlist"]
+    shape = f"{sec}.<name>.{name}" if sub is not None else f"{sec}.{name}"
+    if shape in A["keys"]:
+        return True
+    for fam in A["families"]:
+        if fam["section"] != sec:
+            continue
+        if sub is None:
+            pass
+        elif fam["subsection"] != "any":
+            continue
+        if any(_glob(g, name) for g in fam["exceptNames"]):
+            continue
+        if sub is not None and any(_glob(g, sub) for g in fam["exceptSubsections"]):
+            continue
+        return True
+    return False
+
+
+def _bare_false(val):
+    return val is not None and val.lower() in ("false", "no", "off", "0")
 
 
 def git_decide(I, case):
-    """case: fs {path: "dir"|"file"|"link"|"fifo"}, owner "me"|"other", config text, files present; returns the decision."""
+    """case: dir, entries {path: dir|file|link|fifo}, owner (me|other), foreign [paths], files {path: text}, config (legacy: text of <found .git>/config)."""
     G = I["gitSafety"]
-    fs = case.get("entries", {})
-    cwd = case["dir"]
-    # discovery: nearest .git upward
-    d = cwd
+    ents = case.get("entries", {})
+    files = case.get("files", {})
+    foreign = set(case.get("foreign", []))
+    allother = case.get("owner", "me") != "me"
+
+    def etype(p):
+        t = ents.get(p)
+        if t is None and (p == "/" or any(k.startswith(p.rstrip("/") + "/") for k in ents)):
+            return "dir"
+        return t
+
+    def mine(p):
+        return not allother and p not in foreign
+
+    d = case["dir"]
     while True:
-        g = (d.rstrip("/") + "/.git") if d != "/" else "/.git"
-        t = fs.get(g)
+        gp = (d.rstrip("/") + "/.git") if d != "/" else "/.git"
+        t = ents.get(gp)
         if t is not None:
             break
         if d == "/":
@@ -881,39 +1046,92 @@ def git_decide(I, case):
             break
         d = posixpath.dirname(d) or "/"
     if t is None:
-        if all(fs.get(cwd.rstrip("/") + "/" + n) for n in ("HEAD", "objects", "refs")):
+        if all(ents.get(case["dir"].rstrip("/") + "/" + n) for n in ("HEAD", "objects", "refs")):
             return {"decision": "refuse", "reason": "bare_repository"}
         return {"decision": "none", "reason": "not_repository"}
-    if t != "dir":
-        return {"decision": "refuse", "reason": "gitdir_link"}
-    gd = g
-    if fs.get(gd + "/commondir"):
-        return {"decision": "refuse", "reason": "gitdir_link"}
-    if case.get("owner", "me") != "me":
+    wt = posixpath.dirname(gp) or "/"
+
+    def text_of(p):
+        if p in files:
+            return files[p]
+        if p == gp + "/config" and "config" in case:
+            return case["config"]
+        return ""
+
+    def one_line(s):
+        if s.endswith("\n"):
+            s = s[:-1]
+        if "\n" in s or "\x00" in s or not s or len(s) > 4096:
+            return None
+        return s
+
+    def walk(base, rel):
+        p = rel if rel.startswith("/") else posixpath.join(base, rel)
+        cur = "/"
+        for comp in p.split("/"):
+            if comp in ("", "."):
+                continue
+            if comp == "..":
+                cur = posixpath.dirname(cur) or "/"
+                continue
+            cur = cur.rstrip("/") + "/" + comp
+            if etype(cur) != "dir":
+                return None
+        return cur
+
+    link = {"decision": "refuse", "reason": "gitdir_link"}
+    if t == "dir":
+        gd = cd = gp
+        if ents.get(gd + "/commondir"):
+            return link
+        entries_to_own = [wt, gp, gd]
+    elif t == "file":
+        s = one_line(text_of(gp))
+        if s is None or not s.startswith("gitdir: ") or len(text_of(gp).encode()) > 4096:
+            return link
+        gd = walk(wt, s[len("gitdir: "):])
+        if gd is None:
+            return link
+        cd = gd
+        entries_to_own = [wt, gp, gd]
+        if ents.get(gd + "/commondir") == "file":
+            cs = one_line(text_of(gd + "/commondir"))
+            if cs is None:
+                return link
+            cd = walk(gd, cs)
+            if cd is None:
+                return link
+            bs = one_line(text_of(gd + "/gitdir"))
+            if ents.get(gd + "/gitdir") != "file" or bs is None:
+                return link
+            back = posixpath.normpath(bs if bs.startswith("/") else posixpath.join(gd, bs))
+            if back != gp:
+                return link
+            entries_to_own += [cd, gd + "/commondir", gd + "/gitdir"]
+        elif ents.get(gd + "/commondir"):
+            return link
+    else:
+        return link
+    if not all(mine(p) for p in entries_to_own):
         return {"decision": "refuse", "reason": "foreign_owner"}
-    if fs.get(gd + "/config.worktree"):
-        return {"decision": "refuse", "reason": "config_worktree"}
-    ct = fs.get(gd + "/config")
-    if ct != "file":
-        return {"decision": "refuse", "reason": "config_unreadable"}
-    text = case.get("config", "")
-    if len(text.encode()) > 1048576:
-        return {"decision": "refuse", "reason": "config_unreadable"}
-    keys, ok = _cfg_keys(text)
-    if not ok:
-        return {"decision": "refuse", "reason": "config_unreadable"}
-    for full, sec, has_sub, name, line in keys:
-        if not _allowed_key(I, sec, has_sub, name):
-            return {"decision": "refuse", "reason": "repository_config_unsafe", "key": full[:64]}
-        if full == "core.bare" and not re.search(r"=\s*(false|no|off|0)\s*$", line, re.I):
-            return {"decision": "refuse", "reason": "bare_repository"}
-    return {"decision": "run", "argvPrefix": G["argvPrefix"], "workTree": posixpath.dirname(gd) or "/"}
-
-
-def yazi_version(I, output):
-    """First line, in order, that is `Version: x.y.z[ ...]` or `Yazi x.y.z[ ...]`; None otherwise."""
-    for line in output.split("\n"):
-        m = re.fullmatch(r"(?:Version: |Yazi )([0-9]+\.[0-9]+\.[0-9]+)(?: .*)?", line.strip())
-        if m:
-            return m.group(1)
-    return None
+    for fpath, reason, first in ((cd + "/config", "config_unreadable", True), (gd + "/config.worktree", "config_worktree", False)):
+        ty = ents.get(fpath)
+        if ty is None and not first:
+            continue
+        if ty != "file" or not mine(fpath):
+            if ty == "file":
+                return {"decision": "refuse", "reason": "foreign_owner"} if first else {"decision": "refuse", "reason": reason}
+            return {"decision": "refuse", "reason": reason}
+        txt = text_of(fpath)
+        if len(txt.encode()) > 1048576:
+            return {"decision": "refuse", "reason": reason}
+        keys, ok = parse_git_config(txt)
+        if not ok:
+            return {"decision": "refuse", "reason": reason}
+        for sec, sub, name, val in keys:
+            full = sec + ("." + sub if sub is not None else "") + "." + name
+            if not _allowed_key(I, sec, sub, name):
+                return {"decision": "refuse", "reason": "repository_config_unsafe", "key": full[:64]}
+            if sec == "core" and sub is None and name == "bare" and not _bare_false(val):
+                return {"decision": "refuse", "reason": "bare_repository"}
+    return {"decision": "run", "argvPrefix": G["argvPrefix"], "gitDir": gd, "commonDir": cd, "workTree": wt}
