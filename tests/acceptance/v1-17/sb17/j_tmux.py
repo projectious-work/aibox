@@ -280,16 +280,6 @@ def j12(t: T):
             t.eq(now_fp.get(k), v, f"pane {k}: options, title and window name are unchanged (no write to another pane's options)", reqs=["SB-002", "SB-057"])
         t.check(not any("@aibox_attention" in " ".join(a) and tmux_cmd(a) == "set-option" for a in tmux_trace(b)), "the product never sets an attention option", reqs="SB-002")
         check_confined(t, b, "SB-002")
-    from .j_real import background_mark_case, real_session_cases
-    real_session_cases(t)
-    background_mark_case(t)
-    from .j_real import environment_case
-    environment_case(t)
-    from .j_extra import terminal_modes_case
-    terminal_modes_case(t)
-
-
-# ============================================================================================================ J-SB-13
     for remain in ("off", "on"):
         with t.case(f"the sidebar ends with the last other pane of its window (remain-on-exit {remain})"):
             s2 = Sess(t, panes=("claude",), second=False)
@@ -315,6 +305,16 @@ def j12(t: T):
             t.check(bool(gone), "the sidebar ended with the last other pane and the window is gone", reqs="SB-123", actual=win_panes())
             t.check(bool(s2.tm("list-windows", "-t", "main", "-F", "#{window_id}").strip()), "the session is kept alive by its other window", reqs="SB-123")
             s2.kill()
+    from .j_real import background_mark_case, real_session_cases
+    real_session_cases(t)
+    background_mark_case(t)
+    from .j_real import environment_case
+    environment_case(t)
+    from .j_extra import terminal_modes_case
+    terminal_modes_case(t)
+
+
+# ============================================================================================================ J-SB-13
 
 
 @journey("J-SB-13", "offline-tmux", ["SB-020", "SB-021", "SB-022", "SB-023", "SB-052"])

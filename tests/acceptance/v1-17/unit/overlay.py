@@ -78,6 +78,7 @@ def build(root: Path, defect: str = "") -> Path:
     # scripts
     link_tree(REPO / "scripts", top / "scripts", {"build-docs.sh"})
     (top / "scripts/build-docs.sh").write_text("#!/bin/sh\nexit 0\n")
+    (top / "scripts/build-docs.sh").chmod(0o755)
     # features
     f = top / "features/src/workspace/sidebar"
     link_tree(REPO / "features", top / "features", {"src"})

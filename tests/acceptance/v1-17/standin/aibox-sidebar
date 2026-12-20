@@ -384,13 +384,14 @@ def cmd_run(argv):
     signal.signal(signal.SIGTERM, lambda *a: stop.append(1))
     signal.signal(signal.SIGHUP, lambda *a: stop.append(1))
     tty.setcbreak(fd)
-    sel, last, lastok, help_until, nextc, nextret = 0, None, None, 0, 0, 0
+    sel, last, lastok, help_until, nextc, nextret, lastc = 0, None, None, 0, 0, 0, 0
     period = 0.2 if "poll-fast" in BRK else 1.0
     try:
         while not stop:
             t = time.monotonic()
             if t >= nextc:
                 nextc = t + period
+                lastc = t
                 rows, n = collect(win), now()
                 if rows is not None:
                     lastok = n
@@ -433,7 +434,7 @@ def cmd_run(argv):
                     elif k in ("k", "\x1b[A"): sel = max(0, sel - 1)
                     elif k == "q": quit_ = True
                     elif k == "c": subprocess.run([sys.argv[0], "fold", "--window", win], env=E, stdin=subprocess.DEVNULL, capture_output=True)
-                    elif k == "r": nextc = 0
+                    elif k == "r": nextc = min(nextc, lastc + 1.0)  # at most one collection per second (SB-066)
                     elif k == "?": help_until = time.monotonic() + 1.0
                     elif k in ("\r", "\n") and hs:
                         tgt = hs[min(sel, len(hs) - 1)]["paneId"]
