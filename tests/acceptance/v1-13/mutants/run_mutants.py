@@ -71,7 +71,7 @@ MUTANTS = [
         ["J-PV-10"], ["runs no command named by the directory", "opens in the directory"], "B2: `#` -> `##` in the popup directory of edit"),
     ("R-B3-pipes-held-by-descendant", [("internal/procctl/procctl.go", "\tcmd.WaitDelay = lim.Pipes\n", "\tcmd.WaitDelay = 0\n")],
         ["J-PV-06", "J-PV-15"], ["ends within 5 s", "time limit holds", "limit (10 s)"], "B3: the bound on how long a descendant may hold the output pipes"),
-    ("R-B3-descendants-survive", [("internal/procctl/procctl.go", "\to.Leftover = KillDescendants(os.Getpid(), time.Second)\n", "")],
+    ("R-B3-descendants-survive", [("internal/procctl/procctl.go", "\to.Leftover = KillDescendants(os.Getpid(), time.Second)\n", "\t_ = os.Getpid()\n")],
         ["J-PV-06", "J-PV-15"], ["does not survive", "are gone", "die with"], "B3: the kill of descendants that left the process group"),
     ("R-M4-no-parent-death-signal", [("internal/procctl/procctl_linux.go", "func setPdeathsig(a *syscall.SysProcAttr) { a.Pdeathsig = syscall.SIGKILL }", "func setPdeathsig(a *syscall.SysProcAttr) {}")],
         ["J-PV-06"], ["SIGKILL of the render"], "M4: the parent-death signal of every child"),
