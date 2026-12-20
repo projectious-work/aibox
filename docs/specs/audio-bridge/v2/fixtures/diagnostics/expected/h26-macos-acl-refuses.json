@@ -1,0 +1,71 @@
+{
+  "schemaVersion": "aibox.audio-diagnostics/v1",
+  "scope": "host",
+  "route": "tcp",
+  "verdict": "not_ready",
+  "diagnosis": {
+    "class": "acl_refuses_loopback",
+    "cause": "access_denied"
+  },
+  "checks": [
+    {
+      "id": "pactl-present",
+      "status": "pass",
+      "required": true
+    },
+    {
+      "id": "server-running",
+      "status": "pass",
+      "required": true,
+      "detail": {
+        "flavor": "pulseaudio"
+      }
+    },
+    {
+      "id": "tcp-module",
+      "status": "fail",
+      "required": true,
+      "detail": {
+        "cause": "access_denied"
+      }
+    },
+    {
+      "id": "tcp-exposure",
+      "status": "skipped",
+      "required": true,
+      "reason": "prerequisite_failed"
+    },
+    {
+      "id": "tcp-listening",
+      "status": "skipped",
+      "required": true,
+      "reason": "prerequisite_failed"
+    },
+    {
+      "id": "persistence",
+      "status": "warn",
+      "required": false
+    },
+    {
+      "id": "autostart",
+      "status": "warn",
+      "required": false
+    },
+    {
+      "id": "loopback-connect",
+      "status": "skipped",
+      "required": false,
+      "reason": "not_applicable"
+    }
+  ],
+  "summary": {
+    "pass": 2,
+    "warn": 2,
+    "fail": 1,
+    "skipped": 3
+  },
+  "optionalTests": {
+    "play": false,
+    "inputTest": false
+  }
+}

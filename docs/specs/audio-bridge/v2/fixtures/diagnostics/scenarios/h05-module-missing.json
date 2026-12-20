@@ -1,0 +1,43 @@
+{
+  "schemaVersion": "aibox.audio-scenario/v1",
+  "id": "h05-module-missing",
+  "scope": "host",
+  "platform": "linux",
+  "inContainer": false,
+  "flags": {},
+  "env": {},
+  "commands": [
+    "pactl",
+    "ss"
+  ],
+  "files": {
+    "userDefaultPa": ".include /etc/pulse/default.pa\nload-module module-native-protocol-tcp port=4714 listen=172.17.0.1 auth-ip-acl=172.17.0.0/16\n"
+  },
+  "probes": {
+    "pactl info": {
+      "exit": 0,
+      "stdout": "Server String: /run/user/1000/pulse/native\nServer Name: pulseaudio\nServer Version: 17.0\n",
+      "stderr": ""
+    },
+    "pactl list short modules": {
+      "exit": 0,
+      "stdout": "1\tmodule-device-restore\t\n",
+      "stderr": ""
+    },
+    "ss -ltnH": {
+      "exit": 0,
+      "stdout": "LISTEN 0 32 172.17.0.1:4714 0.0.0.0:*\n",
+      "stderr": ""
+    },
+    "pactl info@tcp:127.0.0.1:4714": {
+      "exit": 1,
+      "stdout": "",
+      "stderr": "Connection failure: Connection refused"
+    }
+  },
+  "expected": "diagnostics/expected/h05-module-missing.json",
+  "expectedCalls": [
+    "pactl info",
+    "pactl list short modules"
+  ]
+}
