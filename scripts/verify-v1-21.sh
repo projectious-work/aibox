@@ -8,8 +8,10 @@
 # It runs in localhost/aibox-docs-build:go1.27.0 as the gate user.
 #
 # The V1-21 acceptance suite belongs to the tests track and is called as
-#   tests/acceptance/v1-21/run.sh --aibox BIN --aibox-trtest BIN_TRTEST --evidence DIR
-# where BIN is the release build and BIN_TRTEST is the build with the tag trtest (trust-boundary@v1 testSeams).
+#   tests/acceptance/v1-21/run.sh --aibox BIN --harness HARNESS --trtest BIN_TRTEST --harness-trtest HARNESS_TRTEST
+#     --evidence DIR
+# where BIN and HARNESS are the release builds of aibox and aibox-harness, and the two others are the builds with the tag
+# trtest (trust-boundary@v1 testSeams). Its own controls (unit) run first.
 # The host journeys run separately on a disposable linux/amd64 host.
 # Prerequisites: those of scripts/verify-v1-20.sh; the freeze tags of the four contracts must be in the checkout.
 set -euo pipefail
@@ -79,7 +81,9 @@ for name in aibox aibox-harness; do
 done
 seam_dir="$(mktemp -d "${TMPDIR:-/tmp}/aibox-v1-21-bin.XXXXXX")"
 chmod 755 "$seam_dir"
-CGO_ENABLED=0 go build -trimpath -tags trtest -o "$seam_dir/aibox" ./cmd/aibox
+for name in aibox aibox-harness; do
+  CGO_ENABLED=0 go build -trimpath -tags trtest -o "$seam_dir/$name" "./cmd/$name"
+done
 # The supported target is linux/amd64: build and vet it also where the gate runs on another architecture.
 GOOS=linux GOARCH=amd64 go build ./...
 GOOS=linux GOARCH=amd64 go vet ./...
@@ -117,7 +121,10 @@ git diff --check
 # The V1-21 acceptance suite (tests/acceptance/v1-21).
 [[ -x tests/acceptance/v1-21/run.sh ]] || { printf 'The acceptance suite tests/acceptance/v1-21/run.sh is missing.\n' >&2; exit 1; }
 acceptance_status=ran
-tests/acceptance/v1-21/run.sh --aibox "$evidence_dir/aibox" --aibox-trtest "$seam_dir/aibox" \
+python3 -B -m unittest discover -s tests/acceptance/v1-21/unit -t tests/acceptance/v1-21/unit \
+  > "$evidence_dir/acceptance-controls.txt" 2>&1 || { tail -n 40 "$evidence_dir/acceptance-controls.txt" >&2; exit 1; }
+tests/acceptance/v1-21/run.sh --aibox "$evidence_dir/aibox" --harness "$evidence_dir/aibox-harness" \
+  --trtest "$seam_dir/aibox" --harness-trtest "$seam_dir/aibox-harness" \
   --evidence "$evidence_dir/acceptance" > "$evidence_dir/acceptance.txt"
 rm -rf "$seam_dir"
 
