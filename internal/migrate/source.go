@@ -47,6 +47,10 @@ type SourceFS interface {
 	UID() int
 	// Unreadable reports a file that cannot be read by this user.
 	Unreadable(rel string) bool
+	// SameFile reports that both paths are names of one file; a link that leaves the root is not followed.
+	SameFile(a, b string) bool
+	// Links is the number of names of the file.
+	Links(rel string) uint64
 }
 
 // Facts are the test seams of MG-141 (state root and clock are elsewhere): file kinds, owners, sizes and unreadable files.
@@ -241,6 +245,23 @@ func (s *osSource) UID() int { return s.uid }
 
 func (s *osSource) Unreadable(string) bool { return false }
 
+func (s *osSource) SameFile(a, b string) bool {
+	x, errA := s.root.Stat(a)
+	y, errB := s.root.Stat(b)
+	return errA == nil && errB == nil && os.SameFile(x, y)
+}
+
+func (s *osSource) Links(rel string) uint64 {
+	fi, err := s.root.Lstat(rel)
+	if err != nil {
+		return 0
+	}
+	if st, ok := fi.Sys().(*syscall.Stat_t); ok {
+		return uint64(st.Nlink)
+	}
+	return 0
+}
+
 // ---------------------------------------------------------------- the reader of the plan
 
 // src reads the inputs of one plan and records what it read: a digest per file, or of the structure only for a file
@@ -249,6 +270,8 @@ type src struct {
 	fs       SourceFS
 	findings []Finding
 	sources  map[string]*Obj
+	// localEnv is the env file that the configuration names; it is private whatever its name.
+	localEnv string
 }
 
 func newSrc(fs SourceFS) *src { return &src{fs: fs, sources: map[string]*Obj{}} }
@@ -339,6 +362,10 @@ func (s *src) readOptional(rel, key string) (string, bool) {
 			reason = "foreign owner"
 		}
 		s.add(newFinding("input_not_read", reason, key, "v0:aibox.toml", ""))
+		return "", false
+	}
+	if s.privatePath(rel) {
+		s.add(newFinding("input_not_read", "private file", key, "v0:aibox.toml", ""))
 		return "", false
 	}
 	data, err := s.fs.ReadFile(rel, limitSourceFileBytes)

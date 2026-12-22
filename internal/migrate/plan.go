@@ -524,6 +524,7 @@ func ComputePlan(in PlanInput) (*Plan, *PlanError) {
 		}
 	}
 	// personal overlay: the private env file is referenced, never copied
+	s.localEnv = e.paths["local_env"]
 	localEnv := ""
 	lenv := objOr(objOr(local.M["container"]).M["environment"])
 	if lenv.Len() > 0 {
