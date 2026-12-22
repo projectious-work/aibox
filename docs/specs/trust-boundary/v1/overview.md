@@ -1,6 +1,6 @@
-# Trust boundary: overview (version 1, draft)
+# Trust boundary: overview (version 1)
 
-This file is not normative. The contract is `requirements.md`, `interfaces.json`, `journeys.md`, `schemas/` and `fixtures/`. This version is a **draft** for roadmap phase V1-21, "Harden the two-actor trust boundary". Two review rounds of the trust boundary and two of the four contracts are done; the last one found the contracts ready after text corrections, and this text applies them. Nobody has checked these corrections independently. It is not approved.
+This file is not normative. The contract is `requirements.md`, `interfaces.json`, `journeys.md`, `schemas/` and `fixtures/`. This version is **frozen** (2026-12-22) for roadmap phase V1-21, "Harden the two-actor trust boundary"; see Approval.
 
 ## Goal
 
@@ -52,7 +52,7 @@ Delegated decisions, not answers of the owner; the owner may veto them.
 
 ## Additions of this revision beyond the review text
 
-For the integration owner to check.
+Checked by the integration owner.
 
 | Addition | Reason |
 |---|---|
@@ -88,13 +88,13 @@ Given on 2026-12-22.
 
 **D9.** The confirmation exists because the agent in the container can edit `devcontainer.json`. With the native tool the person who starts it chose to do so; through aibox an operator agent may start it, and nobody would see that the command changed. No snapshot of host-executed code is built: it could not cover code that a hook loads itself.
 
-Roadmap wording for the V1-21 `summary`, to be applied with the freeze:
+Roadmap wording for the V1-21 `summary`, applied with the freeze:
 
 > Prove in-container denial of host authority, untrusted project-input review, exact deletion scope, secret redaction, race safety and security-reporting paths. Host-executed hooks run after an approval that shows the command and is bound to the exact input digest. The operator policy is not extended in this phase.
 
 ## Frozen contracts and product chapters that change
 
-Nothing frozen is drafted here. Three new versions are needed: **`credential-transfer@v3`**, **`environment-lifecycle@v3`** and **`operator-interface@v6`**. Each is a full copy of its `v2` with a `CHANGES.md`, `basis = ["architecture@v1"]` and, for the roadmap, `V1-21` added. `credential-transfer@v3` comes first, because LC-073 names it. Names in `code` below refer to `interfaces.json` of this specification.
+No frozen version is changed. Three new versions carry the changes: **`credential-transfer@v3`**, **`environment-lifecycle@v3`** and **`operator-interface@v6`**. Each is a full copy of its `v2` with a `CHANGES.md`, `basis = ["architecture@v1"]` and, for the roadmap, `V1-21` added. `credential-transfer@v3` comes first, because LC-073 names it. Names in `code` below refer to `interfaces.json` of this specification.
 
 ### `credential-transfer@v3`
 
@@ -203,7 +203,14 @@ The owner decided the substance on 2026-12-22 (answers Q3 and Q8); the wording i
 
 Not here: platforms beyond `linux/amd64` with Docker (V1-22); supply-chain signing and scanning (release phases); a separate operating system account for the operator; network isolation of containers.
 
-## Still to do before freeze
+## Approval
+
+- Frozen 2026-12-22 by the integration owner under the owner's delegated approval of 2026-12-04; the owner may veto. Frozen together with `credential-transfer@v3`, `environment-lifecycle@v3` and `operator-interface@v6`.
+- Independent reviews v121-spec-r1 and r2 (trust boundary) and v121-contracts-r1 and r2 (all four versions): the last one found them ready after listed text corrections; the integration owner checked those corrections.
+- Not run: no implementation exists, no attack case has run, and nothing was run on a real engine or against a real registry.
+- The owner decided on 2026-12-22 that host hooks are not refused and that the operator policy stays as it is. The confirmation of a hook and all other decisions are those of the integration owner.
+
+## Open at the freeze
 
 - Nobody has run an attack case; no implementation and no fake engine run these states yet.
 - Nothing was run on a real engine or against a real registry (fact F-9 and the Compose side of F-1).

@@ -1,4 +1,4 @@
-# Trust boundary: journeys (version 1, draft)
+# Trust boundary: journeys (version 1)
 
 **Offline** journeys run with the fake engine and fake Dev Container CLI of `environment-lifecycle@v3`, without network. **Host** journeys run on a disposable `linux/amd64` host with Docker and the pinned Dev Container CLI, and record only what `schemas/host-evidence.schema.json` allows. J-TR-13 is retired (its premises are now the facts of `interfaces.json`).
 

@@ -328,7 +328,7 @@ Solution path:
 
 > I as a platform operator would like to review the exact project inputs, host hooks, mounts and runtime context before authorizing a build, so that repository content cannot silently acquire host access.
 
-Acceptance outcome: aibox performs a build only after operator policy permits the canonical root, runtime context, build operation, executable provenance and digest of the declared control inputs. Changed declared inputs, ambiguous identity or unapproved mount risk stop it before effects; `build` runs no host hook; the digest is not a claim to cover arbitrary build-context or shell dependencies.
+Acceptance outcome: aibox performs a build only after the person in the CLI, or the operator policy over MCP, permits the canonical root, runtime context, build operation, executable provenance and digest of the declared control inputs. Changed declared inputs, ambiguous identity or unapproved mount risk stop it before effects; `build` runs no host hook; the digest is not a claim to cover arbitrary build-context or shell dependencies.
 
 Solution path:
 

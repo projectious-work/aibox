@@ -2,8 +2,7 @@
 
 This file is not normative. The contract is `requirements.md`,
 `interfaces.json`, `journeys.md`, the schemas and the fixtures. This version is
-a **draft** for roadmap phase V1-21. It is not reviewed, not approved and not
-frozen.
+**frozen** (2026-12-22) for roadmap phase V1-21; see Approval.
 
 ## Version 3
 
@@ -290,8 +289,13 @@ Items the owner decision does not settle are in "Remaining open points".
 
 ## Approval
 
-Version 3 is not reviewed and not approved. What follows is the record of the
-earlier versions.
+Version 3:
+
+- Frozen 2026-12-22 by the integration owner under the owner's delegated approval of 2026-12-04; the owner may veto. Frozen together with `trust-boundary@v1`, `environment-lifecycle@v3` and `operator-interface@v6`.
+- Independent reviews v121-spec-r1 and r2 (trust boundary) and v121-contracts-r1 and r2 (all four versions): the last one found them ready after listed text corrections; the integration owner checked those corrections.
+- Not run: no implementation exists, no attack case has run, and nothing was run on a real engine or against a real registry.
+
+What follows is the record of the earlier versions.
 
 - Independent review by `sage` (`claude-opus-5-5`, Anthropic), two rounds:
   round 1 on `aeaad586` (freeze after fixes, 14 blocking), round 2 on

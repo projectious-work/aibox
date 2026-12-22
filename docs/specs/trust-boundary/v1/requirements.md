@@ -1,4 +1,4 @@
-# Trust boundary: requirements (version 1, draft)
+# Trust boundary: requirements (version 1)
 
 Normative. Requirements use *EARS* patterns. "aibox" means the v1 Go executable (CLI and `mcp serve`) and, where named, `aibox-harness`. "The agent" is the AI or other process in the workspace container. "The root" is the canonical project root. A "member" is a container of the environment (LC-006, LC-337). Names in `code` refer to `interfaces.json`. IDs are never reused; TR-031 to TR-034 and TR-061 are retired. A *delegated call* is a run of the pinned CLI; `delegatedCall` in a record means a delegated `build` or `up`.
 

@@ -2,7 +2,7 @@
 
 Version 6 is `operator-interface@v5` plus the changes that `trust-boundary@v1`
 lists under `operator-interface@v6`, for roadmap phase V1-21. It supersedes v5
-in full. It is a draft. Requirement and journey IDs are stable; none is new or
+in full. Requirement and journey IDs are stable; none is new or
 retired.
 
 ## Changes
@@ -41,7 +41,7 @@ retired.
   `schemas/protocol-transcript.schema.json`, `schemas/registry.schema.json`,
   `schemas/store-source.schema.json`, `schemas/template-index.schema.json`.
 
-`FREEZE.sha256` of v5 is not part of this draft. Every other file is
+`FREEZE.sha256` of v5 is not copied. Every other file is
 byte-identical to v5.
 
 ## Test impact

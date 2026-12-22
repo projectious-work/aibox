@@ -1,6 +1,6 @@
 {
   "catalogVersion": "aibox.trust-boundary/v1",
-  "status": "draft",
+  "status": "frozen",
   "precedence": "This file prevails over requirements.md, journeys.md and fixtures. It states only additions and changes; everything else is as in environment-lifecycle@v3, credential-transfer@v3, operator-interface@v6 and harness-state@v2.",
   "claims": {
     "holds": "A process in a workspace that aibox built and started from a definition it accepted gets no host lifecycle authority and no host credential through aibox, and cannot widen the operator policy.",

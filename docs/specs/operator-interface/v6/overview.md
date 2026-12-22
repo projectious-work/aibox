@@ -1,6 +1,6 @@
 # Operator interface: overview (version 6)
 
-Version 6 is a **draft** for roadmap phase V1-21. It is not reviewed, not approved and not frozen. It is version 5 plus the changes that `trust-boundary@v1` lists under `operator-interface@v6`; see `CHANGES.md` and `## Version 6`. The text below that is that of earlier versions and is kept for the parts that did not change. Where it says that host hooks stay refused (Q9, D11), version 6 replaces it.
+Version 6 is **frozen** (2026-12-22) for roadmap phase V1-21; see Approval (version 6). It is version 5 plus the changes that `trust-boundary@v1` lists under `operator-interface@v6`; see `CHANGES.md` and `## Version 6`. The text below that is that of earlier versions and is kept for the parts that did not change. Where it says that host hooks stay refused (Q9, D11), version 6 replaces it.
 
 ## Version 6
 
@@ -14,7 +14,6 @@ Version 6 is a **draft** for roadmap phase V1-21. It is not reviewed, not approv
 
 Open points:
 
-- `environment-lifecycle@v3` is drafted separately and was not read for this version. It and `credential-transfer@v3` freeze before this version.
 - `store.shipped.schemas.operator-policy` names the file of `environment-lifecycle@v3`, which differs from that of version 2 in `$id` and title only.
 - The new result schema is not a shipped schema resource.
 - J-OI-26 needs a fake engine scenario with a hook; it belongs to `environment-lifecycle@v3`.
@@ -160,7 +159,9 @@ Version 2 carries out owner question Q14 (A): the local context gains `refresh_w
 
 ## Approval (version 6)
 
-None. Version 6 is a draft.
+- Frozen 2026-12-22 by the integration owner under the owner's delegated approval of 2026-12-04; the owner may veto. Frozen together with `trust-boundary@v1`, `credential-transfer@v3` and `environment-lifecycle@v3`.
+- Independent reviews v121-spec-r1 and r2 (trust boundary) and v121-contracts-r1 and r2 (all four versions): the last one found them ready after listed text corrections; the integration owner checked those corrections.
+- Not run: no implementation exists, no attack case has run, and nothing was run on a real engine or against a real registry.
 
 ## Approval (version 5)
 

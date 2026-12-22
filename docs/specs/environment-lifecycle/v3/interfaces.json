@@ -1,6 +1,6 @@
 {
   "catalogVersion": "environment-lifecycle@v3",
-  "status": "draft",
+  "status": "frozen",
   "precedence": "The schemas under schemas/ prevail over this file; this file prevails over requirements.md, journeys.md and fixtures; overview.md is not normative; the chapters and TR- identifiers cited in requirements.md are provenance only. A divergence is a defect fixed in a new version of this specification.",
   "baseline": {
     "frozen": [
@@ -15,7 +15,7 @@
       "settings-and-logging@v1": "Settings keys, layers, log schema, redaction and exit codes of settings failures are used unchanged. This version adds commands, events and the N-b decision (LC-205); it adds no settings key.",
       "native-starters@v1": "The pinned Dev Container CLI version, the starters and the examples are used unchanged.",
       "harness-state@v1": "Kept on purpose: harness-state@v2 supersedes it without changing what is used here. Used for `attach --harness` only: the identities, `binaryPath` values and the alias `openai` of `harnesses` and `identityAliases` (HS-024, HS-070, `binDirRule`); nothing of it is redefined here.",
-      "credential-transfer@v3": "The classifier of inspection.credentialDelivery is used unchanged for approval (LC-073 to LC-076). Lifecycle delivers no credential (LC-280). For Compose the same kinds are applied to the services of the Compose files by the mapping of `compose.classification`; `inspect_workspace` and its result are not redefined here, and a sibling spec (harness-state@v1) may extend that result further. The classifier reports `host_hook` for initializeCommand; this version runs it only after approval (LC-075). Version 3 of this specification uses credential-transfer@v3, which adds `build.cacheFrom`, the limited `build.options` flags and the `runArgs` namespace, variable and restart rules (LC-073); it is drafted beside this version and freezes first."
+      "credential-transfer@v3": "The classifier of inspection.credentialDelivery is used unchanged for approval (LC-073 to LC-076). Lifecycle delivers no credential (LC-280). For Compose the same kinds are applied to the services of the Compose files by the mapping of `compose.classification`; `inspect_workspace` and its result are not redefined here, and a sibling spec (harness-state@v1) may extend that result further. The classifier reports `host_hook` for initializeCommand; this version runs it only after approval (LC-075). Version 3 of this specification uses credential-transfer@v3, which adds `build.cacheFrom`, the limited `build.options` flags and the `runArgs` namespace, variable and restart rules (LC-073); the two are frozen together."
     }
   },
   "operations": [

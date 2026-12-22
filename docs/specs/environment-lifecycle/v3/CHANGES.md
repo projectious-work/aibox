@@ -1,6 +1,6 @@
 # environment-lifecycle@v3: changes from v2
 
-Draft for roadmap phase V1-21. It is a complete copy of the frozen `environment-lifecycle@v2` with the changes that `trust-boundary@v1` lists under `environment-lifecycle@v3`. Requirement and journey IDs are stable; none is retired or reused. The wire formats keep their names. The operation record gains three optional members. `SPEC.toml` records no decision.
+Version 3 is for roadmap phase V1-21. It is a complete copy of the frozen `environment-lifecycle@v2` with the changes that `trust-boundary@v1` lists under `environment-lifecycle@v3`. Requirement and journey IDs are stable; none is retired or reused. The wire formats keep their names. The operation record gains three optional members. `SPEC.toml` records no decision.
 
 ## Beyond the list in trust-boundary@v1
 
@@ -106,14 +106,14 @@ cannot unpause (LC-372) and the narrower rule for hexadecimal network names
 
 Outside this directory: `scripts/spec/spec_paths.py` (`ENVIRONMENT_LIFECYCLE_V3`; `ENVIRONMENT_LIFECYCLE` stays version 2) and `scripts/spec/validate-contracts.py` (checks version 2 and version 3).
 
-Removed compared with v2: `FREEZE.sha256` (a draft carries no freeze record).
+`FREEZE.sha256` of v2 is not copied; version 3 has its own.
 
 Changed:
 
 | File | Change |
 |---|---|
 | `CHANGES.md` | replaced by this list |
-| `SPEC.toml` | version, kind, basis, roadmap, status draft |
+| `SPEC.toml` | version, kind, basis, roadmap, header |
 | `fixtures/INDEX.json` | inventory |
 | `fixtures/definitions/compose-build-keys/.devcontainer/compose.yaml` | `cache_from` is now an image reference |
 | `fixtures/definitions/compose-host-hook/.devcontainer/devcontainer.json` | comment lines |
@@ -134,7 +134,7 @@ Changed:
 | `fixtures/scenarios/s14-timeout-before-effect.json` | call lists |
 | `interfaces.json` | argument vectors, runtime calls, the new catalogs (`metadata`, `buildSources`, `variables`, `expectedMounts`, `forbiddenRuntime`, `protectedPaths`, `sequences`, `failures`, `nextStep`, `hostHook`, `pausedHint`, `textRules`, `compatibility`), fakes |
 | `journeys.md` | journeys listed above |
-| `overview.md` | version 3, draft |
+| `overview.md` | version 3 |
 | `requirements.md` | rows listed above; the section Trust boundary (LC-360 to LC-378); Security and data |
 | `schemas/fake-scenario.schema.json` | `$id`; engine properties, `readConfiguration`, project changes, fault count, created container |
 | `schemas/host-evidence.schema.json` | `$id`, version constant, J-LC-53 |

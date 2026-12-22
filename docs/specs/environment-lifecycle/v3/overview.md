@@ -2,8 +2,7 @@
 
 This file is not normative. The contract is `requirements.md`,
 `interfaces.json`, `journeys.md`, `schemas/` and `fixtures/`. This version is a
-**draft** for roadmap phase V1-21 (trust boundary). It is not reviewed, not
-approved and not frozen. The frozen version is `environment-lifecycle@v2`.
+**frozen** (2026-12-22) for roadmap phase V1-21 (trust boundary).
 
 ## Version 3
 
@@ -20,9 +19,15 @@ A complete copy of v2 with the changes for the two-actor trust boundary that
 - a changed input is confirmed again; build options, `runArgs` and variables are
   limited.
 
-The classifier is `credential-transfer@v3`, drafted beside this version. `SPEC.toml`
+The classifier is `credential-transfer@v3`, frozen together with this version. `SPEC.toml`
 records no decision; the texts below that name decisions and
 questions of the owner are those of v1 and v2.
+
+### Approval of version 3
+
+- Frozen 2026-12-22 by the integration owner under the owner's delegated approval of 2026-12-04; the owner may veto. Frozen together with `trust-boundary@v1`, `credential-transfer@v3` and `operator-interface@v6`.
+- Independent reviews v121-spec-r1 and r2 (trust boundary) and v121-contracts-r1 and r2 (all four versions): the last one found them ready after listed text corrections; the integration owner checked those corrections.
+- Not run: no implementation exists, no attack case has run, and nothing was run on a real engine or against a real registry.
 
 ## Version 2
 

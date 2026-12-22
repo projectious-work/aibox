@@ -2,7 +2,7 @@
 
 Version 3 is `credential-transfer@v2` plus the changes that `trust-boundary@v1`
 lists under `credential-transfer@v3`, for roadmap phase V1-21. It supersedes v2
-in full. It is a draft.
+in full.
 
 ## Requirements
 
@@ -62,7 +62,7 @@ final `--env` moved to a later pointer because new elements stand before it.
 - `fixtures/classification/expected.json`
 - `fixtures/classification/wrong-types.json`
 
-`FREEZE.sha256` of v2 is not part of this draft. Every other file is
+`FREEZE.sha256` of v2 is not copied. Every other file is
 byte-identical to v2.
 
 ## Rationale

@@ -1,6 +1,6 @@
 {
   "catalogVersion": "credential-transfer@v3",
-  "status": "draft",
+  "status": "frozen",
   "modes": {
     "no-secret": {
       "title": "Credential-free start",

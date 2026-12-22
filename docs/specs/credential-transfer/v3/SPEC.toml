@@ -1,11 +1,11 @@
-# Draft for roadmap phase V1-21: version 2 plus the classifier changes that trust-boundary@v1 lists under credential-transfer@v3
-# (TR-022, TR-023). Complete copy of version 2 with the changes listed in CHANGES.md; version 2 stays frozen. Not reviewed, not approved.
+# Frozen 2026-12-22 by the integration owner under the owner's delegated approval of 2026-12-04; the owner may veto.
+# Independent reviews v121-spec-r1 and r2 (trust boundary) and v121-contracts-r1 and r2 (all four versions). Version 2 plus the changes that trust-boundary@v1 lists under credential-transfer@v3; see CHANGES.md. Version 2 stays frozen and unchanged.
 slug = "credential-transfer"
 kind = "feature"
 version = 3
 supersedes = "credential-transfer@v2"
 basis = ["architecture@v1"]
-status = "draft"
+status = "frozen"
 roadmap = ["V1-21"]
 issues = []
 decisions = []
