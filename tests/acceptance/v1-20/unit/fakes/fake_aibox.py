@@ -148,16 +148,21 @@ def stopped_rollback(faults, doc, state, planid, request):
     recs = R.segment(R.read_journal(state / "migrations" / planid / "journal.jsonl")[0])
     if "stopped_rollback_says_unchanged" in faults:
         doc["error"]["message"] = "A path is no longer a regular file; nothing was changed."
+    effects = []
     if "stopped_rollback_silent" not in faults:
         done = list(dict.fromkeys(r["path"] for r in recs if r["event"] in ("rb_moved", "rb_restored")))
         doc["changedResources"] = done
-        doc["completedEffects"] = [{"resource": p, "action": "rollback", "status": "confirmed"} for p in done]
+        effects = [{"resource": p, "action": "restore", "status": "confirmed"} for p in done]
         doc["evidence"] = ["planId " + planid] + ["rolled-back " + r["folder"] for r in recs if r["event"] == "rollback_begin"][-1:]
         doc["evidence"] += ["kept planned %s %s" % (r["path"], r["to"]) for r in recs if r["event"] == "rb_kept"]
+        if "stopped_rollback_no_completed_lines" not in faults:
+            doc["evidence"] += ["completed restore " + p for p in done]
+        if "stopped_rollback_effect_lists" in faults:
+            doc["completedEffects"], doc["unknownEffects"] = effects, []
     if "stopped_rollback_record_empty" in faults:
         put_record(state, request, "rollback", "refused")
     else:
-        put_record(state, request, "rollback", "refused", doc.get("completedEffects") or [], doc)
+        put_record(state, request, "rollback", "refused", effects, doc)
 
 
 def rejected_call(faults, doc, state):

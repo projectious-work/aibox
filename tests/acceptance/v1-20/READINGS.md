@@ -37,6 +37,7 @@ the frozen specification.
 | AM-28 | MG-111 (round 1, minor 6) | the code where the operation record cannot be written | `io_error` (decision of the integration owner); shown with a regular file where the record directory belongs, because the gate runs as root and a mode does not stop it |
 | AM-29 | MG-065, MG-130 | a decisions file that is a symbolic link | not followed: `decisions_invalid` or `invalid_input` |
 | AM-30 | MG-130, MG-082 (round 1, minor 8) | a CLI operator policy inside the project | its runtime is never started; whether the apply then ends with a refusal or uses another source is not asserted |
+| AM-31 | MG-100, MG-113 (round 1, F5) | where a rollback that stops midway lists its completed effects | in `changedResources`, in `completed <action> <path>` evidence lines and in the operation record. Not in `completedEffects` of the result: operation-core@v1 OPC-012 allows that field only with the outcome `partial`, and the frozen scenario asks for `refused` |
 
 ## Not shown from outside
 

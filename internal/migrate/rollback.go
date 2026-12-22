@@ -267,7 +267,6 @@ func (r *Run) Rollback() (*RollbackOutcome, error) {
 				return nil, err
 			}
 			r.restored(o.Path)
-			r.restored(o.Path)
 			before := ""
 			if o.Before != nil {
 				before = *o.Before

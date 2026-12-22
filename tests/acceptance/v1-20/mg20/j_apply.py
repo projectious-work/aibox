@@ -438,8 +438,9 @@ def j26_stop(t):
         env = rb.env or {}
         named = env.get("changedResources") or []
         t.check(all(p in named for p in changed), "changedResources names every changed file", reqs=["MG-100", "MG-113"], expected=changed, actual=named)
-        done = [e.get("resource") for e in env.get("completedEffects") or []]
-        t.check(all(p in done for p in changed), "completedEffects of the result lists every changed file", reqs="MG-113", expected=changed, actual=done)
+        t.check("completedEffects" not in env and "unknownEffects" not in env, "a refused result carries no effect lists (OPC-012)", reqs="MG-113", actual=sorted(env))
+        done = [e.split(" ", 2)[2] for e in rb.evidence if re.match(r"completed \S+ \S", e)]
+        t.check(all(p in done for p in changed), "the result names every changed file as completed", reqs="MG-113", expected=changed, actual=rb.evidence)
         folders = [e.split(" ", 1)[1] for e in rb.evidence if e.startswith("rolled-back ")]
         t.check(len(folders) == 1 and all(k.startswith(folders[0] + "/") for k in kept), "the result names the folder rolled-back/<time>", reqs="MG-100", actual=rb.evidence)
         lines = [e for e in rb.evidence if e.startswith("kept ")]
