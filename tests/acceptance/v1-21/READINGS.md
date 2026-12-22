@@ -16,3 +16,5 @@ Where the specification is open, the suite takes the reading that refuses more.
 | R10 | `pause` and `unpause` in a refusal | Allowed for `unsupported_state`, `input_changed` and `sensitive_request_refused` (TR-040). |
 | R11 | A Compose file of a case | Written as JSON (valid YAML); the fake reads only JSON to create members. |
 | R12 | J-LC-48 step 6 allows both `ambiguous_environment` and the native stop command for an unlisted sidecar. | Either, without effect. |
+| R13 | The scenario goldens list only the home volume in `retainedData`, also where the fake creates the container. | In `scenarios-*` a created container has no default workspace bind, as the goldens describe. |
+| R14 | `up --yes` without `--expected-input-digest` | A usage error (`interfaces.json` `cli.yes`), not `not_authorized`. |
