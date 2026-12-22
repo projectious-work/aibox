@@ -10,6 +10,7 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"strings"
 	"syscall"
 	"time"
@@ -337,15 +338,30 @@ func (s *Service) free(root string) int64 {
 	return b
 }
 
-func refusedResult(s *Service, meta Meta, op contract.Operation, x *refusedErr, doc *Obj) contract.Result {
+// withEffects lists what a run did before it stopped: the outcome stays what it is, and nothing that changed is left out
+// (verification F5). A result carries the effect lists only where it is partial (OPC-012), so they are evidence lines
+// here and members of the operation record.
+func withEffects(res contract.Result, run *Run) contract.Result {
+	for _, c := range run.completed {
+		res.ChangedResources = append(res.ChangedResources, c.Resource)
+		res.Evidence = append(res.Evidence, "completed "+c.Action+" "+c.Resource)
+	}
+	return res
+}
+
+func refusedResult(s *Service, meta Meta, op contract.Operation, x *refusedErr, doc *Obj, run *Run) contract.Result {
+	message := x.message
+	if n := len(run.completed); n > 0 && op == contract.MigrateRollback {
+		message = fmt.Sprintf("%s %d file(s) are already rolled back.", message, n)
+	}
 	if x.code == "postcondition_failed" { // a staged definition did not validate, or a kept copy differs: nothing activated
-		return s.envelope(meta, op, contract.Failed, doc, envelopeOpts{err: errorOf("postcondition_failed", "internal", x.message, "manual_recovery", false), conflicts: x.findings, setConflict: true})
+		return withEffects(s.envelope(meta, op, contract.Failed, doc, envelopeOpts{err: errorOf("postcondition_failed", "internal", message, "manual_recovery", false), conflicts: x.findings, setConflict: true}), run)
 	}
 	cat := "incompatible"
 	if x.code == "recovery_required" {
 		cat = "partial_failure"
 	}
-	return s.envelope(meta, op, contract.Refused, doc, envelopeOpts{err: errorOf(x.code, cat, x.message, x.next, false), conflicts: x.findings, setConflict: true})
+	return withEffects(s.envelope(meta, op, contract.Refused, doc, envelopeOpts{err: errorOf(x.code, cat, message, x.next, false), conflicts: x.findings, setConflict: true}), run)
 }
 
 func ioFailure(s *Service, meta Meta, op contract.Operation, err error, run *Run, doc *Obj) contract.Result {
@@ -583,10 +599,15 @@ func (s *Service) applyLocked(ctx context.Context, req ApplyRequest, root string
 		}
 		return s.envelope(meta, op, outcome, doc, envelopeOpts{activated: true, changed: changed, evidence: []string{"planId " + docString(doc, "planId")}}), nil, nil
 	case errors.As(err, &stopped):
-		return s.envelope(meta, op, contract.Refused, doc, envelopeOpts{err: errorOf("migration_conflict", "incompatible", "A file differs from the plan; nothing was overwritten. Resume after you restore it, or roll back.", "inspect_operation", false),
-			conflicts: []Finding{newFinding("changed_during_apply", "differs from the plan", stopped.path, "dest:"+stopped.path, "")}, setConflict: true}), nil, nil
+		message := "A file differs from the plan; nothing was overwritten. Resume after you restore it, or roll back."
+		if n := len(run.completed); n > 0 {
+			message = fmt.Sprintf("A file differs from the plan and was not overwritten; %d file(s) are already migrated. Resume after you restore it, or roll back.", n)
+		}
+		res := s.envelope(meta, op, contract.Refused, doc, envelopeOpts{err: errorOf("migration_conflict", "incompatible", message, "inspect_operation", false),
+			conflicts: []Finding{newFinding("changed_during_apply", "differs from the plan", stopped.path, "dest:"+stopped.path, "")}, setConflict: true})
+		return withEffects(res, run), run.completed, run.unknown
 	case errors.As(err, &refused):
-		return refusedResult(s, meta, op, refused, doc), nil, nil
+		return refusedResult(s, meta, op, refused, doc, run), run.completed, run.unknown
 	case IsCrash(err):
 		panic(crashPanic{})
 	}
@@ -676,16 +697,21 @@ func (s *Service) rollbackLocked(ctx context.Context, req RollbackRequest, root 
 			return s.envelope(meta, op, contract.NoChange, doc, envelopeOpts{}), nil, nil
 		}
 		var infos []Finding
-		ev := []string{"planId " + docString(doc, "planId"), "rolled-back " + out.Folder}
 		var changed []string
 		for _, k := range out.Kept {
 			infos = append(infos, newFinding("kept_in_rolled_back", k.State, k.Path, "plan", ""))
-			ev = append(ev, fmt.Sprintf("kept %s %s %s", k.State, k.Path, k.To))
 			changed = append(changed, k.Path)
 		}
-		return s.envelope(meta, op, contract.Succeeded, doc, envelopeOpts{conflicts: infos, setConflict: true, evidence: ev, changed: changed}), nil, nil
+		for _, c := range run.completed { // a restored file that was not there to keep
+			if !slices.Contains(changed, c.Resource) {
+				changed = append(changed, c.Resource)
+			}
+		}
+		return s.envelope(meta, op, contract.Succeeded, doc, envelopeOpts{conflicts: infos, setConflict: true, evidence: run.keptEvidence(), changed: changed}), nil, nil
 	case errors.As(err, &refused):
-		return refusedResult(s, meta, op, refused, doc), nil, nil
+		res := refusedResult(s, meta, op, refused, doc, run)
+		res.Evidence = append(res.Evidence, run.keptEvidence()...)
+		return res, run.completed, run.unknown
 	case IsCrash(err):
 		panic(crashPanic{})
 	}

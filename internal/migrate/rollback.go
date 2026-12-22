@@ -71,13 +71,17 @@ func (r *Run) verifyBackups() []string {
 
 // restored records a project path that the rollback changed, once, so that an interrupted rollback reports partial with the
 // confirmed effects (MG-090).
-func (r *Run) restored(path string) {
-	for _, e := range r.completed {
+func (r *Run) restored(path string) { r.undone(path, "restore") }
+
+// undone records what the rollback did to a path, once per path; the later step names it.
+func (r *Run) undone(path, action string) {
+	for i, e := range r.completed {
 		if e.Resource == path {
+			r.completed[i].Action = action
 			return
 		}
 	}
-	r.completed = append(r.completed, contract.Effect{Resource: path, Action: "restore", Status: "confirmed"})
+	r.completed = append(r.completed, contract.Effect{Resource: path, Action: action, Status: "confirmed"})
 }
 
 func (r *Run) folderName() (string, error) {
@@ -219,7 +223,11 @@ func (r *Run) Rollback() (*RollbackOutcome, error) {
 			if err := r.proj.Remove(o.Path); err != nil {
 				return nil, err
 			}
-			r.restored(o.Path)
+			if o.Action == "replace" {
+				r.undone(o.Path, "move_away") // not restored yet
+			} else {
+				r.restored(o.Path)
+			}
 			if err := r.jappend("rb_moved", "path", o.Path); err != nil {
 				return nil, err
 			}
@@ -259,6 +267,7 @@ func (r *Run) Rollback() (*RollbackOutcome, error) {
 				return nil, err
 			}
 			r.restored(o.Path)
+			r.restored(o.Path)
 			before := ""
 			if o.Before != nil {
 				before = *o.Before
@@ -271,21 +280,39 @@ func (r *Run) Rollback() (*RollbackOutcome, error) {
 	if err := r.jappend("rollback_done"); err != nil {
 		return nil, err
 	}
+	return &RollbackOutcome{Outcome: "succeeded", Folder: folder, Kept: r.keptFiles()}, nil
+}
+
+// keptFiles lists the files that the journal records as kept in the rolled-back folder.
+func (r *Run) keptFiles() (kept []KeptFile) {
 	planned := map[string]string{}
 	for _, o := range r.outs {
 		planned[o.Path] = o.SHA256
 	}
-	out := &RollbackOutcome{Outcome: "succeeded", Folder: folder}
 	for _, rec := range segmentOf(r.all) {
 		if event(rec) == "rb_kept" {
 			state := "edited"
 			if strOf(rec, "sha256") == planned[strOf(rec, "path")] {
 				state = "planned"
 			}
-			out.Kept = append(out.Kept, KeptFile{strOf(rec, "path"), strOf(rec, "to"), state})
+			kept = append(kept, KeptFile{strOf(rec, "path"), strOf(rec, "to"), state})
 		}
 	}
-	return out, nil
+	return kept
+}
+
+// keptEvidence names the rolled-back folder and every kept file.
+func (r *Run) keptEvidence() (ev []string) {
+	kept := r.keptFiles()
+	for _, rec := range segmentOf(r.all) {
+		if event(rec) == "rollback_begin" {
+			ev = []string{"planId " + r.planID, "rolled-back " + strOf(rec, "folder")}
+		}
+	}
+	for _, k := range kept {
+		ev = append(ev, fmt.Sprintf("kept %s %s %s", k.State, k.Path, k.To))
+	}
+	return ev
 }
 
 // changedInRollback stops a rollback where a path no longer holds what it last saw: the user's content stays in place,
