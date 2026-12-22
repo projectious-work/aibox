@@ -27,14 +27,14 @@ Over MCP a mutating call needs one grant in the policy file that matches, at the
 
 ## Host hooks
 
-`initializeCommand` runs on your computer, outside the container, with your rights. Before the first start of a definition that holds one, and after each change of its input, `up` needs a confirmation that shows the command, the files it names and the sentence that it runs with your rights. At a terminal you type the first 12 digits of the input digest; otherwise pass `--yes` with `--expected-input-digest`. `rebuild` shows the same with its confirmation. Over MCP the grant needs `allowHostHooks` true. `build` does not run the hook. There is no `--allow-host-hooks` flag.
+`initializeCommand` runs on your computer, outside the container, with your rights. Before the first start of a definition that holds one, and after each change of its input, `up` needs a confirmation that shows the command, the files it names and the sentence "this command runs on this computer with your rights". At a terminal you type the first 12 digits of the input digest; otherwise pass `--yes` with `--expected-input-digest`. `rebuild` shows the same with its confirmation. Over MCP the grant needs `allowHostHooks` true. `build` does not run the hook. There is no `--allow-host-hooks` flag.
 
 The approval is bound to the input digest, which covers the command and the files that aibox can see it names. It does not cover what the command loads from other files, or names through a shell variable or a command substitution. A hook that writes a file of the input set leads to a new confirmation at the next start. A hook that names a symbolic link below the project root is refused.
-
-## Changed input
-
-The agent in the workspace can edit the definition that you run next. Where the input digest differs from that of the last recorded build or start, the command line asks for a confirmation and lists the changed, added and removed files. A file that can hold a secret is recorded without a digest and listed as not compared. Where a container exists but no earlier run is recorded, the confirmation says so.
 
 ## Sensitive requests
 
 The inspect command classifies each credential-bearing request of the definition. A request of the kinds `runtime_socket_mount`, `privileged`, `host_namespace` or `broad_bind_mount`, and a mount or build source that meets one of aibox's own paths, is refused with `sensitive_request_refused` and no effect; no grant, flag or confirmation approves it. Any other sensitive entry (for example a secret-shaped environment variable) makes `build`, `up` and `rebuild` need the confirmation or the grant above, and where Features are not inspected aibox adds the warning `features_not_inspected`. aibox does not inspect what a Feature installs, so a clean classification is a review aid and not a guarantee.
+
+## Changed input
+
+The agent in the workspace can edit the definition that you run next. Where the input digest differs from that of the last recorded build or start, the command line asks for a confirmation and lists the changed, added and removed files. A file that can hold a secret is recorded without a digest and listed as not compared. Where a container exists but no earlier run is recorded, the confirmation says so.

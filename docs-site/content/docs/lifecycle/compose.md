@@ -14,7 +14,7 @@ aibox detects a Compose environment from `dockerComposeFile` in the selected def
 
 ## Identity and members
 
-The environment is the primary container of the Compose project and its members: the sidecars of the same project and this environment's files, found by their Compose labels and bound to the primary's ID. Every other container of the same project is an orphan, reported with `owned` false. A member shared with another environment is also not owned. `resourceId` is the full ID of the primary, and the confirmation lists every member's ID and service. If the set of members changes between your check and the effect, the result is `identity_changed`.
+The environment is the primary container of the Compose project and its members: the sidecars of the same project and this environment's files, found by their Compose labels and bound to the primary's ID. Every other container of the same project is an orphan, reported with `owned` false. A member shared with another environment is also not owned. `resourceId` is the full ID of the primary, and the confirmation lists every member's ID and service; `--resource-id` names the primary. If the set of members changes between your check and the effect, the result is `identity_changed`.
 
 ## Stop and remove
 

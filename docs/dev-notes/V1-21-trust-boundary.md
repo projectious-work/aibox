@@ -21,7 +21,7 @@ Code paths are below `internal/`. `attacks` is `TestTrustBoundaryAttacksAndTwins
 | TR-001, TR-002, TR-072 claims, limits, costs | `docs-site/content/docs/security.md` | read; `scripts/build-docs.sh` |
 | TR-003, TR-005 nothing from inside the container gives authority | `lifecycle/service.go` (operator policy), shipped Templates unchanged | `TestPolicyRefusalsLeaveNoRecord`, `TestMCPGrants`; on a host: J-TR-01, J-TR-12 |
 | TR-004 authority only from the policy | `lifecycle/policy.go`, `approval.go` | `TestInvalidPolicyFixturesAreRefused`, `TestMCPGrants`, `attacks` (grant cases) |
-| TR-010 one read | `lifecycle/inputs.go` | `attacks` (digest cases), seam `AIBOX_TEST_TR_SWAP_AFTER_READ` |
+| TR-010 one read | `lifecycle/inputs.go` | `attacks` (digest cases), `TestSeamFile` (tag `trtest`) |
 | TR-011, TR-012, LC-360 local Features | `lifecycle/localfeatures.go` | `attacks` (feature cases) |
 | TR-013, LC-361 to LC-363 merged configuration, private copy, lockfile | `lifecycle/preflight.go` | `attacks` (metadata cases), `TestDelegatedArgv` |
 | TR-014, TR-016, LC-364, LC-365 running and stopped members | `lifecycle/runtimechecks.go` | `attacks` (runtime, mount and stopped cases) |
@@ -49,12 +49,13 @@ Where two texts differ or a text is silent, the reading that refuses more was ta
 1. `--device-cgroup-rule` without a value is `privileged`.
 2. `forbiddenRuntime` applies `CapAdd`, `SecurityOpt` and `Devices` also where the definition states them; a definition that states them is refused as `privileged` before.
 3. **Contradiction.** LC-366 speaks of a mount source "of any origin", but the fixtures `compose-volume-*` expect `not_authorized` for a volume whose `device` option names a folder. The fixtures hold: such a `device` is not a mount source. It is still checked against the protected paths, except where the device is a broad folder.
-4. The file format of the seams is not specified. `AIBOX_TEST_TR_SWAP_AFTER_READ` names a JSON array of `{"path","content"}`; `AIBOX_TEST_TR_BEFORE_WRITE` the same, with `{"path","symlink"}` for a link. Paths are relative to the project.
+4. The file format of the seams is not specified; it is fixed for both hooks. `AIBOX_TEST_TR_SWAP_AFTER_READ` and `AIBOX_TEST_TR_BEFORE_WRITE` name a JSON array of `{"path","content"}` or `{"path","symlink"}`, applied in order, paths relative to the project root; `symlink` replaces whatever is at the path. A file that is missing, unreadable or malformed, a path that is not local and a failed write end the `trtest` build with status 70 and a message on standard error.
 5. `aibox-harness merge` refuses a variable `AIBOX_TEST_TR_*` in a build without the tag `trtest`.
 6. A volume of a member counts as writing the project where the definition declares its bind `device`; no further engine call is made for it.
 7. The folder of the log file is a protected path as written. A log file directly in the home folder therefore refuses every source below the home folder.
 8. A link or an absent source that the engine reports for a stopped member is `invalid_input`, as the attack case expects.
-9. In `read_logs` the new first redaction step does not change which lines count as cut.
+9. LC-082 with `--yes`: the summary is written to standard error before the delegated `up`; discovery calls may precede it.
+10. In `read_logs` the new first redaction step does not change which lines count as cut.
 
 ## 2026-12-22 Older suites and gates
 
@@ -63,4 +64,5 @@ Go tests of earlier phases that were changed because the contract changed the be
 - `lifecycle`: the argument vectors of `up` and `exec` hold `--mount-workspace-git-root false`; `build` discovers the environment before it delegates; `up` of a stopped container is confirmed where no run is recorded; the fake CLI answers `read-configuration` and the fake engine `pause`, `unpause` and the new inspect members; host hooks are no longer refused at the gate; `PreUpCheck` returns the loose members too; test roots moved out of the folder of the lock directory, which is now a protected path.
 - `logread`, `lifecycle`, `knowledge`, `architecture`, `mcpserver`, `cmd/aibox`: the contract files of `operator-interface@v5` are read from version 6.
 - `mcpserver`, `schematest`: the result schemas of `inspect_workspace` and of the lifecycle tools are those of `operator-interface@v6` and `environment-lifecycle@v3`.
+- `scripts/spec/check-lifecycle-docs.mjs` (run by the V1-08 and V1-09 gates) reads `environment-lifecycle@v3`; the statement that host hooks are refused with the follow-up V1-09 became the statement that the command runs on this computer.
 - `harnessmerge`: a directory behind a link that leaves the project is no longer created.
