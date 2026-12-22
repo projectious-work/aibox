@@ -146,8 +146,10 @@ with the call's request ID. It emits `process.finished` when stdin closes.
 
 `aibox migrate preview|apply|rollback` moves a v0 project to the v1 layout in
 place (`docs/specs/v0-migration/v1`). The three commands call one use case
-each in `internal/migrate`; the MCP tools of the same names are **Planned**
-(they wait for the merge of V1-16).
+each in `internal/migrate`. The MCP tools `migrate_preview`,
+`migrate_apply` and `migrate_rollback` of the operator context call the same
+three use cases; apply and rollback need a policy grant for the plan digest
+instead of `--yes`.
 
 1. **Preview** reads the project below its root without following links,
    maps it with the catalogue of the specification and returns the plan:
@@ -168,6 +170,10 @@ each in `internal/migrate`; the MCP tools of the same names are **Planned**
    file that the migration created, or that you changed afterwards, into
    `rolled-back/<time>/` of the same directory. It deletes nothing. It has
    its own journal records and resumes as well.
+
+A killed apply or rollback leaves its operation record in `executing`. The
+next apply or rollback of the same plan closes it, under the environment
+lock, as `partial` or `cancelled`.
 
 The migration never starts a container, builds an image or pulls anything.
 

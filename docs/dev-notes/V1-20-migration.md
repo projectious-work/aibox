@@ -1,6 +1,6 @@
 # V1-20: Migrate a v0 project to v1
 
-Implementation track of roadmap phase V1-20 against the frozen contract `docs/specs/v0-migration/v1` (and `docs/specs/operator-interface/v5` for the command). Branch `feat/v1-20-migration`. The acceptance suite (`tests/acceptance/v1-20`) belongs to the tests track and is not written or read here.
+Implementation track of roadmap phase V1-20 against the frozen contract `docs/specs/v0-migration/v1` (and `docs/specs/operator-interface/v5` for the command). Branch `feat/v1-20-migration`, continued on `feat/v1-20-impl2` after V1-16 and V1-17 were merged. The acceptance suite (`tests/acceptance/v1-20`) belongs to the tests track and is not written or read here.
 
 ## 2026-12-20 Plan and state
 
@@ -9,7 +9,14 @@ Implementation track of roadmap phase V1-20 against the frozen contract `docs/sp
 3. CLI `migrate preview|apply|rollback`. Done.
 4. Catalogue (package, state location ST-14), architecture page, this note. Done.
 
-Not in this phase, open until the merge of V1-16 (see "Open points"): the three MCP tools, OI-346, OI-347, the guide topic `migration`, the knowledge store.
+## 2026-12-22 Second work package (after the merge of V1-16)
+
+1. MCP tools `migrate_preview`, `migrate_apply`, `migrate_rollback` in the context `operator`. Done. A separate fix: an interrupted rollback reports its confirmed effects.
+2. `mcp serve --migration-decisions` (OI-347) and the reduced start (OI-346). Done.
+3. Guide `migration`, knowledge store with 15 guides, interface pages. Done.
+4. Go tests on `operator-interface@v5` and `guidance@v3`; older suites (see "Older suites and gates"). Done.
+5. The record of a killed run is closed by the next apply or rollback. Done.
+6. `scripts/verify-v1-20.sh`, architecture page, this note. Done.
 
 ## Reference model
 
@@ -45,15 +52,16 @@ Not in this phase, open until the merge of V1-16 (see "Open points"): the three 
 | MG-088 plan in progress blocks a preview | `plan.go` (`OtherOpen` hook), `journal.go` (`OtherOpen`) | `TestOpenJournalOfAnotherPlanAndDamagedJournal`, `TestJournalOfAnotherProjectDoesNotCount` |
 | MG-089 repeat is `no_change` | `engine.go` (`committed`), `service_apply.go` | `TestApplyRepeatRollbackSequence`, `TestPrivateOutputsMigrateOnce` |
 | MG-090 no space, I/O error, partial, timeout, cancel | `engine.go` (`tick`, free-space check), `service_apply.go` (`ioFailure`) | `TestNoSpaceBeforeTheFirstChange`, `TestIOErrorDuringApplyIsPartialAndResumes`, `TestCancelledApplyStopsAtABoundaryAndResumes` |
-| MG-091 limits written down | the comparison and the rename are two steps (MG-084); the limit is stated in "Readings" below | the guide that states it is open (MG-120) |
+| MG-091 limits written down | the comparison and the rename are two steps (MG-084); the limit is stated in "Readings" below | the guide `migration`, section `undo` (no test reads the sentences) |
 | MG-100, MG-101 rollback, kept files, order | `rollback.go` | `TestRollbackAfterEditKeepsTheEdit`, `TestRollbackInterruptedKeepsEveryEdit`, `TestEveryDurableEffectIsAnInterruptionPoint` (rollback part) |
 | MG-103 repeat, unknown plan, other root, digest | `service_apply.go` (`rollbackLocked`) | `TestRollbackRefusals`, `TestStaleDigestAndUnknownPlanOfTheParityCases`, `TestJournalWithoutManifestChangedNothing` |
 | MG-104 backup digest check before the first change | `rollback.go` (`verifyBackups`) | `TestRollbackRefusals` (truncated backup) |
 | MG-105 lock, engine, no directory removed | `service_apply.go`, `rollback.go` (no `Remove` of a directory) | `TestLockEngineAndJournalRefusals` |
 | MG-110, MG-111 envelope, codes, exit classes | `result.go`, `service_apply.go` | `TestSummaryMatchesTheGolden`, `TestMigrateCLIFollowsTheParityCases`; every scenario test checks the exit |
-| MG-112 MCP registration | not done (open) | open |
-| MG-113 operation record | `service_apply.go` (`recorder`) | `TestOperationRecordsEndInTheStateOfTheOutcome` |
-| MG-120 guide topic `migration` | not done (open) | open |
+| MG-112 MCP registration and grant | `internal/mcpserver/migrate.go`, `lifecycle.MatchDigestGrant`, `cmd/aibox/lifecycle.go` | `TestMigrateMCPParityAndAuthorization` (p45 to p51), `TestMigrationProgressNotifications`, `TestRegistryMatchesTheGoldens`, `TestOutputSchemasAreTheFrozenContractFiles` |
+| MG-113 operation record | `service_apply.go` (`recorder`), `stale.go` | `TestOperationRecordsEndInTheStateOfTheOutcome`, `TestTheRecordOfAKilledRunIsClosed`, `TestARecordOfAnotherPlanStays` |
+| MG-120, GD-058 guide topic `migration` | `docs-site/content/docs/guides/migration.md`, `internal/knowledge/store.source.json` | the guide lint in `storegen`, `TestStoreSourceIsTheCatalog`, `TestTaskQueriesRetrieveTheRecipe`; the twelve statements are checked by reading only; the commands on a host are J-MG-33 and J-MG-34 (not run) |
+| OI-346, OI-347 | `internal/settings/resolve.go` (`ReducedStart`), `internal/mcpserver/server.go`, `cmd/aibox/lifeflags.go` | `TestMCPServeStartsReducedWithARejectedUserSettingsFile`, grammar cases g41 and g42 |
 | MG-130 untrusted input | `source.go`, `engine.go` (confined `os.Root`) | `TestRealLinksInTheProjectAreNeverFollowed`, `TestNothingIsDoneThroughALinkedParent` |
 | MG-131 to MG-143 fixtures, seams, tests | `cmd/aibox/migrate_seams_on.go` (tag `mgtest`), `internal/settings/seamenv_mg_*.go` | `TestMigrationSeamVariablesAreUnknownNamesWithoutTheTag`, `go vet -tags mgtest` |
 | MG-140 catalogue coverage | the embedded catalogue is the frozen one | `TestEmbeddedDataEqualsTheSources` |
@@ -79,8 +87,38 @@ Where the model and the text differ, the text holds.
 12. **Cancellation.** The context is checked before every durable effect, so a timeout or a cancel stops at a boundary: `partial` with `operation_timeout` (exit 124) or `operation_cancelled` (130) after the first activation, `timed_out` or `cancelled` before it. The journal stays resumable.
 13. **Operation record.** The states follow operation-core@v1 (`validated`, `authorized`, `executing`, `inspected`, terminal). The record holds the plan identifier and digest, not the plan.
 14. **Human output.** `--format human` adds the plan, digest, manifest, activated flag, changed files and findings to the common summary; its wording is not a contract.
-15. **Grammar test.** `cmd/aibox/grammar_test.go` now runs `operator-interface/v5/fixtures/cli/grammar.json`. Two cases are listed as open (g41, g42 of `mcp serve --migration-decisions`); g03 does not require `aibox doctor` yet (V1-16).
+15. **Grammar test.** `cmd/aibox/grammar_test.go` runs every case of `operator-interface/v5/fixtures/cli/grammar.json`; none is left out.
 16. **Limit of MG-084 (MG-091).** The comparison of a file with the plan and its rename are two steps. A user who writes the file between them can lose that write: for a replaced file the rename replaces it. For a created file the no-replace rename or the hard link fails if the path exists, and nothing is overwritten. The replaced file's backup holds the content that the plan saw, not the late write. This is the limit that the guide has to state.
+
+17. **Grant of a migration call (MG-081, MG-112).** A grant matches on requester, project root, operation, input digest and expiry. The calls have no configuration path and no runtime context, so these two members of a grant, which the policy schema requires, are not compared. A grant with a resource ID or `allowPurgeHome` never matches.
+18. **Refusal order over MCP.** `migrate_preview` needs the operation and an allowed root (LC-081). Without a grant, `apply` and `rollback` end with `not_authorized` before any lock or record when the given digest names the plan; a digest that does not name it gives `input_changed`. An expired grant is `not_authorized` (MG-111 has no `approval_expired`).
+19. **Grant in the record.** A CLI record carries the grant `cli-<requestId>`, an MCP record the policy grant. Neither carries a `policyDigest`, so that the two records differ only in the members that `parity.record` allows.
+20. **Progress.** `migrate_apply` and `migrate_rollback` send one notification per saved record step, as every mutating operation does (OI-148).
+21. **Resume and digest.** A resume needs the whole confirmed digest; before this package only its head was compared through the plan identifier.
+22. **Record of a killed run.** Under the environment lock, the next apply or rollback of the same project and digest closes records in `executing` with `operation.InspectInterruption`: `partial` where an output or a remaining temporary file shows an effect or an effect cannot be excluded, `cancelled` only where every output is proven untouched. No warning is added to the result of the run that closes it.
+23. **Reduced start (OI-346).** "Selected" files are those of `--settings-file` and `--env-file`. A default user file that is not a regular file is therefore no selection defect, also for the diagnostic resolution of doctor (`Loaded.userSelected`).
+24. **Manual home copy (MG-120).** The guide creates a named volume, copies into it and then has the user put its name in place of `aibox-home-${devcontainerId}` in the definition, because the value of `devcontainerId` is not known before the first start. The journey J-MG-33 does not list that edit.
+25. **v0 names in the guide.** The page check of docs-matrix@v1 refuses the text of the v0 apply command and of the v0 settings file name, and the guide lint refuses the v0 home name in a fenced block. The guide writes "the `apply` command of v0 `aibox`" and uses the variable `V0_HOME` in fenced commands.
+
+## Older suites and gates
+
+Adapted, because the product now implements `operator-interface@v5` and `guidance@v3`:
+
+| File | Change | Reason |
+|------|--------|--------|
+| `tests/acceptance/v1-16/dr16/contract.py` | reads `guidance@v3` and `operator-interface@v5` | the operator registry has the three migration tools, help lists `migrate`, the schemas are those of v5 |
+| `tests/acceptance/v1-16/dr16/j_guidance1.py` | 15 guides; `migration` is no longer a reserved id; the schema `$id` of v3 | `guidance@v3` |
+| `tests/acceptance/v1-16/dr16/j_oi.py`, `READINGS.md` OI-R2 | the expected resources are the golden ones plus `aibox://guides/v1/migration` | the v5 registry goldens do not list it |
+| `tests/acceptance/v1-14/au14/j_inspect.py`, `READINGS.md` R-X11 | the same addition to the expected resources | as above |
+| `scripts/spec/guidance_reference.py` | the lint reads `migrate <sub>` as one command | without it no guide can show a migration command (GD-024) |
+
+`scripts/verify-v1-16.sh` is unchanged: its contract list checks frozen directories, which did not change.
+
+Run against the binaries of this branch and of `origin/main` (2026-12-22, container of the gate image on arm64): the V1-16 suite passes 41 of 41. The other suites differ from `origin/main` only as follows:
+
+- `tests/acceptance/v1-15`, J-PK-02 (a) fails: `processkit-integration@v1` PK-150 allows the name `processkit` in `cmd/`, `internal/` and `features/` only in the knowledge package and one identifier, while `v0-migration@v1` (MG-051, MG-065, `processkitFeature`) requires the migration to name it. The check is **not** changed; it needs a decision.
+- `tests/acceptance/v1-09` was already failing on `origin/main` (it reads `operator-interface@v3`, without doctor); it now also reports the migration tools, the command and the guide. It is not changed.
+- `tests/acceptance/v1-08`, `v1-11` (J-TW-20), `v1-14` and `v1-18`: no difference beyond the adaptation above; journeys with a missing input (audio builds, lazygit) fail as before.
 
 ## Spec defects and questions
 
@@ -90,22 +128,24 @@ None blocks the work. Items 1, 2 and 4 above are gaps in the text that the safes
 - MG-082 and the command list give `migrate` no way to select the policy that names the runtime (reading 2).
 - `interfaces.json` `testSeams` does not say how a list is written for the variables `KINDS`, `OWNERS`, `SIZES` and `UNREADABLE` (reading 11).
 - The model and the parity case p48 differ on the identifier check (reading 4).
+- The reference model (`migration_run.py`) reports a rollback that stops on an I/O error as `failed` with no effect, also after it changed files; MG-090 asks for `partial` with the effects. The product follows MG-090.
+- The reference lint of `guidance@v3` (`guidance_reference.py`) reads only `mcp serve` and `operation status` as two-word commands, so it reports `unknown_command` for `aibox migrate preview`, which its own `grammar.json` lists (GD-024). The product lint reads `migrate <sub>`.
+- PK-150 of `processkit-integration@v1` and MG-051 of `v0-migration@v1` contradict each other on the name `processkit` in product code.
+- The registry goldens of `operator-interface@v5` do not list the resource of the guide `migration` that `store.shipped` of the same version holds.
+- MG-120 names the v0 command and MG-091/MG-120 the v0 home, which the page and guide checks refuse as text (reading 25).
+- The policy schema requires `configPath` and `runtimeContext` in a grant, which the migration calls do not have (reading 17).
+- `operator-interface@v5` `progress.operations` says "the five mutating operations", while OI-148 speaks of every mutating operation and v5 has seven or more (reading 20).
 
 ## Open points
 
-Waiting for the merge of V1-16 (nothing of this exists here, nothing was started):
+No item here is a decision of the owner.
 
-- the MCP tools `migrate_preview`, `migrate_apply`, `migrate_rollback` in the context `operator` (MG-112, OI-001, OI-003, parity cases p45 to p51 on the MCP side, p51 is MCP only);
-- OI-346 (reduced start of `mcp serve` with a rejected user settings file) and OI-347 (`mcp serve --migration-decisions`; grammar cases g41 and g42);
-- the guide topic `migration` (MG-120, `guidance@v3`) and the embedded knowledge store, and the `docs.mustMention` terms of the pages (OI-303);
-- the `doctor` entry of the help text (grammar g03).
-
-Open in this phase:
-
-- the operation record of a run that is killed stays in the state `executing`; `migrate` does not reconcile such records (the lifecycle service does this in `BeginMutation`, LC-354, for the records of its own environments). The journal of the plan is the authority for what happened and the next apply resumes from it; a decision is needed whether the next migrate call shall close the stale record (operation-core@v1 states no rule for a record without a lifecycle environment).
+- A record of a killed run that stayed in `validated` or `authorized` holds no effect and is not closed: operation-core@v1 gives no transition from these states to `partial`, and the run never said that it executes. A record is closed only by a later apply or rollback of the same plan.
+- The lock holds per engine endpoint (MG-091). A run against another endpoint that is still alive is not excluded, so its record could be closed while it runs.
+- A request ID that is used again keeps the terminal record of the first run; the second run writes none. This is older than this package.
 
 Not done and not claimed:
 
-- no run with a real container engine, no host journey (J-MG-30 to J-MG-34), no network;
-- `tests/acceptance/v1-20` is not written (an independent person writes it);
-- the Hugo documentation build was not run for the changed architecture page.
+- no run with a real container engine, no host journey (J-MG-30 to J-MG-34);
+- `scripts/verify-v1-20.sh` was not run as a whole: `python3 .standards/standards.py check` fails on stale generated skill views and `check-specs` lists 96 errors (the V1-16 gate allows 91), neither from a file of this branch;
+- `tests/acceptance/v1-20` is not written or read by this track (an independent person writes it).
