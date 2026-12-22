@@ -16,7 +16,6 @@ from tb21 import registry  # noqa: E402
 
 class Env:
     keep = False
-    trtest = None
 
     def __init__(self, mode):
         os.umask(0o022)
@@ -27,14 +26,18 @@ class Env:
         os.chmod(product, 0o755)
         with open(os.path.join(self.work, "mode"), "w") as fh:
             fh.write(mode)
-        self.aibox = self.harness = product
+        self.aibox = self.harness = self.trtest = self.harness_trtest = product
+        self.cli_standin = None
 
     def close(self):
         shutil.rmtree(self.work, ignore_errors=True)
 
 
-def run(mode, case_id):
+def run(mode, case_id, **inputs):
+    """Run one case; `inputs` replaces attributes of the environment (None: the binary is not given)."""
     env = Env(mode)
+    for name, value in inputs.items():
+        setattr(env, name, env.aibox if value == "standin" else value)
     try:
         for cid, group, fn in registry.cases(env):
             if cid == case_id:

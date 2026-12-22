@@ -1,6 +1,6 @@
 #!/usr/bin/env sh
 # V1-21 offline acceptance suite (trust-boundary@v1 and the V1-21 contract versions).
-#   run.sh --aibox PATH --evidence DIR [--harness PATH] [--trtest PATH] [--group NAME] [--case ID] [--list]
+#   run.sh --aibox PATH --evidence DIR [--harness PATH] [--trtest PATH] [--harness-trtest PATH] [--group NAME] [--case ID] [--list]
 # Exit 0: all selected cases passed; 1: a case failed or was skipped; 2: usage or infrastructure error.
 set -eu
 umask 022  # the product rejects an operator policy below a directory that others can write

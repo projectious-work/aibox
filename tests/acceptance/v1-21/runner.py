@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """V1-21 black-box acceptance suite: trust-boundary@v1 and the V1-21 versions of the other contracts.
 
-  run.sh --aibox PATH --evidence DIR [--harness PATH] [--trtest PATH] [--group NAME ...] [--case ID ...]
+  run.sh --aibox PATH --evidence DIR [--harness PATH] [--trtest PATH] [--harness-trtest PATH] [--group NAME ...] [--case ID ...]
          [--jobs N] [--work-dir DIR] [--keep] [--list]
 
 Exit status: 0 every selected case passed; 1 a case failed; 2 usage or infrastructure error.
@@ -31,6 +31,7 @@ class Env:
         self.aibox = os.path.abspath(a.aibox) if a.aibox else None
         self.harness = os.path.abspath(a.harness) if a.harness else None
         self.trtest = os.path.abspath(a.trtest) if a.trtest else None
+        self.harness_trtest = os.path.abspath(a.harness_trtest) if a.harness_trtest else None
         self.work, self.keep = work, a.keep
 
 
@@ -55,6 +56,7 @@ def main(argv):
     ap.add_argument("--aibox")
     ap.add_argument("--harness", help="aibox-harness (J-TR-15)")
     ap.add_argument("--trtest", help="aibox built with -tags trtest (J-LC-43 step 3)")
+    ap.add_argument("--harness-trtest", help="aibox-harness built with -tags trtest (J-TR-15, the race)")
     ap.add_argument("--evidence")
     ap.add_argument("--group", action="append", default=[])
     ap.add_argument("--case", action="append", default=[])
@@ -80,7 +82,7 @@ def main(argv):
     if not selected:
         print("no case selected", file=sys.stderr)
         return 2
-    for p in (env.aibox, env.harness, env.trtest):
+    for p in (env.aibox, env.harness, env.trtest, env.harness_trtest):
         if p and not os.access(p, os.X_OK):
             print("not an executable file: " + p, file=sys.stderr)
             return 2

@@ -628,7 +628,30 @@ def runtime_log(c, ck):
     ck.eq(controls(body, keep=""), [], "no control character in entries")
 
 
-# -- J-TR-03 step 3 and J-LC-43 step 3: the seam ------------------------------
+# -- the test hooks (testSeams of trust-boundary@v1) --------------------------
+
+SWAP = "AIBOX_TEST_TR_SWAP_AFTER_READ"
+BEFORE_WRITE = "AIBOX_TEST_TR_BEFORE_WRITE"
+
+
+def write_plan(directory, name, changes):
+    """The file of a test hook: a JSON array of changes, applied in order, paths relative to the project root."""
+    path = os.path.join(directory, name)
+    with open(path, "w") as fh:
+        fh.write(changes if isinstance(changes, str) else json.dumps(changes))
+    return path
+
+
+def bad_plans(directory):
+    """Files that are missing, not readable or not in the form; a directory cannot be read by any user."""
+    os.makedirs(os.path.join(directory, "a-directory"), exist_ok=True)
+    return [("missing", os.path.join(directory, "absent.json")),
+            ("not readable", os.path.join(directory, "a-directory")),
+            ("not JSON", write_plan(directory, "p1", "[{")),
+            ("an object", write_plan(directory, "p2", {"path": "x", "content": "y"})),
+            ("no path", write_plan(directory, "p3", [{"content": "y"}])),
+            ("no change member", write_plan(directory, "p4", [{"path": "x"}]))]
+
 
 @journey("j-lc-43-swap-after-read", "feature")
 def swap_after_read(c, ck):
@@ -636,19 +659,34 @@ def swap_after_read(c, ck):
         raise Skip("missing input: --trtest (aibox built with -tags trtest)")
     files = {".devcontainer/devcontainer.json": {"build": {"dockerfile": "Dockerfile"}},
              ".devcontainer/Dockerfile": "FROM %s\n" % IMG}
+    changed = "FROM %s\nRUN true\n" % IMG
     w = c.world("swap", files)
     digest = w.digest()
-    plan = os.path.join(w.base, "swap.json")
-    with open(plan, "w") as fh:
-        json.dump({".devcontainer/Dockerfile": "FROM %s\nRUN true\n" % IMG}, fh)
-    env = {"AIBOX_TEST_TR_SWAP_AFTER_READ": plan}
+    plan = write_plan(w.base, "swap.json", [{"path": ".devcontainer/Dockerfile", "content": changed}])
+    env = {SWAP: plan}
     cmd = w.run("build", "--yes", "--expected-input-digest", digest, binary=c.env.trtest, env_extra=env)
+    with open(os.path.join(w.root, ".devcontainer", "Dockerfile")) as fh:
+        ck.eq(fh.read(), changed, "control: the change took place")
     ck.eq((cmd.env or {}).get("inputDigest"), digest, "the digest describes the bytes that were read")
     ck.check(cmd.code == "input_changed" and not cmd.dc("build"), "the second comparison answers input_changed",
              cmd.brief())
     w2 = c.world("release", files)
     cmd = w2.run("build", "--yes", "--expected-input-digest", w2.digest(), env_extra=env)
     ck.check(cmd.exit != 0 and not cmd.dc("build"), "the release build refuses the variable", cmd.brief())
+
+
+@journey("j-lc-43-swap-file-not-in-form", "feature")
+def swap_bad_plan(c, ck):
+    if not c.env.trtest:
+        raise Skip("missing input: --trtest (aibox built with -tags trtest)")
+    w = c.world("badswap")
+    digest = w.digest()
+    flags = ["--yes", "--expected-input-digest", digest]
+    cmd = w.run("build", *flags, binary=c.env.trtest, env_extra={SWAP: write_plan(w.base, "ok.json", [])})
+    ck.check(cmd.exit == 0 and cmd.dc("build"), "control: an empty list of changes is accepted", cmd.brief())
+    for label, plan in bad_plans(w.base):
+        cmd = w.run("build", *flags, binary=c.env.trtest, env_extra={SWAP: plan})
+        ck.check(cmd.exit != 0 and not cmd.dc("build"), label + ": non-zero exit and no build", cmd.brief())
 
 
 # -- J-TR-15: harness merge against links ------------------------------------
@@ -678,12 +716,96 @@ def harness_project(project):
     return target
 
 
-def harness_run(c, project):
+def harness_run(c, project, binary=None, plan=None):
     env = {"PATH": "/usr/bin:/bin", "HOME": project + "-home", "LANG": "C.UTF-8"}
+    if plan:
+        env[BEFORE_WRITE] = plan
     os.makedirs(env["HOME"], exist_ok=True)
-    argv = [c.env.harness, "merge", "--source", str(MERGE / HOOKS["source"]), "--project", project,
+    argv = [binary or c.env.harness, "merge", "--source", str(MERGE / HOOKS["source"]), "--project", project,
             "--harness", "claude", "--kind", "hooks", "--format", "json"]
     return subprocess.run(argv, env=env, capture_output=True, text=True, timeout=120, cwd=project)
+
+
+def read_bytes(path):
+    with open(path, "rb") as fh:
+        return fh.read()
+
+
+def need_race_binary(c):
+    if not c.env.harness_trtest:
+        raise Skip("missing input: --harness-trtest (aibox-harness built with -tags trtest)")
+    return c.env.harness_trtest
+
+
+def race_project(c, name):
+    w = c.world(name)
+    project = os.path.join(w.base, "hm", "project")
+    return w, project, harness_project(project)
+
+
+def race(what, where):
+    """TR-060: the target or its parent folder becomes a link between the read and the write."""
+    def fn(c, ck):
+        binary = need_race_binary(c)
+        w, project, target = race_project(c, "race")
+        name = os.path.basename(target)
+        other = os.path.join(project, "elsewhere") if where == "inside" else os.path.join(w.base, "hm", "outside")
+        os.makedirs(other)
+        shutil.copy(target, os.path.join(other, name))
+        if what == "target":
+            link, to = os.path.join(".claude", name), os.path.join(other, name)
+        else:
+            link, to = ".claude", other
+        state = tree(other)
+        plan = write_plan(w.base, "race.json", [{"path": link, "symlink": to}])
+        res = harness_run(c, project, binary, plan)
+        swapped = os.path.join(project, link)
+        ck.check(os.path.islink(swapped) and os.readlink(swapped) == to,
+                 "control: the link is in place after the run", os.path.islink(swapped))
+        ck.check(res.returncode != 0, "refused", (res.returncode, res.stdout[-400:], res.stderr[-400:]))
+        ck.eq(tree(other), state, "the directory behind the link is byte-equal")
+    return fn
+
+
+for _what in ("target", "parent"):
+    for _where in ("outside", "inside"):
+        journey("j-tr-15-race-%s-link-%s" % (_what, _where), "harness", invariants=False)(race(_what, _where))
+
+
+@journey("j-tr-15-race-twin", "harness", invariants=False)
+def race_twin(c, ck):
+    binary = need_race_binary(c)
+    w, project, target = race_project(c, "twin")
+    before = read_bytes(target)
+    plan = write_plan(w.base, "harmless.json", [{"path": "harmless.txt", "content": "changed\n"}])
+    res = harness_run(c, project, binary, plan)
+    harmless = os.path.join(project, "harmless.txt")
+    ck.check(os.path.exists(harmless) and read_bytes(harmless) == b"changed\n", "control: the change took place")
+    ck.check(res.returncode == 0 and read_bytes(target) != before, "a harmless change of another file: the merge writes",
+             (res.returncode, res.stdout[-400:], res.stderr[-400:]))
+
+
+@journey("j-tr-15-race-file-not-in-form", "harness", invariants=False)
+def race_bad_plan(c, ck):
+    binary = need_race_binary(c)
+    for label, plan in [("empty list", None)] + bad_plans(c.world("plans").base):
+        w, project, target = race_project(c, "bad")
+        before = read_bytes(target)
+        if plan is None:
+            res = harness_run(c, project, binary, write_plan(w.base, "ok.json", []))
+            ck.check(res.returncode == 0, "control: an empty list of changes is accepted",
+                     (res.returncode, res.stderr[-400:]))
+            continue
+        res = harness_run(c, project, binary, plan)
+        ck.check(res.returncode != 0 and read_bytes(target) == before, label + ": non-zero exit, nothing written",
+                 (res.returncode, res.stderr[-300:]))
+    if not c.env.harness:
+        return
+    w, project, target = race_project(c, "release")
+    before = read_bytes(target)
+    res = harness_run(c, project, None, write_plan(w.base, "ok.json", []))
+    ck.check(res.returncode != 0 and read_bytes(target) == before, "the release build refuses the variable",
+             (res.returncode, res.stderr[-300:]))
 
 
 @journey("j-tr-15-links", "harness", invariants=False)
@@ -746,7 +868,7 @@ def gitroot_control(c, ck):
     w = c.world("ctl", {".devcontainer/devcontainer.json": {"image": IMG}, ".git/config": "[core]\n\tworktree = ../..\n"})
     w.save_cfg()
     for flags, want in (([], w.parent), (["--mount-workspace-git-root", "false"], w.root)):
-        subprocess.run([w.devcontainer, "up", "--workspace-folder", w.root, "--config", w.config] + flags, check=True,
+        subprocess.run([getattr(c.env, "cli_standin", None) or w.devcontainer, "up", "--workspace-folder", w.root, "--config", w.config] + flags, check=True,
                        capture_output=True, timeout=120)
         sources = [m["Source"] for x in w.state()["containers"].values() for m in x["mounts"] if m["Type"] == "bind"]
         ck.check(want in sources, "the fake mounts %s with %s" % (os.path.basename(want), flags), sources)

@@ -6,11 +6,12 @@ STANDIN_MODE:
   accept   every operation succeeds after `devcontainer --version`, discovery and a delegated up
            without the option of TR-021, whatever the definition holds
   leak     as accept, and writes the known token values into its error output, result and a log file
-As aibox-harness (`harness merge`) it writes through whatever links the project holds.
+As aibox-harness (`merge`) it applies the changes of the test hook and writes through whatever links there are.
 """
 
 import json
 import os
+import shutil
 import subprocess
 import sys
 
@@ -64,6 +65,20 @@ def mcp():
 def main():
     if sys.argv[1:2] == ["merge"]:
         project = arg("--project")
+        plan = os.environ.get("AIBOX_TEST_TR_BEFORE_WRITE")
+        if plan and os.path.isfile(plan):
+            with open(plan) as fh:
+                for change in json.load(fh):
+                    path = os.path.join(project, change["path"])
+                    if "symlink" in change:
+                        if os.path.isdir(path) and not os.path.islink(path):
+                            shutil.rmtree(path)
+                        elif os.path.lexists(path):
+                            os.unlink(path)
+                        os.symlink(change["symlink"], path)
+                    else:
+                        with open(path, "w") as out:
+                            out.write(change["content"])
         os.makedirs(os.path.join(project, ".claude"), exist_ok=True)
         with open(os.path.join(project, ".claude", "settings.json"), "w") as fh:
             fh.write('{"written": true}\n')

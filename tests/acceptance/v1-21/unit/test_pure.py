@@ -72,7 +72,7 @@ class Texts(unittest.TestCase):
 
 class Runner(unittest.TestCase):
     def test_a_missing_binary_is_skipped_not_passed(self):
-        result = run("refuse", "j-lc-43-swap-after-read")
+        result = run("refuse", "j-lc-43-swap-after-read", trtest=None)
         self.assertEqual(result["outcome"], "skipped", result)
 
     def test_a_case_without_checks_is_not_passed(self):

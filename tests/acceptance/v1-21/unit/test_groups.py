@@ -34,14 +34,26 @@ CONTROLS = [
     ("classification", "accept", "ct-classification-golden", "same number of entries"),
     ("definitions", "accept", "definition-privileged", "code, exit status and outcome"),
     ("parity", "refuse", "oi-p52-rebuild-over-mcp", "MCP rebuild"),
+    ("docs", "accept", "j-tr-11-authority-guide", "in the tool descriptions"),
+    ("journeys-feature", "accept", "j-lc-43-swap-after-read", "control: the change took place"),
+    ("journeys-feature", "accept", "j-lc-43-swap-file-not-in-form", "non-zero exit and no build"),
+    ("journeys-gitroot", "accept", "j-tr-17-fake-mounts-parent-without-option", "the fake mounts"),
+    ("journeys-gitroot", "accept", "j-lc-23-attach-vector", "the exec vector"),
+    ("journeys-harness", "accept", "j-tr-15-race-target-link-outside", "byte-equal"),
+    ("journeys-harness", "accept", "j-tr-15-race-parent-link-inside", "refused"),
+    ("journeys-output", "refuse", "j-oi-13-fixture-r04", "the result equals"),
+    ("journeys-hook", "accept", "j-oi-26-hook-grant-refused", "not_authorized"),
 ]
+
+# cases whose control replaces the fake Dev Container CLI
+INPUTS = {"j-tr-17-fake-mounts-parent-without-option": {"cli_standin": "standin"}}
 
 
 class Groups(unittest.TestCase):
     def test_every_control_fails_its_case(self):
         for group, mode, case, text in CONTROLS:
             with self.subTest(group=group, mode=mode, case=case):
-                result = run(mode, case)
+                result = run(mode, case, **INPUTS.get(case, {}))
                 self.assertEqual(result["group"], group)
                 self.assertEqual(result["outcome"], "failed", result)
                 self.assertTrue(any(text in label for label in failed_labels(result)), failed_labels(result))
@@ -53,7 +65,7 @@ class Groups(unittest.TestCase):
             groups = {group for _, group, _ in registry.cases(env)}
         finally:
             env.close()
-        self.assertEqual(sorted(groups - {c[0] for c in CONTROLS} - {"docs", "journeys-gitroot", "journeys-feature"}), [])
+        self.assertEqual(sorted(groups - {c[0] for c in CONTROLS}), [])
 
 
 if __name__ == "__main__":
