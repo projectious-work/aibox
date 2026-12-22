@@ -1,0 +1,96 @@
+{
+  "phase": "V1-20",
+  "verification": "offline",
+  "specs": [
+    "v0-migration@v1",
+    "operator-interface@v5",
+    "guidance@v3"
+  ],
+  "contractCommit": "79f301e5fc508cb19d77f3e89687456460cf832d",
+  "sourceCommit": "89442912f29eac683118f3688eaa17d9e8f73688",
+  "startedAt": "2026-12-22T11:15:14Z",
+  "finishedAt": "2026-12-22T11:28:26Z",
+  "actor": "claude-opus-5-6",
+  "host": {
+    "platform": "linux",
+    "arch": "arm64",
+    "kernel": "7.2.12-orbstack-00394-gbecdd6130068"
+  },
+  "executables": {
+    "aibox": {
+      "reproducible": true,
+      "builds": 2,
+      "digest": "sha256:decde909e31d91db9a8c482c5bfa76ad285a4e9ece746e30ffa3ea7560aaff2f"
+    }
+  },
+  "demo": {
+    "project": "internal/migrate/testdata c01-minimal",
+    "build": "tag mgtest (fake engine identity)",
+    "steps": [
+      {
+        "step": "preview",
+        "outcome": "succeeded",
+        "resultDigest": "sha256:cd93dfa0474790c291f6ba934761e92e8c56a8d6406b17dfc1dbd04b5747b44a"
+      },
+      {
+        "step": "apply",
+        "outcome": "succeeded",
+        "resultDigest": "sha256:7a691ce180f8ce9c4556b8a5bfd08ada936de235a3811e88019494eab76830eb"
+      },
+      {
+        "step": "rollback",
+        "outcome": "succeeded",
+        "resultDigest": "sha256:1e5380f8f0017ddce6f773e4b691cb21788dcfef310c467ef97a6bf741ae2193"
+      }
+    ]
+  },
+  "documentation": {
+    "command": "./scripts/build-docs.sh",
+    "pages": 232,
+    "result": "passed"
+  },
+  "acceptance": {
+    "runner": "tests/acceptance/v1-20/run.sh",
+    "status": "ran"
+  },
+  "chain": {
+    "gate": "scripts/verify-v1-16.sh",
+    "status": "skipped",
+    "exit": 0
+  },
+  "checks": [
+    "FREEZE.sha256 and no change to the frozen specs of V1-20 since their tags",
+    "standards check and check-specs",
+    "gofmt -l",
+    "go vet ./... and with the tag mgtest",
+    "go test ./... and with the tag mgtest",
+    "go test -race of the migration, MCP and knowledge packages",
+    "go mod verify",
+    "reproducible builds of aibox",
+    "linux/amd64 build and vet",
+    "the release build refuses the migration seam variables",
+    "specification, migration fixture, guidance fixture and architecture checks",
+    "embedded knowledge store is current",
+    "roadmap demo (preview, apply, rollback)",
+    "v1 Hugo build",
+    "git diff --check",
+    "no v0 source change"
+  ],
+  "notRun": [
+    "host journeys J-MG-30 to J-MG-34 (a disposable linux/amd64 host with Docker)",
+    "the V1-16 gate (--no-chain)"
+  ],
+  "failed": [],
+  "skipped": [],
+  "artifacts": [
+    "acceptance.txt",
+    "aibox",
+    "demo-apply.json",
+    "demo-preview.json",
+    "demo-rollback.json",
+    "hugo-build.txt",
+    "refusal.json",
+    "refusal.stderr",
+    "storegen"
+  ]
+}
