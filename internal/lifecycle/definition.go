@@ -207,6 +207,12 @@ func LoadDefinitionEnv(root string, redact func(string) string, environ []string
 		return nil, refuse(CodeInvalidInput, "the input set holds too many files")
 	}
 	sortClassification(d.Classification)
+	// every input file is read now, so that the digest is over one read of
+	// each (LC-070); a file that cannot be read fails when it is hashed
+	for _, rel := range d.InputFiles {
+		_, _ = in.sum(rel)
+	}
+	afterInputsRead(canonical, environ)
 	return d, nil
 }
 

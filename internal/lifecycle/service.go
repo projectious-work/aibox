@@ -546,6 +546,12 @@ func (f *flow) prepare() *contract.Result {
 		return f.fromError(err)
 	}
 	f.engine = engine
+	// the socket of the selected endpoint is known only now
+	if f.op == contract.BuildEnvironment || f.op == contract.StartEnvironment || f.op == contract.RebuildEnvironment {
+		if refusal := def.checkProtected(f.protected()); refusal != nil {
+			return f.fromError(refusal)
+		}
+	}
 	return f.discover()
 }
 
@@ -564,8 +570,17 @@ func (f *flow) protected() Protected {
 	cfg := f.s.cfg
 	out := Protected{Files: append([]string{}, cfg.Protected.Files...), Dirs: append([]string{}, cfg.Protected.Dirs...)}
 	out.Dirs = append(out.Dirs, cfg.LockDir)
+	if path := DefaultPolicyPath(cfg.Environ); path != "" {
+		out.Dirs = append(out.Dirs, filepath.Dir(path))
+	}
+	if f.engine.Endpoint != "" {
+		out.Files = append(out.Files, strings.TrimPrefix(f.engine.Endpoint, "unix://"))
+	}
 	if policy := cfg.Policy; policy != nil {
 		out.Files = append(out.Files, policy.Path)
+		if launcher := policy.Executables.Devcontainer; launcher != "" {
+			out.Dirs = append(out.Dirs, filepath.Dir(launcher))
+		}
 		for _, executable := range []string{policy.Executables.Devcontainer, policy.Executables.Runtime, policy.Executables.Compose} {
 			if executable != "" {
 				out.Files = append(out.Files, executable)

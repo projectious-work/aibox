@@ -306,6 +306,11 @@ func registered(name string) bool {
 			return true
 		}
 	}
+	for _, entry := range trustSeamEnvironment {
+		if name == entry {
+			return true
+		}
+	}
 	for _, entry := range migrationSeamEnvironment {
 		if name == entry {
 			return true
