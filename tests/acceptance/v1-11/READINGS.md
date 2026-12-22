@@ -183,3 +183,12 @@ Found when the two tracks were joined. Each is a reading of the suite; the match
 J-TW-20 compares the registries of `mcp serve` with the goldens of the operator-interface version that the product implements. V1-16 adds the tools
 `check_workspace` and `check_environment` (operator-interface@v4), so the goldens are those of `operator-interface@v4` (before: v2); the shipped and reserved guides are read from
 the same version. Nothing else of the journey changes.
+
+## V1-20: the registry golden of J-TW-20
+
+V1-20 adds the tools `migrate_preview`, `migrate_apply` and `migrate_rollback` (operator-interface@v5), so the goldens, the shipped and the reserved guides are those of
+`operator-interface@v5` (before: v4). The migration tools are absent in `local` and `knowledge` and present in `operator`, so each context is compared with
+the `absent` list of its own golden (before: that of `local` for all). Nothing else of the journey changes.
+
+The registry goldens of v5 do not list the resource of the guide `migration`, although `store.shipped` of v5 holds it (as in OI-R2 of the V1-16 suite). The journey therefore
+expects the golden resources plus every guide of `store.shipped`.
