@@ -106,7 +106,7 @@ func (f *fakeBox) answer(exe string, a []string) (string, string, int) {
 			return "", "failed", code
 		}
 	}
-	if exe == fakeCLI {
+	if filepathBase(exe) == "devcontainer" {
 		if len(a) == 1 && a[0] == "--version" {
 			return f.version + "\n", "", 0
 		}

@@ -98,8 +98,8 @@ func (f *flow) checkMount(ctx context.Context, m Mount, want expected) error {
 	case "tmpfs":
 		return nil
 	case "bind":
-		if checkBelowRoot(f.root, f.root, m.Source) != nil {
-			return errMount
+		if r := checkBelowRoot(f.root, f.root, m.Source); r != nil {
+			return r
 		}
 		if f.protected().meets(m.Source) {
 			return errMount
@@ -135,8 +135,16 @@ func (f *flow) memberViolation(ctx context.Context, c *Container, members []*Con
 	}
 	for _, m := range c.Mounts {
 		err := f.checkMount(ctx, m, want)
-		if errors.Is(err, errMount) {
-			return "", visible(m.Destination), nil
+		var link *refusal
+		if errors.Is(err, errMount) || errors.As(err, &link) {
+			target = visible(m.Destination)
+			if target == "" {
+				target = "an unnamed target"
+			}
+			if link != nil {
+				return "", target, link
+			}
+			return "", target, nil
 		}
 		if err != nil {
 			return "", "", err
@@ -155,9 +163,12 @@ func (f *flow) checkStopped() error {
 			continue
 		}
 		property, target, err := f.memberViolation(f.ctx, c, members, want)
+		var link *refusal
 		switch {
 		case f.ctx.Err() != nil:
 			return f.ctx.Err()
+		case errors.As(err, &link):
+			return refuse(link.code, "a stopped container mounts a source at "+target+" that is absent or has a symbolic link below the project root; run `aibox rebuild`")
 		case err != nil:
 			return refuse(CodeInternal, "a volume of a stopped container cannot be inspected")
 		case property != "":

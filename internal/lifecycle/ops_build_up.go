@@ -205,7 +205,7 @@ func (f *flow) checkStarted(resource string, disc *Discovery) *contract.Result {
 			return f.interrupted(f.ctx.Err())
 		}
 		switch {
-		case err != nil:
+		case err != nil && target == "":
 			problem = "a volume of a container cannot be inspected"
 		case property != "":
 			problem = "a container holds " + property + ", which aibox does not allow"
