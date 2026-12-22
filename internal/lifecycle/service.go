@@ -175,6 +175,8 @@ type Request struct {
 	// Show writes the summary on standard error where --yes supplies the
 	// confirmation; it may be nil.
 	Show func(Summary)
+	// Note takes a line that the human output of status shows; it may be nil.
+	Note func(line string)
 }
 
 // Service runs the operations of environment-lifecycle@v2.
@@ -618,7 +620,7 @@ func (f *flow) resolveTools() *contract.Result {
 	}
 	f.launcher = cli.Digest
 	f.tools = tools
-	f.rt = &Runtime{Runner: f.s.cfg.Runner, Tools: tools, OnChild: f.onChild}
+	f.rt = &Runtime{Runner: f.s.cfg.Runner, Tools: tools, OnChild: f.onChild, Redactor: f.s.cfg.Redactor}
 	return nil
 }
 

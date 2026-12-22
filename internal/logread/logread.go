@@ -79,13 +79,16 @@ func StripControls(s string) string {
 // Process is the order of readLogs.entry.order: redact, strip, redact, cut at
 // 4096 characters, redact. cut reports that the line was cut.
 func Process(r *redact.Redactor, raw string) (text string, cut bool) {
-	t := r.Secrets(raw)
+	// the first step also finds a secret that a control or format character
+	// splits (trust-boundary textRules.readLogs)
+	t := r.Secrets(r.SecretsSplit(raw))
 	t = StripControls(t)
 	// The line is cut where the text without controls exceeds the bound, even
 	// where the second redaction shortens it to the bound (r15: the greedy
 	// secret shape consumes the tail of the line); the entry then does not
 	// hold the whole line (OI-344, reading R-OI-r15-cut).
-	long := utf8.RuneCountInString(t) > TextMaxChars
+	// the first step must not change which lines count as cut
+	long := utf8.RuneCountInString(StripControls(r.Secrets(raw))) > TextMaxChars
 	t = r.Secrets(t)
 	if long || utf8.RuneCountInString(t) > TextMaxChars {
 		cut = true

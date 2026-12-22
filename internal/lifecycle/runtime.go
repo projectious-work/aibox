@@ -14,6 +14,7 @@ import (
 	"time"
 
 	"github.com/projectious-work/aibox/internal/process"
+	"github.com/projectious-work/aibox/internal/redact"
 )
 
 // DevcontainerVersion is delegation.devcontainer.version (LC-012).
@@ -84,6 +85,8 @@ type Runtime struct {
 	Tools  Tools
 	// OnChild, where set, receives child.started and child.finished.
 	OnChild func(ChildEvent)
+	// Redactor redacts the stderrTail; nil redacts shapes only.
+	Redactor *redact.Redactor
 	// Bound, where positive, is the context of each child of its own (limits.probeTimeoutSeconds): a child that
 	// reaches it, or that cannot start because less than Bound remains of the run, gives ErrProbeBound.
 	Bound time.Duration
@@ -191,11 +194,7 @@ func (rt *Runtime) call(ctx context.Context, executable string, args []string) (
 	if rt.OnChild != nil {
 		event := ChildEvent{Tool: tool, Subcommand: sub, Finished: true, ExitCode: out.ExitCode, StdoutSize: out.StdoutBytes, StderrSize: out.StderrBytes}
 		if err != nil && out.ExitCode != 0 {
-			tail := out.Stderr
-			if len(tail) > 2048 {
-				tail = tail[len(tail)-2048:]
-			}
-			event.StderrTail = tail
+			event.StderrTail = rt.Redactor.Tail(out.Stderr, 2048)
 		}
 		rt.OnChild(event)
 	}

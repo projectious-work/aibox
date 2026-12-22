@@ -52,9 +52,45 @@ func Write(out io.Writer, result contract.Result, options Options) error {
 			_, err = out.Write(text)
 		}
 	default:
-		_, err = io.WriteString(out, options.Redactor.Secrets(humanSummary(result, encoded, options.Color)+humanDoctor(result, options)+humanNotes(options.Notes)))
+		// human output shows no control or format character of a value
+		// (textRules.events); the breaks that aibox writes stay
+		clean, cleanEncoded := cleaned(result, encoded)
+		_, err = io.WriteString(out, options.Redactor.Secrets(humanSummary(clean, cleanEncoded, options.Color)+humanDoctor(clean, options)+humanNotes(options.Notes)))
 	}
 	return err
+}
+
+// cleaned applies redact.Clean, after a first redaction, to every string of a
+// result; where that fails the result is returned as it is.
+func cleaned(result contract.Result, encoded []byte) (contract.Result, []byte) {
+	var value any
+	decoder := json.NewDecoder(bytes.NewReader(encoded))
+	decoder.UseNumber()
+	if decoder.Decode(&value) != nil {
+		return result, encoded
+	}
+	var walk func(any) any
+	walk = func(v any) any {
+		switch typed := v.(type) {
+		case string:
+			return redact.Clean(typed)
+		case []any:
+			for i := range typed {
+				typed[i] = walk(typed[i])
+			}
+		case map[string]any:
+			for key := range typed {
+				typed[key] = walk(typed[key])
+			}
+		}
+		return v
+	}
+	data, err := json.Marshal(walk(value))
+	var out contract.Result
+	if err != nil || json.Unmarshal(data, &out) != nil {
+		return result, encoded
+	}
+	return out, data
 }
 
 // ColorEnabled is output.colorRule: colour only in human output, only when

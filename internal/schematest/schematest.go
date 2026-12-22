@@ -63,11 +63,13 @@ func HarnessStatePath(name string) string {
 }
 
 // LoadResult reads the result schema in force for inspect and
-// inspect_workspace: the one of harness-state@v2, which replaces that of
-// credential-transfer@v2 (HS-091, D17), which replaced that of
+// inspect_workspace: the one of operator-interface@v6, the schema of
+// harness-state@v2 with the entries of credential-transfer@v3. That of
+// harness-state@v2 replaced that of credential-transfer@v2 (HS-091, D17), which replaced that of
 // settings-and-logging@v1.
 func LoadResult() (*Schema, error) {
-	return loadFile(HarnessStatePath("schemas/operation-result.schema.json"))
+	_, file, _, _ := runtime.Caller(0)
+	return loadFile(filepath.Join(filepath.Dir(file), "..", "..", "docs", "specs", "operator-interface", "v6", "schemas", "inspect-result.schema.json"))
 }
 
 // LoadCredentialDelivery reads the credentialDelivery schema of

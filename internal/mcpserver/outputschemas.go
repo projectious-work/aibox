@@ -7,9 +7,9 @@ import _ "embed"
 // The files are byte copies of the frozen contract files; a test fails when
 // they differ.
 var (
-	//go:embed outputschemas/harness-state-v2.operation-result.schema.json
+	//go:embed outputschemas/operator-interface-v6.inspect-result.schema.json
 	workspaceResultSchema []byte
-	//go:embed outputschemas/environment-lifecycle-v2.operation-result.schema.json
+	//go:embed outputschemas/environment-lifecycle-v3.operation-result.schema.json
 	lifecycleResultSchema []byte
 	// localResultSchema is the schema of refresh_workspace and of the local
 	// inspect_operation (terminal-workspace@v3).

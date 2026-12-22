@@ -49,7 +49,7 @@ type inspectData struct {
 // inspectEnvironment is LC-145: read-only, no lock, no record, no hook, no up.
 func (f *flow) inspectEnvironment() *contract.Result {
 	if res := f.prepare(); res != nil {
-		return res
+		return f.mayBePaused(res)
 	}
 	if f.req.ExpectedInputDigest != "" && f.req.ExpectedInputDigest != f.digest {
 		return f.fail(CodeInputChanged, contract.Refused, "The declared input changed since the expected digest was computed.")
@@ -66,6 +66,11 @@ func (f *flow) inspectEnvironment() *contract.Result {
 	if f.def.Compose == nil {
 		sort.Strings(inputFiles) // a native input set is sorted by path (LC-070)
 	}
+	for _, c := range f.members() {
+		if c.Paused && f.req.Note != nil {
+			f.req.Note(pausedHint("paused", f.tools.Runtime, c.ID))
+		}
+	}
 	data := inspectData{
 		State: d.State(), Resources: statusResources(d),
 		Configuration: []ConfigurationView{{Key: "devcontainer.config", Value: ConfigRelPath, Layer: "project", Source: ConfigRelPath, Domain: "native"}},
@@ -80,6 +85,35 @@ func (f *flow) inspectEnvironment() *contract.Result {
 		data.Compose = f.composeView(d, nil)
 	}
 	return f.ok(contract.Succeeded, data, nil)
+}
+
+// pausedHint is pausedHint.line.
+func pausedHint(word, runtime, id string) string {
+	return word + ": " + id + " (unpause: " + runtime + " unpause " + id + ")"
+}
+
+// mayBePaused appends to a refusal of status the containers that a
+// non-terminal record lists as paused, from the records alone (LC-373).
+func (f *flow) mayBePaused(res *contract.Result) *contract.Result {
+	if res.Error == nil || f.s.cfg.Store == nil || f.s.cfg.Policy == nil || f.root == "" {
+		return res
+	}
+	records, err := ListEnvironment(f.s.cfg.Store, f.root, f.config)
+	if err != nil {
+		return res
+	}
+	for _, record := range records {
+		if IsTerminal(record.State) {
+			continue
+		}
+		for _, id := range record.PausedContainers {
+			line := pausedHint("may be paused", f.s.cfg.Policy.Executables.Runtime, id)
+			if len(res.Error.Message)+len(line)+1 <= 4096 {
+				res.Error.Message += "\n" + line
+			}
+		}
+	}
+	return res
 }
 
 // hostHookNames is data.declared.hostHooks: the member names (LC-075).

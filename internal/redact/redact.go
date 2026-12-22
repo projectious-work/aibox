@@ -61,6 +61,14 @@ func New(environ []string, home string) *Redactor {
 		name, value, found := strings.Cut(entry, "=")
 		if found && len(value) >= minSecretBytes && secretName.MatchString(name) {
 			redactor.secrets = append(redactor.secrets, value)
+			// TR-051: a secret with line breaks is also redacted line by line
+			if strings.ContainsAny(value, "\r\n") {
+				for _, line := range strings.FieldsFunc(value, func(r rune) bool { return r == '\r' || r == '\n' }) {
+					if len(line) >= minSecretBytes {
+						redactor.secrets = append(redactor.secrets, line)
+					}
+				}
+			}
 		}
 	}
 	// Longer secrets first, so that a secret containing another is replaced whole.

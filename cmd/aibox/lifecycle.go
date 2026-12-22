@@ -175,6 +175,7 @@ func (h host) runLifecycle(line commandLine, requestID string, loaded *settings.
 	ctx, stop := signal.NotifyContext(context.Background(), syscall.SIGINT, syscall.SIGTERM)
 	ctx, cancel := context.WithTimeout(ctx, time.Duration(resolved.TimeLimitSeconds(limit))*time.Second)
 	var result contract.Result
+	var notes []string
 	if unavailable != nil && op != contract.ReadLogs {
 		result = unavailableResult(op, requestID, lifecycle.InitiatorCLI, unavailable)
 	} else {
@@ -186,6 +187,7 @@ func (h host) runLifecycle(line commandLine, requestID string, loaded *settings.
 		request.Show = func(summary lifecycle.Summary) {
 			_, _ = io.WriteString(h.stderr, redactor.All(summaryText(summary)))
 		}
+		request.Note = func(line string) { notes = append(notes, line) }
 		result = *lifecycle.New(cfg).Execute(ctx, request)
 	}
 	cancel()
@@ -200,7 +202,7 @@ func (h host) runLifecycle(line commandLine, requestID string, loaded *settings.
 	}
 	format := resolved.Text(settings.OutputFormat)
 	color := output.ColorEnabled(format, resolved.Text(settings.OutputColor), environValue(h.environ, "NO_COLOR"), h.stdoutTerminal)
-	if err := output.Write(h.stdout, result, output.Options{Format: format, Color: color, Redactor: redactor}); err != nil {
+	if err := output.Write(h.stdout, result, output.Options{Format: format, Color: color, Redactor: redactor, Notes: notes}); err != nil {
 		return 5
 	}
 	return result.ExitCode()
