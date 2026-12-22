@@ -1,0 +1,12 @@
+// Fixture project of the content Feature specification. A third-party content Feature is referenced as ./pkfix; a published one would be a registry reference pinned by tag or digest.
+// It follows the native-starters@v1 examples shape (as examples/harnesses): a pinned Dockerfile, the user aibox and the home volume.
+// The aibox-owned Feature references are not published yet; host journeys publish them to a test registry and replace the prefix in a copy.
+{
+  "name": "Fixture project",
+  "build": {"dockerfile": "Dockerfile", "context": "."},
+  "containerUser": "aibox",
+  "remoteUser": "aibox",
+  "mounts": ["source=aibox-home-${devcontainerId},target=/home/aibox,type=volume"],
+  "features": {"ghcr.io/projectious-work/aibox-features/ai/claude:1": {}, "ghcr.io/projectious-work/aibox-features/ai/codex:1": {}, "ghcr.io/projectious-work/aibox-features/node/node:1": {}, "ghcr.io/projectious-work/aibox-features/workspace/runtime:1": {}, "./pkfix": {}},
+  "customizations": {"aibox": {"schemaVersion": "1", "harnesses": {"order": ["claude"], "launch": {"codex": {"enabled": false}}}}}
+}
