@@ -6,6 +6,8 @@ import (
 	"sort"
 	"strconv"
 	"strings"
+
+	"github.com/projectious-work/aibox/internal/contract"
 )
 
 // KeptFile is a file that the rollback moved into the folder of the run instead of deleting or overwriting it.
@@ -65,6 +67,17 @@ func (r *Run) verifyBackups() []string {
 	}
 	sort.Strings(out)
 	return out
+}
+
+// restored records a project path that the rollback changed, once, so that an interrupted rollback reports partial with the
+// confirmed effects (MG-090).
+func (r *Run) restored(path string) {
+	for _, e := range r.completed {
+		if e.Resource == path {
+			return
+		}
+	}
+	r.completed = append(r.completed, contract.Effect{Resource: path, Action: "restore", Status: "confirmed"})
 }
 
 func (r *Run) folderName() (string, error) {
@@ -202,6 +215,7 @@ func (r *Run) Rollback() (*RollbackOutcome, error) {
 			if err := r.proj.Remove(o.Path); err != nil {
 				return nil, err
 			}
+			r.restored(o.Path)
 			if err := r.jappend("rb_moved", "path", o.Path); err != nil {
 				return nil, err
 			}
@@ -234,6 +248,7 @@ func (r *Run) Rollback() (*RollbackOutcome, error) {
 				}
 				return nil, err
 			}
+			r.restored(o.Path)
 			before := ""
 			if o.Before != nil {
 				before = *o.Before
