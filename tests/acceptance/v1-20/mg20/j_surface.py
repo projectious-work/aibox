@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import fcntl
 import json
 import os
 import pwd
@@ -79,7 +80,7 @@ def write_policy(box, grants=(), operations=("migrate_preview", "migrate_apply",
         "executables": {"devcontainer": str(box.shims / "devcontainer"), "runtime": str(box.shims / "docker")},
         "runtimeContexts": [{"name": ctx, "kind": "docker", "endpointFingerprint": box.endpoint}],
         "operations": list(operations),
-        "grants": [{"id": "g%d" % i, "requester": me, "projectRoot": str(g.get("root", box.project)),
+        "grants": [{**({"resourceId": g["resource"]} if "resource" in g else {}), "id": "g%d" % i, "requester": g.get("requester", me), "projectRoot": str(g.get("root", box.project)),
                     "configPath": str(box.project / ".devcontainer/devcontainer.json"), "operation": g["op"], "inputDigest": g["digest"],
                     "runtimeContext": ctx, "expiresAt": g.get("expires", "2099-01-01T00:00:00Z")} for i, g in enumerate(grants)]}))
     p.chmod(0o600)
@@ -171,6 +172,149 @@ def j29_mcp(t):
     nh = call(s, box, "migrate_preview", {"projectRoot": str(box.project)})
     t.check(nh and nh.get("outcome") == "succeeded" and nh.get("inputDigest") != pv.digest, "the decisions file of the server option is bound into the plan", reqs="MG-065", actual=nh)
     s.close()
+
+
+def flag(box, op: str, yes: bool = True) -> list:
+    return ["--plan-id", box.planid, "--digest", box.digest] + (["--yes"] if yes else [])
+
+
+def environment_lock(box) -> str:
+    """The lock file of OPC-060 for the key of MG-082: SHA-256 of root, config path and endpoint identity, joined by NUL bytes."""
+    key = "\0".join([str(box.project), str(box.project / ".devcontainer/devcontainer.json"), box.endpoint])
+    return M.sha256_hex(key.encode()) + ".lock"
+
+
+@journey("J-MG-29-AUTH", ["MG-065", "MG-081", "MG-082", "MG-087", "MG-105"], "Confirmation, resume, decisions link, operator policy and the environment lock")
+def j29_auth(t):
+    if not (t.need_aibox() and t.need_mgtest()):
+        return
+    with t.case("without --yes"):
+        box = case_box(t, "c01-minimal", "noyes")
+        box.preview()
+        orig = box.project_tree()
+        o = box.call("apply", flag(box, "apply", yes=False), mg=True)
+        t.check(o.exit not in (0, None) and box.project_tree() == orig, "apply without --yes is refused and changes nothing", reqs="MG-081", result=o)
+        box.apply()
+        applied = box.project_tree()
+        o = box.call("rollback", flag(box, "rollback", yes=False), mg=True)
+        t.check(o.exit not in (0, None) and box.project_tree() == applied, "rollback without --yes is refused and changes nothing", reqs="MG-081", result=o)
+        t.check(box.rollback().outcome == "succeeded", "and with --yes it runs", reqs="MG-081")
+    for n, after_activation in enumerate((False, True)):
+        with t.case("resume after an edited aibox.toml" + (", with outputs activated" if after_activation else "")):
+            box = case_box(t, "c01-minimal", "resume%d" % n)
+            for k in range(12, 80, 3 if after_activation else 80):
+                box.reset()
+                box.preview()
+                cr = box.apply(seams={"AIBOX_TEST_CRASH_AFTER": k})
+                if not after_activation or any(r["event"] == "activated" for r in box.journal()[0]):
+                    break
+            t.check(cr.crashed and box.manifest_doc() is not None, "the apply was interrupted after its manifest", reqs="MG-087", result=cr)
+            box.write("aibox.toml", box.read("aibox.toml") + "\n# edited after the interruption\n")
+            tree = box.project_tree()
+            o = box.apply()
+            t.eq([o.outcome, o.code, o.exit], ["refused", "input_changed", 2], "the resume is refused with input_changed", reqs="MG-087", result=o)
+            t.check(box.project_tree() == tree, "and changes nothing", reqs="MG-087")
+    with t.case("a decisions file through a link"):
+        box = case_box(t, "c01-minimal", "declink")
+        real = box.base / "real-decisions.json"
+        real.write_text(json.dumps({"schemaVersion": "aibox.migration-decisions/v1", "home": {"mode": "new-home"}}))
+        box.decisions, box.decisions_path = "file", real
+        ok = box.preview()
+        box.decisions_path = box.base / "linked-decisions.json"
+        os.symlink(real, box.decisions_path)
+        orig = box.project_tree()
+        pv = box.preview()
+        t.reading("AM-29")
+        t.check(ok.outcome == "succeeded" and pv.outcome in ("refused", "failed") and (pv.code == "invalid_input" or "decisions_invalid" in pv.blockers),
+                "the file itself is accepted, a link to it is not followed", reqs="MG-065", result=pv)
+        ap = box.apply()
+        t.check(ap.outcome != "succeeded" and box.project_tree() == orig, "apply through the link changes nothing", reqs="MG-065", result=ap)
+    # a policy inside the project never chooses the program that the CLI runs (normal binary, no seam)
+    for label, inside in (("outside the project", False), ("inside the project", True)):
+        with t.case("policy " + label):
+            box = case_box(t, "c01-minimal", "clipol%d" % inside)
+            box.preview()
+            log, runtime = box.base / "runtime.log", box.base / "runtime.sh"
+            runtime.write_text('#!/bin/sh\necho "$*" >> %s\ncase "$1" in info) echo AAAA:BBBB;; context) echo unix:///var/run/docker.sock;; esac\n' % log)
+            runtime.chmod(0o755)
+            cfg = (box.project if inside else box.base) / "cfg"
+            (cfg / "aibox").mkdir(parents=True)
+            for d in (cfg, cfg / "aibox"):
+                d.chmod(0o755)
+            doc = json.loads(write_policy(box).read_text())
+            doc["executables"]["runtime"] = str(runtime)
+            doc["runtimeContexts"][0]["endpointFingerprint"] = "sha256:" + M.sha256_hex(b"docker\nAAAA:BBBB\n")
+            (cfg / "aibox/operator-policy.json").write_text(json.dumps(doc))
+            (cfg / "aibox/operator-policy.json").chmod(0o600)
+            tree = box.project_tree()
+            argv = ["migrate", "apply", "--project", str(box.project), "--format", "json", "--request-id", box.next_id()] + flag(box, "apply")
+            res = run([t.tools.aibox, *argv], {**box.env(), "XDG_CONFIG_HOME": str(cfg)}, cwd=box.base)
+            ran = log.read_text() if log.is_file() else ""
+            if inside:
+                t.reading("AM-30")
+                t.check(not ran, "the runtime named by a policy in the project is not started", reqs="MG-130", result=res, actual=ran[:200])
+                t.check(res.exit == 0 or box.project_tree() == tree, "where the apply does not succeed it changes nothing", reqs="MG-082", result=res)
+            else:
+                t.check(res.exit == 0 and "info" in ran, "control: the policy outside the project names the runtime that is asked", reqs="MG-082", result=res, actual=ran[:200])
+    # the environment lock of the project (devcontainer.json), held by this process as `up` or `stop` would hold it
+    box = case_box(t, "c01-minimal", "lock-key")
+    box.preview()
+    conf = box.home / ".config/aibox"
+    conf.mkdir(parents=True)
+    (conf / "settings.json").write_text(json.dumps({"schemaVersion": "1", "execution": {"lockWaitSeconds": 1}}))
+    locks = box.state_root / "aibox/locks"
+    locks.mkdir(parents=True, mode=0o700)
+    os.chmod(box.state_root / "aibox", 0o700)
+    for op in ("apply", "rollback"):
+        with t.case("lock held, " + op):
+            fd = os.open(locks / environment_lock(box), os.O_RDWR | os.O_CREAT, 0o600)
+            try:
+                fcntl.flock(fd, fcntl.LOCK_EX)
+                tree = box.project_tree()
+                o = box.apply() if op == "apply" else box.rollback()
+                t.eq([o.outcome, o.code, o.exit], ["refused", "busy", 5], "%s gives busy while the lock of the project's devcontainer.json is held" % op, reqs=["MG-082", "MG-105"], result=o)
+                t.check(box.project_tree() == tree, "and changes nothing", reqs="MG-082")
+            finally:
+                os.close(fd)
+            o = box.apply() if op == "apply" else box.rollback()
+            t.check(o.outcome == "succeeded", "after the lock is released the %s runs" % op, reqs="MG-082", result=o)
+
+
+@journey("J-MG-29-MCP-AUTH", ["MG-081", "MG-112"], "Grants that authorize nothing: policy in the project, other requester, resource ID")
+def j29_mcp_auth(t):
+    if not t.need_mgtest():
+        return
+    box = case_box(t, "c01-minimal", "mcp-auth")
+    pv = box.preview()
+    args = {"projectRoot": str(box.project), "planId": pv.planid, "expectedInputDigest": pv.digest}
+    grant = {"op": "migrate_apply", "digest": pv.digest}
+
+    def refused(label, policy):
+        orig = M.files_tree(box.project)
+        s = serve(t, box, "operator", "--policy", policy)
+        o = call(s, box, "migrate_apply", args)
+        s.close()
+        t.check(code_of(o) == ["refused", "not_authorized"] and M.files_tree(box.project) == orig and not box.migrations.exists(),
+                "%s authorizes nothing and nothing changes" % label, reqs=["MG-081", "MG-112"], actual=o)
+
+    with t.case("requester"):
+        refused("a grant of another requester", write_policy(box, [{**grant, "requester": "mg20-someone-else"}]))
+    with t.case("resource"):
+        refused("a grant with a resource ID", write_policy(box, [{**grant, "resource": "mg20-resource"}]))
+    with t.case("policy in the project"):
+        inside = box.project / "policy.json"
+        inside.write_bytes(write_policy(box, [grant]).read_bytes())
+        inside.chmod(0o600)
+        refused("a policy inside the project", inside)
+    with t.case("link into the project"):
+        link = box.base / "linked-policy.json"
+        os.symlink(inside, link)
+        refused("a policy reached through a link into the project", link)
+    with t.case("control"):
+        s = serve(t, box, "operator", "--policy", write_policy(box, [grant]))
+        o = call(s, box, "migrate_apply", args)
+        s.close()
+        t.check(code_of(o)[0] == "succeeded", "control: the same grant in a policy outside the project authorizes the apply", reqs="MG-112", actual=o)
 
 
 @journey("J-MG-29-OI346", ["MG-112"], "The reduced start when user settings are rejected (OI-346)")

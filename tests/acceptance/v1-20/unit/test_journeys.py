@@ -18,6 +18,14 @@ FAULTS = {
     "engine_not_checked": "J-MG-28", "rollback_drops_kept": "J-MG-27", "rollback_deletes_user_file": "J-MG-27", "tmp_left": "J-MG-25",
     "overwrite_edit": "J-MG-25-EDITS", "state_stray": "J-MG-03", "lock_with_content": "J-MG-03", "record_wrong_state": "J-MG-03",
     "record_foreign_id": "J-MG-03", "record_before_engine": "J-MG-28", "preview_locks": "J-MG-01",
+    # verification round 1
+    "private_source_read": "J-MG-15-PATHS", "gitignore_model_rule": "J-MG-15",
+    "rollback_needs_toml": "J-MG-26-STOP", "no_lock_refusal": "J-MG-26-STOP", "restored_not_named": "J-MG-26-STOP",
+    "stopped_rollback_silent": "J-MG-26-STOP", "stopped_rollback_record_empty": "J-MG-26-STOP", "stopped_rollback_says_unchanged": "J-MG-26-STOP",
+    "state_inside_project_allowed": "J-MG-28-STATE", "rollback_state_inside_refused": "J-MG-28-STATE", "record_code_foreign": "J-MG-28-STATE",
+    "rejected_call_closes_record": "J-MG-28-STATE",
+    "yes_not_required": "J-MG-29-AUTH", "resume_ignores_sources": "J-MG-29-AUTH", "decisions_link_followed": "J-MG-29-AUTH",
+    "policy_in_project_run": "J-MG-29-AUTH", "no_devcontainer_lock": "J-MG-29-AUTH",
 }
 
 

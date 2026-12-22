@@ -106,7 +106,109 @@ def j15(t):
     box.init()
     pv = box.preview()
     t.check("local_env_not_ignored" in pv.blockers, "a private env file that .gitignore does not cover blocks", reqs="MG-061", actual=sorted(pv.blockers))
+    # a line that git does not honour for the file does not count (MG-061: "ignored by .gitignore"); git's own forms do
+    t.reading("AM-25")
+    for n, (line, ignored) in enumerate(((".aibox-local.env/", False), (".aibox-local.*/", False), (" .aibox-local.env", False),
+                                         (".aibox-local.env", True), (".aibox-local.*", True), ("*.env", True))):
+        with t.case(".gitignore %r" % line):
+            box = case_box(t, "c22-personal-override-wins", "gi%d" % n)
+            box.files = dict(box.files)
+            box.files[".gitignore"] = line + "\n"
+            box.init()
+            pv = box.preview()
+            t.check(("local_env_not_ignored" in pv.blockers) != ignored, "the line %r %s the local env file" % (line, "ignores" if ignored else "does not ignore"), reqs="MG-061", actual=sorted(pv.blockers), result=pv)
     t.reading("AM-09")  # MG-011/MG-062 say "a digest of key names only"; the form of that digest is not specified, so no value-independence of the plan digest is asserted
+
+
+# Private files of MG-060, each with a value that no credential pattern finds (so only the source decides that it stays private).
+PRIVATE_ENV = ".aibox-local.env"
+PRIVATE_TOML = ".aibox-local.toml"
+PRIVATE_HOME = ".aibox-home/.codex/session.txt"
+
+
+def private_sources(C) -> dict:
+    return {PRIVATE_ENV: "ACME_DSN=%s\n" % C.CANARY_PLAIN,
+            PRIVATE_TOML: '[container.environment]\nACME_DSN = "%s"\n' % C.CANARY_PLAIN2,
+            PRIVATE_HOME: "ACME_DSN=%s\n" % C.CANARY_HOST}
+
+
+def private_box(t, name: str, paths: dict = None, files: dict = None, lifecycle: str = None, links: dict = None):
+    """c01 with the three private files, path settings of [container.paths], extra files and hard links {new name: private file}."""
+    C = t.c.cases_module()
+    box = case_box(t, "c01-minimal", name)
+    box.files = {**box.files, **private_sources(C), ".gitignore": ".aibox-local.*\n*.env\n.aibox-home/\n.root/\n", **(files or {})}
+    extra = ""
+    if lifecycle is not None:
+        extra += '\n[container.lifecycle]\npost_create_command = "%s"\n' % lifecycle
+    if paths:
+        extra += "\n[container.paths]\n" + "".join('%s = "%s"\n' % kv for kv in paths.items())
+    box.files["aibox.toml"] += extra
+    box.init()
+    for new, old in (links or {}).items():
+        p = box.project / new
+        p.parent.mkdir(parents=True, exist_ok=True)
+        os.link(box.project / old, p)
+    return box
+
+
+@journey("J-MG-15-PATHS", ["MG-060", "MG-062", "MG-131"], "A path setting never brings a private source into a versioned file")
+def j15_paths(t):
+    if not (t.need_aibox() and t.need_mgtest()):
+        return
+    C = t.c.cases_module()
+    priv = private_sources(C)
+    # no value and no digest of the content (MG-062: key names only)
+    forbidden = list(C.CANARIES) + [M.sha256_hex(x.encode()) for x in priv.values()]
+    dl, ovr, dc = "dockerfile_local", "docker_compose_override", "docker_compose"
+    local = ".devcontainer/Dockerfile.local"
+    cased = lambda new, old: {new: priv[old]}
+    # label, keyword arguments of private_box, the setting that has to be reported as input_not_read (None: not asserted)
+    rows = [
+        ("Dockerfile.local is the local env file", dict(paths={dl: PRIVATE_ENV}), dl),
+        ("Dockerfile.local is the local TOML", dict(paths={dl: PRIVATE_TOML}), dl),
+        ("Dockerfile.local is a file of the home", dict(paths={dl: PRIVATE_HOME}), dl),
+        ("Dockerfile.local is a file of the legacy home", dict(paths={dl: ".root/.codex/session.txt"}, files={".root/.codex/session.txt": priv[PRIVATE_HOME]}), dl),
+        ("another spelling of the path", dict(paths={dl: "./" + PRIVATE_ENV}), dl),
+        ("Dockerfile.local is the configured env file", dict(paths={"local_env": "private.env", dl: "private.env"}, files={"private.env": priv[PRIVATE_ENV]}), dl),
+        ("other case: the env file", dict(paths={dl: ".AIBOX-LOCAL.ENV"}, files=cased(".AIBOX-LOCAL.ENV", PRIVATE_ENV)), dl),
+        ("other case: the local TOML", dict(paths={dl: ".Aibox-Local.toml"}, files=cased(".Aibox-Local.toml", PRIVATE_TOML)), dl),
+        ("other case: the home", dict(paths={dl: ".AIBOX-HOME/.codex/session.txt"}, files={".AIBOX-HOME/.codex/session.txt": priv[PRIVATE_HOME]}), dl),
+        ("hard link to the env file at the default path", dict(links={local: PRIVATE_ENV}), dl),
+        ("hard link to the local TOML", dict(paths={dl: "layers.inc"}, links={"layers.inc": PRIVATE_TOML}), dl),
+        ("hard link to a file of the home", dict(paths={dl: "layers.inc"}, links={"layers.inc": PRIVATE_HOME}), dl),
+        ("the Compose override is the env file", dict(paths={ovr: PRIVATE_ENV}), ovr),
+        ("the Compose override is a file of the home", dict(paths={ovr: PRIVATE_HOME}), ovr),
+        ("the Compose file is the env file", dict(paths={dc: PRIVATE_ENV}), None),
+        ("the post-create command names the env file", dict(lifecycle=PRIVATE_ENV), None),
+        ("the local env file is a file of the home", dict(paths={"local_env": PRIVATE_HOME}), None),
+    ]
+    t.reading("AM-24")
+    for i, (label, kw, key) in enumerate(rows):
+        with t.case(label):
+            box = private_box(t, "priv%d" % i, **kw)
+            base = box.project_tree()
+            pv = box.preview()
+            ap = box.apply()
+            t.check(pv.outcome == "succeeded" and completed_ok(ap), "%s: the migration still works" % label, reqs="MG-060", result=ap if pv.digest else pv)
+            K.canary_scan(t, box, base, [pv, ap], ["MG-060", "MG-062", "MG-131"], forbidden=forbidden)
+            if key:
+                t.check(any(c.get("code") == "input_not_read" and key in str(c.get("path", "")) for c in pv.conflicts),
+                        "%s: input_not_read names the setting" % label, reqs="MG-060", actual=sorted({(c.get("code"), c.get("path")) for c in pv.conflicts}))
+    # a path setting of an output is a blocker and leaks nothing either
+    for key, target in (("devcontainer_json", PRIVATE_ENV), ("dockerfile", PRIVATE_TOML)):
+        with t.case("output path " + key):
+            box = private_box(t, "out-" + key, paths={key: target})
+            base = box.project_tree()
+            snap = box.everything()
+            pv = box.preview()
+            ap = box.apply()
+            t.check("unsupported_output_path" in pv.blockers and ap.outcome == "refused" and box.unchanged(snap),
+                    "%s on a private file is refused and nothing changes" % key, reqs=["MG-021", "MG-060"], result=ap)
+            K.canary_scan(t, box, base, [pv, ap], ["MG-060", "MG-062", "MG-131"], forbidden=forbidden)
+
+
+def completed_ok(o) -> bool:
+    return (not o.crashed) and o.outcome == "succeeded"
 
 
 @journey("J-MG-16", ["MG-024", "MG-026", "MG-029", "MG-030", "MG-130"], "Existing output files, .gitignore and unsafe paths")

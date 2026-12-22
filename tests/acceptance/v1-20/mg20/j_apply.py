@@ -373,6 +373,160 @@ def j26(t):
     t.check(M.tree(outside) == before and (box.project / ".devcontainer").is_symlink(), "nothing outside the project is changed and the link stays", reqs=["MG-101", "MG-130"])
 
 
+def operation_record(box, request: str):
+    p = box.state_root / "aibox" / "operations" / (request + ".json")
+    return p.read_bytes() if p.is_file() else None
+
+
+@journey("J-MG-26-STOP", ["MG-082", "MG-100", "MG-101", "MG-105", "MG-113"], "Rollback without aibox.toml, a rollback that stops midway, restored files")
+def j26_stop(t):
+    if not (t.need_aibox() and t.need_mgtest()):
+        return
+    cid, toml, dev = "c02-full", "aibox.toml", ".devcontainer/devcontainer.json"
+    # aibox.toml removed, made a link, removed after an interrupted apply: the rollback still works
+    for label in ("removed", "a link", "removed after an interrupted apply"):
+        with t.case("aibox.toml " + label):
+            box, pv = prepared(t, cid, "toml-" + label)
+            origf = M.files_tree(box.project)
+            if label.startswith("removed after"):
+                cr = crash_apply(box, 40)
+                t.check(cr.crashed and box.manifest_doc() is not None, "the apply was interrupted after its manifest", reqs="MG-100", result=cr)
+            else:
+                box.apply()
+            if label == "a link":
+                os.rename(box.project / toml, box.base / "v0.toml")
+                os.symlink(box.base / "v0.toml", box.project / toml)
+            else:
+                os.remove(box.project / toml)
+            rb = box.rollback()
+            rest = lambda tree: {k: v for k, v in tree.items() if k != toml}
+            t.check(rb.outcome == "succeeded" and rb.exit == 0 and rest(M.files_tree(box.project)) == rest(origf), "rollback succeeds and restores the other files", reqs=["MG-100", "MG-101"], result=rb)
+            t.check((box.project / toml).is_symlink() == (label == "a link"), "aibox.toml stays as the user left it", reqs="MG-101")
+    with t.case("both lock files missing"):
+        box, pv = prepared(t, cid, "nofiles")
+        box.apply()
+        os.remove(box.project / toml)
+        os.remove(box.project / dev)
+        snap = box.everything()
+        rb = box.rollback()
+        t.check(rb.outcome in ("refused", "failed") and rb.exit not in (0, None), "without aibox.toml and devcontainer.json the rollback is refused", reqs="MG-105", result=rb)
+        t.check(box.unchanged(snap), "and changes nothing", reqs="MG-105", actual=box.changes(snap))
+        msg = str(rb.error.get("message", ""))
+        t.reading("AM-26")
+        t.check("aibox.toml" in msg or "devcontainer.json" in msg, "the message says which file to put back", reqs="MG-105", actual=msg)
+    with t.case("a restored file is named"):
+        box, pv = prepared(t, "c07-named-environments", "restored")
+        origf = M.files_tree(box.project)
+        box.apply()
+        os.remove(box.project / dev)
+        rb = box.rollback()
+        t.check(rb.outcome == "succeeded" and M.files_tree(box.project) == origf, "rollback restores the removed file", reqs="MG-101", result=rb)
+        t.check(dev in ((rb.env or {}).get("changedResources") or []), "changedResources names the restored file", reqs=["MG-100", "MG-113"], actual=(rb.env or {}).get("changedResources"))
+    with t.case("a rollback that stops midway"):
+        box, pv = prepared(t, cid, "midway")
+        box.apply()
+        os.remove(box.project / ".gitignore")
+        os.mkdir(box.project / ".gitignore")
+        before = M.tree(box.project, dirs=False)
+        rb = box.rollback()
+        request = list(box.mutations)[-1]
+        after = M.tree(box.project, dirs=False)
+        changed = sorted(p for p in set(before) | set(after) if before.get(p) != after.get(p))
+        kept = sorted("rolled-back/" + p for p in M.files_of(box.plan_dir() / "rolled-back"))
+        t.eq([rb.outcome, rb.code, rb.exit], ["refused", "migration_conflict", 6], "it is refused with migration_conflict", reqs="MG-101", result=rb)
+        t.check(bool(changed) and bool(kept), "the run stopped after it had changed files", reqs="MG-101", actual=[changed, kept])
+        env = rb.env or {}
+        named = env.get("changedResources") or []
+        t.check(all(p in named for p in changed), "changedResources names every changed file", reqs=["MG-100", "MG-113"], expected=changed, actual=named)
+        done = [e.get("resource") for e in env.get("completedEffects") or []]
+        t.check(all(p in done for p in changed), "completedEffects of the result lists every changed file", reqs="MG-113", expected=changed, actual=done)
+        folders = [e.split(" ", 1)[1] for e in rb.evidence if e.startswith("rolled-back ")]
+        t.check(len(folders) == 1 and all(k.startswith(folders[0] + "/") for k in kept), "the result names the folder rolled-back/<time>", reqs="MG-100", actual=rb.evidence)
+        lines = [e for e in rb.evidence if e.startswith("kept ")]
+        t.check(all(any(e.endswith(" " + k) for e in lines) for k in kept), "the result names every kept file", reqs=["MG-100", "MG-101"], expected=kept, actual=lines)
+        msg = str(rb.error.get("message", ""))
+        t.check(not re.search(r"(?i)\bnothing (was |has been )?changed|no (project )?files? (was|were) changed", msg), "the message does not say that nothing was changed", reqs="MG-100", actual=msg)
+        raw = operation_record(box, request)
+        rec = json.loads(raw) if raw else {}
+        rdone = [e.get("resource") for e in rec.get("completedEffects") or []]
+        t.check(all(p in rdone for p in changed), "the operation record lists every changed file", reqs="MG-113", expected=changed, actual=rdone)
+        text = (raw or b"").decode()
+        t.check(bool(folders) and folders[0] in text and all(k in text for k in kept), "the operation record names the folder and every kept file", reqs=["MG-100", "MG-113"], actual=text[:600])
+
+
+@journey("J-MG-28-STATE", ["MG-063", "MG-103", "MG-111", "MG-113"], "A state directory inside the project or unwritable, rejected calls and the record of a killed run")
+def j28_state(t):
+    if not (t.need_aibox() and t.need_mgtest()):
+        return
+    cid = "c05-local-overrides"
+
+    def where(box, label):
+        """(state root, seams) for a state directory inside the project."""
+        if label == "the project root is HOME":
+            return box.project / ".local/state", {"HOME": box.project, "XDG_STATE_HOME": None, "AIBOX_TEST_STATE_ROOT": None}
+        root = {"below": box.project / ".state", "directly": box.project, "through a link": box.base / "statelink"}[label]
+        return root, {"XDG_STATE_HOME": root, "AIBOX_TEST_STATE_ROOT": root}
+
+    for n, label in enumerate(("below", "directly", "through a link", "the project root is HOME")):
+        with t.case("state " + label):
+            box, pv = prepared(t, cid, "state%d" % n)
+            root, seams = where(box, label)
+            if label == "through a link":
+                (box.project / ".linked-state").mkdir()
+                os.symlink(box.project / ".linked-state", root)
+            orig, origf = box.project_tree(), M.files_tree(box.project)
+            ap = box.apply(seams=seams)
+            t.eq([ap.outcome, ap.code, ap.exit], ["failed", "invalid_input", 2], "apply is refused with invalid_input", reqs=["MG-063", "MG-111"], result=ap)
+            t.check(box.project_tree() == orig, "before any effect: nothing below the project changes", reqs="MG-063", actual=M.diff_trees(orig, box.project_tree())[:8])
+    # state that is already inside the project (an earlier version wrote it) can still be rolled back
+    for n, label in enumerate(("below", "the project root is HOME")):
+        with t.case("rollback, state " + label):
+            box, pv = prepared(t, cid, "oldstate%d" % n)
+            root, seams = where(box, label)
+            origf = M.files_tree(box.project)
+            box.apply()
+            shutil.copytree(box.state_root / "aibox", root / "aibox")
+            shutil.rmtree(box.state_root / "aibox")
+            rb = box.rollback(seams=seams)
+            prefix = root.relative_to(box.project).parts[0] + "/"
+            now = {k: v for k, v in M.files_tree(box.project).items() if not k.startswith(prefix)}
+            t.reading("AM-27")
+            t.check(rb.outcome == "succeeded" and now == origf, "rollback of state inside the project stays possible", reqs=["MG-100", "MG-063"], result=rb)
+    with t.case("the operation record cannot be written"):
+        box, pv = prepared(t, "c01-minimal", "norecord")
+        (box.state_root / "aibox").mkdir(mode=0o700)
+        (box.state_root / "aibox/operations").write_text("")
+        orig = box.project_tree()
+        ap = box.apply()
+        t.reading("AM-28")
+        t.eq([ap.outcome, ap.code, ap.exit], ["failed", "io_error", 5], "it is io_error, a code of MG-111", reqs="MG-111", result=ap)
+        t.check(box.project_tree() == orig, "and nothing changes in the project", reqs="MG-111")
+    # a rejected call changes nothing of the record that a killed run left
+    other = case_box(t, "c01-minimal", "elsewhere")
+    for op in ("apply", "rollback"):
+        with t.case("after a killed " + op):
+            box, pv = prepared(t, "c02-full", "killed-" + op)
+            if op == "apply":
+                cr = crash_apply(box, 50)
+            else:
+                box.apply()
+                cr = box.rollback(seams={"AIBOX_TEST_CRASH_AFTER": 8})
+            request = list(box.mutations)[-1]
+            record = operation_record(box, request)
+            t.check(cr.crashed and record is not None, "the killed run left a record", reqs="MG-113", result=cr)
+            none = "mg-" + "0" * 20
+            calls = [("apply, unknown plan id", lambda: box.apply(planid=none)),
+                     ("apply, wrong digest", lambda: box.apply(digest="sha256:" + "5" * 64)),
+                     ("rollback, unknown plan id", lambda: box.rollback(planid=none)),
+                     ("rollback, wrong digest", lambda: box.rollback(digest="sha256:" + "5" * 64)),
+                     ("rollback, wrong project root", lambda: box.rollback(project=other.project))]
+            for label, call in calls:
+                o = call()
+                t.check(o.code in ("plan_not_found", "input_changed"), "%s is rejected" % label, reqs="MG-103", result=o)
+                t.check(operation_record(box, request) == record, "%s leaves the record of the killed run byte-equal" % label, reqs=["MG-103", "MG-113"],
+                        actual=(operation_record(box, request) or b"")[:600].decode(errors="replace"))
+
+
 @journey("J-MG-27", ["MG-064", "MG-101", "MG-104"], "Rollback after a user edit, a missing file and a damaged backup")
 def j27(t):
     if not (t.need_aibox() and t.need_mgtest()):

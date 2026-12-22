@@ -30,3 +30,18 @@ the frozen specification.
 | AM-21 | MG-080, MG-082, MG-089, MG-103, MG-104, MG-113 | "change nothing" against the lock and the operation record that the same version requires | after an apply or a rollback, new private directories, empty lock files and the one record of that request, whose state equals the outcome, are bookkeeping of operation-core@v1 and no change; everything else in the state directory is; a preview is excused nothing (MG-003), and `busy` and `dependency_missing` leave no lock file and no record |
 | AM-22 | MG-081, MG-029 | whether a usage error prints an envelope | as grammar g09 to g14 of operator-interface@v5: with `--format json` the `invalid_request` envelope, without it nothing on stdout (g40) |
 | AM-23 | MG-110 | the three envelopes in `fixtures/results/` hold `actors.executor` `operator`; every other frozen result of a CLI call (environment-lifecycle@v2, operator-interface@v5) holds `aibox` | `aibox`: defect of the reference model (`migration_reference.py`), for the next version of the specification; the rest of the envelope is compared as it stands |
+| AM-24 | MG-060, MG-062 (round 1, F1) | what a path setting of the versioned `aibox.toml` that names a private source gives | `input_not_read` on the setting for `dockerfile_local` and `docker_compose_override` (decision of the integration owner of 2026-12-22), by cleaned path, without regard to case (the test uses a second file of the other spelling, which a case-sensitive file system keeps apart) and by file identity (hard link, also to a file below the home); no value and no sha256 of the content in any output or in the state outside `private/` and `backup/`. For `docker_compose`, the post-create command and `local_env`, which the migration does not read, only the leak is checked |
+| AM-25 | MG-061 (round 1, minor 4) | which `.gitignore` lines ignore the env file | a line that Git does not honour for the file does not count (a directory-only pattern, a leading space). An escaped line that Git honours (`\.aibox-local.env`) is not asserted |
+| AM-26 | MG-105 (round 1, F3) | rollback without `aibox.toml` and without `devcontainer.json` | refused without a change; the message names one of the two files. Code and outcome are not asserted |
+| AM-27 | MG-063, MG-100 (round 1, F4) | rollback where the state of an earlier run lies inside the project | stays possible (decision of the integration owner); apply is `failed`/`invalid_input` |
+| AM-28 | MG-111 (round 1, minor 6) | the code where the operation record cannot be written | `io_error` (decision of the integration owner); shown with a regular file where the record directory belongs, because the gate runs as root and a mode does not stop it |
+| AM-29 | MG-065, MG-130 | a decisions file that is a symbolic link | not followed: `decisions_invalid` or `invalid_input` |
+| AM-30 | MG-130, MG-082 (round 1, minor 8) | a CLI operator policy inside the project | its runtime is never started; whether the apply then ends with a refusal or uses another source is not asserted |
+
+## Not shown from outside
+
+- Round 1, finding 2 (a file or parent swapped between the last read and the removal of the rollback, and before a creation): a race inside one
+  process with no seam at that point. No journey claims it; only a Go test that changes the tree between those two calls can show it.
+- Round 1, F5 for an apply that stops with `changed_during_apply` after it activated files in the same run: from outside a change can only be made
+  while the process is down, and the resume sees it before it activates anything.
+- J-MG-29-MCP-AUTH and the reduced-start and MCP journeys have no negative control: the fake does not serve MCP.
