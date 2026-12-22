@@ -10,7 +10,7 @@ import (
 	"testing"
 )
 
-const guidanceFixtures = "../../docs/specs/guidance/v2/fixtures"
+const guidanceFixtures = "../../docs/specs/guidance/v3/fixtures"
 
 func readJSON(t *testing.T, path string, into any) {
 	t.Helper()
@@ -119,7 +119,7 @@ func TestGuideStalePatternCoversTheSitePattern(t *testing.T) {
 
 // The grammar of the fixtures is the command grammar of the product's operator-interface contract.
 func TestLintGrammarFixtureIsTheContractCLI(t *testing.T) {
-	raw, err := os.ReadFile("../../docs/specs/operator-interface/v4/interfaces.json")
+	raw, err := os.ReadFile("../../docs/specs/operator-interface/v5/interfaces.json")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -130,7 +130,7 @@ func TestLintGrammarFixtureIsTheContractCLI(t *testing.T) {
 	var have map[string][]string
 	readJSON(t, filepath.Join(guidanceFixtures, "guides/grammar.json"), &have)
 	if !reflect.DeepEqual(have, want) {
-		t.Fatalf("grammar.json differs from the cli of operator-interface@v4:\n got %v\nwant %v", have, want)
+		t.Fatalf("grammar.json differs from the cli of operator-interface@v5:\n got %v\nwant %v", have, want)
 	}
 }
 

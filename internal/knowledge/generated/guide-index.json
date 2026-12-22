@@ -117,6 +117,22 @@
       ]
     },
     {
+      "id": "migration",
+      "title": "Migrate a v0 project to v1",
+      "summary": "Preview, apply and roll back the in-place conversion of a v0 project, then switch a named environment, export a snapshot, copy the old home into a new volume, back up and remove old files, and recover after a conflict.",
+      "uri": "aibox://guides/v1/migration",
+      "appliesTo": ">=1.0.0-0 <2.0.0",
+      "sourcePath": "docs-site/content/docs/guides/migration.md",
+      "sourceDigest": "sha256:64ff5abc35d82f6cd9f10a9787b35d1b3d757d24162c884cb52703405dde2b51",
+      "bytes": 6427,
+      "publicPath": "/docs/guides/migration/",
+      "related": [
+        "authority",
+        "doctor",
+        "lifecycle"
+      ]
+    },
+    {
       "id": "operations",
       "title": "Choose an operation and read its result",
       "summary": "Which operation each context offers, how CLI and MCP results agree, and how to read isError, exit codes and read_logs.",

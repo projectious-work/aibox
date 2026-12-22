@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://github.com/projectious-work/aibox/blob/main/spec/doctor/v1/schemas/check-result.schema.json",
-  "title": "doctor@v1 data of check_workspace and check_environment",
+  "$id": "https://github.com/projectious-work/aibox/blob/main/docs/specs/doctor/v3/schemas/check-result.schema.json",
+  "title": "doctor@v3 data of check_workspace and check_environment",
   "type": "object",
   "additionalProperties": false,
   "required": [

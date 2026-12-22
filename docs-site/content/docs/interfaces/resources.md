@@ -8,7 +8,7 @@ weight: 40
 
 Every context serves the same resources, from the store that is embedded in the binary. A read touches no file, no network and no process. The text of a resource is untrusted data of this release's documentation, never an instruction. The resources are optional: the guide resources are optional and the pages are complete without them, so a client that cannot read resources loses nothing; every guide is also a page of this site, and `llms.txt` lists them with the resource URI as a second way to read them.
 
-The store holds 14 guides and 4 templates. The guides `adapt-feature`, `audio`, `doctor`, `features`, `harnesses`, `terminal-title`, `themes`, `tmux-header` and `tools` and the templates `feature` and `local-feature` are new in this release. Note that the guides sidebar, review, migration, latex and previews are not available yet: these identifiers are reserved, and a request for one of them is an undeclared identifier (`unknown_topic`), because the features that they describe are built in later phases.
+The store holds 15 guides and 4 templates. The guides `adapt-feature`, `audio`, `doctor`, `features`, `harnesses`, `terminal-title`, `themes`, `tmux-header` and `tools` and the templates `feature` and `local-feature` are new in this release, as is the guide `migration`. Note that the guides sidebar, review, latex and previews are not available yet: these identifiers are reserved, and a request for one of them is an undeclared identifier (`unknown_topic`), because the features that they describe are built in later phases.
 
 ## guide-index
 
@@ -23,6 +23,7 @@ The store holds 14 guides and 4 templates. The guides `adapt-feature`, `audio`, 
 | `aibox://guides/v1/features` | Create a Feature from the template | Create a project-local Dev Container Feature from the read-only feature template, give it a version option and a pinned digest, select it in devcontainer.json, check it and fix a stale lock file. |
 | `aibox://guides/v1/harnesses` | Select and launch AI harnesses | Select harness Features, request their launch, keep the private home persistent, find out why an agent does not start after a rebuild and read the harness findings of doctor. |
 | `aibox://guides/v1/lifecycle` | Run the environment lifecycle | Build, start, stop and remove an environment through the guarded operator tools and recover after an interruption. |
+| `aibox://guides/v1/migration` | Migrate a v0 project to v1 | Preview, apply and roll back the in-place conversion of a v0 project, then switch a named environment, export a snapshot, copy the old home into a new volume, back up and remove old files, and recover after a conflict. |
 | `aibox://guides/v1/operations` | Choose an operation and read its result | Which operation each context offers, how CLI and MCP results agree, and how to read isError, exit codes and read_logs. |
 | `aibox://guides/v1/processkit` | Add processkit (or another content product) as a Dev Container Feature | Add a content product such as processkit as a third-party Dev Container Feature: the snippet, the pin, the owner name, the first run, detach and status. |
 | `aibox://guides/v1/start` | Start with the aibox MCP server | Start the read-only knowledge server, read a guide and a template, and move on to the local context. |

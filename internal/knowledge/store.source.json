@@ -91,6 +91,19 @@
       ]
     },
     {
+      "id": "migration",
+      "title": "Migrate a v0 project to v1",
+      "summary": "Preview, apply and roll back the in-place conversion of a v0 project, then switch a named environment, export a snapshot, copy the old home into a new volume, back up and remove old files, and recover after a conflict.",
+      "appliesTo": ">=1.0.0-0 <2.0.0",
+      "source": "docs-site/content/docs/guides/migration.md",
+      "publicPath": "/docs/guides/migration/",
+      "related": [
+        "authority",
+        "doctor",
+        "lifecycle"
+      ]
+    },
+    {
       "id": "operations",
       "title": "Choose an operation and read its result",
       "summary": "Which operation each context offers, how CLI and MCP results agree, and how to read isError, exit codes and read_logs.",
@@ -229,21 +242,21 @@
       "title": "Data of check_workspace and check_environment",
       "summary": "Schema of the data of the results of check_workspace and check_environment (doctor findings).",
       "appliesTo": ">=1.0.0-0 <2.0.0",
-      "source": "docs/specs/doctor/v1/schemas/check-result.schema.json"
+      "source": "docs/specs/doctor/v3/schemas/check-result.schema.json"
     },
     {
       "id": "guide-index",
       "title": "Guide index",
       "summary": "Schema of aibox://guides/v1/index.",
       "appliesTo": ">=1.0.0-0 <2.0.0",
-      "source": "docs/specs/operator-interface/v4/schemas/guide-index.schema.json"
+      "source": "docs/specs/operator-interface/v5/schemas/guide-index.schema.json"
     },
     {
       "id": "knowledge-result",
       "title": "Knowledge result",
       "summary": "Schema of the get_guide and get_template results.",
       "appliesTo": ">=1.0.0-0 <2.0.0",
-      "source": "docs/specs/operator-interface/v4/schemas/knowledge-result.schema.json"
+      "source": "docs/specs/operator-interface/v5/schemas/knowledge-result.schema.json"
     },
     {
       "id": "operator-policy",
@@ -257,21 +270,21 @@
       "title": "Product resource",
       "summary": "Schema of aibox://product/v1.",
       "appliesTo": ">=1.0.0-0 <2.0.0",
-      "source": "docs/specs/operator-interface/v4/schemas/product-resource.schema.json"
+      "source": "docs/specs/operator-interface/v5/schemas/product-resource.schema.json"
     },
     {
       "id": "read-logs-result",
       "title": "Result envelope of read_logs",
       "summary": "Schema of the operation result of read_logs.",
       "appliesTo": ">=1.0.0-0 <2.0.0",
-      "source": "docs/specs/operator-interface/v4/schemas/operation-result.schema.json"
+      "source": "docs/specs/operator-interface/v5/schemas/operation-result.schema.json"
     },
     {
       "id": "template-index",
       "title": "Template index",
       "summary": "Schema of aibox://templates/v1/index.",
       "appliesTo": ">=1.0.0-0 <2.0.0",
-      "source": "docs/specs/operator-interface/v4/schemas/template-index.schema.json"
+      "source": "docs/specs/operator-interface/v5/schemas/template-index.schema.json"
     }
   ]
 }

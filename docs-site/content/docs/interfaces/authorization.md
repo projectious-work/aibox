@@ -16,7 +16,7 @@ On the command line a destructive command needs `--yes` together with `--resourc
 
 ## policy-and-grants
 
-Over MCP a mutating call needs one grant in the policy file that matches the requester, the project, the operation, the runtime context, the input digest, the resource ID and an unexpired time. The policy file is loaded once at start and no tool can write it. Reading a runtime log needs `read_logs` in the policy operations and no grant. See [Approval](../lifecycle/approval.md).
+Over MCP a mutating call needs one grant in the policy file that matches the requester, the project, the operation, the runtime context, the input digest, the resource ID and an unexpired time. The policy file is loaded once at start and no tool can write it. Reading a runtime log needs `read_logs` in the policy operations and no grant. `migrate_preview` needs the operation and an allowed project root and no grant; a grant of `migrate_apply` or `migrate_rollback` matches the requester, the project root, the operation, the input digest (the plan digest) and the expiry, because these calls name no runtime context and no resource. See [Approval](../lifecycle/approval.md).
 
 ## what-is-never-approval
 

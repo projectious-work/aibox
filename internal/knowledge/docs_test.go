@@ -14,7 +14,7 @@ import (
 // guide pages, and that every relative link resolves.
 func TestInterfacePagesFollowTheContract(t *testing.T) {
 	root := "../.."
-	raw, err := os.ReadFile(filepath.Join(root, "docs/specs/operator-interface/v4/interfaces.json"))
+	raw, err := os.ReadFile(filepath.Join(root, "docs/specs/operator-interface/v5/interfaces.json"))
 	if err != nil {
 		t.Fatal(err)
 	}

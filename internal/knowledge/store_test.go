@@ -53,7 +53,7 @@ func TestEmbeddedStoreServesTheShippedSet(t *testing.T) {
 	}
 	want := []string{
 		"aibox://guides/v1/adapt-feature", "aibox://guides/v1/audio", "aibox://guides/v1/authority", "aibox://guides/v1/doctor", "aibox://guides/v1/features",
-		"aibox://guides/v1/harnesses", "aibox://guides/v1/index", "aibox://guides/v1/lifecycle", "aibox://guides/v1/operations", "aibox://guides/v1/processkit",
+		"aibox://guides/v1/harnesses", "aibox://guides/v1/index", "aibox://guides/v1/lifecycle", "aibox://guides/v1/migration", "aibox://guides/v1/operations", "aibox://guides/v1/processkit",
 		"aibox://guides/v1/start", "aibox://guides/v1/terminal-title", "aibox://guides/v1/themes", "aibox://guides/v1/tmux-header", "aibox://guides/v1/tools",
 		"aibox://product/v1",
 		"aibox://schemas/v1/check-result", "aibox://schemas/v1/guide-index", "aibox://schemas/v1/knowledge-result", "aibox://schemas/v1/operator-policy", "aibox://schemas/v1/product-resource",
@@ -149,7 +149,7 @@ func TestReadSuccesses(t *testing.T) {
 	}
 	// the product resource equals the fixture
 	product := read(ProductURI)
-	want, _ := os.ReadFile("../../docs/specs/operator-interface/v4/fixtures/knowledge/product.knowledge.json")
+	want, _ := os.ReadFile("../../docs/specs/operator-interface/v5/fixtures/knowledge/product.knowledge.json")
 	var a, b map[string]any
 	_ = json.Unmarshal(want, &a)
 	_ = json.Unmarshal([]byte(product[0].Text), &b)
@@ -166,7 +166,7 @@ func TestReadSuccesses(t *testing.T) {
 
 func TestToolResultsEqualTheKnowledgeFixtures(t *testing.T) {
 	s := fixtureStoreInMemory(t)
-	dir := "../../docs/specs/operator-interface/v4/fixtures/knowledge"
+	dir := "../../docs/specs/operator-interface/v5/fixtures/knowledge"
 	cases := map[string]Result{
 		"get-guide-ok.json":              s.GetGuide("alpha", ""),
 		"get-guide-unknown-topic.json":   s.GetGuide("zeta", "v1"),
