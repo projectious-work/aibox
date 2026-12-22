@@ -47,6 +47,16 @@
     "--restart=always",
     "--restart=no",
     "--restart", "no",
+    "-v${localWorkspaceFolder}:/joined",
+    "-${localEnv:FIXTURE_FLAG}",
+    "${localEnv:FIXTURE_ARG}",
+    "--network=name=host",
+    "--network=name=backend,alias=db",
+    "--net", "name=container:other",
+    "--network=alias=db",
+    "--volumes-from", "other",
+    "--volumes-from=other:ro",
+    "--volume=other-data:/from",
     "--env"
   ],
   "mounts": [

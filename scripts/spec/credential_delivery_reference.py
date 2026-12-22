@@ -200,6 +200,16 @@ def tokenize(args, valued):
         i += 1
 
 
+def network_long_form_is_host(value):
+    if any(c in value for c in ('"', "\r", "\n")) or "${" in value:
+        return True
+    fields = [field.partition("=") for field in value.split(",")]
+    if any(not separator for _, separator, _ in fields):
+        return True
+    names = [v.strip().lower() for k, _, v in fields if k.strip().lower() == "name"]
+    return len(names) != 1 or not names[0] or names[0] == "host" or names[0].startswith("container:")
+
+
 def build_options_entries(items, pointer, v3):
     valued = {"--secret", "--ssh", "--build-arg"} | ({"--progress"} if v3 else set())
     out = []
@@ -295,10 +305,13 @@ def classify(doc, v3=False):
                         if isinstance(ov, str) and value_sensitive(ok, ov):
                             out.append(entry("feature_option", "sensitive", "variable_reference" if VAR.search(ov) else "literal", ok, "not_applicable", f"{pf}/{esc(ok)}"))
         elif key == "runArgs" and isinstance(val, list):
-            for i, flag, v in tokenize(val, valued):
+            for i, flag, v in tokenize(val, valued | ({"--volumes-from"} if v3 else set())):
                 pi = f"{p}/{i}"
-                if v3 and isinstance(val[i], str) and "${" in val[i].split("=", 1)[0]:
+                e = val[i]
+                if v3 and isinstance(e, str) and (e.startswith(("${", "-${")) or (e.startswith("--") and "${" in e.split("=", 1)[0])):
                     out.append(entry("privileged", "sensitive", "none", "runArgs", "not_applicable", pi)); continue
+                if v3 and flag == "--volumes-from":
+                    out.append(entry("privileged", "sensitive", "none", flag, "not_applicable", pi)); continue
                 if flag is None or (flag in valued and not isinstance(v, str)):
                     out.append(entry("unrecognized", "sensitive", "none", "runArgs", "not_applicable", pi)); continue
                 if flag in RUNARG_ENV:
@@ -309,7 +322,11 @@ def classify(doc, v3=False):
                 elif flag == "--privileged" or flag in RUNARG_PRIV:
                     out.append(entry("privileged", "sensitive", "none", flag, "not_applicable", pi))
                 elif flag in RUNARG_NS:
-                    if v == "host" or (v3 and (v.startswith("container:") or "${" in v)):
+                    if v3 and flag in ("--network", "--net") and "=" in v:
+                        host = network_long_form_is_host(v)
+                    else:
+                        host = v == "host" or (v3 and (v.startswith("container:") or "${" in v))
+                    if host:
                         out.append(entry("host_namespace", "sensitive", "none", flag, "not_applicable", pi))
                 elif v3 and flag == "--restart":
                     if v != "no":

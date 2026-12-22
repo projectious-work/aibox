@@ -845,7 +845,7 @@
     },
     "expected": [
       {
-        "kind": "privileged",
+        "kind": "unrecognized",
         "class": "sensitive",
         "sourceForm": "none",
         "target": "runArgs",
@@ -1007,6 +1007,180 @@
           "type": "local"
         }
       }
+    },
+    "expected": []
+  },
+  {
+    "name": "runArgs-network-long-upper-case",
+    "definition": {
+      "runArgs": [
+        "--network=NAME=HOST"
+      ]
+    },
+    "expected": [
+      {
+        "kind": "host_namespace",
+        "class": "sensitive",
+        "sourceForm": "none",
+        "target": "--network",
+        "access": "not_applicable",
+        "input": "/runArgs/0"
+      }
+    ]
+  },
+  {
+    "name": "runArgs-network-long-plain",
+    "definition": {
+      "runArgs": [
+        "--network=name=Backend"
+      ]
+    },
+    "expected": []
+  },
+  {
+    "name": "runArgs-network-long-variable-name",
+    "definition": {
+      "runArgs": [
+        "--network",
+        "name=${localEnv:NET}"
+      ]
+    },
+    "expected": [
+      {
+        "kind": "host_namespace",
+        "class": "sensitive",
+        "sourceForm": "none",
+        "target": "--network",
+        "access": "not_applicable",
+        "input": "/runArgs/0"
+      }
+    ]
+  },
+  {
+    "name": "runArgs-network-long-variable-field",
+    "definition": {
+      "runArgs": [
+        "--network=name=backend,alias=${containerWorkspaceFolder}"
+      ]
+    },
+    "expected": [
+      {
+        "kind": "host_namespace",
+        "class": "sensitive",
+        "sourceForm": "none",
+        "target": "--network",
+        "access": "not_applicable",
+        "input": "/runArgs/0"
+      }
+    ]
+  },
+  {
+    "name": "runArgs-network-long-two-names",
+    "definition": {
+      "runArgs": [
+        "--network=name=backend,name=host"
+      ]
+    },
+    "expected": [
+      {
+        "kind": "host_namespace",
+        "class": "sensitive",
+        "sourceForm": "none",
+        "target": "--network",
+        "access": "not_applicable",
+        "input": "/runArgs/0"
+      }
+    ]
+  },
+  {
+    "name": "runArgs-network-long-quoted",
+    "definition": {
+      "runArgs": [
+        "--network=\"name=host\""
+      ]
+    },
+    "expected": [
+      {
+        "kind": "host_namespace",
+        "class": "sensitive",
+        "sourceForm": "none",
+        "target": "--network",
+        "access": "not_applicable",
+        "input": "/runArgs/0"
+      }
+    ]
+  },
+  {
+    "name": "runArgs-network-long-line-break",
+    "definition": {
+      "runArgs": [
+        "--network=name=host\nx"
+      ]
+    },
+    "expected": [
+      {
+        "kind": "host_namespace",
+        "class": "sensitive",
+        "sourceForm": "none",
+        "target": "--network",
+        "access": "not_applicable",
+        "input": "/runArgs/0"
+      }
+    ]
+  },
+  {
+    "name": "runArgs-net-long-plain",
+    "definition": {
+      "runArgs": [
+        "--net=name=backend,ip=192.0.2.10"
+      ]
+    },
+    "expected": []
+  },
+  {
+    "name": "runArgs-volumes-from-no-value",
+    "definition": {
+      "runArgs": [
+        "--volumes-from"
+      ]
+    },
+    "expected": [
+      {
+        "kind": "privileged",
+        "class": "sensitive",
+        "sourceForm": "none",
+        "target": "--volumes-from",
+        "access": "not_applicable",
+        "input": "/runArgs/0"
+      }
+    ]
+  },
+  {
+    "name": "runArgs-volumes-from-non-string-value",
+    "definition": {
+      "runArgs": [
+        "--volumes-from",
+        5
+      ]
+    },
+    "expected": [
+      {
+        "kind": "privileged",
+        "class": "sensitive",
+        "sourceForm": "none",
+        "target": "--volumes-from",
+        "access": "not_applicable",
+        "input": "/runArgs/0"
+      }
+    ]
+  },
+  {
+    "name": "runArgs-volumes-from-as-value",
+    "definition": {
+      "runArgs": [
+        "--name",
+        "--volumes-from"
+      ]
     },
     "expected": []
   }

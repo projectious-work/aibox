@@ -240,12 +240,84 @@
     "input": "/runArgs/46"
   },
   {
+    "kind": "bind_mount",
+    "class": "ordinary",
+    "sourceForm": "workspace_relative",
+    "target": "/joined",
+    "access": "read_write",
+    "input": "/runArgs/50"
+  },
+  {
+    "kind": "privileged",
+    "class": "sensitive",
+    "sourceForm": "none",
+    "target": "runArgs",
+    "access": "not_applicable",
+    "input": "/runArgs/51"
+  },
+  {
+    "kind": "privileged",
+    "class": "sensitive",
+    "sourceForm": "none",
+    "target": "runArgs",
+    "access": "not_applicable",
+    "input": "/runArgs/52"
+  },
+  {
+    "kind": "host_namespace",
+    "class": "sensitive",
+    "sourceForm": "none",
+    "target": "--network",
+    "access": "not_applicable",
+    "input": "/runArgs/53"
+  },
+  {
+    "kind": "host_namespace",
+    "class": "sensitive",
+    "sourceForm": "none",
+    "target": "--net",
+    "access": "not_applicable",
+    "input": "/runArgs/55"
+  },
+  {
+    "kind": "host_namespace",
+    "class": "sensitive",
+    "sourceForm": "none",
+    "target": "--network",
+    "access": "not_applicable",
+    "input": "/runArgs/57"
+  },
+  {
+    "kind": "privileged",
+    "class": "sensitive",
+    "sourceForm": "none",
+    "target": "--volumes-from",
+    "access": "not_applicable",
+    "input": "/runArgs/58"
+  },
+  {
+    "kind": "privileged",
+    "class": "sensitive",
+    "sourceForm": "none",
+    "target": "--volumes-from",
+    "access": "not_applicable",
+    "input": "/runArgs/60"
+  },
+  {
+    "kind": "named_volume_mount",
+    "class": "ordinary",
+    "sourceForm": "volume_name",
+    "target": "/from",
+    "access": "read_write",
+    "input": "/runArgs/61"
+  },
+  {
     "kind": "unrecognized",
     "class": "sensitive",
     "sourceForm": "none",
     "target": "runArgs",
     "access": "not_applicable",
-    "input": "/runArgs/50"
+    "input": "/runArgs/62"
   },
   {
     "kind": "named_volume_mount",

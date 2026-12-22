@@ -617,7 +617,7 @@
       "workspaceMountNote": "workspaceMount is classified by rules 1 to 7 with kind workspace_mount in place of the kind each rule names, except that rule 1 still gives unrecognized.",
       "envRules": "containerEnv and remoteEnv entries: kind container_env or remote_env; sourceForm variable_reference when the value contains ${localEnv: or ${env:, else literal; class sensitive when the value contains those references, matches a value shape, or the name matches the name pattern, else ordinary; a non-string value is unrecognized.",
       "runArgs": {
-        "variableFlag": "Applied before every other runArgs rule: a string element where a flag is expected (one that no value-taking flag consumed) whose text before the first =, or whole text where it has no =, holds ${ is one entry of kind privileged, class sensitive, sourceForm none, target runArgs, access not_applicable, input the pointer of the element. Such an element consumes no further element, and no other runArgs rule applies to it. The rule includes an element that does not start with -, and a joined short form whose value holds ${ before any =.",
+        "variableFlag": "Applied before every other runArgs rule: a string element where a flag is expected (one that no value-taking flag consumed) is one entry of kind privileged, class sensitive, sourceForm none, target runArgs, access not_applicable, input the pointer of the element, where it starts with ${ or with -${, or where it starts with -- and its flag name holds ${. The flag name of a long flag is the text before the first =, or the whole element where it has none; that of a short flag is its first two characters, so a short flag whose letter is a variable starts with -${. Such an element consumes no further element, and no other runArgs rule applies to it. A variable in the value of a flag, the joined value of a short flag included (-v${localWorkspaceFolder}:/w), is not this rule: the value belongs to its flag and keeps the rules of that flag.",
         "tokenizer": "Elements are read left to right. An element starting with -- is split at the first = into flag and inline value. An element -X<rest> where X is one of e v m h l p u w and rest is not empty is flag -X with inline value rest (-eN=v, -v/a:/b). A flag in the value-taking set without an inline value consumes the next element; if there is none the flag is unrecognized. An element that is not a flag and was not consumed is unrecognized.",
         "env": {
           "flags": [
@@ -642,9 +642,11 @@
             "--privileged",
             "--cap-add",
             "--security-opt",
-            "--device"
+            "--device",
+            "--volumes-from"
           ],
-          "kind": "privileged"
+          "kind": "privileged",
+          "volumesFrom": "--volumes-from is in the value-taking set of the tokenizer: it consumes the next element. It is privileged in every form, with and without a value, whatever the value or its type, target --volumes-from, because it takes over mounts that no rule has seen. The tokenizer rule for a missing value does not apply to it."
         },
         "hostNamespace": {
           "flags": [
@@ -656,8 +658,9 @@
             "--uts"
           ],
           "kind": "host_namespace",
-          "only": "the value is exactly host, starts with container:, or holds ${; any other value yields no entry"
+          "only": "For a value that holds no =, and for every flag but --network and --net: the value is exactly host, starts with container:, or holds ${. For --network and --net a value that holds = is the long form, see networkLongForm. Any other value yields no entry."
         },
+        "networkLongForm": "A --network or --net value that holds = is a list of comma-separated key=value fields. Of each key and value, surrounding white space is removed and letters are lower-cased, as the engine CLI does. The name is the value of the field with the key name. It cannot be read where the value holds \", a line break or ${, where a field has no =, where there is not exactly one name field, or where its value is empty. The element is host_namespace (target the flag) where the name cannot be read, is host or starts with container:; otherwise it yields no entry.",
         "ignored": {
           "valued": [
             "--name",

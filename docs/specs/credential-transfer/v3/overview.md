@@ -19,8 +19,10 @@ integration owner (D6 of `trust-boundary@v1`), not an answer of the owner.
 | `build.options` flags outside `--secret`, `--ssh`, `--build-arg`, `--progress`, `--pull`, `--no-cache` give a `privileged` entry, and so does every other or non-string element. | A build flag can name a host file, path or command (TR-022). |
 | A `cacheFrom` value that is not an image reference gives a `privileged` entry. | The long form of a cache source names a host path (TR-022). |
 | A `runArgs` namespace value that starts with `container:` or holds `${` is `host_namespace`. | It joins another container, or its value is not known from the file (TR-023). |
-| A `runArgs` element in flag position with `${` before `=` is `privileged`. | The flag is not known from the file (TR-023). |
+| A `runArgs` element in flag position that starts with `${`, or whose flag name holds `${`, is `privileged`. | The flag is not known from the file (TR-023). |
 | A `--restart` value other than `no` is `unrecognized`. | The engine could start the container without aibox (TR-023). |
+| The long form of `--network` is read for its `name` field. | It names a namespace like the short form. Delegated decision of the integration owner. |
+| `--volumes-from` is `privileged` in every form. | It takes over mounts that no rule has seen. Delegated decision of the integration owner. |
 
 The `privileged` entries are refused and the restart entry needs approval under
 the rules `environment-lifecycle` already has for those kinds.
@@ -33,47 +35,15 @@ same under this version.
 
 ## Open points of version 3
 
-- `harness-state@v2` embeds the entry schema of v2 in the result schema in force
-  for `inspect`. A `privileged` entry with a new target does not validate
-  against it. A new `harness-state` version, or another statement of which
-  schema holds, is needed before the implementation.
-- A joined short `runArgs` flag whose value holds a variable and no `=` before
-  it (`-v${localWorkspaceFolder}:/w`) is now `privileged`, because the text
-  before the first `=` is the whole element. The spaced form and `--volume=`
-  are not affected. One case of `wrong-types.json` changed for this reason.
-- The target values of `privileged` entries are widened in both schemas, which
-  the change list of `trust-boundary@v1` does not name.
+- The long form of `--network` follows `opts/network.go` of the Docker CLI
+  (read on its `master` branch, not on the pinned engine). Because a variable
+  could add a `name` field, any `${` in a long form value refuses it, also in
+  an `alias`.
+- `privileged` entries take new target values in both schemas, which the change
+  list of `trust-boundary@v1` does not name. It also does not name the long
+  form of `--network` or `--volumes-from`.
 - No implementation exists; the Go classifier follows v2. The goldens come from
   the reference classifier, which is not a contract.
-
-## Version 2
-
-This version supersedes `credential-transfer@v1` (frozen; see `CHANGES.md`).
-On 2026-12-04 the owner decided to fix, through a new version before V1-07
-closes, the contract gaps that the independent verification of V1-07 found
-(`SD-1`, `SD-2`, `SD-3`, `B-1`, `B-2` and `H-4` of that review). Nothing else
-changed. The decisions, all by the owner on that day:
-
-| # | Decision | Effect |
-|---|---|---|
-| D15 (SD-1, B-1, review V2-B1, V2-B2) | A mount whose target contains `${`, that holds a `${...}` span with a comma anywhere, whose object-form string member contains a comma or whose object-form `type`, `source` or `target` is not a string, or whose string repeats a key or holds two aliases of one field, or that has a `${` in any value other than `source` and `target`, or a volume source with a `${` other than `${devcontainerId}`, or both `readOnly` and `readonly`, is `unrecognized`, `sensitive` (rule 1), never `ordinary`. Docker takes the last value of a repeated key, so a later key could hide a host path. | CT-105, `mountRules`, `mountGrammar`, `fixtures/classification`. |
-| D16 (B-2) | A scope member that is itself in scope (`privileged`, `workspaceMount`) with the wrong type is `unrecognized`, `sensitive`. A container of the wrong type gives no entry; a wrong-typed element gives `unrecognized` where v1 says so. | CT-106, `wrongTypes`, `fixtures/classification/wrong-types.json`. |
-| D17 (SD-2) | CLI and MCP equivalence is `data` identical after removing `observedAt` and the `output.format` configuration entry, with the same log flags on both sides. | CT-090, CT-093, `inspection.equivalence`. |
-| D18 (H-4) | For `buildkit`, the environment of the process that invokes the build is an allowed location when the secret source is `env=`. | `modes.buildkit.allowedLocationConditions`, CT-070. |
-| D19 (SD-3) | A record-only `read-configuration --include-merged-configuration` probe of each example and fixture in J-CT-16. No requirement depends on it. | CT-107, `fixtures/type-probe`, `evidence.readConfigurationProbe`. |
-| D20 | The result schema is copied unchanged apart from `$id` and title; v2 replaces v1 for `inspect`. `roadmap.yaml` V1-07 `specs` names `credential-transfer@v2`. | `schemas/`, precedence bullet of `requirements.md`. |
-
-Residual: `${containerWorkspaceFolder}` and `${containerEnv:...}` take their
-values from the project, so after substitution a span of either could add
-mount keys; v2 therefore makes a mount unrecognized when a `${` occurs in any
-value other than `source` and `target`, and when a volume source holds a `${`
-other than `${devcontainerId}`. A bind source or target holding a span stays
-as before: the target is rule 1, and a bind source is sensitive under rules 3
-to 5 and 7. A comma in a `${localWorkspaceFolder}` or `${localEnv:...}` value
-is set by the operator, not the project, and is out of scope. An unclosed `${`
-is not a span: its commas are seen by the key checks. Matching of keys and the
-`type` value is case-sensitive although Docker lowercases them; an unknown
-spelling is `unrecognized`, which is the secure side.
 
 ## Goal
 

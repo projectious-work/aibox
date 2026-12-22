@@ -33,10 +33,10 @@ OpenBao, which aibox never wraps in V1-07. Names in `code` refer to
   This version only classifies. Which operation an entry refuses or sends to
   approval is the contract of `environment-lifecycle`. The result schema of this
   version replaces that of v2 and differs in `$id`, title and the values that the
-  `target` of a `privileged` entry may hold. `harness-state@v2` (HS-091) holds
-  the result schema in force for `inspect`, with the entry schema of v2; it does
-  not yet accept those values (`overview.md`, "Open points of version 3"). The
-  two bullets that follow describe the earlier supersessions.
+  `target` of a `privileged` entry may hold. The result schema in force for
+  `inspect_workspace`, which also holds `data.harnessState` (HS-091), is the
+  `schemaInForce` of `operator-interface@v6`; it takes these entries from this
+  version. The two bullets that follow describe the earlier supersessions.
 - **Version 2 (decisions D15 to D20).** This version supersedes `credential-transfer@v1`; v1 is frozen and unchanged. Requirement IDs are stable: CT-090 and CT-093 are reworded (D17), CT-070 gains a condition (D18), CT-092 names the wrong-type rules, and CT-105 to CT-107 are new. For `inspect` and `inspect_workspace`, the result schema of this version replaces that of v1; the two differ only in `$id` and title. The paragraph that follows describes v1's replacement of the settings-and-logging schema and still holds.
 - **Supersession of settings-and-logging (decision D11, from v1).** For `inspect` and `inspect_workspace`,
   the `schemas/operation-result.schema.json` of this version replaces the one
@@ -195,8 +195,8 @@ the detail; this section collects it (SDC-015).
   in the container (CT-005, CT-032).
 - **Spoofing, elevation of privilege.** A request that could reach the host is
   classified `sensitive` by default (CT-096, CT-105, CT-106). Version 3 covers
-  build flags, cache sources, namespaces shared with another container, a
-  variable in place of a `runArgs` flag and restart policies
+  build flags, cache sources, namespaces and mounts shared with another
+  container, a variable in place of a `runArgs` flag and restart policies
   (`inspection.credentialDelivery`). The classification is a review aid, not a
   detector (`inspection.limits`).
 - **Tampering, repudiation.** aibox writes no project file and no record for
