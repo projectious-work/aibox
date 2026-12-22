@@ -212,6 +212,10 @@ func (r *Run) Rollback() (*RollbackOutcome, error) {
 			if crash {
 				return nil, errCrash
 			}
+			// the last look, parents included, directly before the removal (MG-084): the copy was taken several durable steps ago
+			if c, present := r.cur(o.Path); !present || c != Sha(data) {
+				return nil, changedInRollback("changed_during_apply", "changed", o.Path)
+			}
 			if err := r.proj.Remove(o.Path); err != nil {
 				return nil, err
 			}
@@ -237,6 +241,12 @@ func (r *Run) Rollback() (*RollbackOutcome, error) {
 			}
 			if crash {
 				return nil, errCrash
+			}
+			if _, present := r.cur(o.Path); present { // a file that appeared, or a parent that became a link
+				if err := r.cleanupTemps(); err != nil {
+					return nil, err
+				}
+				return nil, changedInRollback("destination_exists", "appeared", o.Path)
 			}
 			if err := r.createFile(tmp, o.Path); err != nil {
 				if isExist(err) {
@@ -276,4 +286,11 @@ func (r *Run) Rollback() (*RollbackOutcome, error) {
 		}
 	}
 	return out, nil
+}
+
+// changedInRollback stops a rollback where a path no longer holds what it last saw: the user's content stays in place,
+// and every copy that was kept stays.
+func changedInRollback(code, reason, p string) error {
+	return &refusedErr{"migration_conflict", "A file changed during the rollback; it was left as it is.", "inspect_operation",
+		[]Finding{newFinding(code, reason, p, "dest:"+p, "")}}
 }
