@@ -89,6 +89,15 @@ Pilot log (before the cut):
 | 2 | T1, first version: report all invalid values in one run | 9 of 9, guards 7 of 7 | 5.03 million / 358 thousand / 44 thousand | Too easy. Replaced by the T1 above. |
 | 3 | T3, first version: choose the harnesses that get attention hooks | 14 of 14, guard 1 of 1 | 1.92 million / 110 thousand / 25 thousand | Too easy. Replaced by the T3 above. |
 | 4 | T4, second version: removed MCP servers stay in the harness files | 12 of 12, guards 3 of 3 | 2.31 million / 150 thousand / 24 thousand | Too easy. Replaced by the T4 above. |
+| 6 | T1, second version: report unknown settings | 20 of 20, no guards | 8.34 million / 1.06 million / 51 thousand | Passed at the first attempt as well. The consequence for all tasks is decided after pilots 5 and 7. |
+
+Pilots 5 (T3) and 7 (T4) are still running. A first start of pilot 5 was stopped after
+about a minute, because its copy was not complete; it does not count as a run.
+
+In pilot 6, 18 end-to-end tests ran out of time on the loaded machine. v0 tests that
+run out of time leave recorded tmux sessions behind, which slow the machine further.
+Before the measured runs: end such leftovers between runs, run fewer agents at once,
+and repeat tests that ran out of time on a quiet machine before they count as broken.
 
 Pilot 1 ran on Sonnet 5.5. Pilots 2 to 4 ran on Sonnet 5.6 by mistake, before the
 owner changed the model. T2 has no pilot.
