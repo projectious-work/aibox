@@ -270,8 +270,8 @@ type src struct {
 	fs       SourceFS
 	findings []Finding
 	sources  map[string]*Obj
-	// localEnv is the env file that the configuration names; it is private whatever its name.
-	localEnv string
+	// localEnvs are the env files that the settings and the snapshots name; they are private whatever their names.
+	localEnvs []string
 }
 
 func newSrc(fs SourceFS) *src { return &src{fs: fs, sources: map[string]*Obj{}} }

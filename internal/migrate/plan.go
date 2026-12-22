@@ -172,6 +172,28 @@ func snapshotConfig(s *src, name string) *Obj {
 	return cfg
 }
 
+// snapshotLocalEnvs lists the env files that the snapshots name. It runs before the snapshots are converted, so it reports
+// nothing: snapshotConfig does.
+func snapshotLocalEnvs(s *src) (files []string) {
+	if s.kind(".aibox-env") != KindDir {
+		return nil
+	}
+	names, _ := s.fs.List(".aibox-env")
+	for _, n := range names {
+		if s.kind(".aibox-env/"+n) != KindDir {
+			continue
+		}
+		cfg, _, err := parseTOML(string(s.bytesOf(".aibox-env/" + n + "/aibox.toml")))
+		if err != nil {
+			continue
+		}
+		if f, ok := getOr(cfg, "container.paths.local_env", nil).(string); ok && f != "" {
+			files = append(files, f)
+		}
+	}
+	return files
+}
+
 var shadowPaths = []string{".config/starship.toml", ".config/yazi", ".config/tmux/tmux.conf", ".config/lnav/config.json"}
 
 var v0HomeEntries = []homeMount{{".ssh", true}, {".vim", false}, {".config", false}, {".cache", false}, {".inputrc", false}, {".local", false}, {".tmux", false}}
@@ -337,7 +359,10 @@ func gitignored(gi, rel string) bool {
 		neg := strings.HasPrefix(t, "!")
 		t = strings.TrimPrefix(t, "!")
 		directory := strings.HasSuffix(t, "/")
-		t = strings.TrimRight(t, "/")
+		t = strings.TrimSuffix(t, "/")
+		if strings.HasSuffix(t, "/") {
+			continue // git matches nothing with two slashes at the end
+		}
 		anchored := strings.Contains(t, "/")
 		pat := literalEscapes.ReplaceAllString(strings.TrimLeft(t, "/"), "$1")
 		last := len(path)
@@ -370,6 +395,9 @@ func segmentsMatch(path, pat []string) bool {
 		return len(path) == 0
 	}
 	if pat[0] == "**" {
+		if len(pat) == 1 {
+			return len(path) > 0 // `x/**` is everything below x, not x
+		}
 		for n := 0; n <= len(path); n++ {
 			if segmentsMatch(path[n:], pat[1:]) {
 				return true
@@ -545,7 +573,7 @@ func ComputePlan(in PlanInput) (*Plan, *PlanError) {
 	}
 	ws := workspaceSection(e)
 	validateWorkspace(ws, fsp, "")
-	s.localEnv = e.paths["local_env"]
+	s.localEnvs = append(snapshotLocalEnvs(s), e.paths["local_env"])
 	for _, p := range [][2]string{{"devcontainer_json", ".devcontainer/devcontainer.json"}, {"dockerfile", ".devcontainer/Dockerfile"}} {
 		if e.paths[p[0]] != p[1] {
 			s.add(newFinding("unsupported_output_path", p[0], "container.paths."+p[0], "v0:aibox.toml", ""))

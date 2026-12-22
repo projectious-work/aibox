@@ -113,6 +113,11 @@ func TestOnlyALineThatGitHonoursIgnoresTheEnvFile(t *testing.T) {
 		{" .aibox-local.env\n", ".aibox-local.env", false},
 		{".aibox-local.env # personal\n", ".aibox-local.env", false},
 		{"/*.env\n", "sub/me.env", false},
+		{".aibox-*/**\n", ".aibox-local.env", false},
+		{".aibox-local.env//\n", ".aibox-local.env", false},
+		{"secrets//\n", "secrets/me.env", false},
+		{"secrets/**\n", "secrets/me.env", true},
+		{"**\n", ".aibox-local.env", true},
 		{".aibox-local.*\n!.aibox-local.env\n", ".aibox-local.env", false},
 	} {
 		if got := gitignored(c.gi, c.rel); got != c.want {

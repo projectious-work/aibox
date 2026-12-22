@@ -166,9 +166,20 @@ Choices made in these fixes:
 
 Spec defects for `v0-migration@v2`:
 
-- A stop midway is `refused` in the frozen scenarios, while OPC-103 of `operation-core@v1` reads as `partial` once effects exist. OPC-012 allows the effect lists only with `partial`, so a refused result names the effects in `changedResources` and in evidence lines, and the record holds `completedEffects`.
+- To be clarified, not a contradiction: a stop midway is `refused` in the frozen scenarios. OPC-103 of `operation-core@v1` (`partial` once effects exist) belongs to the rules of `InspectInterruption`. OPC-012 allows the effect lists only with `partial`, so a refused result names the effects in `changedResources` and in evidence lines, and the record holds `completedEffects`.
 - The secret pattern does not cover what MG-060 names: `ENV DB_PASS=...`, `ENV MYSQL_PWD ...`, `ARG PRIVATE_KEY=...` and `ENV API_TOKEN "..."` in `Dockerfile.local` are copied. The product follows the normative pattern.
 - The remediation text of `input_not_read` does not mention a private file or a hard link.
 - The registry has no code for a value of the user that the audio settings replace.
 - Case `c07-named-environments` has a folder below `.aibox-env` without `aibox.toml` and expects no finding, so such a folder is reported only where it holds `AGENTS.md`, `CLAUDE.md` or `context/`.
 - The reference model has the looser `.gitignore` rule (see above).
+
+## 2026-12-22 Verification round 2
+
+Verdict READY, eight minor findings. Fixed: an env file that only a snapshot names is private too; `x/**` and `x//` do not ignore the file `x`; a rollback that a damaged journal refuses closes the record of the killed run as `partial` with an unknown effect; the MCP client of the suite waits for the last stderr lines; the guide says how to solve an audio conflict.
+
+Known limits, not fixed:
+
+- If `aibox.toml` is deleted while the first apply of a project runs, a rollback takes another lock key and can run beside it. One more rollback restores the tree.
+- A rollback without recorded state can create an empty lock folder in a project that holds the state directory. The same happens with an apply where `<state>/aibox` is a link into the project.
+- A token-shaped file name in `docker_compose_override` is written to the plan and the operation record.
+- For `v0-migration@v2`: the remediation of `conflicting_alias` does not fit the audio conflict; a code of its own is needed.

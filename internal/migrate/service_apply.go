@@ -674,6 +674,7 @@ func (s *Service) rollbackLocked(ctx context.Context, req RollbackRequest, root 
 	if r := gate(); r != nil {
 		return *r, nil, nil
 	}
+	s.closeStale(root, req.PlanID, req.ExpectedInputDigest) // manifest, root, identifier and digest are validated
 	if JournalState(s.StateRoot, req.PlanID) == jDamaged {
 		return s.envelope(meta, op, contract.Refused, doc, envelopeOpts{err: errorOf("recovery_required", "partial_failure", "The journal of this plan is damaged.", "manual_recovery", false)}), nil, nil
 	}
@@ -681,7 +682,6 @@ func (s *Service) rollbackLocked(ctx context.Context, req RollbackRequest, root 
 	if err != nil {
 		return invalidInput(s, meta, op, "The project root cannot be opened."), nil, nil
 	}
-	s.closeStale(root, req.PlanID, req.ExpectedInputDigest) // manifest, root, identifier and digest are validated
 	rec.step("executing", "executing")
 	run := newRun(proj, s.StateRoot, doc, nil, nil, s.faults(), s.Clock, s.createCaps(root))
 	run.step, run.ctx = s.Seams.StepClock, ctx

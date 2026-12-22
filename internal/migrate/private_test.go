@@ -65,6 +65,8 @@ func TestASettingThatNamesAPrivateFileIsNotRead(t *testing.T) {
 		{"configured env file", "[container.paths]\nlocal_env = \"me.env\"\ndockerfile_local = \"./Me.env\"\n", map[string]string{"Me.env": content}, nil},
 		{"hard link to the env file", dockerfile("layers"), map[string]string{".aibox-local.env": content}, map[string]string{"layers": ".aibox-local.env"}},
 		{"hard link into the home", dockerfile("layers"), map[string]string{".aibox-home/a/b": content}, map[string]string{"layers": ".aibox-home/a/b"}},
+		{"env file of a snapshot", dockerfile("secrets/my.env"), map[string]string{"secrets/my.env": content,
+			".aibox-env/work/aibox.toml": "[container.paths]\nlocal_env = \"./secrets/My.env\"\n"}, nil},
 		{"default path is a hard link", "", map[string]string{".aibox-local.env": content}, map[string]string{".devcontainer/Dockerfile.local": ".aibox-local.env"}},
 	}
 	for _, c := range cases {

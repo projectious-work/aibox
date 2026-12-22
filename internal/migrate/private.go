@@ -5,8 +5,8 @@ import (
 	"strings"
 )
 
-// The private sources of a v0 project (MG-060, MG-062): the personal files `.aibox-local.*`, the configured local env
-// file and everything below a v0 home. A versioned setting that names one of them must not make it an input: its content
+// The private sources of a v0 project (MG-060, MG-062): the personal files `.aibox-local.*`, every configured local
+// env file and everything below a v0 home. A versioned setting that names one of them must not make it an input: its content
 // would reach a versioned file, its digest the plan.
 
 var privateHomes = []string{".aibox-home", ".root"}
@@ -29,8 +29,10 @@ func (s *src) privateReason(rel string) string {
 			return private
 		}
 	}
-	if s.localEnv != "" && (clean == strings.ToLower(path.Clean(s.localEnv)) || s.fs.SameFile(rel, s.localEnv)) {
-		return private
+	for _, env := range s.localEnvs {
+		if clean == strings.ToLower(path.Clean(env)) || s.fs.SameFile(rel, env) {
+			return private
+		}
 	}
 	root, err := s.fs.List(".")
 	if err != nil {

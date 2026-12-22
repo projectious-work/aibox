@@ -35,7 +35,7 @@ This guide applies to aibox 1.x and to a project that was created by aibox v0. T
    ```
 
    The default home mode `retain` keeps the v0 home and mounts from it what v0 mounted. For an empty new volume instead, write `{"schemaVersion":"aibox.migration-decisions/v1","home":{"mode":"new-home"}}` to a file and give its absolute path with `--decisions` to `preview` and `apply`.
-2. Read every finding. A v0 path setting that names a private file, or a file with more than one hard link, is not read (`input_not_read`). A large version step (for example `helm` 3 to 4 or `node` 20 to 26) is information only: the migration does not check that your project works with the newer version.
+2. Read every finding. If audio is on and your v0 settings also set `PULSE_SERVER` or `AUDIODRIVER` to another value, the preview stops with `conflicting_alias`: remove that variable, or set `pulse_server` in `[audio]` to the same value as `PULSE_SERVER`. A v0 path setting that names a private file, or a file with more than one hard link, is not read (`input_not_read`). A large version step (for example `helm` 3 to 4 or `node` 20 to 26) is information only: the migration does not check that your project works with the newer version.
 3. Only for `new-home`, if you want the old content: with the v0 container stopped, copy the old home into a new named volume. Set `OLD_HOME` to the absolute path of the v0 home and `VOLUME` to a name that no volume has:
 
    ```sh
@@ -88,7 +88,7 @@ Roll back with the plan ID and the digest of the apply:
 aibox migrate rollback --project . --plan-id PLAN_ID --digest DIGEST --yes
 ```
 
-The rollback restores each replaced file from its backup and deletes nothing: a file that the migration created, or that you edited since, is moved to `rolled-back/<time>/` in the migration state directory first. It removes no directory and no volume. It needs the v0 settings file or `.devcontainer/devcontainer.json` to lock the environment; if both are gone, put the v0 settings file back. A run that stops in the middle names in its result what it already changed.
+The rollback restores each replaced file from its backup and deletes nothing: a file that the migration created, or that you edited since, is moved to `rolled-back/<time>/` in the migration state directory first. It removes no directory and no volume. It needs the v0 settings file or `.devcontainer/devcontainer.json` to lock the environment; if both are gone, put the v0 settings file back. Do not delete either while an apply or a rollback runs. A run that stops in the middle names in its result what it already changed.
 
 After `migration_conflict` in a rollback, and after a damaged journal (`recovery_required`), restore by hand from `backup/` in the migration state directory of the plan, and then move the state directory of that plan away. A later preview starts again from your files. Copying from `backup/` overwrites what you edited since the migration, so save your edits elsewhere first. Files that the migration created stay; move them away, or the preview can report `destination_exists`.
 

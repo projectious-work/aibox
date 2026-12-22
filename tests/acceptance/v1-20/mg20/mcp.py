@@ -28,7 +28,8 @@ class MCPSession:
         self._next_id = 1
         self._responses: dict = {}
         threading.Thread(target=self._read_stdout, daemon=True).start()
-        threading.Thread(target=lambda: self._stderr.append(self.proc.stderr.read()), daemon=True).start()
+        self._stderr_reader = threading.Thread(target=lambda: self._stderr.append(self.proc.stderr.read()), daemon=True)
+        self._stderr_reader.start()
 
     def _read_stdout(self) -> None:
         for line in self.proc.stdout:
@@ -99,6 +100,7 @@ class MCPSession:
             self.proc.kill()
             self.proc.wait()
             timed, code = True, None
+        self._stderr_reader.join(timeout)  # the last lines may arrive after the exit
         return Result(self.argv, self.cwd, None if timed else code, b"".join(self.stdout_lines), b"".join(self._stderr), timed)
 
 

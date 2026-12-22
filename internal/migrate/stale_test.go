@@ -136,6 +136,41 @@ func TestARequestThatIsNotOfThePlanClosesNoRecord(t *testing.T) {
 	}
 }
 
+// Verification round 2, F: a rollback that a damaged journal refuses still closes the record of the killed run.
+func TestADamagedJournalDoesNotKeepTheRecordOpen(t *testing.T) {
+	e := newEnv(t, "c02-full")
+	store, err := openStore(t, e.dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer store.Close()
+	killed := e.service(e.state)
+	killed.Store = store
+	killed.Seams.HasFaults, killed.Seams.Faults = true, Faults{CrashAfter: 30, IOErrorAt: -1}
+	if !crashed(func() { e.apply(killed, e.digest) }) {
+		t.Fatal("no crash")
+	}
+	found, _ := filepath.Glob(filepath.Join(e.state, "aibox", "migrations", "*", "journal.jsonl"))
+	if len(found) != 1 {
+		t.Fatalf("journals: %v", found)
+	}
+	data, err := os.ReadFile(found[0])
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(found[0], append([]byte("not json\n"), data...), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	svc := e.service(e.state)
+	svc.Store = store
+	if r := e.rollback(svc); r.Error == nil || r.Error.Code != "recovery_required" {
+		t.Fatalf("rollback: %s %+v", r.Outcome, r.Error)
+	}
+	if rec, err := store.Read("req-1"); err != nil || rec.State != "partial" {
+		t.Errorf("the record of the killed run: %v %+v", err, rec)
+	}
+}
+
 func openStore(t *testing.T, dir string) (*operation.OperationRecordStore, error) {
 	t.Helper()
 	real, err := filepath.EvalSymlinks(dir)

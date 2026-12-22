@@ -48,7 +48,7 @@ func (s *Service) inspection(op contract.Operation, root, planID string) ([]cont
 	}
 	run := newRun(proj, s.StateRoot, manifest, nil, nil, NoFaults, nil, nil)
 	journal := map[[2]string]bool{}
-	recs, _, _, err := readJournal(planDir(s.StateRoot, planID) + "/journal.jsonl")
+	recs, _, damaged, err := readJournal(planDir(s.StateRoot, planID) + "/journal.jsonl")
 	if err != nil {
 		return nil, nil
 	}
@@ -74,7 +74,13 @@ func (s *Service) inspection(op contract.Operation, root, planID string) ([]cont
 			candidates = append(candidates, contract.Effect{Resource: strOf(rec, "path"), Action: "stage", Status: "unknown"})
 		}
 	}
+	if damaged { // what the lost records say, for example of temporary files, cannot be excluded
+		candidates = append(candidates, contract.Effect{Resource: "unresolved-target", Action: "inspect", Status: "unknown"})
+	}
 	return candidates, func(_ context.Context, e contract.Effect) (bool, error) {
+		if e.Resource == "unresolved-target" {
+			return false, errors.New("the journal is damaged")
+		}
 		if e.Action == "stage" {
 			return true, nil
 		}
