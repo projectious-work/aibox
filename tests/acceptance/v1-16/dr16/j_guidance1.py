@@ -23,10 +23,10 @@ def g01(ctx: Ctx):
     I = C.interfaces("guidance")
     for p in sorted((C.GUI / "schemas").glob("*.json")):
         d = json.loads(p.read_text())
-        ctx.eq(d.get("$id"), f"https://github.com/projectious-work/aibox/blob/main/docs/specs/guidance/v2/schemas/{p.name}", f"{p.name}: $id")
+        ctx.eq(d.get("$id"), f"https://github.com/projectious-work/aibox/blob/main/docs/specs/guidance/v3/schemas/{p.name}", f"{p.name}: $id")
         ctx.eq(d.get("$schema"), "https://json-schema.org/draft/2020-12/schema", f"{p.name}: Draft 2020-12")
     cat = gd.catalog()
-    ctx.eq(len(cat["guides"]), 14, "the catalog golden lists 14 guides")
+    ctx.eq(len(cat["guides"]), 15, "the catalog golden lists 15 guides")
     ctx.eq(len(cat["templates"]), 4, "the catalog golden lists 4 templates")
     ctx.eq([g["id"] for g in cat["guides"] if g["id"] in ("authority", "lifecycle", "operations", "processkit", "start")], ["authority", "lifecycle", "operations", "processkit", "start"], "the five retained guides are in the catalog")
     for rid, rel in I["reserved"].items():
@@ -59,7 +59,7 @@ def g02(ctx: Ctx):
         ctx.check(f"aibox://guides/v1/{g['id']}" in uris, f"the guide {g['id']} is listed")
     for t in cat["templates"]:
         ctx.check(any(u.startswith(f"aibox://templates/v1/{t['id']}") for u in uris), f"the template {t['id']} is listed")
-    ctx.eq(len([u for u in uris if u.startswith("aibox://guides/v1/") and u != "aibox://guides/v1/index"]), 14, "exactly 14 guides are listed")
+    ctx.eq(len([u for u in uris if u.startswith("aibox://guides/v1/") and u != "aibox://guides/v1/index"]), 15, "exactly 15 guides are listed")
     ctx.eq(len([u for u in uris if re.match(r"aibox://templates/v1/[^/]+$", u) and not u.endswith("/index")]), 4, "exactly 4 templates are listed")
     for g in cat["guides"]:
         r, c = gd.read_text(s, f"aibox://guides/v1/{g['id']}")
@@ -79,7 +79,7 @@ def g02(ctx: Ctx):
         if g:
             for k in ("title", "summary", "related", "appliesTo"):
                 ctx.eq(it.get(k), g.get(k), f"index {g['id']}.{k} equals the catalog golden")
-    for bad in ("sidebar", "review", "migration", "latex", "previews", "invented-id-xyz"):
+    for bad in ("sidebar", "review", "latex", "previews", "invented-id-xyz"):
         r = mcpx.read(s, f"aibox://guides/v1/{bad}")
         ctx.check((r.get("error") or {}).get("code") == -32002 and ((r["error"].get("data") or {}).get("code") == "unknown_topic"), f"{bad}: -32002 unknown_topic", r.get("error"))
         r = mcpx.read(s, f"aibox://templates/v1/{bad}")

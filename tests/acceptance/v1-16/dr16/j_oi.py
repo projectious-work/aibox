@@ -49,6 +49,9 @@ def oi02(ctx: Ctx):
             if "annotations" in t:
                 ctx.eq(have.get("annotations"), t["annotations"], f"{name}/{n}: annotations")
         want_res = sorted(r["uri"] for r in (g.get("resources") or []))
+        # guidance@v3 ships the guide `migration`; the registry goldens of operator-interface@v5 do not list it yet (READINGS OI-R2)
+        if want_res:
+            want_res = sorted(set(want_res) | {"aibox://guides/v1/migration"})
         if want_res:
             ctx.eq(sorted(r["uri"] for r in got["resources"]), want_res, f"{name}: the resources")
         want_tpl = sorted(t["uriTemplate"] for t in (g.get("resourceTemplates") or g.get("templates") or []))
