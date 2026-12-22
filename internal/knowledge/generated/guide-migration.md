@@ -8,6 +8,7 @@ This guide applies to aibox 1.x and to a project that was created by aibox v0. T
 
 - The `aibox` executable and the pinned Dev Container CLI, on a `linux/amd64` host with Docker. Other targets are untested.
 - An operator policy at `~/.config/aibox/operator-policy.json` (or below `XDG_CONFIG_HOME`) that names your container runtime; [Grant operator authority](authority.md) describes it. `apply` and `rollback` ask the engine for its identity to lock the environment.
+- The state directory (`XDG_STATE_HOME`, by default `~/.local/state`) outside the project, because it receives private copies. `apply` refuses otherwise.
 - The v0 project under version control, or a copy of it. Stop the v0 container first: `docker ps` lists it, `docker stop CONTAINER` stops it.
 - A backup of the home and of the project, made with your own tools before the first apply. The v0 home is the directory `.aibox-home` in the project and can hold credentials, so keep the archives private:
 
@@ -28,7 +29,7 @@ This guide applies to aibox 1.x and to a project that was created by aibox v0. T
    ```
 
    The default home mode `retain` keeps the v0 home and mounts from it what v0 mounted. For an empty new volume instead, write `{"schemaVersion":"aibox.migration-decisions/v1","home":{"mode":"new-home"}}` to a file and give its absolute path with `--decisions` to `preview` and `apply`.
-2. Read every finding. A large version step (for example `helm` 3 to 4 or `node` 20 to 26) is information only: the migration does not check that your project works with the newer version.
+2. Read every finding. A v0 path setting that names a private file, or a file with more than one hard link, is not read (`input_not_read`). A large version step (for example `helm` 3 to 4 or `node` 20 to 26) is information only: the migration does not check that your project works with the newer version.
 3. Only for `new-home`, if you want the old content: with the v0 container stopped, copy the old home into a new named volume. Set `OLD_HOME` to the absolute path of the v0 home and `VOLUME` to a name that no volume has:
 
    ```sh
@@ -46,7 +47,7 @@ This guide applies to aibox 1.x and to a project that was created by aibox v0. T
 5. Read the definition before you commit it. The credential patterns cannot find every credential: a secret in a value of another shape is copied as it is.
 6. Start the new environment with `devcontainer up --workspace-folder .`. The migration needs a rebuild to take effect.
 7. To switch a named environment, open its native definition `.devcontainer/environments/<name>/devcontainer.json`, for example with `devcontainer read-configuration --workspace-folder . --config .devcontainer/environments/<name>/devcontainer.json` and then `devcontainer up` with the same options. There is no `aibox env` command.
-8. To export the files of a snapshot, read the private export manifest of the migration state directory. It lists each file with its digest; copy the files that you want with your own tools:
+8. To export the files of a snapshot, read the private export manifest of the migration state directory. It lists each file with its digest; copy the files that you want with your own tools. A snapshot folder without settings and without files to export is not reported:
 
    ```sh
    cat "${XDG_STATE_HOME:-$HOME/.local/state}/aibox/migrations/PLAN_ID/private/export/NAME.json"
@@ -66,7 +67,7 @@ This guide applies to aibox 1.x and to a project that was created by aibox v0. T
 
 ## validation
 
-- `apply` ends with `succeeded` and `activated`; the same apply again ends with `no_change`.
+- `apply` ends with `succeeded` and `activated`; the same apply again ends with `no_change` while no migrated file changed. After an edit, such as the one of step 4, it ends with `migration_conflict` and changes nothing.
 - A preview of the migrated project reports no new change: run `aibox migrate preview --project . --format json`.
 - Doctor reports the v0 files that stay in the project as `project.legacy-v0`. This is information; v1 does not read them.
 - There is no `aibox env`, `aibox prune`, `aibox backup` or `aibox reset` command. Use the native commands of this guide.
@@ -81,11 +82,11 @@ Roll back with the plan ID and the digest of the apply:
 aibox migrate rollback --project . --plan-id PLAN_ID --digest DIGEST --yes
 ```
 
-The rollback restores each replaced file from its backup and deletes nothing: a file that the migration created, or that you edited since, is moved to `rolled-back/<time>/` in the migration state directory first. It removes no directory and no volume.
+The rollback restores each replaced file from its backup and deletes nothing: a file that the migration created, or that you edited since, is moved to `rolled-back/<time>/` in the migration state directory first. It removes no directory and no volume. It needs the v0 settings file or `.devcontainer/devcontainer.json` to lock the environment; if both are gone, put the v0 settings file back. A run that stops in the middle names in its result what it already changed.
 
-After `migration_conflict` in a rollback, and after a damaged journal (`recovery_required`), restore by hand from `backup/` in the migration state directory of the plan, and then move the state directory of that plan away. A later preview starts again from your files.
+After `migration_conflict` in a rollback, and after a damaged journal (`recovery_required`), restore by hand from `backup/` in the migration state directory of the plan, and then move the state directory of that plan away. A later preview starts again from your files. Copying from `backup/` overwrites what you edited since the migration, so save your edits elsewhere first. Files that the migration created stay; move them away, or the preview can report `destination_exists`.
 
-Limits: the comparison of a file with its expected content and the rename are not one step, so a process that writes the file in that window can lose its edit, and a process that holds the file open can write into the replaced file. The rollback has the same window. The lock holds only against aibox operations on the same container engine; another engine endpoint is not excluded. A hard link to a replaced file is broken: the other name keeps the old content, and the rollback restores the bytes but not the link. Close editors before you apply or roll back.
+Limits: the comparison of a file with its expected content and the rename are not one step, so a process that writes the file in that window can lose its edit, and a process that holds the file open can write into the replaced file. The rollback has the same window. The lock holds only against aibox operations on the same container engine; another engine endpoint is not excluded: a second run there can remove the temporary files of a running one and record it as `partial`, so run one migration of a project at a time. A hard link to a replaced file is broken: the other name keeps the old content, and the rollback restores the bytes but not the link. Close editors before you apply or roll back.
 
 ## related
 

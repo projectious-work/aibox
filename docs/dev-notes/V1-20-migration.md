@@ -73,7 +73,7 @@ Every scenario of `fixtures/scenarios.json` has a test (the names above). The in
 
 Where the model and the text differ, the text holds.
 
-1. **Lock key (MG-082).** The key names `.devcontainer/devcontainer.json`, but the lock of operation-core needs an existing regular file below the root, and the migration may be the one that creates it. The lock is taken on `aibox.toml` (a v0 project always has it and the migration never replaces it), and additionally on `.devcontainer/devcontainer.json` where that is a regular file in a real directory. `up`, `stop` and `rebuild` take the second key, so they are excluded where a definition exists. A start in the short window after the migration created the definition and before it released the lock is not excluded; that window does not exist when the definition was there before.
+1. **Lock key (MG-082).** The key names `.devcontainer/devcontainer.json`, but the lock of operation-core needs an existing regular file below the root, and the migration may be the one that creates it. The lock is taken on `aibox.toml` where that is a regular file (the migration never replaces it), and on `.devcontainer/devcontainer.json` where that is a regular file in a real directory; with neither, apply and rollback end with `io_error` and a message that names the file to put back. `up`, `stop` and `rebuild` take the second key, so they are excluded where a definition exists. A start in the short window after the migration created the definition and before it released the lock is not excluded; that window does not exist when the definition was there before.
 2. **Engine identity (MG-082).** The query is `info --format {{.ID}}` through the runtime that the operator policy names (default policy path), as environment-lifecycle@v2 does. `migrate` has no `--policy`, so without a loadable policy there is no runtime to ask and apply and rollback end with `dependency_missing` (exit 4) before any effect. A project can never choose the program.
 3. **Apply without `--yes`.** The spec says that `--yes` with the digest is the approval and that the CLI never prompts. Apply and rollback without `--yes` end with `not_authorized` (exit 3, `refused`) before any effect. `--plan-id` and `--digest` are required by the command in every case (`usage_error`); `--yes` alone is `usage_error` (grammar g40).
 4. **Identifier and digest order (parity p48, p50).** The identifier is the head of the digest. For an apply, an identifier that is not the head of the given digest gives `input_changed` when the digest is not the plan of the current sources and no journal of that digest exists (parity p48: the real identifier with a stale digest), and `plan_not_found` otherwise. The model derives the identifier from the digest and does not show p48; the parity case holds.
@@ -147,5 +147,29 @@ No item here is a decision of the owner.
 Not done and not claimed:
 
 - no run with a real container engine, no host journey (J-MG-30 to J-MG-34);
-- `scripts/verify-v1-20.sh` was run only as a trial copy with `--no-chain`, without `standards.py check` and without the limit on `check-specs` errors (that run passed); it was not run as a whole: `python3 .standards/standards.py check` fails on stale generated skill views and `check-specs` lists 96 errors (the V1-16 gate allows 91), neither from a file of this branch;
+- `scripts/verify-v1-20.sh` was run by this track only as a trial copy with `--no-chain`, without `standards.py check` and without the limit on `check-specs` errors (that run passed); this track did not run it as a whole. An earlier version of this note said that the 96 `check-specs` errors seen then came from no file of this branch. That was wrong: the five errors above the 91 known ones came from the undated `## ` headings of this note, which have since been dated. `standards.py check` needs `standards.py sync` first in a fresh worktree;
 - `tests/acceptance/v1-20` is not written or read by this track (an independent person writes it).
+
+## 2026-12-22 Verification round 1
+
+The findings F1 to F6 and the minors 1 to 6 and 8 to 11 are fixed with Go tests; minor 7 is documented (guide, limits). The integration owner decided how (approval delegated on 2026-12-04; these are not answers of the owner).
+
+Choices made in these fixes:
+
+- A path setting that names a private file, or a file with a second hard link, is not read and reports `input_not_read`, also where nothing of it would be read. Private is `.aibox-local.*`, the configured local env file and everything below `.aibox-home` and `.root`, by cleaned path without regard to case and by file identity.
+- An audio setting that replaces another value of `PULSE_SERVER` or `AUDIODRIVER` reports `conflicting_alias`, which blocks. The registry has no acknowledge code for it.
+- A relative mount source of a project whose Compose file is not in `.devcontainer` reports `volume_manual`.
+- A snapshot file that cannot be read reports `source_unreadable`; a snapshot folder with files to export and no `aibox.toml` reports `input_not_read`.
+- A token-shaped `config_schema`, `apiVersion`, `kind` or image version is written as `<not written>` with `secret_not_written`; a token-shaped value in a finding message is `<unrepresentable>`.
+- The `.gitignore` test is stricter than the reference model: only a line that git honours for the file counts. The model accepts some lines that git does not honour.
+- A policy inside the project is refused by `migrate apply` and `rollback` on the CLI (`not_authorized`), and an unusable state directory is `io_error` (MG-111), not `operation_record_unavailable`.
+
+Spec defects for `v0-migration@v2`:
+
+- A stop midway is `refused` in the frozen scenarios, while OPC-103 of `operation-core@v1` reads as `partial` once effects exist. OPC-012 allows the effect lists only with `partial`, so a refused result names the effects in `changedResources` and in evidence lines, and the record holds `completedEffects`.
+- The secret pattern does not cover what MG-060 names: `ENV DB_PASS=...`, `ENV MYSQL_PWD ...`, `ARG PRIVATE_KEY=...` and `ENV API_TOKEN "..."` in `Dockerfile.local` are copied. The product follows the normative pattern.
+- The remediation text of `input_not_read` does not mention a private file or a hard link.
+- The registry has no code for a value of the user that the audio settings replace.
+- Case `c07-named-environments` has a folder below `.aibox-env` without `aibox.toml` and expects no finding, so such a folder is reported only where it holds `AGENTS.md`, `CLAUDE.md` or `context/`.
+- The reference model has the looser `.gitignore` rule (see above).
+
