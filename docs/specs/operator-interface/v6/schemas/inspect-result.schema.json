@@ -1888,7 +1888,9 @@
                             "--security-opt",
                             "--device",
                             "runArgs",
-                            "--volumes-from"
+                            "--volumes-from",
+                            "--device-cgroup-rule",
+                            "--use-api-socket"
                           ]
                         }
                       }

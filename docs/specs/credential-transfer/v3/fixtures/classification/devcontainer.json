@@ -57,6 +57,10 @@
     "--volumes-from", "other",
     "--volumes-from=other:ro",
     "--volume=other-data:/from",
+    "-itv/var/run/docker.sock:/cluster",
+    "-dit",
+    "--use-api-socket",
+    "--device-cgroup-rule", "c 1:3 r",
     "--env"
   ],
   "mounts": [
@@ -131,7 +135,7 @@
   "remoteEnv": {"EDITOR": "vim", "GH_PAT": "x"},
   "build": {
     "args": {"VARIANT": "3.12", "FROM_ENV": "${localEnv:X}", "ARG_TOKEN": "y"},
-    "options": ["--target", "dev", "--secret", "id=a,src=/tmp/s", "--secret=id=b,env=B", "--ssh", "default", "--build-arg", "NAME", "--build-arg=PLAIN=1", "--no-cache", "--progress", "plain", "--pull"],
+    "options": ["--target", "dev", "--secret", "id=a,src=/tmp/s", "--secret=id=b,env=B", "--ssh", "default", "--build-arg", "NAME", "--build-arg=PLAIN=1", "--no-cache", "--progress", "plain", "--pull", "--secret=ID=c,SRC=/tmp/u", "--secret=id=d,type=env,src=D"],
     "cacheFrom": ["registry.example/cache:latest", "type=local,src=/tmp/cache"]
   },
   "dockerComposeFile": ["compose.yaml"],

@@ -27,6 +27,7 @@ MOUNT_KEYS = {"type", "source", "src", "target", "destination", "dst", "readonly
 RUNARG_ENV = {"--env", "-e", "--env-file"}
 RUNARG_VOL = {"--volume", "-v", "--mount"}
 RUNARG_PRIV = {"--cap-add", "--security-opt", "--device"}
+CLUSTER_BOOL = set("ditPq")  # v3: a cluster of these letters only keeps its class
 RUNARG_NS = {"--network", "--net", "--pid", "--ipc", "--userns", "--uts"}
 RUNARG_IGN_VAL = {"--name", "--hostname", "-h", "--label", "-l", "--memory", "-m", "--cpus", "--shm-size", "--ulimit", "--restart", "--platform", "--pull", "--add-host", "--dns", "-p", "--publish", "--user", "-u", "--workdir", "-w"}
 RUNARG_IGN_BOOL = {"--init", "--rm", "-i", "-t", "-it", "--read-only"}
@@ -220,12 +221,19 @@ def build_options_entries(items, pointer, v3):
         value = v if isinstance(v, str) else None
         if flag in ("--secret", "--ssh"):
             form = "none"
+            typed_env = False
             for part in (value or "").split(","):
                 k, _, v2 = part.partition("=")
+                if v3 and flag == "--secret":
+                    k = k.lower()  # buildx lower-cases the keys of --secret
                 if k in ("src", "source"):
                     form = path_form(v2)
                 elif k == "env":
                     form = "variable_reference"
+                elif v3 and flag == "--secret" and k == "type":
+                    typed_env = v2 == "env"
+            if typed_env:
+                form = "variable_reference"
             out.append(entry("build_secret", "sensitive", form, flag, "not_applicable", pi))
         elif flag == "--build-arg":
             if value is not None:
@@ -305,11 +313,15 @@ def classify(doc, v3=False):
                         if isinstance(ov, str) and value_sensitive(ok, ov):
                             out.append(entry("feature_option", "sensitive", "variable_reference" if VAR.search(ov) else "literal", ok, "not_applicable", f"{pf}/{esc(ok)}"))
         elif key == "runArgs" and isinstance(val, list):
-            for i, flag, v in tokenize(val, valued | ({"--volumes-from"} if v3 else set())):
+            for i, flag, v in tokenize(val, valued | ({"--volumes-from", "--device-cgroup-rule"} if v3 else set())):
                 pi = f"{p}/{i}"
                 e = val[i]
                 if v3 and isinstance(e, str) and (e.startswith(("${", "-${")) or (e.startswith("--") and "${" in e.split("=", 1)[0])):
                     out.append(entry("privileged", "sensitive", "none", "runArgs", "not_applicable", pi)); continue
+                if v3 and isinstance(e, str) and len(e) > 2 and e[0] == "-" and e[1] != "-" and e[1] not in SHORT and e not in RUNARG_IGN_BOOL and not set(e[1:]) <= CLUSTER_BOOL:
+                    out.append(entry("privileged", "sensitive", "none", "runArgs", "not_applicable", pi)); continue
+                if v3 and flag == "--use-api-socket":
+                    out.append(entry("privileged", "sensitive", "none", flag, "not_applicable", pi)); continue
                 if v3 and flag == "--volumes-from":
                     out.append(entry("privileged", "sensitive", "none", flag, "not_applicable", pi)); continue
                 if flag is None or (flag in valued and not isinstance(v, str)):
@@ -319,7 +331,7 @@ def classify(doc, v3=False):
                     out.append(entry("run_args_env", "sensitive", form, flag, "not_applicable", pi))
                 elif flag in RUNARG_VOL:
                     out.append(mount_entry(parse_mount(v) if flag == "--mount" else parse_v(v), pi))
-                elif flag == "--privileged" or flag in RUNARG_PRIV:
+                elif flag == "--privileged" or flag in RUNARG_PRIV or (v3 and flag == "--device-cgroup-rule"):
                     out.append(entry("privileged", "sensitive", "none", flag, "not_applicable", pi))
                 elif flag in RUNARG_NS:
                     if v3 and flag in ("--network", "--net") and "=" in v:

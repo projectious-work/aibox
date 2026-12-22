@@ -312,12 +312,44 @@
     "input": "/runArgs/61"
   },
   {
-    "kind": "unrecognized",
+    "kind": "privileged",
     "class": "sensitive",
     "sourceForm": "none",
     "target": "runArgs",
     "access": "not_applicable",
     "input": "/runArgs/62"
+  },
+  {
+    "kind": "unrecognized",
+    "class": "sensitive",
+    "sourceForm": "none",
+    "target": "runArgs",
+    "access": "not_applicable",
+    "input": "/runArgs/63"
+  },
+  {
+    "kind": "privileged",
+    "class": "sensitive",
+    "sourceForm": "none",
+    "target": "--use-api-socket",
+    "access": "not_applicable",
+    "input": "/runArgs/64"
+  },
+  {
+    "kind": "privileged",
+    "class": "sensitive",
+    "sourceForm": "none",
+    "target": "--device-cgroup-rule",
+    "access": "not_applicable",
+    "input": "/runArgs/65"
+  },
+  {
+    "kind": "unrecognized",
+    "class": "sensitive",
+    "sourceForm": "none",
+    "target": "runArgs",
+    "access": "not_applicable",
+    "input": "/runArgs/67"
   },
   {
     "kind": "named_volume_mount",
@@ -918,6 +950,22 @@
     "target": "NAME",
     "access": "not_applicable",
     "input": "/build/options/7"
+  },
+  {
+    "kind": "build_secret",
+    "class": "sensitive",
+    "sourceForm": "absolute_path",
+    "target": "--secret",
+    "access": "not_applicable",
+    "input": "/build/options/14"
+  },
+  {
+    "kind": "build_secret",
+    "class": "sensitive",
+    "sourceForm": "variable_reference",
+    "target": "--secret",
+    "access": "not_applicable",
+    "input": "/build/options/15"
   },
   {
     "kind": "privileged",
