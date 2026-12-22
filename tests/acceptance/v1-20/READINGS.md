@@ -21,7 +21,7 @@ the frozen specification.
 | AM-12 | MG-141, J-MG-25 | the number of durable effects (46 in `interrupts.json`) | discovered by running (smallest `crash_after` that completes); the reviewed count is only a hint and a difference is noted, never failed |
 | AM-13 | MG-113 | directory modes of the state | files 0600; no state directory writable by group or others; `private/` 0700 (MG-063) |
 | AM-14 | MG-002 | how to observe that `up`, `doctor`, `refresh` read no v0 file | a FIFO in the place of a v0 file would block a reader; `doctor` and `help` have to return |
-| AM-15 | MG-113 | where the operation record of a migration is readable (`inspect_operation`) | pending (V1-16): the call has to answer; the location is not asserted |
+| AM-15 | MG-113 | where the operation record of a migration is readable (`inspect_operation`) | `inspect_operation` of the operator context with the request ID of the apply returns the record (OI-036) |
 | AM-16 | MG-084, MG-101 | the scenarios swap a parent link or create a user file *during* the apply (hook); a black box can only do it while the process is down, and a resume may already see the changed source | `migration_conflict` (exit 6) or `input_changed` (exit 2) is accepted; in both cases nothing is written or removed through the link and the user file stays |
 | AM-17 | MG-141 | what the shipped binary does with an `AIBOX_TEST_*` variable | it refuses (exit not 0, no success) and changes nothing |
 | AM-18 | MG-029, OI | `--format`: the interface file says `text|json`, operator-interface@v5 says `human|json|yaml` | `human`, `json` and `yaml` are accepted; `xml` is a usage error |

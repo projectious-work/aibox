@@ -21,8 +21,7 @@ and unique ids, with a sandbox `PATH` whose `docker`, `podman`, `nerdctl`, `devc
 log and fail, so that a started engine, network or version-control process is seen.
 
 Evidence: `summary.json`, `summary.txt`, `journeys/<ID>.json` (every check with its requirement ids, the observed command, the
-readings relied on). Journey states: `passed`, `failed`, `pending` (written, waits for the V1-16 merge: the MCP side of migrate,
-OI-346, OI-347, the guide `migration`; never counted as passed), `not_run` (host journeys J-MG-30 to J-MG-34).
+readings relied on). Journey states: `passed`, `failed`, `pending` (written, waits for something; no journey is pending now), `not_run` (host journeys J-MG-30 to J-MG-34).
 
 Host journeys: `run-host.sh --describe` lists them; after a run on a disposable linux/amd64 Docker host with a real v0.35.x release,
 `run-host.sh --evidence-dir DIR` checks the evidence files `J-MG-3x.json` against `host-evidence.schema.json` and the expected shapes.
@@ -30,7 +29,7 @@ Host journeys: `run-host.sh --describe` lists them; after a run on a disposable 
 ## Layout
 
 - `runner.py`, `run.sh`, `run-host.sh`; `mg20/` the harness (`core`, `proj` sandbox, `model` independent arithmetic, `checks`) and the journeys
-  `j_plan` (01-05), `j_convert` (06-13, 20-24), `j_input` (14-19), `j_apply` (25-28), `j_surface` (29 and the pending ones), `j_host`;
+  `j_plan` (01-05), `j_convert` (06-13, 20-24), `j_input` (14-19), `j_apply` (25-28), `j_surface` (29, MCP, reduced start, guide), `j_host`;
   `coverage.py` maps every normative requirement to a journey or a reason.
 - `unit/`: controls without the product: pure arithmetic against the goldens, and a fake `aibox` (a wrapper over the reference model of
   `scripts/spec/migration_reference.py`) with planted faults; each fault has to fail its journey (negative controls).

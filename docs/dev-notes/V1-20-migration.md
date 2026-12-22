@@ -18,11 +18,11 @@ Implementation track of roadmap phase V1-20 against the frozen contract `docs/sp
 5. The record of a killed run is closed by the next apply or rollback. Done.
 6. `scripts/verify-v1-20.sh`, architecture page, this note. Done.
 
-## Reference model
+## 2026-12-22 Reference model
 
 `scripts/spec/migration_{reference,run,cases,catalog}.py` is non-normative but exact. The Go plan is a port of `plan()`; the apply and rollback are a port of `Run`, with `tick()` at the same places, so the number of durable effects of every case equals the model. `internal/migrate/testdata/export-cases.py` (a `uv` script) writes `projects.json` (the 72 projects that the case file generates, with their facts and decisions) and `model-plans.json` (what the model computes for each); the tests read both. The embedded catalogue and Template files in `internal/migrate/data/` are copies; `TestEmbeddedDataEqualsTheSources` fails if one drifts from its frozen source or Template.
 
-## Trace
+## 2026-12-22 Trace
 
 | Requirement | Code | Test |
 |-------------|------|------|
@@ -69,7 +69,7 @@ Implementation track of roadmap phase V1-20 against the frozen contract `docs/sp
 
 Every scenario of `fixtures/scenarios.json` has a test (the names above). The interruption table of `fixtures/interrupts.json` runs for the four cases: apply effects 46, 46, 67 and 46 (c01, c06, c07, c23), rollback effects 47 (c01) and 47 (c06), each equal to the model, with the tree after the apply and the original tree equal to the model's hashes.
 
-## Readings and deviations
+## 2026-12-22 Readings and deviations
 
 Where the model and the text differ, the text holds.
 
@@ -100,7 +100,7 @@ Where the model and the text differ, the text holds.
 24. **Manual home copy (MG-120).** The guide creates a named volume, copies into it and then has the user put its name in place of `aibox-home-${devcontainerId}` in the definition, because the value of `devcontainerId` is not known before the first start. The journey J-MG-33 does not list that edit.
 25. **v0 names in the guide.** The page check of docs-matrix@v1 refuses the text of the v0 apply command and of the v0 settings file name, and the guide lint refuses the v0 home name in a fenced block. The guide writes "the `apply` command of v0 `aibox`" and uses the variable `V0_HOME` in fenced commands.
 
-## Older suites and gates
+## 2026-12-22 Older suites and gates
 
 Adapted, because the product now implements `operator-interface@v5` and `guidance@v3`:
 
@@ -120,7 +120,7 @@ Run against the binaries of this branch and of `origin/main` (2026-12-22, contai
 - `tests/acceptance/v1-09` was already failing on `origin/main` (it reads `operator-interface@v3`, without doctor); it now also reports the migration tools, the command and the guide. It is not changed.
 - `tests/acceptance/v1-08`, `v1-11` (J-TW-20), `v1-14` and `v1-18`: no difference beyond the adaptation above; journeys with a missing input (audio builds, lazygit) fail as before.
 
-## Spec defects and questions
+## 2026-12-22 Spec defects and questions
 
 None blocks the work. Items 1, 2 and 4 above are gaps in the text that the safest reading closes; the integration owner may want to name them in the next version of the specification:
 
@@ -136,7 +136,7 @@ None blocks the work. Items 1, 2 and 4 above are gaps in the text that the safes
 - The policy schema requires `configPath` and `runtimeContext` in a grant, which the migration calls do not have (reading 17).
 - `operator-interface@v5` `progress.operations` says "the five mutating operations", while OI-148 speaks of every mutating operation and v5 has seven or more (reading 20).
 
-## Open points
+## 2026-12-22 Open points
 
 No item here is a decision of the owner.
 
