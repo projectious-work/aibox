@@ -15,11 +15,13 @@ A complete copy of v2 with the changes for the two-actor trust boundary that
 - checks of the mounts of a stopped container before it is started, of links
   below the root, of local Feature directories and of protected paths;
 - writers are paused while aibox builds, and `up` is refused while one runs;
+- `initializeCommand` is no longer refused: `up` and `rebuild` run it after an
+  approval (this replaces decision D31 below);
 - a changed input is confirmed again; build options, `runArgs` and variables are
   limited.
 
-The classifier is `credential-transfer@v3`, drafted beside this version. No
-decision is recorded for this version; the texts below that name decisions and
+The classifier is `credential-transfer@v3`, drafted beside this version. `SPEC.toml`
+records no decision; the texts below that name decisions and
 questions of the owner are those of v1 and v2.
 
 ## Version 2

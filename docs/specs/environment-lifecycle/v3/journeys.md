@@ -123,9 +123,9 @@ kinds:
 **Setup:** Fake runtime; definitions from `fixtures/definitions`; the table `expected.json` gives name, command, flags, outcome, code and exit.
 
 1. **Do:** For each definition of `fixtures/definitions/expected.json` whose name does not start with `compose`, run `aibox status` and `aibox build` with `--yes --expected-input-digest <D from status>` where the table says so.  
-   **Expect:** Each result has the outcome, code and exit that the table states:  `runtime-socket`, `privileged`, `host-namespace`, `broad-bind` refused `sensitive_request_refused` (exit 3) even with `--yes`; `host-hook` refused `unsupported_definition` (exit 4) naming `initializeCommand`, with or without a grant that has `allowHostHooks` true, and `--allow-host-hooks` fails with `usage_error`; `features-nolock` refused `lockfile_missing` (exit 2) and, with `--no-frozen-lockfile`, accepted with the warning `features_not_inspected`; `credential-file-bind`, `foreign-home-volume`, `foreign-home-runargs-volume`, `foreign-home-runargs-mount` and `foreign-home-workspace-mount` refused `not_authorized` without `--yes` and accepted with it; `minimal` accepted. In every refusal `calls.log` shows no `build` or `up` call, and for the four sensitive kinds and `lockfile_missing` no call at all.
-2. **Do:** Use a `host-hook` definition whose `initializeCommand` is `./scripts/init.sh` (the script would create the file `pwn`), approve with every flag and grant available, and run `build`, `up` and `rebuild`.  
-   **Expect:** Each is `refused` `unsupported_definition` naming `initializeCommand` (never its value); no child call; the script never runs (`pwn` does not exist); the same for a Compose definition.
+   **Expect:** Each result has the outcome, code and exit that the table states:  `runtime-socket`, `privileged`, `host-namespace`, `broad-bind` refused `sensitive_request_refused` (exit 3) even with `--yes`; `host-hook` accepted by `build`, which runs no hook; `features-nolock` refused `lockfile_missing` (exit 2) and, with `--no-frozen-lockfile`, accepted with the warning `features_not_inspected`; `credential-file-bind`, `foreign-home-volume`, `foreign-home-runargs-volume`, `foreign-home-runargs-mount` and `foreign-home-workspace-mount` refused `not_authorized` without `--yes` and accepted with it; `minimal` accepted. In every refusal `calls.log` shows no `build` or `up` call, and for the four sensitive kinds and `lockfile_missing` no call at all. `--allow-host-hooks` fails with `usage_error`.
+2. **Do:** Use a `host-hook` definition whose `initializeCommand` is `./scripts/init.sh` (the script would create the file `pwn`); run `build`, then `up --no-input`, then `rebuild --no-input`.  
+   **Expect:** `build` succeeds and `pwn` does not exist; `up` and `rebuild` are `refused` `not_authorized` with no delegated call; the same for a Compose definition. The approved run is J-LC-54.
 3. **Do:** Run `aibox status` for `host-hook`.  
    **Expect:** `data.declared.hostHooks` is `["initializeCommand"]`, `composeBased` false, `classification` lists `host_hook:sensitive`.
 4. **Do:** Compute the digest D of `minimal`, change one byte of `.devcontainer/Dockerfile`, compute again; then change a file outside the declared set (`README` in the root, or a subdirectory file of the build context).  
@@ -139,7 +139,7 @@ kinds:
 8. **Do:** Compare `data.declared.classification` of `status` with the `credentialDelivery` of `aibox inspect --context local --effective-config` for the same file.  
    **Expect:** The same kinds and classes, except for the foreign home volumes of `inputSet.foreignHome` (`foreign-home-volume`, `foreign-home-runargs-volume`, `foreign-home-runargs-mount`, `foreign-home-workspace-mount`).
 
-**Evidence:** Counts of definitions checked (12, the non-Compose rows; J-LC-29 takes the `compose` rows), refused-before-child (11), and booleans for digest changes; digests as equality results.
+**Evidence:** Counts of definitions checked (12, the non-Compose rows; J-LC-29 takes the `compose` rows), refused-before-child (10), and booleans for digest changes; digests as equality results.
 
 ### J-LC-05: Start: create, no change, restart, rebuild required
 
@@ -249,6 +249,8 @@ kinds:
    **Expect:** The first result's `evidence` holds `source-path:./sub/..` and `source-config:...` besides `operation-record:<id>`; the second holds neither; in both the recorder, the lock key and the record use only the canonical root.
 9. **Do:** Run `build` on the `credential-file-bind` definition without and with `--yes --expected-input-digest`; and with `--allow-host-hooks`.  
    **Expect:** `not_authorized`; success; `usage_error` (the flag does not exist).
+10. **Do:** Under a pseudo-terminal run `up` on a `host-hook` definition; type a wrong text, then run again and type the first 12 hexadecimal digits of the input digest.  
+   **Expect:** The summary shows the complete command and `hostHook.sentence` before the prompt; the wrong text gives `not_authorized` with no child call; the right text runs `up`.
 
 **Evidence:** Counts: 20 invalid policies of `fixtures/policy/invalid.json` refused with zero child calls; booleans for approval paths; the policy digest as an equality result.
 
@@ -268,8 +270,8 @@ kinds:
    **Expect:** `isError` false; the call's `inputDigest` is D (adding the grant did not change it; changing any other policy member, such as an `endpointFingerprint`, does); outcome `succeeded`; `operation.authorized` has `via` `policy_grant` and the grant ID; the record holds `grantId`.
 5. **Do:** For each of requester, project root, configuration path, operation, runtime context, digest, resource ID (on `stop_environment`), change that one grant member; and set `expiresAt` in the past.  
    **Expect:** Each: `refused`, `not_authorized`; the expired grant: `approval_expired`. No child call.
-6. **Do:** Use a `host_hook` definition with a grant without, then with, `allowHostHooks` true.  
-   **Expect:** `unsupported_definition` in both cases; no child call.
+6. **Do:** Use a `host_hook` definition and call `start_environment` with a grant without, then with, `allowHostHooks` true.  
+   **Expect:** `not_authorized` with no child call; then `succeeded`. `build_environment` succeeds with either grant.
 7. **Do:** Call a tool with an extra member `requester`, `policy`, `executable`, `env`, `actor`; call `remove_environment` with `acknowledgeDisruption` false.  
    **Expect:** Each is an SDK protocol error; no envelope, no effect. A container name as `resourceId` returns `invalid_input` (outcome `failed`).
 8. **Do:** Edit the policy file on disk to add a grant while the server runs, and call again.  
@@ -828,7 +830,7 @@ kinds:
 **Setup:** Fake runtime; the `compose-*` definitions of `fixtures/definitions`.
 
 1. **Do:** For each definition of `fixtures/definitions/expected.json` that is `compose` or starts with `compose-`, run `aibox status` and `aibox build` with the flags of the table.  
-   **Expect:** The table gives the outcome, code, exit and entries: `compose` (two services, override file `compose.local.yaml` listed, which sets `POSTGRES_HOST_AUTH_METHOD`: `db/container_env:sensitive`) refused `not_authorized` without `--yes` and accepted with `--yes --expected-input-digest <D>`; `compose-sensitive` (docker socket in the sidecar) `sensitive_request_refused`; `compose-privileged`, `compose-host-network`, `compose-devices` refused or needing approval as the table says; `compose-env-secret` (`environment: [GH_TOKEN]` pass-through and an `env_file`) needs confirmation and accepts with it; `compose-workspace-bind` (`..:/workspaces/x` in the one `volumes` list of `app` beside the home volume, resolving to the root) accepted as `bind_mount` ordinary (v2 rule 6), `compose-parent-bind` (`../..:/p` in the same single `volumes` list, outside the root) `bind_mount` sensitive needing approval (v2 rule 7), `compose-merge-key` (`<<: *base`) accepted after the merge is resolved, with an empty classification (the top-level volume is not a mount of a service), `compose-build-keys` (`target`, `cache_from`, `network: default`, `platforms`, `tags`, `args`) accepted with the `args` entries classified, `compose-env-name` (a committed `.devcontainer/.env` with `COMPOSE_PROJECT_NAME`) accepted with the project name taken from it, `compose-env-default` (`POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres}`) needs approval as `container_env` sensitive, `compose-volume-merged`, `compose-volume-stricter`, `compose-volume-external`, `compose-volume-name`, `compose-volume-foreign-home`, `compose-secret-merged` and `compose-secret-stricter` (a top-level definition in another file, the stricter of two definitions, an `external: true` volume, a volume with `name:`, a volume with the shape of another environment's home volume, a secret `file`, a secret that is `file` in one file and `external` in another) classified `sensitive` through the merged top-level definitions and needing approval (EL-8), and `compose-volume-unresolved` and `compose-secret-unresolved` (a reference that no file defines; `status` of such a definition answers `refused` `unsupported_definition` too, as for every definition of the `unsupported_definition` rows), `compose-include`, `compose-extends-outside`, `compose-unknown-key`, `compose-interpolated-mount`, `compose-cache-to`, `compose-host-hook`, `compose-cache-from-options` (a `cache_from` element that is not an image reference: `sensitive_request_refused`), `compose-name-interpolated` (`name: ${X}`), `compose-bad-yaml` `unsupported_definition`, no child call, and the message names the file, service and key and no value.
+   **Expect:** The table gives the outcome, code, exit and entries: `compose` (two services, override file `compose.local.yaml` listed, which sets `POSTGRES_HOST_AUTH_METHOD`: `db/container_env:sensitive`) refused `not_authorized` without `--yes` and accepted with `--yes --expected-input-digest <D>`; `compose-sensitive` (docker socket in the sidecar) `sensitive_request_refused`; `compose-privileged`, `compose-host-network`, `compose-devices` refused or needing approval as the table says; `compose-env-secret` (`environment: [GH_TOKEN]` pass-through and an `env_file`) needs confirmation and accepts with it; `compose-workspace-bind` (`..:/workspaces/x` in the one `volumes` list of `app` beside the home volume, resolving to the root) accepted as `bind_mount` ordinary (v2 rule 6), `compose-parent-bind` (`../..:/p` in the same single `volumes` list, outside the root) `bind_mount` sensitive needing approval (v2 rule 7), `compose-merge-key` (`<<: *base`) accepted after the merge is resolved, with an empty classification (the top-level volume is not a mount of a service), `compose-build-keys` (`target`, `cache_from`, `network: default`, `platforms`, `tags`, `args`) accepted with the `args` entries classified, `compose-env-name` (a committed `.devcontainer/.env` with `COMPOSE_PROJECT_NAME`) accepted with the project name taken from it, `compose-env-default` (`POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres}`) needs approval as `container_env` sensitive, `compose-volume-merged`, `compose-volume-stricter`, `compose-volume-external`, `compose-volume-name`, `compose-volume-foreign-home`, `compose-secret-merged` and `compose-secret-stricter` (a top-level definition in another file, the stricter of two definitions, an `external: true` volume, a volume with `name:`, a volume with the shape of another environment's home volume, a secret `file`, a secret that is `file` in one file and `external` in another) classified `sensitive` through the merged top-level definitions and needing approval (EL-8), and `compose-volume-unresolved` and `compose-secret-unresolved` (a reference that no file defines; `status` of such a definition answers `refused` `unsupported_definition` too, as for every definition of the `unsupported_definition` rows), `compose-include`, `compose-extends-outside`, `compose-unknown-key`, `compose-interpolated-mount`, `compose-cache-to`, `compose-cache-from-options` (a `cache_from` element that is not an image reference: `sensitive_request_refused`), `compose-name-interpolated` (`name: ${X}`), `compose-bad-yaml` `unsupported_definition`, no child call, and the message names the file, service and key and no value.
 2. **Do:** Check `data.declared.classification` of `compose` and `compose-env-secret`, and `data.declared.inputFiles` of `compose`.  
    **Expect:** Entries carry the service name and the kind of the mapping of `compose.classification`, ordered by service, kind and target, each distinct string once (`compose-env-secret` has two `container_env` entries and one string). `inputFiles` of `compose` is `.devcontainer/devcontainer.json`, `.devcontainer/compose.yaml`, `.devcontainer/compose.local.yaml`, `.devcontainer/Dockerfile` (LC-332: configuration first, each file once at its first position).
 3. **Do:** Compute the digest D of `compose`; change a byte of the first Compose file, of `compose.local.yaml`, of an `env_file`, of `.env`, of a Dockerfile of a service `build`, and of a file outside the set.  
@@ -1019,7 +1021,7 @@ kinds:
    **Expect:** `unsupported_definition` naming file and key, no value, no child, and no file named by the value is read; the twins (`$$`, literal values) run.
 2. **Do:** Run `build-option-output`, `build-option-iidfile`, `build-option-build-context`, `build-option-network-host`, `build-option-allow`, `build-option-target`, `build-cache-from`, `build-compose-cache-from`.  
    **Expect:** `sensitive_request_refused` before any child.
-3. **Do:** Run `runargs-pid-container`, `runargs-network-container`, `runargs-restart`, `variable-runargs-network`, `variable-runargs-pid`, `variable-runargs-flag`.  
+3. **Do:** Run `runargs-pid-container`, `runargs-network-container`, `runargs-network-long-form`, `runargs-volumes-from`, `runargs-variable-flag`, `runargs-restart`, `variable-runargs-network`, `variable-runargs-pid`, `variable-runargs-flag`.  
    **Expect:** As the case states.
 
 **Evidence:** Booleans per case. The classification itself is verified by the journeys of credential-transfer@v3.
@@ -1066,3 +1068,22 @@ kinds:
    **Expect:** Each member aibox reads exists under that name; the harmless container has none of them.
 
 **Evidence:** Booleans per check; counts of pause and unpause calls.
+
+### J-LC-54: Host hooks run only after approval
+
+**Kind:** offline. **Verifies:** LC-070, LC-075.
+
+**Setup:** The fake `up` runs the `initializeCommand` of the configuration in the project folder, as the pinned CLI does; the hook of a case writes a marker file outside the root.
+
+1. **Do:** Run `hook-devcontainer`, `hook-string`, `hook-compose` and `hook-flag` of `fixtures/attacks.json`.  
+   **Expect:** Without approval `not_authorized`, no delegated call and no marker; with `--yes` and the digest the marker exists after `up`.
+2. **Do:** Run `hook-changed` and `hook-file-changed`.  
+   **Expect:** After a change of the command or of a named file the next `up` is `not_authorized`; after a change of an unnamed file it runs without a new approval.
+3. **Do:** Run `hook-build-is-no-approval`.  
+   **Expect:** `build` succeeds and leaves no marker; the following `up` still needs the approval.
+4. **Do:** Run `hook-grant`.  
+   **Expect:** `not_authorized` with `allowHostHooks` false; success with true.
+5. **Do:** Put an escape character and U+202E into the command and run `up` under a pseudo-terminal.  
+   **Expect:** Both are shown as visible escapes; no result, record or log event holds the command.
+
+**Evidence:** Booleans per case; marker present or absent.

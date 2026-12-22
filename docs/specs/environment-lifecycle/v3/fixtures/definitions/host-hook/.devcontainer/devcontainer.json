@@ -1,5 +1,5 @@
-// Host hook: refused unsupported_definition (no approval path).
-// Synthetic fixture of environment-lifecycle@v2. Never open it with a container tool.
+// Host hook: build needs no approval and runs no hook; up and rebuild need one.
+// Synthetic fixture of environment-lifecycle@v3. Never open it with a container tool.
 {
   "name": "lc-fixture",
   "image": "debian:trixie-slim",

@@ -15,7 +15,7 @@
       "settings-and-logging@v1": "Settings keys, layers, log schema, redaction and exit codes of settings failures are used unchanged. This version adds commands, events and the N-b decision (LC-205); it adds no settings key.",
       "native-starters@v1": "The pinned Dev Container CLI version, the starters and the examples are used unchanged.",
       "harness-state@v1": "Kept on purpose: harness-state@v2 supersedes it without changing what is used here. Used for `attach --harness` only: the identities, `binaryPath` values and the alias `openai` of `harnesses` and `identityAliases` (HS-024, HS-070, `binDirRule`); nothing of it is redefined here.",
-      "credential-transfer@v3": "The classifier of inspection.credentialDelivery is used unchanged for approval (LC-073 to LC-076). Lifecycle delivers no credential (LC-280). For Compose the same kinds are applied to the services of the Compose files by the mapping of `compose.classification`; `inspect_workspace` and its result are not redefined here, and a sibling spec (harness-state@v1) may extend that result further. The classifier reports `host_hook` for initializeCommand; this version refuses every such entry (LC-075). Version 3 of this specification uses credential-transfer@v3, which adds `build.cacheFrom`, the limited `build.options` flags and the `runArgs` namespace, variable and restart rules (LC-073); it is drafted beside this version and freezes first."
+      "credential-transfer@v3": "The classifier of inspection.credentialDelivery is used unchanged for approval (LC-073 to LC-076). Lifecycle delivers no credential (LC-280). For Compose the same kinds are applied to the services of the Compose files by the mapping of `compose.classification`; `inspect_workspace` and its result are not redefined here, and a sibling spec (harness-state@v1) may extend that result further. The classifier reports `host_hook` for initializeCommand; this version runs it only after approval (LC-075). Version 3 of this specification uses credential-transfer@v3, which adds `build.cacheFrom`, the limited `build.options` flags and the `runArgs` namespace, variable and restart rules (LC-073); it is drafted beside this version and freezes first."
     }
   },
   "operations": [
@@ -858,7 +858,8 @@
       "the file named by build.dockerfile, resolved against the directory of the configuration file, where the definition has a build member",
       "the lockfile: devcontainer-lock.json beside the configuration file (only .devcontainer/devcontainer.json is selectable in this version, LC-007), where it exists",
       "every regular file directly inside the build context directory (build.context resolved against the configuration directory, default that directory), not recursive, where the definition has a build member; files whose names begin with a dot (for example .gitignore) count, directories do not",
-      "every file of every local Feature directory (inputSet.localFeatures), at any depth"
+      "every file of every local Feature directory (inputSet.localFeatures), at any depth",
+      "every regular file below the root that the command of a host hook names (hostHook.files)"
     ],
     "limits": {
       "files": 512,
@@ -882,7 +883,7 @@
         "host_namespace",
         "broad_bind_mount"
       ],
-      "hostHook": [],
+      "hostHook": "approved for up and rebuild as hostHook says (LC-075); none for build",
       "needsApproval": "every other entry of class sensitive except not_inspected",
       "warnOnly": [
         "not_inspected"
@@ -899,10 +900,6 @@
     "foreignHome": "A volume source that a definition can name and that has the shape of a computed home volume, ^aibox-home-[0-9a-v]{52}$, and is not the home volume that LC-312 (f) computes for this environment, is classified sensitive (it can mount the home volume of another environment): in native mounts (type=volume), in runArgs -v / --volume (a source that is a volume, not a bind) and --mount (type=volume), and in workspaceMount (type=volume), with kind named_volume_mount, because the credential-delivery schema of credential-transfer@v3 allows workspace_mount only with path sources; in Compose through compose.classification.topLevel. It raises a class that credential-transfer@v3 reports as ordinary; J-LC-04 step 8 compares kinds and classes except for such entries. EL-8, review round 2 R2-B1.",
     "note": "The digest detects changes of the declared file set only; build context content beyond it, referenced remote content and script dependencies are not covered (operation-core OPC-096).",
     "compose": "Where the definition has dockerComposeFile the input set is extended as `compose.inputSet` says",
-    "hostHooksRefused": {
-      "rule": "every entry of kind host_hook (initializeCommand) is refused unsupported_definition naming the member, with no approval path (LC-075)",
-      "followUp": "v1 grants no host hook: the protected snapshot that chapter 18 would need is not provided"
-    },
     "localFeatures": {
       "named_by": "a relative path in `features`, or in the relative `dependsOn` of a local Feature, followed until no new directory appears",
       "resolved": "against the directory of the configuration file",
@@ -948,7 +945,8 @@
         "remove",
         "rebuild",
         "build and up where inputSet.approvalKinds.needsApproval holds",
-        "build and up where the input digest changed (LC-368)"
+        "build and up where the input digest changed (LC-368)",
+        "up where a host hook needs approval (hostHook.required)"
       ],
       "confirmationForms": [
         "--yes with --resource-id (remove, rebuild) and --expected-input-digest",
@@ -974,7 +972,8 @@
         "input digest (full)",
         "retained data list",
         "one sentence: the consequence of the operation",
-        "changedFiles, where LC-368 applies"
+        "changedFiles, where LC-368 applies",
+        "the host hook command and hostHook.sentence, where hostHook.required holds or the operation is a rebuild of a definition with a hook"
       ],
       "rebuildSentence": "the workspace is frozen while aibox builds"
     },
@@ -989,7 +988,7 @@
         "resourceId (where the request has one)",
         "expiresAt in the future"
       ],
-      "extra": "none: allowHostHooks has no effect in this version; allowPurgeHome only with purgeHome (approval.purgeHome)",
+      "extra": "allowHostHooks true where hostHook.required holds; allowPurgeHome only with purgeHome (approval.purgeHome)",
       "path": "policy_grant",
       "noGrantTool": true,
       "expiredOnly": "approval_expired where every member matches except expiresAt"
@@ -1004,11 +1003,11 @@
       "check that the policy names the executables devcontainer and runtime (dependency_missing, with no call), then resolve them (one that does not resolve is not_authorized, with no call)",
       "compute the input digest from the files (EL-5)",
       "LC-369 (a) is raised while the definition is read, before the file or folder that a value names is read; its refusal carries no inputDigest. LC-072 refusals, those of links under the root included, carry none either",
-      "apply the refusals of the definition in this order (purge_not_supported, LC-074 with the refusals of LC-360, LC-366 and LC-073 in its place, LC-075, LC-334 with LC-369 (b), then dependency_missing where a Compose definition has no executables.compose, LC-352, then lockfile_missing): decided from files alone, with no child call, no record, evidence [] and the inputDigest; they come before the stale-digest check (EL-5)",
+      "apply the refusals of the definition in this order (purge_not_supported, LC-074 with the refusals of LC-360, LC-366 and LC-073 in its place, LC-334 with LC-369 (b), then dependency_missing where a Compose definition has no executables.compose, LC-352, then lockfile_missing): decided from files alone, with no child call, no record, evidence [] and the inputDigest; they come before the stale-digest check (EL-5)",
       "bind the request to the input digest (LC-071: a stale expectedInputDigest is input_changed here, before the first probe call)",
       "replay lookup for a request that names no container (build_environment and start_environment): where a terminal record has the same requestId and requestFingerprint and the digest equals the record's, return the saved result with replayed_result, with no child call, no lock and before the approval step (EL-6; LC-107)",
       "probe the runtime and discover the environment (build, up and rebuild discover too; a Compose environment without a primary lists its project, LC-350, LC-376)",
-      "authorize (CLI invocation or confirmation, LC-368 included, or MCP grant; a refusal here leaves no record)",
+      "authorize (CLI invocation or confirmation, LC-368 and the host hook approval of LC-075 included, or MCP grant; a refusal here leaves no record)",
       "replay for a request that names a container (stop_environment, remove_environment, rebuild_environment): after the probe, the observation of the container and the authorization (LC-107)",
       "acquire lock",
       "persist record validated",
@@ -2278,7 +2277,8 @@
         "sensitive",
         "allowPurgeHome",
         "--home-volume",
-        "changed"
+        "changed",
+        "runs on this computer"
       ],
       "commands.md": [
         "input digest",
@@ -2466,7 +2466,6 @@
         "a profiles entry that leaves the primary service inactive",
         "a named volume source, secrets entry or configs entry of a service that no merged top-level volumes, secrets or configs definition resolves (compose.classification.topLevel)",
         "build.cache_to or any build key outside buildKeys",
-        "a host-executed hook (refused, see inputSet.hostHooksRefused)",
         "a value of variables.composeKeys that holds a `$` outside a `$$` pair (LC-369 (b)); this replaces the case of a value with ${ under those keys"
       ]
     },
@@ -2671,7 +2670,7 @@
       "exit": 3
     },
     {
-      "when": "a host hook; a variable where LC-369 refuses it; a Feature that differs from the lockfile",
+      "when": "a variable where LC-369 refuses it; a Feature that differs from the lockfile",
       "code": "unsupported_definition",
       "outcome": "refused",
       "exit": 4
@@ -2683,7 +2682,7 @@
       "exit": 2
     },
     {
-      "when": "a missing confirmation (LC-368)",
+      "when": "a missing confirmation (LC-368), or a host hook without its approval (LC-075)",
       "code": "not_authorized",
       "outcome": "refused",
       "exit": 3
@@ -2925,7 +2924,7 @@
     "calls": "LC-375 makes no child call. A member that discovery inspected under the lock is not inspected again before its pause."
   },
   "compatibility": {
-    "olderRecords": "a record without record.newMembers stays valid and readable (LC-378). No record of an older aibox has delegatedCall true, so the first build, up or rebuild after the upgrade asks for the confirmation of LC-368 where a member exists, and runs without one where none exists.",
+    "olderRecords": "a record without record.newMembers stays valid and readable (LC-378). No record of an older aibox has delegatedCall true, so the first build, up or rebuild after the upgrade asks for the confirmation of LC-368 where a member exists, and runs without one where none exists; a definition with a host hook asks for the approval of LC-075 at the first up after the upgrade in either case.",
     "olderContainers": "a stopped container whose mounts the definition no longer states, or whose workspace mount was above the root, is not started; it needs one aibox rebuild.",
     "downgrade": "an older aibox cannot read a record that holds one of record.newMembers (OPC-056): a read by operation ID fails, and a listing passes over it, so the older aibox behaves as if the record did not exist (it does not reconcile it, unpauses nothing, and cannot prove an earlier removal or the creator of a home volume). Before a downgrade: let no operation record be non-terminal and no container paused, then move the record directory away, so that the older aibox starts with an empty one."
   },
@@ -2935,5 +2934,15 @@
       "AIBOX_TEST_TR_SWAP_AFTER_READ": "file of replacements applied to the project after the inputs were read (LC-070)"
     },
     "release": "without the tag every AIBOX_TEST_TR_ variable is refused"
+  },
+  "hostHook": {
+    "members": [
+      "initializeCommand"
+    ],
+    "display": "The value as the pinned CLI will run it, variables substituted as LC-366 says: a string as one line, an array as its quoted elements, an object with one line per name. Known secret values are redacted; control characters are shown as visible escapes. The command appears in the confirmation summary only; results, records and logs name the member, never its value.",
+    "sentence": "this command runs on this computer with your rights",
+    "approval": "CLI: LC-082 (typed confirmation, or --yes with --expected-input-digest; no resource ID for an up that creates). MCP: a grant with allowHostHooks true, a member that the operator policy already has. There is no flag --allow-host-hooks.",
+    "required": "an up or rebuild that would run a delegated up, where no start_environment or rebuild_environment record of the environment with delegatedCall true is found or the newest such record has another inputDigest",
+    "files": "The command text is split at white space and at the characters ; | & ( ) < > after quotes are removed. Each part that, relative to the root, names an existing regular file below the root is an input file; an absolute path below the root counts too. A directory, a missing path and a path outside the root add nothing."
   }
 }

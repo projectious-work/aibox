@@ -449,7 +449,7 @@ def lifecycle_v3_checks():
     used = set()
     for case in attacks["cases"]:
         assert case["requirement"] in ids and case["journey"] in jids, case["id"]
-        assert case["code"] is None or case["code"] in codes, case["id"]
+        assert case["code"] in codes | {None, "usage_error"}, case["id"]
         assert case["attack"] != case["twin"], case["id"]
         used |= {side["engine"] for side in (case["attack"], case["twin"]) if "engine" in side}
     assert used == set(states["states"]), ("engine states", sorted(used ^ set(states["states"])))

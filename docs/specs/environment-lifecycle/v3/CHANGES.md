@@ -1,6 +1,6 @@
 # environment-lifecycle@v3: changes from v2
 
-Draft for roadmap phase V1-21. It is a complete copy of the frozen `environment-lifecycle@v2` with the changes that `trust-boundary@v1` lists under `environment-lifecycle@v3`. Requirement and journey IDs are stable; none is retired or reused. The wire formats keep their names. The operation record gains three optional members. No decision of the owner is recorded for this version.
+Draft for roadmap phase V1-21. It is a complete copy of the frozen `environment-lifecycle@v2` with the changes that `trust-boundary@v1` lists under `environment-lifecycle@v3`. Requirement and journey IDs are stable; none is retired or reused. The wire formats keep their names. The operation record gains three optional members. `SPEC.toml` records no decision.
 
 ## Beyond the list in trust-boundary@v1
 
@@ -29,12 +29,12 @@ Changed:
 | LC-030 | `pause` and `unpause` are native |
 | LC-031 | `pause`, `unpause`, the running list |
 | LC-049 | a paused member during `build`; `status` names it |
-| LC-070 | local Feature directories; one read; per-file digests |
+| LC-070 | local Feature directories; files a host hook names; one read; per-file digests |
 | LC-072 | links below the root, absent sources |
 | LC-073 | `credential-transfer@v3` |
-| LC-075 | classifier version |
+| LC-075 | a host hook runs for `up` and `rebuild` after approval; it is no longer refused |
 | LC-076 | new entries and refusals |
-| LC-082 | confirmation for a changed input; visible escapes |
+| LC-082 | confirmation for a changed input and for a host hook; visible escapes |
 | LC-103 | refused record; failed `read-configuration` |
 | LC-104 | `pausedContainers`, `delegatedCall` |
 | LC-131 | `build` discovers and pauses |
@@ -50,8 +50,8 @@ Changed:
 | LC-203 | `stderrTail` order; subcommands |
 | LC-221 | a closed exception for commands and names in messages |
 | LC-330 | `read-configuration` for Compose |
-| LC-334 | variables |
-| LC-335 | `cache_from`, sibling bind |
+| LC-334 | variables; a host hook leaves the refusals |
+| LC-335 | `cache_from`, sibling bind; hook approval |
 | LC-340 | `up` refused while a writer runs; mount check |
 | LC-343 | rebuild order |
 | LC-352 | `--docker-compose-path` for `read-configuration` |
@@ -72,16 +72,20 @@ Changed:
 | J-LC-51 | output text |
 | J-LC-52 | older records and downgrade |
 | J-LC-53 | real engine (host) |
+| J-LC-54 | host hooks run only after approval |
 
 | ID | Change |
 |---|---|
 | J-LC-01 | nine unknown names; the `readConfiguration` exception |
 | J-LC-03 | call list |
+| J-LC-04 | `host-hook`: `build` succeeds; `up` and `rebuild` need approval |
 | J-LC-05 | call list |
+| J-LC-09 | typed confirmation of a host hook |
+| J-LC-10 | step 6: the grant member `allowHostHooks` has its effect |
 | J-LC-21 | rebuild order |
 | J-LC-23 | `exec` vector |
 | J-LC-28 | rebuild order |
-| J-LC-29 | new `compose-cache-from-options` row |
+| J-LC-29 | new `compose-cache-from-options` row; `compose-host-hook` is no longer refused |
 
 ## Files
 
@@ -97,7 +101,9 @@ Changed:
 | `SPEC.toml` | version, kind, basis, roadmap, status draft |
 | `fixtures/INDEX.json` | inventory |
 | `fixtures/definitions/compose-build-keys/.devcontainer/compose.yaml` | `cache_from` is now an image reference |
-| `fixtures/definitions/expected.json` | one new row |
+| `fixtures/definitions/compose-host-hook/.devcontainer/devcontainer.json` | comment lines |
+| `fixtures/definitions/expected.json` | one new row; the two host hook rows now build |
+| `fixtures/definitions/host-hook/.devcontainer/devcontainer.json` | comment lines |
 | `fixtures/evidence/host-evidence.example.json` | version constant |
 | `fixtures/evidence/invalid/host-evidence.canary-found.json` | version constant |
 | `fixtures/evidence/invalid/host-evidence.leftover.json` | version constant |
@@ -111,7 +117,7 @@ Changed:
 | `fixtures/scenarios/s11-cancel-during-up.json` | call lists |
 | `fixtures/scenarios/s13-cancel-before-effect.json` | call lists |
 | `fixtures/scenarios/s14-timeout-before-effect.json` | call lists |
-| `interfaces.json` | argument vectors, runtime calls, the new catalogs (`metadata`, `buildSources`, `variables`, `expectedMounts`, `forbiddenRuntime`, `protectedPaths`, `sequences`, `failures`, `nextStep`, `pausedHint`, `textRules`, `compatibility`), fakes |
+| `interfaces.json` | argument vectors, runtime calls, the new catalogs (`metadata`, `buildSources`, `variables`, `expectedMounts`, `forbiddenRuntime`, `protectedPaths`, `sequences`, `failures`, `nextStep`, `hostHook`, `pausedHint`, `textRules`, `compatibility`), fakes |
 | `journeys.md` | journeys listed above |
 | `overview.md` | version 3, draft |
 | `requirements.md` | rows listed above; the section Trust boundary (LC-360 to LC-378); Security and data |

@@ -117,10 +117,10 @@
       "flags": [
         "--expected-input-digest <D>"
       ],
-      "outcome": "refused",
-      "code": "unsupported_definition",
-      "exit": 4,
-      "childCalls": false
+      "outcome": "succeeded",
+      "code": null,
+      "exit": 0,
+      "childCalls": true
     }
   },
   {
@@ -573,10 +573,10 @@
     },
     "build": {
       "flags": [],
-      "outcome": "refused",
-      "code": "unsupported_definition",
-      "exit": 4,
-      "childCalls": false
+      "outcome": "succeeded",
+      "code": null,
+      "exit": 0,
+      "childCalls": true
     }
   },
   {

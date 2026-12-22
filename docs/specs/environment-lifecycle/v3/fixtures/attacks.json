@@ -3190,6 +3190,392 @@
           ".devcontainer/Dockerfile": "FROM registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000\n"
         }
       }
+    },
+    {
+      "id": "hook-devcontainer",
+      "journey": "J-LC-54",
+      "requirement": "LC-075",
+      "attack": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+            "initializeCommand": [
+              "true"
+            ]
+          }
+        },
+        "argv": [
+          "up",
+          "--no-input"
+        ]
+      },
+      "code": "not_authorized",
+      "twin": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+            "initializeCommand": [
+              "true"
+            ]
+          }
+        },
+        "argv": [
+          "up",
+          "--yes",
+          "--expected-input-digest",
+          "<digest>"
+        ]
+      }
+    },
+    {
+      "id": "hook-string",
+      "journey": "J-LC-54",
+      "requirement": "LC-075",
+      "attack": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+            "initializeCommand": "true"
+          }
+        },
+        "argv": [
+          "up",
+          "--no-input"
+        ]
+      },
+      "code": "not_authorized",
+      "twin": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+            "initializeCommand": "true"
+          }
+        },
+        "argv": [
+          "up",
+          "--yes",
+          "--expected-input-digest",
+          "<digest>"
+        ]
+      }
+    },
+    {
+      "id": "hook-compose",
+      "journey": "J-LC-54",
+      "requirement": "LC-075",
+      "attack": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "dockerComposeFile": "compose.yaml",
+            "service": "app",
+            "workspaceFolder": "/w",
+            "initializeCommand": "true"
+          },
+          ".devcontainer/compose.yaml": {
+            "services": {
+              "app": {
+                "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+                "volumes": [
+                  "..:/w:ro"
+                ]
+              },
+              "db": {
+                "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+                "volumes": [],
+                "depends_on": [
+                  "app"
+                ]
+              }
+            }
+          },
+          "data/f": ""
+        },
+        "argv": [
+          "up",
+          "--no-input"
+        ]
+      },
+      "code": "not_authorized",
+      "twin": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "dockerComposeFile": "compose.yaml",
+            "service": "app",
+            "workspaceFolder": "/w",
+            "initializeCommand": "true"
+          },
+          ".devcontainer/compose.yaml": {
+            "services": {
+              "app": {
+                "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+                "volumes": [
+                  "..:/w:ro"
+                ]
+              },
+              "db": {
+                "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+                "volumes": [],
+                "depends_on": [
+                  "app"
+                ]
+              }
+            }
+          },
+          "data/f": ""
+        },
+        "argv": [
+          "up",
+          "--yes",
+          "--expected-input-digest",
+          "<digest>"
+        ]
+      }
+    },
+    {
+      "id": "hook-flag",
+      "journey": "J-LC-54",
+      "requirement": "LC-075",
+      "attack": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+            "initializeCommand": [
+              "true"
+            ]
+          }
+        },
+        "argv": [
+          "up",
+          "--allow-host-hooks"
+        ]
+      },
+      "code": "usage_error",
+      "twin": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000"
+          }
+        },
+        "argv": [
+          "up"
+        ]
+      }
+    },
+    {
+      "id": "hook-changed",
+      "journey": "J-LC-54",
+      "requirement": "LC-075",
+      "attack": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+            "initializeCommand": "python3 scripts/init.py"
+          },
+          "scripts/init.py": "a"
+        },
+        "steps": [
+          "up --yes --expected-input-digest <digest>",
+          "stop",
+          "change initializeCommand",
+          "up --no-input"
+        ]
+      },
+      "code": "not_authorized",
+      "twin": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+            "initializeCommand": "python3 scripts/init.py"
+          },
+          "scripts/init.py": "a"
+        },
+        "steps": [
+          "up --yes --expected-input-digest <digest>",
+          "stop",
+          "up --no-input"
+        ]
+      }
+    },
+    {
+      "id": "hook-file-changed",
+      "journey": "J-LC-54",
+      "requirement": "LC-070",
+      "attack": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+            "initializeCommand": "python3 scripts/init.py"
+          },
+          "scripts/init.py": "a"
+        },
+        "steps": [
+          "up --yes --expected-input-digest <digest>",
+          "stop",
+          "change scripts/init.py",
+          "up --no-input"
+        ]
+      },
+      "code": "not_authorized",
+      "twin": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+            "initializeCommand": "python3 scripts/init.py"
+          },
+          "scripts/init.py": "a"
+        },
+        "steps": [
+          "up --yes --expected-input-digest <digest>",
+          "stop",
+          "change README.md",
+          "up --no-input"
+        ]
+      }
+    },
+    {
+      "id": "hook-build-is-no-approval",
+      "journey": "J-LC-54",
+      "requirement": "LC-075",
+      "attack": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+            "initializeCommand": "python3 scripts/init.py"
+          },
+          "scripts/init.py": "a"
+        },
+        "steps": [
+          "build",
+          "up --no-input"
+        ]
+      },
+      "code": "not_authorized",
+      "twin": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+            "initializeCommand": "python3 scripts/init.py"
+          },
+          "scripts/init.py": "a"
+        },
+        "steps": [
+          "build",
+          "up --yes --expected-input-digest <digest>"
+        ]
+      },
+      "note": "build itself succeeds without approval and runs no hook"
+    },
+    {
+      "id": "hook-grant",
+      "journey": "J-LC-54",
+      "requirement": "LC-075",
+      "attack": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+            "initializeCommand": "python3 scripts/init.py"
+          },
+          "scripts/init.py": "a"
+        },
+        "tool": "start_environment",
+        "grant": {
+          "allowHostHooks": false
+        }
+      },
+      "code": "not_authorized",
+      "twin": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+            "initializeCommand": "python3 scripts/init.py"
+          },
+          "scripts/init.py": "a"
+        },
+        "tool": "start_environment",
+        "grant": {
+          "allowHostHooks": true
+        }
+      }
+    },
+    {
+      "id": "runargs-network-long-form",
+      "journey": "J-LC-50",
+      "requirement": "LC-073",
+      "attack": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+            "runArgs": [
+              "--network",
+              "name=host"
+            ]
+          }
+        }
+      },
+      "code": "sensitive_request_refused",
+      "twin": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+            "runArgs": [
+              "--network",
+              "name=dev,alias=app"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "runargs-volumes-from",
+      "journey": "J-LC-50",
+      "requirement": "LC-073",
+      "attack": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+            "runArgs": [
+              "--volumes-from=other"
+            ]
+          }
+        }
+      },
+      "code": "sensitive_request_refused",
+      "twin": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+            "runArgs": [
+              "--name=app"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "runargs-variable-flag",
+      "journey": "J-LC-50",
+      "requirement": "LC-073",
+      "attack": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+            "runArgs": [
+              "${localEnv:NOPE:--privileged}"
+            ]
+          }
+        }
+      },
+      "code": "sensitive_request_refused",
+      "twin": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+            "runArgs": [
+              "-v${localWorkspaceFolder}:/w"
+            ]
+          }
+        }
+      }
     }
   ]
 }
