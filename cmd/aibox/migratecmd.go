@@ -137,6 +137,12 @@ func (h host) engineIdentity(project string, load func() (*lifecycle.Policy, err
 	}
 }
 
+// stateUnusable is the input/output error of a state directory that the migration cannot use: the migration has its own
+// closed list of codes (MG-111).
+func stateUnusable(message string) *contract.Error {
+	return &contract.Error{Code: "io_error", Category: "internal", Message: message, Retryable: false, NextAction: "manual_recovery"}
+}
+
 // migrationService builds the service of the three use cases, for the CLI and for the MCP tools alike. A mutating call
 // also gets the operation record store and the lock directory; unavailable says why no record can be kept.
 func (h host) migrationService(resolved *settings.Resolved, project string, load func() (*lifecycle.Policy, error), mutating bool) (svc *migrate.Service, release func(), unavailable *contract.Error, err error) {
@@ -151,7 +157,7 @@ func (h host) migrationService(resolved *settings.Resolved, project string, load
 		return svc, release, nil, nil
 	}
 	if svc.StateRoot == "" {
-		return svc, release, contract.OperationRecordUnavailable("The per-user state directory is unknown."), nil
+		return svc, release, stateUnusable("The per-user state directory is unknown."), nil
 	}
 	records := filepath.Join(svc.StateRoot, "aibox", "operations")
 	svc.LockDir = filepath.Join(svc.StateRoot, "aibox", "locks")
@@ -160,15 +166,25 @@ func (h host) migrationService(resolved *settings.Resolved, project string, load
 	}
 	for _, dir := range []string{records, svc.LockDir} {
 		if err := os.MkdirAll(dir, 0o700); err != nil {
-			return svc, release, contract.OperationRecordUnavailable("A state directory cannot be created."), nil
+			return svc, release, stateUnusable("A state directory cannot be created."), nil
 		}
 	}
 	store, err := operation.OpenOperationRecordStore(records)
 	if err != nil {
-		return svc, release, contract.OperationRecordUnavailable("The operation record store cannot be opened."), nil
+		return svc, release, stateUnusable("The operation record store cannot be opened."), nil
 	}
 	svc.Store = store
 	return svc, func() { _ = store.Close() }, nil, nil
+}
+
+// policyInProject reports an operator policy that lies inside the project (LC-080); `up` and the MCP tools refuse it too.
+func (h host) policyInProject(project string) bool {
+	root, err := filepath.EvalSymlinks(project)
+	if err != nil {
+		return false
+	}
+	policy, err := lifecycle.LoadPolicy(lifecycle.DefaultPolicyPath(h.environ), lifecycle.EffectiveUserName())
+	return err == nil && policy != nil && policy.CheckOutsideProject(root) != nil
 }
 
 // runMigrate runs aibox migrate preview|apply|rollback: the same use cases as the MCP tools of the context operator.
@@ -202,7 +218,11 @@ func (h host) runMigrate(line commandLine, requestID string, loaded *settings.Lo
 	ctx, stop := signal.NotifyContext(context.Background(), syscall.SIGINT, syscall.SIGTERM)
 	ctx, cancel := context.WithTimeout(ctx, time.Duration(resolved.TimeLimitSeconds(limit))*time.Second)
 	var result contract.Result
-	if unavailable != nil {
+	if op != contract.MigratePreview && h.policyInProject(project) {
+		result = contract.NewResult(op, requestID, "cli")
+		result.Outcome = contract.Refused
+		result.Error = &contract.Error{Code: "not_authorized", Category: "denied", Message: "The operator policy is not usable for this project: it lies inside it. A project can never choose the program that runs.", Retryable: false, NextAction: "request_authorization"}
+	} else if unavailable != nil {
 		result = unavailableResult(op, requestID, "cli", unavailable)
 	} else {
 		result = runCrashable(func() contract.Result {
