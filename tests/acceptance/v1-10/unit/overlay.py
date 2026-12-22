@@ -26,14 +26,12 @@ def _w(p: Path, text: str):
 
 def build(dst: Path) -> Path:
     dst.mkdir(parents=True)
-    for e in REPO.iterdir():
-        if e.name in (".git", "spec"):
-            continue
-        (dst / e.name).symlink_to(e)
-    (dst / "spec").mkdir()
-    for e in (REPO / "spec").iterdir():
-        if e.name != "harness-state":
-            (dst / "spec" / e.name).symlink_to(e)
+    # real directories down to docs/specs, so that the copy of harness-state never lands in the repository through a link
+    for rel, own in ((".", (".git", "docs")), ("docs", ("specs",)), ("docs/specs", ("harness-state",))):
+        (dst / rel).mkdir(exist_ok=True)
+        for e in (REPO / rel).iterdir():
+            if e.name not in own:
+                (dst / rel / e.name).symlink_to(e)
     shutil.copytree(REPO / "docs/specs/harness-state", dst / "docs/specs/harness-state", symlinks=True)
     fx = dst / "docs/specs/harness-state/v2/fixtures/merge"
 
