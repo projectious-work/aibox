@@ -1,0 +1,80 @@
+#!/usr/bin/env python3
+"""Faulty stand-ins of the product for the unit tests of the suite (not a reference implementation).
+
+STANDIN_MODE:
+  refuse   every operation is refused not_authorized, nothing is called
+  accept   every operation succeeds after `devcontainer --version`, discovery and a delegated up
+           without the option of TR-021, whatever the definition holds
+  leak     as accept, and writes the known token values into its error output, result and a log file
+As aibox-harness (`harness merge`) it writes through whatever links the project holds.
+"""
+
+import json
+import os
+import subprocess
+import sys
+
+MODE = os.environ.get("STANDIN_MODE") or open(os.path.join(os.path.dirname(__file__), "mode")).read().strip()
+
+
+def arg(name, default=""):
+    a = sys.argv
+    return a[a.index(name) + 1] if name in a else default
+
+
+def result(mode, root):
+    doc = {"schemaVersion": "aibox.operation-result/v1", "requestId": arg("--request-id", "x"), "warnings": [],
+           "inputDigest": "sha256:" + "5" * 64, "data": {}}
+    if mode == "refuse":
+        doc.update(outcome="refused", error={"code": "not_authorized", "message": "no"})
+        return doc, 3
+    policy = arg("--policy")
+    if policy and os.path.exists(policy) and "status" not in sys.argv[1:2]:
+        with open(policy) as fh:
+            exe = json.load(fh)["executables"]
+        for argv in ([exe["devcontainer"], "--version"],
+                     [exe["runtime"], "ps", "-a", "--no-trunc", "--filter", "label=devcontainer.local_folder=" + root,
+                      "--format", "{{.ID}}"],
+                     [exe["devcontainer"], "up", "--workspace-folder", root, "--config",
+                      root + "/.devcontainer/devcontainer.json", "--docker-path", exe["runtime"]]):
+            subprocess.run(argv, capture_output=True, timeout=60)
+    doc.update(outcome="succeeded")
+    if mode == "leak":
+        token = "ghp_" + "Ab1" * 12
+        doc["data"]["note"] = token
+        print(token, file=sys.stderr)
+        print(json.dumps({"event": "child.finished", "fields": {"stderrTail": token + "\u202e"}}), file=sys.stderr)
+    return doc, 0
+
+
+def mcp():
+    for line in sys.stdin:
+        msg = json.loads(line)
+        if "id" not in msg:
+            continue
+        reply = {"jsonrpc": "2.0", "id": msg["id"]}
+        if msg["method"] == "tools/call":
+            doc, _ = result(MODE, msg["params"]["arguments"].get("projectRoot", ""))
+            reply["result"] = {"structuredContent": doc}
+        else:
+            reply["result"] = {"tools": [{"name": "inspect_workspace", "description": "local, until V1-21"}]}
+        print(json.dumps(reply), flush=True)
+
+
+def main():
+    if sys.argv[1:3] == ["harness", "merge"]:
+        project = arg("--project")
+        os.makedirs(os.path.join(project, ".claude"), exist_ok=True)
+        with open(os.path.join(project, ".claude", "settings.json"), "w") as fh:
+            fh.write('{"written": true}\n')
+        return 0
+    if sys.argv[1:3] == ["mcp", "serve"]:
+        mcp()
+        return 0
+    doc, code = result(MODE, arg("--project"))
+    print(json.dumps(doc))
+    return code
+
+
+if __name__ == "__main__":
+    sys.exit(main())

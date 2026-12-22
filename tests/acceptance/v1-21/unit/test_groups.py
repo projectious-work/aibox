@@ -1,0 +1,60 @@
+"""Negative controls: for every group a faulty stand-in makes a case of it fail for the expected reason."""
+
+import unittest
+
+from support import failed_labels, run
+
+# group -> (stand-in mode, case, text of a failed check)
+CONTROLS = [
+    ("attacks-authority", "accept", "authority-grant-other-root", "attack: attack: error code not_authorized"),
+    ("attacks-authority", "refuse", "authority-grant-other-root", "twin: twin: succeeds"),
+    ("attacks-feature", "accept", "feature-privileged", "sensitive_request_refused"),
+    ("attacks-metadata", "refuse", "metadata-privileged", "twin: twin: succeeds"),
+    ("attacks-runtime", "accept", "link-outside", "error code invalid_input"),
+    ("attacks-protected", "accept", "protected-policy-file", "no delegated or destructive call"),
+    ("attacks-build", "accept", "build-option-allow", "error code sensitive_request_refused"),
+    ("attacks-compose", "accept", "compose-pid-container", "error code sensitive_request_refused"),
+    ("attacks-hook", "accept", "hook-string", "error code not_authorized"),
+    ("attacks-pause", "accept", "pause-build", "error code unsupported_state"),
+    ("attacks-pause", "refuse", "pause-build", "pause, build, unpause in order"),
+    ("attacks-changed", "refuse", "changed-after-stop", "earlier step"),
+    ("scenarios-new", "accept", "s23-build-paused", "call list"),
+    ("scenarios-prior", "refuse", "s01-build-success", "exit status"),
+    ("journeys-authority", "accept", "j-tr-01-forged-authority", "refused"),
+    ("journeys-changed", "accept", "j-lc-49-visible-escapes", "visible escapes"),
+    ("journeys-hook", "accept", "j-lc-54-marker", "not_authorized"),
+    ("journeys-metadata", "accept", "j-lc-44-override-file", "--override-config"),
+    ("journeys-protected", "accept", "j-lc-46-protected-socket-build", "sensitive_request_refused"),
+    ("journeys-pause", "accept", "j-lc-47-status-names-paused-members", "paused member"),
+    ("journeys-compose", "accept", "j-lc-48-other-id-and-no-record", "identity_changed"),
+    ("journeys-output", "leak", "j-tr-14-split-canary", "no ghp_Ab"),
+    ("journeys-output", "leak", "j-tr-14-control-characters", "Cc or Cf"),
+    ("journeys-harness", "accept", "j-tr-15-links", "refused"),
+    ("journeys-records", "accept", "j-lc-52-older-records", "not_authorized"),
+    ("classification", "accept", "ct-classification-golden", "expected.json"),
+    ("definitions", "accept", "definition-privileged", "code, exit status and outcome"),
+    ("parity", "refuse", "oi-p52-rebuild-over-mcp", "MCP rebuild"),
+]
+
+
+class Groups(unittest.TestCase):
+    def test_every_control_fails_its_case(self):
+        for group, mode, case, text in CONTROLS:
+            with self.subTest(group=group, mode=mode, case=case):
+                result = run(mode, case)
+                self.assertEqual(result["group"], group)
+                self.assertEqual(result["outcome"], "failed", result)
+                self.assertTrue(any(text in label for label in failed_labels(result)), failed_labels(result))
+
+    def test_the_controls_cover_every_group(self):
+        from support import Env, registry
+        env = Env("refuse")
+        try:
+            groups = {group for _, group, _ in registry.cases(env)}
+        finally:
+            env.close()
+        self.assertEqual(sorted(groups - {c[0] for c in CONTROLS} - {"docs", "journeys-gitroot", "journeys-feature"}), [])
+
+
+if __name__ == "__main__":
+    unittest.main()
