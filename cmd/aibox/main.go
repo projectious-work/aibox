@@ -48,7 +48,7 @@ Usage: aibox inspect [--context local] [--project PATH] [--effective-config]
        aibox mcp serve [--context knowledge|local] [--log-level LEVEL] [--log-format jsonl]
                      [--timeout SECONDS] [--log-file PATH] [--settings-file PATH] [--env-file PATH]...
        aibox mcp serve --context operator --policy ABSOLUTE_PATH [--requester ID]
-                     [--log-level LEVEL] [--log-file PATH] [--settings-file PATH] [--env-file PATH]...
+                     [--migration-decisions ABSOLUTE_PATH] [--log-level LEVEL] [--log-file PATH] [--settings-file PATH] [--env-file PATH]...
        aibox build   [--expected-input-digest DIGEST] [--no-frozen-lockfile] [--no-cache] [--yes] [SELECTORS]
        aibox up      [--expected-input-digest DIGEST] [--no-frozen-lockfile] [--yes] [SELECTORS]
        aibox stop    [--resource-id ID] [--expected-input-digest DIGEST] [SELECTORS]
@@ -301,8 +301,16 @@ func (h host) inspectWorkspace(line commandLine, requestID string, loaded *setti
 // serve runs mcp serve with the settings resolved at start (CFG-055).
 func (h host) serve(line commandLine, requestID string, loaded *settings.Loaded, redactor *redact.Redactor) int {
 	resolved, rejection := loaded.Resolve(nil)
+	var rejectedUser *settings.Rejection
 	if rejection != nil {
-		return h.reject(line, requestID, rejection, redactor)
+		reducedResolved, userRejection, reduced := loaded.ReducedStart()
+		if !reduced {
+			return h.reject(line, requestID, rejection, redactor)
+		}
+		resolved, rejectedUser = reducedResolved, userRejection
+		if !line.logLevelOff {
+			logging.WriteRejection(h.stderr, logging.JSONL, "process-"+requestID, rejectedUser.Fields(), redactor, h.now())
+		}
 	}
 	logger, release := h.startLogger(resolved, redactor)
 	defer release()
@@ -315,6 +323,7 @@ func (h host) serve(line commandLine, requestID string, loaded *settings.Loaded,
 		Workspace: usecase.Workspace{Inspect: h.inspect, Health: logger, Redactor: redactor},
 	}
 	deps.Refresh = h.refresh
+	deps.RejectedUserLayer = rejectedUser
 	deps.Context = line.operator.context
 	if deps.Context == "" {
 		deps.Context = mcpserver.ContextKnowledge

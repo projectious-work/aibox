@@ -251,7 +251,7 @@ func (h host) operatorDependencies(line commandLine, resolved *settings.Resolved
 	cfg, unavailable := h.lifecycleConfig(resolved, logger, line.operator.policy)
 	// the migrate tools ask the engine that the policy of this server names, loaded once (LC-080)
 	policy := cfg.Policy
-	migration := &mcpserver.Migration{Run: runCrashable, DecisionsPath: line.migrate.decisions,
+	migration := &mcpserver.Migration{Run: runCrashable, DecisionsPath: line.operator.decisions,
 		Open: func(projectRoot string, mutating bool) (*migrate.Service, func(), *contract.Error, error) {
 			return h.migrationService(resolved, projectRoot, func() (*lifecycle.Policy, error) { return policy, nil }, mutating)
 		}}

@@ -32,14 +32,16 @@ type Request struct {
 // Loaded for its whole life (CFG-055); each tool call adds the project
 // layer of its project.
 type Loaded struct {
-	mode    Mode
-	paths   Paths
-	noHome  bool
-	system  layerResult
-	user    layerResult
-	envFile []layerResult
-	env     layerResult
-	flags   layerResult
+	mode   Mode
+	paths  Paths
+	noHome bool
+	// userSelected is set where --settings-file selected the user file.
+	userSelected bool
+	system       layerResult
+	user         layerResult
+	envFile      []layerResult
+	env          layerResult
+	flags        layerResult
 	// rendering holds the valid --format and --log-format assignments of the invocation, kept when that layer is rejected (DR-S9).
 	rendering []Assignment
 }
@@ -57,6 +59,7 @@ func Load(fsys FileSystem, request Request) *Loaded {
 	}
 	check := valueChecker{mode: request.Mode, paths: paths}
 	loaded.system = loadSettingsFile(fsys, check, System, SystemFile(request.GOOS), false)
+	loaded.userSelected = request.SettingsFileGiven
 	if request.SettingsFileGiven {
 		loaded.user = loadSettingsFile(fsys, check, User, anchor(request.WorkDir, request.SettingsFile), true)
 	} else {
@@ -275,7 +278,7 @@ func (l *Loaded) ResolveDiagnostic(project *ProjectLayer) Diagnostic {
 			if diagnostic.Failure == nil {
 				diagnostic.Failure = result.rejection
 			}
-			if selectionDefect(result) {
+			if selectionDefect(result, l.userSelected) {
 				diagnostic.Fatal = result.rejection
 			}
 			result.assignments = nil
@@ -292,13 +295,41 @@ func (l *Loaded) ResolveDiagnostic(project *ProjectLayer) Diagnostic {
 	return diagnostic
 }
 
-// selectionDefect is a defect of the selection of a settings file or an environment file.
-func selectionDefect(result layerResult) bool {
+// selectionDefect is a defect of the selection of a settings file or an environment file; the user file is selected only
+// by --settings-file.
+func selectionDefect(result layerResult, userSelected bool) bool {
 	switch result.rejection.Reason {
 	case MissingSelectedFile, NotRegularFile, RelativeEnvFile:
-		return result.layer == EnvFile || result.layer == User
+		return result.layer == EnvFile || result.layer == User && userSelected
 	}
 	return false
+}
+
+// ReducedStart is OI-346 of operator-interface@v5: where only the layer user is rejected, for another reason than a
+// defect of the command line, of the home or of the selection of a file, and nothing sets logging.format plain (CFG-054),
+// mcp serve starts without that layer. It returns the configuration and the rejection to report.
+func (l *Loaded) ReducedStart() (*Resolved, *Rejection, bool) {
+	rejected := l.user.rejection
+	if l.noHome || rejected == nil || l.user.plainLog {
+		return nil, nil, false
+	}
+	switch rejected.Reason {
+	case UsageError, NoHome, RelativeEnvFile, MissingSelectedFile:
+		return nil, nil, false
+	}
+	if selectionDefect(l.user, l.userSelected) {
+		return nil, nil, false
+	}
+	for _, result := range append(append([]layerResult{l.system}, l.envFile...), l.env, l.flags) {
+		if result.rejection != nil {
+			return nil, nil, false
+		}
+	}
+	diagnostic := l.ResolveDiagnostic(nil)
+	if diagnostic.Fatal != nil {
+		return nil, nil, false
+	}
+	return diagnostic.Resolved, rejected, true
 }
 
 // renderingFlags returns the assignments of the valid --format and --log-format flags among the flags of an invocation.
