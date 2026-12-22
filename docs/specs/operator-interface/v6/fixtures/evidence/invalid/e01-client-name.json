@@ -1,0 +1,105 @@
+{
+  "schemaVersion": "aibox.operator-interface-host-evidence/v1",
+  "run": {
+    "target": "linux/amd64+docker",
+    "aiboxDigest": "sha256:933069a8499b9fa31195afe456299148bc1ee1324583ae0924251df590a39af5",
+    "aiboxVersion": "1.0.0-example",
+    "goSdkVersion": "v1.8.0",
+    "operatorConfirmedDisposable": true
+  },
+  "journeys": [
+    {
+      "id": "J-OI-30",
+      "passed": true,
+      "checks": 1,
+      "failures": 0,
+      "durationSeconds": 12.5
+    },
+    {
+      "id": "J-OI-31",
+      "passed": true,
+      "checks": 6,
+      "failures": 0,
+      "durationSeconds": 12.5
+    },
+    {
+      "id": "J-OI-32",
+      "passed": true,
+      "checks": 9,
+      "failures": 0,
+      "durationSeconds": 12.5
+    },
+    {
+      "id": "J-OI-33",
+      "passed": true,
+      "checks": 9,
+      "failures": 0,
+      "durationSeconds": 12.5
+    },
+    {
+      "id": "J-OI-34",
+      "passed": true,
+      "checks": 14,
+      "failures": 0,
+      "durationSeconds": 12.5
+    },
+    {
+      "id": "J-OI-35",
+      "passed": true,
+      "checks": 5,
+      "failures": 0,
+      "durationSeconds": 12.5
+    },
+    {
+      "id": "J-OI-36",
+      "passed": true,
+      "checks": 3,
+      "failures": 0,
+      "durationSeconds": 12.5
+    }
+  ],
+  "clients": [
+    {
+      "name": "Codex CLI",
+      "version": "0.0.0",
+      "protocolVersion": "2025-11-25",
+      "startedByDocumentedCommand": true,
+      "toolsListed": true,
+      "resourcesListed": true,
+      "resourceTemplatesListed": true,
+      "modelReadGuide": true,
+      "modelReadTemplate": true,
+      "toolCallSucceeded": true,
+      "compatToolNeeded": false,
+      "passed": true
+    },
+    {
+      "name": "claude",
+      "version": "0.0.0",
+      "protocolVersion": "2025-11-25",
+      "startedByDocumentedCommand": true,
+      "toolsListed": true,
+      "resourcesListed": true,
+      "resourceTemplatesListed": true,
+      "modelReadGuide": true,
+      "modelReadTemplate": true,
+      "toolCallSucceeded": true,
+      "compatToolNeeded": false,
+      "passed": true
+    }
+  ],
+  "latency": {
+    "samples": 30,
+    "p95Millis": 180.0,
+    "passed": true
+  },
+  "parity": {
+    "cases": 26,
+    "mismatches": 0
+  },
+  "recorder": {
+    "childCalls": 40,
+    "decoyContainersTouched": 0,
+    "leftovers": 0
+  }
+}

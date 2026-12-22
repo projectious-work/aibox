@@ -1,0 +1,12 @@
+# Draft for roadmap phase V1-21: version 5 plus the changes that trust-boundary@v1 lists under operator-interface@v6 (host hooks run after an approval,
+# the boundary statement of the context local, the composition with environment-lifecycle@v3 and credential-transfer@v3, the inspect result schema).
+# Complete copy of version 5 with the changes listed in CHANGES.md; version 5 stays frozen. Not reviewed, not approved.
+slug = "operator-interface"
+kind = "feature"
+version = 6
+status = "draft"
+supersedes = "operator-interface@v5"
+basis = ["architecture@v1"]
+roadmap = ["V1-21"]
+issues = []
+decisions = []
