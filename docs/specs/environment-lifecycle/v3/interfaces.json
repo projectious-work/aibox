@@ -1909,7 +1909,8 @@
       "behaviour": "per scenario: exit, standard output, standard error, an effect (create_container, start_container, build_image, none) and whether the effect happens before or after the exit, an optional delay in milliseconds, and an optional hang until killed",
       "log": "every argv, working directory and the environment variable names to calls.log",
       "readConfiguration": "devcontainer.readConfiguration of a scenario: exit, stdout, and the objects mergedConfiguration and featureSets. Where stdout is absent the fake prints {\"mergedConfiguration\":M,\"featuresConfiguration\":{\"featureSets\":F}}, with M the members of metadata.membersRead of the configuration that the fake read (the override file where one is passed) and F empty. It mounts nothing and changes nothing. Where --override-config is passed, the fake records the path, its file mode, the modes of its two parent directories and the file content in its private state directory.",
-      "gitRoot": "without --mount-workspace-git-root false on up, exec or read-configuration, a fake started in a project whose .git/config sets core.worktree mounts that directory and reports it"
+      "gitRoot": "without --mount-workspace-git-root false on up, exec or read-configuration, a fake started in a project whose .git/config sets core.worktree mounts that directory and reports it",
+      "hostHook": "up runs the initializeCommand of the configuration that it read, in the project folder, before it creates or starts a container, as the pinned CLI does; build and read-configuration run none"
     },
     "scenarios": "fixtures/scenarios/*.json",
     "placeholders": [
