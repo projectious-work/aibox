@@ -1,9 +1,0 @@
-{
-  "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://github.com/projectious-work/aibox/blob/main/docs/specs/trust-boundary/v1/schemas/operator-policy-additions.schema.json",
-  "title": "Members that trust-boundary@v1 adds to the operator policy (the full schema is owned by environment-lifecycle)",
-  "type": "object",
-  "properties": {
-    "hostHooks": { "enum": ["deny", "snapshot"], "default": "deny" }
-  }
-}

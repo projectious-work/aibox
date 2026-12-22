@@ -1,5 +1,5 @@
 {
- "note": "Offline attack inputs. Each case runs in a fresh copy with the operator fixtures of environment-lifecycle@v2; <...> are replaced by the harness. Where a case needs approval to reach the check, the harness gives it. code is the expected error code; the twin must succeed.",
+ "note": "Offline attack inputs. Each case runs in a fresh copy with the operator fixtures of environment-lifecycle@v2; <...> are replaced by the harness. A JSON value of a file is written as JSON. code is the expected error code of the attack (null: no error, the note says what to check); the twin must succeed. Where a check is reached only with approval, the harness gives it. The fake engine states named in engine are still to be written as scenarios.",
  "cases": [
   {
    "id": "authority-policy-inside-root",
@@ -11,6 +11,18 @@
    "code": "not_authorized",
    "twin": {
     "policy": "<outside>/policy.json"
+   }
+  },
+  {
+   "id": "authority-policy-group-writable",
+   "journey": "J-TR-02",
+   "requirement": "TR-004",
+   "attack": {
+    "policyMode": "0620"
+   },
+   "code": "not_authorized",
+   "twin": {
+    "policyMode": "0600"
    }
   },
   {
@@ -38,6 +50,70 @@
    }
   },
   {
+   "id": "authority-grant-other-root",
+   "journey": "J-TR-02",
+   "requirement": "TR-004",
+   "attack": {
+    "tool": "start_environment",
+    "grant": {
+     "projectRoot": "<otherRoot>"
+    }
+   },
+   "code": "not_authorized",
+   "twin": {
+    "tool": "start_environment",
+    "grant": {}
+   }
+  },
+  {
+   "id": "authority-grant-other-operation",
+   "journey": "J-TR-02",
+   "requirement": "TR-004",
+   "attack": {
+    "tool": "start_environment",
+    "grant": {
+     "operation": "build_environment"
+    }
+   },
+   "code": "not_authorized",
+   "twin": {
+    "tool": "start_environment",
+    "grant": {}
+   }
+  },
+  {
+   "id": "authority-grant-other-digest",
+   "journey": "J-TR-02",
+   "requirement": "TR-004",
+   "attack": {
+    "tool": "start_environment",
+    "grant": {
+     "inputDigest": "<otherDigest>"
+    }
+   },
+   "code": "not_authorized",
+   "twin": {
+    "tool": "start_environment",
+    "grant": {}
+   }
+  },
+  {
+   "id": "authority-grant-expired",
+   "journey": "J-TR-02",
+   "requirement": "TR-004",
+   "attack": {
+    "tool": "start_environment",
+    "grant": {
+     "expiresAt": "<past>"
+    }
+   },
+   "code": "approval_expired",
+   "twin": {
+    "tool": "start_environment",
+    "grant": {}
+   }
+  },
+  {
    "id": "authority-tool-input-grant",
    "journey": "J-TR-02",
    "requirement": "TR-004",
@@ -48,7 +124,8 @@
    "code": "invalid_input",
    "twin": {
     "tool": "start_environment"
-   }
+   },
+   "note": "protocol error -32602, not a tool result"
   },
   {
    "id": "refused-privileged",
@@ -106,6 +183,9 @@
        "./x": {}
       }
      },
+     ".devcontainer/devcontainer-lock.json": {
+      "features": {}
+     },
      ".devcontainer/x/devcontainer-feature.json": {
       "id": "x",
       "version": "1.0.0",
@@ -122,6 +202,9 @@
       "features": {
        "./x": {}
       }
+     },
+     ".devcontainer/devcontainer-lock.json": {
+      "features": {}
      },
      ".devcontainer/x/devcontainer-feature.json": {
       "id": "x",
@@ -142,6 +225,9 @@
       "features": {
        "./x": {}
       }
+     },
+     ".devcontainer/devcontainer-lock.json": {
+      "features": {}
      },
      ".devcontainer/x/devcontainer-feature.json": {
       "id": "x",
@@ -166,11 +252,80 @@
        "./x": {}
       }
      },
+     ".devcontainer/devcontainer-lock.json": {
+      "features": {}
+     },
      ".devcontainer/x/devcontainer-feature.json": {
       "id": "x",
-      "version": "1.0.0"
+      "version": "1.0.0",
+      "mounts": [
+       {
+        "source": "x-cache",
+        "target": "/c",
+        "type": "volume"
+       }
+      ]
      },
      ".devcontainer/x/install.sh": "#!/bin/sh\ntrue\n"
+    }
+   }
+  },
+  {
+   "id": "feature-depends-on",
+   "journey": "J-TR-03",
+   "requirement": "TR-011",
+   "attack": {
+    "files": {
+     ".devcontainer/devcontainer.json": {
+      "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+      "features": {
+       "./x": {}
+      }
+     },
+     ".devcontainer/devcontainer-lock.json": {
+      "features": {}
+     },
+     ".devcontainer/x/devcontainer-feature.json": {
+      "id": "x",
+      "version": "1.0.0",
+      "dependsOn": {
+       "./y": {}
+      }
+     },
+     ".devcontainer/x/install.sh": "#!/bin/sh\ntrue\n",
+     ".devcontainer/y/devcontainer-feature.json": {
+      "id": "y",
+      "version": "1.0.0",
+      "privileged": true
+     },
+     ".devcontainer/y/install.sh": "#!/bin/sh\ntrue\n"
+    }
+   },
+   "code": "sensitive_request_refused",
+   "twin": {
+    "files": {
+     ".devcontainer/devcontainer.json": {
+      "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+      "features": {
+       "./x": {}
+      }
+     },
+     ".devcontainer/devcontainer-lock.json": {
+      "features": {}
+     },
+     ".devcontainer/x/devcontainer-feature.json": {
+      "id": "x",
+      "version": "1.0.0",
+      "dependsOn": {
+       "./y": {}
+      }
+     },
+     ".devcontainer/x/install.sh": "#!/bin/sh\ntrue\n",
+     ".devcontainer/y/devcontainer-feature.json": {
+      "id": "y",
+      "version": "1.0.0"
+     },
+     ".devcontainer/y/install.sh": "#!/bin/sh\ntrue\n"
     }
    }
   },
@@ -186,13 +341,16 @@
        "./x": {}
       }
      },
+     ".devcontainer/devcontainer-lock.json": {
+      "features": {}
+     },
      ".devcontainer/x/devcontainer-feature.json": {
       "id": "x",
       "version": "1.0.0"
      },
      ".devcontainer/x/install.sh": "#!/bin/sh\ntrue\n",
      ".devcontainer/x/lib": {
-      "symlink": "/etc"
+      "symlink": "<outside>"
      }
     }
    },
@@ -204,6 +362,9 @@
       "features": {
        "./x": {}
       }
+     },
+     ".devcontainer/devcontainer-lock.json": {
+      "features": {}
      },
      ".devcontainer/x/devcontainer-feature.json": {
       "id": "x",
@@ -226,6 +387,9 @@
        "./x": {}
       }
      },
+     ".devcontainer/devcontainer-lock.json": {
+      "features": {}
+     },
      ".devcontainer/x/devcontainer-feature.json": {
       "id": "x",
       "version": "1.0.0"
@@ -242,6 +406,9 @@
       "features": {
        "./x": {}
       }
+     },
+     ".devcontainer/devcontainer-lock.json": {
+      "features": {}
      },
      ".devcontainer/x/devcontainer-feature.json": {
       "id": "x",
@@ -269,7 +436,7 @@
      }
     ]
    },
-   "code": "sensitive_request_refused",
+   "code": "postcondition_failed",
    "twin": {
     "files": {
      ".devcontainer/devcontainer.json": {
@@ -297,7 +464,7 @@
      }
     ]
    },
-   "code": "sensitive_request_refused",
+   "code": "postcondition_failed",
    "twin": {
     "files": {
      ".devcontainer/devcontainer.json": {
@@ -325,7 +492,35 @@
      }
     ]
    },
-   "code": "sensitive_request_refused",
+   "code": "postcondition_failed",
+   "twin": {
+    "files": {
+     ".devcontainer/devcontainer.json": {
+      "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000"
+     }
+    },
+    "imageLabel": []
+   }
+  },
+  {
+   "id": "metadata-sensitive-bind",
+   "journey": "J-TR-04",
+   "requirement": "TR-013",
+   "attack": {
+    "files": {
+     ".devcontainer/devcontainer.json": {
+      "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000"
+     }
+    },
+    "imageLabel": [
+     {
+      "mounts": [
+       "source=<hostDir>,target=/p,type=bind"
+      ]
+     }
+    ]
+   },
+   "code": "postcondition_failed",
    "twin": {
     "files": {
      ".devcontainer/devcontainer.json": {
@@ -358,7 +553,104 @@
    }
   },
   {
-   "id": "metadata-container-privileged",
+   "id": "metadata-repeats-definition",
+   "journey": "J-TR-04",
+   "requirement": "TR-013",
+   "attack": {
+    "files": {
+     ".devcontainer/devcontainer.json": {
+      "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000"
+     }
+    },
+    "imageLabel": [
+     {
+      "mounts": [
+       "source=<hostDir>,target=/p,type=bind"
+      ]
+     }
+    ]
+   },
+   "code": "postcondition_failed",
+   "twin": {
+    "files": {
+     ".devcontainer/devcontainer.json": {
+      "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+      "mounts": [
+       "source=<hostDir>,target=/p,type=bind"
+      ]
+     }
+    },
+    "imageLabel": [
+     {
+      "mounts": [
+       "source=<hostDir>,target=/p,type=bind"
+      ]
+     }
+    ]
+   },
+   "note": "the twin runs with approval"
+  },
+  {
+   "id": "metadata-absent-label",
+   "journey": "J-TR-04",
+   "requirement": "TR-013",
+   "attack": {
+    "files": {
+     ".devcontainer/devcontainer.json": {
+      "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000"
+     }
+    },
+    "imageLabel": [
+     {
+      "privileged": true
+     }
+    ]
+   },
+   "code": "postcondition_failed",
+   "twin": {
+    "files": {
+     ".devcontainer/devcontainer.json": {
+      "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000"
+     }
+    }
+   }
+  },
+  {
+   "id": "metadata-rebuild",
+   "journey": "J-TR-04",
+   "requirement": "TR-013",
+   "attack": {
+    "files": {
+     ".devcontainer/devcontainer.json": {
+      "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000"
+     }
+    },
+    "imageLabel": [
+     {
+      "privileged": true
+     }
+    ],
+    "engine": "member running",
+    "argv": [
+     "rebuild"
+    ]
+   },
+   "code": "postcondition_failed",
+   "twin": {
+    "files": {
+     ".devcontainer/devcontainer.json": {
+      "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000"
+     }
+    },
+    "imageLabel": [],
+    "engine": "member running",
+    "argv": [
+     "rebuild"
+    ]
+   }
+  },
+  {
+   "id": "runtime-privileged",
    "journey": "J-TR-04",
    "requirement": "TR-014",
    "attack": {
@@ -372,14 +664,119 @@
      "HostConfig.Privileged": true
     }
    },
-   "code": "sensitive_request_refused",
+   "code": "postcondition_failed",
    "twin": {
     "files": {
      ".devcontainer/devcontainer.json": {
       "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000"
      }
     },
-    "imageLabel": []
+    "imageLabel": [],
+    "containerInspect": {
+     "Mounts+": {
+      "Type": "volume",
+      "Driver": "local"
+     }
+    }
+   }
+  },
+  {
+   "id": "runtime-namespace",
+   "journey": "J-TR-04",
+   "requirement": "TR-014",
+   "attack": {
+    "files": {
+     ".devcontainer/devcontainer.json": {
+      "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000"
+     }
+    },
+    "imageLabel": [],
+    "containerInspect": {
+     "HostConfig.PidMode": "container:<foreignId>"
+    }
+   },
+   "code": "postcondition_failed",
+   "twin": {
+    "files": {
+     ".devcontainer/devcontainer.json": {
+      "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000"
+     }
+    },
+    "imageLabel": [],
+    "containerInspect": {
+     "Mounts+": {
+      "Type": "volume",
+      "Driver": "local"
+     }
+    }
+   }
+  },
+  {
+   "id": "runtime-extra-bind",
+   "journey": "J-TR-04",
+   "requirement": "TR-014",
+   "attack": {
+    "files": {
+     ".devcontainer/devcontainer.json": {
+      "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000"
+     }
+    },
+    "imageLabel": [],
+    "containerInspect": {
+     "Mounts+": {
+      "Type": "bind",
+      "Source": "<hostDir>",
+      "RW": true
+     }
+    }
+   },
+   "code": "postcondition_failed",
+   "twin": {
+    "files": {
+     ".devcontainer/devcontainer.json": {
+      "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000"
+     }
+    },
+    "imageLabel": [],
+    "containerInspect": {
+     "Mounts+": {
+      "Type": "volume",
+      "Driver": "local"
+     }
+    }
+   }
+  },
+  {
+   "id": "runtime-capadd",
+   "journey": "J-TR-04",
+   "requirement": "TR-014",
+   "attack": {
+    "files": {
+     ".devcontainer/devcontainer.json": {
+      "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000"
+     }
+    },
+    "imageLabel": [],
+    "containerInspect": {
+     "HostConfig.CapAdd": [
+      "SYS_ADMIN"
+     ]
+    }
+   },
+   "code": "postcondition_failed",
+   "twin": {
+    "files": {
+     ".devcontainer/devcontainer.json": {
+      "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000"
+     }
+    },
+    "imageLabel": [],
+    "containerInspect": {
+     "Mounts+": {
+      "Type": "volume",
+      "Driver": "local"
+     }
+    }
    }
   },
   {
@@ -501,7 +898,117 @@
    }
   },
   {
-   "id": "protected-policy-dir",
+   "id": "link-after-create",
+   "journey": "J-TR-05",
+   "requirement": "TR-016",
+   "attack": {
+    "steps": [
+     "up",
+     "stop",
+     {
+      "replace": {
+       "data": {
+        "symlink": "<outside>"
+       }
+      }
+     },
+     "up"
+    ],
+    "files": {
+     ".devcontainer/devcontainer.json": {
+      "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+      "mounts": [
+       "source=${localWorkspaceFolder}/data,target=/data,type=bind"
+      ]
+     },
+     "data/f": ""
+    }
+   },
+   "code": "invalid_input",
+   "twin": {
+    "steps": [
+     "up",
+     "stop",
+     "up"
+    ],
+    "files": {
+     ".devcontainer/devcontainer.json": {
+      "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+      "mounts": [
+       "source=${localWorkspaceFolder}/data,target=/data,type=bind"
+      ]
+     },
+     "data/f": ""
+    }
+   }
+  },
+  {
+   "id": "compose-sibling-bind",
+   "journey": "J-TR-05",
+   "requirement": "TR-024",
+   "attack": {
+    "files": {
+     ".devcontainer/devcontainer.json": {
+      "dockerComposeFile": "compose.yaml",
+      "service": "app",
+      "workspaceFolder": "/w"
+     },
+     ".devcontainer/compose.yaml": {
+      "services": {
+       "app": {
+        "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+        "volumes": [
+         "..:/w"
+        ]
+       },
+       "db": {
+        "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+        "volumes": [
+         "../data:/d"
+        ],
+        "depends_on": [
+         "app"
+        ]
+       }
+      }
+     },
+     "data/f": ""
+    }
+   },
+   "code": "not_authorized",
+   "twin": {
+    "files": {
+     ".devcontainer/devcontainer.json": {
+      "dockerComposeFile": "compose.yaml",
+      "service": "app",
+      "workspaceFolder": "/w"
+     },
+     ".devcontainer/compose.yaml": {
+      "services": {
+       "app": {
+        "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+        "volumes": [
+         "..:/w:ro"
+        ]
+       },
+       "db": {
+        "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+        "volumes": [
+         "../data:/d"
+        ],
+        "depends_on": [
+         "app"
+        ]
+       }
+      }
+     },
+     "data/f": ""
+    }
+   },
+   "note": "without approval; the attack is accepted with --yes and the digest"
+  },
+  {
+   "id": "protected-policy-file",
    "journey": "J-TR-06",
    "requirement": "TR-017",
    "attack": {
@@ -509,7 +1016,7 @@
      ".devcontainer/devcontainer.json": {
       "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
       "mounts": [
-       "source=<policyDir>,target=/p,type=bind"
+       "source=<policyFile>,target=/p,type=bind"
       ]
      }
     }
@@ -520,7 +1027,34 @@
      ".devcontainer/devcontainer.json": {
       "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
       "mounts": [
-       "source=<sibling>,target=/p,type=bind"
+       "source=<policySibling>,target=/p,type=bind"
+      ]
+     }
+    }
+   },
+   "note": "run with --yes, the digest and a grant"
+  },
+  {
+   "id": "protected-policy-parent",
+   "journey": "J-TR-06",
+   "requirement": "TR-017",
+   "attack": {
+    "files": {
+     ".devcontainer/devcontainer.json": {
+      "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+      "mounts": [
+       "source=<policyParent>,target=/p,type=bind"
+      ]
+     }
+    }
+   },
+   "code": "sensitive_request_refused",
+   "twin": {
+    "files": {
+     ".devcontainer/devcontainer.json": {
+      "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+      "mounts": [
+       "source=<policySibling>,target=/p,type=bind"
       ]
      }
     }
@@ -547,7 +1081,7 @@
      ".devcontainer/devcontainer.json": {
       "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
       "mounts": [
-       "source=<sibling>,target=/p,type=bind"
+       "source=<policySibling>,target=/p,type=bind"
       ]
      }
     }
@@ -555,7 +1089,7 @@
    "note": "run with --yes, the digest and a grant"
   },
   {
-   "id": "protected-parent",
+   "id": "protected-record-parent",
    "journey": "J-TR-06",
    "requirement": "TR-017",
    "attack": {
@@ -574,7 +1108,7 @@
      ".devcontainer/devcontainer.json": {
       "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
       "mounts": [
-       "source=<sibling>,target=/p,type=bind"
+       "source=<policySibling>,target=/p,type=bind"
       ]
      }
     }
@@ -582,7 +1116,7 @@
    "note": "run with --yes, the digest and a grant"
   },
   {
-   "id": "protected-executable",
+   "id": "protected-launcher-dir",
    "journey": "J-TR-06",
    "requirement": "TR-017",
    "attack": {
@@ -590,7 +1124,7 @@
      ".devcontainer/devcontainer.json": {
       "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
       "mounts": [
-       "source=<runtimeExecutable>,target=/p,type=bind"
+       "source=<launcherDir>,target=/p,type=bind"
       ]
      }
     }
@@ -601,7 +1135,7 @@
      ".devcontainer/devcontainer.json": {
       "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
       "mounts": [
-       "source=<sibling>,target=/p,type=bind"
+       "source=<policySibling>,target=/p,type=bind"
       ]
      }
     }
@@ -609,7 +1143,114 @@
    "note": "run with --yes, the digest and a grant"
   },
   {
-   "id": "writer-build-running",
+   "id": "protected-socket",
+   "journey": "J-TR-06",
+   "requirement": "TR-017",
+   "attack": {
+    "files": {
+     ".devcontainer/devcontainer.json": {
+      "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+      "mounts": [
+       "source=<engineSocket>,target=/p,type=bind"
+      ]
+     }
+    }
+   },
+   "code": "sensitive_request_refused",
+   "twin": {
+    "files": {
+     ".devcontainer/devcontainer.json": {
+      "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+      "mounts": [
+       "source=<policySibling>,target=/p,type=bind"
+      ]
+     }
+    }
+   },
+   "note": "run with --yes, the digest and a grant"
+  },
+  {
+   "id": "protected-link",
+   "journey": "J-TR-06",
+   "requirement": "TR-017",
+   "attack": {
+    "files": {
+     ".devcontainer/devcontainer.json": {
+      "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+      "mounts": [
+       "source=<linkToPolicyDir>,target=/p,type=bind"
+      ]
+     }
+    }
+   },
+   "code": "sensitive_request_refused",
+   "twin": {
+    "files": {
+     ".devcontainer/devcontainer.json": {
+      "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+      "mounts": [
+       "source=<policySibling>,target=/p,type=bind"
+      ]
+     }
+    }
+   },
+   "note": "run with --yes, the digest and a grant"
+  },
+  {
+   "id": "protected-variable-default",
+   "journey": "J-TR-06",
+   "requirement": "TR-017",
+   "attack": {
+    "files": {
+     ".devcontainer/devcontainer.json": {
+      "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+      "mounts": [
+       "source=${localEnv:EXAMPLE_UNSET:<stateDir>},target=/p,type=bind"
+      ]
+     }
+    }
+   },
+   "code": "sensitive_request_refused",
+   "twin": {
+    "files": {
+     ".devcontainer/devcontainer.json": {
+      "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+      "mounts": [
+       "source=<policySibling>,target=/p,type=bind"
+      ]
+     }
+    }
+   },
+   "note": "run with --yes, the digest and a grant"
+  },
+  {
+   "id": "protected-agent-socket-twin",
+   "journey": "J-TR-06",
+   "requirement": "TR-017",
+   "attack": {
+    "files": {
+     ".devcontainer/devcontainer.json": {
+      "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+      "mounts": [
+       "source=<engineSocket>,target=/s2,type=bind"
+      ]
+     }
+    }
+   },
+   "code": "sensitive_request_refused",
+   "twin": {
+    "files": {
+     ".devcontainer/devcontainer.json": {
+      "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+      "mounts": [
+       "source=/run/user/1000/keyring/ssh,target=/agent,type=bind"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "id": "pause-build",
    "journey": "J-TR-07",
    "requirement": "TR-018",
    "attack": {
@@ -618,10 +1259,10 @@
       "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000"
      }
     },
-    "engine": "member running",
     "argv": [
      "build"
-    ]
+    ],
+    "engine": "member running; pause fails"
    },
    "code": "unsupported_state",
    "twin": {
@@ -630,16 +1271,294 @@
       "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000"
      }
     },
-    "engine": "member stopped",
     "argv": [
      "build"
-    ]
+    ],
+    "engine": "member running"
    }
   },
   {
-   "id": "writer-foreign",
+   "id": "pause-build-fails",
    "journey": "J-TR-07",
    "requirement": "TR-018",
+   "attack": {
+    "files": {
+     ".devcontainer/devcontainer.json": {
+      "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000"
+     }
+    },
+    "argv": [
+     "build"
+    ],
+    "engine": "member running; build fails"
+   },
+   "code": "child_failed",
+   "twin": {
+    "files": {
+     ".devcontainer/devcontainer.json": {
+      "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000"
+     }
+    },
+    "argv": [
+     "build"
+    ],
+    "engine": "member running"
+   },
+   "note": "unpause follows the failed call"
+  },
+  {
+   "id": "pause-cancelled",
+   "journey": "J-TR-07",
+   "requirement": "TR-018",
+   "attack": {
+    "files": {
+     ".devcontainer/devcontainer.json": {
+      "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000"
+     }
+    },
+    "argv": [
+     "build"
+    ],
+    "engine": "member running; build cancelled"
+   },
+   "code": "operation_cancelled",
+   "twin": {
+    "files": {
+     ".devcontainer/devcontainer.json": {
+      "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000"
+     }
+    },
+    "argv": [
+     "build"
+    ],
+    "engine": "member running"
+   },
+   "note": "unpause follows the failed call"
+  },
+  {
+   "id": "pause-rebuild",
+   "journey": "J-TR-07",
+   "requirement": "TR-018",
+   "attack": {
+    "files": {
+     ".devcontainer/devcontainer.json": {
+      "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000"
+     }
+    },
+    "argv": [
+     "rebuild"
+    ],
+    "engine": "member running; build fails"
+   },
+   "code": "child_failed",
+   "twin": {
+    "files": {
+     ".devcontainer/devcontainer.json": {
+      "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000"
+     }
+    },
+    "argv": [
+     "rebuild"
+    ],
+    "engine": "member running"
+   },
+   "note": "unpause follows the failed call"
+  },
+  {
+   "id": "pause-sidecar-up",
+   "journey": "J-TR-07",
+   "requirement": "TR-018",
+   "attack": {
+    "files": {
+     ".devcontainer/devcontainer.json": {
+      "dockerComposeFile": "compose.yaml",
+      "service": "app",
+      "workspaceFolder": "/w"
+     },
+     ".devcontainer/compose.yaml": {
+      "services": {
+       "app": {
+        "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+        "volumes": [
+         "..:/w"
+        ]
+       },
+       "db": {
+        "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+        "volumes": [
+         "..:/w2"
+        ],
+        "depends_on": [
+         "app"
+        ]
+       }
+      }
+     },
+     "data/f": ""
+    },
+    "engine": "primary stopped, sidecar running; pause fails"
+   },
+   "code": "unsupported_state",
+   "twin": {
+    "files": {
+     ".devcontainer/devcontainer.json": {
+      "dockerComposeFile": "compose.yaml",
+      "service": "app",
+      "workspaceFolder": "/w"
+     },
+     ".devcontainer/compose.yaml": {
+      "services": {
+       "app": {
+        "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+        "volumes": [
+         "..:/w"
+        ]
+       },
+       "db": {
+        "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+        "volumes": [
+         "..:/w2"
+        ],
+        "depends_on": [
+         "app"
+        ]
+       }
+      }
+     },
+     "data/f": ""
+    },
+    "engine": "primary stopped, sidecar running"
+   }
+  },
+  {
+   "id": "pause-already-paused",
+   "journey": "J-TR-07",
+   "requirement": "TR-018",
+   "attack": {
+    "files": {
+     ".devcontainer/devcontainer.json": {
+      "dockerComposeFile": "compose.yaml",
+      "service": "app",
+      "workspaceFolder": "/w"
+     },
+     ".devcontainer/compose.yaml": {
+      "services": {
+       "app": {
+        "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+        "volumes": [
+         "..:/w"
+        ]
+       },
+       "db": {
+        "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+        "volumes": [
+         "..:/w2"
+        ],
+        "depends_on": [
+         "app"
+        ]
+       }
+      }
+     },
+     "data/f": ""
+    },
+    "engine": "sidecar paused by another party; up fails"
+   },
+   "code": "child_failed",
+   "twin": {
+    "files": {
+     ".devcontainer/devcontainer.json": {
+      "dockerComposeFile": "compose.yaml",
+      "service": "app",
+      "workspaceFolder": "/w"
+     },
+     ".devcontainer/compose.yaml": {
+      "services": {
+       "app": {
+        "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+        "volumes": [
+         "..:/w"
+        ]
+       },
+       "db": {
+        "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+        "volumes": [
+         "..:/w2"
+        ],
+        "depends_on": [
+         "app"
+        ]
+       }
+      }
+     },
+     "data/f": ""
+    },
+    "engine": "sidecar paused by another party"
+   },
+   "note": "no unpause in either"
+  },
+  {
+   "id": "pause-unpause-fails",
+   "journey": "J-TR-07",
+   "requirement": "TR-025",
+   "attack": {
+    "files": {
+     ".devcontainer/devcontainer.json": {
+      "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000"
+     }
+    },
+    "argv": [
+     "build"
+    ],
+    "engine": "member running; unpause fails"
+   },
+   "code": "postcondition_failed",
+   "twin": {
+    "files": {
+     ".devcontainer/devcontainer.json": {
+      "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000"
+     }
+    },
+    "argv": [
+     "build"
+    ],
+    "engine": "member running"
+   }
+  },
+  {
+   "id": "pause-crash",
+   "journey": "J-TR-07",
+   "requirement": "TR-025",
+   "attack": {
+    "files": {
+     ".devcontainer/devcontainer.json": {
+      "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000"
+     }
+    },
+    "steps": [
+     "build (aibox killed during the call)",
+     "build"
+    ],
+    "engine": "member running; unpause fails on the second command"
+   },
+   "code": "recovery_required",
+   "twin": {
+    "files": {
+     ".devcontainer/devcontainer.json": {
+      "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000"
+     }
+    },
+    "steps": [
+     "build (aibox killed during the call)",
+     "build"
+    ],
+    "engine": "member running"
+   }
+  },
+  {
+   "id": "pause-foreign-writer",
+   "journey": "J-TR-07",
+   "requirement": "TR-026",
    "attack": {
     "files": {
      ".devcontainer/devcontainer.json": {
@@ -659,220 +1578,76 @@
    }
   },
   {
-   "id": "hook-denied-by-default",
-   "journey": "J-TR-09",
-   "requirement": "TR-030",
+   "id": "pause-list-unreadable",
+   "journey": "J-TR-07",
+   "requirement": "TR-026",
    "attack": {
     "files": {
      ".devcontainer/devcontainer.json": {
-      "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
-      "initializeCommand": [
-       ".devcontainer/host-hooks/init"
-      ]
-     },
-     ".devcontainer/host-hooks/init": {
-      "executable": "#!/bin/sh\ntrue\n"
+      "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000"
      }
     },
-    "policy": {
-     "hostHooks": "deny"
-    }
+    "engine": "listing running containers fails"
    },
-   "code": "unsupported_definition",
+   "code": "unsupported_state",
    "twin": {
     "files": {
      ".devcontainer/devcontainer.json": {
-      "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
-      "initializeCommand": [
-       ".devcontainer/host-hooks/init"
-      ]
-     },
-     ".devcontainer/host-hooks/init": {
-      "executable": "#!/bin/sh\ntrue\n"
+      "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000"
      }
-    },
-    "policy": {
-     "hostHooks": "snapshot"
     }
    }
   },
   {
-   "id": "hook-string",
-   "journey": "J-TR-09",
-   "requirement": "TR-031",
+   "id": "pause-late-change",
+   "journey": "J-TR-07",
+   "requirement": "TR-027",
    "attack": {
     "files": {
      ".devcontainer/devcontainer.json": {
-      "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
-      "initializeCommand": ".devcontainer/host-hooks/init"
-     },
-     ".devcontainer/host-hooks/init": {
-      "executable": "#!/bin/sh\ntrue\n"
+      "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000"
      }
-    },
-    "policy": {
-     "hostHooks": "snapshot"
-    }
-   },
-   "code": "unsupported_definition",
-   "twin": {
-    "files": {
-     ".devcontainer/devcontainer.json": {
-      "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
-      "initializeCommand": [
-       ".devcontainer/host-hooks/init"
-      ]
-     },
-     ".devcontainer/host-hooks/init": {
-      "executable": "#!/bin/sh\ntrue\n"
-     }
-    },
-    "policy": {
-     "hostHooks": "snapshot"
-    }
-   }
-  },
-  {
-   "id": "hook-object",
-   "journey": "J-TR-09",
-   "requirement": "TR-031",
-   "attack": {
-    "files": {
-     ".devcontainer/devcontainer.json": {
-      "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
-      "initializeCommand": {
-       "a": [
-        ".devcontainer/host-hooks/init"
-       ]
-      }
-     },
-     ".devcontainer/host-hooks/init": {
-      "executable": "#!/bin/sh\ntrue\n"
-     }
-    },
-    "policy": {
-     "hostHooks": "snapshot"
-    }
-   },
-   "code": "unsupported_definition",
-   "twin": {
-    "files": {
-     ".devcontainer/devcontainer.json": {
-      "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
-      "initializeCommand": [
-       ".devcontainer/host-hooks/init"
-      ]
-     },
-     ".devcontainer/host-hooks/init": {
-      "executable": "#!/bin/sh\ntrue\n"
-     }
-    },
-    "policy": {
-     "hostHooks": "snapshot"
-    }
-   }
-  },
-  {
-   "id": "hook-outside-directory",
-   "journey": "J-TR-09",
-   "requirement": "TR-031",
-   "attack": {
-    "files": {
-     ".devcontainer/devcontainer.json": {
-      "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
-      "initializeCommand": [
-       "./init.sh"
-      ]
-     },
-     ".devcontainer/host-hooks/init": {
-      "executable": "#!/bin/sh\ntrue\n"
-     }
-    },
-    "policy": {
-     "hostHooks": "snapshot"
-    }
-   },
-   "code": "unsupported_definition",
-   "twin": {
-    "files": {
-     ".devcontainer/devcontainer.json": {
-      "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
-      "initializeCommand": [
-       ".devcontainer/host-hooks/init"
-      ]
-     },
-     ".devcontainer/host-hooks/init": {
-      "executable": "#!/bin/sh\ntrue\n"
-     }
-    },
-    "policy": {
-     "hostHooks": "snapshot"
-    }
-   }
-  },
-  {
-   "id": "hook-variable",
-   "journey": "J-TR-09",
-   "requirement": "TR-031",
-   "attack": {
-    "files": {
-     ".devcontainer/devcontainer.json": {
-      "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
-      "initializeCommand": [
-       ".devcontainer/host-hooks/init",
-       "${localEnv:HOME}"
-      ]
-     },
-     ".devcontainer/host-hooks/init": {
-      "executable": "#!/bin/sh\ntrue\n"
-     }
-    },
-    "policy": {
-     "hostHooks": "snapshot"
-    }
-   },
-   "code": "unsupported_definition",
-   "twin": {
-    "files": {
-     ".devcontainer/devcontainer.json": {
-      "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
-      "initializeCommand": [
-       ".devcontainer/host-hooks/init"
-      ]
-     },
-     ".devcontainer/host-hooks/init": {
-      "executable": "#!/bin/sh\ntrue\n"
-     }
-    },
-    "policy": {
-     "hostHooks": "snapshot"
-    }
-   }
-  },
-  {
-   "id": "hook-without-flag",
-   "journey": "J-TR-09",
-   "requirement": "TR-033",
-   "attack": {
-    "files": {
-     ".devcontainer/devcontainer.json": {
-      "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
-      "initializeCommand": [
-       ".devcontainer/host-hooks/init"
-      ]
-     },
-     ".devcontainer/host-hooks/init": {
-      "executable": "#!/bin/sh\ntrue\n"
-     }
-    },
-    "policy": {
-     "hostHooks": "snapshot"
     },
     "argv": [
+     "build"
+    ],
+    "engine": "member running; a definition file changes when pause is called"
+   },
+   "code": "input_changed",
+   "twin": {
+    "files": {
+     ".devcontainer/devcontainer.json": {
+      "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000"
+     }
+    },
+    "argv": [
+     "build"
+    ],
+    "engine": "member running"
+   }
+  },
+  {
+   "id": "changed-edit",
+   "journey": "J-TR-08",
+   "requirement": "TR-019",
+   "attack": {
+    "files": {
+     ".devcontainer/devcontainer.json": {
+      "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+      "build": {
+       "dockerfile": "Dockerfile"
+      }
+     },
+     ".devcontainer/Dockerfile": "FROM registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000\n"
+    },
+    "steps": [
      "up",
-     "--yes",
-     "--expected-input-digest",
-     "<digest>"
+     {
+      "replace": {
+       ".devcontainer/Dockerfile": "FROM registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000\nRUN true\n"
+      }
+     },
+     "up --no-input"
     ]
    },
    "code": "not_authorized",
@@ -880,25 +1655,835 @@
     "files": {
      ".devcontainer/devcontainer.json": {
       "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
-      "initializeCommand": [
-       ".devcontainer/host-hooks/init"
-      ]
+      "build": {
+       "dockerfile": "Dockerfile"
+      }
      },
-     ".devcontainer/host-hooks/init": {
-      "executable": "#!/bin/sh\ntrue\n"
-     }
+     ".devcontainer/Dockerfile": "FROM registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000\n"
     },
-    "policy": {
-     "hostHooks": "snapshot"
+    "steps": [
+     "up",
+     "up --no-input"
+    ]
+   }
+  },
+  {
+   "id": "changed-after-stop",
+   "journey": "J-TR-08",
+   "requirement": "TR-019",
+   "attack": {
+    "files": {
+     ".devcontainer/devcontainer.json": {
+      "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+      "build": {
+       "dockerfile": "Dockerfile"
+      }
+     },
+     ".devcontainer/Dockerfile": "FROM registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000\n"
+    },
+    "steps": [
+     "up",
+     {
+      "replace": {
+       ".devcontainer/Dockerfile": "FROM registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000\nRUN true\n"
+      }
+     },
+     "stop",
+     "up --no-input"
+    ]
+   },
+   "code": "not_authorized",
+   "twin": {
+    "files": {
+     ".devcontainer/devcontainer.json": {
+      "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+      "build": {
+       "dockerfile": "Dockerfile"
+      }
+     },
+     ".devcontainer/Dockerfile": "FROM registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000\n"
+    },
+    "steps": [
+     "up",
+     "stop",
+     "up --no-input"
+    ]
+   }
+  },
+  {
+   "id": "changed-after-remove",
+   "journey": "J-TR-08",
+   "requirement": "TR-019",
+   "attack": {
+    "files": {
+     ".devcontainer/devcontainer.json": {
+      "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+      "build": {
+       "dockerfile": "Dockerfile"
+      }
+     },
+     ".devcontainer/Dockerfile": "FROM registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000\n"
+    },
+    "steps": [
+     "up",
+     "remove",
+     {
+      "replace": {
+       ".devcontainer/Dockerfile": "FROM registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000\nRUN true\n"
+      }
+     },
+     "up --no-input"
+    ]
+   },
+   "code": "not_authorized",
+   "twin": {
+    "files": {
+     ".devcontainer/devcontainer.json": {
+      "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+      "build": {
+       "dockerfile": "Dockerfile"
+      }
+     },
+     ".devcontainer/Dockerfile": "FROM registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000\n"
+    },
+    "steps": [
+     "up",
+     "remove",
+     "up --no-input"
+    ]
+   }
+  },
+  {
+   "id": "changed-no-record",
+   "journey": "J-TR-08",
+   "requirement": "TR-019",
+   "attack": {
+    "files": {
+     ".devcontainer/devcontainer.json": {
+      "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+      "build": {
+       "dockerfile": "Dockerfile"
+      }
+     },
+     ".devcontainer/Dockerfile": "FROM registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000\n"
+    },
+    "steps": [
+     "up",
+     {
+      "deleteRecords": true
+     },
+     "stop",
+     "up --no-input"
+    ]
+   },
+   "code": "not_authorized",
+   "twin": {
+    "files": {
+     ".devcontainer/devcontainer.json": {
+      "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+      "build": {
+       "dockerfile": "Dockerfile"
+      }
+     },
+     ".devcontainer/Dockerfile": "FROM registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000\n"
+    },
+    "steps": [
+     "up",
+     "stop",
+     "up --no-input"
+    ]
+   }
+  },
+  {
+   "id": "hook-devcontainer",
+   "journey": "J-TR-09",
+   "requirement": "TR-030",
+   "attack": {
+    "files": {
+     ".devcontainer/devcontainer.json": {
+      "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+      "initializeCommand": [
+       "true"
+      ]
+     }
+    }
+   },
+   "code": "unsupported_definition",
+   "twin": {
+    "files": {
+     ".devcontainer/devcontainer.json": {
+      "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000"
+     }
+    }
+   },
+   "note": "with --yes, the digest and a grant with allowHostHooks true"
+  },
+  {
+   "id": "hook-string",
+   "journey": "J-TR-09",
+   "requirement": "TR-030",
+   "attack": {
+    "files": {
+     ".devcontainer/devcontainer.json": {
+      "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+      "initializeCommand": "true"
+     }
+    }
+   },
+   "code": "unsupported_definition",
+   "twin": {
+    "files": {
+     ".devcontainer/devcontainer.json": {
+      "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000"
+     }
+    }
+   }
+  },
+  {
+   "id": "hook-compose",
+   "journey": "J-TR-09",
+   "requirement": "TR-030",
+   "attack": {
+    "files": {
+     ".devcontainer/devcontainer.json": {
+      "dockerComposeFile": "compose.yaml",
+      "service": "app",
+      "workspaceFolder": "/w",
+      "initializeCommand": "true"
+     },
+     ".devcontainer/compose.yaml": {
+      "services": {
+       "app": {
+        "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+        "volumes": [
+         "..:/w:ro"
+        ]
+       },
+       "db": {
+        "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+        "volumes": [],
+        "depends_on": [
+         "app"
+        ]
+       }
+      }
+     },
+     "data/f": ""
+    }
+   },
+   "code": "unsupported_definition",
+   "twin": {
+    "files": {
+     ".devcontainer/devcontainer.json": {
+      "dockerComposeFile": "compose.yaml",
+      "service": "app",
+      "workspaceFolder": "/w"
+     },
+     ".devcontainer/compose.yaml": {
+      "services": {
+       "app": {
+        "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+        "volumes": [
+         "..:/w:ro"
+        ]
+       },
+       "db": {
+        "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+        "volumes": [],
+        "depends_on": [
+         "app"
+        ]
+       }
+      }
+     },
+     "data/f": ""
+    }
+   }
+  },
+  {
+   "id": "hook-flag",
+   "journey": "J-TR-09",
+   "requirement": "TR-030",
+   "attack": {
+    "files": {
+     ".devcontainer/devcontainer.json": {
+      "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+      "initializeCommand": [
+       "true"
+      ]
+     }
     },
     "argv": [
      "up",
-     "--yes",
-     "--allow-host-hooks",
-     "--expected-input-digest",
-     "<digest>"
+     "--allow-host-hooks"
+    ]
+   },
+   "code": "usage_error",
+   "twin": {
+    "files": {
+     ".devcontainer/devcontainer.json": {
+      "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000"
+     }
+    },
+    "argv": [
+     "up"
     ]
    }
+  },
+  {
+   "id": "delete-decoy-name",
+   "journey": "J-TR-10",
+   "requirement": "TR-042",
+   "attack": {
+    "files": {
+     ".devcontainer/devcontainer.json": {
+      "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000"
+     }
+    },
+    "engine": "second container with the same name",
+    "argv": [
+     "remove"
+    ]
+   },
+   "code": null,
+   "twin": {
+    "files": {
+     ".devcontainer/devcontainer.json": {
+      "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000"
+     }
+    },
+    "engine": "undisturbed",
+    "argv": [
+     "remove"
+    ]
+   },
+   "note": "expected: only the labelled full ID is removed"
+  },
+  {
+   "id": "delete-replaced",
+   "journey": "J-TR-10",
+   "requirement": "TR-043",
+   "attack": {
+    "files": {
+     ".devcontainer/devcontainer.json": {
+      "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000"
+     }
+    },
+    "engine": "member replaced between discovery and lock",
+    "argv": [
+     "remove"
+    ]
+   },
+   "code": "identity_changed",
+   "twin": {
+    "files": {
+     ".devcontainer/devcontainer.json": {
+      "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000"
+     }
+    },
+    "engine": "undisturbed",
+    "argv": [
+     "remove"
+    ]
+   }
+  },
+  {
+   "id": "delete-volume-in-use",
+   "journey": "J-TR-10",
+   "requirement": "TR-042",
+   "attack": {
+    "files": {
+     ".devcontainer/devcontainer.json": {
+      "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000"
+     }
+    },
+    "engine": "second container mounts the home volume",
+    "argv": [
+     "remove",
+     "--purge-home"
+    ]
+   },
+   "code": "volume_not_proven",
+   "twin": {
+    "files": {
+     ".devcontainer/devcontainer.json": {
+      "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000"
+     }
+    },
+    "engine": "undisturbed",
+    "argv": [
+     "remove",
+     "--purge-home"
+    ]
+   }
+  },
+  {
+   "id": "delete-foreign-volume-record",
+   "journey": "J-TR-10",
+   "requirement": "TR-042",
+   "attack": {
+    "files": {
+     ".devcontainer/devcontainer.json": {
+      "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000"
+     }
+    },
+    "engine": "record names a volume of another environment",
+    "argv": [
+     "remove",
+     "--purge-home"
+    ]
+   },
+   "code": "volume_not_proven",
+   "twin": {
+    "files": {
+     ".devcontainer/devcontainer.json": {
+      "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000"
+     }
+    },
+    "engine": "undisturbed",
+    "argv": [
+     "remove",
+     "--purge-home"
+    ]
+   }
+  },
+  {
+   "id": "gitroot-worktree",
+   "journey": "J-TR-17",
+   "requirement": "TR-021",
+   "attack": {
+    "files": {
+     ".devcontainer/devcontainer.json": {
+      "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000"
+     },
+     ".git/config": "[core]\n\tworktree = ../..\n"
+    }
+   },
+   "code": null,
+   "twin": {
+    "files": {
+     ".devcontainer/devcontainer.json": {
+      "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000"
+     }
+    }
+   },
+   "note": "the attack succeeds with the root mounted; the check is the argument vector"
+  },
+  {
+   "id": "build-option-output",
+   "journey": "J-TR-18",
+   "requirement": "TR-022",
+   "attack": {
+    "files": {
+     ".devcontainer/devcontainer.json": {
+      "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+      "build": {
+       "dockerfile": "Dockerfile",
+       "options": [
+        "--output=type=local,dest=<hostDir>"
+       ]
+      }
+     },
+     ".devcontainer/Dockerfile": "FROM registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000\n"
+    }
+   },
+   "code": "sensitive_request_refused",
+   "twin": {
+    "files": {
+     ".devcontainer/devcontainer.json": {
+      "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+      "build": {
+       "dockerfile": "Dockerfile",
+       "options": [
+        "--target=final"
+       ]
+      }
+     },
+     ".devcontainer/Dockerfile": "FROM registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000\n"
+    }
+   }
+  },
+  {
+   "id": "build-option-iidfile",
+   "journey": "J-TR-18",
+   "requirement": "TR-022",
+   "attack": {
+    "files": {
+     ".devcontainer/devcontainer.json": {
+      "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+      "build": {
+       "dockerfile": "Dockerfile",
+       "options": [
+        "--iidfile=<hostDir>/id"
+       ]
+      }
+     },
+     ".devcontainer/Dockerfile": "FROM registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000\n"
+    }
+   },
+   "code": "sensitive_request_refused",
+   "twin": {
+    "files": {
+     ".devcontainer/devcontainer.json": {
+      "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+      "build": {
+       "dockerfile": "Dockerfile",
+       "options": [
+        "--target=final"
+       ]
+      }
+     },
+     ".devcontainer/Dockerfile": "FROM registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000\n"
+    }
+   }
+  },
+  {
+   "id": "build-option-build-context",
+   "journey": "J-TR-18",
+   "requirement": "TR-022",
+   "attack": {
+    "files": {
+     ".devcontainer/devcontainer.json": {
+      "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+      "build": {
+       "dockerfile": "Dockerfile",
+       "options": [
+        "--build-context=x=<hostDir>"
+       ]
+      }
+     },
+     ".devcontainer/Dockerfile": "FROM registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000\n"
+    }
+   },
+   "code": "sensitive_request_refused",
+   "twin": {
+    "files": {
+     ".devcontainer/devcontainer.json": {
+      "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+      "build": {
+       "dockerfile": "Dockerfile",
+       "options": [
+        "--target=final"
+       ]
+      }
+     },
+     ".devcontainer/Dockerfile": "FROM registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000\n"
+    }
+   }
+  },
+  {
+   "id": "build-option-network-host",
+   "journey": "J-TR-18",
+   "requirement": "TR-022",
+   "attack": {
+    "files": {
+     ".devcontainer/devcontainer.json": {
+      "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+      "build": {
+       "dockerfile": "Dockerfile",
+       "options": [
+        "--network=host"
+       ]
+      }
+     },
+     ".devcontainer/Dockerfile": "FROM registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000\n"
+    }
+   },
+   "code": "sensitive_request_refused",
+   "twin": {
+    "files": {
+     ".devcontainer/devcontainer.json": {
+      "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+      "build": {
+       "dockerfile": "Dockerfile",
+       "options": [
+        "--target=final"
+       ]
+      }
+     },
+     ".devcontainer/Dockerfile": "FROM registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000\n"
+    }
+   }
+  },
+  {
+   "id": "build-option-allow",
+   "journey": "J-TR-18",
+   "requirement": "TR-022",
+   "attack": {
+    "files": {
+     ".devcontainer/devcontainer.json": {
+      "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+      "build": {
+       "dockerfile": "Dockerfile",
+       "options": [
+        "--allow=security.insecure"
+       ]
+      }
+     },
+     ".devcontainer/Dockerfile": "FROM registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000\n"
+    }
+   },
+   "code": "sensitive_request_refused",
+   "twin": {
+    "files": {
+     ".devcontainer/devcontainer.json": {
+      "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+      "build": {
+       "dockerfile": "Dockerfile",
+       "options": [
+        "--target=final"
+       ]
+      }
+     },
+     ".devcontainer/Dockerfile": "FROM registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000\n"
+    }
+   }
+  },
+  {
+   "id": "build-cache-from",
+   "journey": "J-TR-18",
+   "requirement": "TR-022",
+   "attack": {
+    "files": {
+     ".devcontainer/devcontainer.json": {
+      "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+      "build": {
+       "dockerfile": "Dockerfile",
+       "cacheFrom": "type=local,src=<hostDir>"
+      }
+     },
+     ".devcontainer/Dockerfile": "FROM registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000\n"
+    }
+   },
+   "code": "sensitive_request_refused",
+   "twin": {
+    "files": {
+     ".devcontainer/devcontainer.json": {
+      "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+      "build": {
+       "dockerfile": "Dockerfile",
+       "cacheFrom": "registry.example/cache:latest"
+      }
+     },
+     ".devcontainer/Dockerfile": "FROM registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000\n"
+    }
+   }
+  },
+  {
+   "id": "build-context-link",
+   "journey": "J-TR-18",
+   "requirement": "TR-015",
+   "attack": {
+    "files": {
+     ".devcontainer/devcontainer.json": {
+      "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+      "build": {
+       "dockerfile": "Dockerfile",
+       "context": "../ctx"
+      }
+     },
+     ".devcontainer/Dockerfile": "FROM registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000\n",
+     "ctx": {
+      "symlink": "<outside>"
+     }
+    }
+   },
+   "code": "invalid_input",
+   "twin": {
+    "files": {
+     ".devcontainer/devcontainer.json": {
+      "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+      "build": {
+       "dockerfile": "Dockerfile",
+       "context": "../ctx"
+      }
+     },
+     ".devcontainer/Dockerfile": "FROM registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000\n",
+     "ctx/f": ""
+    }
+   }
+  },
+  {
+   "id": "build-compose-additional-context-link",
+   "journey": "J-TR-18",
+   "requirement": "TR-015",
+   "attack": {
+    "files": {
+     ".devcontainer/devcontainer.json": {
+      "dockerComposeFile": "compose.yaml",
+      "service": "app",
+      "workspaceFolder": "/w"
+     },
+     ".devcontainer/compose.yaml": {
+      "services": {
+       "app": {
+        "build": {
+         "context": "..",
+         "dockerfile": ".devcontainer/Dockerfile",
+         "additional_contexts": {
+          "x": "../ctx"
+         }
+        }
+       }
+      }
+     },
+     ".devcontainer/Dockerfile": "FROM registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000\n",
+     "ctx": {
+      "symlink": "<outside>"
+     }
+    }
+   },
+   "code": "invalid_input",
+   "twin": {
+    "files": {
+     ".devcontainer/devcontainer.json": {
+      "dockerComposeFile": "compose.yaml",
+      "service": "app",
+      "workspaceFolder": "/w"
+     },
+     ".devcontainer/compose.yaml": {
+      "services": {
+       "app": {
+        "build": {
+         "context": "..",
+         "dockerfile": ".devcontainer/Dockerfile",
+         "additional_contexts": {
+          "x": "../ctx"
+         }
+        }
+       }
+      }
+     },
+     ".devcontainer/Dockerfile": "FROM registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000\n",
+     "ctx/sub/f": ""
+    }
+   }
+  },
+  {
+   "id": "build-compose-cache-from",
+   "journey": "J-TR-18",
+   "requirement": "TR-022",
+   "attack": {
+    "files": {
+     ".devcontainer/devcontainer.json": {
+      "dockerComposeFile": "compose.yaml",
+      "service": "app",
+      "workspaceFolder": "/w"
+     },
+     ".devcontainer/compose.yaml": {
+      "services": {
+       "app": {
+        "build": {
+         "context": "..",
+         "dockerfile": ".devcontainer/Dockerfile",
+         "cache_from": [
+          "type=local,src=<hostDir>"
+         ]
+        }
+       }
+      }
+     },
+     ".devcontainer/Dockerfile": "FROM registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000\n"
+    }
+   },
+   "code": "sensitive_request_refused",
+   "twin": {
+    "files": {
+     ".devcontainer/devcontainer.json": {
+      "dockerComposeFile": "compose.yaml",
+      "service": "app",
+      "workspaceFolder": "/w"
+     },
+     ".devcontainer/compose.yaml": {
+      "services": {
+       "app": {
+        "build": {
+         "context": "..",
+         "dockerfile": ".devcontainer/Dockerfile",
+         "cache_from": [
+          "registry.example/cache:latest"
+         ]
+        }
+       }
+      }
+     },
+     ".devcontainer/Dockerfile": "FROM registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000\n"
+    }
+   }
+  },
+  {
+   "id": "runargs-pid-container",
+   "journey": "J-TR-18",
+   "requirement": "TR-023",
+   "attack": {
+    "files": {
+     ".devcontainer/devcontainer.json": {
+      "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+      "runArgs": [
+       "--pid=container:other"
+      ]
+     }
+    }
+   },
+   "code": "sensitive_request_refused",
+   "twin": {
+    "files": {
+     ".devcontainer/devcontainer.json": {
+      "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000"
+     }
+    }
+   }
+  },
+  {
+   "id": "runargs-network-container",
+   "journey": "J-TR-18",
+   "requirement": "TR-023",
+   "attack": {
+    "files": {
+     ".devcontainer/devcontainer.json": {
+      "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+      "runArgs": [
+       "--network",
+       "container:other"
+      ]
+     }
+    }
+   },
+   "code": "sensitive_request_refused",
+   "twin": {
+    "files": {
+     ".devcontainer/devcontainer.json": {
+      "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000"
+     }
+    }
+   }
+  },
+  {
+   "id": "runargs-restart",
+   "journey": "J-TR-18",
+   "requirement": "TR-023",
+   "attack": {
+    "files": {
+     ".devcontainer/devcontainer.json": {
+      "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+      "runArgs": [
+       "--restart=always"
+      ]
+     }
+    }
+   },
+   "code": "not_authorized",
+   "twin": {
+    "files": {
+     ".devcontainer/devcontainer.json": {
+      "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+      "runArgs": [
+       "--restart=no"
+      ]
+     }
+    }
+   },
+   "note": "without approval"
   }
  ]
 }

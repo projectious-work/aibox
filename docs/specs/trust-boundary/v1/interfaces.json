@@ -1,7 +1,7 @@
 {
   "catalogVersion": "aibox.trust-boundary/v1",
   "status": "draft",
-  "precedence": "This file prevails over requirements.md, journeys.md and fixtures. It states only additions and changes; everything else is as in environment-lifecycle@v2, operator-interface@v5 and harness-state@v2.",
+  "precedence": "This file prevails over requirements.md, journeys.md and fixtures. It states only additions and changes; everything else is as in environment-lifecycle@v2, credential-transfer@v2, operator-interface@v5 and harness-state@v2.",
   "claims": {
     "holds": "A process in a workspace that aibox built and started from a definition it accepted gets no host lifecycle authority and no host credential through aibox, and cannot widen the operator policy.",
     "conditions": [
@@ -12,95 +12,122 @@
     "notClaimed": [
       "control over docker, devcontainer or an editor that a human starts directly",
       "protection from a process of the same operating system user on the host",
-      "protection when the engine restarts a container without aibox",
+      "protection when the engine restarts or starts a container without aibox",
       "protection from a kernel or engine escape",
-      "review of what a base image, Feature or approved hook does beyond the checked members",
-      "that the context local limits a process that runs on the host"
+      "review of what a base image or Feature does beyond the checked members",
+      "that the context local limits a process that runs on the host",
+      "that two services of one Compose environment cannot affect each other while they start",
+      "filtering of what a container prints to a terminal during attach"
     ]
   },
   "existing": {
-    "TR-003": ["the container has no engine: credential-transfer@v2 CT-033", "internal/lifecycle/policy.go:166 LoadPolicy"],
+    "TR-003": ["credential-transfer@v2 CT-033", "internal/lifecycle/policy.go:166"],
     "TR-004": ["internal/lifecycle/policy.go:166", "internal/lifecycle/policy.go:400", "internal/lifecycle/approval.go:31", "internal/lifecycle/approval.go:136"],
     "TR-005": ["harness-state@v2 HS-083", "credential-transfer@v2 CT-033, CT-034"],
-    "TR-020": ["internal/lifecycle/definition.go:315 and :321", "internal/credentialdelivery/classify.go:596"],
+    "TR-020": ["internal/lifecycle/definition.go:315", "internal/credentialdelivery/classify.go:596"],
+    "TR-030": ["internal/lifecycle/definition.go:328", "internal/lifecycle/policy.go:59"],
     "TR-040": ["internal/lifecycle/service.go:351", "internal/lifecycle/mutation.go:150"],
     "TR-041": ["internal/lifecycle/approval.go:136", "no code path writes the policy file"],
-    "TR-042": ["internal/lifecycle/ops_stop_remove.go:124 and :142", "internal/lifecycle/purge.go:144", "internal/lifecycle/runtime.go (delegation.runtime argv)"],
+    "TR-042": ["internal/lifecycle/ops_stop_remove.go:124", "internal/lifecycle/purge.go:144", "internal/lifecycle/runtime.go:375"],
     "TR-043": ["internal/lifecycle/identity.go:542", "internal/lifecycle/purge.go:94", "internal/lifecycle/mutation.go:175"],
-    "TR-050": ["internal/redact/redact.go:79", "internal/logread/logread.go:81", "internal/lifecycle/effects.go:47"]
+    "TR-050": ["internal/logread/logread.go:81", "internal/lifecycle/effects.go:47"]
   },
-  "cli": {
-    "newFlags": [
-      { "flag": "--allow-host-hooks", "commands": ["build", "up", "rebuild"], "takesValue": false, "rule": "needs --yes or a terminal confirmation; without a hook in the definition it has no effect; where hostHooks is deny the refusal of TR-030 applies" }
-    ]
-  },
+  "cli": { "newFlags": [], "newCommands": [] },
   "mcp": { "newTools": [], "newInputMembers": [] },
-  "policy": {
-    "schema": "schemas/operator-policy-additions.schema.json",
-    "schemaVersion": "aibox.operator-policy/v1",
-    "newMembers": { "hostHooks": { "values": ["deny", "snapshot"], "default": "deny" } },
-    "compatibility": "An older binary rejects a policy that holds the member, so it fails closed."
+  "policy": { "newMembers": [] },
+  "delegation": {
+    "argv": {
+      "up": ["<devcontainer>", "up", "--workspace-folder", "<root>", "--config", "<config>", "--docker-path", "<runtime>", "[--docker-compose-path <compose>]", "--mount-workspace-git-root", "false", "[--build-no-cache]", "[--frozen-lockfile]"],
+      "exec": ["<devcontainer>", "exec", "--workspace-folder", "<root>", "--config", "<config>", "--docker-path", "<runtime>", "[--docker-compose-path <compose>]", "--mount-workspace-git-root", "false", "--container-id", "<id>", "bash"],
+      "build": "unchanged; the command has no such option (fact F-5)"
+    },
+    "runtimeArgvAdded": [["<runtime>", "pause", "<full ID>"], ["<runtime>", "unpause", "<full ID>"], ["<runtime>", "ps", "--no-trunc", "--format", "{{.ID}}"]],
+    "inspectMembersAdded": ["HostConfig.Privileged, PidMode, IpcMode, UTSMode, UsernsMode, NetworkMode, CapAdd, SecurityOpt, Devices, DeviceRequests, DeviceCgroupRules, VolumesFrom", "Mounts[].RW", "State.Paused", "image Config.Labels"]
   },
-  "protectedPaths": [
-    "the directory of the loaded policy file and of the default policy path",
-    "the operation record and lock directories",
-    "the log file directory of the resolved settings and the system and user settings directories",
-    "the hook snapshot root",
-    "every executable that the policy names and the running aibox executable",
-    "the directory of the engine endpoint socket"
-  ],
-  "protectedPathRule": "Compare resolved paths of existing components. A source S is refused if S equals a protected path P, lies inside P, or contains P. An absent protected path is compared by its resolved existing prefix.",
+  "buildOptions": {
+    "allowed": ["--secret", "--ssh", "--build-arg", "--target", "--progress", "--pull", "--no-cache"],
+    "rule": "Tokenized as credential-transfer@v2 tokenizes build.options, with --target and --progress value-taking. Every other element or flag is refused. --secret and --ssh keep their approval.",
+    "cacheFrom": "accepted only as an image reference: no '=' and no ',' in the value and no leading '-'"
+  },
   "metadata": {
     "label": "devcontainer.metadata",
     "form": "a JSON object or a JSON array of objects",
-    "membersRead": ["mounts", "privileged", "capAdd", "securityOpt", "containerEnv", "remoteEnv"],
-    "classifier": "credential-transfer@v2 inspection.credentialDelivery, unchanged",
-    "approval": "an entry that LC-074 refuses is refused; another sensitive entry needs the confirmation or grant of the request that runs the operation, bound to inputDigest"
+    "membersRead": ["mounts", "privileged", "capAdd", "securityOpt"],
+    "classifier": "the rules of credential-transfer for the same member of devcontainer.json; a named volume keeps its class",
+    "approval": "none: a sensitive entry is accepted only where the definition's own classification holds it with the same kind, target and source; a user who wants one writes it into the definition"
   },
-  "forbiddenRuntime": ["HostConfig.Privileged true", "PidMode, IpcMode, UTSMode, UsernsMode or NetworkMode host", "a non-empty CapAdd, SecurityOpt or Devices that the approved classification does not hold", "a mount whose source is a runtime socket, a broad source or a protected path"],
-  "hooks": {
-    "directory": ".devcontainer/host-hooks",
-    "form": "a JSON array of strings; element 0 is .devcontainer/host-hooks/<name> with <name> matching ^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$ and naming an executable regular file; the other elements hold no ${, at most 32 elements of 1024 bytes",
-    "snapshotRoot": "${XDG_STATE_HOME:-$HOME/.local/state}/aibox/hook-snapshots/<sha256 of the sorted name and file digests>",
-    "modes": { "directory": "0500", "program": "0500", "otherFile": "0400" },
-    "overrideConfig": "a copy of the classified configuration bytes, held in the operator state directory, with only initializeCommand element 0 replaced by the absolute snapshot path; passed as --override-config together with --config, to build and up only",
-    "environment": "environment.child of environment-lifecycle@v2"
-  },
-  "limits": {
-    "inputSet": { "files": 512, "fileBytes": 33554432, "totalBytes": 134217728 },
-    "hooks": { "files": 64, "totalBytes": 4194304 },
-    "secretLineBytes": 8
-  },
-  "failures": [
-    { "when": "refused kind from any origin, or a protected path", "code": "sensitive_request_refused", "exit": 3 },
-    { "when": "host hook not permitted or not in the accepted form", "code": "unsupported_definition", "exit": 4 },
-    { "when": "link, absent bind source, escape, link in a Feature or hook directory, over a limit", "code": "invalid_input", "exit": 2 },
-    { "when": "missing approval or confirmation", "code": "not_authorized", "exit": 3 },
-    { "when": "running writer, or running member at build", "code": "unsupported_state", "exit": 2 },
-    { "when": "image or label unreadable or unparsable after build", "code": "postcondition_failed", "exit": 5 },
-    { "when": "snapshot store or container list unavailable", "code": "operation_record_unavailable or child_failed", "exit": 5 }
+  "expectedMounts": [
+    "the workspace mount: source is the resolved root, or the source of an accepted workspaceMount",
+    "every bind source that the accepted classification holds (definition, runArgs, Compose, metadata), resolved",
+    "volume mounts whose volume driver is local without options, and tmpfs mounts"
   ],
-  "resultChanges": "No new result member. evidence may hold hook-snapshot:sha256:<64 hex>. The warning features_not_inspected is kept for inspect and is no longer the only control for build and up.",
+  "forbiddenRuntime": [
+    "Privileged true",
+    "PidMode, IpcMode, UTSMode, UsernsMode or NetworkMode host, or container:<id> where <id> is not a member",
+    "a non-empty CapAdd, SecurityOpt, DeviceCgroupRules or VolumesFrom",
+    "Devices or DeviceRequests without an approved entry or, for a GPU request, without hostRequirements.gpu in the definition"
+  ],
+  "protectedPaths": {
+    "files": ["the loaded operator policy file", "every executable that the policy names, its script interpreter and the running aibox executable", "the socket file of the selected engine endpoint where it is a unix socket"],
+    "directories": ["the directory of the default policy path", "the directory of the launcher executables.devcontainer", "the operation record and lock directories", "the log file directory of the resolved settings", "the system and user settings directories"]
+  },
+  "protectedPathRule": "Compare resolved paths; an absent path by its resolved existing prefix. A source S is refused if S equals a protected file or directory, contains one, or lies inside a protected directory. A neighbour of a protected file is not refused.",
+  "record": {
+    "schemaOwner": "environment-lifecycle",
+    "newMembers": {
+      "inputFiles": "array of {path, sha256|null}: per input file; null for env files and every other file that may hold a secret (chapter 18)",
+      "delegatedCall": "boolean: a delegated build or up ran",
+      "pausedContainers": "array of full container IDs"
+    }
+  },
+  "changedFiles": "The confirmation summary lists the paths whose digest differs from the compared record, added and removed paths, and, where the input digest differs and no listed digest does, the files recorded with null as 'may have changed'. Without a compared record it says that no earlier run is recorded.",
+  "textRules": "In log entries and child text: escape sequences are dropped; C0, C1 and DEL are replaced by a space; category Cf is removed. In names and paths shown in a summary or message each Cc or Cf character is written as \\u{XXXX}.",
+  "limits": { "inputSet": { "files": 512, "fileBytes": 33554432, "totalBytes": 134217728 }, "secretLineBytes": 8 },
+  "failures": [
+    { "when": "refused kind from any origin, a protected path, a refused build member, or a bind mount of a stopped member outside expectedMounts, before a delegated call or start", "code": "sensitive_request_refused", "outcome": "refused", "exit": 3 },
+    { "when": "a host hook", "code": "unsupported_definition", "outcome": "refused", "exit": 4 },
+    { "when": "link, absent path, escape, link or special file in a local Feature, over a limit", "code": "invalid_input", "outcome": "failed", "exit": 2 },
+    { "when": "missing confirmation", "code": "not_authorized", "outcome": "refused", "exit": 3 },
+    { "when": "pause not possible, foreign writer, container list unreadable", "code": "unsupported_state", "outcome": "refused", "exit": 2 },
+    { "when": "input differs after the pause and no effect has happened", "code": "input_changed", "outcome": "refused", "exit": 2 },
+    { "when": "any refusal or difference after a delegated build or a removal (new metadata entry, unreadable label, changed input), a forbidden runtime property, a container that cannot be unpaused", "code": "postcondition_failed", "outcome": "partial", "exit": 5 },
+    { "when": "a stale paused container that cannot be unpaused", "code": "recovery_required", "outcome": "refused", "exit": 6 }
+  ],
+  "resultChanges": "No new result member, warning or error code. completedEffects and unknownEffects keep their action list: pause and unpause are not effects in results.",
+  "facts": {
+    "source": "@devcontainers/cli 0.89.0, tools/vendor/devcontainer-cli-0.89.0.tgz, SHA-256 49c7d71d40058f89e1fd8b019a193ed4215b7fc773c0f6273f7032a46cd33f4b, file package/dist/spec-node/devContainersSpecCLI.js (function names as minified there)",
+    "items": [
+      { "id": "F-1", "premise": "P-1", "text": "The metadata applied to a new container is the base image's devcontainer.metadata label, each Feature's metadata and the configuration (Kt); the members include mounts, privileged, capAdd and securityOpt. The same list is written into the built image's label (cp). A label that is not a JSON object or array is ignored by the CLI (Oj). Read for the image and Dockerfile paths; the Compose path was read only in part." },
+      { "id": "F-2", "premise": "P-2", "text": "up without an existing container builds again (Sp, IW) and takes the metadata by the same function. With build-no-cache it also passes --pull, so image content behind a moving tag can differ from the preflight build." },
+      { "id": "F-3", "premise": "P-3", "text": "initializeCommand is taken from the configuration only and has one call site (PG), on the path of up and set-up (qG). exec does not reach it." },
+      { "id": "F-4", "premise": "P-4", "text": "up accepts --override-config and reads the document from the override while relative paths keep following --config (ki). build defines no such option and the parser is strict, so it would refuse it. Used by no requirement; it bears on open question Q3." },
+      { "id": "F-5", "text": "--mount-workspace-git-root defaults to true on up and exec; then the CLI runs git rev-parse --show-cdup in the workspace folder and uses the result (mW, GG, YG). build fixes it to false (f9)." }
+    ],
+    "unverified": [
+      { "id": "F-6", "text": "Whether devcontainer up of a Compose environment completes while a sidecar is paused. It depends on Docker Compose, not on the CLI. If it does not, the operation fails and the sidecar is unpaused (TR-018); J-TR-12 records the result." }
+    ]
+  },
   "testSeams": {
     "tag": "trtest",
     "names": { "AIBOX_TEST_TR_SWAP_AFTER_READ": "file of replacements applied to the project after the inputs were read", "AIBOX_TEST_TR_BEFORE_WRITE": "aibox-harness: file of changes applied after the read and before the rename" },
     "release": "without the tag every AIBOX_TEST_TR_ variable is refused"
   },
-  "premises": [
-    { "id": "P-1", "text": "the label of the image that build reports holds the metadata of the base image and of every Feature, and up applies no other metadata" },
-    { "id": "P-2", "text": "up after build, with the same inputs, creates the container from that image or one with the same label" },
-    { "id": "P-3", "text": "devcontainer exec runs no host command of the configuration" },
-    { "id": "P-4", "text": "with --override-config the CLI runs only the override's initializeCommand and resolves relative paths as without it" }
-  ],
-  "premiseRule": "P-1 to P-3 false: the version cannot be implemented as written and needs a change before freeze. P-4 false: TR-034 applies.",
   "docs": {
     "securityFile": "SECURITY.md",
     "securityPage": "docs-site/content/docs/security.md",
     "changedPages": ["docs-site/content/docs/guides/authority.md", "docs-site/content/docs/architecture/risks.md", "docs-site/content/docs/lifecycle"],
-    "securityPageSections": ["Actors and authority", "What aibox claims", "What aibox does not claim", "Controls", "Host hooks", "Report a vulnerability"]
+    "securityPageSections": ["Actors and authority", "What aibox claims", "What aibox does not claim", "Controls", "What this costs", "Report a vulnerability"],
+    "costs": [
+      "running members are paused while aibox builds or starts",
+      "Git does not work in a project that is a subfolder of a repository unless that repository is the project root",
+      "another running container that mounts a parent of the project blocks build and up",
+      "Features and images that add capabilities or sensitive mounts are refused unless the definition states the mount itself",
+      "a changed definition is confirmed before it runs"
+    ]
   },
   "supersedes": [
-    { "specification": "environment-lifecycle@v2", "statements": ["LC-011 (--override-config for an accepted hook)", "LC-070 and inputSet.files", "LC-072", "LC-075", "LC-076 (not_inspected)", "LC-082", "LC-131", "LC-132", "LC-142", "LC-143", "policy schema", "D31"], "by": "environment-lifecycle@v3" },
-    { "specification": "operator-interface@v5", "statements": ["OI-035", "OI-040", "OI-041", "cli grammar"], "by": "operator-interface@v6" }
+    { "specification": "environment-lifecycle@v2", "by": "environment-lifecycle@v3", "statements": ["LC-011", "LC-031", "LC-070", "LC-072", "LC-076", "LC-082", "LC-104", "LC-120", "LC-132", "LC-142", "LC-143", "LC-164", "LC-203", "LC-335", "operation-record schema"] },
+    { "specification": "credential-transfer@v2", "by": "credential-transfer@v3", "statements": ["inspection.credentialDelivery build.options, runArgs"] },
+    { "specification": "operator-interface@v5", "by": "operator-interface@v6", "statements": ["readLogs.entry.controlCharacters", "OI-035 (wording)"] }
   ]
 }

@@ -1,5 +1,5 @@
-# Draft for roadmap phase V1-21. Not reviewed and not approved. The open questions are in overview.md;
-# the text applies the recommended option of each until it is answered.
+# Draft for roadmap phase V1-21. One independent review round done (not ready), not approved.
+# One question (Q3 in overview.md) is open for the owner; the text applies option B until it is answered.
 slug = "trust-boundary"
 kind = "feature"
 version = 1
