@@ -242,7 +242,7 @@ def t4():
     check("T4", "servers written by hand stay", where(p, "a1") == {"cursor"} and where(p, "own") == EVERY and p.json(".claude/settings.local.json").get("mine") == 1, info=where(p, "own"))
     p.write(p.toml.replace('args = ["b1"]\n', 'args = ["b1"]\nenabled = false\n')); r = p.apply()
     check("T4", "a server that is disabled later disappears", r.returncode == 0 and not where(p, "b1") and where(p, "own") == EVERY, info=where(p, "b1"))
-    p.write(p.toml.replace("enabled = false\n", "enabled = true\n", 1) if 'args = ["b1"]\nenabled = false' in p.toml else p.toml); r = p.apply()
+    back = re.sub(r'(?ms)(^name = "b1"\n(?:(?!^\[).)*?^enabled\s*=\s*)false$', r"\1true", p.toml, count=1); p.write(back); r = p.apply()
     check("T4", "and comes back when it is enabled again", r.returncode == 0 and where(p, "b1") == EVERY and where(p, "a1") == {"cursor"}, info=where(p, "b1"))
     p.write(re.sub(r'(?m)^\[\[ai\.mcp\.servers\]\]\n(?:[a-z_]+\s*=.*\n)*', "", p.toml)); r = p.apply()
     check("T4", "removing the last servers leaves only the own ones", r.returncode == 0 and not where(p, "a1") and not where(p, "b1") and where(p, "own") == EVERY, info=(where(p, "a1"), where(p, "b1"), where(p, "own")))

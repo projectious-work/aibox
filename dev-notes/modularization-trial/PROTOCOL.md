@@ -89,12 +89,26 @@ Pilot log (before the cut):
 | 2 | T1, first version: report all invalid values in one run | 9 of 9, guards 7 of 7 | 5.03 million / 358 thousand / 44 thousand | Too easy. Replaced by the T1 above. |
 | 3 | T3, first version: choose the harnesses that get attention hooks | 14 of 14, guard 1 of 1 | 1.92 million / 110 thousand / 25 thousand | Too easy. Replaced by the T3 above. |
 | 4 | T4, second version: removed MCP servers stay in the harness files | 12 of 12, guards 3 of 3 | 2.31 million / 150 thousand / 24 thousand | Too easy. Replaced by the T4 above. |
-| 6 | T1, second version: report unknown settings | 20 of 20, no guards | 8.34 million / 1.06 million / 51 thousand | Passed at the first attempt as well. The consequence for all tasks is decided after pilots 5 and 7. |
+| 5 | T3, second version: keep the comments of the user | 17 of 18, guard 1 of 1 | 19.07 million / 1.77 million / 91 thousand | Kept. The miss is a real defect: a second `apply` removes one blank line. |
+| 6 | T1, second version: report unknown settings | 20 of 20, no guards | 8.34 million / 1.06 million / 51 thousand | Passed at the first attempt. Kept, see below. |
+| 7 | T4, third version: `harnesses` and `enabled` for an extra MCP server | 18 of 18, guards 2 of 2 | 14.73 million / 1.81 million / 51 thousand | Passed at the first attempt. Kept, see below. |
 
-Pilots 5 (T3) and 7 (T4) are still running. A first start of pilot 5 was stopped after
+**Decision after the pilots (2026-12-22, before the cut):** the approved pilots are used
+up. T1 and T4 passed at the first attempt and would have to become harder by the rule
+above; they stay, because a third round needs more pilots. Sonnet 5.6 solves such tasks
+almost completely on the *before* code, so the share of hidden checks can hardly show an
+improvement. The trial then decides by tokens and by broken existing tests. The decision
+rule below stays as it is.
+
+**Correction of a hidden check:** pilot 7 first scored 17 of 18. The check "and comes back
+when it is enabled again" changed the first `enabled = false` of the file, which belongs to
+another section. It now changes that of the server. Base commit after the correction: 0 of 18,
+guards 2 of 2.
+
+A first start of pilot 5 was stopped after
 about a minute, because its copy was not complete; it does not count as a run.
 
-In pilot 6, 18 end-to-end tests ran out of time on the loaded machine. v0 tests that
+In pilots 5, 6 and 7, 15, 18 and 3 end-to-end tests ran out of time or were not finished on the loaded machine. v0 tests that
 run out of time leave recorded tmux sessions behind, which slow the machine further.
 Before the measured runs: end such leftovers between runs, run fewer agents at once,
 and repeat tests that ran out of time on a quiet machine before they count as broken.
