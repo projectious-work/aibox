@@ -1,4 +1,4 @@
-"""Read-only access to the frozen contract docs/specs/credential-transfer/v2/ and, where
+"""Read-only access to the frozen contract docs/specs/credential-transfer/v3/ and, where
 it builds on it, docs/specs/settings-and-logging/v1/ and docs/specs/native-starters/v1/.
 
 Every identifier, value, pattern and path the journeys use comes from here, so a
@@ -14,13 +14,13 @@ from pathlib import Path
 
 SUITE = Path(__file__).resolve().parent.parent
 REPO = SUITE.parent.parent.parent
-SPEC_ID = "credential-transfer@v2"
+SPEC_ID = "credential-transfer@v3"
 
 
 class Contract:
     def __init__(self, repo: Path = REPO):
         self.repo = repo
-        self.spec = repo / "docs" / "specs" / "credential-transfer" / "v2"
+        self.spec = repo / "docs" / "specs" / "credential-transfer" / "v3"
         self.sl = repo / "docs" / "specs" / "settings-and-logging" / "v1"
         self.ns = repo / "docs" / "specs" / "native-starters" / "v1"
         self.hs = repo / "docs" / "specs" / "harness-state" / "v1"
@@ -43,8 +43,9 @@ class Contract:
 
     @cached_property
     def result_schema(self) -> dict:
-        # D17 of harness-state@v2 (same supersession as D11): its result schema is in force for inspect.
-        return json.loads((self.hs / "schemas" / "operation-result.schema.json").read_text())
+        # operator-interface@v6 (same supersession as D17): its result schema is in force for inspect.
+        return json.loads((self.repo / "docs" / "specs" / "operator-interface" / "v6" / "schemas"
+                           / "inspect-result.schema.json").read_text())
 
     @cached_property
     def delivery_schema(self) -> dict:
