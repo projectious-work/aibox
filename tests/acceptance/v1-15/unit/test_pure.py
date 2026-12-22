@@ -1,6 +1,8 @@
 """Pure-function tests and the command-line behaviour of the runner without a product."""
+import shutil
 import subprocess
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -12,6 +14,7 @@ from pk15 import canary, schema  # noqa: E402
 from pk15.core import norm, strip_jsonc  # noqa: E402
 from pk15.j_docs import html_has_anchor, row_matches  # noqa: E402
 from pk15.j_fixtures import retired_ids  # noqa: E402
+from pk15.j_independence import code_hits, migration_hits  # noqa: E402
 
 
 class Schema(unittest.TestCase):
@@ -35,6 +38,52 @@ class Schema(unittest.TestCase):
 
     def test_const(self):
         self.assertTrue(schema.validate({"x": 2}, {"type": "object", "properties": {"x": {"const": 0}}}))
+
+
+class Independence(unittest.TestCase):
+    """J-PK-02 (a), (e) and (f) of processkit-integration@v2: exception (4) of PK-150 and its negative controls."""
+
+    NAMED = "internal/migrate/plan.go"
+    GOOD = ('package migrate\n\nimport "regexp"\n\nvar processkitRefRE = regexp.MustCompile(`^x$`)\n\n'
+            'func f() { rep("processkit_recommendation", "processkit") }\n')
+    V0 = '{"source": "https://example.com/processkit.git", "version": "v0.19.0"}\n'
+
+    def tree(self, extra):
+        root = Path(tempfile.mkdtemp(prefix="v115-ind-"))
+        self.addCleanup(shutil.rmtree, root, ignore_errors=True)
+        files = {self.NAMED: self.GOOD, "internal/migrate/plan_test.go": self.V0, "internal/migrate/testdata/p.json": self.V0, **extra}
+        for rel, text in files.items():
+            (root / rel).parent.mkdir(parents=True, exist_ok=True)
+            (root / rel).write_text(text)
+        return root
+
+    def test_reading_and_reporting_passes(self):
+        root = self.tree({})
+        self.assertEqual(code_hits(root), [])
+        self.assertEqual(migration_hits(root), [])
+
+    def test_name_outside_the_exception_fails(self):
+        for rel in ("internal/doctor/x.go", "cmd/aibox/migratecmd.go", "internal/migrate/install.go", "internal/migrate/data/extra.json",
+                    "internal/doctor/x_test.go", "internal/other/testdata/p.json", "features/src/processkit/install.sh"):
+            with self.subTest(rel):
+                self.assertTrue(code_hits(self.tree({rel: "// processkit\n"})))
+
+    def test_installer_like_code_in_the_migration_fails(self):
+        controls = {
+            "url": 'const s = "https://example.com/org/processkit.git"\n',
+            "reference": 'const r = "ghcr.io/example/processkit/processkit:1"\n',
+            "archive": 'const a = "processkit-v1.tar.gz"\n',
+            "version": "// processkit@0.28.8\n",
+            "constant": 'const processkitVersion = "v0.28.8"\n',
+            "digest": "// processkit " + "0" * 64 + "\n",
+        }
+        for kind, line in controls.items():
+            with self.subTest(kind):
+                self.assertIn(f"{self.NAMED}: {kind}", migration_hits(self.tree({self.NAMED: self.GOOD + line})))
+        for package in ("net/http", "os/exec"):
+            with self.subTest(package):
+                text = self.GOOD.replace('import "regexp"', f'import (\n\t"{package}"\n\t"regexp"\n)')
+                self.assertIn(f"{self.NAMED}: import", migration_hits(self.tree({self.NAMED: text})))
 
 
 class Text(unittest.TestCase):
