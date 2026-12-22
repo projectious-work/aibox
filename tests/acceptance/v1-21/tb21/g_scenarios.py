@@ -23,6 +23,15 @@ def golden_home():
     return re.search(r"aibox-home-[0-9a-v]{52}", text).group(0)
 
 
+def differences(got, want, path=""):
+    """The paths at which two documents differ, with both values."""
+    if got == want:
+        return []
+    if isinstance(got, dict) and isinstance(want, dict):
+        return [d for k in sorted(set(got) | set(want)) for d in differences(got.get(k), want.get(k), path + "." + k)]
+    return ["%s: got %s, want %s" % (path, json.dumps(got)[:80], json.dumps(want)[:80])]
+
+
 def scenario(sid):
     return S.load(S.FIX / "scenarios" / (sid + ".json"))
 
@@ -74,6 +83,7 @@ class Run:
         sc, cfg = self.sub(self.sc), self.w.cfg
         cfg["containers"] = sc["containers"]
         cfg["images"] = sc["images"]
+        cfg["noWorkspaceBind"] = True
         cfg["volumes"] = sc.get("volumes", [])
         cfg["behaviour"] = {k: v for k, v in sc["devcontainer"].items() if k in ("build", "up", "exec")}
         cfg["devcontainerVersion"] = sc["devcontainer"]["version"]
@@ -194,8 +204,12 @@ class Run:
             want = S.load(S.FIX / ex["result"])
             want.get("error", {}).pop("message", None)
             got = self.normalize(cmd.env)
-            ck.check(got == want, label + ": envelope equals " + ex["result"], {"got": got, "want": want})
-        ck.eq(self.calls_norm(cmd), self.expected_calls(st["expectCalls"]), label + ": call list")
+            ck.check(got == want, label + ": envelope equals " + ex["result"], differences(got, want))
+        got_calls, want_calls = self.calls_norm(cmd), self.expected_calls(st["expectCalls"])
+        ck.check(got_calls == want_calls, label + ": call list",
+                 {"missing": [" ".join(c)[:70] for c in want_calls if c not in got_calls],
+                  "extra": [" ".join(c)[:70] for c in got_calls if c not in want_calls],
+                  "counts": [len(got_calls), len(want_calls)]})
 
     def signalled(self, argv, name):
         import signal

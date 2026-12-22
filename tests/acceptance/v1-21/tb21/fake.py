@@ -407,7 +407,8 @@ def create_containers(f, opts):
     cdir = os.path.dirname(conf_path)
     if conf.get("workspaceMount"):
         mounts.append(mount_of(subst(conf["workspaceMount"], mounted, wsf), mounted, cdir))
-    else:
+    elif not f.cfg.get("noWorkspaceBind") or mounted != root:
+        # the scenario goldens describe a created container without the default workspace bind
         mounts.append({"Type": "bind", "Name": "", "Source": mounted, "Destination": wsf, "RW": True})
     for m in conf.get("mounts", []):
         m = subst(m, root, wsf)
