@@ -34,7 +34,7 @@ Delegated decisions, not answers of the owner; the owner may veto them.
 | # | Decision |
 |---|---|
 | D1 | The context `local` is never a security boundary on a host; the boundary is where the process runs (TR-002). |
-| D2 | The operator policy gets no new member. Evidence retention stays out, so chapter 13 has to change. See open question Q8. |
+| D2 | The operator policy gets no new member. Evidence retention stays out, so chapter 13 has to change. See the answer to Q8. |
 | D3 | A changed input digest is confirmed; the first run is not (TR-019). |
 | D4 | Running members that can write the project are paused for the whole delegated `build`. They are not paused for `up`: there aibox refuses while such a member runs (round 2, N6). Chapters 03, 09 and 18 keep their rules on `build` and `rebuild`. |
 | D5 | Capabilities that Features or images ask for are refused like those of `devcontainer.json`. |
@@ -56,36 +56,30 @@ For the integration owner to check.
 |---|---|
 | TR-013 refuses where a resolved Feature is not the one the lockfile records | `read-configuration` of the pinned CLI resolves Features without the lockfile (fact F-7), so without this rule the check could read another release than `up` installs. aibox therefore names the recorded digests in a private override file for this one call (`metadata.pinnedConfig`), so that a newer release of a Feature does not block anything. **Cost:** a Feature that only another Feature names (`dependsOn`) cannot be pinned this way; where its moving reference has a newer release, `up` and `rebuild` are refused until the lockfile is updated. |
 | `status` takes the IDs of paused containers from the records where it refuses the definition | A refused definition is refused from files alone, with no child call (LC-070, LC-334), so `status` cannot list members then. |
-| A `runArgs` flag that holds `${` anywhere before `=` is `privileged`, not only one that starts with it | A variable inside a flag name has the same effect. |
+| A `runArgs` flag whose name holds `${` is `privileged`, not only one that starts with it | A variable inside a flag name has the same effect. The joined value of a short flag, such as `-v${localWorkspaceFolder}:/w`, is not part of the name. |
+| `--volumes-from` is refused as `privileged` | It takes over mounts that nobody has seen, and TR-014 would stop the container after its start. |
 | TR-028 also covers Compose `build.secrets` and `build.ssh` | They name files of the host. |
 | A Compose `restart` policy is named as residual risk, not classified | Common in ordinary Compose files; `claims.notClaimed` already excludes engine restarts. |
 
-## Open questions for the owner
+## Answers of the owner
 
-**Q3. Host hooks: build the protected snapshot in v1?** The roadmap gives this phase the snapshot; option B narrows that text, so only the owner can decide it. The text currently applies B.
+Given on 2026-12-22.
 
-| | A. Build it | B. Keep refusing host hooks in all of v1 (TR-030) |
+| Question | Answer | Effect |
 |---|---|---|
-| What | Hooks are accepted only in one directory, copied to a read-only operator-owned snapshot, approved by digest, and run by giving `up` a configuration copy (`--override-config`; fact F-4: `up` supports it, `build` does not and runs no hook). | Nothing is added. |
-| Benefit | Projects that need `initializeCommand` can be used through aibox, with the hook code reviewed and fixed by digest. | No new way to run repository code on the host. |
-| Cost | A policy member, a flag, a state directory and journeys; the largest new host execution path of this phase. | A project with `initializeCommand` cannot be built or started through aibox v1. Its user removes the hook or runs the native tool, where none of aibox's checks apply. The roadmap promise is dropped or moved. |
-| Limit | It can meet the chapter 18 rule only in part: aibox can fix the hook's own files, but cannot detect that a hook loads other code from the workspace. Chapter 18 would need a weaker rule. | None for chapter 18. |
+| Q3. Host hooks | aibox shall not simply refuse them: Dev Containers accept `initializeCommand`, and aibox exposes no more than the Dev Container CLI already does. | TR-030, TR-035. That aibox asks before the first run and after a change is a decision of the integration owner (D7), not part of the answer. |
+| Q8. Operator policy | It stays as it is today. | D2. The existing grant member `allowHostHooks` gets its effect; no member is added. |
+| Private vulnerability reporting | Turned on for the repository on 2026-12-22. | TR-071 |
 
-*Recommendation: B.* A need for host hooks: none was found in this repository; users were not asked.
+**D7.** The confirmation exists because the agent in the container can edit `devcontainer.json`. With the native tool the person who starts it chose to do so; through aibox an operator agent may start it, and nobody would see that the command changed. No snapshot of host-executed code is built: it could not cover code that a hook loads itself.
 
-Roadmap wording that B would need for the V1-21 `summary` (not applied; `roadmap.yaml` is unchanged):
+Roadmap wording for the V1-21 `summary`, to be applied with the freeze:
 
-> Prove in-container denial of host authority, untrusted project-input review, exact deletion scope, secret redaction, race safety and security-reporting paths. Host-executed hooks stay refused: the operator-controlled read-only snapshot (environment-lifecycle@v2 D31 follow-up) is not delivered in v1.
-
-**Q8. Operator policy: extend it in this phase?** The roadmap summary of V1-21 also promises the operator policy expansion that V1-09 deferred. This does not follow from Q3. The text adds no policy member (D2). Yes means: name the members (chapter 13 lists, among others, evidence retention) and add them in a further version. No means: the summary drops the promise, with the sentence "The operator policy is not extended in this phase." *Recommendation: no*, because no requirement of this phase needs a new member.
-
-## Action of the owner
-
-Enable GitHub private vulnerability reporting for the repository (asked on 2026-12-22). `SECURITY.md` already names it, so it affects v0 now and need not wait for this phase. TR-071 checks it.
+> Prove in-container denial of host authority, untrusted project-input review, exact deletion scope, secret redaction, race safety and security-reporting paths. Host-executed hooks run after an approval that shows the command and is bound to the exact input digest. The operator policy is not extended in this phase.
 
 ## Frozen contracts and product chapters that change
 
-Nothing frozen is drafted here. Two new versions are needed: **`credential-transfer@v3`** and **`environment-lifecycle@v3`**. Each is a full copy of its `v2` with a `CHANGES.md`, `basis = ["architecture@v1"]` and, for the roadmap, `V1-21` added. `credential-transfer@v3` comes first, because LC-073 names it. Names in `code` below refer to `interfaces.json` of this specification.
+Nothing frozen is drafted here. Three new versions are needed: **`credential-transfer@v3`**, **`environment-lifecycle@v3`** and **`operator-interface@v6`**. Each is a full copy of its `v2` with a `CHANGES.md`, `basis = ["architecture@v1"]` and, for the roadmap, `V1-21` added. `credential-transfer@v3` comes first, because LC-073 names it. Names in `code` below refer to `interfaces.json` of this specification.
 
 ### `credential-transfer@v3`
 
@@ -95,12 +89,14 @@ Nothing frozen is drafted here. Two new versions are needed: **`credential-trans
 | `credentialDelivery.otherMembers.buildOptions` | Value-taking flags are `--secret`, `--ssh`, `--build-arg`, `--progress`. `--secret`, `--ssh` and `--build-arg` keep their entries. `--progress`, `--pull`, `--no-cache` give none. Every other element or flag gives one entry: kind `privileged`, class `sensitive`, `sourceForm` `none`, `access` `not_applicable`, `input` the element, `target` as `buildOptions.rule` says. | TR-022 |
 | `credentialDelivery.otherMembers`, new `cacheFrom` | A value or array element that is not an image reference (`buildOptions.cacheFrom`) gives the same entry with `target` `cacheFrom`, `input` `/build/cacheFrom` or `/build/cacheFrom/<i>`. | TR-022 |
 | `credentialDelivery.wrongTypes` | A non-string element of `build.options` or of a `cacheFrom` array gives that entry (in `v2`: none). A `cacheFrom` that is neither a string nor an array gives none. | TR-022 |
-| `credentialDelivery.runArgs.hostNamespace` | `host_namespace` where the value is exactly `host`, starts with `container:` or holds `${`. | TR-023 |
-| `credentialDelivery.runArgs`, new rule, before the others | An element where a flag is expected whose text before the first `=` holds `${` is `privileged`, target `runArgs` (in `v2`: `unrecognized`). | TR-023 |
+| `credentialDelivery.runArgs.hostNamespace` | `host_namespace` where the value, or the `name` field of the comma-separated form of `--network`, is exactly `host`, starts with `container:` or holds `${`; also where that form has no readable `name`. | TR-023 |
+| `credentialDelivery.runArgs`, new rule, before the others | An element where a flag is expected that starts with `${`, or whose flag name holds `${` (long flag: the text before the first `=`; short flag: the first two characters), is `privileged`, target `runArgs` (in `v2`: `unrecognized`). `--volumes-from` in every form is `privileged`, target `--volumes-from`. | TR-023 |
 | `credentialDelivery.runArgs.ignored` | `--restart` leaves the ignored flags and stays value-taking: the value `no` gives no entry, every other value `unrecognized`, target `--restart`. | TR-023 |
 | `fixtures/classification` (`devcontainer.json`, `expected.json`, `wrong-types.json`) | One case and one twin for each row above. | |
 
-No change: kinds, result schema apart from `$id` and title, `mountRules`, recipes and examples.
+| CT-106, `fieldRules.target`, the result schemas | The targets of `privileged` that the rows above add. The result schema in force for `inspect_workspace` moves to `operator-interface@v6`, so that `harness-state` needs no new version. | TR-022, TR-023 |
+
+No change: kinds, `mountRules`, recipes and examples.
 
 ### `environment-lifecycle@v3`
 
@@ -140,14 +136,26 @@ The call order is `sequences` of `interfaces.json`; it becomes `approval.order` 
 | `schemas/operation-record.schema.json`, `baseline.relation` | Optional `inputFiles`, `delegatedCall`, `pausedContainers`. State that this supersedes OPC-042 of `operation-core@v1` for these members; no new `operation-core` version. An older aibox refuses such a record (OPC-056), so a downgrade needs an empty record directory. | TR-019, TR-025 |
 | `fakes`, `schemas/fake-scenario.schema.json`, fixtures, journeys | The fake CLI answers `read-configuration`; the fake runtime answers `pause`, `unpause`, the running list and the added members; scenarios for the engine states of `fixtures/attacks.json`; new argument vectors and calls in J-LC-03, J-LC-05, J-LC-21, J-LC-28 and the Compose journeys. | |
 
-No change: LC-074, LC-075, `errors`, the operator policy schema, the operation-result schema apart from `$id` (failures reuse its codes; `pause` is not a result effect).
+| LC-075, D31, `inputSet.hostHooksRefused`, `approval.order`, J-LC-04, J-LC-10 step 6, J-LC-09 | A host hook needs the approval of TR-030 for `up` and `rebuild` and none for `build`; `allowHostHooks` has its effect; still no flag `--allow-host-hooks`. LC-076 excludes `host_hook` as before. | TR-030 |
+| LC-070, `inputSet` | Add the files that a host hook names (`hostHook.files`). | TR-035 |
+
+No change: LC-074, `errors`, the operator policy schema, the operation-result schema apart from `$id` (failures reuse its codes; `pause` is not a result effect).
+
+### `operator-interface@v6`
+
+| Statement of `v5` | Exact change | From |
+|---|---|---|
+| OI-040 and the notes on `allowHostHooks` in `interfaces.json` | A host hook runs after the approval of TR-030; `allowHostHooks` true in the grant approves it over MCP. No snapshot is delivered. | TR-030 |
+| OI-035 and the texts "until V1-21" | The context `local` is not a security boundary on a host; the boundary is where the process runs. | TR-002 |
+| Composition | Name `environment-lifecycle@v3` and `credential-transfer@v3`. | |
+| `schemaInForce` of `inspect_workspace` | A result schema of this version: that of `harness-state@v2` with the entries of `credential-transfer@v3`. | TR-022, TR-023 |
+| J-OI-26 | Hook with and without the grant member. | TR-030 |
 
 ### Not versioned
 
 | Specification | Why no new version |
 |---|---|
 | `settings-and-logging@v1` | TR-051 only redacts more than RED-001 asks; the order for `stderrTail` and the event text are stated here and in LC-203. |
-| `operator-interface@v5` | `textRules.readLogs` only redacts more and keeps the entry format. OI-035 stays met; the text "until V1-21" changes in `internal/mcpserver/server.go` and in the `authority` guide. |
 | `harness-state@v2` | TR-060 adds to HS-048. |
 | `doctor@v3`, `architecture@v1` | Not touched; `doctor` uses only the `mounts` rules of the classifier. |
 
@@ -157,12 +165,11 @@ Whether the text change of the `authority` guide needs a new `guidance` version 
 
 | Chapter | Change | Why |
 |---|---|---|
-| 13 | The policy holds neither a hook approval mode nor evidence retention; no hook can be granted in v1 (B). | D2, Q3 |
-| 18 | Host hooks: add that v1 grants none; the rule for a granted hook stays for a later version. | Q3 |
-| 09 | The hook inventory before `build` or `up` ends in refusal in v1. | Q3 |
+| 13 | The policy holds no evidence retention. Hooks: approval at the first run and after a change, over MCP by the existing grant member. | D2, Q3 |
+| 18 | Host hooks: replace the read-only snapshot and the refusal of hooks that load workspace code by the approval bound to the input digest, which includes the files that the command names; state the remaining risk. | Q3 |
+| 09 | The hook inventory belongs to `up` and `rebuild`; `build` runs no host hook. | Q3 |
 | 03 | none | |
 
-Under A, chapter 18 would have to drop or weaken its refusal of hooks that load workspace code.
 
 ## Scope
 
