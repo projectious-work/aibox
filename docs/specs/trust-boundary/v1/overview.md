@@ -1,6 +1,6 @@
 # Trust boundary: overview (version 1, draft)
 
-This file is not normative. The contract is `requirements.md`, `interfaces.json`, `journeys.md`, `schemas/` and `fixtures/`. This version is a **draft** for roadmap phase V1-21, "Harden the two-actor trust boundary". Two independent review rounds are done; the second found it ready after fixes, and this text applies them. Nobody has checked the fixes independently yet. It is not approved.
+This file is not normative. The contract is `requirements.md`, `interfaces.json`, `journeys.md`, `schemas/` and `fixtures/`. This version is a **draft** for roadmap phase V1-21, "Harden the two-actor trust boundary". Two review rounds of the trust boundary and two of the four contracts are done; the last one found the contracts ready after text corrections, and this text applies them. Nobody has checked these corrections independently. It is not approved.
 
 ## Goal
 
@@ -67,11 +67,11 @@ For the integration owner to check.
 
 Read in public source code on 2026-12-22, nothing run: `docker/compose` v5.8.1,
 `compose-spec/compose-go` v2.17.0 (the version that Compose release names),
-`docker/buildx` v0.39.1, `moby/buildkit` v0.33.1, `docker/cli` v29.10.1.
+`docker/buildx` v0.39.1, `moby/buildkit` v0.35.1 (the version that buildx release names), `docker/cli` v29.10.1.
 
 | Behaviour | Result |
 |---|---|
-| Compose gives the engine the name of the first network of a service as its network mode, and reuses an existing network by name | Confirmed, so a name `host` joins the host network. An external network is also found by its ID or a prefix of it, so a name of hexadecimal digits only needs approval. Compose also reads the old form `external: {name: ...}`. |
+| Compose gives the engine the name of the first network of a service as its network mode, and reuses an existing network by name | Confirmed, so a name `host` joins the host network. An external network is also found by its full ID, and in swarm mode by a prefix of it, so an external name of hexadecimal digits only, or any name of exactly 64, needs approval. Compose also reads the old form `external: {name: ...}`. |
 | `post_start` and `pre_stop` hooks can be privileged | Confirmed: an exec with the `privileged` of the hook. |
 | buildx reads the id of a secret as a file where it has no `src` and no variable of that name | Confirmed, also with `type=env` and no `env`. Keys are lower-cased and the value is read as CSV. |
 | The engine CLI lower-cases mount keys and the type value and reads a mount as CSV | Confirmed. It also trims white space around the whole value, so that is unreadable too. |
@@ -110,7 +110,6 @@ Nothing frozen is drafted here. Three new versions are needed: **`credential-tra
 | `credentialDelivery.runArgs`, new rule, before the others | An element where a flag is expected that starts with `${` or `-${`, or whose flag name holds `${` (long flag: the text before the first `=`; short flag: the first two characters), is `privileged`, target `runArgs` (in `v2`: `unrecognized`). `--volumes-from` in every form is `privileged`, target `--volumes-from`. | TR-023 |
 | `credentialDelivery.runArgs.ignored` | `--restart` leaves the ignored flags and stays value-taking: the value `no` gives no entry, every other value `unrecognized`, target `--restart`. | TR-023 |
 | `fixtures/classification` (`devcontainer.json`, `expected.json`, `wrong-types.json`) | One case and one twin for each row above. | |
-
 | CT-106, `fieldRules.target`, the result schemas | The targets of `privileged` that the rows above add. The result schema in force for `inspect_workspace` moves to `operator-interface@v6`, so that `harness-state` needs no new version. | TR-022, TR-023 |
 
 No change: kinds, `mountRules`, recipes and examples.
@@ -149,7 +148,7 @@ The call order is `sequences` of `interfaces.json`; it becomes `approval.order` 
 | LC-360, LC-363 | The two workspace folder variables before the call; the key of a pinned Feature in the output. | TR-012, TR-013 |
 | LC-372 | The record stays in its state; a refusal that cannot unpause is `partial`. | TR-025 |
 | LC-104 | Save `pausedContainers` before `pause` and `delegatedCall` before `build` or `up`. | TR-019, TR-025 |
-| LC-120, LC-164, `record.reconcile` | Reconciliation may, and must, unpause a container that a non-terminal record lists; this is the one change it makes to a resource. The state of that container is not compared with the reading before the lock. A record whose unpause failed stays `executing`. | TR-025 |
+| LC-120, LC-164, `record.reconcile` | Reconciliation may, and must, unpause a container that a non-terminal record lists; this is the one change it makes to a resource. The state of that container is not compared with the reading before the lock. A record whose unpause failed stays in the non-terminal state that it has. | TR-025 |
 | LC-131 | `build` may pause and unpause members and therefore discovers them. | TR-018 |
 | LC-132 | `read-configuration` before an `up` that creates; the container check after `up`, with `stop` where it fails. | TR-013, TR-014, TR-024 |
 | LC-134, LC-135 | The mount check comes before the start of a stopped container; `rebuild_required` only where it passes. | TR-016 |
@@ -162,7 +161,6 @@ The call order is `sequences` of `interfaces.json`; it becomes `approval.order` 
 | LC-343 | As `sequences.rebuild`: members are stopped, the inputs checked again, then removed. | TR-027 |
 | `schemas/operation-record.schema.json`, `baseline.relation` | Optional `inputFiles`, `delegatedCall`, `pausedContainers`. State that this supersedes OPC-042 of `operation-core@v1` for these members; no new `operation-core` version. An older aibox refuses such a record when it reads it by operation ID (OPC-056) and passes over it silently in a listing. Before a downgrade no record may be non-terminal and no container paused, and the record directory is moved away. | TR-019, TR-025 |
 | `fakes`, `schemas/fake-scenario.schema.json`, fixtures, journeys | The fake CLI answers `read-configuration`; the fake runtime answers `pause`, `unpause`, the running list and the added members; scenarios for the engine states of `fixtures/attacks.json`; new argument vectors and calls in J-LC-03, J-LC-05, J-LC-21, J-LC-28 and the Compose journeys. | |
-
 | LC-075, D31, `inputSet.hostHooksRefused`, `approval.order`, J-LC-04, J-LC-10 step 6, J-LC-09 | A host hook needs the approval of TR-030 for `up` and `rebuild` and none for `build`; `allowHostHooks` has its effect; still no flag `--allow-host-hooks`. LC-076 excludes `host_hook` as before. | TR-030 |
 | LC-070, `inputSet` | Add the files that a host hook names (`hostHook.files`). | TR-035 |
 
@@ -189,15 +187,17 @@ No change: LC-074, `errors`, the operator policy schema, the operation-result sc
 
 Whether the text change of the `authority` guide needs a new `guidance` version was not established.
 
-### Product chapters (owner approval)
+### Product chapters
+
+The owner decided the substance on 2026-12-22 (answers Q3 and Q8); the wording is delegated.
 
 | Chapter | Change | Why |
 |---|---|---|
-| 13 | The policy holds no evidence retention. Hooks: approval at the first run and after a change, over MCP by the existing grant member. | D2, Q3 |
-| 18 | Host hooks: replace the read-only snapshot and the refusal of hooks that load workspace code by the approval bound to the input digest, which includes the files that the command names; state the remaining risk. | Q3 |
-| 09 | The hook inventory belongs to `up` and `rebuild`; `build` runs no host hook. | Q3 |
+| 09 | The inventory and approval concern the host-executed hook (`initializeCommand`) and belong to `up` and `rebuild`; `build` runs no host hook. In the CLI the approval is the confirmation of the person, bound to the input digest; over MCP it is a grant of the operator policy. Hooks that run in the container need no approval. | Q3 |
+| 13 | The policy holds no evidence retention. Hooks: in the CLI approval at the first run and after a change; over MCP a grant with the existing member for every start that runs the hook, whatever was approved in the CLI. A start by a grant also covers a later CLI `up` with the same digest. | D2, Q3 |
+| 18 | Host hooks: replace the denial by default, the read-only snapshot and the refusal of hooks that load workspace code by the approval bound to the input digest, which includes the files that the command names; state the remaining risk (code that such a file loads, shell variables, command substitutions). Rebuild: where the input changed between the stop and the removal, nothing is removed, the members stay stopped and the result is `partial`. | Q3, TR-027 |
+| 20 | US-04: step 2 shows the hook command and the named files with their digest state, not a snapshot of all host-executed code; step 3: a grant has an expiry, a CLI confirmation holds until the input digest changes. | Q3 |
 | 03 | none | |
-
 
 ## Scope
 
@@ -205,12 +205,19 @@ Not here: platforms beyond `linux/amd64` with Docker (V1-22); supply-chain signi
 
 ## Still to do before freeze
 
-- The integration owner checks the corrections of review round 2.
-- The fake engine scenarios behind the `engine` values of `fixtures/attacks.json` are not written.
+- Nobody has run an attack case; no implementation and no fake engine run these states yet.
 - Nothing was run on a real engine or against a real registry (fact F-9 and the Compose side of F-1).
 - One release note: `docs.releaseNote` of `interfaces.json`.
 - Not seen in the sources: whether the engine accepts a network whose name starts with `container:` where Compose would create it. The rule refuses it either way.
 
 ## Sources
 
-Chapters 03, 09, 13, 17 and 18 of the v1 product description; `architecture@v1`; `environment-lifecycle@v2`; `operator-interface@v5`; `credential-transfer@v2`; `harness-state@v2`; `roadmap.yaml` V1-21; `SECURITY.md`; the pinned CLI archive.
+Chapters 03, 09, 13, 17, 18 and 20 of the v1 product description; `architecture@v1`; `environment-lifecycle@v2`; `operator-interface@v5`; `credential-transfer@v2`; `harness-state@v2`; `roadmap.yaml` V1-21; `SECURITY.md`; the pinned CLI archive.
+
+For the secret without `src` and `env` (buildx v0.39.1): `build/opt.go`, function
+`CreateSecrets`, hands each secret to `secretsprovider.NewStore`
+(`session/secrets/secretsprovider/store.go` of buildkit v0.35.1). Where `env`
+and `src` are empty, `NewStore` takes the variable named by the id if
+`os.LookupEnv(id)` finds one, and else reads the id as a file.
+`util/buildflags/secrets.go`, function `(*Secret).ResolveSource`, states the same
+rule.

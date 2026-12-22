@@ -22,8 +22,8 @@ in full. It is a draft.
   `container:` and `${`; `runArgs.privileged` gains `--volumes-from`,
   `--device-cgroup-rule` and `--use-api-socket`.
 - `runArgs.cluster` is new: a joined cluster of short flags such as `-itv/s:/d`
-  is `privileged`; a cluster of the boolean letters `d i t P q` only keeps its
-  class.
+  is `privileged`; a cluster of the boolean letters `d i t P q` only, or one that
+  starts with `a` or `c`, keeps its class.
 - `otherMembers.buildOptions`: the keys of a `--secret` value are compared in
   lower case and `type=env` is `variable_reference`.
 - `wrongTypes.containers` and `wrongTypes.otherElements`.

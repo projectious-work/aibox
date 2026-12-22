@@ -318,7 +318,7 @@ def classify(doc, v3=False):
                 e = val[i]
                 if v3 and isinstance(e, str) and (e.startswith(("${", "-${")) or (e.startswith("--") and "${" in e.split("=", 1)[0])):
                     out.append(entry("privileged", "sensitive", "none", "runArgs", "not_applicable", pi)); continue
-                if v3 and isinstance(e, str) and len(e) > 2 and e[0] == "-" and e[1] != "-" and e[1] not in SHORT and e not in RUNARG_IGN_BOOL and not set(e[1:]) <= CLUSTER_BOOL:
+                if v3 and isinstance(e, str) and len(e) > 2 and e[0] == "-" and e[1] != "-" and e[1] not in SHORT and e[1] not in "ac" and e not in RUNARG_IGN_BOOL and not set(e[1:].split("=", 1)[0]) <= CLUSTER_BOOL:
                     out.append(entry("privileged", "sensitive", "none", "runArgs", "not_applicable", pi)); continue
                 if v3 and flag == "--use-api-socket":
                     out.append(entry("privileged", "sensitive", "none", flag, "not_applicable", pi)); continue

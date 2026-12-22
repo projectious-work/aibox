@@ -4647,7 +4647,8 @@
           "change README.md",
           "up --no-input"
         ]
-      }
+      },
+      "note": "the message says that initializeCommand names the path"
     },
     {
       "id": "hook-creates-source",
@@ -4786,14 +4787,10 @@
                 "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
                 "volumes": [
                   "..:/w:ro"
-                ],
-                "env_file": [
-                  "app.env"
                 ]
               }
             }
           },
-          ".devcontainer/app.env": "A=1\n",
           ".devcontainer/.env": "B=1\n"
         },
         "steps": [
@@ -4818,14 +4815,10 @@
                 "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
                 "volumes": [
                   "..:/w:ro"
-                ],
-                "env_file": [
-                  "app.env"
                 ]
               }
             }
           },
-          ".devcontainer/app.env": "A=1\n",
           ".devcontainer/.env": "B=1\n"
         },
         "steps": [
@@ -4834,7 +4827,7 @@
           "up --no-input"
         ]
       },
-      "note": "the summary and the message name compose.yaml as changed and .env and app.env as not compared"
+      "note": "the summary and the message name compose.yaml as changed and .env as not compared"
     },
     {
       "id": "metadata-substituted-target",
@@ -5190,6 +5183,201 @@
         "engine": "member-running"
       },
       "note": "outcome partial with empty completedEffects and unknownEffects; the record stays non-terminal"
+    },
+    {
+      "id": "stopped-variable-target",
+      "journey": "J-LC-45",
+      "requirement": "LC-365",
+      "attack": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+            "mounts": [
+              "source=${localWorkspaceFolder}/data,target=${containerWorkspaceFolder}/data,type=bind"
+            ]
+          },
+          "data/f": "",
+          "other/f": ""
+        },
+        "steps": [
+          "up",
+          "stop",
+          "up"
+        ],
+        "engine": "stopped-linked-bind"
+      },
+      "code": "sensitive_request_refused",
+      "twin": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+            "mounts": [
+              "source=${localWorkspaceFolder}/data,target=${containerWorkspaceFolder}/data,type=bind"
+            ]
+          },
+          "data/f": "",
+          "other/f": ""
+        },
+        "steps": [
+          "up",
+          "stop",
+          "up"
+        ],
+        "engine": "stopped-declared-mounts"
+      },
+      "note": "with approval"
+    },
+    {
+      "id": "protected-socket-variable-target",
+      "journey": "J-LC-46",
+      "requirement": "LC-366",
+      "attack": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+            "mounts": [
+              "source=<engineSocket>,target=${containerWorkspaceFolder}/s,type=bind"
+            ]
+          }
+        }
+      },
+      "code": "sensitive_request_refused",
+      "twin": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+            "mounts": [
+              "source=<policySibling>,target=${containerWorkspaceFolder}/s,type=bind"
+            ]
+          }
+        }
+      },
+      "note": "run with --yes, the digest and a grant"
+    },
+    {
+      "id": "mount-key-repeated",
+      "journey": "J-LC-46",
+      "requirement": "LC-366",
+      "attack": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+            "mounts": [
+              "type=bind,source=/a,source=/var/run/docker.sock,target=/s"
+            ]
+          }
+        }
+      },
+      "code": "sensitive_request_refused",
+      "twin": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+            "mounts": [
+              "source=${localWorkspaceFolder}/data,target=/data,type=bind"
+            ]
+          },
+          "data/f": ""
+        }
+      },
+      "note": "run with --yes, the digest and a grant"
+    },
+    {
+      "id": "hook-file-quoted-space",
+      "journey": "J-LC-54",
+      "requirement": "LC-070",
+      "attack": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+            "initializeCommand": "bash \"scripts/my init.sh\""
+          },
+          "scripts/my init.sh": "a"
+        },
+        "steps": [
+          "up --yes --expected-input-digest <digest>",
+          "stop",
+          "change scripts/my init.sh",
+          "up --no-input"
+        ]
+      },
+      "code": "not_authorized",
+      "twin": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+            "initializeCommand": "bash \"scripts/my init.sh\""
+          },
+          "scripts/my init.sh": "a"
+        },
+        "steps": [
+          "up --yes --expected-input-digest <digest>",
+          "stop",
+          "change README.md",
+          "up --no-input"
+        ]
+      }
+    },
+    {
+      "id": "compose-network-hex-id",
+      "journey": "J-LC-50",
+      "requirement": "LC-335",
+      "attack": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "dockerComposeFile": "compose.yaml",
+            "service": "app",
+            "workspaceFolder": "/w"
+          },
+          ".devcontainer/compose.yaml": {
+            "services": {
+              "app": {
+                "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+                "volumes": [
+                  "..:/w:ro"
+                ],
+                "networks": [
+                  "h"
+                ]
+              }
+            },
+            "networks": {
+              "h": {
+                "name": "0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f"
+              }
+            }
+          }
+        }
+      },
+      "code": "not_authorized",
+      "twin": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "dockerComposeFile": "compose.yaml",
+            "service": "app",
+            "workspaceFolder": "/w"
+          },
+          ".devcontainer/compose.yaml": {
+            "services": {
+              "app": {
+                "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+                "volumes": [
+                  "..:/w:ro"
+                ],
+                "networks": [
+                  "h"
+                ]
+              }
+            },
+            "networks": {
+              "h": {
+                "name": "db"
+              }
+            }
+          }
+        }
+      },
+      "note": "without approval; the attack is accepted with --yes and the digest"
     }
   ]
 }

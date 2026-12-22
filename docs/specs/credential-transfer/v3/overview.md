@@ -23,7 +23,7 @@ integration owner (D6 of `trust-boundary@v1`), not an answer of the owner.
 | A `--restart` value other than `no` is `unrecognized`. | The engine could start the container without aibox (TR-023). |
 | The long form of `--network` is read for its `name` field. | It names a namespace like the short form. Delegated decision of the integration owner. |
 | `--volumes-from` is `privileged` in every form. | It takes over mounts that no rule has seen. Delegated decision of the integration owner. |
-| `--device-cgroup-rule`, `--use-api-socket` and a joined cluster of short flags (`-itv/s:/d`) are `privileged`; a cluster of the boolean letters `d i t P q` only keeps its class. | The engine CLI reads them as device access, as the engine socket, or as a flag that takes the rest as its value. |
+| `--device-cgroup-rule`, `--use-api-socket` and a joined cluster of short flags (`-itv/s:/d`) are `privileged`; a cluster of the boolean letters `d i t P q` only, and one that starts with `a` or `c`, keeps its class. | The engine CLI reads them as device access, as the engine socket, or as a flag that takes the rest as its value. |
 | The keys of a `--secret` value are read in lower case, and `type=env` is a variable. | buildx reads them so. |
 
 The `privileged` entries are refused and the restart entry needs approval under

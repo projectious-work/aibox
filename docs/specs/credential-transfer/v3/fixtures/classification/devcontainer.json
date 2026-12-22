@@ -60,7 +60,7 @@
     "-itv/var/run/docker.sock:/cluster",
     "-dit",
     "--use-api-socket",
-    "--device-cgroup-rule", "c 1:3 r",
+    "--device-cgroup-rule", "c 1:3 r", "-c512", "-d=true",
     "--env"
   ],
   "mounts": [

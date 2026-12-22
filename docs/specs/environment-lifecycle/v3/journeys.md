@@ -944,7 +944,7 @@ kinds:
    **Expect:** The mount refusal, not `rebuild_required`: a member that fails the check is not started.
 5. **Do:** Run `compose-sibling-bind`.  
    **Expect:** The bind below the root is `sensitive`: `not_authorized` without confirmation; the twin runs.
-6. **Do:** Run `stopped-privileged` and `mount-link-stopped`.  
+6. **Do:** Run `stopped-privileged`, `mount-link-stopped` and `stopped-variable-target`.  
    **Expect:** `sensitive_request_refused` naming the property, and no start; for the link `invalid_input` with outcome `failed` and a record in state `failed`.
 
 **Evidence:** Booleans per case; counts of `stop` and `up` calls.
@@ -953,7 +953,7 @@ kinds:
 
 **Kind:** offline. **Verifies:** LC-366.
 
-1. **Do:** Run `protected-policy-file`, `protected-policy-parent`, `protected-record-store`, `protected-record-parent`, `protected-launcher-dir`, `protected-socket`, `protected-link`, `protected-variable-default`, `protected-agent-socket-twin`, `mount-key-case`, `mount-quoted` with `build`, `up` and `rebuild`, with `--yes` and every grant.  
+1. **Do:** Run `protected-policy-file`, `protected-policy-parent`, `protected-record-store`, `protected-record-parent`, `protected-launcher-dir`, `protected-socket`, `protected-link`, `protected-variable-default`, `protected-agent-socket-twin`, `mount-key-case`, `mount-quoted`, `mount-key-repeated`, `protected-socket-variable-target` with `build`, `up` and `rebuild`, with `--yes` and every grant.  
    **Expect:** `sensitive_request_refused` before any child; a neighbour of a protected file and the twins run.
 2. **Do:** Run `protected-secret-source`, `protected-ssh-socket`, `protected-compose-secret`, `protected-secret-id`, `protected-secret-id-type-env`, `protected-secret-key-case`, `protected-secret-quoted`, `protected-secret-substituted`.  
    **Expect:** `sensitive_request_refused`; the twins, with an ordinary source, need at most the confirmation of their class.
@@ -1006,7 +1006,7 @@ kinds:
 
 ### J-LC-49: Changed input is confirmed again
 
-**Kind:** offline. **Verifies:** LC-082, LC-368.
+**Kind:** offline. **Verifies:** LC-082, LC-135, LC-368.
 
 1. **Do:** Run `changed-edit`, `changed-after-stop`, `changed-after-remove`, `changed-no-record`, `changed-confirmed-once`, `changed-env-hidden` without a terminal and without `--yes`.  
    **Expect:** `not_authorized`, no delegated call, no record; the message names the changed files; the twins run. In `changed-running-up`, `up --no-input` of the running container gives `rebuild_required` and no delegated call.
@@ -1027,7 +1027,7 @@ kinds:
    **Expect:** `sensitive_request_refused` before any child.
 3. **Do:** Run `runargs-pid-container`, `runargs-network-container`, `runargs-network-long-form`, `runargs-volumes-from`, `runargs-variable-flag`, `runargs-restart`, `variable-runargs-network`, `variable-runargs-pid`, `variable-runargs-flag`.  
    **Expect:** As the case states.
-4. **Do:** Run `compose-pid-container`, `compose-ipc-container`, `compose-network-host-name`, `compose-network-default-host`, `compose-network-external-name`, `compose-network-hex`, `compose-post-start-privileged`, `compose-pre-stop-privileged`, `compose-gpu-reservation`, `compose-build-privileged-yes`, `compose-build-privileged-other`.  
+4. **Do:** Run `compose-pid-container`, `compose-ipc-container`, `compose-network-host-name`, `compose-network-default-host`, `compose-network-external-name`, `compose-network-hex`, `compose-network-hex-id`, `compose-post-start-privileged`, `compose-pre-stop-privileged`, `compose-gpu-reservation`, `compose-build-privileged-yes`, `compose-build-privileged-other`.  
    **Expect:** As the case states; no child for a refusal.
 
 **Evidence:** Booleans per case. The classification itself is verified by the journeys of credential-transfer@v3.
@@ -1077,13 +1077,13 @@ kinds:
 
 ### J-LC-54: Host hooks run only after approval
 
-**Kind:** offline. **Verifies:** LC-070, LC-075.
+**Kind:** offline. **Verifies:** LC-070, LC-072, LC-075, LC-082.
 
 **Setup:** The fake `up` runs the `initializeCommand` of the configuration in the project folder, as the pinned CLI does; the hook of a case writes a marker file outside the root.
 
 1. **Do:** Run `hook-devcontainer`, `hook-string`, `hook-compose` and `hook-flag` of `fixtures/attacks.json`.  
    **Expect:** Without approval `not_authorized`, no delegated call and no marker; with `--yes` and the digest the marker exists after `up`.
-2. **Do:** Run `hook-changed`, `hook-file-changed`, `hook-file-variable`, `hook-file-cd`, `hook-file-array-space`.  
+2. **Do:** Run `hook-changed`, `hook-file-changed`, `hook-file-variable`, `hook-file-cd`, `hook-file-array-space`, `hook-file-quoted-space`.  
    **Expect:** After a change of the command or of a named file the next `up` is `not_authorized`; after a change of an unnamed file it runs without a new approval.
 3. **Do:** Run `hook-build-is-no-approval`.  
    **Expect:** `build` succeeds and leaves no marker; the following `up` still needs the approval.

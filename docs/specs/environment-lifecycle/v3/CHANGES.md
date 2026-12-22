@@ -66,7 +66,11 @@ second classification of the definition with `workspace.workspaceFolder`
 (LC-360); the pinned Feature key (LC-363); the sources of build secrets and
 unreadable mounts (LC-366); the summary with `--yes` (LC-075, LC-082); the
 record of a refusal that cannot unpause (LC-372); a forbidden property of a
-stopped member (LC-365).
+stopped member (LC-365). After the second review round: the two workspace
+folder variables where no `read-configuration` ran (LC-365, LC-366), repeated
+and unreadable mounts (LC-366), quoted hook paths (LC-070), the refusals that
+cannot unpause (LC-372) and the narrower rule for hexadecimal network names
+(LC-335).
 
 ## Journeys
 

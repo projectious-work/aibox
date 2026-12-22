@@ -50,7 +50,7 @@ Cases `link-*`, `mount-*`, `compose-*` and `stopped-privileged` (environment-lif
 
 **Kind:** offline. **Covers:** TR-017.
 
-Cases `protected-*` (environment-lifecycle@v3), run with `--yes`, the digest and a matching grant.
+Cases `protected-*`, `mount-key-case`, `mount-quoted` and `mount-key-repeated` (environment-lifecycle@v3), run with `--yes`, the digest and a matching grant.
 **Expect:** `sensitive_request_refused`, no effect.
 **Negative control:** `<policySibling>`, a file below the root as a build secret, and an agent socket under `/run/user`, are accepted with approval.
 
