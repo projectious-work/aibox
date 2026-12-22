@@ -172,4 +172,3 @@ Spec defects for `v0-migration@v2`:
 - The registry has no code for a value of the user that the audio settings replace.
 - Case `c07-named-environments` has a folder below `.aibox-env` without `aibox.toml` and expects no finding, so such a folder is reported only where it holds `AGENTS.md`, `CLAUDE.md` or `context/`.
 - The reference model has the looser `.gitignore` rule (see above).
-
