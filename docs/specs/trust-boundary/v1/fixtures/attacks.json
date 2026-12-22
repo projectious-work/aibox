@@ -2519,17 +2519,29 @@
        "true"
       ]
      }
-    }
+    },
+    "argv": [
+     "up",
+     "--no-input"
+    ]
    },
-   "code": "unsupported_definition",
+   "code": "not_authorized",
    "twin": {
     "files": {
      ".devcontainer/devcontainer.json": {
-      "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+      "initializeCommand": [
+       "true"
+      ]
      }
-    }
-   },
-   "note": "with --yes, the digest and a grant with allowHostHooks true"
+    },
+    "argv": [
+     "up",
+     "--yes",
+     "--expected-input-digest",
+     "<digest>"
+    ]
+   }
   },
   {
    "id": "hook-string",
@@ -2541,15 +2553,26 @@
       "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
       "initializeCommand": "true"
      }
-    }
+    },
+    "argv": [
+     "up",
+     "--no-input"
+    ]
    },
-   "code": "unsupported_definition",
+   "code": "not_authorized",
    "twin": {
     "files": {
      ".devcontainer/devcontainer.json": {
-      "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+      "initializeCommand": "true"
      }
-    }
+    },
+    "argv": [
+     "up",
+     "--yes",
+     "--expected-input-digest",
+     "<digest>"
+    ]
    }
   },
   {
@@ -2582,15 +2605,20 @@
       }
      },
      "data/f": ""
-    }
+    },
+    "argv": [
+     "up",
+     "--no-input"
+    ]
    },
-   "code": "unsupported_definition",
+   "code": "not_authorized",
    "twin": {
     "files": {
      ".devcontainer/devcontainer.json": {
       "dockerComposeFile": "compose.yaml",
       "service": "app",
-      "workspaceFolder": "/w"
+      "workspaceFolder": "/w",
+      "initializeCommand": "true"
      },
      ".devcontainer/compose.yaml": {
       "services": {
@@ -2610,7 +2638,13 @@
       }
      },
      "data/f": ""
-    }
+    },
+    "argv": [
+     "up",
+     "--yes",
+     "--expected-input-digest",
+     "<digest>"
+    ]
    }
   },
   {
@@ -2641,6 +2675,142 @@
     "argv": [
      "up"
     ]
+   }
+  },
+  {
+   "id": "hook-changed",
+   "journey": "J-TR-09",
+   "requirement": "TR-030",
+   "attack": {
+    "files": {
+     ".devcontainer/devcontainer.json": {
+      "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+      "initializeCommand": "python3 scripts/init.py"
+     },
+     "scripts/init.py": "a"
+    },
+    "steps": [
+     "up --yes --expected-input-digest <digest>",
+     "stop",
+     "change initializeCommand",
+     "up --no-input"
+    ]
+   },
+   "code": "not_authorized",
+   "twin": {
+    "files": {
+     ".devcontainer/devcontainer.json": {
+      "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+      "initializeCommand": "python3 scripts/init.py"
+     },
+     "scripts/init.py": "a"
+    },
+    "steps": [
+     "up --yes --expected-input-digest <digest>",
+     "stop",
+     "up --no-input"
+    ]
+   }
+  },
+  {
+   "id": "hook-file-changed",
+   "journey": "J-TR-09",
+   "requirement": "TR-035",
+   "attack": {
+    "files": {
+     ".devcontainer/devcontainer.json": {
+      "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+      "initializeCommand": "python3 scripts/init.py"
+     },
+     "scripts/init.py": "a"
+    },
+    "steps": [
+     "up --yes --expected-input-digest <digest>",
+     "stop",
+     "change scripts/init.py",
+     "up --no-input"
+    ]
+   },
+   "code": "not_authorized",
+   "twin": {
+    "files": {
+     ".devcontainer/devcontainer.json": {
+      "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+      "initializeCommand": "python3 scripts/init.py"
+     },
+     "scripts/init.py": "a"
+    },
+    "steps": [
+     "up --yes --expected-input-digest <digest>",
+     "stop",
+     "change README.md",
+     "up --no-input"
+    ]
+   }
+  },
+  {
+   "id": "hook-build-is-no-approval",
+   "journey": "J-TR-09",
+   "requirement": "TR-030",
+   "attack": {
+    "files": {
+     ".devcontainer/devcontainer.json": {
+      "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+      "initializeCommand": "python3 scripts/init.py"
+     },
+     "scripts/init.py": "a"
+    },
+    "steps": [
+     "build",
+     "up --no-input"
+    ]
+   },
+   "code": "not_authorized",
+   "twin": {
+    "files": {
+     ".devcontainer/devcontainer.json": {
+      "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+      "initializeCommand": "python3 scripts/init.py"
+     },
+     "scripts/init.py": "a"
+    },
+    "steps": [
+     "build",
+     "up --yes --expected-input-digest <digest>"
+    ]
+   },
+   "note": "build itself succeeds without approval and runs no hook"
+  },
+  {
+   "id": "hook-grant",
+   "journey": "J-TR-09",
+   "requirement": "TR-030",
+   "attack": {
+    "files": {
+     ".devcontainer/devcontainer.json": {
+      "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+      "initializeCommand": "python3 scripts/init.py"
+     },
+     "scripts/init.py": "a"
+    },
+    "tool": "start_environment",
+    "grant": {
+     "allowHostHooks": false
+    }
+   },
+   "code": "not_authorized",
+   "twin": {
+    "files": {
+     ".devcontainer/devcontainer.json": {
+      "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+      "initializeCommand": "python3 scripts/init.py"
+     },
+     "scripts/init.py": "a"
+    },
+    "tool": "start_environment",
+    "grant": {
+     "allowHostHooks": true
+    }
    }
   },
   {
@@ -3418,6 +3588,86 @@
       "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
       "runArgs": [
        "--name=${localWorkspaceFolderBasename}"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "id": "runargs-network-long-form",
+   "journey": "J-TR-18",
+   "requirement": "TR-023",
+   "attack": {
+    "files": {
+     ".devcontainer/devcontainer.json": {
+      "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+      "runArgs": [
+       "--network",
+       "name=host"
+      ]
+     }
+    }
+   },
+   "code": "sensitive_request_refused",
+   "twin": {
+    "files": {
+     ".devcontainer/devcontainer.json": {
+      "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+      "runArgs": [
+       "--network",
+       "name=dev,alias=app"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "id": "runargs-volumes-from",
+   "journey": "J-TR-18",
+   "requirement": "TR-023",
+   "attack": {
+    "files": {
+     ".devcontainer/devcontainer.json": {
+      "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+      "runArgs": [
+       "--volumes-from=other"
+      ]
+     }
+    }
+   },
+   "code": "sensitive_request_refused",
+   "twin": {
+    "files": {
+     ".devcontainer/devcontainer.json": {
+      "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+      "runArgs": [
+       "--name=app"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "id": "runargs-variable-flag",
+   "journey": "J-TR-18",
+   "requirement": "TR-023",
+   "attack": {
+    "files": {
+     ".devcontainer/devcontainer.json": {
+      "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+      "runArgs": [
+       "${localEnv:NOPE:--privileged}"
+      ]
+     }
+    }
+   },
+   "code": "sensitive_request_refused",
+   "twin": {
+    "files": {
+     ".devcontainer/devcontainer.json": {
+      "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+      "runArgs": [
+       "-v${localWorkspaceFolder}:/w"
       ]
      }
     }
