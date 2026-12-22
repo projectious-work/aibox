@@ -78,13 +78,21 @@ func (s *Service) faults() Faults {
 
 // lockKeys are the keys of the environment lock (MG-082): the canonical project root, the file `.devcontainer/devcontainer.json`
 // and the endpoint fingerprint. The lock of operation-core needs a file that exists, and that file is the one that the
-// migration may create; the key therefore also holds `aibox.toml`, which a v0 project always has and the migration never
-// replaces, taken first (a fixed order), so that a project that has no definition yet is locked as well (reading R-4).
+// migration may create; the key therefore also holds `aibox.toml`, which the migration never replaces, taken first (a
+// fixed order), so that a project that has no definition yet is locked as well (reading R-4). Each key is taken where its
+// file is a regular one: a migrated project stays reachable after its v0 settings file is removed. With neither there is
+// no key.
 func lockKeys(root, endpoint string) []operation.LockKey {
-	keys := []operation.LockKey{{ProjectRoot: root, ConfigPath: filepath.Join(root, "aibox.toml"), Endpoint: endpoint}}
-	dir, derr := os.Lstat(filepath.Join(root, ".devcontainer"))
-	if fi, err := os.Lstat(filepath.Join(root, ".devcontainer", "devcontainer.json")); derr == nil && dir.IsDir() && err == nil && fi.Mode().IsRegular() {
-		keys = append(keys, operation.LockKey{ProjectRoot: root, ConfigPath: filepath.Join(root, ".devcontainer", "devcontainer.json"), Endpoint: endpoint})
+	var keys []operation.LockKey
+	add := func(name string) {
+		p := filepath.Join(root, name)
+		if fi, err := os.Lstat(p); err == nil && fi.Mode().IsRegular() {
+			keys = append(keys, operation.LockKey{ProjectRoot: root, ConfigPath: p, Endpoint: endpoint})
+		}
+	}
+	add("aibox.toml")
+	if dir, err := os.Lstat(filepath.Join(root, ".devcontainer")); err == nil && dir.IsDir() {
+		add(".devcontainer/devcontainer.json")
 	}
 	return keys
 }
@@ -118,7 +126,12 @@ func (s *Service) lockedOp(ctx context.Context, meta Meta, op contract.Operation
 			_ = held[i].Release()
 		}
 	}
-	for _, key := range lockKeys(root, endpoint) {
+	keys := lockKeys(root, endpoint)
+	if len(keys) == 0 {
+		r := s.envelope(meta, op, contract.Failed, nil, envelopeOpts{err: errorOf("io_error", "internal", "The environment lock cannot be taken: neither aibox.toml nor .devcontainer/devcontainer.json is a regular file; put aibox.toml back and repeat.", "manual_recovery", false)})
+		return nil, &r
+	}
+	for _, key := range keys {
 		var lock *operation.Lock
 		if s.LockWait > 0 {
 			wctx, cancel := context.WithTimeout(ctx, s.LockWait)
