@@ -147,5 +147,5 @@ No item here is a decision of the owner.
 Not done and not claimed:
 
 - no run with a real container engine, no host journey (J-MG-30 to J-MG-34);
-- `scripts/verify-v1-20.sh` was not run as a whole: `python3 .standards/standards.py check` fails on stale generated skill views and `check-specs` lists 96 errors (the V1-16 gate allows 91), neither from a file of this branch;
+- `scripts/verify-v1-20.sh` was run only as a trial copy with `--no-chain`, without `standards.py check` and without the limit on `check-specs` errors (that run passed); it was not run as a whole: `python3 .standards/standards.py check` fails on stale generated skill views and `check-specs` lists 96 errors (the V1-16 gate allows 91), neither from a file of this branch;
 - `tests/acceptance/v1-20` is not written or read by this track (an independent person writes it).
