@@ -1,0 +1,74 @@
+[
+  {
+    "kind": "host_hook",
+    "class": "sensitive",
+    "sourceForm": "none",
+    "target": "initializeCommand",
+    "access": "not_applicable",
+    "input": "/initializeCommand"
+  },
+  {
+    "kind": "run_args_env",
+    "class": "sensitive",
+    "sourceForm": "literal",
+    "target": "-e",
+    "access": "not_applicable",
+    "input": "/runArgs/0"
+  },
+  {
+    "kind": "run_args_env",
+    "class": "sensitive",
+    "sourceForm": "literal",
+    "target": "--env",
+    "access": "not_applicable",
+    "input": "/runArgs/2"
+  },
+  {
+    "kind": "bind_mount",
+    "class": "sensitive",
+    "sourceForm": "absolute_path",
+    "target": "/run/secrets/fixture",
+    "access": "read_only",
+    "input": "/mounts/0"
+  },
+  {
+    "kind": "container_env",
+    "class": "sensitive",
+    "sourceForm": "literal",
+    "target": "FIXTURE_LITERAL",
+    "access": "not_applicable",
+    "input": "/containerEnv/FIXTURE_LITERAL"
+  },
+  {
+    "kind": "build_arg",
+    "class": "sensitive",
+    "sourceForm": "literal",
+    "target": "FIXTURE_ARG",
+    "access": "not_applicable",
+    "input": "/build/args/FIXTURE_ARG"
+  },
+  {
+    "kind": "build_secret",
+    "class": "sensitive",
+    "sourceForm": "absolute_path",
+    "target": "--secret",
+    "access": "not_applicable",
+    "input": "/build/options/0"
+  },
+  {
+    "kind": "not_inspected",
+    "class": "sensitive",
+    "sourceForm": "none",
+    "target": "ghcr.io/example/feature:1",
+    "access": "not_applicable",
+    "input": "/features/ghcr.io~1example~1feature:1"
+  },
+  {
+    "kind": "feature_option",
+    "class": "sensitive",
+    "sourceForm": "literal",
+    "target": "fixtureOption",
+    "access": "not_applicable",
+    "input": "/features/ghcr.io~1example~1feature:1/fixtureOption"
+  }
+]

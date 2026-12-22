@@ -1,0 +1,50 @@
+[
+  {
+    "kind": "host_hook",
+    "class": "sensitive",
+    "sourceForm": "none",
+    "target": "initializeCommand",
+    "access": "not_applicable",
+    "input": "/initializeCommand"
+  },
+  {
+    "kind": "privileged",
+    "class": "sensitive",
+    "sourceForm": "none",
+    "target": "--privileged",
+    "access": "not_applicable",
+    "input": "/runArgs/0"
+  },
+  {
+    "kind": "broad_bind_mount",
+    "class": "sensitive",
+    "sourceForm": "variable_reference",
+    "target": "/home/aibox/host-home",
+    "access": "read_write",
+    "input": "/mounts/0"
+  },
+  {
+    "kind": "broad_bind_mount",
+    "class": "sensitive",
+    "sourceForm": "variable_reference",
+    "target": "/home/aibox/.ssh",
+    "access": "read_write",
+    "input": "/mounts/1"
+  },
+  {
+    "kind": "runtime_socket_mount",
+    "class": "sensitive",
+    "sourceForm": "absolute_path",
+    "target": "/var/run/docker.sock",
+    "access": "read_write",
+    "input": "/mounts/2"
+  },
+  {
+    "kind": "container_env",
+    "class": "sensitive",
+    "sourceForm": "literal",
+    "target": "EXAMPLE_API_TOKEN",
+    "access": "not_applicable",
+    "input": "/containerEnv/EXAMPLE_API_TOKEN"
+  }
+]

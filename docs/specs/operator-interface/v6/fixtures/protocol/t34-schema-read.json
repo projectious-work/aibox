@@ -1,0 +1,95 @@
+{
+  "id": "t34-schema-read",
+  "journeys": [
+    "J-OI-05",
+    "J-OI-27"
+  ],
+  "description": "A shipped schema is read by name and has the schema media type; an undeclared schema name is -32002 with the code unknown_schema.",
+  "context": "knowledge",
+  "steps": [
+    {
+      "send": {
+        "jsonrpc": "2.0",
+        "id": 1,
+        "method": "initialize",
+        "params": {
+          "protocolVersion": "2025-11-25",
+          "capabilities": {},
+          "clientInfo": {
+            "name": "transcript",
+            "version": "0"
+          }
+        }
+      }
+    },
+    {
+      "expect": {
+        "id": 1
+      }
+    },
+    {
+      "send": {
+        "jsonrpc": "2.0",
+        "method": "notifications/initialized"
+      }
+    },
+    {
+      "send": {
+        "jsonrpc": "2.0",
+        "id": 2,
+        "method": "resources/read",
+        "params": {
+          "uri": "aibox://schemas/v1/product-resource"
+        }
+      }
+    },
+    {
+      "expect": {
+        "id": 2,
+        "result": {
+          "contents": [
+            {
+              "uri": "aibox://schemas/v1/product-resource",
+              "mimeType": "application/schema+json",
+              "text": "$ANY"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "send": {
+        "jsonrpc": "2.0",
+        "id": 3,
+        "method": "resources/read",
+        "params": {
+          "uri": "aibox://schemas/v1/nope"
+        }
+      }
+    },
+    {
+      "expect": {
+        "id": 3,
+        "errorCode": -32002,
+        "errorDataCode": "unknown_schema"
+      }
+    },
+    {
+      "send": {
+        "jsonrpc": "2.0",
+        "id": 4,
+        "method": "resources/read",
+        "params": {
+          "uri": "aibox://other/v1/x"
+        }
+      }
+    },
+    {
+      "expect": {
+        "id": 4,
+        "errorCode": -32002,
+        "errorDataCode": "invalid_input"
+      }
+    }
+  ]
+}

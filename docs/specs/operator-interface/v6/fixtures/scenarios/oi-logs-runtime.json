@@ -1,0 +1,25 @@
+{
+  "id": "oi-logs-runtime",
+  "journeys": [
+    "J-OI-09",
+    "J-OI-13"
+  ],
+  "kind": "runtime-logs",
+  "description": "A fake runtime that answers the logs command for the primary container of s04.",
+  "base": "lc:s04-up-running-no-change",
+  "logsCall": {
+    "argv": [
+      "<RUNTIME>",
+      "logs",
+      "--tail",
+      "6",
+      "--timestamps",
+      "<C1>"
+    ],
+    "stdout": "2026-01-01T00:00:02Z server started\n",
+    "stderr": "2026-01-01T00:00:03Z warning: slow disk\n",
+    "exit": 0,
+    "hang": false,
+    "ignoreSigterm": false
+  }
+}
