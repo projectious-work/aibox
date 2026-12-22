@@ -36,6 +36,10 @@ Related topics have their own owners:
     [data classification, retention, and deletion](secrets-data-and-cryptography.md#data-classification-retention-and-deletion));
   - likely abuse and failure paths; and
   - the supported security-reporting process.
+- **SEC-037** The security model SHOULD mark each protection it names as
+  `met`, `partly met`, `planned`, or `out of scope`. `met` links its evidence,
+  such as a test, a check, or a configuration file, so that a planned
+  protection is not read as an existing one.
 - **SEC-002** Every external surface MUST have a threat model built with
   *STRIDE*. An external surface is any interface that receives data or
   requests from outside the process's trust boundary: network endpoints,

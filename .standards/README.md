@@ -68,6 +68,7 @@ standard is listed here.
 | `language-guides.md` | `LNG` |
 | `languages/<language>.md` | `LNG-<LANG>` (see `language-guides.md`) |
 | `migrations.md` | `MIG` |
+| `model-routing.md` | `MRT` |
 | `open-source-documentation-strategy.md` | `DOC` |
 | `operations-and-deployment.md` | `OPS` |
 | `product-roadmap-and-development-evidence.md` | `RMP` |

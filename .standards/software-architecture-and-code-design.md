@@ -222,18 +222,51 @@ they see. Rules for agent instructions are in the
 - **ARC-038** In deployed services and user-interface applications, a new
   user-visible feature ships behind a release flag until it is released.
   Other profiles MAY use release flags.
-- **ARC-039** Every flag is listed in a committed flag registry with these
-  fields: `name`; `kind` (`release`, `operational`, or `experiment`); `owner`;
-  `created` (date); `remove-by` (date, required for `release` and
-  `experiment`). A flag absent from the registry is not read by code.
+- **ARC-039** Every flag is listed in a committed flag registry, the file
+  `flags.toml` in the repository root, as one `[[flag]]` table with these
+  fields: `name`; `kind` (`release`, `operational`, or `experiment`); `owner`
+  (a team or role); `created` (date); `remove-by` (date, required for
+  `release` and `experiment`); and optionally `default` (`on` or `off`,
+  `ARC-079`). Dates are quoted. A flag absent from the registry is not read by
+  code.
+- **ARC-079** A `release` or `experiment` flag is off in production until it is
+  switched on deliberately. A flag whose value is missing, unknown, or
+  unreadable takes its default, and the application logs that it did so. The
+  default is off for these two kinds; an `operational` flag states in
+  `default` which state is the safe one, because for a kill switch off can be
+  the dangerous one.
 - **ARC-040** Tests cover the flagged behavior in both flag states.
 - **ARC-041** A release flag and the code path it disables are removed after
   the feature is released, no later than its `remove-by` date.
+  `standards.py check` reports an incomplete or duplicate entry as an error
+  and an overdue flag as a warning. It reads only the registry: that code
+  reads no unlisted flag, and that the old code path is gone, stays with the
+  repository's own tools and review.
 - **ARC-042** Debug code is guarded by a flag, a build tag, or a
   preprocessor macro, and is absent or disabled in production builds.
 - **ARC-043** Unfinished functionality follows the
   [implementation-integrity rules](software-verification-and-release-engineering.md#implementation-integrity)
   of the verification standard; a flag does not license a fake result.
+
+Example of a registry (informative):
+
+```toml
+schema = 1
+
+[[flag]]
+name = "new-checkout"
+kind = "release"
+owner = "payments team"
+created = "2026-11-02"
+remove-by = "2027-02-01"
+
+[[flag]]
+name = "fraud-check"
+kind = "operational"
+owner = "payments team"
+created = "2026-11-02"
+default = "on"
+```
 
 ## Testing consequences
 
@@ -416,4 +449,4 @@ tick loop also apply the
 > Principle*. Level in `standards.toml`; `advanced`: read `modules.toml` first,
 > use only public APIs. Never swallow errors; fix root causes. Explicit state
 > machines, bounded queues; optimize only against measurements. Comments say
-> why; public elements documented; flags registered; ADRs in `docs/adrs/`.
+> why; public elements documented; flags registered, release flags off; ADRs in `docs/adrs/`.

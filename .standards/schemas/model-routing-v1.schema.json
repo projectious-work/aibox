@@ -1,0 +1,527 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/projectious-work/standards/standards/schemas/model-routing-v1.schema.json",
+  "title": "Choice of models per task (model-routing.md)",
+  "description": "model_file: models.toml in the root of a repository. model_data: standards/model-routing.toml of the bundle.",
+  "$defs": {
+    "text": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200,
+      "pattern": "^[^\\u0000-\\u001f\\u007f-\\u009f\\ufffe\\uffff]+$",
+      "x-rule": "use 1 to 200 characters without control characters"
+    },
+    "source": {
+      "description": "An https:// URL without spaces, or a relative path in the repository.",
+      "type": "string",
+      "maxLength": 500,
+      "pattern": "^(https://[^\\s\\u0000-\\u001f\\u007f-\\u009f]+|(?!/)(?!.*(^|/)\\.\\.(/|$))[A-Za-z0-9._/@+-][A-Za-z0-9._/@+#-]*)$",
+      "x-rule": "use an https:// URL or a relative path without '..'"
+    },
+    "amount": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1000000000000000
+    },
+    "model_id": {
+      "type": "string",
+      "maxLength": 200,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/@-]*$"
+    },
+    "model_file": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema",
+        "selection"
+      ],
+      "properties": {
+        "schema": {
+          "const": 1,
+          "x-rule": "must be 1"
+        },
+        "refreshed": {
+          "type": "string",
+          "format": "date"
+        },
+        "max-age-days": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 365
+        },
+        "selection": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "focus"
+          ],
+          "properties": {
+            "focus": {
+              "$ref": "#/$defs/text"
+            },
+            "add": {
+              "type": "array",
+              "uniqueItems": true,
+              "items": {
+                "$ref": "#/$defs/text"
+              }
+            },
+            "weights": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 100
+              }
+            }
+          }
+        },
+        "access": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "name",
+              "offers"
+            ],
+            "properties": {
+              "name": {
+                "$ref": "#/$defs/text"
+              },
+              "service": {
+                "$ref": "#/$defs/text"
+              },
+              "offers": {
+                "type": "array",
+                "minItems": 1,
+                "uniqueItems": true,
+                "items": {
+                  "$ref": "#/$defs/text"
+                }
+              }
+            }
+          }
+        },
+        "exclude": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "match",
+              "reason"
+            ],
+            "properties": {
+              "match": {
+                "$ref": "#/$defs/text"
+              },
+              "reason": {
+                "$ref": "#/$defs/text"
+              }
+            }
+          }
+        },
+        "model": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "name",
+              "provider",
+              "family",
+              "levels",
+              "status",
+              "weights",
+              "source",
+              "checked"
+            ],
+            "properties": {
+              "id": {
+                "$ref": "#/$defs/model_id"
+              },
+              "name": {
+                "$ref": "#/$defs/text"
+              },
+              "provider": {
+                "$ref": "#/$defs/text"
+              },
+              "family": {
+                "$ref": "#/$defs/text"
+              },
+              "levels": {
+                "type": "array",
+                "minItems": 1,
+                "uniqueItems": true,
+                "items": {
+                  "$ref": "#/$defs/text"
+                }
+              },
+              "status": {
+                "enum": [
+                  "active",
+                  "retiring",
+                  "retired"
+                ]
+              },
+              "weights": {
+                "enum": [
+                  "open",
+                  "closed"
+                ]
+              },
+              "retires": {
+                "type": "string",
+                "format": "date"
+              },
+              "source": {
+                "$ref": "#/$defs/source"
+              },
+              "checked": {
+                "type": "string",
+                "format": "date"
+              }
+            }
+          }
+        },
+        "price": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "model",
+              "input",
+              "output",
+              "basis",
+              "source",
+              "checked"
+            ],
+            "properties": {
+              "model": {
+                "$ref": "#/$defs/model_id"
+              },
+              "input": {
+                "$ref": "#/$defs/amount"
+              },
+              "output": {
+                "$ref": "#/$defs/amount"
+              },
+              "basis": {
+                "enum": [
+                  "list",
+                  "own"
+                ]
+              },
+              "source": {
+                "$ref": "#/$defs/source"
+              },
+              "checked": {
+                "type": "string",
+                "format": "date"
+              }
+            }
+          }
+        },
+        "benchmark": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "name",
+              "version",
+              "tasks",
+              "min",
+              "max",
+              "better",
+              "source"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "maxLength": 200,
+                "pattern": "^[a-z0-9][a-z0-9.-]*$"
+              },
+              "name": {
+                "$ref": "#/$defs/text"
+              },
+              "version": {
+                "$ref": "#/$defs/text"
+              },
+              "tasks": {
+                "type": "array",
+                "minItems": 1,
+                "uniqueItems": true,
+                "items": {
+                  "$ref": "#/$defs/text"
+                }
+              },
+              "min": {
+                "type": "number",
+                "minimum": -1000000000000000,
+                "maximum": 1000000000000000
+              },
+              "max": {
+                "type": "number",
+                "minimum": -1000000000000000,
+                "maximum": 1000000000000000
+              },
+              "better": {
+                "enum": [
+                  "higher",
+                  "lower"
+                ]
+              },
+              "source": {
+                "$ref": "#/$defs/source"
+              }
+            }
+          }
+        },
+        "score": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "model",
+              "level",
+              "benchmark",
+              "value",
+              "source",
+              "checked"
+            ],
+            "properties": {
+              "model": {
+                "$ref": "#/$defs/model_id"
+              },
+              "level": {
+                "$ref": "#/$defs/text"
+              },
+              "benchmark": {
+                "$ref": "#/$defs/text"
+              },
+              "value": {
+                "type": "number",
+                "minimum": -1000000000000000,
+                "maximum": 1000000000000000
+              },
+              "source": {
+                "$ref": "#/$defs/source"
+              },
+              "checked": {
+                "type": "string",
+                "format": "date"
+              }
+            }
+          }
+        },
+        "result": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "model",
+              "level",
+              "task",
+              "started",
+              "accepted",
+              "cost",
+              "source",
+              "date"
+            ],
+            "properties": {
+              "model": {
+                "$ref": "#/$defs/model_id"
+              },
+              "level": {
+                "$ref": "#/$defs/text"
+              },
+              "task": {
+                "$ref": "#/$defs/text"
+              },
+              "started": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 1000000000000000
+              },
+              "accepted": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 1000000000000000
+              },
+              "cost": {
+                "$ref": "#/$defs/amount"
+              },
+              "source": {
+                "$ref": "#/$defs/source"
+              },
+              "date": {
+                "type": "string",
+                "format": "date"
+              }
+            }
+          }
+        },
+        "route": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "task",
+              "model",
+              "level",
+              "basis",
+              "reason"
+            ],
+            "properties": {
+              "task": {
+                "$ref": "#/$defs/text"
+              },
+              "model": {
+                "$ref": "#/$defs/model_id"
+              },
+              "level": {
+                "$ref": "#/$defs/text"
+              },
+              "fallback-model": {
+                "$ref": "#/$defs/model_id"
+              },
+              "fallback-level": {
+                "$ref": "#/$defs/text"
+              },
+              "basis": {
+                "enum": [
+                  "own",
+                  "benchmark",
+                  "owner"
+                ]
+              },
+              "reason": {
+                "$ref": "#/$defs/text"
+              }
+            }
+          }
+        }
+      }
+    },
+    "model_data": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema",
+        "max_age_days",
+        "min_results",
+        "near_best",
+        "front_weight",
+        "other_weight",
+        "input_share",
+        "base",
+        "task",
+        "focus"
+      ],
+      "properties": {
+        "schema": {
+          "const": 1,
+          "x-rule": "must be 1"
+        },
+        "max_age_days": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 365
+        },
+        "min_results": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "near_best": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "front_weight": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "other_weight": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "input_share": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "base": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/text"
+          }
+        },
+        "task": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "title",
+              "examples"
+            ],
+            "properties": {
+              "id": {
+                "$ref": "#/$defs/slug"
+              },
+              "title": {
+                "$ref": "#/$defs/text"
+              },
+              "examples": {
+                "$ref": "#/$defs/text"
+              }
+            }
+          }
+        },
+        "focus": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "front"
+            ],
+            "properties": {
+              "id": {
+                "$ref": "#/$defs/slug"
+              },
+              "front": {
+                "type": "array",
+                "minItems": 1,
+                "uniqueItems": true,
+                "items": {
+                  "$ref": "#/$defs/slug"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "slug": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$"
+    }
+  }
+}

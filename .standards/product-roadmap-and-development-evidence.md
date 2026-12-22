@@ -212,6 +212,7 @@ elsewhere names the location in `AGENTS.md`.
 | Applicable verification checks | `CONTRIBUTING.md`; without one, `AGENTS.md` | `VER-001` |
 | Threat model | The `## Security and data` section of the `architecture` specification, or of the `feature` specification that adds the surface | `SEC-002`, `SDC-015` |
 | Flag registry | `flags.toml` in the repository root | `ARC-039` |
+| Choice of models per task type | `models.toml` in the repository root, drawn to `docs/models/` | `MRT-001`, `MRT-014` |
 | Agent inventory | `.agents/inventory.toml`, or the file `AGENTS.md` names | `ABL-013`, `ABL-014` |
 | Agent review session result | The agent's inventory entry and the change it proposes | `ABL-041` |
 | Interrupted work | `.agents/handover.md` on the work branch | `AUS-021` |

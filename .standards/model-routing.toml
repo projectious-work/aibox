@@ -1,0 +1,112 @@
+# Data of the model routing standard (model-routing.md; schema:
+# schemas/model-routing-v1.schema.json). standards.py reads every value below
+# from this file and holds none.
+schema = 1
+
+# Days after which a refresh is due; a project may set its own `max-age-days`.
+max_age_days = 30
+# Started tasks from which a project's own results count as evidence.
+min_results = 10
+# Share of the best quality that a default reaches (MRT-012).
+near_best = 0.9
+# Weights of the task types in front of the focus, and of the others.
+front_weight = 3
+other_weight = 1
+# Share of the input price in the token price of the charts.
+input_share = 0.8
+
+# Base list: providers, never versions, prices, or scores (MRT-018).
+base = [
+  "Anthropic",
+  "DeepSeek",
+  "Google",
+  "Meta",
+  "MiniMax",
+  "Mistral",
+  "Moonshot",
+  "OpenAI",
+  "Qwen",
+  "Thinking Machines",
+  "xAI",
+  "Z.ai",
+]
+
+# Task types, in the order of the table and the charts.
+
+[[task]]
+id = "planning"
+title = "Planning and architecture"
+examples = "plan a feature, an architecture decision, a migration"
+
+[[task]]
+id = "coding"
+title = "Coding"
+examples = "implement a specification, write tests, refactor"
+
+[[task]]
+id = "debugging"
+title = "Debugging"
+examples = "find an unknown cause, fix a bug, repair a failing pipeline"
+
+[[task]]
+id = "review"
+title = "Review and security"
+examples = "review a change, verify findings, a security review"
+
+[[task]]
+id = "front-end"
+title = "Front end"
+examples = "build a web interface, check accessibility"
+
+[[task]]
+id = "documentation"
+title = "Documentation"
+examples = "write a guide, release notes, a changelog"
+
+[[task]]
+id = "research"
+title = "Research"
+examples = "search, compare and check sources, recommend"
+
+[[task]]
+id = "operations"
+title = "Coordination and operations"
+examples = "direct other agents, triage, release, incidents"
+
+[[task]]
+id = "design-2d"
+title = "2D design"
+examples = "graphics, diagrams, illustrations"
+
+[[task]]
+id = "design-3d"
+title = "3D design"
+examples = "models from reference views"
+
+[[task]]
+id = "physics"
+title = "Physics and simulation"
+examples = "simulate and check physical behavior"
+
+[[task]]
+id = "office"
+title = "Presentations and office documents"
+examples = "slides, reports, spreadsheets"
+
+# Focuses: the task types that stand in front.
+
+[[focus]]
+id = "software"
+front = ["planning", "coding", "debugging", "review", "front-end"]
+
+[[focus]]
+id = "research"
+front = ["research", "documentation", "planning"]
+
+[[focus]]
+id = "content"
+front = ["documentation", "office", "research", "design-2d"]
+
+[[focus]]
+id = "design"
+front = ["design-2d", "design-3d", "front-end", "physics"]
