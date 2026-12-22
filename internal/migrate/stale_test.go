@@ -1,0 +1,101 @@
+package migrate
+
+import (
+	"os"
+	"path/filepath"
+	"testing"
+
+	"github.com/projectious-work/aibox/internal/contract"
+	"github.com/projectious-work/aibox/internal/operation"
+)
+
+// TestTheRecordOfAKilledRunIsClosed: the next apply or rollback of the plan closes the record that a killed run left in
+// executing with the interruption classification of operation-core@v1, under the lock.
+func TestTheRecordOfAKilledRunIsClosed(t *testing.T) {
+	probe := newEnv(t, "c01-minimal")
+	effects := countEffects(t, probe, filepath.Join(probe.dir, "probe"), false)
+	outcomes := map[string]int{}
+	for k := 0; k < effects; k++ {
+		e := newEnv(t, "c01-minimal")
+		store, err := openStore(t, e.dir)
+		if err != nil {
+			t.Fatal(err)
+		}
+		before := treeHash(t, e.root)
+		killed := e.service(e.state)
+		killed.Store = store
+		killed.Seams.HasFaults, killed.Seams.Faults = true, Faults{CrashAfter: k, IOErrorAt: -1}
+		if !crashed(func() { e.apply(killed, e.digest) }) {
+			t.Fatalf("no crash at %d", k)
+		}
+		first, err := store.Read("req-1")
+		if err != nil || first.State != "executing" {
+			store.Close()
+			continue // killed before the record said executing: it holds no effect
+		}
+		after := treeHash(t, e.root)
+		touched := after != before
+		next := e.service(e.state)
+		next.Store = store
+		if r := e.apply(next, e.digest); r.Outcome != contract.Succeeded && r.Outcome != contract.NoChange {
+			t.Fatalf("resume after %d: %s %+v", k, r.Outcome, r.Error)
+		}
+		closed, err := store.Read("req-1")
+		if err != nil {
+			t.Fatal(err)
+		}
+		outcomes[closed.State]++
+		if closed.State != "partial" && closed.State != "cancelled" || closed.Result == nil || string(closed.Result.Outcome) != closed.State || closed.LastConfirmedStep != "reconciled" {
+			t.Fatalf("after %d: %+v", k, closed)
+		}
+		if touched && closed.State != "partial" {
+			t.Errorf("after %d the tree changed, the record says %s\n%s\n---\n%s", k, closed.State, before, after)
+		}
+		store.Close()
+	}
+	if outcomes["partial"] == 0 || outcomes["cancelled"] == 0 {
+		t.Errorf("classifications: %v", outcomes)
+	}
+}
+
+// TestARecordOfAnotherPlanStays: only records of the same project, plan digest and migrate operation are closed.
+func TestARecordOfAnotherPlanStays(t *testing.T) {
+	e := newEnv(t, "c01-minimal")
+	store, err := openStore(t, e.dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer store.Close()
+	killed := e.service(e.state)
+	killed.Store = store
+	killed.Seams.HasFaults, killed.Seams.Faults = true, Faults{CrashAfter: 3, IOErrorAt: -1}
+	if !crashed(func() { e.apply(killed, e.digest) }) {
+		t.Fatal("no crash")
+	}
+	rec, err := store.Read("req-1")
+	if err != nil || rec.State != "executing" {
+		t.Fatalf("%v %+v", err, rec)
+	}
+	other := newEnv(t, "c01-minimal")
+	svc := other.service(other.state)
+	svc.Store = store
+	if r := other.apply(svc, other.digest); r.Outcome != contract.Succeeded {
+		t.Fatalf("%s %+v", r.Outcome, r.Error)
+	}
+	if rec, _ = store.Read("req-1"); rec.State != "executing" {
+		t.Errorf("the record of the other project is %s", rec.State)
+	}
+}
+
+func openStore(t *testing.T, dir string) (*operation.OperationRecordStore, error) {
+	t.Helper()
+	real, err := filepath.EvalSymlinks(dir)
+	if err != nil {
+		return nil, err
+	}
+	path := filepath.Join(real, "operations")
+	if err := os.MkdirAll(path, 0o700); err != nil {
+		return nil, err
+	}
+	return operation.OpenOperationRecordStore(path)
+}

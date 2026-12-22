@@ -447,6 +447,9 @@ func (s *Service) Apply(ctx context.Context, req ApplyRequest) contract.Result {
 		return *refusal
 	}
 	defer release()
+	if denied == nil {
+		s.closeStale(root, req.PlanID, req.ExpectedInputDigest)
+	}
 	rec := s.openRecord(req.Meta, op, root, req.ExpectedInputDigest, req.PlanID, grantID, denied != nil)
 	rec.step("authorized", "authorized")
 	rec.step("authorized", "locked")
@@ -606,6 +609,9 @@ func (s *Service) Rollback(ctx context.Context, req RollbackRequest) contract.Re
 		return *refusal
 	}
 	defer release()
+	if denied == nil {
+		s.closeStale(root, req.PlanID, req.ExpectedInputDigest)
+	}
 	rec := s.openRecord(req.Meta, op, root, req.ExpectedInputDigest, req.PlanID, grantID, denied != nil)
 	rec.step("authorized", "authorized")
 	rec.step("authorized", "locked")
