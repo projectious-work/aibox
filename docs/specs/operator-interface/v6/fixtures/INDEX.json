@@ -23,6 +23,7 @@
     "fixtures/logs/aibox.log.1",
     "fixtures/logs/cut/aibox.log",
     "fixtures/logs/expected.json",
+    "fixtures/logs/split/aibox.log",
     "fixtures/parity/cases.json",
     "fixtures/policy/README.md",
     "fixtures/policy/operator-policy.hook-allowed.json",
@@ -92,9 +93,9 @@
     "fixtures/results/r13-invalid-request.json",
     "fixtures/results/r14-logs-runtime-no-resource-id.json",
     "fixtures/results/r15-logs-runtime-split-canary.json",
-    "fixtures/results/r16-inspect-v3-entries.json",
+    "fixtures/results/r18-inspect-v3-entries.json",
     "fixtures/results/r16-logs-operator-session.json",
-    "fixtures/results/r17-inspect-target-outside-member.json",
+    "fixtures/results/r19-inspect-target-outside-member.json",
     "fixtures/results/r17-logs-session-succeeded.json",
     "fixtures/scenarios/oi-logs-fixture.json",
     "fixtures/scenarios/oi-logs-runtime-hang.json",
@@ -243,10 +244,10 @@
       "fixtures/scenarios/oi-logs-runtime.json"
     ],
     "inspectResults": [
-      "fixtures/results/r16-inspect-v3-entries.json"
+      "fixtures/results/r18-inspect-v3-entries.json"
     ],
     "invalidInspectResults": [
-      "fixtures/results/r17-inspect-target-outside-member.json"
+      "fixtures/results/r19-inspect-target-outside-member.json"
     ]
   },
   "store": {

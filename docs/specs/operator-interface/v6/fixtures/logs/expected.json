@@ -91,5 +91,16 @@
     "expectTruncatedBy": [
       "line_length"
     ]
+  },
+  "formatSplit": {
+    "files": [
+      "fixtures/logs/split/aibox.log"
+    ],
+    "currentRequestId": "NONE",
+    "tailLines": 10,
+    "expectEntries": 1,
+    "mustContain": "[redacted]",
+    "mustNotContain": "ghp_",
+    "note": "the canary is split by U+200B; only the first step of readLogs.entry.order finds it"
   }
 }

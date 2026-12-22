@@ -1,7 +1,7 @@
 """Contract checks of operator-interface@v1 (V1-09): schemas, fixtures, goldens, log windows, parity cases, traceability."""
 import json, re, hashlib, os
 from jsonschema import Draft202012Validator, FormatChecker
-from spec_paths import frozen_path, OPERATOR_INTERFACE as root, ENVIRONMENT_LIFECYCLE as LC, SETTINGS_AND_LOGGING as SL, REPO
+from spec_paths import frozen_path, OPERATOR_INTERFACE as root, ENVIRONMENT_LIFECYCLE as LC, ENVIRONMENT_LIFECYCLE_V3 as LC3, SETTINGS_AND_LOGGING as SL, REPO
 import operator_interface_reader as oi_reader
 
 def run(root=root, v2=False):
@@ -143,6 +143,17 @@ def run(root=root, v2=False):
     got = oi_reader.process_line(line)
     r15 = res("r15-logs-runtime-split-canary.json")
     assert r15["data"]["entries"][0]["text"] == got and len(got) == 4096 and "ghp_" not in got and "[redacted]" in got
+    if ver == "v6":
+        # v6: a secret that a format character (Cf) splits is redacted by the first step of entry.order
+        sc = exp["formatSplit"]
+        raw = text(sc["files"][0]).rstrip("\n")
+        assert "\u200b" in raw and "ghp_" in oi_reader.process_line(raw), "without the first step the token stays"
+        fw = oi_reader.read_window([text(sc["files"][0])], sc["currentRequestId"], sc["tailLines"], None, ev, format_step=True)
+        assert len(fw["entries"]) == sc["expectEntries"] and sc["mustContain"] in fw["entries"][0]["text"] and sc["mustNotContain"] not in fw["entries"][0]["text"] and "\u200b" not in fw["entries"][0]["text"]
+        for c in exp["cases"]:  # the new step changes no earlier window
+            a = oi_reader.read_window(files, exp["currentRequestId"], c["tailLines"], c.get("since"), ev)
+            b = oi_reader.read_window(files, exp["currentRequestId"], c["tailLines"], c.get("since"), ev, format_step=True)
+            assert [e["text"] for e in a["entries"]] == [e["text"] for e in b["entries"]], c["id"]
     old = oi_reader.redact(oi_reader.controls(oi_reader.redact(line))[:4096])
     assert "ghp_" in oi_reader.controls(line)[:4096] and not re.search(oi_reader.SHAPES[0], oi_reader.controls(line)[:4096]), "the old order would leak a prefix"
     assert load("fixtures/scenarios/oi-logs-fixture.json")["settings"]["logging.level"] == "off"
@@ -270,7 +281,7 @@ def run(root=root, v2=False):
     assert set(by_op) == {o["operation"] for o in iface["operations"]}
     for o in iface["operations"]:
         mine = by_op[o["operation"]]; outs = {c["expect"]["outcome"] for c in mine}
-        if o["operation"] != "rebuild_environment": assert outs & {"succeeded", "no_change"}, o["operation"]
+        if o["operation"] != "rebuild_environment" or ver == "v6": assert outs & {"succeeded", "no_change"}, o["operation"]
         assert outs & {"failed", "refused", "cancelled", "timed_out", "partial"}, o["operation"]
         if o["operation"] in ("start_environment", "read_logs"):
             assert "cancelled" in outs, o["operation"]
@@ -278,7 +289,7 @@ def run(root=root, v2=False):
             assert {c["expect"]["exit"] for c in mine} >= {130, 124}, o["operation"]
     assert v2 or not any(c["operation"] == "inspect_operation" and c["context"] == "local" for c in cases)
     if v2: assert any(c["operation"] == "inspect_operation" and c["context"] == "local" for c in cases) and any(c["operation"] == "refresh_workspace" for c in cases)
-    lcdir = LC / "fixtures/scenarios"
+    lcdir = (LC3 if ver == "v6" else LC) / "fixtures/scenarios"  # v6 is composed with environment-lifecycle@v3
     cmdname = {o["operation"]: o["cli"] for o in iface["operations"]}
     resolved = 0
     for c in cases:

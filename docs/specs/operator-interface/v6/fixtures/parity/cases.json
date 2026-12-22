@@ -2172,5 +2172,54 @@
       "errorCode": "invalid_input"
     },
     "note": "MG-029: sourceRoot or destinationRoot that is not the canonical projectRoot is invalid_input; the CLI has no such flag"
+  },
+  {
+    "id": "p52-rebuild-succeeded",
+    "journeys": [
+      "J-OI-10"
+    ],
+    "operation": "rebuild_environment",
+    "context": "operator",
+    "policy": "grants",
+    "scenario": "lc:s30-rebuild-paused",
+    "cli": {
+      "argv": [
+        "rebuild",
+        "--project",
+        "<ROOT>",
+        "--runtime-context",
+        "fake",
+        "--policy",
+        "<POLICY>",
+        "--resource-id",
+        "<C1>",
+        "--expected-input-digest",
+        "<DIGEST>",
+        "--yes",
+        "--no-input",
+        "--format",
+        "json",
+        "--request-id",
+        "<ID>"
+      ]
+    },
+    "mcp": {
+      "tool": "rebuild_environment",
+      "arguments": {
+        "requestId": "<ID>",
+        "projectRoot": "<ROOT>",
+        "runtimeContext": "fake",
+        "resourceId": "<C1>",
+        "expectedInputDigest": "<DIGEST>",
+        "acknowledgeDisruption": true
+      }
+    },
+    "expect": {
+      "outcome": "succeeded",
+      "exit": 0,
+      "isError": false,
+      "effects": "equal",
+      "recordEqual": true
+    }
   }
 ]

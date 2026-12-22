@@ -9,6 +9,7 @@ Version 6 is a **draft** for roadmap phase V1-21. It is not reviewed, not approv
 | A host hook runs after an approval bound to the input digest; over MCP the grant member `allowHostHooks` gives it (OI-040). | The owner answered on 2026-12-22 that aibox shall not simply refuse host hooks (`trust-boundary@v1`, Answers of the owner). That aibox asks first is a decision of the integration owner, not part of that answer. |
 | The context `local` is no security boundary on a host, without a date (OI-035). | TR-002; a delegated decision of the integration owner. |
 | Composition with `environment-lifecycle@v3` and `credential-transfer@v3`. | Both carry the trust boundary. |
+| `read_logs` redacts a secret that a format character splits (OI-108). | `trust-boundary@v1` TR-052. |
 | The result schema of `inspect_workspace` is `schemas/inspect-result.schema.json`. | The entries of `credential-transfer@v3` fail the schema of `harness-state@v2`; so `harness-state` needs no new version (delegated decision of the integration owner). |
 
 Open points:
@@ -76,7 +77,7 @@ Finish the pairing of the Go CLI and the MCP server: one catalog of operations, 
 | D8 | Logs are data: `untrusted` is always true, text is redacted, stripped of control characters and bounded. | Prompt injection through logs. |
 | D9 | MCP protocol claims: 2025-06-18 and 2025-11-25 only (Q1 (D), corrected from (A) by decision B1). Any other `initialize` is answered 2025-11-25; a request of the stateless 2026-07-28 protocol is refused with -32022. | In go-sdk v1.8.0 2026-07-28 is the stateless protocol (`server/discover`, per-request `_meta`, no `initialize`) and `initialize` never negotiates it; claiming it needs its own specification and host evidence, a later version. |
 | D10 | MCP cancellation cancels the use case; the reply is best effort; recovery is by `inspect_operation`. | A client that gives up cannot be relied on to read the reply; the record is the evidence. |
-| D11 | Host hooks stay refused; the read-only snapshot of host-executed code that environment-lifecycle@v2 assigned to V1-09 is not delivered, and its follow-up moves to V1-21 (Q9 (A)). | A snapshot is a new host-code path and belongs with the trust-boundary phase. The frozen LC text is not edited; `baseline.relation` records the move. |
+| D11 | Host hooks stay refused; the read-only snapshot of host-executed code that environment-lifecycle@v2 assigned to V1-09 is not delivered, and its follow-up moves to V1-21 (Q9 (A)). (Version 6 replaces this: see OI-040.) | A snapshot is a new host-code path and belongs with the trust-boundary phase. The frozen LC text is not edited; `baseline.relation` records the move. |
 | D12 | CLI style A (Git-style subcommands) is recorded; `--dry-run`, completion and short options are recorded deviations (Q6, Q7, Q11 (A)). | The commands exist and follow chapter 10; renaming would break the frozen lifecycle documents. |
 | D13 | Resources and the compatibility tools are registered in every context (Q12 (A)). | The same how-to is next to the tools it explains. |
 | D14 | Schema resources `aibox://schemas/v1/{name}` for six schemas, read by name; no index, no search, no `llms.txt` (Q10 (B)). | The accessibility standard expects configuration schemas as resources; the policy schema is the configuration schema that an operator needs. |

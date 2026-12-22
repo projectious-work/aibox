@@ -160,5 +160,5 @@
       }
     }
   ],
-  "description": "Scenario of the aibox log source and of the fake runtime logs command. The frozen fake-scenario schema of environment-lifecycle@v2 is not extended: this schema is separate, and a `base` names the lc scenario that supplies the engine, the containers and the discovery calls. The argument vector of the logs call has tail = tailLines + 1."
+  "description": "Scenario of the aibox log source and of the fake runtime logs command. The frozen fake-scenario schema of environment-lifecycle@v3 is not extended: this schema is separate, and a `base` names the lc scenario that supplies the engine, the containers and the discovery calls. The argument vector of the logs call has tail = tailLines + 1."
 }

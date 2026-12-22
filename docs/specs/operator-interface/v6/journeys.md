@@ -80,7 +80,7 @@ Normative. `interfaces.json` prevails over this file. Journeys come in two kinds
 
 - **Kind:** offline.
 - **Covers:** OI-011, OI-012, OI-016, OI-033.
-- **Steps:** Run p13 to p18, p28, p29 and p47 to p50 through the CLI with `--yes`, the IDs and the digest (or the invocation) and through MCP with the matching grants, on equal fakes; compare the result, `calls.log`, `unexpected.log` and the saved record.
+- **Steps:** Run p13 to p18, p28, p29, p47 to p50 and p52 through the CLI with `--yes`, the IDs and the digest (or the invocation) and through MCP with the matching grants, on equal fakes; compare the result, `calls.log`, `unexpected.log` and the saved record.
 - **Expected:** The results equal as `parity.compare` states; the child argument vectors and their order are equal; `unexpected.log` is empty; the records differ only in the members that `parity.record` names (`operationId`, `grantId`, `createdAt`, `updatedAt` and inside `result`: `requestId`, `actors.initiator`, the `operation-record:` evidence entry, `data.observedAt`). The fake state, the record directory and the lock directory are reset between the CLI run and the MCP run.
 
 ### J-OI-11: Refusals, invalid input and denial before effects
