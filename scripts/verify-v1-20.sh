@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Verify V1-20's offline gate (v0-migration@v1, operator-interface@v5 and guidance@v3): the frozen contracts are unchanged, Go
 # format/vet/tests (also -race and with the tag mgtest), the reproducible static builds of the executable (the release build and
-# the seam build), the refusal of the seam names by the release build, the specification, migration, guidance and architecture
+# the seam build), the refusal of the seam variables by the release build, the specification, migration, guidance and architecture
 # checks, the embedded knowledge store, the roadmap demo (preview, apply and rollback of a v0 project), the documentation (the v1
 # Hugo build), the acceptance suite of tests/acceptance/v1-20 when it exists, then the V1-16 gate unless --no-chain is given.
 # It runs in localhost/aibox-docs-build:go1.27.0 as the gate user.
@@ -81,11 +81,20 @@ CGO_ENABLED=0 go build -trimpath -tags mgtest -o "$seam_dir/aibox" ./cmd/aibox
 # The supported target is linux/amd64: build and vet it also where the gate runs on another architecture.
 GOOS=linux GOARCH=amd64 go build ./...
 GOOS=linux GOARCH=amd64 go vet ./...
-# The release build holds no seam name of testSeams.
-if grep -a -q -E 'AIBOX_TEST_(STATE_ROOT|CRASH_AFTER|IO_ERROR|ENDPOINT|FREE_BYTES|LOCK_HELD)' "$evidence_dir/aibox"; then
-  printf 'The release build holds a test seam.\n' >&2
-  exit 1
-fi
+# The release build refuses the seam variables of testSeams as unknown names (MG-141). Their names are in the binary as the
+# text of the embedded contract, so the check is one of behaviour.
+refusal_home="$(mktemp -d)"
+for name in STATE_ROOT CLOCK CRASH_AFTER TORN IO_ERROR ENDPOINT CREATE FREE_BYTES LOCK_HELD KINDS OWNERS SIZES UNREADABLE; do
+  set +e
+  env -i HOME="$refusal_home" PATH="$PATH" "AIBOX_TEST_$name=1" "$evidence_dir/aibox" migrate preview --project examples/minimal --format json --log-level off \
+    > "$evidence_dir/refusal.json" 2> "$evidence_dir/refusal.stderr"
+  refusal_exit=$?
+  set -e
+  if [[ $refusal_exit -ne 2 ]] || ! grep -q "AIBOX_TEST_$name is not a known environment name" "$evidence_dir/refusal.json" "$evidence_dir/refusal.stderr"; then
+    printf 'The release build did not refuse AIBOX_TEST_%s (exit %s).\n' "$name" "$refusal_exit" >&2
+    exit 1
+  fi
+done
 
 # Contracts, schemas, fixtures and the architecture rules.
 node scripts/spec/validate.mjs
@@ -178,7 +187,7 @@ const evidence = {
   chain: {gate: 'scripts/verify-v1-16.sh', status: chainStatus, exit: Number(chainExit)},
   checks: ['FREEZE.sha256 and no change to the frozen specs of V1-20 since their tags', 'standards check and check-specs', 'gofmt -l',
     'go vet ./... and with the tag mgtest', 'go test ./... and with the tag mgtest', 'go test -race of the migration, MCP and knowledge packages', 'go mod verify',
-    'reproducible builds of aibox', 'linux/amd64 build and vet', 'the release build holds no migration seam', 'specification, migration fixture, guidance fixture and architecture checks',
+    'reproducible builds of aibox', 'linux/amd64 build and vet', 'the release build refuses the migration seam variables', 'specification, migration fixture, guidance fixture and architecture checks',
     'embedded knowledge store is current', 'roadmap demo (preview, apply, rollback)', 'v1 Hugo build', 'git diff --check', 'no v0 source change'],
   notRun: ['host journeys J-MG-30 to J-MG-34 (a disposable linux/amd64 host with Docker)',
     ...(acceptanceStatus === 'absent' ? ['the acceptance suite tests/acceptance/v1-20 is absent in this checkout'] : []),
