@@ -95,9 +95,7 @@ def definition_case(row):
         want = row["status"]
         declared = ((status.env or {}).get("data") or {}).get("declared") or {}
         if "classification" in want:
-            got = sorted("%s%s:%s" % (e["service"] + "/" if e.get("service") else "", e.get("kind"), e.get("class"))
-                         for e in declared.get("classification") or [])
-            ck.eq(got, sorted(want["classification"]), "status classification")
+            ck.eq(declared.get("classification"), want["classification"], "status classification")
         digest = (status.env or {}).get("inputDigest") or "sha256:" + "0" * 64
         for key in ("build", "buildApproved"):
             spec = row.get(key)
@@ -164,9 +162,10 @@ def p52(c, ck):
     r.digest = r.w.digest()
     r.before_step(step)
     r.w.grant("rebuild_environment", r.digest, resourceId="c1" * 32, allowHostHooks=True)
-    args = r.w.tool_args("lc-s30-1", r.digest, resourceId="c1" * 32)
+    args = r.w.tool_args("lc-s30-1", r.digest, resourceId="c1" * 32, acknowledgeDisruption=True)
     cmd = r.w.mcp("rebuild_environment", args)
-    ck.check(cmd.outcome == "succeeded", "MCP rebuild of a running environment", cmd.brief())
+    ck.check(cmd.outcome == "succeeded", "MCP rebuild of a running environment",
+             (json.dumps(cmd.response)[:600], cmd.brief()[:200]))
     want = S.load(S.FIX / step["expect"]["result"])
     got = r.normalize(cmd.env or {})
     want.pop("actors", None)

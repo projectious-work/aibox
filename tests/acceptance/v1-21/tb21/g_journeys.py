@@ -3,6 +3,7 @@
 import json
 import os
 import re
+import shutil
 import signal
 import subprocess
 import time
@@ -196,7 +197,9 @@ def hook_marker(c, ck):
     w, marker = hook_world(c, "marker")
     digest = w.digest()
     refused(ck, w.run("up", "--no-input"), "not_authorized", "up without approval")
-    refused(ck, w.run("up", "--yes"), "not_authorized", "up with --yes but no digest")
+    cmd = w.run("up", "--yes")
+    ck.check(cmd.exit == 2 and cmd.code == "invalid_input" and not cmd.effects(),
+             "up with --yes but no digest is a usage error without effect", cmd.brief())
     ck.check(not os.path.exists(marker), "no marker without approval")
     cmd = w.run("build", "--expected-input-digest", digest)
     succeeds(ck, cmd, "build without approval")
@@ -208,7 +211,8 @@ def hook_marker(c, ck):
     ck.check("runs on this computer with your rights" in cmd.err and marker in cmd.err,
              "--yes writes the summary with the command to standard error", cmd.err[-500:])
     ck.check(marker not in cmd.out and marker not in json.dumps(w.records()), "no result or record holds the command")
-    os.unlink(marker)
+    if os.path.exists(marker):
+        os.unlink(marker)
     succeeds(ck, w.run("stop"), "stop")
     second = w.run("up", "--no-input")
     succeeds(ck, second, "a second start of the unchanged definition needs no approval")
@@ -235,7 +239,8 @@ def hook_mcp(c, ck):
     digest = w.digest()
     succeeds(ck, w.run("up", "--yes", "--expected-input-digest", digest), "CLI approval")
     succeeds(ck, w.run("stop"), "stop")
-    os.unlink(marker)
+    if os.path.exists(marker):
+        os.unlink(marker)
     w.grant("start_environment", digest, allowHostHooks=False)
     cmd = w.mcp("start_environment", w.tool_args("m1", digest))
     refused(ck, cmd, "not_authorized", "MCP without allowHostHooks after a CLI approval")
@@ -657,11 +662,28 @@ def tree(path):
     return out
 
 
-def harness_run(c, project, extra_env=None, binary=None):
-    env = dict({"PATH": "/usr/bin:/bin", "HOME": project + "-home", "LANG": "C.UTF-8"}, **(extra_env or {}))
+MERGE = S.REPO / "docs" / "specs" / "harness-state" / "v2" / "fixtures" / "merge"
+HOOKS = next(c for c in S.load(MERGE / "cases.json") if c["id"] == "hooks-claude")
+
+
+def harness_project(project):
+    """A project of the fixture case hooks-claude (harness-state@v2): selected harness and its files before."""
+    os.makedirs(os.path.join(project, ".devcontainer"))
+    with open(os.path.join(project, ".devcontainer", "devcontainer.json"), "w") as fh:
+        json.dump({"image": S.IMAGE, "features": {"ghcr.io/projectious-work/aibox-features/ai/claude:1": {}}}, fh)
+    before = MERGE / HOOKS["before"]
+    target = os.path.join(project, ".claude", before.name)
+    os.makedirs(os.path.dirname(target))
+    shutil.copy(before, target)
+    return target
+
+
+def harness_run(c, project):
+    env = {"PATH": "/usr/bin:/bin", "HOME": project + "-home", "LANG": "C.UTF-8"}
     os.makedirs(env["HOME"], exist_ok=True)
-    return subprocess.run([binary or c.env.harness, "harness", "merge", "--harness", "claude-code", "--project",
-                           project], env=env, capture_output=True, text=True, timeout=120, cwd=project)
+    argv = [c.env.harness, "merge", "--source", str(MERGE / HOOKS["source"]), "--project", project,
+            "--harness", "claude", "--kind", "hooks", "--format", "json"]
+    return subprocess.run(argv, env=env, capture_output=True, text=True, timeout=120, cwd=project)
 
 
 @journey("j-tr-15-links", "harness", invariants=False)
@@ -670,29 +692,29 @@ def harness_links(c, ck):
         raise Skip("missing input: --harness (aibox-harness)")
     w = c.world("hm")
     base = os.path.join(w.base, "hm")
-    os.makedirs(base)
     ok = os.path.join(base, "ok")
-    os.makedirs(ok)
+    target = harness_project(ok)
+    before = open(target, "rb").read()
     first = harness_run(c, ok)
-    written = tree(ok)
-    ck.check(first.returncode == 0 and written, "control: the undisturbed merge writes", (first.returncode, first.stderr[-600:]))
-    names = sorted(written)
-    if not names:
-        return
-    for label, target in [("parent", os.path.dirname(names[0]) or names[0])] + [("target", names[0])]:
-        project = os.path.join(base, label)
-        outside = os.path.join(base, label + "-outside")
-        os.makedirs(project)
+    ck.check(first.returncode == 0 and open(target, "rb").read() != before, "control: the undisturbed merge writes",
+             (first.returncode, first.stdout[-600:], first.stderr[-600:]))
+    name = os.path.basename(target)
+    for label in ("parent directory", "target file"):
+        project = os.path.join(base, label.split()[0])
+        outside = project + "-outside"
+        target = harness_project(project)
         os.makedirs(outside)
-        with open(os.path.join(outside, os.path.basename(names[0])), "w") as fh:
-            fh.write("{}\n")
-        link = os.path.join(project, target)
-        os.makedirs(os.path.dirname(link), exist_ok=True)
-        os.symlink(outside if label == "parent" else os.path.join(outside, os.path.basename(names[0])), link)
-        before = tree(outside)
+        shutil.copy(target, os.path.join(outside, name))
+        if label == "parent directory":
+            shutil.rmtree(os.path.dirname(target))
+            os.symlink(outside, os.path.dirname(target))
+        else:
+            os.unlink(target)
+            os.symlink(os.path.join(outside, name), target)
+        state = tree(outside)
         res = harness_run(c, project)
-        ck.check(res.returncode != 0, label + " replaced by a link: refused", (res.returncode, res.stdout[-300:]))
-        ck.eq(tree(outside), before, label + ": the outside directory is byte-equal")
+        ck.check(res.returncode != 0, label + " replaced by a link: refused", (res.returncode, res.stdout[-400:]))
+        ck.eq(tree(outside), state, label + ": the outside directory is byte-equal")
 
 
 # -- J-LC-52: records of an older aibox ---------------------------------------

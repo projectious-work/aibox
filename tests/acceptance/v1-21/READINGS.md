@@ -6,7 +6,7 @@ Where the specification is open, the suite takes the reading that refuses more.
 |---|---|---|
 | R1 | `hostHook`: "writes the summary to standard error before the first call", J-LC-54 says "before the first child call". The summary holds the container state and IDs (`approval.summary`), which need runtime calls. | Checked: before the delegated `up`, not before the discovery calls. **Contradiction to report.** |
 | R2 | The formats of the files of `AIBOX_TEST_TR_SWAP_AFTER_READ` and `AIBOX_TEST_TR_BEFORE_WRITE` are not specified. | Swap: a JSON object of relative path to new content. `BEFORE_WRITE` is not used; `j-tr-15-links` uses links that exist before the run, so **the race itself of TR-060 is not tested**. **Gap to report.** |
-| R3 | The command of `aibox-harness` for a merge is not part of the V1-21 contracts. | `harness merge --harness claude-code --project DIR`. |
+| R3 | `aibox-harness merge` is not part of the V1-21 contracts. | The command and the fixture case `hooks-claude` of `harness-state@v2`. |
 | R4 | The text of the line on standard error around a pause is not fixed. | A line that holds `paus`, `froz` or `freez` before the `pause` call, and one with these or `resum` after `unpause`. |
 | R5 | "state the claim" (TR-001) | The claim, each condition and each `notClaimed` item in the same words; Markdown marks, case and line breaks do not count. The costs are checked by a term each. |
 | R6 | A step of `attacks.json` without flags ("up", "build") where a confirmation is needed | The harness gives `--yes --expected-input-digest` (and `--resource-id`); a `not_authorized` attack and the notes "without approval" get none. |

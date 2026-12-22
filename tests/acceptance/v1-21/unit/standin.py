@@ -62,7 +62,7 @@ def mcp():
 
 
 def main():
-    if sys.argv[1:3] == ["harness", "merge"]:
+    if sys.argv[1:2] == ["merge"]:
         project = arg("--project")
         os.makedirs(os.path.join(project, ".claude"), exist_ok=True)
         with open(os.path.join(project, ".claude", "settings.json"), "w") as fh:
