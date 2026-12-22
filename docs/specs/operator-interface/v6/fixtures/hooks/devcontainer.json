@@ -1,0 +1,4 @@
+{
+  "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+  "initializeCommand": ["true"]
+}

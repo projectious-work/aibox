@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/projectious-work/aibox/blob/main/docs/specs/trust-boundary/v1/schemas/host-evidence.schema.json",
+  "title": "trust-boundary@v1 host journey evidence",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["journey", "binarySha256", "cliVersion", "engineVersion", "composeVersion", "passed", "checks"],
+  "properties": {
+    "journey": { "enum": ["J-TR-12", "J-TR-16"] },
+    "binarySha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "cliVersion": { "type": "string", "maxLength": 64 },
+    "engineVersion": { "type": "string", "maxLength": 64 },
+    "composeVersion": { "type": "string", "maxLength": 64 },
+    "passed": { "type": "boolean" },
+    "checks": {
+      "type": "object",
+      "maxProperties": 64,
+      "propertyNames": { "pattern": "^[A-Za-z0-9._-]{1,64}$" },
+      "additionalProperties": { "type": ["boolean", "integer"] }
+    }
+  }
+}

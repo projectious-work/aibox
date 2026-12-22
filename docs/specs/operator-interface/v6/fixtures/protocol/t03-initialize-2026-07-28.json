@@ -1,0 +1,46 @@
+{
+  "id": "t03-initialize-2026-07-28",
+  "journeys": [
+    "J-OI-20"
+  ],
+  "description": "An initialize that asks for 2026-07-28 is answered with 2025-11-25: 2026-07-28 is not claimed and the SDK never negotiates it through initialize.",
+  "context": "knowledge",
+  "steps": [
+    {
+      "send": {
+        "jsonrpc": "2.0",
+        "id": 1,
+        "method": "initialize",
+        "params": {
+          "protocolVersion": "2026-07-28",
+          "capabilities": {},
+          "clientInfo": {
+            "name": "transcript",
+            "version": "0"
+          }
+        }
+      }
+    },
+    {
+      "expect": {
+        "id": 1,
+        "result": {
+          "protocolVersion": "2025-11-25",
+          "serverInfo": {
+            "name": "aibox"
+          },
+          "capabilities": {
+            "tools": {},
+            "resources": {}
+          }
+        }
+      }
+    },
+    {
+      "send": {
+        "jsonrpc": "2.0",
+        "method": "notifications/initialized"
+      }
+    }
+  ]
+}

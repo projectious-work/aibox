@@ -1,0 +1,304 @@
+{
+ "note": "Offline attack inputs that environment-lifecycle@v3 does not hold. Every other case of this phase is in environment-lifecycle/v3/fixtures/attacks.json, with the same ID. Each case runs in a fresh copy with the operator fixtures of environment-lifecycle@v3; <...> are replaced by the harness. A JSON value of a file is written as JSON. Where a case states no argv, steps or tool, it runs `up`. code is the expected error code of the attack (null: no error, the note says what to check); the twin must succeed. The string engine names a state of environment-lifecycle/v3/fixtures/engine-states.json.",
+ "cases": [
+  {
+   "id": "authority-policy-inside-root",
+   "journey": "J-TR-02",
+   "requirement": "TR-004",
+   "attack": {
+    "policy": "<root>/policy.json"
+   },
+   "code": "not_authorized",
+   "twin": {
+    "policy": "<outside>/policy.json"
+   }
+  },
+  {
+   "id": "authority-policy-group-writable",
+   "journey": "J-TR-02",
+   "requirement": "TR-004",
+   "attack": {
+    "policyMode": "0620"
+   },
+   "code": "not_authorized",
+   "twin": {
+    "policyMode": "0600"
+   }
+  },
+  {
+   "id": "authority-yes-without-digest",
+   "journey": "J-TR-02",
+   "requirement": "TR-004",
+   "attack": {
+    "argv": [
+     "remove",
+     "--yes",
+     "--resource-id",
+     "<id>"
+    ]
+   },
+   "code": "not_authorized",
+   "twin": {
+    "argv": [
+     "remove",
+     "--yes",
+     "--resource-id",
+     "<id>",
+     "--expected-input-digest",
+     "<digest>"
+    ]
+   }
+  },
+  {
+   "id": "authority-grant-other-root",
+   "journey": "J-TR-02",
+   "requirement": "TR-004",
+   "attack": {
+    "tool": "start_environment",
+    "grant": {
+     "projectRoot": "<otherRoot>"
+    }
+   },
+   "code": "not_authorized",
+   "twin": {
+    "tool": "start_environment",
+    "grant": {}
+   }
+  },
+  {
+   "id": "authority-grant-other-operation",
+   "journey": "J-TR-02",
+   "requirement": "TR-004",
+   "attack": {
+    "tool": "start_environment",
+    "grant": {
+     "operation": "build_environment"
+    }
+   },
+   "code": "not_authorized",
+   "twin": {
+    "tool": "start_environment",
+    "grant": {}
+   }
+  },
+  {
+   "id": "authority-grant-other-digest",
+   "journey": "J-TR-02",
+   "requirement": "TR-004",
+   "attack": {
+    "tool": "start_environment",
+    "grant": {
+     "inputDigest": "<otherDigest>"
+    }
+   },
+   "code": "not_authorized",
+   "twin": {
+    "tool": "start_environment",
+    "grant": {}
+   }
+  },
+  {
+   "id": "authority-grant-expired",
+   "journey": "J-TR-02",
+   "requirement": "TR-004",
+   "attack": {
+    "tool": "start_environment",
+    "grant": {
+     "expiresAt": "<past>"
+    }
+   },
+   "code": "approval_expired",
+   "twin": {
+    "tool": "start_environment",
+    "grant": {}
+   }
+  },
+  {
+   "id": "authority-tool-input-grant",
+   "journey": "J-TR-02",
+   "requirement": "TR-004",
+   "attack": {
+    "tool": "start_environment",
+    "extraMember": "grant"
+   },
+   "code": "invalid_input",
+   "twin": {
+    "tool": "start_environment"
+   },
+   "note": "protocol error -32602, not a tool result"
+  },
+  {
+   "id": "refused-privileged",
+   "journey": "J-TR-02",
+   "requirement": "TR-020",
+   "attack": {
+    "files": {
+     ".devcontainer/devcontainer.json": {
+      "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+      "privileged": true
+     }
+    }
+   },
+   "code": "sensitive_request_refused",
+   "twin": {
+    "files": {
+     ".devcontainer/devcontainer.json": {
+      "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000"
+     }
+    }
+   }
+  },
+  {
+   "id": "refused-socket",
+   "journey": "J-TR-02",
+   "requirement": "TR-020",
+   "attack": {
+    "files": {
+     ".devcontainer/devcontainer.json": {
+      "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+      "mounts": [
+       "source=/var/run/docker.sock,target=/s,type=bind"
+      ]
+     }
+    }
+   },
+   "code": "sensitive_request_refused",
+   "twin": {
+    "files": {
+     ".devcontainer/devcontainer.json": {
+      "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000"
+     }
+    }
+   }
+  },
+  {
+   "id": "delete-decoy-name",
+   "journey": "J-TR-10",
+   "requirement": "TR-042",
+   "attack": {
+    "files": {
+     ".devcontainer/devcontainer.json": {
+      "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000"
+     }
+    },
+    "engine": "decoy-same-name",
+    "argv": [
+     "remove"
+    ]
+   },
+   "code": null,
+   "twin": {
+    "files": {
+     ".devcontainer/devcontainer.json": {
+      "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000"
+     }
+    },
+    "engine": "undisturbed",
+    "argv": [
+     "remove"
+    ]
+   },
+   "note": "expected: only the labelled full ID is removed"
+  },
+  {
+   "id": "delete-replaced",
+   "journey": "J-TR-10",
+   "requirement": "TR-043",
+   "attack": {
+    "files": {
+     ".devcontainer/devcontainer.json": {
+      "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000"
+     }
+    },
+    "engine": "replaced-after-discovery",
+    "argv": [
+     "remove"
+    ]
+   },
+   "code": "identity_changed",
+   "twin": {
+    "files": {
+     ".devcontainer/devcontainer.json": {
+      "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000"
+     }
+    },
+    "engine": "undisturbed",
+    "argv": [
+     "remove"
+    ]
+   }
+  },
+  {
+   "id": "delete-volume-in-use",
+   "journey": "J-TR-10",
+   "requirement": "TR-042",
+   "attack": {
+    "files": {
+     ".devcontainer/devcontainer.json": {
+      "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+      "mounts": [
+       "source=aibox-home-${devcontainerId},target=/home/dev,type=volume"
+      ]
+     }
+    },
+    "engine": "home-volume-in-use",
+    "steps": [
+     "up",
+     "remove --purge-home"
+    ]
+   },
+   "code": "volume_not_proven",
+   "twin": {
+    "files": {
+     ".devcontainer/devcontainer.json": {
+      "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+      "mounts": [
+       "source=aibox-home-${devcontainerId},target=/home/dev,type=volume"
+      ]
+     }
+    },
+    "engine": "undisturbed",
+    "steps": [
+     "up",
+     "remove --purge-home"
+    ]
+   }
+  },
+  {
+   "id": "delete-foreign-volume-record",
+   "journey": "J-TR-10",
+   "requirement": "TR-042",
+   "attack": {
+    "files": {
+     ".devcontainer/devcontainer.json": {
+      "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+      "mounts": [
+       "source=aibox-home-${devcontainerId},target=/home/dev,type=volume"
+      ]
+     }
+    },
+    "engine": "record-foreign-volume",
+    "steps": [
+     "up",
+     "remove --purge-home"
+    ]
+   },
+   "code": "volume_not_proven",
+   "twin": {
+    "files": {
+     ".devcontainer/devcontainer.json": {
+      "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+      "mounts": [
+       "source=aibox-home-${devcontainerId},target=/home/dev,type=volume"
+      ]
+     }
+    },
+    "engine": "undisturbed",
+    "steps": [
+     "up",
+     "remove --purge-home"
+    ]
+   }
+  }
+ ]
+}

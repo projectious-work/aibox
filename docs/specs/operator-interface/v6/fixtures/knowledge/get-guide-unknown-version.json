@@ -1,0 +1,13 @@
+{
+  "schemaVersion": "aibox.knowledge-result/v1",
+  "kind": "guide",
+  "outcome": "failed",
+  "warnings": [],
+  "error": {
+    "code": "unknown_version",
+    "category": "invalid_input",
+    "message": "The guide store line v2 does not exist in this release; the store line is v1.",
+    "retryable": false,
+    "nextAction": "read_guide"
+  }
+}

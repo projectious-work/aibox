@@ -1,10 +1,13 @@
-"""Reference classifier for credential-transfer@v2 (non-normative).
+"""Reference classifier for credential-transfer@v2 and @v3 (non-normative).
 
 It implements the rules of docs/specs/credential-transfer/v2/interfaces.json
 `inspection.credentialDelivery` so that the golden fixtures are derived, not
 hand-written. The Go implementation of V1-07 is checked against the same
 fixtures. The rules, not this file, are the contract. It reproduces every golden of
 credential-transfer@v1 unchanged, and never raises on a wrong-typed input.
+
+`classify(doc, v3=True)` applies the changes of credential-transfer@v3 (its CHANGES.md).
+The default stays version 2, which the present product implements.
 """
 import json
 import re
@@ -24,6 +27,7 @@ MOUNT_KEYS = {"type", "source", "src", "target", "destination", "dst", "readonly
 RUNARG_ENV = {"--env", "-e", "--env-file"}
 RUNARG_VOL = {"--volume", "-v", "--mount"}
 RUNARG_PRIV = {"--cap-add", "--security-opt", "--device"}
+CLUSTER_BOOL = set("ditPq")  # v3: a cluster of these letters only keeps its class
 RUNARG_NS = {"--network", "--net", "--pid", "--ipc", "--userns", "--uts"}
 RUNARG_IGN_VAL = {"--name", "--hostname", "-h", "--label", "-l", "--memory", "-m", "--cpus", "--shm-size", "--ulimit", "--restart", "--platform", "--pull", "--add-host", "--dns", "-p", "--publish", "--user", "-u", "--workdir", "-w"}
 RUNARG_IGN_BOOL = {"--init", "--rm", "-i", "-t", "-it", "--read-only"}
@@ -197,7 +201,68 @@ def tokenize(args, valued):
         i += 1
 
 
-def classify(doc):
+def network_long_form_is_host(value):
+    if any(c in value for c in ('"', "\r", "\n")) or "${" in value:
+        return True
+    fields = [field.partition("=") for field in value.split(",")]
+    if any(not separator for _, separator, _ in fields):
+        return True
+    names = [v.strip().lower() for k, _, v in fields if k.strip().lower() == "name"]
+    return len(names) != 1 or not names[0] or names[0] == "host" or names[0].startswith("container:")
+
+
+def build_options_entries(items, pointer, v3):
+    valued = {"--secret", "--ssh", "--build-arg"} | ({"--progress"} if v3 else set())
+    out = []
+    for i, flag, v in tokenize(items, valued):
+        pi = f"{pointer}/{i}"
+        element = items[i]
+        consumed = flag in valued and element == flag and i + 1 < len(items)
+        value = v if isinstance(v, str) else None
+        if flag in ("--secret", "--ssh"):
+            form = "none"
+            typed_env = False
+            for part in (value or "").split(","):
+                k, _, v2 = part.partition("=")
+                if v3 and flag == "--secret":
+                    k = k.lower()  # buildx lower-cases the keys of --secret
+                if k in ("src", "source"):
+                    form = path_form(v2)
+                elif k == "env":
+                    form = "variable_reference"
+                elif v3 and flag == "--secret" and k == "type":
+                    typed_env = v2 == "env"
+            if typed_env:
+                form = "variable_reference"
+            out.append(entry("build_secret", "sensitive", form, flag, "not_applicable", pi))
+        elif flag == "--build-arg":
+            if value is not None:
+                name = value.split("=", 1)[0]
+                if "=" not in value or value_sensitive(name, value.split("=", 1)[1]):
+                    out.append(entry("build_arg", "sensitive", "literal" if "=" in value and not VAR.search(value) else "variable_reference", name, "not_applicable", pi))
+        elif v3 and flag not in ("--progress", "--pull", "--no-cache"):
+            if flag is None:
+                target = "build.options"
+            else:
+                target = flag if element.startswith("--") else element[:2]
+            out.append(entry("privileged", "sensitive", "none", target, "not_applicable", pi))
+        if v3 and consumed and not isinstance(items[i + 1], str):
+            out.append(entry("privileged", "sensitive", "none", "build.options", "not_applicable", f"{pointer}/{i + 1}"))
+    return out
+
+
+def cache_from_entries(value, pointer):
+    if isinstance(value, str):
+        items = [(pointer, value)]
+    elif isinstance(value, list):
+        items = [(f"{pointer}/{i}", v) for i, v in enumerate(value)]
+    else:
+        return []
+    return [entry("privileged", "sensitive", "none", "cacheFrom", "not_applicable", p) for p, v in items
+            if not (isinstance(v, str) and "=" not in v and "," not in v and not v.startswith("-"))]
+
+
+def classify(doc, v3=False):
     out = []
     if not isinstance(doc, dict):
         return [], False
@@ -248,24 +313,36 @@ def classify(doc):
                         if isinstance(ov, str) and value_sensitive(ok, ov):
                             out.append(entry("feature_option", "sensitive", "variable_reference" if VAR.search(ov) else "literal", ok, "not_applicable", f"{pf}/{esc(ok)}"))
         elif key == "runArgs" and isinstance(val, list):
-            for i, flag, v in tokenize(val, valued):
+            for i, flag, v in tokenize(val, valued | ({"--volumes-from", "--device-cgroup-rule"} if v3 else set())):
                 pi = f"{p}/{i}"
-                if flag is None:
+                e = val[i]
+                if v3 and isinstance(e, str) and (e.startswith(("${", "-${")) or (e.startswith("--") and "${" in e.split("=", 1)[0])):
+                    out.append(entry("privileged", "sensitive", "none", "runArgs", "not_applicable", pi)); continue
+                if v3 and isinstance(e, str) and len(e) > 2 and e[0] == "-" and e[1] != "-" and e[1] not in SHORT and e[1] not in "ac" and e not in RUNARG_IGN_BOOL and not set(e[1:].split("=", 1)[0]) <= CLUSTER_BOOL:
+                    out.append(entry("privileged", "sensitive", "none", "runArgs", "not_applicable", pi)); continue
+                if v3 and flag == "--use-api-socket":
+                    out.append(entry("privileged", "sensitive", "none", flag, "not_applicable", pi)); continue
+                if v3 and flag == "--volumes-from":
+                    out.append(entry("privileged", "sensitive", "none", flag, "not_applicable", pi)); continue
+                if flag is None or (flag in valued and not isinstance(v, str)):
                     out.append(entry("unrecognized", "sensitive", "none", "runArgs", "not_applicable", pi)); continue
                 if flag in RUNARG_ENV:
-                    if v is None:
-                        out.append(entry("unrecognized", "sensitive", "none", "runArgs", "not_applicable", pi)); continue
                     form = path_form(v) if flag == "--env-file" else ("literal" if "=" in v else "variable_reference")
                     out.append(entry("run_args_env", "sensitive", form, flag, "not_applicable", pi))
                 elif flag in RUNARG_VOL:
-                    if v is None:
-                        out.append(entry("unrecognized", "sensitive", "none", "runArgs", "not_applicable", pi)); continue
                     out.append(mount_entry(parse_mount(v) if flag == "--mount" else parse_v(v), pi))
-                elif flag == "--privileged" or flag in RUNARG_PRIV:
+                elif flag == "--privileged" or flag in RUNARG_PRIV or (v3 and flag == "--device-cgroup-rule"):
                     out.append(entry("privileged", "sensitive", "none", flag, "not_applicable", pi))
                 elif flag in RUNARG_NS:
-                    if v == "host":
+                    if v3 and flag in ("--network", "--net") and "=" in v:
+                        host = network_long_form_is_host(v)
+                    else:
+                        host = v == "host" or (v3 and (v.startswith("container:") or "${" in v))
+                    if host:
                         out.append(entry("host_namespace", "sensitive", "none", flag, "not_applicable", pi))
+                elif v3 and flag == "--restart":
+                    if v != "no":
+                        out.append(entry("unrecognized", "sensitive", "none", flag, "not_applicable", pi))
                 elif flag in ("--label", "-l"):
                     if v is not None and "=" in v and value_sensitive(*v.split("=", 1)):
                         out.append(entry("unrecognized", "sensitive", "none", "runArgs", "not_applicable", pi))
@@ -281,21 +358,9 @@ def classify(doc):
                         if isinstance(v, str) and value_sensitive(k, v):
                             out.append(entry("build_arg", "sensitive", "variable_reference" if VAR.search(v) else "literal", k, "not_applicable", f"{pb}/{esc(k)}"))
                 elif bk == "options" and isinstance(bv, list):
-                    for i, flag, v in tokenize(bv, {"--secret", "--ssh", "--build-arg"}):
-                        pi = f"{pb}/{i}"
-                        if flag in ("--secret", "--ssh"):
-                            form = "none"
-                            for part in (v or "").split(","):
-                                k2, _, v2 = part.partition("=")
-                                if k2 in ("src", "source"):
-                                    form = path_form(v2)
-                                elif k2 == "env":
-                                    form = "variable_reference"
-                            out.append(entry("build_secret", "sensitive", form, flag, "not_applicable", pi))
-                        elif flag == "--build-arg" and v is not None:
-                            name = v.split("=", 1)[0]
-                            if "=" not in v or value_sensitive(name, v.split("=", 1)[1]):
-                                out.append(entry("build_arg", "sensitive", "literal" if "=" in v and not VAR.search(v) else "variable_reference", name, "not_applicable", pi))
+                    out.extend(build_options_entries(bv, pb, v3))
+                elif bk == "cacheFrom" and v3:
+                    out.extend(cache_from_entries(bv, pb))
     return out[:256], len(out) > 256
 
 

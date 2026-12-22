@@ -1,0 +1,416 @@
+{
+  "note": "Applied on top of the scenario of a case. A member carries the labels of the environment and, unless extraMounts adds one, the mounts of the definition with a writable bind of the root. `others` are running containers that are not members. `onCommand` limits a fault to that command of the case (counted from 1); without it the fault holds for every command. <parentOfRoot> and <hostDir> are replaced by the harness.",
+  "states": {
+    "build-cancelled": {
+      "description": "member running; build cancelled",
+      "members": [
+        {
+          "role": "primary",
+          "status": "running"
+        }
+      ],
+      "faults": [
+        {
+          "call": "build",
+          "effect": "cancel_build"
+        }
+      ]
+    },
+    "build-fails": {
+      "description": "member running; build fails",
+      "members": [
+        {
+          "role": "primary",
+          "status": "running"
+        }
+      ],
+      "faults": [
+        {
+          "call": "build",
+          "exit": 1
+        }
+      ]
+    },
+    "build-past-time-limit": {
+      "description": "member running; build runs past the time limit",
+      "members": [
+        {
+          "role": "primary",
+          "status": "running"
+        }
+      ],
+      "faults": [
+        {
+          "call": "build",
+          "effect": "build_past_time_limit"
+        }
+      ]
+    },
+    "decoy-same-name": {
+      "description": "a second container has the same name as the member"
+    },
+    "edit-at-pause": {
+      "description": "member running; a definition file changes when pause is called",
+      "members": [
+        {
+          "role": "primary",
+          "status": "running"
+        }
+      ],
+      "changes": [
+        {
+          "afterCall": "pause",
+          "change": "edit_definition"
+        }
+      ]
+    },
+    "edit-at-pause-unpause-fails": {
+      "description": "member running; a definition file changes when pause is called, and unpause fails",
+      "members": [
+        {
+          "role": "primary",
+          "status": "running"
+        }
+      ],
+      "faults": [
+        {
+          "call": "unpause",
+          "exit": 1
+        }
+      ],
+      "changes": [
+        {
+          "afterCall": "pause",
+          "change": "edit_definition"
+        }
+      ]
+    },
+    "edit-at-stop": {
+      "description": "member running; a definition file changes when stop is called",
+      "members": [
+        {
+          "role": "primary",
+          "status": "running"
+        }
+      ],
+      "changes": [
+        {
+          "afterCall": "stop",
+          "change": "edit_definition"
+        }
+      ]
+    },
+    "foreign-plain-volume": {
+      "description": "other running container, volume without driver options",
+      "others": [
+        {
+          "name": "other",
+          "status": "running",
+          "mounts": [
+            {
+              "Type": "volume",
+              "Name": "v",
+              "Destination": "/p",
+              "RW": true
+            }
+          ],
+          "volumes": [
+            {
+              "Name": "v",
+              "Driver": "local",
+              "Options": {}
+            }
+          ]
+        }
+      ]
+    },
+    "foreign-reader": {
+      "description": "the same mount read-only",
+      "others": [
+        {
+          "name": "other",
+          "status": "running",
+          "mounts": [
+            {
+              "Type": "bind",
+              "Source": "<parentOfRoot>",
+              "Destination": "/p",
+              "RW": false
+            }
+          ]
+        }
+      ]
+    },
+    "foreign-volume-writer": {
+      "description": "other running container, volume whose driver options bind the parent of the root",
+      "others": [
+        {
+          "name": "other",
+          "status": "running",
+          "mounts": [
+            {
+              "Type": "volume",
+              "Name": "v",
+              "Destination": "/p",
+              "RW": true
+            }
+          ],
+          "volumes": [
+            {
+              "Name": "v",
+              "Driver": "local",
+              "Options": {
+                "type": "none",
+                "o": "bind",
+                "device": "<parentOfRoot>"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "foreign-writer": {
+      "description": "other running container, writable mount of the parent of the root",
+      "others": [
+        {
+          "name": "other",
+          "status": "running",
+          "mounts": [
+            {
+              "Type": "bind",
+              "Source": "<parentOfRoot>",
+              "Destination": "/p",
+              "RW": true
+            }
+          ]
+        }
+      ]
+    },
+    "home-volume-in-use": {
+      "description": "a second container mounts the home volume"
+    },
+    "killed-in-build": {
+      "description": "member running; the first command is killed while the build child runs, and unpause succeeds afterwards",
+      "members": [
+        {
+          "role": "primary",
+          "status": "running"
+        }
+      ],
+      "faults": [
+        {
+          "call": "build",
+          "effect": "kill_aibox_during_build",
+          "onCommand": 1
+        }
+      ]
+    },
+    "listed-container-gone": {
+      "description": "a listed container is gone before its inspection",
+      "others": [
+        {
+          "name": "other",
+          "status": "gone_before_inspect"
+        }
+      ]
+    },
+    "member-running": {
+      "description": "member running",
+      "members": [
+        {
+          "role": "primary",
+          "status": "running"
+        }
+      ]
+    },
+    "pause-fails": {
+      "description": "member running; pause fails",
+      "members": [
+        {
+          "role": "primary",
+          "status": "running"
+        }
+      ],
+      "faults": [
+        {
+          "call": "pause",
+          "exit": 1
+        }
+      ]
+    },
+    "read-configuration-fails": {
+      "description": "read-configuration exits 1",
+      "faults": [
+        {
+          "call": "read-configuration",
+          "exit": 1
+        }
+      ]
+    },
+    "record-foreign-volume": {
+      "description": "the record names a volume of another environment"
+    },
+    "replaced-after-discovery": {
+      "description": "the member is replaced between discovery and lock"
+    },
+    "running-list-fails": {
+      "description": "listing running containers fails",
+      "faults": [
+        {
+          "call": "runningList",
+          "exit": 1
+        }
+      ]
+    },
+    "sidecar-paused": {
+      "description": "sidecar paused by another party",
+      "members": [
+        {
+          "role": "primary",
+          "status": "running"
+        },
+        {
+          "role": "sidecar",
+          "status": "paused"
+        }
+      ]
+    },
+    "sidecar-running": {
+      "description": "sidecar running",
+      "members": [
+        {
+          "role": "primary",
+          "status": "running"
+        },
+        {
+          "role": "sidecar",
+          "status": "running"
+        }
+      ]
+    },
+    "stopped-declared-mounts": {
+      "description": "the stopped member reports the mounts of the definition",
+      "members": [
+        {
+          "role": "primary",
+          "status": "exited"
+        }
+      ]
+    },
+    "stopped-foreign-bind": {
+      "description": "the stopped member reports a bind mount of <hostDir> that the definition does not hold",
+      "members": [
+        {
+          "role": "primary",
+          "status": "exited",
+          "extraMounts": [
+            {
+              "Type": "bind",
+              "Source": "<hostDir>",
+              "Destination": "/h",
+              "RW": true
+            }
+          ]
+        }
+      ]
+    },
+    "stopped-linked-bind": {
+      "description": "the stopped member also reports a bind mount of <root>/other",
+      "members": [
+        {
+          "role": "primary",
+          "status": "exited",
+          "extraMounts": [
+            {
+              "Type": "bind",
+              "Source": "<root>/other",
+              "Destination": "/o",
+              "RW": true
+            }
+          ]
+        }
+      ]
+    },
+    "stopped-primary-running-sidecar": {
+      "description": "primary stopped, sidecar running",
+      "members": [
+        {
+          "role": "primary",
+          "status": "exited"
+        },
+        {
+          "role": "sidecar",
+          "status": "running"
+        }
+      ]
+    },
+    "stopped-primary-stopped-sidecar": {
+      "description": "primary stopped, sidecar stopped",
+      "members": [
+        {
+          "role": "primary",
+          "status": "exited"
+        },
+        {
+          "role": "sidecar",
+          "status": "exited"
+        }
+      ]
+    },
+    "undisturbed": {
+      "description": "the environment of the case and nothing else"
+    },
+    "unpause-fails": {
+      "description": "member running; unpause fails",
+      "members": [
+        {
+          "role": "primary",
+          "status": "running"
+        }
+      ],
+      "faults": [
+        {
+          "call": "unpause",
+          "exit": 1
+        }
+      ]
+    },
+    "unpause-fails-first-command": {
+      "description": "member running; unpause fails on the first command",
+      "members": [
+        {
+          "role": "primary",
+          "status": "running"
+        }
+      ],
+      "faults": [
+        {
+          "call": "unpause",
+          "exit": 1,
+          "onCommand": 1
+        }
+      ]
+    },
+    "unpause-fails-two-commands": {
+      "description": "member running; unpause fails on the second command",
+      "members": [
+        {
+          "role": "primary",
+          "status": "running"
+        }
+      ],
+      "faults": [
+        {
+          "call": "unpause",
+          "exit": 1,
+          "onCommand": 1
+        },
+        {
+          "call": "unpause",
+          "exit": 1,
+          "onCommand": 2
+        }
+      ]
+    }
+  }
+}

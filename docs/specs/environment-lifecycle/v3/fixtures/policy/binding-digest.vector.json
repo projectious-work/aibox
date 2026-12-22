@@ -1,0 +1,47 @@
+{
+  "description": "Test vector of policy.bindingDigest (EL-1, LC-070). `policy` is a valid operator policy with one grant; the binding digest is the SHA-256 of the RFC 8785 (JCS) serialization of the policy without `grants`. `allowedRoots[1]` holds U+2028 (JCS writes it raw, as UTF-8 bytes e2 80 a8), U+0001 (written \\u0001) and a tab (written \\t). `jcs` is that serialization as JSON text of the string; `jcsHex` is its UTF-8 bytes. The test vector was computed by an RFC 8785 serializer for the policy's value types (strings, arrays, objects; no numbers occur outside `grants`) and cross-checked with JSON.stringify over recursively key-sorted members.",
+  "policy": {
+    "schemaVersion": "aibox.operator-policy/v1",
+    "principal": "operator",
+    "allowedRoots": [
+      "/tmp",
+      "/srv/line\u2028sep\u0001ctl\ttab"
+    ],
+    "executables": {
+      "devcontainer": "/opt/lc-fakes/devcontainer",
+      "runtime": "/opt/lc-fakes/docker",
+      "compose": "/opt/lc-fakes/docker-compose"
+    },
+    "runtimeContexts": [
+      {
+        "name": "fake",
+        "kind": "docker",
+        "endpointFingerprint": "sha256:b9330635f527b10610ae15fa472aa510fb47f552e9cf61ca27bb71d943013cee"
+      }
+    ],
+    "operations": [
+      "build_environment",
+      "start_environment",
+      "stop_environment",
+      "remove_environment",
+      "rebuild_environment",
+      "inspect_environment",
+      "inspect_operation"
+    ],
+    "grants": [
+      {
+        "id": "g-build",
+        "requester": "agent-1",
+        "projectRoot": "/tmp/lc/P",
+        "configPath": "/tmp/lc/P/.devcontainer/devcontainer.json",
+        "operation": "build_environment",
+        "inputDigest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "runtimeContext": "fake",
+        "expiresAt": "2099-01-01T00:00:00Z"
+      }
+    ]
+  },
+  "jcs": "{\"allowedRoots\":[\"/tmp\",\"/srv/line\u2028sep\\u0001ctl\\ttab\"],\"executables\":{\"compose\":\"/opt/lc-fakes/docker-compose\",\"devcontainer\":\"/opt/lc-fakes/devcontainer\",\"runtime\":\"/opt/lc-fakes/docker\"},\"operations\":[\"build_environment\",\"start_environment\",\"stop_environment\",\"remove_environment\",\"rebuild_environment\",\"inspect_environment\",\"inspect_operation\"],\"principal\":\"operator\",\"runtimeContexts\":[{\"endpointFingerprint\":\"sha256:b9330635f527b10610ae15fa472aa510fb47f552e9cf61ca27bb71d943013cee\",\"kind\":\"docker\",\"name\":\"fake\"}],\"schemaVersion\":\"aibox.operator-policy/v1\"}",
+  "jcsHex": "7b22616c6c6f776564526f6f7473223a5b222f746d70222c222f7372762f6c696e65e280a87365705c753030303163746c5c74746162225d2c2265786563757461626c6573223a7b22636f6d706f7365223a222f6f70742f6c632d66616b65732f646f636b65722d636f6d706f7365222c22646576636f6e7461696e6572223a222f6f70742f6c632d66616b65732f646576636f6e7461696e6572222c2272756e74696d65223a222f6f70742f6c632d66616b65732f646f636b6572227d2c226f7065726174696f6e73223a5b226275696c645f656e7669726f6e6d656e74222c2273746172745f656e7669726f6e6d656e74222c2273746f705f656e7669726f6e6d656e74222c2272656d6f76655f656e7669726f6e6d656e74222c2272656275696c645f656e7669726f6e6d656e74222c22696e73706563745f656e7669726f6e6d656e74222c22696e73706563745f6f7065726174696f6e225d2c227072696e636970616c223a226f70657261746f72222c2272756e74696d65436f6e7465787473223a5b7b22656e64706f696e7446696e6765727072696e74223a227368613235363a62393333303633356635323762313036313061653135666134373261613531306662343766353532653963663631636132376262373164393433303133636565222c226b696e64223a22646f636b6572222c226e616d65223a2266616b65227d5d2c22736368656d6156657273696f6e223a226169626f782e6f70657261746f722d706f6c6963792f7631227d",
+  "bindingDigest": "sha256:106f4626187bac6a223ccb43c614df29cade37fe14eabe2d40c81c1526db1ce0"
+}

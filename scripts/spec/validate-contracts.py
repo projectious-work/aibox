@@ -7,15 +7,19 @@ import copy
 import json
 from jsonschema import Draft202012Validator, FormatChecker
 from referencing import Registry, Resource
-from spec_paths import frozen_path, CREDENTIAL_TRANSFER, CREDENTIAL_TRANSFER_V2, ENVIRONMENT_LIFECYCLE, OPERATION_CORE, SETTINGS_AND_LOGGING, EXAMPLES, NATIVE_STARTERS, ROADMAP, ROADMAP_SCHEMA, TEMPLATES, TOOL_CATALOG, WORKSPACE_CUSTOMIZATION
+from spec_paths import frozen_path, CREDENTIAL_TRANSFER, CREDENTIAL_TRANSFER_V2, CREDENTIAL_TRANSFER_V3, ENVIRONMENT_LIFECYCLE, ENVIRONMENT_LIFECYCLE_V3, OPERATION_CORE, SETTINGS_AND_LOGGING, EXAMPLES, NATIVE_STARTERS, ROADMAP, ROADMAP_SCHEMA, TEMPLATES, TOOL_CATALOG, WORKSPACE_CUSTOMIZATION
 
 schemas = {p.name: json.loads(p.read_text()) for p in [*OPERATION_CORE.glob("schemas/*.schema.json"), SETTINGS_AND_LOGGING / "schemas/log-event.schema.json", SETTINGS_AND_LOGGING / "schemas/process-settings.schema.json", *TOOL_CATALOG.glob("schemas/*.schema.json"), *WORKSPACE_CUSTOMIZATION.glob("schemas/*.schema.json"), ROADMAP_SCHEMA]}
-CT_VERSIONS = {"v1": CREDENTIAL_TRANSFER, "v2": CREDENTIAL_TRANSFER_V2}
+CT_VERSIONS = {"v1": CREDENTIAL_TRANSFER, "v2": CREDENTIAL_TRANSFER_V2, "v3": CREDENTIAL_TRANSFER_V3}
 for tag, root in CT_VERSIONS.items():
     schemas.update({f"credential-delivery.{tag}.schema.json": json.loads((root / "schemas/credential-delivery.schema.json").read_text()), f"credential-transfer-result.{tag}.schema.json": json.loads((root / "schemas/operation-result.schema.json").read_text())})
 LC_NAMES = {"lc-result": "operation-result", "lc-record": "operation-record", "lc-scenario": "fake-scenario", "lc-evidence": "host-evidence", "lc-request": "operation-request", "lc-policy": "operator-policy"}
-for key, fname in LC_NAMES.items():
-    schemas[f"{key}.schema.json"] = json.loads((ENVIRONMENT_LIFECYCLE / f"schemas/{fname}.schema.json").read_text())
+LC_VERSIONS = {"v2": ("lc", ENVIRONMENT_LIFECYCLE), "v3": ("lc3", ENVIRONMENT_LIFECYCLE_V3)}
+for prefix, lc_root in LC_VERSIONS.values():
+    for key, fname in LC_NAMES.items():
+        schemas[f"{key.replace('lc', prefix, 1)}.schema.json"] = json.loads((lc_root / f"schemas/{fname}.schema.json").read_text())
+for fname in ("attack-cases", "engine-states"):
+    schemas[f"lc3-{fname}.schema.json"] = json.loads((ENVIRONMENT_LIFECYCLE_V3 / f"schemas/{fname}.schema.json").read_text())
 registry = Registry().with_resources((s["$id"], Resource.from_contents(s)) for s in schemas.values())
 validators = {}
 for name, schema in schemas.items():
@@ -277,17 +281,18 @@ for name in starters["templates"]["ids"]:
     for relative in starters["templates"]["files"]:
         assert (TEMPLATES / name / relative).is_file(), f"{name}: {relative}"
 
-# credential-transfer@v1 and @v2: credentialDelivery schema, the result schema that embeds it, goldens.
+# credential-transfer@v1, @v2 and @v3: credentialDelivery schema, the result schema that embeds it, goldens.
 import re
 import credential_delivery_reference as ref
 def credential_transfer_checks(tag, CT_ROOT):
     global golden
     DELIVERY, RESULT = f"credential-delivery.{tag}.schema.json", f"credential-transfer-result.{tag}.schema.json"
     ct = CT_ROOT / "fixtures"
+    classify = lambda doc: ref.classify(doc, v3=tag == "v3")
     def golden_check(source, expected_path, text=None):
         global golden
         doc = json.loads(ref.strip_jsonc(text if text is not None else source.read_text()))
-        produced, truncated = ref.classify(doc)
+        produced, truncated = classify(doc)
         assert not truncated, source
         assert produced == json.loads(expected_path.read_text()), f"golden differs: {source.name} / {expected_path.name}"
         check(DELIVERY, produced)
@@ -332,7 +337,7 @@ def credential_transfer_checks(tag, CT_ROOT):
     wrong = ct / "classification/wrong-types.json"
     if wrong.is_file():
         for case in json.loads(wrong.read_text()):
-            produced, _ = ref.classify(case["definition"])
+            produced, _ = classify(case["definition"])
             assert produced == case["expected"], f"wrong-types case differs: {case['name']}"
             check(DELIVERY, produced)
             golden += 1
@@ -342,58 +347,57 @@ def credential_transfer_checks(tag, CT_ROOT):
         members = ["mounts", "workspaceMount", "containerEnv", "remoteEnv", "runArgs", "privileged", "capAdd", "securityOpt", "initializeCommand", "dockerComposeFile", "features", "build"]
         for member in members:
             for value in scalars:
-                produced, _ = ref.classify({member: value})
+                produced, _ = classify({member: value})
                 assert isinstance(produced, list), (member, value)
                 check(DELIVERY, produced)
                 golden += 1
-        for sub in ("args", "options"):
+        for sub in ("args", "options", "cacheFrom"):
             for value in scalars:
-                check(DELIVERY, ref.classify({"build": {sub: value}})[0])
+                check(DELIVERY, classify({"build": {sub: value}})[0])
         for value in scalars:
-            check(DELIVERY, ref.classify({"features": {"f": value}})[0])
-            check(DELIVERY, ref.classify(value if isinstance(value, dict) else {"x": value})[0])
-        assert ref.classify([1, 2])[0] == [] and ref.classify("x")[0] == []
+            check(DELIVERY, classify({"features": {"f": value}})[0])
+            check(DELIVERY, classify(value if isinstance(value, dict) else {"x": value})[0])
+        assert classify([1, 2])[0] == [] and classify("x")[0] == []
     print(f"Credential-transfer@{tag} contracts passed: {golden} golden and schema checks so far, interface/schema agreement.")
     return golden
 golden = 0
 for tag, root in CT_VERSIONS.items():
     credential_transfer_checks(tag, root)
 
-# environment-lifecycle@v2: schemas, fixtures, interface/schema agreement.
-def lifecycle_checks():
+# environment-lifecycle@v2 and @v3: schemas, fixtures, interface/schema agreement.
+def lifecycle_checks(tag, prefix, root):
     global count
-    root = ENVIRONMENT_LIFECYCLE
     load = lambda rel: json.loads((root / rel).read_text())
     idx = load("fixtures/INDEX.json")
     spec = load("interfaces.json")
     for rel in idx["valid"]["results"]:
-        check("lc-result.schema.json", load(rel))
+        check(prefix + "-result.schema.json", load(rel))
     for rel in idx["valid"]["invalidResults"]:
-        check("lc-result.schema.json", load(rel), False)
+        check(prefix + "-result.schema.json", load(rel), False)
     for rel in idx["valid"]["scenarios"]:
         sc = load(rel)
-        check("lc-scenario.schema.json", sc)
+        check(prefix + "-scenario.schema.json", sc)
         for st in sc["steps"]:
             assert (root / "fixtures" / st["expect"]["result"]).is_file(), (rel, st["expect"]["result"])
     for rel in idx["valid"]["records"]:
-        check("lc-record.schema.json", load(rel))
+        check(prefix + "-record.schema.json", load(rel))
     for rel in idx["valid"]["evidence"]:
-        check("lc-evidence.schema.json", load(rel))
+        check(prefix + "-evidence.schema.json", load(rel))
     for rel in idx["valid"]["invalidEvidence"]:
-        check("lc-evidence.schema.json", load(rel), False)
+        check(prefix + "-evidence.schema.json", load(rel), False)
     for case in load("fixtures/policy/invalid.json"):
         if case["rule"] == "schema":
-            check("lc-policy.schema.json", case["document"], False)
+            check(prefix + "-policy.schema.json", case["document"], False)
         else:
-            check("lc-policy.schema.json", case["document"])
-    check("lc-policy.schema.json", load("fixtures/policy/operator-policy.valid.json"))
-    check("lc-policy.schema.json", load("fixtures/policy/operator-policy.grants.json"))
+            check(prefix + "-policy.schema.json", case["document"])
+    check(prefix + "-policy.schema.json", load("fixtures/policy/operator-policy.valid.json"))
+    check(prefix + "-policy.schema.json", load("fixtures/policy/operator-policy.grants.json"))
     check("operator-policy.schema.json", load("fixtures/policy/operator-policy.valid.json"))
     for rel in idx["valid"]["requests"]:
-        check("lc-request.schema.json", load(rel))
+        check(prefix + "-request.schema.json", load(rel))
         check("operation-request.schema.json", load(rel), "purge" not in rel)
     for rel in idx["valid"]["invalidRequests"]:
-        check("lc-request.schema.json", load(rel), False)
+        check(prefix + "-request.schema.json", load(rel), False)
     import hashlib as _hl
     def _devid(root_, cfg_):
         text = json.dumps({"devcontainer.config_file": cfg_, "devcontainer.local_folder": root_}, separators=(",", ":"))
@@ -410,7 +414,7 @@ def lifecycle_checks():
         if rel.startswith("fixtures/") and rel.endswith(".json") and "devcontainer-id" not in rel and not rel.startswith("fixtures/definitions/"):
             assert "aibox-home-" not in (root / rel).read_text().replace(normalized_home, "").replace("aibox-home-lc", "") or "invalid" in rel, rel
     # interface/schema agreement
-    result = schemas["lc-result.schema.json"]
+    result = schemas[prefix + "-result.schema.json"]
     assert set(spec["errors"]["codes"]) == set(result["properties"]["error"]["properties"]["code"]["enum"]), "error codes differ from schema"
     assert set(spec["errors"]["codes"]) >= set(idx["errorCodeScenarios"]), "scenario for an unknown code"
     assert set(spec["errors"]["codes"]) - set(idx["errorCodeScenarios"]) == {"internal_error"}
@@ -423,8 +427,52 @@ def lifecycle_checks():
     assert refs <= jids, refs - jids
     assert jids <= set(_re.findall(r"J-LC-\d{2}", reqs)), "journey without requirement"
     assert set(_re.findall(r"LC-\d{3}", jr)) <= ids, "journey cites unknown requirement"
-    print(f"Environment-lifecycle@v2 contracts passed: {len(ids)} requirements, {len(jids)} journeys, {len(idx['files'])} fixture files.")
-lifecycle_checks()
+    print(f"Environment-lifecycle@{tag} contracts passed: {len(ids)} requirements, {len(jids)} journeys, {len(idx['files'])} fixture files.")
+for tag, (prefix, lc_root) in LC_VERSIONS.items():
+    lifecycle_checks(tag, prefix, lc_root)
+# environment-lifecycle@v3 only: attack cases, their engine states and the new record members.
+def lifecycle_v3_checks():
+    import re as _re
+    root = ENVIRONMENT_LIFECYCLE_V3
+    load = lambda rel: json.loads((root / rel).read_text())
+    idx = load("fixtures/INDEX.json")
+    listed = set(idx["files"])
+    present = {p.relative_to(root).as_posix() for p in (root / "fixtures").rglob("*") if p.is_file()} - {"fixtures/INDEX.json"}
+    assert listed == present, ("fixtures/INDEX.json files", sorted(listed ^ present))
+    for rel in idx["valid"]["invalidRecords"]:
+        check("lc3-record.schema.json", load(rel), False)
+    attacks, states = load("fixtures/attacks.json"), load("fixtures/engine-states.json")
+    check("lc3-attack-cases.schema.json", attacks)
+    check("lc3-engine-states.schema.json", states)
+    ids = set(_re.findall(r"^\| (LC-\d{3}) \|", (root / "requirements.md").read_text(), _re.M))
+    jids = set(_re.findall(r"^### (J-LC-\d{2}):", (root / "journeys.md").read_text(), _re.M))
+    codes = set(load("interfaces.json")["errors"]["codes"])
+    used = set()
+    for case in attacks["cases"]:
+        assert case["requirement"] in ids and case["journey"] in jids, case["id"]
+        assert case["code"] in codes | {None, "usage_error"}, case["id"]
+        assert case["attack"] != case["twin"], case["id"]
+        used |= {side["engine"] for side in (case["attack"], case["twin"]) if "engine" in side}
+    # trust-boundary@v1 keeps only the cases that this version does not hold; they use the same engine states
+    tb = root.parents[1] / "trust-boundary/v1"
+    tb_cases = json.loads((tb / "fixtures/attacks.json").read_text())["cases"]
+    tb_ids = set(_re.findall(r"^\| (TR-\d{3}) \|", (tb / "requirements.md").read_text(), _re.M))
+    tb_jids = set(_re.findall(r"^### (J-TR-\d{2}):", (tb / "journeys.md").read_text(), _re.M))
+    for case in tb_cases:
+        assert case["requirement"] in tb_ids and case["journey"] in tb_jids, case["id"]
+        assert case["code"] in codes | {None, "usage_error"}, case["id"]
+        assert case["attack"] != case["twin"], case["id"]
+        used |= {side["engine"] for side in (case["attack"], case["twin"]) if "engine" in side}
+    assert not {c["id"] for c in tb_cases} & {c["id"] for c in attacks["cases"]}, "a case is in both attack files"
+    assert used == set(states["states"]), ("engine states", sorted(used ^ set(states["states"])))
+    old_fixtures = load("fixtures/INDEX.json")["valid"]["records"]
+    for rel in old_fixtures:
+        record = load(rel)
+        newer = any(key in record for key in ("inputFiles", "delegatedCall", "pausedContainers"))
+        check("lc-record.schema.json", record, not newer)  # an older aibox reads an old record and refuses a newer one
+    assert len({c["id"] for c in attacks["cases"]}) == len(attacks["cases"]), "duplicate attack case id"
+    print(f"Environment-lifecycle@v3 attack cases passed: {len(attacks['cases'])} cases, {len(states['states'])} engine states.")
+lifecycle_v3_checks()
 # harness-state@v2: schemas, plan and merge goldens, interface/ledger/catalog agreement, requirement and journey traceability.
 import re as _re
 import harness_state_reference as hsr
@@ -650,6 +698,7 @@ from spec_paths import OPERATOR_INTERFACE_V2 as _oi2; operator_interface_checks.
 from spec_paths import OPERATOR_INTERFACE_V3 as _oi3; operator_interface_checks.run(_oi3, True)
 from spec_paths import OPERATOR_INTERFACE_V4 as _oi4; operator_interface_checks.run(_oi4, True)
 from spec_paths import OPERATOR_INTERFACE_V5 as _oi5; operator_interface_checks.run(_oi5, True)
+from spec_paths import OPERATOR_INTERFACE_V6 as _oi6; operator_interface_checks.run(_oi6, True)
 from spec_paths import SETTINGS_AND_LOGGING_V2 as _sl2  # v2 is v1 with two registered names (its CHANGES.md)
 _r1, _r2 = (json.loads((r / "fixtures/registered-environment.json").read_text())["names"] for r in (SETTINGS_AND_LOGGING, _sl2))
 assert _r2 == sorted(_r2) and set(_r2) - set(_r1) == {"AIBOX_FZF_BASE", "AIBOX_THEME_"} and set(_r1) < set(_r2), "registered names of settings-and-logging@v2"

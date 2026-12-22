@@ -1,0 +1,1 @@
+{"schemaVersion":"aibox.log-event/v1","timestamp":"2026-01-01T00:00:01Z","severity":"info","event":"operation.started","component":"usecase","requestId":"req-split","sequence":1,"fields":{"note":"ghp_AAAAAAAAAAAAAAAAAA​AAAAAAAAAAAAAAAAAA"}}

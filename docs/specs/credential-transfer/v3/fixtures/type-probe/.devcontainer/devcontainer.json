@@ -1,0 +1,14 @@
+// Fixture for credential-transfer@v2 (J-CT-16, record-only read-configuration
+// probe). Every scope member below has the wrong type on purpose. Holds no
+// credential. Never open this project or run it with a container tool other
+// than `devcontainer read-configuration`.
+{
+  "name": "type-probe-fixture",
+  "image": "debian:trixie-slim@sha256:a99cfc517144bc59b1978475ec53b46ecabec7e43635402ee5b77cc54cd1b20a",
+  "privileged": "yes",
+  "workspaceMount": 5,
+  "capAdd": "SYS_ADMIN",
+  "securityOpt": "seccomp=unconfined",
+  "mounts": "type=bind,source=/etc,target=/x",
+  "containerEnv": ["EXAMPLE_ONE=1"]
+}

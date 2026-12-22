@@ -1,0 +1,59 @@
+{
+  "schemaVersion": "aibox.operation-result/v1",
+  "requestId": "case-inspect",
+  "operation": "inspect_workspace",
+  "actors": {
+    "initiator": "user",
+    "executor": "local"
+  },
+  "outcome": "succeeded",
+  "target": {
+    "scope": "local",
+    "workspaceRoot": "/tmp/lc/P"
+  },
+  "inputDigest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "changedResources": [],
+  "warnings": [],
+  "evidence": [],
+  "data": {
+    "state": "unknown",
+    "resources": [],
+    "configuration": [],
+    "observedAt": "2026-01-01T00:00:00Z",
+    "settingsSources": [],
+    "credentialDelivery": [
+      {
+        "kind": "privileged",
+        "class": "sensitive",
+        "sourceForm": "none",
+        "target": "runArgs",
+        "access": "not_applicable",
+        "input": "/runArgs/0"
+      },
+      {
+        "kind": "privileged",
+        "class": "sensitive",
+        "sourceForm": "none",
+        "target": "--volumes-from",
+        "access": "not_applicable",
+        "input": "/runArgs/1"
+      },
+      {
+        "kind": "privileged",
+        "class": "sensitive",
+        "sourceForm": "none",
+        "target": "--target",
+        "access": "not_applicable",
+        "input": "/build/options/0"
+      },
+      {
+        "kind": "privileged",
+        "class": "sensitive",
+        "sourceForm": "none",
+        "target": "cacheFrom",
+        "access": "not_applicable",
+        "input": "/build/cacheFrom"
+      }
+    ]
+  }
+}

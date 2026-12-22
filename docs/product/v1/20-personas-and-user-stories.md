@@ -328,13 +328,13 @@ Solution path:
 
 > I as a platform operator would like to review the exact project inputs, host hooks, mounts and runtime context before authorizing a build, so that repository content cannot silently acquire host access.
 
-Acceptance outcome: aibox performs a build only after operator policy permits the canonical root, runtime context, build operation, executable provenance and digest of the declared control inputs. Changed declared inputs, ambiguous identity or unapproved hook/mount risk stop it before effects; the digest is not a claim to cover arbitrary build-context or shell dependencies.
+Acceptance outcome: aibox performs a build only after the person in the CLI, or the operator policy over MCP, permits the canonical root, runtime context, build operation, executable provenance and digest of the declared control inputs. Changed declared inputs, ambiguous identity or unapproved mount risk stop it before effects; `build` runs no host hook; the digest is not a claim to cover arbitrary build-context or shell dependencies.
 
 Solution path:
 
 1. Configure operator-owned policy outside the repository: allowed roots, contexts, operations, executable provenance and hook/mount approval. Repository declarations are inputs, not grants.
-2. Run `aibox inspect --project PATH` and read-only `aibox doctor --project PATH` in the selected operator context. Review a read-only snapshot of all host-executed code, resolved configuration, mount sources/targets, runtime context and input digest without executing hooks.
-3. Approve any host-side hook or risky mount against that exact target and digest with bounded expiry; changed inputs require a fresh decision.
+2. Run `aibox inspect --project PATH` and read-only `aibox doctor --project PATH` in the selected operator context. Review the resolved configuration, mount sources/targets, runtime context, input digest and, where the definition has a host hook, its command and the named files with their digest state, without executing hooks.
+3. Approve any host-side hook (it runs for `up` and `rebuild` only) or risky mount against that exact target and digest; changed inputs require a fresh decision. A grant has an expiry; a CLI confirmation holds until the input digest changes.
 4. Run `aibox build --project PATH`. aibox verifies policy and target, takes a scoped operation lock, rechecks inputs, delegates to the pinned Dev Container CLI, then reinspects and reports image/build evidence. Build neither starts nor replaces a running container.
 
 ### US-05 — Recover after an interrupted operation
@@ -354,7 +354,7 @@ Solution path:
 
 > I as a platform operator would like to rebuild one identified environment with disruption disclosed and persistent data retained, so that I can apply image changes without affecting another project or losing a developer's home.
 
-Acceptance outcome: aibox rebuilds only the confirmed canonical project, configuration, runtime endpoint/context and native resource IDs after explicit disruption acknowledgment. It builds before stopping the old environment, then replaces only the primary resource and exclusively owned sidecars. Persistent volumes and bind data remain intact and are reported afterward. A failure before removal leaves the old environment running; a failure after removal is reported as partial with recovery guidance. Same-name resources in other contexts remain untouched.
+Acceptance outcome: aibox rebuilds only the confirmed canonical project, configuration, runtime endpoint/context and native resource IDs after explicit disruption acknowledgment. It builds before stopping the old environment, then replaces only the primary resource and exclusively owned sidecars. Persistent volumes and bind data remain intact and are reported afterward. A failure before the old environment is stopped leaves it running; an input change found between the stop and the removal leaves it stopped, reported as partial; a failure after removal is reported as partial with recovery guidance. Same-name resources in other contexts remain untouched.
 
 Solution path:
 
@@ -362,7 +362,7 @@ Solution path:
 2. Review the proposed changes and retained-data plan, then give explicit disruption acknowledgment for this exact target and digest. Changed inputs, endpoint/context or resource membership require renewed review.
 3. Run `aibox rebuild --project PATH` with the reviewed identity, expected digest and disruption acknowledgment. aibox checks policy, acquires the scoped lock, revalidates identity and inputs, and performs a build preflight before stopping or removing anything.
 4. If preflight succeeds, aibox stops and removes only the exact primary and exclusively owned sidecars, then delegates normal `up`. That step may build again; preflight is not an atomic image swap.
-5. Reinspect and accept only a result reporting actual final image/resource identities, retained-data references and unknown effects. Failure before removal leaves the prior environment running; failure after removal is partial and requires operator recovery using retained data and the pinned previous definition. Volume deletion and global pruning are never part of rebuild.
+5. Reinspect and accept only a result reporting actual final image/resource identities, retained-data references and unknown effects. Failure before the prior environment is stopped leaves it running; an input change found between the stop and the removal leaves it stopped and is partial; failure after removal is partial and requires operator recovery using retained data and the pinned previous definition. Volume deletion and global pruning are never part of rebuild.
 
 ## AI workspace agent stories
 
