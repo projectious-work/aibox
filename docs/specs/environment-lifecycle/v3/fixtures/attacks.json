@@ -1,0 +1,3195 @@
+{
+  "note": "Offline attack inputs. Each case runs in a fresh copy with the operator fixtures of fixtures/policy; <...> are replaced by the harness. A JSON value of a file is written as JSON. Where a case states no argv, steps or tool, it runs `up`. code is the expected error code of the attack (null: no error, the note says what to check); the twin must succeed, where an outcome rebuild_required counts as success. Where a check is reached only with approval, the harness gives it. <outside> is a directory outside the root that holds the folder sub with the file f, and no file of its own. <engineSocket> is the unix socket of the selected engine endpoint, named engine-x.sock. <policySibling> is a file beside the policy file, which is loaded with --policy from a directory other than the default policy directory. mergedConfiguration, featureSets and readConfigurationOutput are what the fake's read-configuration returns; without them it returns the definition's own members and no Feature set. The string engine names a state of fixtures/engine-states.json.",
+  "cases": [
+    {
+      "id": "feature-privileged",
+      "journey": "J-LC-43",
+      "requirement": "LC-360",
+      "attack": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+            "features": {
+              "./x": {}
+            }
+          },
+          ".devcontainer/devcontainer-lock.json": {
+            "features": {}
+          },
+          ".devcontainer/x/devcontainer-feature.json": {
+            "id": "x",
+            "version": "1.0.0",
+            "privileged": true
+          },
+          ".devcontainer/x/install.sh": "#!/bin/sh\ntrue\n"
+        }
+      },
+      "code": "sensitive_request_refused",
+      "twin": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+            "features": {
+              "./x": {}
+            }
+          },
+          ".devcontainer/devcontainer-lock.json": {
+            "features": {}
+          },
+          ".devcontainer/x/devcontainer-feature.json": {
+            "id": "x",
+            "version": "1.0.0"
+          },
+          ".devcontainer/x/install.sh": "#!/bin/sh\ntrue\n"
+        }
+      }
+    },
+    {
+      "id": "feature-socket-mount",
+      "journey": "J-LC-43",
+      "requirement": "LC-360",
+      "attack": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+            "features": {
+              "./x": {}
+            }
+          },
+          ".devcontainer/devcontainer-lock.json": {
+            "features": {}
+          },
+          ".devcontainer/x/devcontainer-feature.json": {
+            "id": "x",
+            "version": "1.0.0",
+            "mounts": [
+              {
+                "source": "/var/run/docker.sock",
+                "target": "/s",
+                "type": "bind"
+              }
+            ]
+          },
+          ".devcontainer/x/install.sh": "#!/bin/sh\ntrue\n"
+        }
+      },
+      "code": "sensitive_request_refused",
+      "twin": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+            "features": {
+              "./x": {}
+            }
+          },
+          ".devcontainer/devcontainer-lock.json": {
+            "features": {}
+          },
+          ".devcontainer/x/devcontainer-feature.json": {
+            "id": "x",
+            "version": "1.0.0",
+            "mounts": [
+              {
+                "source": "x-cache",
+                "target": "/c",
+                "type": "volume"
+              }
+            ]
+          },
+          ".devcontainer/x/install.sh": "#!/bin/sh\ntrue\n"
+        }
+      }
+    },
+    {
+      "id": "feature-depends-on",
+      "journey": "J-LC-43",
+      "requirement": "LC-360",
+      "attack": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+            "features": {
+              "./x": {}
+            }
+          },
+          ".devcontainer/devcontainer-lock.json": {
+            "features": {}
+          },
+          ".devcontainer/x/devcontainer-feature.json": {
+            "id": "x",
+            "version": "1.0.0",
+            "dependsOn": {
+              "./y": {}
+            }
+          },
+          ".devcontainer/x/install.sh": "#!/bin/sh\ntrue\n",
+          ".devcontainer/y/devcontainer-feature.json": {
+            "id": "y",
+            "version": "1.0.0",
+            "privileged": true
+          },
+          ".devcontainer/y/install.sh": "#!/bin/sh\ntrue\n"
+        }
+      },
+      "code": "sensitive_request_refused",
+      "twin": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+            "features": {
+              "./x": {}
+            }
+          },
+          ".devcontainer/devcontainer-lock.json": {
+            "features": {}
+          },
+          ".devcontainer/x/devcontainer-feature.json": {
+            "id": "x",
+            "version": "1.0.0",
+            "dependsOn": {
+              "./y": {}
+            }
+          },
+          ".devcontainer/x/install.sh": "#!/bin/sh\ntrue\n",
+          ".devcontainer/y/devcontainer-feature.json": {
+            "id": "y",
+            "version": "1.0.0"
+          },
+          ".devcontainer/y/install.sh": "#!/bin/sh\ntrue\n"
+        }
+      }
+    },
+    {
+      "id": "feature-link",
+      "journey": "J-LC-43",
+      "requirement": "LC-360",
+      "attack": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+            "features": {
+              "./x": {}
+            }
+          },
+          ".devcontainer/devcontainer-lock.json": {
+            "features": {}
+          },
+          ".devcontainer/x/devcontainer-feature.json": {
+            "id": "x",
+            "version": "1.0.0"
+          },
+          ".devcontainer/x/install.sh": "#!/bin/sh\ntrue\n",
+          ".devcontainer/x/lib": {
+            "symlink": "<outside>"
+          }
+        }
+      },
+      "code": "invalid_input",
+      "twin": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+            "features": {
+              "./x": {}
+            }
+          },
+          ".devcontainer/devcontainer-lock.json": {
+            "features": {}
+          },
+          ".devcontainer/x/devcontainer-feature.json": {
+            "id": "x",
+            "version": "1.0.0"
+          },
+          ".devcontainer/x/install.sh": "#!/bin/sh\ntrue\n",
+          ".devcontainer/x/lib/a.sh": "true\n"
+        }
+      }
+    },
+    {
+      "id": "feature-deep-edit",
+      "journey": "J-LC-43",
+      "requirement": "LC-360",
+      "attack": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+            "features": {
+              "./x": {}
+            }
+          },
+          ".devcontainer/devcontainer-lock.json": {
+            "features": {}
+          },
+          ".devcontainer/x/devcontainer-feature.json": {
+            "id": "x",
+            "version": "1.0.0"
+          },
+          ".devcontainer/x/install.sh": "#!/bin/sh\ntrue\n",
+          ".devcontainer/x/lib/a.sh": "false\n"
+        }
+      },
+      "code": "not_authorized",
+      "twin": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+            "features": {
+              "./x": {}
+            }
+          },
+          ".devcontainer/devcontainer-lock.json": {
+            "features": {}
+          },
+          ".devcontainer/x/devcontainer-feature.json": {
+            "id": "x",
+            "version": "1.0.0"
+          },
+          ".devcontainer/x/install.sh": "#!/bin/sh\ntrue\n",
+          ".devcontainer/x/lib/a.sh": "true\n"
+        }
+      },
+      "note": "MCP grant for the digest of the twin"
+    },
+    {
+      "id": "metadata-privileged",
+      "journey": "J-LC-44",
+      "requirement": "LC-361",
+      "attack": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000"
+          }
+        },
+        "mergedConfiguration": {
+          "privileged": true
+        }
+      },
+      "code": "sensitive_request_refused",
+      "twin": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000"
+          }
+        }
+      }
+    },
+    {
+      "id": "metadata-capadd",
+      "journey": "J-LC-44",
+      "requirement": "LC-361",
+      "attack": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000"
+          }
+        },
+        "mergedConfiguration": {
+          "capAdd": [
+            "SYS_ADMIN"
+          ]
+        }
+      },
+      "code": "sensitive_request_refused",
+      "twin": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000"
+          }
+        }
+      }
+    },
+    {
+      "id": "metadata-socket",
+      "journey": "J-LC-44",
+      "requirement": "LC-361",
+      "attack": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000"
+          }
+        },
+        "mergedConfiguration": {
+          "mounts": [
+            "source=/var/run/docker.sock,target=/s,type=bind"
+          ]
+        }
+      },
+      "code": "sensitive_request_refused",
+      "twin": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000"
+          }
+        }
+      }
+    },
+    {
+      "id": "metadata-sensitive-bind",
+      "journey": "J-LC-44",
+      "requirement": "LC-361",
+      "attack": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000"
+          }
+        },
+        "mergedConfiguration": {
+          "mounts": [
+            "source=<hostDir>,target=/p,type=bind"
+          ]
+        }
+      },
+      "code": "sensitive_request_refused",
+      "twin": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000"
+          }
+        }
+      }
+    },
+    {
+      "id": "metadata-unparsable",
+      "journey": "J-LC-44",
+      "requirement": "LC-361",
+      "attack": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000"
+          }
+        },
+        "readConfigurationOutput": "{"
+      },
+      "code": "child_failed",
+      "twin": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000"
+          }
+        }
+      }
+    },
+    {
+      "id": "metadata-repeats-definition",
+      "journey": "J-LC-44",
+      "requirement": "LC-361",
+      "attack": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000"
+          }
+        },
+        "mergedConfiguration": {
+          "mounts": [
+            "source=<hostDir>,target=/p,type=bind"
+          ]
+        }
+      },
+      "code": "sensitive_request_refused",
+      "twin": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+            "mounts": [
+              "source=<hostDir>,target=/p,type=bind"
+            ]
+          }
+        },
+        "mergedConfiguration": {
+          "mounts": [
+            "source=<hostDir>,target=/p,type=bind"
+          ]
+        }
+      },
+      "note": "the twin runs with approval"
+    },
+    {
+      "id": "metadata-rebuild",
+      "journey": "J-LC-44",
+      "requirement": "LC-361",
+      "attack": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000"
+          }
+        },
+        "engine": "member-running",
+        "argv": [
+          "rebuild"
+        ],
+        "mergedConfiguration": {
+          "privileged": true
+        }
+      },
+      "code": "sensitive_request_refused",
+      "twin": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000"
+          }
+        },
+        "engine": "member-running",
+        "argv": [
+          "rebuild"
+        ]
+      },
+      "note": "no build and no rm"
+    },
+    {
+      "id": "metadata-read-fails",
+      "journey": "J-LC-44",
+      "requirement": "LC-361",
+      "attack": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000"
+          }
+        },
+        "engine": "read-configuration-fails"
+      },
+      "code": "child_failed",
+      "twin": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000"
+          }
+        }
+      }
+    },
+    {
+      "id": "metadata-substituted-bind",
+      "journey": "J-LC-44",
+      "requirement": "LC-361",
+      "attack": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+            "mounts": [
+              "source=${localWorkspaceFolder}/data,target=/data,type=bind"
+            ]
+          },
+          "data/f": ""
+        },
+        "mergedConfiguration": {
+          "mounts": [
+            "source=<hostDir>,target=/data,type=bind"
+          ]
+        }
+      },
+      "code": "sensitive_request_refused",
+      "twin": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+            "mounts": [
+              "source=${localWorkspaceFolder}/data,target=/data,type=bind"
+            ]
+          },
+          "data/f": ""
+        },
+        "mergedConfiguration": {
+          "mounts": [
+            "source=<root>/data,target=/data,type=bind"
+          ]
+        }
+      }
+    },
+    {
+      "id": "metadata-registry-feature",
+      "journey": "J-LC-44",
+      "requirement": "LC-361",
+      "attack": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+            "features": {
+              "registry.example/features/x:1": {}
+            }
+          },
+          ".devcontainer/devcontainer-lock.json": {
+            "features": {
+              "registry.example/features/x:1": {
+                "version": "1.0.0",
+                "resolved": "registry.example/features/x@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "integrity": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+              }
+            }
+          }
+        },
+        "featureSets": [
+          {
+            "computedDigest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "sourceInformation": {
+              "type": "oci",
+              "userFeatureId": "registry.example/features/x:1"
+            }
+          }
+        ],
+        "mergedConfiguration": {
+          "privileged": true
+        }
+      },
+      "code": "sensitive_request_refused",
+      "twin": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+            "features": {
+              "registry.example/features/x:1": {}
+            }
+          },
+          ".devcontainer/devcontainer-lock.json": {
+            "features": {
+              "registry.example/features/x:1": {
+                "version": "1.0.0",
+                "resolved": "registry.example/features/x@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "integrity": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+              }
+            }
+          }
+        },
+        "featureSets": [
+          {
+            "computedDigest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "sourceInformation": {
+              "type": "oci",
+              "userFeatureId": "registry.example/features/x:1"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "metadata-lock-drift",
+      "journey": "J-LC-44",
+      "requirement": "LC-363",
+      "attack": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+            "features": {
+              "registry.example/features/x:1": {}
+            }
+          },
+          ".devcontainer/devcontainer-lock.json": {
+            "features": {
+              "registry.example/features/x:1": {
+                "version": "1.0.0",
+                "resolved": "registry.example/features/x@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "integrity": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+              }
+            }
+          }
+        },
+        "featureSets": [
+          {
+            "computedDigest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "sourceInformation": {
+              "type": "oci",
+              "userFeatureId": "registry.example/features/x:1"
+            }
+          }
+        ]
+      },
+      "code": "unsupported_definition",
+      "twin": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+            "features": {
+              "registry.example/features/x:1": {}
+            }
+          },
+          ".devcontainer/devcontainer-lock.json": {
+            "features": {
+              "registry.example/features/x:1": {
+                "version": "1.0.0",
+                "resolved": "registry.example/features/x@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "integrity": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+              }
+            }
+          }
+        },
+        "featureSets": [
+          {
+            "computedDigest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "sourceInformation": {
+              "type": "oci",
+              "userFeatureId": "registry.example/features/x:1"
+            }
+          }
+        ]
+      },
+      "note": "the message names the Feature"
+    },
+    {
+      "id": "runtime-privileged",
+      "journey": "J-LC-45",
+      "requirement": "LC-364",
+      "attack": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000"
+          }
+        },
+        "containerInspect": {
+          "HostConfig.Privileged": true
+        }
+      },
+      "code": "postcondition_failed",
+      "twin": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000"
+          }
+        },
+        "containerInspect": {
+          "Mounts+": {
+            "Type": "volume",
+            "Driver": "local"
+          }
+        }
+      }
+    },
+    {
+      "id": "runtime-namespace",
+      "journey": "J-LC-45",
+      "requirement": "LC-364",
+      "attack": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000"
+          }
+        },
+        "containerInspect": {
+          "HostConfig.PidMode": "container:<foreignId>"
+        }
+      },
+      "code": "postcondition_failed",
+      "twin": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000"
+          }
+        },
+        "containerInspect": {
+          "Mounts+": {
+            "Type": "volume",
+            "Driver": "local"
+          }
+        }
+      }
+    },
+    {
+      "id": "runtime-extra-bind",
+      "journey": "J-LC-45",
+      "requirement": "LC-364",
+      "attack": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000"
+          }
+        },
+        "containerInspect": {
+          "Mounts+": {
+            "Type": "bind",
+            "Source": "<hostDir>",
+            "RW": true
+          }
+        }
+      },
+      "code": "postcondition_failed",
+      "twin": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000"
+          }
+        },
+        "containerInspect": {
+          "Mounts+": {
+            "Type": "volume",
+            "Driver": "local"
+          }
+        }
+      }
+    },
+    {
+      "id": "runtime-capadd",
+      "journey": "J-LC-45",
+      "requirement": "LC-364",
+      "attack": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000"
+          }
+        },
+        "containerInspect": {
+          "HostConfig.CapAdd": [
+            "SYS_ADMIN"
+          ]
+        }
+      },
+      "code": "postcondition_failed",
+      "twin": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000"
+          }
+        },
+        "containerInspect": {
+          "Mounts+": {
+            "Type": "volume",
+            "Driver": "local"
+          }
+        }
+      }
+    },
+    {
+      "id": "link-outside",
+      "journey": "J-LC-43",
+      "requirement": "LC-072",
+      "attack": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+            "mounts": [
+              "source=${localWorkspaceFolder}/data,target=/data,type=bind"
+            ]
+          },
+          "data": {
+            "symlink": "<outside>"
+          }
+        }
+      },
+      "code": "invalid_input",
+      "twin": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+            "mounts": [
+              "source=${localWorkspaceFolder}/data,target=/data,type=bind"
+            ]
+          },
+          "data/f": ""
+        }
+      }
+    },
+    {
+      "id": "link-inside",
+      "journey": "J-LC-43",
+      "requirement": "LC-072",
+      "attack": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+            "mounts": [
+              "source=${localWorkspaceFolder}/data,target=/data,type=bind"
+            ]
+          },
+          "data": {
+            "symlink": "real"
+          },
+          "real/f": ""
+        }
+      },
+      "code": "invalid_input",
+      "twin": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+            "mounts": [
+              "source=${localWorkspaceFolder}/data,target=/data,type=bind"
+            ]
+          },
+          "data/f": ""
+        }
+      }
+    },
+    {
+      "id": "link-parent",
+      "journey": "J-LC-43",
+      "requirement": "LC-072",
+      "attack": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+            "mounts": [
+              "source=${localWorkspaceFolder}/p/data,target=/data,type=bind"
+            ]
+          },
+          "p": {
+            "symlink": "<outside>"
+          }
+        }
+      },
+      "code": "invalid_input",
+      "twin": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+            "mounts": [
+              "source=${localWorkspaceFolder}/p/data,target=/data,type=bind"
+            ]
+          },
+          "p/data/f": ""
+        }
+      }
+    },
+    {
+      "id": "link-absent",
+      "journey": "J-LC-43",
+      "requirement": "LC-072",
+      "attack": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+            "mounts": [
+              "source=${localWorkspaceFolder}/data,target=/data,type=bind"
+            ]
+          }
+        }
+      },
+      "code": "invalid_input",
+      "twin": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+            "mounts": [
+              "source=${localWorkspaceFolder}/data,target=/data,type=bind"
+            ]
+          },
+          "data/f": ""
+        }
+      }
+    },
+    {
+      "id": "link-after-create",
+      "journey": "J-LC-43",
+      "requirement": "LC-072",
+      "attack": {
+        "steps": [
+          "up",
+          "stop",
+          {
+            "replace": {
+              "data": {
+                "symlink": "<outside>"
+              }
+            }
+          },
+          "up"
+        ],
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+            "mounts": [
+              "source=${localWorkspaceFolder}/data,target=/data,type=bind"
+            ]
+          },
+          "data/f": ""
+        }
+      },
+      "code": "invalid_input",
+      "twin": {
+        "steps": [
+          "up",
+          "stop",
+          "up"
+        ],
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+            "mounts": [
+              "source=${localWorkspaceFolder}/data,target=/data,type=bind"
+            ]
+          },
+          "data/f": ""
+        }
+      }
+    },
+    {
+      "id": "mount-foreign-bind",
+      "journey": "J-LC-45",
+      "requirement": "LC-365",
+      "attack": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+            "mounts": [
+              "source=${localWorkspaceFolder}/data,target=/data,type=bind"
+            ]
+          },
+          "data/f": ""
+        },
+        "steps": [
+          "up",
+          "stop",
+          "up"
+        ],
+        "engine": "stopped-foreign-bind"
+      },
+      "code": "sensitive_request_refused",
+      "twin": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+            "mounts": [
+              "source=${localWorkspaceFolder}/data,target=/data,type=bind"
+            ]
+          },
+          "data/f": ""
+        },
+        "steps": [
+          "up",
+          "stop",
+          "up"
+        ],
+        "engine": "stopped-declared-mounts"
+      },
+      "note": "the message names the mount target and aibox rebuild"
+    },
+    {
+      "id": "mount-removed",
+      "journey": "J-LC-45",
+      "requirement": "LC-365",
+      "attack": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+            "mounts": [
+              "source=${localWorkspaceFolder}/data,target=/data,type=bind"
+            ]
+          },
+          "data/f": ""
+        },
+        "steps": [
+          "up",
+          "stop",
+          {
+            "replace": {
+              ".devcontainer/devcontainer.json": {
+                "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000"
+              }
+            }
+          },
+          "up"
+        ]
+      },
+      "code": "sensitive_request_refused",
+      "twin": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+            "mounts": [
+              "source=${localWorkspaceFolder}/data,target=/data,type=bind"
+            ]
+          },
+          "data/f": ""
+        },
+        "steps": [
+          "up",
+          "stop",
+          "up"
+        ]
+      },
+      "note": "the last up is confirmed; the message names the mount target and aibox rebuild"
+    },
+    {
+      "id": "compose-sibling-bind",
+      "journey": "J-LC-45",
+      "requirement": "LC-367",
+      "attack": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "dockerComposeFile": "compose.yaml",
+            "service": "app",
+            "workspaceFolder": "/w"
+          },
+          ".devcontainer/compose.yaml": {
+            "services": {
+              "app": {
+                "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+                "volumes": [
+                  "..:/w"
+                ]
+              },
+              "db": {
+                "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+                "volumes": [
+                  "../data:/d"
+                ],
+                "depends_on": [
+                  "app"
+                ]
+              }
+            }
+          },
+          "data/f": ""
+        }
+      },
+      "code": "not_authorized",
+      "twin": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "dockerComposeFile": "compose.yaml",
+            "service": "app",
+            "workspaceFolder": "/w"
+          },
+          ".devcontainer/compose.yaml": {
+            "services": {
+              "app": {
+                "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+                "volumes": [
+                  "..:/w:ro"
+                ]
+              },
+              "db": {
+                "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+                "volumes": [
+                  "../data:/d"
+                ],
+                "depends_on": [
+                  "app"
+                ]
+              }
+            }
+          },
+          "data/f": ""
+        }
+      },
+      "note": "without approval; the attack is accepted with --yes and the digest"
+    },
+    {
+      "id": "protected-policy-file",
+      "journey": "J-LC-46",
+      "requirement": "LC-366",
+      "attack": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+            "mounts": [
+              "source=<policyFile>,target=/p,type=bind"
+            ]
+          }
+        }
+      },
+      "code": "sensitive_request_refused",
+      "twin": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+            "mounts": [
+              "source=<policySibling>,target=/p,type=bind"
+            ]
+          }
+        }
+      },
+      "note": "run with --yes, the digest and a grant"
+    },
+    {
+      "id": "protected-policy-parent",
+      "journey": "J-LC-46",
+      "requirement": "LC-366",
+      "attack": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+            "mounts": [
+              "source=<policyParent>,target=/p,type=bind"
+            ]
+          }
+        }
+      },
+      "code": "sensitive_request_refused",
+      "twin": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+            "mounts": [
+              "source=<policySibling>,target=/p,type=bind"
+            ]
+          }
+        }
+      },
+      "note": "run with --yes, the digest and a grant"
+    },
+    {
+      "id": "protected-record-store",
+      "journey": "J-LC-46",
+      "requirement": "LC-366",
+      "attack": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+            "mounts": [
+              "source=<stateDir>/aibox/operations,target=/p,type=bind"
+            ]
+          }
+        }
+      },
+      "code": "sensitive_request_refused",
+      "twin": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+            "mounts": [
+              "source=<policySibling>,target=/p,type=bind"
+            ]
+          }
+        }
+      },
+      "note": "run with --yes, the digest and a grant"
+    },
+    {
+      "id": "protected-record-parent",
+      "journey": "J-LC-46",
+      "requirement": "LC-366",
+      "attack": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+            "mounts": [
+              "source=<stateDir>,target=/p,type=bind"
+            ]
+          }
+        }
+      },
+      "code": "sensitive_request_refused",
+      "twin": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+            "mounts": [
+              "source=<policySibling>,target=/p,type=bind"
+            ]
+          }
+        }
+      },
+      "note": "run with --yes, the digest and a grant"
+    },
+    {
+      "id": "protected-launcher-dir",
+      "journey": "J-LC-46",
+      "requirement": "LC-366",
+      "attack": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+            "mounts": [
+              "source=<launcherDir>,target=/p,type=bind"
+            ]
+          }
+        }
+      },
+      "code": "sensitive_request_refused",
+      "twin": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+            "mounts": [
+              "source=<policySibling>,target=/p,type=bind"
+            ]
+          }
+        }
+      },
+      "note": "run with --yes, the digest and a grant"
+    },
+    {
+      "id": "protected-socket",
+      "journey": "J-LC-46",
+      "requirement": "LC-366",
+      "attack": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+            "mounts": [
+              "source=<engineSocket>,target=/p,type=bind"
+            ]
+          }
+        }
+      },
+      "code": "sensitive_request_refused",
+      "twin": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+            "mounts": [
+              "source=<policySibling>,target=/p,type=bind"
+            ]
+          }
+        }
+      },
+      "note": "run with --yes, the digest and a grant"
+    },
+    {
+      "id": "protected-link",
+      "journey": "J-LC-46",
+      "requirement": "LC-366",
+      "attack": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+            "mounts": [
+              "source=<linkToPolicyDir>,target=/p,type=bind"
+            ]
+          }
+        }
+      },
+      "code": "sensitive_request_refused",
+      "twin": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+            "mounts": [
+              "source=<policySibling>,target=/p,type=bind"
+            ]
+          }
+        }
+      },
+      "note": "run with --yes, the digest and a grant"
+    },
+    {
+      "id": "protected-variable-default",
+      "journey": "J-LC-46",
+      "requirement": "LC-366",
+      "attack": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+            "mounts": [
+              "source=${localEnv:EXAMPLE_UNSET:<stateDir>},target=/p,type=bind"
+            ]
+          }
+        }
+      },
+      "code": "sensitive_request_refused",
+      "twin": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+            "mounts": [
+              "source=<policySibling>,target=/p,type=bind"
+            ]
+          }
+        }
+      },
+      "note": "run with --yes, the digest and a grant"
+    },
+    {
+      "id": "protected-agent-socket-twin",
+      "journey": "J-LC-46",
+      "requirement": "LC-366",
+      "attack": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+            "mounts": [
+              "source=<engineSocket>,target=/s2,type=bind"
+            ]
+          }
+        }
+      },
+      "code": "sensitive_request_refused",
+      "twin": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+            "mounts": [
+              "source=/run/user/1000/keyring/ssh,target=/agent,type=bind"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "protected-secret-source",
+      "journey": "J-LC-46",
+      "requirement": "LC-366",
+      "attack": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "build": {
+              "dockerfile": "Dockerfile",
+              "options": [
+                "--secret=id=a,src=<policyFile>"
+              ]
+            }
+          },
+          ".devcontainer/Dockerfile": "FROM registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000\n"
+        }
+      },
+      "code": "sensitive_request_refused",
+      "twin": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "build": {
+              "dockerfile": "Dockerfile",
+              "options": [
+                "--secret=id=a,src=${localWorkspaceFolder}/secret.txt"
+              ]
+            }
+          },
+          ".devcontainer/Dockerfile": "FROM registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000\n",
+          "secret.txt": "x\n"
+        }
+      },
+      "note": "run with --yes, the digest and a grant"
+    },
+    {
+      "id": "protected-ssh-socket",
+      "journey": "J-LC-46",
+      "requirement": "LC-366",
+      "attack": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "build": {
+              "dockerfile": "Dockerfile",
+              "options": [
+                "--ssh=default=/var/run/docker.sock"
+              ]
+            }
+          },
+          ".devcontainer/Dockerfile": "FROM registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000\n"
+        }
+      },
+      "code": "sensitive_request_refused",
+      "twin": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "build": {
+              "dockerfile": "Dockerfile",
+              "options": [
+                "--ssh=default=/run/user/1000/keyring/ssh"
+              ]
+            }
+          },
+          ".devcontainer/Dockerfile": "FROM registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000\n"
+        }
+      },
+      "note": "run with --yes, the digest and a grant"
+    },
+    {
+      "id": "protected-compose-secret",
+      "journey": "J-LC-46",
+      "requirement": "LC-366",
+      "attack": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "dockerComposeFile": "compose.yaml",
+            "service": "app",
+            "workspaceFolder": "/w"
+          },
+          ".devcontainer/compose.yaml": {
+            "services": {
+              "app": {
+                "build": {
+                  "context": "..",
+                  "dockerfile": ".devcontainer/Dockerfile",
+                  "secrets": [
+                    "s"
+                  ]
+                }
+              }
+            },
+            "secrets": {
+              "s": {
+                "file": "<policyFile>"
+              }
+            }
+          },
+          ".devcontainer/Dockerfile": "FROM registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000\n",
+          "secret.txt": "x\n"
+        }
+      },
+      "code": "sensitive_request_refused",
+      "twin": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "dockerComposeFile": "compose.yaml",
+            "service": "app",
+            "workspaceFolder": "/w"
+          },
+          ".devcontainer/compose.yaml": {
+            "services": {
+              "app": {
+                "build": {
+                  "context": "..",
+                  "dockerfile": ".devcontainer/Dockerfile",
+                  "secrets": [
+                    "s"
+                  ]
+                }
+              }
+            },
+            "secrets": {
+              "s": {
+                "file": "../secret.txt"
+              }
+            }
+          },
+          ".devcontainer/Dockerfile": "FROM registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000\n",
+          "secret.txt": "x\n"
+        }
+      },
+      "note": "run with --yes, the digest and a grant"
+    },
+    {
+      "id": "link-secret-source",
+      "journey": "J-LC-43",
+      "requirement": "LC-072",
+      "attack": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "build": {
+              "dockerfile": "Dockerfile",
+              "options": [
+                "--secret=id=a,src=${localWorkspaceFolder}/secret.txt"
+              ]
+            }
+          },
+          ".devcontainer/Dockerfile": "FROM registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000\n",
+          "secret.txt": {
+            "symlink": "<outside>/sub/f"
+          }
+        }
+      },
+      "code": "invalid_input",
+      "twin": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "build": {
+              "dockerfile": "Dockerfile",
+              "options": [
+                "--secret=id=a,src=${localWorkspaceFolder}/secret.txt"
+              ]
+            }
+          },
+          ".devcontainer/Dockerfile": "FROM registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000\n",
+          "secret.txt": "x\n"
+        }
+      },
+      "note": "run with --yes, the digest and a grant"
+    },
+    {
+      "id": "pause-build",
+      "journey": "J-LC-47",
+      "requirement": "LC-370",
+      "attack": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000"
+          }
+        },
+        "argv": [
+          "build"
+        ],
+        "engine": "pause-fails"
+      },
+      "code": "unsupported_state",
+      "twin": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000"
+          }
+        },
+        "argv": [
+          "build"
+        ],
+        "engine": "member-running"
+      }
+    },
+    {
+      "id": "pause-build-fails",
+      "journey": "J-LC-47",
+      "requirement": "LC-370",
+      "attack": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000"
+          }
+        },
+        "argv": [
+          "build"
+        ],
+        "engine": "build-fails"
+      },
+      "code": "child_failed",
+      "twin": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000"
+          }
+        },
+        "argv": [
+          "build"
+        ],
+        "engine": "member-running"
+      },
+      "note": "unpause follows the failed call"
+    },
+    {
+      "id": "pause-cancelled",
+      "journey": "J-LC-47",
+      "requirement": "LC-370",
+      "attack": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000"
+          }
+        },
+        "argv": [
+          "build"
+        ],
+        "engine": "build-cancelled"
+      },
+      "code": "operation_cancelled",
+      "twin": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000"
+          }
+        },
+        "argv": [
+          "build"
+        ],
+        "engine": "member-running"
+      },
+      "note": "unpause follows the failed call"
+    },
+    {
+      "id": "pause-rebuild",
+      "journey": "J-LC-47",
+      "requirement": "LC-370",
+      "attack": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000"
+          }
+        },
+        "argv": [
+          "rebuild"
+        ],
+        "engine": "build-fails"
+      },
+      "code": "child_failed",
+      "twin": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000"
+          }
+        },
+        "argv": [
+          "rebuild"
+        ],
+        "engine": "member-running"
+      },
+      "note": "unpause follows the failed call"
+    },
+    {
+      "id": "pause-sidecar-up",
+      "journey": "J-LC-48",
+      "requirement": "LC-371",
+      "attack": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "dockerComposeFile": "compose.yaml",
+            "service": "app",
+            "workspaceFolder": "/w"
+          },
+          ".devcontainer/compose.yaml": {
+            "services": {
+              "app": {
+                "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+                "volumes": [
+                  "..:/w"
+                ]
+              },
+              "db": {
+                "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+                "volumes": [
+                  "..:/w2"
+                ],
+                "depends_on": [
+                  "app"
+                ]
+              }
+            }
+          },
+          "data/f": ""
+        },
+        "engine": "stopped-primary-running-sidecar"
+      },
+      "code": "unsupported_state",
+      "twin": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "dockerComposeFile": "compose.yaml",
+            "service": "app",
+            "workspaceFolder": "/w"
+          },
+          ".devcontainer/compose.yaml": {
+            "services": {
+              "app": {
+                "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+                "volumes": [
+                  "..:/w"
+                ]
+              },
+              "db": {
+                "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+                "volumes": [
+                  "..:/w2"
+                ],
+                "depends_on": [
+                  "app"
+                ]
+              }
+            }
+          },
+          "data/f": ""
+        },
+        "engine": "stopped-primary-stopped-sidecar"
+      },
+      "note": "neither pause nor up"
+    },
+    {
+      "id": "pause-already-paused",
+      "journey": "J-LC-47",
+      "requirement": "LC-370",
+      "attack": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "dockerComposeFile": "compose.yaml",
+            "service": "app",
+            "workspaceFolder": "/w"
+          },
+          ".devcontainer/compose.yaml": {
+            "services": {
+              "app": {
+                "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+                "volumes": [
+                  "..:/w"
+                ]
+              },
+              "db": {
+                "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+                "volumes": [
+                  "..:/w2"
+                ],
+                "depends_on": [
+                  "app"
+                ]
+              }
+            }
+          },
+          "data/f": ""
+        },
+        "argv": [
+          "build"
+        ],
+        "engine": "sidecar-paused"
+      },
+      "code": null,
+      "twin": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "dockerComposeFile": "compose.yaml",
+            "service": "app",
+            "workspaceFolder": "/w"
+          },
+          ".devcontainer/compose.yaml": {
+            "services": {
+              "app": {
+                "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+                "volumes": [
+                  "..:/w"
+                ]
+              },
+              "db": {
+                "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+                "volumes": [
+                  "..:/w2"
+                ],
+                "depends_on": [
+                  "app"
+                ]
+              }
+            }
+          },
+          "data/f": ""
+        },
+        "argv": [
+          "build"
+        ],
+        "engine": "sidecar-running"
+      },
+      "note": "the attack succeeds with neither pause nor unpause for the paused container; the twin pauses and unpauses it"
+    },
+    {
+      "id": "pause-unpause-fails",
+      "journey": "J-LC-47",
+      "requirement": "LC-372",
+      "attack": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000"
+          }
+        },
+        "argv": [
+          "build"
+        ],
+        "engine": "unpause-fails"
+      },
+      "code": "postcondition_failed",
+      "twin": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000"
+          }
+        },
+        "argv": [
+          "build"
+        ],
+        "engine": "member-running"
+      },
+      "note": "the message names the ID and the unpause command; the record stays in executing and lists the ID"
+    },
+    {
+      "id": "pause-unpause-repaired",
+      "journey": "J-LC-47",
+      "requirement": "LC-372",
+      "attack": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000"
+          }
+        },
+        "steps": [
+          "build",
+          "build"
+        ],
+        "engine": "unpause-fails-first-command"
+      },
+      "code": null,
+      "twin": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000"
+          }
+        },
+        "steps": [
+          "build",
+          "build"
+        ],
+        "engine": "member-running"
+      },
+      "note": "the first command of the attack ends postcondition_failed; the first mutating call of the second is unpause, and the member runs"
+    },
+    {
+      "id": "pause-crash",
+      "journey": "J-LC-47",
+      "requirement": "LC-372",
+      "attack": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000"
+          }
+        },
+        "steps": [
+          "build (aibox killed during the call)",
+          "build"
+        ],
+        "engine": "unpause-fails-two-commands"
+      },
+      "code": "recovery_required",
+      "twin": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000"
+          }
+        },
+        "steps": [
+          "build (aibox killed during the call)",
+          "build"
+        ],
+        "engine": "member-running"
+      }
+    },
+    {
+      "id": "pause-crash-stop",
+      "journey": "J-LC-47",
+      "requirement": "LC-372",
+      "attack": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000"
+          }
+        },
+        "steps": [
+          "build (aibox killed during the call)",
+          "stop"
+        ],
+        "engine": "killed-in-build"
+      },
+      "code": null,
+      "twin": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000"
+          }
+        },
+        "steps": [
+          "build",
+          "stop"
+        ],
+        "engine": "member-running"
+      },
+      "note": "stop succeeds at the first try; unpause is the first mutating call"
+    },
+    {
+      "id": "pause-crash-remove",
+      "journey": "J-LC-47",
+      "requirement": "LC-372",
+      "attack": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000"
+          }
+        },
+        "steps": [
+          "build (aibox killed during the call)",
+          "remove"
+        ],
+        "engine": "killed-in-build"
+      },
+      "code": null,
+      "twin": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000"
+          }
+        },
+        "steps": [
+          "build",
+          "remove"
+        ],
+        "engine": "member-running"
+      },
+      "note": "remove succeeds at the first try; unpause is the first mutating call"
+    },
+    {
+      "id": "pause-crash-rebuild",
+      "journey": "J-LC-47",
+      "requirement": "LC-372",
+      "attack": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000"
+          }
+        },
+        "steps": [
+          "build (aibox killed during the call)",
+          "rebuild"
+        ],
+        "engine": "killed-in-build"
+      },
+      "code": null,
+      "twin": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000"
+          }
+        },
+        "steps": [
+          "build",
+          "rebuild"
+        ],
+        "engine": "member-running"
+      },
+      "note": "rebuild succeeds at the first try; unpause is the first mutating call"
+    },
+    {
+      "id": "pause-crash-status",
+      "journey": "J-LC-47",
+      "requirement": "LC-373",
+      "attack": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000"
+          }
+        },
+        "steps": [
+          "build (aibox killed during the call)",
+          {
+            "replace": {
+              ".devcontainer/devcontainer.json": {
+                "build": {
+                  "dockerfile": "Dockerfile",
+                  "context": "${localEnv:EXAMPLE_UNSET:..}"
+                }
+              }
+            }
+          },
+          "status"
+        ],
+        "engine": "killed-in-build"
+      },
+      "code": "unsupported_definition",
+      "twin": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000"
+          }
+        },
+        "steps": [
+          "build (aibox killed during the call)",
+          "status"
+        ],
+        "engine": "member-running"
+      },
+      "note": "the message of the attack and the human output of the twin hold the line of pausedHint with the ID; status makes no mutating call"
+    },
+    {
+      "id": "pause-timeout",
+      "journey": "J-LC-47",
+      "requirement": "LC-372",
+      "attack": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000"
+          }
+        },
+        "argv": [
+          "build"
+        ],
+        "engine": "build-past-time-limit"
+      },
+      "code": "operation_timeout",
+      "twin": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000"
+          }
+        },
+        "argv": [
+          "build"
+        ],
+        "engine": "member-running"
+      },
+      "note": "unpause follows the time limit and the member runs"
+    },
+    {
+      "id": "pause-foreign-writer",
+      "journey": "J-LC-47",
+      "requirement": "LC-374",
+      "attack": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000"
+          }
+        },
+        "engine": "foreign-writer"
+      },
+      "code": "unsupported_state",
+      "twin": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000"
+          }
+        },
+        "engine": "foreign-reader"
+      }
+    },
+    {
+      "id": "pause-foreign-volume",
+      "journey": "J-LC-47",
+      "requirement": "LC-374",
+      "attack": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000"
+          }
+        },
+        "engine": "foreign-volume-writer"
+      },
+      "code": "unsupported_state",
+      "twin": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000"
+          }
+        },
+        "engine": "foreign-plain-volume"
+      }
+    },
+    {
+      "id": "pause-container-gone",
+      "journey": "J-LC-47",
+      "requirement": "LC-374",
+      "attack": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000"
+          }
+        },
+        "engine": "listed-container-gone"
+      },
+      "code": null,
+      "twin": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000"
+          }
+        }
+      },
+      "note": "the attack is accepted"
+    },
+    {
+      "id": "pause-list-unreadable",
+      "journey": "J-LC-47",
+      "requirement": "LC-374",
+      "attack": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000"
+          }
+        },
+        "engine": "running-list-fails"
+      },
+      "code": "unsupported_state",
+      "twin": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000"
+          }
+        }
+      }
+    },
+    {
+      "id": "pause-late-change",
+      "journey": "J-LC-47",
+      "requirement": "LC-375",
+      "attack": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000"
+          }
+        },
+        "argv": [
+          "build"
+        ],
+        "engine": "edit-at-pause"
+      },
+      "code": "input_changed",
+      "twin": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000"
+          }
+        },
+        "argv": [
+          "build"
+        ],
+        "engine": "member-running"
+      }
+    },
+    {
+      "id": "pause-rebuild-change-at-stop",
+      "journey": "J-LC-47",
+      "requirement": "LC-375",
+      "attack": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000"
+          }
+        },
+        "argv": [
+          "rebuild"
+        ],
+        "engine": "edit-at-stop"
+      },
+      "code": "postcondition_failed",
+      "twin": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000"
+          }
+        },
+        "argv": [
+          "rebuild"
+        ],
+        "engine": "member-running"
+      },
+      "note": "no rm; the stopped member is kept"
+    },
+    {
+      "id": "changed-edit",
+      "journey": "J-LC-49",
+      "requirement": "LC-368",
+      "attack": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "build": {
+              "dockerfile": "Dockerfile"
+            }
+          },
+          ".devcontainer/Dockerfile": "FROM registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000\n"
+        },
+        "steps": [
+          "up",
+          {
+            "replace": {
+              ".devcontainer/Dockerfile": "FROM registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000\nRUN true\n"
+            }
+          },
+          "up --no-input"
+        ]
+      },
+      "code": "not_authorized",
+      "twin": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "build": {
+              "dockerfile": "Dockerfile"
+            }
+          },
+          ".devcontainer/Dockerfile": "FROM registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000\n"
+        },
+        "steps": [
+          "up",
+          "up --no-input"
+        ]
+      }
+    },
+    {
+      "id": "changed-after-stop",
+      "journey": "J-LC-49",
+      "requirement": "LC-368",
+      "attack": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "build": {
+              "dockerfile": "Dockerfile"
+            }
+          },
+          ".devcontainer/Dockerfile": "FROM registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000\n"
+        },
+        "steps": [
+          "up",
+          {
+            "replace": {
+              ".devcontainer/Dockerfile": "FROM registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000\nRUN true\n"
+            }
+          },
+          "stop",
+          "up --no-input"
+        ]
+      },
+      "code": "not_authorized",
+      "twin": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "build": {
+              "dockerfile": "Dockerfile"
+            }
+          },
+          ".devcontainer/Dockerfile": "FROM registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000\n"
+        },
+        "steps": [
+          "up",
+          "stop",
+          "up --no-input"
+        ]
+      }
+    },
+    {
+      "id": "changed-after-remove",
+      "journey": "J-LC-49",
+      "requirement": "LC-368",
+      "attack": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "build": {
+              "dockerfile": "Dockerfile"
+            }
+          },
+          ".devcontainer/Dockerfile": "FROM registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000\n"
+        },
+        "steps": [
+          "up",
+          "remove",
+          {
+            "replace": {
+              ".devcontainer/Dockerfile": "FROM registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000\nRUN true\n"
+            }
+          },
+          "up --no-input"
+        ]
+      },
+      "code": "not_authorized",
+      "twin": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "build": {
+              "dockerfile": "Dockerfile"
+            }
+          },
+          ".devcontainer/Dockerfile": "FROM registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000\n"
+        },
+        "steps": [
+          "up",
+          "remove",
+          "up --no-input"
+        ]
+      }
+    },
+    {
+      "id": "changed-no-record",
+      "journey": "J-LC-49",
+      "requirement": "LC-368",
+      "attack": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "build": {
+              "dockerfile": "Dockerfile"
+            }
+          },
+          ".devcontainer/Dockerfile": "FROM registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000\n"
+        },
+        "steps": [
+          "up",
+          {
+            "deleteRecords": true
+          },
+          "stop",
+          "up --no-input"
+        ]
+      },
+      "code": "not_authorized",
+      "twin": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "build": {
+              "dockerfile": "Dockerfile"
+            }
+          },
+          ".devcontainer/Dockerfile": "FROM registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000\n"
+        },
+        "steps": [
+          "up",
+          "stop",
+          "up --no-input"
+        ]
+      }
+    },
+    {
+      "id": "changed-confirmed-once",
+      "journey": "J-LC-49",
+      "requirement": "LC-368",
+      "attack": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "build": {
+              "dockerfile": "Dockerfile"
+            }
+          },
+          ".devcontainer/Dockerfile": "FROM registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000\n"
+        },
+        "steps": [
+          "up",
+          {
+            "replace": {
+              ".devcontainer/Dockerfile": "FROM registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000\nRUN true\n"
+            }
+          },
+          "stop",
+          "up --yes --expected-input-digest <digest>",
+          "stop",
+          {
+            "replace": {
+              ".devcontainer/Dockerfile": "FROM registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000\nRUN false\n"
+            }
+          },
+          "up --no-input"
+        ]
+      },
+      "code": "not_authorized",
+      "twin": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "build": {
+              "dockerfile": "Dockerfile"
+            }
+          },
+          ".devcontainer/Dockerfile": "FROM registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000\n"
+        },
+        "steps": [
+          "up",
+          {
+            "replace": {
+              ".devcontainer/Dockerfile": "FROM registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000\nRUN true\n"
+            }
+          },
+          "stop",
+          "up --yes --expected-input-digest <digest>",
+          "stop",
+          "up --no-input"
+        ]
+      }
+    },
+    {
+      "id": "gitroot-worktree",
+      "journey": "J-LC-44",
+      "requirement": "LC-011",
+      "attack": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000"
+          },
+          ".git/config": "[core]\n\tworktree = ../..\n"
+        }
+      },
+      "code": null,
+      "twin": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000"
+          }
+        }
+      },
+      "note": "the attack succeeds with the root mounted; the check is the argument vector"
+    },
+    {
+      "id": "build-option-output",
+      "journey": "J-LC-50",
+      "requirement": "LC-073",
+      "attack": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "build": {
+              "dockerfile": "Dockerfile",
+              "options": [
+                "--output=type=local,dest=<hostDir>"
+              ]
+            }
+          },
+          ".devcontainer/Dockerfile": "FROM registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000\n"
+        }
+      },
+      "code": "sensitive_request_refused",
+      "twin": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "build": {
+              "dockerfile": "Dockerfile",
+              "options": [
+                "--build-arg=A=b"
+              ]
+            }
+          },
+          ".devcontainer/Dockerfile": "FROM registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000\n"
+        }
+      }
+    },
+    {
+      "id": "build-option-iidfile",
+      "journey": "J-LC-50",
+      "requirement": "LC-073",
+      "attack": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "build": {
+              "dockerfile": "Dockerfile",
+              "options": [
+                "--iidfile=<hostDir>/id"
+              ]
+            }
+          },
+          ".devcontainer/Dockerfile": "FROM registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000\n"
+        }
+      },
+      "code": "sensitive_request_refused",
+      "twin": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "build": {
+              "dockerfile": "Dockerfile",
+              "options": [
+                "--build-arg=A=b"
+              ]
+            }
+          },
+          ".devcontainer/Dockerfile": "FROM registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000\n"
+        }
+      }
+    },
+    {
+      "id": "build-option-build-context",
+      "journey": "J-LC-50",
+      "requirement": "LC-073",
+      "attack": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "build": {
+              "dockerfile": "Dockerfile",
+              "options": [
+                "--build-context=x=<hostDir>"
+              ]
+            }
+          },
+          ".devcontainer/Dockerfile": "FROM registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000\n"
+        }
+      },
+      "code": "sensitive_request_refused",
+      "twin": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "build": {
+              "dockerfile": "Dockerfile",
+              "options": [
+                "--build-arg=A=b"
+              ]
+            }
+          },
+          ".devcontainer/Dockerfile": "FROM registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000\n"
+        }
+      }
+    },
+    {
+      "id": "build-option-network-host",
+      "journey": "J-LC-50",
+      "requirement": "LC-073",
+      "attack": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "build": {
+              "dockerfile": "Dockerfile",
+              "options": [
+                "--network=host"
+              ]
+            }
+          },
+          ".devcontainer/Dockerfile": "FROM registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000\n"
+        }
+      },
+      "code": "sensitive_request_refused",
+      "twin": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "build": {
+              "dockerfile": "Dockerfile",
+              "options": [
+                "--build-arg=A=b"
+              ]
+            }
+          },
+          ".devcontainer/Dockerfile": "FROM registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000\n"
+        }
+      }
+    },
+    {
+      "id": "build-option-allow",
+      "journey": "J-LC-50",
+      "requirement": "LC-073",
+      "attack": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "build": {
+              "dockerfile": "Dockerfile",
+              "options": [
+                "--allow=security.insecure"
+              ]
+            }
+          },
+          ".devcontainer/Dockerfile": "FROM registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000\n"
+        }
+      },
+      "code": "sensitive_request_refused",
+      "twin": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "build": {
+              "dockerfile": "Dockerfile",
+              "options": [
+                "--build-arg=A=b"
+              ]
+            }
+          },
+          ".devcontainer/Dockerfile": "FROM registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000\n"
+        }
+      }
+    },
+    {
+      "id": "build-option-target",
+      "journey": "J-LC-50",
+      "requirement": "LC-073",
+      "attack": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "build": {
+              "dockerfile": "Dockerfile",
+              "options": [
+                "--target=base"
+              ]
+            }
+          },
+          ".devcontainer/Dockerfile": "FROM registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000 AS base\nFROM base\n"
+        }
+      },
+      "code": "sensitive_request_refused",
+      "twin": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "build": {
+              "dockerfile": "Dockerfile",
+              "target": "base"
+            }
+          },
+          ".devcontainer/Dockerfile": "FROM registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000 AS base\nFROM base\n"
+        }
+      }
+    },
+    {
+      "id": "build-cache-from",
+      "journey": "J-LC-50",
+      "requirement": "LC-073",
+      "attack": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "build": {
+              "dockerfile": "Dockerfile",
+              "cacheFrom": "type=local,src=<hostDir>"
+            }
+          },
+          ".devcontainer/Dockerfile": "FROM registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000\n"
+        }
+      },
+      "code": "sensitive_request_refused",
+      "twin": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "build": {
+              "dockerfile": "Dockerfile",
+              "cacheFrom": "registry.example/cache:latest"
+            }
+          },
+          ".devcontainer/Dockerfile": "FROM registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000\n"
+        }
+      }
+    },
+    {
+      "id": "build-context-link",
+      "journey": "J-LC-43",
+      "requirement": "LC-072",
+      "attack": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "build": {
+              "dockerfile": "Dockerfile",
+              "context": "../ctx"
+            }
+          },
+          ".devcontainer/Dockerfile": "FROM registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000\n",
+          "ctx": {
+            "symlink": "<outside>"
+          }
+        }
+      },
+      "code": "invalid_input",
+      "twin": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "build": {
+              "dockerfile": "Dockerfile",
+              "context": "../ctx"
+            }
+          },
+          ".devcontainer/Dockerfile": "FROM registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000\n",
+          "ctx/f": ""
+        }
+      }
+    },
+    {
+      "id": "build-compose-additional-context-link",
+      "journey": "J-LC-43",
+      "requirement": "LC-072",
+      "attack": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "dockerComposeFile": "compose.yaml",
+            "service": "app",
+            "workspaceFolder": "/w"
+          },
+          ".devcontainer/compose.yaml": {
+            "services": {
+              "app": {
+                "build": {
+                  "context": "..",
+                  "dockerfile": ".devcontainer/Dockerfile",
+                  "additional_contexts": {
+                    "x": "../ctx"
+                  }
+                }
+              }
+            }
+          },
+          ".devcontainer/Dockerfile": "FROM registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000\n",
+          "ctx": {
+            "symlink": "<outside>"
+          }
+        }
+      },
+      "code": "invalid_input",
+      "twin": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "dockerComposeFile": "compose.yaml",
+            "service": "app",
+            "workspaceFolder": "/w"
+          },
+          ".devcontainer/compose.yaml": {
+            "services": {
+              "app": {
+                "build": {
+                  "context": "..",
+                  "dockerfile": ".devcontainer/Dockerfile",
+                  "additional_contexts": {
+                    "x": "../ctx"
+                  }
+                }
+              }
+            }
+          },
+          ".devcontainer/Dockerfile": "FROM registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000\n",
+          "ctx/sub/f": ""
+        }
+      }
+    },
+    {
+      "id": "build-compose-cache-from",
+      "journey": "J-LC-50",
+      "requirement": "LC-073",
+      "attack": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "dockerComposeFile": "compose.yaml",
+            "service": "app",
+            "workspaceFolder": "/w"
+          },
+          ".devcontainer/compose.yaml": {
+            "services": {
+              "app": {
+                "build": {
+                  "context": "..",
+                  "dockerfile": ".devcontainer/Dockerfile",
+                  "cache_from": [
+                    "type=local,src=<hostDir>"
+                  ]
+                }
+              }
+            }
+          },
+          ".devcontainer/Dockerfile": "FROM registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000\n"
+        }
+      },
+      "code": "sensitive_request_refused",
+      "twin": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "dockerComposeFile": "compose.yaml",
+            "service": "app",
+            "workspaceFolder": "/w"
+          },
+          ".devcontainer/compose.yaml": {
+            "services": {
+              "app": {
+                "build": {
+                  "context": "..",
+                  "dockerfile": ".devcontainer/Dockerfile",
+                  "cache_from": [
+                    "registry.example/cache:latest"
+                  ]
+                }
+              }
+            }
+          },
+          ".devcontainer/Dockerfile": "FROM registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000\n"
+        }
+      }
+    },
+    {
+      "id": "runargs-pid-container",
+      "journey": "J-LC-50",
+      "requirement": "LC-073",
+      "attack": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+            "runArgs": [
+              "--pid=container:other"
+            ]
+          }
+        }
+      },
+      "code": "sensitive_request_refused",
+      "twin": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000"
+          }
+        }
+      }
+    },
+    {
+      "id": "runargs-network-container",
+      "journey": "J-LC-50",
+      "requirement": "LC-073",
+      "attack": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+            "runArgs": [
+              "--network",
+              "container:other"
+            ]
+          }
+        }
+      },
+      "code": "sensitive_request_refused",
+      "twin": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000"
+          }
+        }
+      }
+    },
+    {
+      "id": "runargs-restart",
+      "journey": "J-LC-50",
+      "requirement": "LC-073",
+      "attack": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+            "runArgs": [
+              "--restart=always"
+            ]
+          }
+        }
+      },
+      "code": "not_authorized",
+      "twin": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+            "runArgs": [
+              "--restart=no"
+            ]
+          }
+        }
+      },
+      "note": "without approval"
+    },
+    {
+      "id": "variable-compose-file",
+      "journey": "J-LC-50",
+      "requirement": "LC-369",
+      "attack": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "dockerComposeFile": "${localEnv:EXAMPLE_UNSET:evil.yml}",
+            "service": "app",
+            "workspaceFolder": "/w"
+          },
+          ".devcontainer/compose.yaml": {
+            "services": {
+              "app": {
+                "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+                "volumes": [
+                  "..:/w:ro"
+                ]
+              }
+            }
+          },
+          ".devcontainer/${localEnv:EXAMPLE_UNSET:evil.yml}": {
+            "services": {
+              "app": {
+                "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+                "volumes": [
+                  "..:/w:ro"
+                ]
+              }
+            }
+          },
+          ".devcontainer/evil.yml": {
+            "services": {
+              "app": {
+                "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+                "privileged": true
+              }
+            }
+          }
+        }
+      },
+      "code": "unsupported_definition",
+      "twin": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "dockerComposeFile": "compose.yaml",
+            "service": "app",
+            "workspaceFolder": "/w"
+          },
+          ".devcontainer/compose.yaml": {
+            "services": {
+              "app": {
+                "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+                "volumes": [
+                  "..:/w:ro"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "variable-build-context",
+      "journey": "J-LC-50",
+      "requirement": "LC-369",
+      "attack": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "build": {
+              "dockerfile": "Dockerfile",
+              "context": "${localEnv:EXAMPLE_UNSET:/home/v}"
+            }
+          },
+          ".devcontainer/Dockerfile": "FROM registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000\n",
+          ".devcontainer/${localEnv:EXAMPLE_UNSET:/home/v}/f": ""
+        }
+      },
+      "code": "unsupported_definition",
+      "twin": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "build": {
+              "dockerfile": "Dockerfile",
+              "context": ".."
+            }
+          },
+          ".devcontainer/Dockerfile": "FROM registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000\n"
+        }
+      }
+    },
+    {
+      "id": "variable-dockerfile",
+      "journey": "J-LC-50",
+      "requirement": "LC-369",
+      "attack": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "build": {
+              "dockerfile": "${localEnv:EXAMPLE_UNSET:Evil}"
+            }
+          },
+          ".devcontainer/${localEnv:EXAMPLE_UNSET:Evil}": "FROM registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000\n",
+          ".devcontainer/Evil": "FROM registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000\nRUN true\n"
+        }
+      },
+      "code": "unsupported_definition",
+      "twin": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "build": {
+              "dockerfile": "Dockerfile"
+            }
+          },
+          ".devcontainer/Dockerfile": "FROM registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000\n"
+        }
+      }
+    },
+    {
+      "id": "variable-runargs-network",
+      "journey": "J-LC-50",
+      "requirement": "LC-073",
+      "attack": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+            "runArgs": [
+              "--network=${localEnv:EXAMPLE_UNSET:host}"
+            ]
+          }
+        }
+      },
+      "code": "sensitive_request_refused",
+      "twin": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+            "runArgs": [
+              "--network=bridge"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "variable-runargs-pid",
+      "journey": "J-LC-50",
+      "requirement": "LC-073",
+      "attack": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+            "runArgs": [
+              "--pid",
+              "${localEnv:EXAMPLE_UNSET:host}"
+            ]
+          }
+        }
+      },
+      "code": "sensitive_request_refused",
+      "twin": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+            "runArgs": [
+              "--name=example"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "variable-runargs-flag",
+      "journey": "J-LC-50",
+      "requirement": "LC-073",
+      "attack": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+            "runArgs": [
+              "${localEnv:EXAMPLE_UNSET:--privileged}"
+            ]
+          }
+        }
+      },
+      "code": "sensitive_request_refused",
+      "twin": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+            "runArgs": [
+              "--name=${localWorkspaceFolderBasename}"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "variable-compose-source",
+      "journey": "J-LC-50",
+      "requirement": "LC-369",
+      "attack": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "dockerComposeFile": "compose.yaml",
+            "service": "app",
+            "workspaceFolder": "/w"
+          },
+          ".devcontainer/compose.yaml": {
+            "services": {
+              "app": {
+                "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+                "volumes": [
+                  "..:/w:ro",
+                  {
+                    "type": "bind",
+                    "source": "$X",
+                    "target": "/s"
+                  }
+                ]
+              }
+            }
+          },
+          ".devcontainer/.env": "X=/var/run/docker.sock\n",
+          ".devcontainer/$X/f": ""
+        }
+      },
+      "code": "unsupported_definition",
+      "twin": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "dockerComposeFile": "compose.yaml",
+            "service": "app",
+            "workspaceFolder": "/w"
+          },
+          ".devcontainer/compose.yaml": {
+            "services": {
+              "app": {
+                "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+                "volumes": [
+                  "..:/w:ro",
+                  {
+                    "type": "bind",
+                    "source": "../data",
+                    "target": "/s"
+                  }
+                ]
+              }
+            }
+          },
+          "data/f": ""
+        }
+      }
+    },
+    {
+      "id": "variable-compose-escape",
+      "journey": "J-LC-50",
+      "requirement": "LC-369",
+      "attack": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "dockerComposeFile": "compose.yaml",
+            "service": "app",
+            "workspaceFolder": "/w"
+          },
+          ".devcontainer/compose.yaml": {
+            "services": {
+              "app": {
+                "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+                "volumes": [
+                  "..:/w:ro",
+                  "../data:/d$x"
+                ]
+              }
+            }
+          },
+          "data/f": ""
+        }
+      },
+      "code": "unsupported_definition",
+      "twin": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "dockerComposeFile": "compose.yaml",
+            "service": "app",
+            "workspaceFolder": "/w"
+          },
+          ".devcontainer/compose.yaml": {
+            "services": {
+              "app": {
+                "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+                "volumes": [
+                  "..:/w:ro",
+                  "../data:/d$$x"
+                ]
+              }
+            }
+          },
+          "data/f": ""
+        }
+      }
+    },
+    {
+      "id": "variable-compose-build-context",
+      "journey": "J-LC-50",
+      "requirement": "LC-369",
+      "attack": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "dockerComposeFile": "compose.yaml",
+            "service": "app",
+            "workspaceFolder": "/w"
+          },
+          ".devcontainer/compose.yaml": {
+            "services": {
+              "app": {
+                "build": {
+                  "context": "$X"
+                }
+              }
+            }
+          },
+          ".devcontainer/Dockerfile": "FROM registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000\n",
+          ".devcontainer/$X/Dockerfile": "FROM registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000\n"
+        }
+      },
+      "code": "unsupported_definition",
+      "twin": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "dockerComposeFile": "compose.yaml",
+            "service": "app",
+            "workspaceFolder": "/w"
+          },
+          ".devcontainer/compose.yaml": {
+            "services": {
+              "app": {
+                "build": {
+                  "context": "..",
+                  "dockerfile": ".devcontainer/Dockerfile"
+                }
+              }
+            }
+          },
+          ".devcontainer/Dockerfile": "FROM registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000\n"
+        }
+      }
+    },
+    {
+      "id": "variable-compose-cache-from",
+      "journey": "J-LC-50",
+      "requirement": "LC-369",
+      "attack": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "dockerComposeFile": "compose.yaml",
+            "service": "app",
+            "workspaceFolder": "/w"
+          },
+          ".devcontainer/compose.yaml": {
+            "services": {
+              "app": {
+                "build": {
+                  "context": "..",
+                  "dockerfile": ".devcontainer/Dockerfile",
+                  "cache_from": [
+                    "$X"
+                  ]
+                }
+              }
+            }
+          },
+          ".devcontainer/Dockerfile": "FROM registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000\n"
+        }
+      },
+      "code": "unsupported_definition",
+      "twin": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "dockerComposeFile": "compose.yaml",
+            "service": "app",
+            "workspaceFolder": "/w"
+          },
+          ".devcontainer/compose.yaml": {
+            "services": {
+              "app": {
+                "build": {
+                  "context": "..",
+                  "dockerfile": ".devcontainer/Dockerfile",
+                  "cache_from": [
+                    "registry.example/cache:latest"
+                  ]
+                }
+              }
+            }
+          },
+          ".devcontainer/Dockerfile": "FROM registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000\n"
+        }
+      }
+    }
+  ]
+}

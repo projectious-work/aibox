@@ -1,0 +1,12 @@
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    volumes:
+      - aibox-home-lc:/home/aibox
+      - aibox-home-0123456789abcdefghijklmnopqrstuv0123456789abcdefghij:/d
+    command: sleep infinity
+volumes:
+  aibox-home-lc:
+  aibox-home-0123456789abcdefghijklmnopqrstuv0123456789abcdefghij:

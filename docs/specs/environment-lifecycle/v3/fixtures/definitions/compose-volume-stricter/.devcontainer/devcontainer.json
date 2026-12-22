@@ -1,0 +1,11 @@
+// Compose: two files define `data`; the first as a bind (driver_opts), the second plain; the stricter definition wins: named_volume_mount sensitive (EL-8).
+// Synthetic fixture of environment-lifecycle@v2. Never open it with a container tool.
+{
+  "name": "lc-compose-volume-stricter",
+  "dockerComposeFile": [
+    "compose.yaml",
+    "compose.local.yaml"
+  ],
+  "service": "app",
+  "workspaceFolder": "/workspaces/compose-volume-stricter"
+}

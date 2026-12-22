@@ -1,0 +1,83 @@
+{
+  "schemaVersion": "aibox.operation-record/v1",
+  "operationId": "lc-s06-1",
+  "requestFingerprint": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+  "operation": "remove_environment",
+  "projectRoot": "/ROOT",
+  "configPath": "/ROOT/.devcontainer/devcontainer.json",
+  "inputDigest": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+  "policyDigest": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "grantId": "cli-lc-s06-1",
+  "createdAt": "2026-01-01T00:00:00Z",
+  "updatedAt": "2026-01-01T00:00:00Z",
+  "executor": "aibox",
+  "state": "succeeded",
+  "lastConfirmedStep": "inspected",
+  "resources": [
+    {
+      "kind": "container",
+      "id": "c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1",
+      "role": "primary",
+      "state": "absent",
+      "owned": true
+    }
+  ],
+  "completedEffects": [
+    {
+      "resource": "container:c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1",
+      "action": "stop",
+      "status": "confirmed"
+    },
+    {
+      "resource": "container:c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1",
+      "action": "remove",
+      "status": "confirmed"
+    }
+  ],
+  "unknownEffects": [],
+  "result": {
+    "schemaVersion": "aibox.operation-result/v1",
+    "operation": "remove_environment",
+    "requestId": "lc-s06-1",
+    "actors": {
+      "initiator": "cli",
+      "executor": "aibox"
+    },
+    "outcome": "succeeded",
+    "changedResources": [
+      "container:c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1"
+    ],
+    "warnings": [],
+    "evidence": [
+      "operation-record:lc-s06-1"
+    ],
+    "target": {
+      "scope": "operator",
+      "workspaceRoot": "/ROOT",
+      "runtimeContext": "fake",
+      "resourceId": "c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1"
+    },
+    "inputDigest": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+    "data": {
+      "resources": [
+        {
+          "kind": "container",
+          "id": "c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1",
+          "role": "primary",
+          "state": "absent",
+          "owned": true,
+          "imageId": "sha256:e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1",
+          "names": [
+            "/lc-minimal"
+          ]
+        }
+      ],
+      "retainedData": [
+        "image:sha256:e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1",
+        "volume:aibox-home-0gm6pq1tird67vtq57l6jfb34cov3106bjmsvfrjkm5m3os5j5vr"
+      ],
+      "previousState": "running",
+      "purged": []
+    }
+  }
+}
