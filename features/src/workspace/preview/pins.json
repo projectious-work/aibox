@@ -25,8 +25,8 @@
       "status": "verified",
       "check": "by build: sha256 of the built executable per architecture; the gate (scripts/verify-v1-13.sh) rebuilds twice and compares with this entry at every run",
       "sha256": {
-        "amd64": "50e467118a8f3f1550d31b65bb53fc1d51a250d6f7d84d1321e164ea3539cf5c",
-        "arm64": "688b0038daee60e2d735bed8eb2c72778082614c83e96319a087ee920bee27c5"
+        "amd64": "43c6873d87ccc99f0ce2328595ca659a2d95cab5259de03b43001ea580b8f842",
+        "arm64": "4e5b0b84e57027c6984181c15bf25d43cfea11fc588999fe6e3a44982f956dc2"
       },
       "checkedArchitectures": [
         "amd64",

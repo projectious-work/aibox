@@ -17,6 +17,57 @@ INSPECT = ["inspect", "--context", "local", "--format", "json"]
 SKIP_DIRS = {".git", "node_modules"}
 NAME_ONLY = ("aibox-processkit",)
 
+# processkit-integration@v2 PK-150 exception (4) and interfaces.json independence: the v0 migration reads and
+# reports the v0 configuration. The named files may name processkit but hold nothing to install, pin or download;
+# the tests of internal/migrate hold v0 inputs.
+MIGRATION_FILES = frozenset((
+    "internal/migrate/definition.go",
+    "internal/migrate/plan.go",
+    "internal/migrate/data/interfaces.json",
+    "internal/migrate/data/v0-derived.json",
+    "internal/migrate/data/v0-mapping.json",
+))
+MIGRATION_FORBIDDEN = {
+    "url": r"""(?i)(?:[a-z][a-z0-9+.-]*://|git@)[^\s"'`]*processkit""",
+    "reference": r"""(?i)\b[a-z0-9-]+(?:\.[a-z0-9-]+)+(?::[0-9]+)?/[a-z0-9._/-]*processkit""",
+    "archive": r"""(?i)processkit[a-z0-9._-]*\.(?:tar|tgz|zip)""",
+    "version": r"""(?i)processkit[a-z0-9_.-]*["'`]?\s*(?:==|:=|=|:|@)\s*["'`]?v?[0-9]+\.[0-9]+""",
+    "constant": r"""(?i)processkit[a-z0-9_]*(?:version|source|url|digest|ref)[a-z0-9_]*\s*(?:string\s*)?:?=\s*["`]""",
+    "digest": r"""(?i)processkit[^\n]*\b[0-9a-f]{64}\b""",
+    "import": r'''(?m)^\s*(?:import\s+)?(?:[a-z_.]+\s+)?"(?:net|net/[a-z/]+|os/exec)"''',
+}
+
+
+def migration_test(rel: str) -> bool:
+    return rel.startswith("internal/migrate/testdata/") or (rel.startswith("internal/migrate/") and rel.count("/") == 2 and rel.endswith("_test.go"))
+
+
+def migration_hits(repo: Path) -> list[str]:
+    """Patterns of `independence.forbiddenInMigrationFiles` in the files that exception (4) names."""
+    out = []
+    for rel in sorted(MIGRATION_FILES):
+        p = repo / rel
+        if not p.is_file():
+            continue
+        text = p.read_text(errors="replace").replace(IDENT, "")
+        out += [f"{rel}: {kind}" for kind, rx in MIGRATION_FORBIDDEN.items() if re.search(rx, text)]
+    return out
+
+
+def code_hits(repo: Path) -> list[str]:
+    """Names of processkit in cmd/, internal/ and features/ outside the exceptions of PK-150."""
+    hits = []
+    for d in ("cmd", "internal", "features"):
+        for p, rel in walk(repo / d, repo):
+            if rel.endswith("/"):
+                if not rel.startswith("internal/knowledge/"):
+                    hits.append(f"{rel}: the directory name names processkit")
+                continue
+            if migration_test(rel) or rel in MIGRATION_FILES:
+                continue
+            hits += hits_in(p, rel, allow_internal_knowledge=True)
+    return hits
+
 
 def hits_in(path: Path, rel: str, *, allow_internal_knowledge: bool) -> list[str]:
     """Matches of `processkit` (any case) in a file name or in the contents, after removing the frozen identifier."""
@@ -140,18 +191,11 @@ def j_pk_02(t: T) -> None:
     c = t.c
     repo = c.repo
     # ---- (a) cmd, internal, features
-    hits = []
     for d in ("cmd", "internal", "features"):
         if not (repo / d).is_dir():
             t.missing(d, "the directory of the product code", reqs="PK-150")
-            continue
-        for p, rel in walk(repo / d, repo):
-            if rel.endswith("/"):
-                if not rel.startswith("internal/knowledge/"):
-                    hits.append(f"{rel}: the directory name names processkit")
-                continue
-            hits += hits_in(p, rel, allow_internal_knowledge=True)
-    t.eq(hits, [], "(a) only internal/knowledge/ and the identifier processkit_mcp_python_warn name processkit in cmd/, internal/ and features/", reqs=["PK-150", "PK-151"])
+    t.eq(code_hits(repo), [], "(a) only internal/knowledge/, the identifier processkit_mcp_python_warn and the v0 migration paths of PK-150 (4) name processkit in cmd/, internal/ and features/", reqs=["PK-150", "PK-151"])
+    t.eq(migration_hits(repo), [], "(e) the v0 migration files hold no processkit URL, reference, archive, version or digest and import no network or subprocess package", reqs=["PK-150", "PK-151"])
     # ---- (b) tool-catalog, examples
     tc = repo / "docs/specs/tool-catalog/v1/interfaces.json"
     if not tc.is_file():

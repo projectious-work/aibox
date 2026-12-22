@@ -6,7 +6,7 @@ import (
 	"strings"
 )
 
-// The reasons of the guide lint of guidance@v2 (lint.reasons) that the store reasons do not already name.
+// The reasons of the guide lint of guidance@v3 (lint.reasons) that the store reasons do not already name.
 const (
 	ReasonSectionOrder   = "section_order"
 	ReasonSteps          = "steps"
@@ -20,13 +20,13 @@ const (
 	ReasonLinkBroken     = "link_broken"
 )
 
-// LintOrder is lint.order of guidance@v2.
+// LintOrder is lint.order of guidance@v3.
 var LintOrder = []string{
 	ReasonOversize, ReasonMissingSection, ReasonSectionOrder, ReasonSteps, ReasonHiddenContent, ReasonRawHTML,
 	ReasonInjection, ReasonSecretShape, ReasonStaleClaim, ReasonUnknownCommand, ReasonUnknownFlag, ReasonUnknownURI, ReasonLinkBroken,
 }
 
-// Limits of guidance@v2 (limits).
+// Limits of guidance@v3 (limits).
 const (
 	GuideBodyMax = 16384
 	StepsMax     = 12
@@ -114,7 +114,7 @@ func splitFences(body string) (string, []fenced) {
 
 type fenced struct{ lang, text string }
 
-// Lint is the guide lint of guidance@v2 (lint): the sorted set of reasons of a guide body (front matter removed).
+// Lint is the guide lint of guidance@v3 (lint): the sorted set of reasons of a guide body (front matter removed).
 // An empty result is a clean guide.
 func Lint(body string, c LintContext) []string {
 	reasons := map[string]bool{}
@@ -194,6 +194,8 @@ func Lint(body string, c LintContext) []string {
 				command = "mcp serve"
 			} else if command == "operation" && len(words) > 2 {
 				command = "operation status"
+			} else if command == "migrate" && len(words) > 2 {
+				command = "migrate " + words[2]
 			}
 			flags, known := c.Grammar[command]
 			if !known {

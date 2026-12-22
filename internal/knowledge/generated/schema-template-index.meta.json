@@ -1,8 +1,8 @@
 {
   "uri": "aibox://schemas/v1/template-index",
   "mimeType": "application/schema+json",
-  "bytes": 3794,
-  "sourceDigest": "sha256:cfd03d5c783af8a887258752a139a634564f5cf1013578d67f02b0d8d287c306",
+  "bytes": 3800,
+  "sourceDigest": "sha256:baa0321f29fce5510aa732d50b75f3dd02615f33b26fec11575bb4a506334461",
   "productVersion": "1.0.0",
   "storeVersion": "v1"
 }

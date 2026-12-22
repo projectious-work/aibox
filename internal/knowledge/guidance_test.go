@@ -55,7 +55,7 @@ type guidanceSpec struct {
 func loadGuidanceSpec(t *testing.T) guidanceSpec {
 	t.Helper()
 	var spec guidanceSpec
-	readJSON(t, filepath.Join(repoRoot, "docs/specs/guidance/v2/interfaces.json"), &spec)
+	readJSON(t, filepath.Join(repoRoot, "docs/specs/guidance/v3/interfaces.json"), &spec)
 	return spec
 }
 
@@ -77,7 +77,7 @@ func guideBody(t *testing.T, g GuideSource) string {
 	return string(body)
 }
 
-// GD-002: the store source holds exactly the catalog of guidance@v2.
+// GD-002: the store source holds exactly the catalog of guidance@v3.
 func TestStoreSourceIsTheCatalog(t *testing.T) {
 	spec := loadGuidanceSpec(t)
 	m := loadManifest(t)
@@ -106,7 +106,7 @@ func TestStoreSourceIsTheCatalog(t *testing.T) {
 		}
 		shipped[g.ID] = g.Source
 	}
-	if len(shipped) != 14 || len(m.Templates) != 4 || len(m.Schemas) != 7 {
+	if len(shipped) != 15 || len(m.Templates) != 4 || len(m.Schemas) != 7 {
 		t.Errorf("%d guides, %d templates, %d schemas", len(shipped), len(m.Templates), len(m.Schemas))
 	}
 }

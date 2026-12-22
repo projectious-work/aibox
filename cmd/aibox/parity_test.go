@@ -12,9 +12,9 @@ import (
 // cases of fixtures/parity/cases.json and checks outcome, exit code and error
 // code. The MCP side of the same use cases is covered by the mcpserver tests;
 // the operator cases need the lifecycle scenario fakes and are covered by the
-// lifecycle goldens.
+// lifecycle goldens; p45 to p51 (migrate) run in migrate_mcp_test.go.
 func TestParityLocalCasesOnTheCLI(t *testing.T) {
-	raw, err := os.ReadFile("../../docs/specs/operator-interface/v4/fixtures/parity/cases.json")
+	raw, err := os.ReadFile("../../docs/specs/operator-interface/v5/fixtures/parity/cases.json")
 	if err != nil {
 		t.Fatal(err)
 	}

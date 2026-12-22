@@ -58,6 +58,7 @@ input is missing fails with "missing input" (never a pass). Journeys that need t
 - **GD-R5.** The drift cases of the generator (a changed body, digest, link, section, template, with and without regeneration) and the hostile samples need the generator and a copy of the checkout;
   proved by the V1-09 suite re-pointed to v4 and by the Go store tests. J-GD-05 here checks determinism (two runs byte-equal), that the committed store is current, the index digests and the tables.
 - **GD-R6.** J-GD-31 checks that the guide `adapt-feature` holds a sentence about `dependsOn` with a local `./` key whose polarity equals the recorded result.
+- **OI-R2.** V1-20 implements `operator-interface@v5` and `guidance@v3`, so the suite reads those two contracts, expects 15 guides and no longer treats `migration` as reserved. The registry goldens of v5 do not list the resource of the guide `migration` although `store.shipped` of v5 holds it; J-OI-02 expects the golden resources plus that one.
 - **OI-R1.** The journeys of operator-interface@v4 that V1-16 changed are checked here in the part that this phase changed (registries incl. `check_workspace`/`check_environment`, the store set of
   14 guides, 4 templates and 7 schemas, the `processkit` section exemption, grammar cases g03 and g35 to g37, resource errors, redaction of doctor, schemas). The parts that need the
   fake engine, the lifecycle policy, the `tw:` scenarios or the V1-09 test seams (name collision, oversize `get_guide`, panicking `get_template`, fixture store) are recorded as skipped checks

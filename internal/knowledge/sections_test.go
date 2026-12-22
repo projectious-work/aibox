@@ -58,7 +58,7 @@ func TestProcesskitIsNoLongerReserved(t *testing.T) {
 	if _, err := Generate(fixtureOptions(t, root)); err != nil && reasonOf(t, err) == ReasonReservedID {
 		t.Fatalf("processkit is still reserved: %v", err)
 	}
-	for _, id := range []string{"migration", "latex", "sidebar"} {
+	for _, id := range []string{"review", "latex", "sidebar"} {
 		rewriteManifest(t, root, func(m *Manifest) { m.Guides[0].ID = id })
 		if _, err := Generate(fixtureOptions(t, root)); reasonOf(t, err) != ReasonReservedID {
 			t.Fatalf("%s must stay reserved: %v", id, err)

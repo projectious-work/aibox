@@ -12,7 +12,7 @@ import (
 
 // Files that the guide lint reads under the root of the checkout.
 const (
-	lintContractFile = "docs/specs/operator-interface/v4/interfaces.json"
+	lintContractFile = "docs/specs/operator-interface/v5/interfaces.json"
 	lintProfileFile  = "docs-site/guide-lint.json"
 )
 

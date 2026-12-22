@@ -86,10 +86,10 @@ func ParseManifest(data []byte) (Manifest, error) {
 	return m, nil
 }
 
-// reservedGuides are the ids that no guide may use: the index and the five guides of store.reserved, which the
+// reservedGuides are the ids that no guide may use: the index and the four guides of store.reserved, which the
 // phases that build their features add (V1-13, V1-17, V1-18, V1-20).
 var reservedGuides = map[string]bool{
-	"index": true, "sidebar": true, "review": true, "migration": true, "latex": true, "previews": true,
+	"index": true, "sidebar": true, "review": true, "latex": true, "previews": true,
 }
 
 // shippedGuides are the guides of store.shipped.guides other than processkit; they keep the six sections of

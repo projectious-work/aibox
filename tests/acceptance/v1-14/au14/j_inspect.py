@@ -399,7 +399,8 @@ def j11(ctx: Ctx):
             wi = {"required": sorted(w["input"]["required"]), "optional": sorted(w["input"]["optional"])}
             ctx.check(g["description"] == w["description"] and g["annotations"] == w["annotations"] and g["input"] == wi,
                       f"{context}: {w['name']} equals its golden description, annotations and members", json_diff(g, w))
-        wr = [r["uri"] for r in want["resources"]]
+        # guidance@v3 ships the guide `migration`; the registry goldens of operator-interface do not list it
+        wr = sorted({r["uri"] for r in want["resources"]} | {"aibox://guides/v1/migration"})
         gr = [r.get("uri") for r in res.get("result", {}).get("resources", [])]
         ctx.check(sorted(gr) == sorted(wr), f"{context}: the resource URIs equal the registry golden (AU-084)", sorted(set(gr) ^ set(wr))[:6])
         gt = sorted(t.get("uriTemplate") for t in tpl.get("result", {}).get("resourceTemplates", []))

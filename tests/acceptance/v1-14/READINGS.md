@@ -224,3 +224,4 @@ the suite works around it as stated.
   before the run is never removed. The user's `/run/user/<uid>/pulse/native` makes the preflight refuse, and the OrbStack script
   masks the PulseAudio user units globally (H-5). J-AU-33 "other tools run" uses `bash --version` (N-5); the digest of a published
   Feature that cannot be read fails the run (W-5); a journey's duration ends with its last check (W-4).
+- **R-X11** - `guidance@v3` (V1-20) ships one more guide, `migration`. The registry goldens of operator-interface do not list its resource (the v5 goldens do not either), so J-AU-11 expects the golden set plus `aibox://guides/v1/migration`.

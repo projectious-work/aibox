@@ -182,6 +182,7 @@ func (s *Server) toolsFor(contextName string) ([]*toolDef, error) {
 		}
 		defs = append(defs, &toolDef{name: "read_logs", ann: ann(true, false, true), output: s.store.SchemaText("read-logs-result"), class: "read", run: s.readLogsOperator, proto: func() any { return &logsInput{} },
 			schema: closedSchema([]string{"requestId", "projectRoot", "source", "tailLines", "runtimeContext", "resourceId"}, []string{"configPath", "expectedInputDigest", "since"}, logProps(`"runtime"`, true), "")})
+		defs = append(defs, s.migrationTools()...)
 	}
 	for _, d := range defs {
 		var sc jsonschema.Schema
@@ -282,7 +283,8 @@ func wireBytes(body []byte) int {
 
 func mutatingOperation(op contract.Operation) bool {
 	switch op {
-	case contract.BuildEnvironment, contract.StartEnvironment, contract.StopEnvironment, contract.RemoveEnvironment, contract.RebuildEnvironment, contract.RefreshWorkspace:
+	case contract.BuildEnvironment, contract.StartEnvironment, contract.StopEnvironment, contract.RemoveEnvironment, contract.RebuildEnvironment, contract.RefreshWorkspace,
+		contract.MigrateApply, contract.MigrateRollback:
 		return true
 	}
 	return false

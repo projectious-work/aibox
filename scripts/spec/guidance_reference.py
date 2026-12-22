@@ -203,6 +203,8 @@ def lint(body, ctx):
                     cmd = "mcp serve"
                 elif cmd == "operation" and len(words) > 2:
                     cmd = "operation status"
+                elif cmd == "migrate" and len(words) > 2:
+                    cmd = "migrate " + words[2]
                 if cmd not in ctx["grammar"]:
                     r.add("unknown_command")
                     continue

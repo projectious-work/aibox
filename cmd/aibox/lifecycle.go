@@ -18,6 +18,7 @@ import (
 	"github.com/projectious-work/aibox/internal/lifecycle"
 	"github.com/projectious-work/aibox/internal/logging"
 	"github.com/projectious-work/aibox/internal/mcpserver"
+	"github.com/projectious-work/aibox/internal/migrate"
 	"github.com/projectious-work/aibox/internal/operation"
 	"github.com/projectious-work/aibox/internal/output"
 	"github.com/projectious-work/aibox/internal/redact"
@@ -248,8 +249,15 @@ func (c *terminalConfirmer) Confirm(summary lifecycle.Summary, want string) bool
 // policy is loaded once (LC-080) and the requester is a launch option.
 func (h host) operatorDependencies(line commandLine, resolved *settings.Resolved, logger *logging.Logger) *mcpserver.Operator {
 	cfg, unavailable := h.lifecycleConfig(resolved, logger, line.operator.policy)
+	// the migrate tools ask the engine that the policy of this server names, loaded once (LC-080)
+	policy := cfg.Policy
+	migration := &mcpserver.Migration{Run: runCrashable, DecisionsPath: line.operator.decisions,
+		Open: func(projectRoot string, mutating bool) (*migrate.Service, func(), *contract.Error, error) {
+			return h.migrationService(resolved, projectRoot, func() (*lifecycle.Policy, error) { return policy, nil }, mutating)
+		}}
 	return &mcpserver.Operator{
-		Config: cfg, Requester: line.operator.requester, Unavailable: unavailable,
+		Migration: migration,
+		Config:    cfg, Requester: line.operator.requester, Unavailable: unavailable,
 		ReadLimit:     time.Duration(resolved.TimeLimitSeconds(settings.ReadClassLimitSeconds)) * time.Second,
 		MutatingLimit: time.Duration(resolved.TimeLimitSeconds(settings.MutatingLimitSeconds)) * time.Second,
 	}

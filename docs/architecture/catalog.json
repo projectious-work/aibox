@@ -192,6 +192,11 @@
       "owns": "Operator lifecycle: policy, identity, approval, delegation to the Dev Container CLI and the runtime, effects, records"
     },
     {
+      "path": "internal/migrate",
+      "role": "core",
+      "owns": "One-time v0-to-v1 migration in place: the plan with its digest, apply with journal and backup, resume, rollback"
+    },
+    {
       "path": "internal/logging",
       "role": "foundation",
       "owns": "Semantic events, level filter, plain and JSON Lines encoders, bounded queue, stderr and file sinks"
@@ -567,17 +572,19 @@
     },
     {
       "module": "github.com/pelletier/go-toml/v2",
-      "purpose": "TOML harness configuration files",
+      "purpose": "TOML harness configuration files and the v0 project files read by the migration",
       "usedBy": [
-        "internal/harnessmerge"
+        "internal/harnessmerge",
+        "internal/migrate"
       ],
       "source": "harness-state@v2"
     },
     {
       "module": "golang.org/x/sys",
-      "purpose": "Terminal modes and signals of the sidebar pane process",
+      "purpose": "Terminal modes and signals of the sidebar pane process; renameat2 with RENAME_NOREPLACE of the migration",
       "usedBy": [
-        "cmd/aibox-sidebar"
+        "cmd/aibox-sidebar",
+        "internal/migrate"
       ],
       "source": "harness-sidebar@v2"
     },
@@ -721,6 +728,16 @@
       "owner": "workspace-review",
       "class": "diagnostic, redacted",
       "retention": "per feature specification"
+    },
+    {
+      "id": "ST-14",
+      "what": "v0 migration plans, journals, backups and kept files",
+      "location": "${XDG_STATE_HOME:-$HOME/.local/state}/aibox/migrations/<planId>/",
+      "context": "any",
+      "writer": "migrate_apply, migrate_rollback",
+      "owner": "v0-migration",
+      "class": "sensitive user data",
+      "retention": "until the operator removes it"
     }
   ],
   "chapter7Mapping": {
@@ -736,6 +753,6 @@
     "internal/workspace": "internal/terminal/refresh",
     "internal/guidance": "internal/knowledge",
     "internal/diagnostic": "planned (V1-16)",
-    "internal/migration": "planned (V1-20)"
+    "internal/migration": "internal/migrate"
   }
 }

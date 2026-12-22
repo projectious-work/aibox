@@ -80,6 +80,7 @@ type commandLine struct {
 	logs     logsArgs
 	doctor   doctorArgs
 	refresh  refreshArgs
+	migrate  migrateArgs
 	// opContext is the --context of operation status: local or operator.
 	opContext string
 	// valueError marks a well-formed command line whose value the operation
@@ -117,6 +118,14 @@ func parseCommandLine(args []string) commandLine {
 		line.command, rest = commandLogs, args[1:]
 	case "refresh":
 		line.command, rest = commandRefresh, args[1:]
+	case "migrate":
+		if len(args) < 2 || (args[1] != "preview" && args[1] != "apply" && args[1] != "rollback") {
+			line.command = commandMigratePreview
+			line.usage = settings.Usage("the migrate commands are migrate preview, migrate apply and migrate rollback")
+			line.collectHints(args[1:])
+			return line
+		}
+		line.command, rest = "migrate "+args[1], args[2:]
 	case "doctor":
 		line.command, rest = commandDoctor, args[1:]
 	case "version", "--version":
@@ -222,6 +231,9 @@ func (line *commandLine) parseFlags(rest []string) *settings.Rejection {
 	}
 	if line.command == commandRefresh {
 		return line.checkRefresh()
+	}
+	if isMigrate(line.command) {
+		return line.checkMigrate()
 	}
 	if line.command == commandDoctor {
 		return line.checkDoctor()

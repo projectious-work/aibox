@@ -69,8 +69,12 @@ func TestPreviewBinaryInspection(t *testing.T) {
 	// Commands outside the lifecycle and inspection set stay unavailable;
 	// the lifecycle commands are not (environment-lifecycle@v2).
 	output, err := cleanCommand(t, binary, "migrate").CombinedOutput()
+	if exit, ok := err.(*exec.ExitError); !ok || exit.ExitCode() != 2 || !strings.Contains(string(output), "usage_error") {
+		t.Fatalf("migrate without a subcommand: %v %s", err, output)
+	}
+	output, err = cleanCommand(t, binary, "prune").CombinedOutput()
 	if err == nil || !strings.Contains(string(output), "not available") {
-		t.Fatalf("migrate unexpectedly available: %v %s", err, output)
+		t.Fatalf("prune unexpectedly available: %v %s", err, output)
 	}
 	output, err = cleanCommand(t, binary, "build").CombinedOutput()
 	if exit, ok := err.(*exec.ExitError); !ok || exit.ExitCode() != 3 || !strings.Contains(string(output), "not_authorized") {

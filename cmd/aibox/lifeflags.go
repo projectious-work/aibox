@@ -27,6 +27,9 @@ type operatorArgs struct {
 	context   string
 	policy    string
 	requester string
+	// decisions is --migration-decisions (OI-347).
+	decisions      string
+	decisionsGiven bool
 }
 
 var (
@@ -58,6 +61,7 @@ var extraFlags = []flagSpec{
 	{name: "--runtime-context", takesValue: true, commands: lifeAll},
 	{name: "--policy", takesValue: true, commands: append(slices.Clone(lifeAll), commandMCPServe)},
 	{name: "--requester", takesValue: true, commands: []string{commandMCPServe}},
+	{name: "--migration-decisions", takesValue: true, commands: []string{commandMCPServe}},
 	{name: "--request-id", takesValue: true, commands: append(slices.Clone(lifeRun), commandInspect)},
 	{name: "--no-input", commands: lifeMut},
 	{name: "--resource-id", takesValue: true, commands: lifeRes},
@@ -108,6 +112,8 @@ func (line *commandLine) applyExtra(name, value string) *settings.Rejection {
 		}
 	case "--requester":
 		line.operator.requester = value
+	case "--migration-decisions":
+		line.operator.decisions, line.operator.decisionsGiven = value, true
 	case "--request-id":
 		l.requestID = value
 	case "--no-input":
@@ -135,7 +141,7 @@ func (line *commandLine) applyExtra(name, value string) *settings.Rejection {
 	case "--online":
 		line.doctor.online = true
 	default:
-		if !line.applyRefresh(name, value) {
+		if !line.applyRefresh(name, value) && !line.applyMigrate(name, value) {
 			line.applyLogs(name, value)
 		}
 	}
@@ -175,11 +181,11 @@ func (l *lifeArgs) check(command string) *settings.Rejection {
 }
 
 // check applies the rules of mcp.options: the operator context needs a
-// policy, and the policy and the requester belong only to it.
+// policy, and the policy, the requester and the decisions file belong only to it.
 func (o *operatorArgs) check() *settings.Rejection {
 	if o.context != "operator" {
-		if o.policy != "" || o.requester != "" {
-			return settings.Usage("--policy and --requester belong to --context operator")
+		if o.policy != "" || o.requester != "" || o.decisionsGiven {
+			return settings.Usage("--policy, --requester and --migration-decisions belong to --context operator")
 		}
 		return nil
 	}
@@ -188,6 +194,8 @@ func (o *operatorArgs) check() *settings.Rejection {
 		return settings.Usage("--context operator requires --policy")
 	case !filepath.IsAbs(o.policy):
 		return settings.Usage("--policy needs an absolute path")
+	case o.decisionsGiven && (!filepath.IsAbs(o.decisions) || len([]rune(o.decisions)) > 4096):
+		return settings.Usage("--migration-decisions needs an absolute path")
 	case o.requester != "" && !idPattern.MatchString(o.requester):
 		return settings.Usage(fmt.Sprintf("--requester %q is not an ID", o.requester))
 	}

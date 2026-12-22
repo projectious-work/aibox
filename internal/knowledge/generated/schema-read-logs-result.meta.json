@@ -1,8 +1,8 @@
 {
   "uri": "aibox://schemas/v1/read-logs-result",
   "mimeType": "application/schema+json",
-  "bytes": 24450,
-  "sourceDigest": "sha256:f6d2874e46dfe5986a4cb94bed864ca4b869cc98cee8ce9274cb675637d75dfa",
+  "bytes": 24456,
+  "sourceDigest": "sha256:79240b1620d5fa37d23bec557d4a4c64d1e8a4669e911c55d94dc0e4af9ab3a4",
   "productVersion": "1.0.0",
   "storeVersion": "v1"
 }

@@ -72,6 +72,9 @@ type Dependencies struct {
 	Store *knowledge.Store
 	// Operator is set for the operator context.
 	Operator *Operator
+	// RejectedUserLayer is set for the reduced start of OI-346: only the resources, the knowledge tools and the doctor tool
+	// of the context serve, and nothing is authorized.
+	RejectedUserLayer *settings.Rejection
 	// LoggingRequired is logging.required: with it, a sink that is not open is
 	// as degraded as one that failed.
 	LoggingRequired bool
@@ -249,6 +252,10 @@ func (s *Server) handler(d *toolDef) mcp.ToolHandler {
 				err = nil
 			}
 		}()
+		if rejected := s.deps.RejectedUserLayer; rejected != nil && !servedReduced(d.name) {
+			return serialize(s.withSinkWarning(wrapOperation(contract.InvalidRequestResult(named.RequestID, "mcp",
+				"The settings were rejected: layer "+string(rejected.Layer)+", reason "+string(rejected.Reason)+"; only the resources, the guides, the templates and doctor are served.")))), nil
+		}
 		ctx, cancel := context.WithCancel(ctx)
 		defer cancel()
 		defer context.AfterFunc(s.base, cancel)()
@@ -278,6 +285,15 @@ func (s *Server) handler(d *toolDef) mcp.ToolHandler {
 		}
 		return serialize(s.withSinkWarning(d.run(ctx, c))), nil
 	}
+}
+
+// servedReduced names the tools of the reduced start (OI-346).
+func servedReduced(tool string) bool {
+	switch tool {
+	case "get_guide", "get_template", "check_workspace", "check_environment":
+		return true
+	}
+	return false
 }
 
 // withSinkWarning adds log_sink_degraded to a result whose file sink failed

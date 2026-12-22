@@ -44,6 +44,8 @@ type layerResult struct {
 	source      *SourceState
 	assignments []Assignment
 	rejection   *Rejection
+	// plainLog is set for a rejected file of mcp serve that also sets logging.format plain (CFG-054).
+	plainLog bool
 }
 
 // valueChecker applies the checks that every layer shares after conversion.
@@ -97,6 +99,9 @@ func loadSettingsFile(fsys FileSystem, check valueChecker, layer Layer, path str
 		return result
 	}
 	result.assignments, result.rejection = walkSettingsDocument(check, layer, resolved, document)
+	if result.rejection != nil && check.mode == ModeMCP {
+		result.plainLog = holdsPlainLogFormat(document)
+	}
 	return result
 }
 
@@ -301,6 +306,11 @@ func registered(name string) bool {
 			return true
 		}
 	}
+	for _, entry := range migrationSeamEnvironment {
+		if name == entry {
+			return true
+		}
+	}
 	for _, entry := range drSeamEnvironment {
 		if name == entry {
 			return true
@@ -352,4 +362,19 @@ func notAllowed(key Key) string {
 		return fmt.Sprintf("%s has a value that is not allowed; available values: %s", key.Name, strings.Join(key.Values, ", "))
 	}
 	return fmt.Sprintf("%s has a value that is not allowed", key.Name)
+}
+
+// holdsPlainLogFormat reports a logging.format plain anywhere in a settings document, also behind another defect.
+func holdsPlainLogFormat(document *jsonNode) bool {
+	for _, group := range document.members {
+		if group.name != "logging" || group.value.kind != jsonObject {
+			continue
+		}
+		for _, member := range group.value.members {
+			if member.name == "format" && member.value.kind == jsonString && member.value.text == "plain" {
+				return true
+			}
+		}
+	}
+	return false
 }

@@ -1,0 +1,1554 @@
+{
+ "b01-malformed-toml": {
+  "codes": [
+   "backup_may_hold_private_data",
+   "generated_file_replaced",
+   "gitignore_changed",
+   "home_credentials_retained",
+   "source_unparsable",
+   "v0_defaults_not_carried"
+  ],
+  "digest": "sha256:58d6a2e12af80fcffdd1c681b5a3b8851c8d221dd91f713e5e14d0542c278b60",
+  "findings": 7,
+  "outputs": {
+   ".devcontainer/.gitignore": "sha256:5b5fc6af46aa33f202482c61fb0046b563ce822924400c8f41702e64ef157563",
+   ".devcontainer/Dockerfile": "sha256:9669613995a9143586a259ff92ed362e9ae669dc8ba035117137c387d7649fac",
+   ".devcontainer/devcontainer.json": "sha256:a8bf39a8cc1e59063ed4bc4c58302d5a118c526ff809b8ad1e9a15854573dcb0",
+   ".devcontainer/install-tools.sh": "sha256:77f28b5e8f2c458d2854d4be42651ebe397e55a478eaedd9b38afb1aba7e302c",
+   ".gitignore": "sha256:2e27afb59de79d06c979cc342c56f466288811848f2c1a1332d99da629d553a0"
+  },
+  "planId": "mg-58d6a2e12af80fcffdd1",
+  "private": {}
+ },
+ "b02-unknown-keys": {
+  "codes": [
+   "backup_may_hold_private_data",
+   "generated_file_replaced",
+   "gitignore_changed",
+   "home_credentials_retained",
+   "unknown_key",
+   "v0_defaults_not_carried"
+  ],
+  "digest": "sha256:354a11b5e28bfbf949010fe124158d65fc5a84e21280b56095b920c36032180e",
+  "findings": 8,
+  "outputs": {
+   ".devcontainer/.gitignore": "sha256:5b5fc6af46aa33f202482c61fb0046b563ce822924400c8f41702e64ef157563",
+   ".devcontainer/Dockerfile": "sha256:9669613995a9143586a259ff92ed362e9ae669dc8ba035117137c387d7649fac",
+   ".devcontainer/devcontainer.json": "sha256:ee645f542ca5c3b1472b520f768df0f333352c5b75c33b638b1d62d45fa135e6",
+   ".devcontainer/install-tools.sh": "sha256:77f28b5e8f2c458d2854d4be42651ebe397e55a478eaedd9b38afb1aba7e302c",
+   ".gitignore": "sha256:2e27afb59de79d06c979cc342c56f466288811848f2c1a1332d99da629d553a0"
+  },
+  "planId": "mg-354a11b5e28bfbf94901",
+  "private": {}
+ },
+ "b03-secret-in-team-env": {
+  "codes": [
+   "backup_may_hold_private_data",
+   "generated_file_replaced",
+   "gitignore_changed",
+   "home_credentials_retained",
+   "secret_not_written",
+   "v0_defaults_not_carried"
+  ],
+  "digest": "sha256:7d98d8043eb3c3d12f29f2c1acec7da85e9df24a56cd98fe2fae1dcba62dc650",
+  "findings": 7,
+  "outputs": {
+   ".devcontainer/.gitignore": "sha256:5b5fc6af46aa33f202482c61fb0046b563ce822924400c8f41702e64ef157563",
+   ".devcontainer/Dockerfile": "sha256:9669613995a9143586a259ff92ed362e9ae669dc8ba035117137c387d7649fac",
+   ".devcontainer/devcontainer.json": "sha256:a03bace1538ac30c9c135ed8b343cf9f44935c21494c01cf27cb7210ede9fecf",
+   ".devcontainer/install-tools.sh": "sha256:77f28b5e8f2c458d2854d4be42651ebe397e55a478eaedd9b38afb1aba7e302c",
+   ".gitignore": "sha256:2e27afb59de79d06c979cc342c56f466288811848f2c1a1332d99da629d553a0"
+  },
+  "planId": "mg-7d98d8043eb3c3d12f29",
+  "private": {}
+ },
+ "b04-foreign-definition": {
+  "codes": [
+   "backup_may_hold_private_data",
+   "destination_exists",
+   "generated_file_replaced",
+   "gitignore_changed",
+   "home_credentials_retained",
+   "v0_defaults_not_carried"
+  ],
+  "digest": "sha256:b703c222a1015ed79c9888fa28123c8c61aef2b9052921aa5b74943f6910169e",
+  "findings": 6,
+  "outputs": {
+   ".devcontainer/.gitignore": "sha256:5b5fc6af46aa33f202482c61fb0046b563ce822924400c8f41702e64ef157563",
+   ".devcontainer/Dockerfile": "sha256:9669613995a9143586a259ff92ed362e9ae669dc8ba035117137c387d7649fac",
+   ".devcontainer/devcontainer.json": "sha256:27d21c852e3da81e09fe1e666ae1aba7becd9b0de5211d6d8de9387e339963bb",
+   ".devcontainer/install-tools.sh": "sha256:77f28b5e8f2c458d2854d4be42651ebe397e55a478eaedd9b38afb1aba7e302c",
+   ".gitignore": "sha256:2e27afb59de79d06c979cc342c56f466288811848f2c1a1332d99da629d553a0"
+  },
+  "planId": "mg-b703c222a1015ed79c98",
+  "private": {}
+ },
+ "b05-unsupported-v0": {
+  "error": "unsupported_v0_version"
+ },
+ "b06-symlink": {
+  "codes": [
+   "backup_may_hold_private_data",
+   "generated_file_replaced",
+   "gitignore_changed",
+   "home_credentials_retained",
+   "source_symlink",
+   "v0_defaults_not_carried"
+  ],
+  "digest": "sha256:e5326804abc258dc94e8488603c01b4d0c3ffb888d4c2089eb68b1e8a7d6f00e",
+  "findings": 7,
+  "outputs": {
+   ".devcontainer/.gitignore": "sha256:5b5fc6af46aa33f202482c61fb0046b563ce822924400c8f41702e64ef157563",
+   ".devcontainer/Dockerfile": "sha256:9669613995a9143586a259ff92ed362e9ae669dc8ba035117137c387d7649fac",
+   ".devcontainer/devcontainer.json": "sha256:7069638dab15d3879f5d584287d728356f4e4c950be33abb23476dda8c495bca",
+   ".devcontainer/install-tools.sh": "sha256:77f28b5e8f2c458d2854d4be42651ebe397e55a478eaedd9b38afb1aba7e302c",
+   ".gitignore": "sha256:2e27afb59de79d06c979cc342c56f466288811848f2c1a1332d99da629d553a0"
+  },
+  "planId": "mg-e5326804abc258dc94e8",
+  "private": {}
+ },
+ "b07-special-file": {
+  "codes": [
+   "backup_may_hold_private_data",
+   "generated_file_replaced",
+   "gitignore_changed",
+   "home_credentials_retained",
+   "source_special_file",
+   "v0_defaults_not_carried",
+   "v0_version_unknown"
+  ],
+  "digest": "sha256:a329b7b1b5126e55cf2143aba503ac4c2b3bc1fc576290e0170636ec119a90db",
+  "findings": 8,
+  "outputs": {
+   ".devcontainer/.gitignore": "sha256:5b5fc6af46aa33f202482c61fb0046b563ce822924400c8f41702e64ef157563",
+   ".devcontainer/Dockerfile": "sha256:9669613995a9143586a259ff92ed362e9ae669dc8ba035117137c387d7649fac",
+   ".devcontainer/devcontainer.json": "sha256:fbdca4739a2ac0aa2831a6c35e4757ec0e6ae4ad201cb6dbe63481c5479ff207",
+   ".devcontainer/install-tools.sh": "sha256:77f28b5e8f2c458d2854d4be42651ebe397e55a478eaedd9b38afb1aba7e302c",
+   ".gitignore": "sha256:2e27afb59de79d06c979cc342c56f466288811848f2c1a1332d99da629d553a0"
+  },
+  "planId": "mg-a329b7b1b5126e55cf21",
+  "private": {}
+ },
+ "b08-foreign-owner": {
+  "codes": [
+   "backup_may_hold_private_data",
+   "generated_file_replaced",
+   "gitignore_changed",
+   "home_credentials_retained",
+   "source_foreign_owner",
+   "v0_defaults_not_carried"
+  ],
+  "digest": "sha256:55e96209068cff39994c7aed1033ea1341ce447b208ca871121d095ca8580f78",
+  "findings": 7,
+  "outputs": {
+   ".devcontainer/.gitignore": "sha256:5b5fc6af46aa33f202482c61fb0046b563ce822924400c8f41702e64ef157563",
+   ".devcontainer/Dockerfile": "sha256:9669613995a9143586a259ff92ed362e9ae669dc8ba035117137c387d7649fac",
+   ".devcontainer/devcontainer.json": "sha256:a8bf39a8cc1e59063ed4bc4c58302d5a118c526ff809b8ad1e9a15854573dcb0",
+   ".devcontainer/install-tools.sh": "sha256:77f28b5e8f2c458d2854d4be42651ebe397e55a478eaedd9b38afb1aba7e302c",
+   ".gitignore": "sha256:2e27afb59de79d06c979cc342c56f466288811848f2c1a1332d99da629d553a0"
+  },
+  "planId": "mg-55e96209068cff39994c",
+  "private": {}
+ },
+ "b09-not-v0": {
+  "error": "not_a_v0_project"
+ },
+ "b10-local-env-not-ignored": {
+  "codes": [
+   "backup_may_hold_private_data",
+   "generated_file_replaced",
+   "gitignore_changed",
+   "home_credentials_retained",
+   "local_env_not_ignored",
+   "v0_defaults_not_carried"
+  ],
+  "digest": "sha256:af08c7d12fff6a9d484a35b6f391dccd415424e6a4a533188ffd5a40380a7443",
+  "findings": 7,
+  "outputs": {
+   ".devcontainer/.gitignore": "sha256:5b5fc6af46aa33f202482c61fb0046b563ce822924400c8f41702e64ef157563",
+   ".devcontainer/Dockerfile": "sha256:9669613995a9143586a259ff92ed362e9ae669dc8ba035117137c387d7649fac",
+   ".devcontainer/devcontainer.json": "sha256:7d082ff1c829c183e372b0ff95485784222ec3c81f2dc6e0bd05ab98f353c243",
+   ".devcontainer/install-tools.sh": "sha256:77f28b5e8f2c458d2854d4be42651ebe397e55a478eaedd9b38afb1aba7e302c",
+   ".gitignore": "sha256:2e27afb59de79d06c979cc342c56f466288811848f2c1a1332d99da629d553a0"
+  },
+  "planId": "mg-af08c7d12fff6a9d484a",
+  "private": {}
+ },
+ "b11-invalid-value": {
+  "codes": [
+   "backup_may_hold_private_data",
+   "generated_file_replaced",
+   "gitignore_changed",
+   "home_credentials_retained",
+   "invalid_value",
+   "v0_defaults_not_carried"
+  ],
+  "digest": "sha256:d86ce721dca336d6f2d9eda296cc3857a6de654f623275d39ef297ef3faac34c",
+  "findings": 8,
+  "outputs": {
+   ".devcontainer/.gitignore": "sha256:5b5fc6af46aa33f202482c61fb0046b563ce822924400c8f41702e64ef157563",
+   ".devcontainer/Dockerfile": "sha256:9669613995a9143586a259ff92ed362e9ae669dc8ba035117137c387d7649fac",
+   ".devcontainer/devcontainer.json": "sha256:7b5af72000f79db23827cdd76b39bf729cd8125a5746df0c853dabe100febbde",
+   ".devcontainer/install-tools.sh": "sha256:77f28b5e8f2c458d2854d4be42651ebe397e55a478eaedd9b38afb1aba7e302c",
+   ".gitignore": "sha256:2e27afb59de79d06c979cc342c56f466288811848f2c1a1332d99da629d553a0"
+  },
+  "planId": "mg-d86ce721dca336d6f2d9",
+  "private": {}
+ },
+ "b12-environment-collision": {
+  "codes": [
+   "backup_may_hold_private_data",
+   "environment_name_collision",
+   "generated_file_replaced",
+   "gitignore_changed",
+   "home_credentials_retained",
+   "v0_defaults_not_carried"
+  ],
+  "digest": "sha256:e11ab068e80cf36f97428c24676d9bf09f61866c37cbd5e26fd30e93db59d1d3",
+  "findings": 7,
+  "outputs": {
+   ".devcontainer/.gitignore": "sha256:5b5fc6af46aa33f202482c61fb0046b563ce822924400c8f41702e64ef157563",
+   ".devcontainer/Dockerfile": "sha256:9669613995a9143586a259ff92ed362e9ae669dc8ba035117137c387d7649fac",
+   ".devcontainer/devcontainer.json": "sha256:4defc10875ef5329ae73e2690d09a481ae08b5efec3eb4aaec0b9933913870c5",
+   ".devcontainer/install-tools.sh": "sha256:77f28b5e8f2c458d2854d4be42651ebe397e55a478eaedd9b38afb1aba7e302c",
+   ".gitignore": "sha256:2e27afb59de79d06c979cc342c56f466288811848f2c1a1332d99da629d553a0"
+  },
+  "planId": "mg-e11ab068e80cf36f9742",
+  "private": {}
+ },
+ "b17-bad-decisions": {
+  "codes": [
+   "backup_may_hold_private_data",
+   "decisions_invalid",
+   "generated_file_replaced",
+   "gitignore_changed",
+   "home_credentials_retained",
+   "v0_defaults_not_carried"
+  ],
+  "digest": "sha256:f34a415c90bc9467e67ccc7f244fd29f7329aed088ee2f6d72b9f4ae33f9de98",
+  "findings": 7,
+  "outputs": {
+   ".devcontainer/.gitignore": "sha256:5b5fc6af46aa33f202482c61fb0046b563ce822924400c8f41702e64ef157563",
+   ".devcontainer/Dockerfile": "sha256:9669613995a9143586a259ff92ed362e9ae669dc8ba035117137c387d7649fac",
+   ".devcontainer/devcontainer.json": "sha256:e4e87d7954e2d8b78a97795579e37012e332b7895604055f50c139d8aeab1665",
+   ".devcontainer/install-tools.sh": "sha256:77f28b5e8f2c458d2854d4be42651ebe397e55a478eaedd9b38afb1aba7e302c",
+   ".gitignore": "sha256:2e27afb59de79d06c979cc342c56f466288811848f2c1a1332d99da629d553a0"
+  },
+  "planId": "mg-f34a415c90bc9467e67c",
+  "private": {}
+ },
+ "b18-home-symlink": {
+  "codes": [
+   "backup_may_hold_private_data",
+   "generated_file_replaced",
+   "gitignore_changed",
+   "home_unsafe",
+   "v0_defaults_not_carried"
+  ],
+  "digest": "sha256:ba0288fb28f0f9cfc913222a22c3e67e82fe594b18950b9e20eee2676bfac7d3",
+  "findings": 6,
+  "outputs": {
+   ".devcontainer/.gitignore": "sha256:5b5fc6af46aa33f202482c61fb0046b563ce822924400c8f41702e64ef157563",
+   ".devcontainer/Dockerfile": "sha256:9669613995a9143586a259ff92ed362e9ae669dc8ba035117137c387d7649fac",
+   ".devcontainer/devcontainer.json": "sha256:59c6413befce6a2560877e30bf4aece4b28fb7db07a017cded2eb67d960301a9",
+   ".devcontainer/install-tools.sh": "sha256:77f28b5e8f2c458d2854d4be42651ebe397e55a478eaedd9b38afb1aba7e302c",
+   ".gitignore": "sha256:2e27afb59de79d06c979cc342c56f466288811848f2c1a1332d99da629d553a0"
+  },
+  "planId": "mg-ba0288fb28f0f9cfc913",
+  "private": {}
+ },
+ "b19-secret-mcp-env": {
+  "codes": [
+   "backup_may_hold_private_data",
+   "generated_file_replaced",
+   "gitignore_changed",
+   "home_credentials_retained",
+   "mcp_env_value_manual",
+   "v0_defaults_not_carried"
+  ],
+  "digest": "sha256:f477b490d9a1d75102f25149c019cfc5f37ea5dfc5a8ddfa7d9999a300c8eea4",
+  "findings": 7,
+  "outputs": {
+   ".devcontainer/.gitignore": "sha256:5b5fc6af46aa33f202482c61fb0046b563ce822924400c8f41702e64ef157563",
+   ".devcontainer/Dockerfile": "sha256:9669613995a9143586a259ff92ed362e9ae669dc8ba035117137c387d7649fac",
+   ".devcontainer/aibox-migration/managed-entries.json": "sha256:e0a2afdb83256e5294e3a244902c34d220a53e2c4404e7ac7250cf7b5f612cee",
+   ".devcontainer/devcontainer.json": "sha256:a0ade8150f4b7d34866dfcd07a831dd7d67ad071ab41d828d64c7d3aad4eedb4",
+   ".devcontainer/install-tools.sh": "sha256:77f28b5e8f2c458d2854d4be42651ebe397e55a478eaedd9b38afb1aba7e302c",
+   ".gitignore": "sha256:2e27afb59de79d06c979cc342c56f466288811848f2c1a1332d99da629d553a0"
+  },
+  "planId": "mg-f477b490d9a1d75102f2",
+  "private": {}
+ },
+ "b20-source-too-large": {
+  "codes": [
+   "backup_may_hold_private_data",
+   "generated_file_replaced",
+   "gitignore_changed",
+   "home_credentials_retained",
+   "source_too_large",
+   "v0_defaults_not_carried",
+   "v0_version_unknown"
+  ],
+  "digest": "sha256:9552b41211e15c62478bfeed7288f62c08bdc40f17e9d31c04ab9a18b6a98a5a",
+  "findings": 8,
+  "outputs": {
+   ".devcontainer/.gitignore": "sha256:5b5fc6af46aa33f202482c61fb0046b563ce822924400c8f41702e64ef157563",
+   ".devcontainer/Dockerfile": "sha256:9669613995a9143586a259ff92ed362e9ae669dc8ba035117137c387d7649fac",
+   ".devcontainer/devcontainer.json": "sha256:d6c83e401358f4cd0503a48a42b4ed112503822604c43df60630cb2d04f40a8a",
+   ".devcontainer/install-tools.sh": "sha256:77f28b5e8f2c458d2854d4be42651ebe397e55a478eaedd9b38afb1aba7e302c",
+   ".gitignore": "sha256:2e27afb59de79d06c979cc342c56f466288811848f2c1a1332d99da629d553a0"
+  },
+  "planId": "mg-9552b41211e15c62478b",
+  "private": {}
+ },
+ "b21-too-many-environments": {
+  "codes": [
+   "backup_may_hold_private_data",
+   "generated_file_replaced",
+   "gitignore_changed",
+   "home_credentials_retained",
+   "plan_too_large",
+   "v0_defaults_not_carried"
+  ],
+  "digest": "sha256:b3a6fbf0f8bc94f4bf52ce5aa6bf5c8c457e5005186ec630e328b7c73d1c699e",
+  "findings": 7,
+  "outputs": {
+   ".devcontainer/.gitignore": "sha256:5b5fc6af46aa33f202482c61fb0046b563ce822924400c8f41702e64ef157563",
+   ".devcontainer/Dockerfile": "sha256:9669613995a9143586a259ff92ed362e9ae669dc8ba035117137c387d7649fac",
+   ".devcontainer/devcontainer.json": "sha256:27eb399a248d902d60be187341925336dba481c807af20759fd850608dd316a5",
+   ".devcontainer/install-tools.sh": "sha256:77f28b5e8f2c458d2854d4be42651ebe397e55a478eaedd9b38afb1aba7e302c",
+   ".gitignore": "sha256:2e27afb59de79d06c979cc342c56f466288811848f2c1a1332d99da629d553a0"
+  },
+  "planId": "mg-b3a6fbf0f8bc94f4bf52",
+  "private": {}
+ },
+ "b22-environment-name-invalid": {
+  "codes": [
+   "backup_may_hold_private_data",
+   "environment_name_invalid",
+   "generated_file_replaced",
+   "gitignore_changed",
+   "home_credentials_retained",
+   "v0_defaults_not_carried"
+  ],
+  "digest": "sha256:00a42ff45fbf7bb1876af521d73b8dd25d1fa68df80d145e90121fb7ab7bfe2f",
+  "findings": 7,
+  "outputs": {
+   ".devcontainer/.gitignore": "sha256:5b5fc6af46aa33f202482c61fb0046b563ce822924400c8f41702e64ef157563",
+   ".devcontainer/Dockerfile": "sha256:9669613995a9143586a259ff92ed362e9ae669dc8ba035117137c387d7649fac",
+   ".devcontainer/devcontainer.json": "sha256:9d5609f144cf04e559ab7aae8ce2a04786d8374754ffbd1694539e32a5ed5a26",
+   ".devcontainer/install-tools.sh": "sha256:77f28b5e8f2c458d2854d4be42651ebe397e55a478eaedd9b38afb1aba7e302c",
+   ".gitignore": "sha256:2e27afb59de79d06c979cc342c56f466288811848f2c1a1332d99da629d553a0"
+  },
+  "planId": "mg-00a42ff45fbf7bb1876a",
+  "private": {}
+ },
+ "b23-unsupported-output-path": {
+  "codes": [
+   "backup_may_hold_private_data",
+   "generated_file_replaced",
+   "gitignore_changed",
+   "home_credentials_retained",
+   "unsupported_output_path",
+   "v0_defaults_not_carried"
+  ],
+  "digest": "sha256:6c2ce45a354a1d5e53b936fb4479362ffd230574c789538fa2660f135c4df8dd",
+  "findings": 7,
+  "outputs": {
+   ".devcontainer/.gitignore": "sha256:5b5fc6af46aa33f202482c61fb0046b563ce822924400c8f41702e64ef157563",
+   ".devcontainer/Dockerfile": "sha256:9669613995a9143586a259ff92ed362e9ae669dc8ba035117137c387d7649fac",
+   ".devcontainer/devcontainer.json": "sha256:40c1ec617ef3efdf981ab477db731fbf88361ad277ad3b45b01d2f5fc4b44f62",
+   ".devcontainer/install-tools.sh": "sha256:77f28b5e8f2c458d2854d4be42651ebe397e55a478eaedd9b38afb1aba7e302c",
+   ".gitignore": "sha256:2e27afb59de79d06c979cc342c56f466288811848f2c1a1332d99da629d553a0"
+  },
+  "planId": "mg-6c2ce45a354a1d5e53b9",
+  "private": {}
+ },
+ "b24-managed-entry-invalid": {
+  "codes": [
+   "backup_may_hold_private_data",
+   "generated_file_replaced",
+   "gitignore_changed",
+   "home_credentials_retained",
+   "managed_entries_invalid",
+   "v0_defaults_not_carried"
+  ],
+  "digest": "sha256:cc15621bc556f4315ab65062be5482251a204e2452c5b8122a49b7abfe9942e8",
+  "findings": 7,
+  "outputs": {
+   ".devcontainer/.gitignore": "sha256:5b5fc6af46aa33f202482c61fb0046b563ce822924400c8f41702e64ef157563",
+   ".devcontainer/Dockerfile": "sha256:9669613995a9143586a259ff92ed362e9ae669dc8ba035117137c387d7649fac",
+   ".devcontainer/aibox-migration/managed-entries.json": "sha256:faa9885e138a25789c7adeda7900c9fcd9543cc93645a362ba9f11e21a2c9bd0",
+   ".devcontainer/devcontainer.json": "sha256:3d4c51827b974402195bdb6b3a9fd433c2b652550ee6e398e3be6bc10f6e57b3",
+   ".devcontainer/install-tools.sh": "sha256:77f28b5e8f2c458d2854d4be42651ebe397e55a478eaedd9b38afb1aba7e302c",
+   ".gitignore": "sha256:2e27afb59de79d06c979cc342c56f466288811848f2c1a1332d99da629d553a0"
+  },
+  "planId": "mg-cc15621bc556f4315ab6",
+  "private": {}
+ },
+ "b25-destination-symlink": {
+  "codes": [
+   "backup_may_hold_private_data",
+   "destination_unsafe",
+   "gitignore_changed",
+   "home_credentials_retained",
+   "input_not_read",
+   "v0_defaults_not_carried"
+  ],
+  "digest": "sha256:2896637bf54937e49f59b2b71fd8b9073add5280771fb62c1791ac27d89b1915",
+  "findings": 10,
+  "outputs": {
+   ".devcontainer/.gitignore": "sha256:5b5fc6af46aa33f202482c61fb0046b563ce822924400c8f41702e64ef157563",
+   ".devcontainer/Dockerfile": "sha256:9669613995a9143586a259ff92ed362e9ae669dc8ba035117137c387d7649fac",
+   ".devcontainer/devcontainer.json": "sha256:1ba45077ce51e904429d845d7d919ba4527d7cde3c0e4cbcaae07e383b16baac",
+   ".devcontainer/install-tools.sh": "sha256:77f28b5e8f2c458d2854d4be42651ebe397e55a478eaedd9b38afb1aba7e302c",
+   ".gitignore": "sha256:2e27afb59de79d06c979cc342c56f466288811848f2c1a1332d99da629d553a0"
+  },
+  "planId": "mg-2896637bf54937e49f59",
+  "private": {}
+ },
+ "b27-environment-invalid-theme": {
+  "codes": [
+   "backup_may_hold_private_data",
+   "environment_converted",
+   "environment_stale",
+   "generated_file_replaced",
+   "gitignore_changed",
+   "home_credentials_retained",
+   "invalid_value",
+   "mcp_env_value_manual",
+   "root_user_manual",
+   "secret_not_written",
+   "v0_defaults_not_carried"
+  ],
+  "digest": "sha256:249dc2b04ac0340d8c1ad69e8453532eaa4e5d7a713bfc34a57f2e7c72883a32",
+  "findings": 12,
+  "outputs": {
+   ".devcontainer/.gitignore": "sha256:5b5fc6af46aa33f202482c61fb0046b563ce822924400c8f41702e64ef157563",
+   ".devcontainer/Dockerfile": "sha256:9669613995a9143586a259ff92ed362e9ae669dc8ba035117137c387d7649fac",
+   ".devcontainer/aibox-migration/managed-entries.ops.json": "sha256:e853caa82a460d56a4d6108186d7a29f6b12a62c2a0758043b72a18beb994889",
+   ".devcontainer/audio/asound.conf": "sha256:bb9eda0caedddbc6f8b1842db2745385d751cceccfa6baa1809f0d19dc27fbe7",
+   ".devcontainer/devcontainer.json": "sha256:f507175268bf1ef7ddb1971f8ff7479692c433faac9c8c2121c8b6adc2a79f14",
+   ".devcontainer/environments/ops/devcontainer.json": "sha256:2151c7ce694c6520172dcc801dcf23239d989236eb3b5392f5a8757233714d9c",
+   ".devcontainer/install-tools.sh": "sha256:77f28b5e8f2c458d2854d4be42651ebe397e55a478eaedd9b38afb1aba7e302c",
+   ".gitignore": "sha256:2e27afb59de79d06c979cc342c56f466288811848f2c1a1332d99da629d553a0"
+  },
+  "planId": "mg-249dc2b04ac0340d8c1a",
+  "private": {
+   "private/export/ops.json": "sha256:a2d30152d0091abbff0672da1de0c878d23bc5048a7bd3d0df60d25448b5403a"
+  }
+ },
+ "b28-source-unreadable": {
+  "codes": [
+   "backup_may_hold_private_data",
+   "generated_file_replaced",
+   "gitignore_changed",
+   "home_credentials_retained",
+   "source_unreadable",
+   "v0_defaults_not_carried"
+  ],
+  "digest": "sha256:6462e0447c3b28126212c341f72f7b40c866fbb7f4781f6a3afc46a57e4d4b1a",
+  "findings": 7,
+  "outputs": {
+   ".devcontainer/.gitignore": "sha256:5b5fc6af46aa33f202482c61fb0046b563ce822924400c8f41702e64ef157563",
+   ".devcontainer/Dockerfile": "sha256:9669613995a9143586a259ff92ed362e9ae669dc8ba035117137c387d7649fac",
+   ".devcontainer/devcontainer.json": "sha256:dc0bf2d2be33b1a2628b7e4ea3c256db61acb54b2f18798c0fb9db07f8f536cf",
+   ".devcontainer/install-tools.sh": "sha256:77f28b5e8f2c458d2854d4be42651ebe397e55a478eaedd9b38afb1aba7e302c",
+   ".gitignore": "sha256:2e27afb59de79d06c979cc342c56f466288811848f2c1a1332d99da629d553a0"
+  },
+  "planId": "mg-6462e0447c3b28126212",
+  "private": {}
+ },
+ "b29-secret-last-resort": {
+  "codes": [
+   "backup_may_hold_private_data",
+   "generated_file_replaced",
+   "gitignore_changed",
+   "home_credentials_retained",
+   "secret_in_versioned_config",
+   "v0_defaults_not_carried"
+  ],
+  "digest": "sha256:48bc3779e503cad905c8dfef77cb2180edf669a7aa2019c6648a5f3dd349bbac",
+  "findings": 7,
+  "outputs": {
+   ".devcontainer/.gitignore": "sha256:5b5fc6af46aa33f202482c61fb0046b563ce822924400c8f41702e64ef157563",
+   ".devcontainer/Dockerfile": "sha256:9669613995a9143586a259ff92ed362e9ae669dc8ba035117137c387d7649fac",
+   ".devcontainer/devcontainer.json": "sha256:3fc98dc8fdad3c098cdf1c774269ea4d813d107f8de10406eac572a1ac1a8ad0",
+   ".devcontainer/install-tools.sh": "sha256:77f28b5e8f2c458d2854d4be42651ebe397e55a478eaedd9b38afb1aba7e302c",
+   ".gitignore": "sha256:2e27afb59de79d06c979cc342c56f466288811848f2c1a1332d99da629d553a0"
+  },
+  "planId": "mg-48bc3779e503cad905c8",
+  "private": {}
+ },
+ "b30-invalid-latex-engine": {
+  "codes": [
+   "backup_may_hold_private_data",
+   "generated_file_replaced",
+   "gitignore_changed",
+   "home_credentials_retained",
+   "invalid_value",
+   "v0_defaults_not_carried"
+  ],
+  "digest": "sha256:42c2d70c29cafa2f68e27db4b0d38a98f87de3657272948a09c5578ff1b77e1c",
+  "findings": 7,
+  "outputs": {
+   ".devcontainer/.gitignore": "sha256:5b5fc6af46aa33f202482c61fb0046b563ce822924400c8f41702e64ef157563",
+   ".devcontainer/Dockerfile": "sha256:9669613995a9143586a259ff92ed362e9ae669dc8ba035117137c387d7649fac",
+   ".devcontainer/devcontainer.json": "sha256:9f22003bf00d06535e53dd4aa897d1134cab0cf1273eabe497c6ca8683a5f4c9",
+   ".devcontainer/install-tools.sh": "sha256:77f28b5e8f2c458d2854d4be42651ebe397e55a478eaedd9b38afb1aba7e302c",
+   ".gitignore": "sha256:2e27afb59de79d06c979cc342c56f466288811848f2c1a1332d99da629d553a0"
+  },
+  "planId": "mg-42c2d70c29cafa2f68e2",
+  "private": {}
+ },
+ "b31-invalid-user-name": {
+  "codes": [
+   "backup_may_hold_private_data",
+   "generated_file_replaced",
+   "gitignore_changed",
+   "home_credentials_retained",
+   "invalid_value",
+   "v0_defaults_not_carried"
+  ],
+  "digest": "sha256:e3d1bf70e29f917baf34a6138a26f10c42ba3e97dc513b504ed2e33046f71768",
+  "findings": 7,
+  "outputs": {
+   ".devcontainer/.gitignore": "sha256:5b5fc6af46aa33f202482c61fb0046b563ce822924400c8f41702e64ef157563",
+   ".devcontainer/Dockerfile": "sha256:9669613995a9143586a259ff92ed362e9ae669dc8ba035117137c387d7649fac",
+   ".devcontainer/devcontainer.json": "sha256:686677bc310908c7777d355e7adf90e9a41221b3041ea2c5179f0cdcb43f3758",
+   ".devcontainer/install-tools.sh": "sha256:77f28b5e8f2c458d2854d4be42651ebe397e55a478eaedd9b38afb1aba7e302c",
+   ".gitignore": "sha256:2e27afb59de79d06c979cc342c56f466288811848f2c1a1332d99da629d553a0"
+  },
+  "planId": "mg-e3d1bf70e29f917baf34",
+  "private": {}
+ },
+ "b32-invalid-user-name-in-snapshot": {
+  "codes": [
+   "backup_may_hold_private_data",
+   "environment_converted",
+   "environment_stale",
+   "generated_file_replaced",
+   "gitignore_changed",
+   "home_credentials_retained",
+   "invalid_value",
+   "v0_defaults_not_carried"
+  ],
+  "digest": "sha256:61b2daa9f9ef9a51cd0bef341b40d5364eb3a7f34836be0e472690746dcfaa0d",
+  "findings": 9,
+  "outputs": {
+   ".devcontainer/.gitignore": "sha256:5b5fc6af46aa33f202482c61fb0046b563ce822924400c8f41702e64ef157563",
+   ".devcontainer/Dockerfile": "sha256:9669613995a9143586a259ff92ed362e9ae669dc8ba035117137c387d7649fac",
+   ".devcontainer/devcontainer.json": "sha256:1ff38eb81bebe00a353ee8060959ef3b190a1fcf65122b67db7390bba0c99d2b",
+   ".devcontainer/environments/ops/devcontainer.json": "sha256:026c0f459823358f7a6869053f8e7b293813e563e9b6b7147eb0723207ded04c",
+   ".devcontainer/install-tools.sh": "sha256:77f28b5e8f2c458d2854d4be42651ebe397e55a478eaedd9b38afb1aba7e302c",
+   ".gitignore": "sha256:2e27afb59de79d06c979cc342c56f466288811848f2c1a1332d99da629d553a0"
+  },
+  "planId": "mg-61b2daa9f9ef9a51cd0b",
+  "private": {
+   "private/export/ops.json": "sha256:bf57c8257d558175816c9eb5e26d7aa35fbc830f77d4e895e9b4561b74d57dd6"
+  }
+ },
+ "b33-snapshot-too-many-files": {
+  "codes": [
+   "backup_may_hold_private_data",
+   "environment_converted",
+   "generated_file_replaced",
+   "gitignore_changed",
+   "home_credentials_retained",
+   "plan_too_large",
+   "v0_defaults_not_carried"
+  ],
+  "digest": "sha256:d03593bc5377bfdcb617e90449806b17fd3ed43ca576abc51f162cd227292b09",
+  "findings": 8,
+  "outputs": {
+   ".devcontainer/.gitignore": "sha256:5b5fc6af46aa33f202482c61fb0046b563ce822924400c8f41702e64ef157563",
+   ".devcontainer/Dockerfile": "sha256:9669613995a9143586a259ff92ed362e9ae669dc8ba035117137c387d7649fac",
+   ".devcontainer/devcontainer.json": "sha256:d4577a0d79a9216c4cb033981fcd9df1334a8b4b9dcb9240a5c83c177807e781",
+   ".devcontainer/environments/work/devcontainer.json": "sha256:740724c901a5ed1873b911f6d13ea60b0df62cb4b63b69a19bb80528c3025c8e",
+   ".devcontainer/install-tools.sh": "sha256:77f28b5e8f2c458d2854d4be42651ebe397e55a478eaedd9b38afb1aba7e302c",
+   ".gitignore": "sha256:2e27afb59de79d06c979cc342c56f466288811848f2c1a1332d99da629d553a0"
+  },
+  "planId": "mg-d03593bc5377bfdcb617",
+  "private": {
+   "private/export/work.json": "sha256:60daee7ccc3f4e62c03886c1ab5a4df410feb2299e1827bec878a20c85ed8003"
+  }
+ },
+ "c01-minimal": {
+  "codes": [
+   "backup_may_hold_private_data",
+   "generated_file_replaced",
+   "gitignore_changed",
+   "home_credentials_retained",
+   "v0_defaults_not_carried"
+  ],
+  "digest": "sha256:88ef37e0f80ce0e288d567f55c37775436ac049248a96a09a5cb1a4238938d72",
+  "findings": 6,
+  "outputs": {
+   ".devcontainer/.gitignore": "sha256:5b5fc6af46aa33f202482c61fb0046b563ce822924400c8f41702e64ef157563",
+   ".devcontainer/Dockerfile": "sha256:9669613995a9143586a259ff92ed362e9ae669dc8ba035117137c387d7649fac",
+   ".devcontainer/devcontainer.json": "sha256:65097c9db9c87d956ffd90d7fb56fc8ef4aa3c8037af77cd8d3d5e1d6a63d948",
+   ".devcontainer/install-tools.sh": "sha256:77f28b5e8f2c458d2854d4be42651ebe397e55a478eaedd9b38afb1aba7e302c",
+   ".gitignore": "sha256:2e27afb59de79d06c979cc342c56f466288811848f2c1a1332d99da629d553a0"
+  },
+  "planId": "mg-88ef37e0f80ce0e288d5",
+  "private": {}
+ },
+ "c02-full": {
+  "codes": [
+   "backup_may_hold_private_data",
+   "generated_file_replaced",
+   "gitignore_changed",
+   "home_credentials_retained",
+   "v0_defaults_not_carried"
+  ],
+  "digest": "sha256:94fdf53b65808f9c217e14d4491c7fd0aa777fe06e112649fea766564faa8bfc",
+  "findings": 6,
+  "outputs": {
+   ".devcontainer/.gitignore": "sha256:5b5fc6af46aa33f202482c61fb0046b563ce822924400c8f41702e64ef157563",
+   ".devcontainer/Dockerfile": "sha256:4a43e327df7816781ae509954cc5b7c9b2fea21c0b7e3b5ab8743618eae6767a",
+   ".devcontainer/aibox-migration/managed-entries.json": "sha256:3b70f8446a92c344df16da402b1892346a0fb4f06595082b7aeef8a6ff253005",
+   ".devcontainer/devcontainer.json": "sha256:988f7911993ef458d70a6bbe3792d31c2fd2ee6828db512ed94304cf2ed742e8",
+   ".devcontainer/install-tools.sh": "sha256:77f28b5e8f2c458d2854d4be42651ebe397e55a478eaedd9b38afb1aba7e302c",
+   ".gitignore": "sha256:2e27afb59de79d06c979cc342c56f466288811848f2c1a1332d99da629d553a0"
+  },
+  "planId": "mg-94fdf53b65808f9c217e",
+  "private": {}
+ },
+ "c03-harness-only": {
+  "codes": [
+   "backup_may_hold_private_data",
+   "generated_file_replaced",
+   "gitignore_changed",
+   "home_credentials_retained",
+   "processkit_recommendation",
+   "v0_defaults_not_carried"
+  ],
+  "digest": "sha256:f2333c9908f9b44e14483f5fea6accd9fe3fa3a56b3bdb35a89aa63fc650403b",
+  "findings": 7,
+  "outputs": {
+   ".devcontainer/.gitignore": "sha256:5b5fc6af46aa33f202482c61fb0046b563ce822924400c8f41702e64ef157563",
+   ".devcontainer/Dockerfile": "sha256:9669613995a9143586a259ff92ed362e9ae669dc8ba035117137c387d7649fac",
+   ".devcontainer/devcontainer.json": "sha256:65644f5ffa720d8fdf06e32339eb99616b91bb13b81c7c8c493bb455e4e702e5",
+   ".devcontainer/install-tools.sh": "sha256:77f28b5e8f2c458d2854d4be42651ebe397e55a478eaedd9b38afb1aba7e302c",
+   ".gitignore": "sha256:2e27afb59de79d06c979cc342c56f466288811848f2c1a1332d99da629d553a0"
+  },
+  "planId": "mg-f2333c9908f9b44e1448",
+  "private": {}
+ },
+ "c04-processkit": {
+  "codes": [
+   "backup_may_hold_private_data",
+   "generated_file_replaced",
+   "gitignore_changed",
+   "home_credentials_retained",
+   "processkit_recommendation",
+   "v0_defaults_not_carried"
+  ],
+  "digest": "sha256:2d292d6d4d8f6e57b12b07e175e39299f735609f49700cdf31ada4b141be42d2",
+  "findings": 7,
+  "outputs": {
+   ".devcontainer/.gitignore": "sha256:5b5fc6af46aa33f202482c61fb0046b563ce822924400c8f41702e64ef157563",
+   ".devcontainer/Dockerfile": "sha256:9669613995a9143586a259ff92ed362e9ae669dc8ba035117137c387d7649fac",
+   ".devcontainer/devcontainer.json": "sha256:8c51841b08254e8805931c845bceb4a6c9ebc7f0156b449aa2fbe68b2c4e8a0a",
+   ".devcontainer/install-tools.sh": "sha256:77f28b5e8f2c458d2854d4be42651ebe397e55a478eaedd9b38afb1aba7e302c",
+   ".gitignore": "sha256:2e27afb59de79d06c979cc342c56f466288811848f2c1a1332d99da629d553a0"
+  },
+  "planId": "mg-2d292d6d4d8f6e57b12b",
+  "private": {}
+ },
+ "c04b-processkit-owner-reference": {
+  "codes": [
+   "backup_may_hold_private_data",
+   "generated_file_replaced",
+   "gitignore_changed",
+   "home_credentials_retained",
+   "processkit_recommendation",
+   "v0_defaults_not_carried"
+  ],
+  "digest": "sha256:9b90a4488edd87c5f5d9dcf37e915c4c8ac297cfa8a68d71cb115b73a9fe3946",
+  "findings": 7,
+  "outputs": {
+   ".devcontainer/.gitignore": "sha256:5b5fc6af46aa33f202482c61fb0046b563ce822924400c8f41702e64ef157563",
+   ".devcontainer/Dockerfile": "sha256:9669613995a9143586a259ff92ed362e9ae669dc8ba035117137c387d7649fac",
+   ".devcontainer/devcontainer.json": "sha256:8d14ad370c9ac38d5f3c8db02d9b6f8da2c2523d7bc77d41df6f6b5ee6103762",
+   ".devcontainer/install-tools.sh": "sha256:77f28b5e8f2c458d2854d4be42651ebe397e55a478eaedd9b38afb1aba7e302c",
+   ".gitignore": "sha256:2e27afb59de79d06c979cc342c56f466288811848f2c1a1332d99da629d553a0"
+  },
+  "planId": "mg-9b90a4488edd87c5f5d9",
+  "private": {}
+ },
+ "c05-local-overrides": {
+  "codes": [
+   "backup_may_hold_private_data",
+   "generated_file_replaced",
+   "gitignore_changed",
+   "home_credentials_retained",
+   "local_mcp_manual",
+   "local_mounts_manual",
+   "mcp_env_value_manual",
+   "v0_defaults_not_carried"
+  ],
+  "digest": "sha256:c966ca5578ddc86591a084ad66a79726ca8d2df11eddaf317b7fe3a670e1c30f",
+  "findings": 9,
+  "outputs": {
+   ".devcontainer/.gitignore": "sha256:5b5fc6af46aa33f202482c61fb0046b563ce822924400c8f41702e64ef157563",
+   ".devcontainer/Dockerfile": "sha256:9669613995a9143586a259ff92ed362e9ae669dc8ba035117137c387d7649fac",
+   ".devcontainer/devcontainer.json": "sha256:f0582ac1aff0e7b214d4a35a92d1e9423a8bb6a5ed87e7c54514200ce43f6c9f",
+   ".devcontainer/install-tools.sh": "sha256:77f28b5e8f2c458d2854d4be42651ebe397e55a478eaedd9b38afb1aba7e302c",
+   ".gitignore": "sha256:2e27afb59de79d06c979cc342c56f466288811848f2c1a1332d99da629d553a0"
+  },
+  "planId": "mg-c966ca5578ddc86591a0",
+  "private": {
+   "private/local-mounts.json": "sha256:a0cefe65e5850cfaa13fc09d893860f67770b19f2c9a99c1acbaab7ad4992dde",
+   "private/managed-entries.local.json": "sha256:bf37321a0c9d5ecc7c32a769436ec9dc0a7aefd5fcaedd49e44086d04eaccfd9"
+  }
+ },
+ "c06-modified-generated": {
+  "codes": [
+   "backup_may_hold_private_data",
+   "compose_override_manual",
+   "generated_file_edited",
+   "generated_file_replaced",
+   "gitignore_changed",
+   "home_credentials_retained",
+   "v0_defaults_not_carried"
+  ],
+  "digest": "sha256:1db7fb9da5c25790fe8c69e03a9d8be83989dccf19298b4d6ce98a620c601b52",
+  "findings": 8,
+  "outputs": {
+   ".devcontainer/.gitignore": "sha256:5b5fc6af46aa33f202482c61fb0046b563ce822924400c8f41702e64ef157563",
+   ".devcontainer/Dockerfile": "sha256:cf0a63f4833f141a3f3fb08f323efa63ad2301b35c0ed0e394cb83633b6fbcff",
+   ".devcontainer/devcontainer.json": "sha256:2db5c43fd587f544c9d67b19c9b61b6b911034bd58d6f8adea7cbae9c474503d",
+   ".devcontainer/install-tools.sh": "sha256:77f28b5e8f2c458d2854d4be42651ebe397e55a478eaedd9b38afb1aba7e302c",
+   ".gitignore": "sha256:2e27afb59de79d06c979cc342c56f466288811848f2c1a1332d99da629d553a0"
+  },
+  "planId": "mg-1db7fb9da5c25790fe8c",
+  "private": {}
+ },
+ "c07-named-environments": {
+  "codes": [
+   "backup_may_hold_private_data",
+   "environment_converted",
+   "generated_file_replaced",
+   "gitignore_changed",
+   "home_credentials_retained",
+   "v0_defaults_not_carried"
+  ],
+  "digest": "sha256:0e45e7abb5b2cabf1fbadc9683ee710ddab3f5c732dcb91a20f3b476ed97a687",
+  "findings": 8,
+  "outputs": {
+   ".devcontainer/.gitignore": "sha256:5b5fc6af46aa33f202482c61fb0046b563ce822924400c8f41702e64ef157563",
+   ".devcontainer/Dockerfile": "sha256:9669613995a9143586a259ff92ed362e9ae669dc8ba035117137c387d7649fac",
+   ".devcontainer/devcontainer.json": "sha256:fbf6acdcf05edbb7d137cf19e8c5fa5ad3fbc0c0029d7d413ce886aa5d5ba4df",
+   ".devcontainer/environments/research-2/devcontainer.json": "sha256:68776b620af867e80be6b6765f26dde08e7f34314fcca7357dd1411575d1da6f",
+   ".devcontainer/environments/work/devcontainer.json": "sha256:10aa9b191f7dd114415d1d7a44c7b5f1e70ff8facf5709096b6b2ca3bfbf7ea7",
+   ".devcontainer/install-tools.sh": "sha256:77f28b5e8f2c458d2854d4be42651ebe397e55a478eaedd9b38afb1aba7e302c",
+   ".gitignore": "sha256:2e27afb59de79d06c979cc342c56f466288811848f2c1a1332d99da629d553a0"
+  },
+  "planId": "mg-0e45e7abb5b2cabf1fba",
+  "private": {
+   "private/export/Research_2.json": "sha256:6552a9acdd69de21526ebb050727a4c8e54e38686d4b19754d5b5a6a61393b89",
+   "private/export/work.json": "sha256:f572b23d20ccbc957ea44c6f387bf7af4823120190f4ac425e6035528c7ac122"
+  }
+ },
+ "c08-audio-latex": {
+  "codes": [
+   "backup_may_hold_private_data",
+   "generated_file_replaced",
+   "gitignore_changed",
+   "home_credentials_retained",
+   "latex_preview_manual",
+   "v0_defaults_not_carried"
+  ],
+  "digest": "sha256:92f7f35c3ff1a1d1cc82a0dea7d128f36772ca3b70e06c0e4f334d1857e1e2ff",
+  "findings": 7,
+  "outputs": {
+   ".devcontainer/.gitignore": "sha256:5b5fc6af46aa33f202482c61fb0046b563ce822924400c8f41702e64ef157563",
+   ".devcontainer/Dockerfile": "sha256:9669613995a9143586a259ff92ed362e9ae669dc8ba035117137c387d7649fac",
+   ".devcontainer/audio/asound.conf": "sha256:bb9eda0caedddbc6f8b1842db2745385d751cceccfa6baa1809f0d19dc27fbe7",
+   ".devcontainer/devcontainer.json": "sha256:79b133896d890d1e96e753ddf883788c15324485a6338485ad57e3b7715aa59d",
+   ".devcontainer/install-tools.sh": "sha256:77f28b5e8f2c458d2854d4be42651ebe397e55a478eaedd9b38afb1aba7e302c",
+   ".gitignore": "sha256:2e27afb59de79d06c979cc342c56f466288811848f2c1a1332d99da629d553a0"
+  },
+  "planId": "mg-92f7f35c3ff1a1d1cc82",
+  "private": {}
+ },
+ "c09-legacy-aliases": {
+  "codes": [
+   "backup_may_hold_private_data",
+   "generated_file_replaced",
+   "gitignore_changed",
+   "home_credentials_retained",
+   "v0_defaults_not_carried"
+  ],
+  "digest": "sha256:c09b3257c099a132aa1dc1f72735c79358b3d3444ed7398b513e966c599cc60a",
+  "findings": 6,
+  "outputs": {
+   ".devcontainer/.gitignore": "sha256:5b5fc6af46aa33f202482c61fb0046b563ce822924400c8f41702e64ef157563",
+   ".devcontainer/Dockerfile": "sha256:9669613995a9143586a259ff92ed362e9ae669dc8ba035117137c387d7649fac",
+   ".devcontainer/devcontainer.json": "sha256:2d9cec41a03e2ce3bcab75910f0f02f3295b9fe86483a8085ea76b6e128cad2f",
+   ".devcontainer/install-tools.sh": "sha256:77f28b5e8f2c458d2854d4be42651ebe397e55a478eaedd9b38afb1aba7e302c",
+   ".gitignore": "sha256:2e27afb59de79d06c979cc342c56f466288811848f2c1a1332d99da629d553a0"
+  },
+  "planId": "mg-c09b3257c099a132aa1d",
+  "private": {}
+ },
+ "c10-conflicting-aliases": {
+  "codes": [
+   "backup_may_hold_private_data",
+   "conflicting_alias",
+   "generated_file_replaced",
+   "gitignore_changed",
+   "home_credentials_retained",
+   "v0_defaults_not_carried"
+  ],
+  "digest": "sha256:4ddd4ee204d592f3c4eaf78138f39728d8dc4d0e565984ee8bfcc56cfc32b141",
+  "findings": 8,
+  "outputs": {
+   ".devcontainer/.gitignore": "sha256:5b5fc6af46aa33f202482c61fb0046b563ce822924400c8f41702e64ef157563",
+   ".devcontainer/Dockerfile": "sha256:9669613995a9143586a259ff92ed362e9ae669dc8ba035117137c387d7649fac",
+   ".devcontainer/audio/asound.conf": "sha256:bb9eda0caedddbc6f8b1842db2745385d751cceccfa6baa1809f0d19dc27fbe7",
+   ".devcontainer/devcontainer.json": "sha256:ccedb612d50003f0ca55f4684b521f1cd368d36e38ef94062f14dc9d8d98552e",
+   ".devcontainer/install-tools.sh": "sha256:77f28b5e8f2c458d2854d4be42651ebe397e55a478eaedd9b38afb1aba7e302c",
+   ".gitignore": "sha256:2e27afb59de79d06c979cc342c56f466288811848f2c1a1332d99da629d553a0"
+  },
+  "planId": "mg-4ddd4ee204d592f3c4ea",
+  "private": {}
+ },
+ "c11-home-retain-shadow": {
+  "codes": [
+   "backup_may_hold_private_data",
+   "generated_file_replaced",
+   "gitignore_changed",
+   "home_credentials_retained",
+   "home_shadow",
+   "v0_defaults_not_carried"
+  ],
+  "digest": "sha256:281ff161cc0ba9be6d854fa3ae9347e17b987cee8e9e59276992494e2d684731",
+  "findings": 8,
+  "outputs": {
+   ".devcontainer/.gitignore": "sha256:5b5fc6af46aa33f202482c61fb0046b563ce822924400c8f41702e64ef157563",
+   ".devcontainer/Dockerfile": "sha256:9669613995a9143586a259ff92ed362e9ae669dc8ba035117137c387d7649fac",
+   ".devcontainer/devcontainer.json": "sha256:861d5eba91ccc665e558fbccbba4d16d1ef8e7580df901cb67ab9e2b1d62c769",
+   ".devcontainer/install-tools.sh": "sha256:77f28b5e8f2c458d2854d4be42651ebe397e55a478eaedd9b38afb1aba7e302c",
+   ".gitignore": "sha256:2e27afb59de79d06c979cc342c56f466288811848f2c1a1332d99da629d553a0"
+  },
+  "planId": "mg-281ff161cc0ba9be6d85",
+  "private": {}
+ },
+ "c12-home-new": {
+  "codes": [
+   "backup_may_hold_private_data",
+   "generated_file_replaced",
+   "gitignore_changed",
+   "v0_defaults_not_carried"
+  ],
+  "digest": "sha256:fd291f0ea94f7218036772c032e74b756ca4c6db61ce32bb2a5ce8187ac3407c",
+  "findings": 5,
+  "outputs": {
+   ".devcontainer/.gitignore": "sha256:5b5fc6af46aa33f202482c61fb0046b563ce822924400c8f41702e64ef157563",
+   ".devcontainer/Dockerfile": "sha256:9669613995a9143586a259ff92ed362e9ae669dc8ba035117137c387d7649fac",
+   ".devcontainer/devcontainer.json": "sha256:f546e0e09c341a3c7eff181d2b9a6043e691187c5973c4375969c88676918478",
+   ".devcontainer/install-tools.sh": "sha256:77f28b5e8f2c458d2854d4be42651ebe397e55a478eaedd9b38afb1aba7e302c",
+   ".gitignore": "sha256:2e27afb59de79d06c979cc342c56f466288811848f2c1a1332d99da629d553a0"
+  },
+  "planId": "mg-fd291f0ea94f72180367",
+  "private": {}
+ },
+ "c14-sweep": {
+  "codes": [
+   "authority_request",
+   "backup_may_hold_private_data",
+   "credential_helper_manual",
+   "gateway_manual",
+   "gitignore_changed",
+   "home_not_found",
+   "invalid_value",
+   "latex_preview_manual",
+   "local_env_not_ignored",
+   "local_mcp_manual",
+   "local_mounts_manual",
+   "mcp_env_value_manual",
+   "personal_override_wins",
+   "processkit_recommendation",
+   "purge_not_carried",
+   "tool_version_mapped",
+   "unsupported_output_path",
+   "v0_defaults_not_carried"
+  ],
+  "digest": "sha256:a8c012e7d85e21b150facf37912ce82373af8abff1d68f4c34c2f3d0a56b7f81",
+  "findings": 24,
+  "outputs": {
+   ".devcontainer/.gitignore": "sha256:5b5fc6af46aa33f202482c61fb0046b563ce822924400c8f41702e64ef157563",
+   ".devcontainer/Dockerfile": "sha256:9669613995a9143586a259ff92ed362e9ae669dc8ba035117137c387d7649fac",
+   ".devcontainer/aibox-migration/managed-entries.json": "sha256:6562bac3d46dd056ac15fc317dfd7c10a128fb88a9e6bc06daaa49f6dae6142f",
+   ".devcontainer/audio/asound.conf": "sha256:bb9eda0caedddbc6f8b1842db2745385d751cceccfa6baa1809f0d19dc27fbe7",
+   ".devcontainer/devcontainer.json": "sha256:b7c7252a6a0364e1d9fc1e6adc6551d6e75a09539d03670dbef3b505038ca963",
+   ".devcontainer/install-tools.sh": "sha256:77f28b5e8f2c458d2854d4be42651ebe397e55a478eaedd9b38afb1aba7e302c",
+   ".gitignore": "sha256:2e27afb59de79d06c979cc342c56f466288811848f2c1a1332d99da629d553a0"
+  },
+  "planId": "mg-a8c012e7d85e21b150fa",
+  "private": {
+   "private/local-mounts.json": "sha256:985b438854673b5888909e2c25bde0802618b5861a9b67893b4db173f77fa1c3",
+   "private/managed-entries.local.json": "sha256:6562bac3d46dd056ac15fc317dfd7c10a128fb88a9e6bc06daaa49f6dae6142f"
+  }
+ },
+ "c15-generated-clients": {
+  "codes": [
+   "backup_may_hold_private_data",
+   "generated_file_replaced",
+   "gitignore_changed",
+   "home_credentials_retained",
+   "v0_defaults_not_carried"
+  ],
+  "digest": "sha256:2920a42525033b706a8aeaac8e57012147a1aea3355fbfb5001fd07abd7f1e39",
+  "findings": 6,
+  "outputs": {
+   ".devcontainer/.gitignore": "sha256:5b5fc6af46aa33f202482c61fb0046b563ce822924400c8f41702e64ef157563",
+   ".devcontainer/Dockerfile": "sha256:9669613995a9143586a259ff92ed362e9ae669dc8ba035117137c387d7649fac",
+   ".devcontainer/devcontainer.json": "sha256:6b300bc227f25af92c7126a0a91d95810a96541edd3b2287a92c1362ab5d7e82",
+   ".devcontainer/install-tools.sh": "sha256:77f28b5e8f2c458d2854d4be42651ebe397e55a478eaedd9b38afb1aba7e302c",
+   ".gitignore": "sha256:2e27afb59de79d06c979cc342c56f466288811848f2c1a1332d99da629d553a0"
+  },
+  "planId": "mg-2920a42525033b706a8a",
+  "private": {}
+ },
+ "c16-legacy-flat-lock": {
+  "codes": [
+   "backup_may_hold_private_data",
+   "generated_file_replaced",
+   "gitignore_changed",
+   "home_credentials_retained",
+   "processkit_recommendation",
+   "v0_defaults_not_carried"
+  ],
+  "digest": "sha256:9a0183f8fa3362182235b6e03c218d380c1f27976b72626e68023c607b8a40f8",
+  "findings": 7,
+  "outputs": {
+   ".devcontainer/.gitignore": "sha256:5b5fc6af46aa33f202482c61fb0046b563ce822924400c8f41702e64ef157563",
+   ".devcontainer/Dockerfile": "sha256:9669613995a9143586a259ff92ed362e9ae669dc8ba035117137c387d7649fac",
+   ".devcontainer/devcontainer.json": "sha256:57c96655ee375d3688d9dfae737129e6f35c58d5868daa57f0df6b09f535958c",
+   ".devcontainer/install-tools.sh": "sha256:77f28b5e8f2c458d2854d4be42651ebe397e55a478eaedd9b38afb1aba7e302c",
+   ".gitignore": "sha256:2e27afb59de79d06c979cc342c56f466288811848f2c1a1332d99da629d553a0"
+  },
+  "planId": "mg-9a0183f8fa3362182235",
+  "private": {}
+ },
+ "c17-all-tools": {
+  "codes": [
+   "backup_may_hold_private_data",
+   "gitignore_changed",
+   "tool_removed",
+   "v0_defaults_not_carried"
+  ],
+  "digest": "sha256:6b4d0592aabf5e03d91fcdbf4daecb1de79405d0b1de73fda037e4119d15c3d0",
+  "findings": 8,
+  "outputs": {
+   ".devcontainer/.gitignore": "sha256:5b5fc6af46aa33f202482c61fb0046b563ce822924400c8f41702e64ef157563",
+   ".devcontainer/Dockerfile": "sha256:9669613995a9143586a259ff92ed362e9ae669dc8ba035117137c387d7649fac",
+   ".devcontainer/devcontainer.json": "sha256:efcae5a3cdd28525ec192e85ad4c10bb8398254025b7c86a0b7b280342e861f5",
+   ".devcontainer/install-tools.sh": "sha256:77f28b5e8f2c458d2854d4be42651ebe397e55a478eaedd9b38afb1aba7e302c",
+   ".gitignore": "sha256:2e27afb59de79d06c979cc342c56f466288811848f2c1a1332d99da629d553a0"
+  },
+  "planId": "mg-6b4d0592aabf5e03d91f",
+  "private": {}
+ },
+ "c18-home-absent": {
+  "codes": [
+   "backup_may_hold_private_data",
+   "generated_file_replaced",
+   "gitignore_changed",
+   "home_not_found",
+   "v0_defaults_not_carried"
+  ],
+  "digest": "sha256:2f0f06e7e37e10dbdd2f0078824c67696d1fcafee93f4613a40f23c403704398",
+  "findings": 6,
+  "outputs": {
+   ".devcontainer/.gitignore": "sha256:5b5fc6af46aa33f202482c61fb0046b563ce822924400c8f41702e64ef157563",
+   ".devcontainer/Dockerfile": "sha256:9669613995a9143586a259ff92ed362e9ae669dc8ba035117137c387d7649fac",
+   ".devcontainer/devcontainer.json": "sha256:8b637235e971c12c6cc5a805510b25f83617a72ecdc0d1f12d62d2ee1c2eeaca",
+   ".devcontainer/install-tools.sh": "sha256:77f28b5e8f2c458d2854d4be42651ebe397e55a478eaedd9b38afb1aba7e302c",
+   ".gitignore": "sha256:2e27afb59de79d06c979cc342c56f466288811848f2c1a1332d99da629d553a0"
+  },
+  "planId": "mg-2f0f06e7e37e10dbdd2f",
+  "private": {}
+ },
+ "c19-version-mapping": {
+  "codes": [
+   "backup_may_hold_private_data",
+   "generated_file_replaced",
+   "gitignore_changed",
+   "home_credentials_retained",
+   "tool_version_mapped",
+   "v0_defaults_not_carried"
+  ],
+  "digest": "sha256:9070bdca62caaf6e5b112e236d603bccaa54a74cfa362219b8b5d6e1e1b3b3de",
+  "findings": 12,
+  "outputs": {
+   ".devcontainer/.gitignore": "sha256:5b5fc6af46aa33f202482c61fb0046b563ce822924400c8f41702e64ef157563",
+   ".devcontainer/Dockerfile": "sha256:9669613995a9143586a259ff92ed362e9ae669dc8ba035117137c387d7649fac",
+   ".devcontainer/devcontainer.json": "sha256:5a400a20e924f6881622449f5567f0d1d87d63d256630b40a04896b75d50208f",
+   ".devcontainer/install-tools.sh": "sha256:77f28b5e8f2c458d2854d4be42651ebe397e55a478eaedd9b38afb1aba7e302c",
+   ".gitignore": "sha256:2e27afb59de79d06c979cc342c56f466288811848f2c1a1332d99da629d553a0"
+  },
+  "planId": "mg-9070bdca62caaf6e5b11",
+  "private": {}
+ },
+ "c20-secrets-everywhere": {
+  "codes": [
+   "backup_may_hold_private_data",
+   "generated_file_replaced",
+   "gitignore_changed",
+   "home_credentials_retained",
+   "mcp_env_value_manual",
+   "secret_not_written",
+   "v0_defaults_not_carried"
+  ],
+  "digest": "sha256:61ace8a78ef95c8578239f8aa823cf5cb10331bb3eb55aab73fb47c694e60c31",
+  "findings": 11,
+  "outputs": {
+   ".devcontainer/.gitignore": "sha256:5b5fc6af46aa33f202482c61fb0046b563ce822924400c8f41702e64ef157563",
+   ".devcontainer/Dockerfile": "sha256:9669613995a9143586a259ff92ed362e9ae669dc8ba035117137c387d7649fac",
+   ".devcontainer/aibox-migration/managed-entries.json": "sha256:efc984f521a168ded19de27c3a4bc0b280031518178601ad6211214d4a187e6d",
+   ".devcontainer/devcontainer.json": "sha256:215f3075cdd2710baf72b3617bbc738f292c3879df6f80dc6295c64b69232f42",
+   ".devcontainer/install-tools.sh": "sha256:77f28b5e8f2c458d2854d4be42651ebe397e55a478eaedd9b38afb1aba7e302c",
+   ".gitignore": "sha256:2e27afb59de79d06c979cc342c56f466288811848f2c1a1332d99da629d553a0"
+  },
+  "planId": "mg-61ace8a78ef95c857823",
+  "private": {}
+ },
+ "c21-volumes-and-variables": {
+  "codes": [
+   "backup_may_hold_private_data",
+   "env_interpolation_manual",
+   "generated_file_replaced",
+   "gitignore_changed",
+   "home_credentials_retained",
+   "v0_defaults_not_carried",
+   "volume_manual"
+  ],
+  "digest": "sha256:bdeb360a03216bb4f6a16a9ad54f1e979bd5a94e76341cf8d19b33866ba722ec",
+  "findings": 8,
+  "outputs": {
+   ".devcontainer/.gitignore": "sha256:5b5fc6af46aa33f202482c61fb0046b563ce822924400c8f41702e64ef157563",
+   ".devcontainer/Dockerfile": "sha256:9669613995a9143586a259ff92ed362e9ae669dc8ba035117137c387d7649fac",
+   ".devcontainer/devcontainer.json": "sha256:ea30b458032aeb7d713c146f06e4131aac03ef97621f871be32ced39f8bdc22f",
+   ".devcontainer/install-tools.sh": "sha256:77f28b5e8f2c458d2854d4be42651ebe397e55a478eaedd9b38afb1aba7e302c",
+   ".gitignore": "sha256:2e27afb59de79d06c979cc342c56f466288811848f2c1a1332d99da629d553a0"
+  },
+  "planId": "mg-bdeb360a03216bb4f6a1",
+  "private": {}
+ },
+ "c22-personal-override-wins": {
+  "codes": [
+   "backup_may_hold_private_data",
+   "generated_file_replaced",
+   "gitignore_changed",
+   "home_credentials_retained",
+   "personal_override_wins",
+   "v0_defaults_not_carried"
+  ],
+  "digest": "sha256:190e11e707c9d3a919e2a256fa45ba42f5c712faffffeb23397d4c88f3ab7885",
+  "findings": 7,
+  "outputs": {
+   ".devcontainer/.gitignore": "sha256:5b5fc6af46aa33f202482c61fb0046b563ce822924400c8f41702e64ef157563",
+   ".devcontainer/Dockerfile": "sha256:9669613995a9143586a259ff92ed362e9ae669dc8ba035117137c387d7649fac",
+   ".devcontainer/devcontainer.json": "sha256:9a434d67ac90736bb0051bf6fa068e8983561a3132326b516ac0438ad9a7383e",
+   ".devcontainer/install-tools.sh": "sha256:77f28b5e8f2c458d2854d4be42651ebe397e55a478eaedd9b38afb1aba7e302c",
+   ".gitignore": "sha256:f326eb463c5ef0c1b77526d7edf1c5dcee9a346738f659dd118bf447571bd24f"
+  },
+  "planId": "mg-190e11e707c9d3a919e2",
+  "private": {}
+ },
+ "c23-root-user-and-layers": {
+  "codes": [
+   "backup_may_hold_private_data",
+   "generated_file_replaced",
+   "gitignore_changed",
+   "home_credentials_retained",
+   "root_user_manual",
+   "v0_defaults_not_carried"
+  ],
+  "digest": "sha256:b4dcb976de83ddc84864ce922f1cf363a3acddf3e0f4cbe76461990c7a57ca6a",
+  "findings": 7,
+  "outputs": {
+   ".devcontainer/.gitignore": "sha256:5b5fc6af46aa33f202482c61fb0046b563ce822924400c8f41702e64ef157563",
+   ".devcontainer/Dockerfile": "sha256:f46dff3a1db2da57aa4c4bd748507c701272c6a4db24c25ac7d1dbd149834b9f",
+   ".devcontainer/devcontainer.json": "sha256:6cb8729dfd4205134e694ca4235474c9f68b8466a6d991643370de8093a703a7",
+   ".devcontainer/install-tools.sh": "sha256:77f28b5e8f2c458d2854d4be42651ebe397e55a478eaedd9b38afb1aba7e302c",
+   ".gitignore": "sha256:2e27afb59de79d06c979cc342c56f466288811848f2c1a1332d99da629d553a0"
+  },
+  "planId": "mg-b4dcb976de83ddc84864",
+  "private": {}
+ },
+ "c24-profile-and-install-false": {
+  "codes": [
+   "backup_may_hold_private_data",
+   "generated_file_replaced",
+   "gitignore_changed",
+   "harness_install_false",
+   "home_credentials_retained",
+   "profile_headless_runner",
+   "tool_version_mapped",
+   "v0_defaults_not_carried"
+  ],
+  "digest": "sha256:9f55d7a9ad37bb1d2f89bef66c7e43d3ab4cbf152a3562f080f80ea68d57e97d",
+  "findings": 9,
+  "outputs": {
+   ".devcontainer/.gitignore": "sha256:5b5fc6af46aa33f202482c61fb0046b563ce822924400c8f41702e64ef157563",
+   ".devcontainer/Dockerfile": "sha256:9669613995a9143586a259ff92ed362e9ae669dc8ba035117137c387d7649fac",
+   ".devcontainer/devcontainer.json": "sha256:e58975a838e15030a39f5250b47fe8bda824da9bd765205da485b7a46929e985",
+   ".devcontainer/install-tools.sh": "sha256:77f28b5e8f2c458d2854d4be42651ebe397e55a478eaedd9b38afb1aba7e302c",
+   ".gitignore": "sha256:2e27afb59de79d06c979cc342c56f466288811848f2c1a1332d99da629d553a0"
+  },
+  "planId": "mg-9f55d7a9ad37bb1d2f89",
+  "private": {}
+ },
+ "c25-environment-transforms": {
+  "codes": [
+   "backup_may_hold_private_data",
+   "environment_converted",
+   "environment_stale",
+   "generated_file_replaced",
+   "gitignore_changed",
+   "home_credentials_retained",
+   "mcp_env_value_manual",
+   "root_user_manual",
+   "secret_not_written",
+   "v0_defaults_not_carried"
+  ],
+  "digest": "sha256:ee6e15fbdb98c628e8c357b9ef77885781db5d2166bbf270d61ee57ba73c189e",
+  "findings": 11,
+  "outputs": {
+   ".devcontainer/.gitignore": "sha256:5b5fc6af46aa33f202482c61fb0046b563ce822924400c8f41702e64ef157563",
+   ".devcontainer/Dockerfile": "sha256:9669613995a9143586a259ff92ed362e9ae669dc8ba035117137c387d7649fac",
+   ".devcontainer/aibox-migration/managed-entries.ops.json": "sha256:e853caa82a460d56a4d6108186d7a29f6b12a62c2a0758043b72a18beb994889",
+   ".devcontainer/audio/asound.conf": "sha256:bb9eda0caedddbc6f8b1842db2745385d751cceccfa6baa1809f0d19dc27fbe7",
+   ".devcontainer/devcontainer.json": "sha256:f507175268bf1ef7ddb1971f8ff7479692c433faac9c8c2121c8b6adc2a79f14",
+   ".devcontainer/environments/ops/devcontainer.json": "sha256:767da27fe1e8850c5eb4c887dbb5c3255033eea6bc63990d8946e67bf4b40cfa",
+   ".devcontainer/install-tools.sh": "sha256:77f28b5e8f2c458d2854d4be42651ebe397e55a478eaedd9b38afb1aba7e302c",
+   ".gitignore": "sha256:2e27afb59de79d06c979cc342c56f466288811848f2c1a1332d99da629d553a0"
+  },
+  "planId": "mg-ee6e15fbdb98c628e8c3",
+  "private": {
+   "private/export/ops.json": "sha256:a2d30152d0091abbff0672da1de0c878d23bc5048a7bd3d0df60d25448b5403a"
+  }
+ },
+ "c26-paths-outside-the-project": {
+  "codes": [
+   "backup_may_hold_private_data",
+   "environment_converted",
+   "generated_file_replaced",
+   "gitignore_changed",
+   "home_credentials_retained",
+   "input_not_read",
+   "v0_defaults_not_carried"
+  ],
+  "digest": "sha256:f49031c10139cde84675ccd1a0c9322823a50890558af812f40777a80c0205bf",
+  "findings": 10,
+  "outputs": {
+   ".devcontainer/.gitignore": "sha256:5b5fc6af46aa33f202482c61fb0046b563ce822924400c8f41702e64ef157563",
+   ".devcontainer/Dockerfile": "sha256:9669613995a9143586a259ff92ed362e9ae669dc8ba035117137c387d7649fac",
+   ".devcontainer/devcontainer.json": "sha256:40c1ec617ef3efdf981ab477db731fbf88361ad277ad3b45b01d2f5fc4b44f62",
+   ".devcontainer/environments/work/devcontainer.json": "sha256:2b1a5eaea02e37a8a7fdfd431f865c95fca99bfe45016cc0011fded502b9dbf5",
+   ".devcontainer/install-tools.sh": "sha256:77f28b5e8f2c458d2854d4be42651ebe397e55a478eaedd9b38afb1aba7e302c",
+   ".gitignore": "sha256:2e27afb59de79d06c979cc342c56f466288811848f2c1a1332d99da629d553a0"
+  },
+  "planId": "mg-f49031c10139cde84675",
+  "private": {
+   "private/export/work.json": "sha256:11968ed517c9981438aca5aebd161c7a86181689d34b7f1d9219238d4ab809a7"
+  }
+ },
+ "c27-legacy-home-directory": {
+  "codes": [
+   "backup_may_hold_private_data",
+   "generated_file_replaced",
+   "gitignore_changed",
+   "home_credentials_retained",
+   "v0_defaults_not_carried"
+  ],
+  "digest": "sha256:b7d906a999364f283aa70f5289eeed9112354ed25ec1a543334318ae8d3b72c5",
+  "findings": 6,
+  "outputs": {
+   ".devcontainer/.gitignore": "sha256:5b5fc6af46aa33f202482c61fb0046b563ce822924400c8f41702e64ef157563",
+   ".devcontainer/Dockerfile": "sha256:9669613995a9143586a259ff92ed362e9ae669dc8ba035117137c387d7649fac",
+   ".devcontainer/devcontainer.json": "sha256:16782203026c631d2f663ad30a194ec004fe8559179c2764adc4ad6fad511bb6",
+   ".devcontainer/install-tools.sh": "sha256:77f28b5e8f2c458d2854d4be42651ebe397e55a478eaedd9b38afb1aba7e302c",
+   ".gitignore": "sha256:2e27afb59de79d06c979cc342c56f466288811848f2c1a1332d99da629d553a0"
+  },
+  "planId": "mg-b7d906a999364f283aa7",
+  "private": {}
+ },
+ "c28-atomic-group-and-mistral": {
+  "codes": [
+   "backup_may_hold_private_data",
+   "generated_file_replaced",
+   "gitignore_changed",
+   "harness_mistral_manual",
+   "home_credentials_retained",
+   "tool_group_atomic",
+   "v0_defaults_not_carried"
+  ],
+  "digest": "sha256:23511ddbd9b662ffc5d85e2044707978b0eeead4951bb9affc5095f162975072",
+  "findings": 11,
+  "outputs": {
+   ".devcontainer/.gitignore": "sha256:5b5fc6af46aa33f202482c61fb0046b563ce822924400c8f41702e64ef157563",
+   ".devcontainer/Dockerfile": "sha256:9669613995a9143586a259ff92ed362e9ae669dc8ba035117137c387d7649fac",
+   ".devcontainer/devcontainer.json": "sha256:ac9924a0985c11ca5063512b0f93be1e6c2063658b1ab7bd58a665b78d691e5f",
+   ".devcontainer/install-tools.sh": "sha256:77f28b5e8f2c458d2854d4be42651ebe397e55a478eaedd9b38afb1aba7e302c",
+   ".gitignore": "sha256:2e27afb59de79d06c979cc342c56f466288811848f2c1a1332d99da629d553a0"
+  },
+  "planId": "mg-23511ddbd9b662ffc5d8",
+  "private": {}
+ },
+ "c30-real-init-minimal": {
+  "codes": [
+   "authority_request",
+   "backup_may_hold_private_data",
+   "compose_override_manual",
+   "credential_helper_manual",
+   "generated_file_replaced",
+   "gitignore_changed",
+   "home_not_found",
+   "latex_preview_manual",
+   "processkit_recommendation",
+   "v0_defaults_not_carried"
+  ],
+  "digest": "sha256:4eb297b4c0786ad45ed2f17495399685843d139b9729c912c208f76b82a13316",
+  "findings": 11,
+  "outputs": {
+   ".devcontainer/.gitignore": "sha256:5b5fc6af46aa33f202482c61fb0046b563ce822924400c8f41702e64ef157563",
+   ".devcontainer/Dockerfile": "sha256:95ac851d0a3d3ffe604cba8dc2cfc8db8ef8ca3173417e24ff445559426f372d",
+   ".devcontainer/devcontainer.json": "sha256:d1194b6e75a3c44f171621972b8ec1513c142d245c5f6097e161394bde1e6d7b",
+   ".devcontainer/install-tools.sh": "sha256:77f28b5e8f2c458d2854d4be42651ebe397e55a478eaedd9b38afb1aba7e302c",
+   ".gitignore": "sha256:416ecd546f019686a9eb401e3c75b178cd28af25ef675fa31e2222abd39753ec"
+  },
+  "planId": "mg-4eb297b4c0786ad45ed2",
+  "private": {}
+ },
+ "c31-real-init-rich": {
+  "codes": [
+   "authority_request",
+   "backup_may_hold_private_data",
+   "compose_override_manual",
+   "credential_helper_manual",
+   "generated_file_replaced",
+   "gitignore_changed",
+   "home_not_found",
+   "latex_preview_manual",
+   "processkit_recommendation",
+   "tool_version_mapped",
+   "v0_defaults_not_carried"
+  ],
+  "digest": "sha256:624dafdbd517b9cd2978ae437462d6034877daa2e6746434b10aa46ec1fb75ae",
+  "findings": 14,
+  "outputs": {
+   ".devcontainer/.gitignore": "sha256:5b5fc6af46aa33f202482c61fb0046b563ce822924400c8f41702e64ef157563",
+   ".devcontainer/Dockerfile": "sha256:95ac851d0a3d3ffe604cba8dc2cfc8db8ef8ca3173417e24ff445559426f372d",
+   ".devcontainer/devcontainer.json": "sha256:dab8d63bc369b91dcfcdd06d576424cc1d751e79f122b568569788446db83379",
+   ".devcontainer/install-tools.sh": "sha256:77f28b5e8f2c458d2854d4be42651ebe397e55a478eaedd9b38afb1aba7e302c",
+   ".gitignore": "sha256:37eebd2ec162e422ed373dc05aa3038470155d3d53318a1e8197ed8ffc5604ae"
+  },
+  "planId": "mg-624dafdbd517b9cd2978",
+  "private": {}
+ },
+ "c32-repo-aibox": {
+  "codes": [
+   "authority_request",
+   "backup_may_hold_private_data",
+   "credential_helper_manual",
+   "gitignore_changed",
+   "home_not_found",
+   "latex_preview_manual",
+   "processkit_recommendation",
+   "tool_removed",
+   "tool_version_mapped",
+   "v0_defaults_not_carried"
+  ],
+  "digest": "sha256:e4ce782a79722ad7ec695cc2149f404e85a47b8ef10790f4a833e627bc4a9ca0",
+  "findings": 14,
+  "outputs": {
+   ".devcontainer/.gitignore": "sha256:5b5fc6af46aa33f202482c61fb0046b563ce822924400c8f41702e64ef157563",
+   ".devcontainer/Dockerfile": "sha256:9669613995a9143586a259ff92ed362e9ae669dc8ba035117137c387d7649fac",
+   ".devcontainer/audio/asound.conf": "sha256:bb9eda0caedddbc6f8b1842db2745385d751cceccfa6baa1809f0d19dc27fbe7",
+   ".devcontainer/devcontainer.json": "sha256:eae9573bba5210c391b349036dab211d0c1dd8a5082809643da419413aaed789",
+   ".devcontainer/install-tools.sh": "sha256:77f28b5e8f2c458d2854d4be42651ebe397e55a478eaedd9b38afb1aba7e302c",
+   ".gitignore": "sha256:20761ba41a9098e3ab5d5a14d94ab7f426e7de83962f996557cfe08823ab2182"
+  },
+  "planId": "mg-e4ce782a79722ad7ec69",
+  "private": {}
+ },
+ "c33-version-release-line": {
+  "codes": [
+   "backup_may_hold_private_data",
+   "generated_file_replaced",
+   "gitignore_changed",
+   "home_credentials_retained",
+   "tool_version_mapped",
+   "v0_defaults_not_carried"
+  ],
+  "digest": "sha256:269d12f27175a46d9a4d680dfeacf1d8e36153e79425fcfe837e5a5d6f74c09b",
+  "findings": 9,
+  "outputs": {
+   ".devcontainer/.gitignore": "sha256:5b5fc6af46aa33f202482c61fb0046b563ce822924400c8f41702e64ef157563",
+   ".devcontainer/Dockerfile": "sha256:9669613995a9143586a259ff92ed362e9ae669dc8ba035117137c387d7649fac",
+   ".devcontainer/devcontainer.json": "sha256:b9eed685fa75ca96dd2d6dda5260fbbffed8e2efbcbdc7e10f6dd2b82cc49276",
+   ".devcontainer/install-tools.sh": "sha256:77f28b5e8f2c458d2854d4be42651ebe397e55a478eaedd9b38afb1aba7e302c",
+   ".gitignore": "sha256:2e27afb59de79d06c979cc342c56f466288811848f2c1a1332d99da629d553a0"
+  },
+  "planId": "mg-269d12f27175a46d9a4d",
+  "private": {}
+ },
+ "c34-theme-family-keeps-mode": {
+  "codes": [
+   "backup_may_hold_private_data",
+   "generated_file_replaced",
+   "gitignore_changed",
+   "home_credentials_retained",
+   "v0_defaults_not_carried"
+  ],
+  "digest": "sha256:e8ad61995d1396174aab8592a4c439d06f780fdc926e1cc0063a3a58ac7b9d03",
+  "findings": 6,
+  "outputs": {
+   ".devcontainer/.gitignore": "sha256:5b5fc6af46aa33f202482c61fb0046b563ce822924400c8f41702e64ef157563",
+   ".devcontainer/Dockerfile": "sha256:9669613995a9143586a259ff92ed362e9ae669dc8ba035117137c387d7649fac",
+   ".devcontainer/devcontainer.json": "sha256:6bf2e778faa5e9c7b032dd6c8c8b94fb65b2c4b0157f212594b8171f0cf77e97",
+   ".devcontainer/install-tools.sh": "sha256:77f28b5e8f2c458d2854d4be42651ebe397e55a478eaedd9b38afb1aba7e302c",
+   ".gitignore": "sha256:2e27afb59de79d06c979cc342c56f466288811848f2c1a1332d99da629d553a0"
+  },
+  "planId": "mg-e8ad61995d1396174aab",
+  "private": {}
+ },
+ "c34b-theme-family-no-legacy-variant": {
+  "codes": [
+   "backup_may_hold_private_data",
+   "generated_file_replaced",
+   "gitignore_changed",
+   "home_credentials_retained",
+   "v0_defaults_not_carried"
+  ],
+  "digest": "sha256:186b6306b7461ba4728c030664e10ee0c9b4510bfa1678688d5fc1c08f81eda2",
+  "findings": 6,
+  "outputs": {
+   ".devcontainer/.gitignore": "sha256:5b5fc6af46aa33f202482c61fb0046b563ce822924400c8f41702e64ef157563",
+   ".devcontainer/Dockerfile": "sha256:9669613995a9143586a259ff92ed362e9ae669dc8ba035117137c387d7649fac",
+   ".devcontainer/devcontainer.json": "sha256:59543440c1e59c357abbc1b5f4cf864258beb72238e1645451ec5f1123b124e6",
+   ".devcontainer/install-tools.sh": "sha256:77f28b5e8f2c458d2854d4be42651ebe397e55a478eaedd9b38afb1aba7e302c",
+   ".gitignore": "sha256:2e27afb59de79d06c979cc342c56f466288811848f2c1a1332d99da629d553a0"
+  },
+  "planId": "mg-186b6306b7461ba4728c",
+  "private": {}
+ },
+ "c34c-theme-concrete-name": {
+  "codes": [
+   "backup_may_hold_private_data",
+   "generated_file_replaced",
+   "gitignore_changed",
+   "home_credentials_retained",
+   "v0_defaults_not_carried"
+  ],
+  "digest": "sha256:7ed748edfc8593bf2abe991238a4ce693d93f12a712f185ce7855b151c5a4ed4",
+  "findings": 6,
+  "outputs": {
+   ".devcontainer/.gitignore": "sha256:5b5fc6af46aa33f202482c61fb0046b563ce822924400c8f41702e64ef157563",
+   ".devcontainer/Dockerfile": "sha256:9669613995a9143586a259ff92ed362e9ae669dc8ba035117137c387d7649fac",
+   ".devcontainer/devcontainer.json": "sha256:4927938bcd1164bfe1f16be177594525f4dbd0440c2de8d9a644e06377e17e24",
+   ".devcontainer/install-tools.sh": "sha256:77f28b5e8f2c458d2854d4be42651ebe397e55a478eaedd9b38afb1aba7e302c",
+   ".gitignore": "sha256:2e27afb59de79d06c979cc342c56f466288811848f2c1a1332d99da629d553a0"
+  },
+  "planId": "mg-7ed748edfc8593bf2abe",
+  "private": {}
+ },
+ "c35-continue-and-mistral": {
+  "codes": [
+   "backup_may_hold_private_data",
+   "generated_file_replaced",
+   "gitignore_changed",
+   "harness_mistral_manual",
+   "home_credentials_retained",
+   "tool_version_mapped",
+   "v0_defaults_not_carried"
+  ],
+  "digest": "sha256:bb16bc76a84c5beff85559924ff86fecd592214b66f80307387b670d0e44c0fd",
+  "findings": 8,
+  "outputs": {
+   ".devcontainer/.gitignore": "sha256:5b5fc6af46aa33f202482c61fb0046b563ce822924400c8f41702e64ef157563",
+   ".devcontainer/Dockerfile": "sha256:9669613995a9143586a259ff92ed362e9ae669dc8ba035117137c387d7649fac",
+   ".devcontainer/devcontainer.json": "sha256:81323a1961a75170a433b00fe25c132104cd3acaf36298e0c27a7a78b59422ee",
+   ".devcontainer/install-tools.sh": "sha256:77f28b5e8f2c458d2854d4be42651ebe397e55a478eaedd9b38afb1aba7e302c",
+   ".gitignore": "sha256:2e27afb59de79d06c979cc342c56f466288811848f2c1a1332d99da629d553a0"
+  },
+  "planId": "mg-bb16bc76a84c5beff855",
+  "private": {}
+ },
+ "c36-credential-shapes": {
+  "codes": [
+   "backup_may_hold_private_data",
+   "generated_file_replaced",
+   "gitignore_changed",
+   "home_credentials_retained",
+   "secret_not_written",
+   "v0_defaults_not_carried"
+  ],
+  "digest": "sha256:6db610889fd238aa3a3ef32eb3e283cb251b983945d0d75df6211bae50be57f7",
+  "findings": 21,
+  "outputs": {
+   ".devcontainer/.gitignore": "sha256:5b5fc6af46aa33f202482c61fb0046b563ce822924400c8f41702e64ef157563",
+   ".devcontainer/Dockerfile": "sha256:9669613995a9143586a259ff92ed362e9ae669dc8ba035117137c387d7649fac",
+   ".devcontainer/aibox-migration/managed-entries.json": "sha256:848dfbd89e5f8089eb9f2cf97b8fb43a7c9a0a88097af447e252f98a75e39ec0",
+   ".devcontainer/devcontainer.json": "sha256:c6e0667ebc99802b76b9cb55c34eb76f2e6565b375807cba7c52676ca943c98a",
+   ".devcontainer/install-tools.sh": "sha256:77f28b5e8f2c458d2854d4be42651ebe397e55a478eaedd9b38afb1aba7e302c",
+   ".gitignore": "sha256:2e27afb59de79d06c979cc342c56f466288811848f2c1a1332d99da629d553a0"
+  },
+  "planId": "mg-6db610889fd238aa3a3e",
+  "private": {}
+ },
+ "c37-private-values-never-versioned": {
+  "codes": [
+   "backup_may_hold_private_data",
+   "generated_file_replaced",
+   "gitignore_changed",
+   "home_credentials_retained",
+   "local_mcp_manual",
+   "local_mounts_manual",
+   "mcp_env_value_manual",
+   "v0_defaults_not_carried"
+  ],
+  "digest": "sha256:acebc50d01d786f3837d3015d95cbb1edaa764861ea3855ed0559d754b229b7d",
+  "findings": 9,
+  "outputs": {
+   ".devcontainer/.gitignore": "sha256:5b5fc6af46aa33f202482c61fb0046b563ce822924400c8f41702e64ef157563",
+   ".devcontainer/Dockerfile": "sha256:9669613995a9143586a259ff92ed362e9ae669dc8ba035117137c387d7649fac",
+   ".devcontainer/devcontainer.json": "sha256:8257d8afe2456f562e6551f8343b65b8d58f9d16204dfea5a05a5f955c9ded76",
+   ".devcontainer/install-tools.sh": "sha256:77f28b5e8f2c458d2854d4be42651ebe397e55a478eaedd9b38afb1aba7e302c",
+   ".gitignore": "sha256:2e27afb59de79d06c979cc342c56f466288811848f2c1a1332d99da629d553a0"
+  },
+  "planId": "mg-acebc50d01d786f3837d",
+  "private": {
+   "private/local-mounts.json": "sha256:a0633c0eb93c5b508cf0c54484f784c8e20314023f723048fc1a4fae17b935ad",
+   "private/managed-entries.local.json": "sha256:6c2c5d42f80af4b60766f03d85b59218dfe71798bf94b53ee57ae341e17d307d"
+  }
+ },
+ "c38-gitignore-not-utf8": {
+  "codes": [
+   "backup_may_hold_private_data",
+   "generated_file_replaced",
+   "home_credentials_retained",
+   "input_not_read",
+   "v0_defaults_not_carried"
+  ],
+  "digest": "sha256:70152e264c41564ac5d39c0376a10e95f36c80c0885742521a11c12eeeae5fcb",
+  "findings": 6,
+  "outputs": {
+   ".devcontainer/.gitignore": "sha256:5b5fc6af46aa33f202482c61fb0046b563ce822924400c8f41702e64ef157563",
+   ".devcontainer/Dockerfile": "sha256:9669613995a9143586a259ff92ed362e9ae669dc8ba035117137c387d7649fac",
+   ".devcontainer/devcontainer.json": "sha256:7f9a89a2848590a308d4bf09418919205707a08f249bd2f474254c806a0a22a9",
+   ".devcontainer/install-tools.sh": "sha256:77f28b5e8f2c458d2854d4be42651ebe397e55a478eaedd9b38afb1aba7e302c"
+  },
+  "planId": "mg-70152e264c41564ac5d3",
+  "private": {}
+ },
+ "c39-dockerfile-local-too-large": {
+  "codes": [
+   "backup_may_hold_private_data",
+   "generated_file_replaced",
+   "gitignore_changed",
+   "home_credentials_retained",
+   "input_not_read",
+   "v0_defaults_not_carried"
+  ],
+  "digest": "sha256:6a8e4da5cf4b9930e429de819984eeaefe7698a727887a521e2096c7270ce9fb",
+  "findings": 7,
+  "outputs": {
+   ".devcontainer/.gitignore": "sha256:5b5fc6af46aa33f202482c61fb0046b563ce822924400c8f41702e64ef157563",
+   ".devcontainer/Dockerfile": "sha256:9669613995a9143586a259ff92ed362e9ae669dc8ba035117137c387d7649fac",
+   ".devcontainer/devcontainer.json": "sha256:9d836c8afabddfc6f8e7fd7fe21efc31c13e73790b8886146c99c0986d867b43",
+   ".devcontainer/install-tools.sh": "sha256:77f28b5e8f2c458d2854d4be42651ebe397e55a478eaedd9b38afb1aba7e302c",
+   ".gitignore": "sha256:2e27afb59de79d06c979cc342c56f466288811848f2c1a1332d99da629d553a0"
+  },
+  "planId": "mg-6a8e4da5cf4b9930e429",
+  "private": {}
+ },
+ "c40-retain-without-home": {
+  "codes": [
+   "backup_may_hold_private_data",
+   "generated_file_replaced",
+   "gitignore_changed",
+   "home_not_found",
+   "v0_defaults_not_carried"
+  ],
+  "digest": "sha256:66765bbcff4f76679e0db8ebd42be6721af963bad87edfe001f49880502b83cd",
+  "findings": 6,
+  "outputs": {
+   ".devcontainer/.gitignore": "sha256:5b5fc6af46aa33f202482c61fb0046b563ce822924400c8f41702e64ef157563",
+   ".devcontainer/Dockerfile": "sha256:9669613995a9143586a259ff92ed362e9ae669dc8ba035117137c387d7649fac",
+   ".devcontainer/devcontainer.json": "sha256:93b2a8194e1a63fb3012ecf7351a430dedc1172e7c38e2cf2e73abf21344243e",
+   ".devcontainer/install-tools.sh": "sha256:77f28b5e8f2c458d2854d4be42651ebe397e55a478eaedd9b38afb1aba7e302c",
+   ".gitignore": "sha256:2e27afb59de79d06c979cc342c56f466288811848f2c1a1332d99da629d553a0"
+  },
+  "planId": "mg-66765bbcff4f76679e0d",
+  "private": {}
+ },
+ "c41-mcp-env-reference-to-another-variable": {
+  "codes": [
+   "backup_may_hold_private_data",
+   "generated_file_replaced",
+   "gitignore_changed",
+   "home_credentials_retained",
+   "mcp_env_value_manual",
+   "v0_defaults_not_carried"
+  ],
+  "digest": "sha256:3b1268fa5b129991f4d15a40385131612d116bde107e36261c9f48a059124b2c",
+  "findings": 7,
+  "outputs": {
+   ".devcontainer/.gitignore": "sha256:5b5fc6af46aa33f202482c61fb0046b563ce822924400c8f41702e64ef157563",
+   ".devcontainer/Dockerfile": "sha256:9669613995a9143586a259ff92ed362e9ae669dc8ba035117137c387d7649fac",
+   ".devcontainer/aibox-migration/managed-entries.json": "sha256:d86d831334061f23a92b6ed93075ef0e8af29730729e781c266294caa0be1db4",
+   ".devcontainer/devcontainer.json": "sha256:35e713d09ce9068a22b487e86652521e9d0bfcf39b9433bc13cf32c951311959",
+   ".devcontainer/install-tools.sh": "sha256:77f28b5e8f2c458d2854d4be42651ebe397e55a478eaedd9b38afb1aba7e302c",
+   ".gitignore": "sha256:2e27afb59de79d06c979cc342c56f466288811848f2c1a1332d99da629d553a0"
+  },
+  "planId": "mg-3b1268fa5b129991f4d1",
+  "private": {}
+ },
+ "c42-gitignore-mode-kept": {
+  "codes": [
+   "backup_may_hold_private_data",
+   "generated_file_replaced",
+   "gitignore_changed",
+   "home_credentials_retained",
+   "v0_defaults_not_carried"
+  ],
+  "digest": "sha256:0f3d618d2949424d6a7afdae8ac65f8a3bf0234cc7b24fd3dadbb1139a582584",
+  "findings": 6,
+  "outputs": {
+   ".devcontainer/.gitignore": "sha256:5b5fc6af46aa33f202482c61fb0046b563ce822924400c8f41702e64ef157563",
+   ".devcontainer/Dockerfile": "sha256:9669613995a9143586a259ff92ed362e9ae669dc8ba035117137c387d7649fac",
+   ".devcontainer/devcontainer.json": "sha256:d6d6f0d6d992ba33fa2bce9771e622f743c73aaddec854b6d1a64a5928cbfb2e",
+   ".devcontainer/install-tools.sh": "sha256:77f28b5e8f2c458d2854d4be42651ebe397e55a478eaedd9b38afb1aba7e302c",
+   ".gitignore": "sha256:2e27afb59de79d06c979cc342c56f466288811848f2c1a1332d99da629d553a0"
+  },
+  "planId": "mg-0f3d618d2949424d6a7a",
+  "private": {}
+ },
+ "c43-command-substitution-is-no-credential": {
+  "codes": [
+   "backup_may_hold_private_data",
+   "generated_file_replaced",
+   "gitignore_changed",
+   "home_credentials_retained",
+   "v0_defaults_not_carried"
+  ],
+  "digest": "sha256:3ab87f26e6530c93db1caf803f077047827fdb38def5b8e08e1a937150fc1a71",
+  "findings": 6,
+  "outputs": {
+   ".devcontainer/.gitignore": "sha256:5b5fc6af46aa33f202482c61fb0046b563ce822924400c8f41702e64ef157563",
+   ".devcontainer/Dockerfile": "sha256:f91fe064025a1cc8402c32ac792672f322e502c4d7ba2051cff65e6c07a2fe7a",
+   ".devcontainer/devcontainer.json": "sha256:84129432b85c217a1697428625790b6036292244dd34d5b8228f2962873f96cc",
+   ".devcontainer/install-tools.sh": "sha256:77f28b5e8f2c458d2854d4be42651ebe397e55a478eaedd9b38afb1aba7e302c",
+   ".gitignore": "sha256:2e27afb59de79d06c979cc342c56f466288811848f2c1a1332d99da629d553a0"
+  },
+  "planId": "mg-3ab87f26e6530c93db1c",
+  "private": {}
+ }
+}

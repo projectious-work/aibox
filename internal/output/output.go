@@ -122,6 +122,7 @@ func humanSummary(result contract.Result, encoded []byte, color bool) string {
 		writeWorkspace(&b, *envelope.Data)
 	}
 	writeLifecycle(&b, result, encoded)
+	writeMigration(&b, result, encoded)
 	if len(result.Warnings) > 0 {
 		b.WriteString("  warnings:\n")
 		for _, warning := range result.Warnings {
@@ -246,5 +247,52 @@ func writeLifecycle(b *strings.Builder, result contract.Result, encoded []byte) 
 		if id, found := strings.CutPrefix(reference, "operation-record:"); found {
 			fmt.Fprintf(b, "  operation: %s\n", id)
 		}
+	}
+}
+
+// writeMigration adds what a person needs of a v0-migration@v1 result: the plan identifier and digest to confirm with,
+// the manifest, and each finding with its class, code, path and message. Its wording is not a contract (D6).
+func writeMigration(b *strings.Builder, result contract.Result, encoded []byte) {
+	switch result.Operation {
+	case contract.MigratePreview, contract.MigrateApply, contract.MigrateRollback:
+	default:
+		return
+	}
+	var envelope struct {
+		Data struct {
+			PlanID    string `json:"planId"`
+			Manifest  string `json:"manifest"`
+			Activated bool   `json:"activated"`
+			Conflicts []struct {
+				Code     string `json:"code"`
+				Severity string `json:"severity"`
+				Message  string `json:"message"`
+				Path     string `json:"path"`
+			} `json:"conflicts"`
+		} `json:"data"`
+	}
+	if json.Unmarshal(encoded, &envelope) != nil || envelope.Data.PlanID == "" {
+		return
+	}
+	data := envelope.Data
+	fmt.Fprintf(b, "  plan: %s\n", data.PlanID)
+	if result.InputDigest != "" {
+		fmt.Fprintf(b, "  digest: %s\n", result.InputDigest)
+	}
+	if data.Manifest != "" {
+		fmt.Fprintf(b, "  manifest: %s\n", data.Manifest)
+	}
+	if result.Operation != contract.MigratePreview {
+		fmt.Fprintf(b, "  activated: %t\n", data.Activated)
+	}
+	for _, path := range result.ChangedResources {
+		fmt.Fprintf(b, "  changed: %s\n", path)
+	}
+	for _, f := range data.Conflicts {
+		line := fmt.Sprintf("  %s %s", f.Severity, f.Code)
+		if f.Path != "" {
+			line += " " + f.Path
+		}
+		fmt.Fprintf(b, "%s: %s\n", line, f.Message)
 	}
 }

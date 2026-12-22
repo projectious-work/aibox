@@ -32,9 +32,11 @@ type Operator struct {
 	Unavailable *contract.Error
 	// ReadLimit and MutatingLimit are the time limits of the two operation classes.
 	ReadLimit, MutatingLimit time.Duration
+	// Migration runs the three migrate tools.
+	Migration *Migration
 }
 
-// OperatorInput is the union of the members of the seven operator tools. The
+// OperatorInput is the union of the members of the lifecycle tools of the operator context. The
 // schema of each tool is closed and lists only its own members, so the
 // server rejects any other member before the handler runs. Pointers tell an
 // absent member from false.
@@ -77,7 +79,7 @@ const (
 	homeVolumePattern = `^aibox-home-[0-9a-v]{52}$`
 )
 
-// operatorTools are the seven tools of the operator context, in the order of
+// operatorTools are the lifecycle tools of the operator context, in the order of
 // interfaces.json mcp.contexts.operator.
 var operatorTools = []operatorTool{
 	{name: "build_environment", operation: contract.BuildEnvironment,
