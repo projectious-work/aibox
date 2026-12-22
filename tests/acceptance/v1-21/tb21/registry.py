@@ -1,7 +1,10 @@
 """All cases of the suite: (id, group, function(checks))."""
 
-from . import g_attacks
+from . import g_attacks, g_contract, g_journeys, g_scenarios
 
 
 def cases(env):
     yield from g_attacks.cases(env)
+    yield from g_scenarios.cases(env)
+    yield from g_journeys.cases(env)
+    yield from g_contract.cases(env)

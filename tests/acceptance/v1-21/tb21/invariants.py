@@ -5,7 +5,7 @@ import re
 
 from .world import HEX64
 
-DOCKER_VERBS = {"info", "context", "ps", "inspect", "image", "stop", "rm", "pause", "unpause", "volume"}
+DOCKER_VERBS = {"info", "context", "ps", "inspect", "image", "stop", "rm", "pause", "unpause", "volume", "logs"}
 NO_GIT_ROOT = ["--mount-workspace-git-root", "false"]
 
 

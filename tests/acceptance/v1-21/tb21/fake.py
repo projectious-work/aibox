@@ -166,6 +166,8 @@ def docker(f, args):
         return 0, f.cfg["engine"]["id"] + "\n", ""
     if args == ["context", "inspect", "--format", "{{.Endpoints.docker.Host}}"]:
         return 0, f.cfg["engine"]["endpoint"] + "\n", ""
+    if args[:1] == ["logs"]:
+        return 0, f.cfg.get("logs", ""), ""
     if args[:3] == ["ps", "-a", "--no-trunc"] and args[-2:] == ["--format", "{{.ID}}"]:
         flt = [args[i + 1] for i, x in enumerate(args) if x == "--filter"]
         ids = []
