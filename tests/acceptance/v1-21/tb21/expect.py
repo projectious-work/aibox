@@ -251,7 +251,8 @@ def extra(ck, side, cmd):
     elif cid == "changed-running-up" and a:
         ck.check(not cmd.sequence(), "no delegated call", cmd.sequence())
     elif cid == "gitroot-worktree":
-        attach = w.run("attach", fmt="human")
+        attach = w.aibox_command(["attach", "--project", w.root, "--runtime-context", "fake", "--policy",
+                                  w.policy_path])
         ck.check(attach.dc("exec"), "attach runs exec", attach.brief())
         for name in ("up", "exec"):
             vectors = [c["argv"] for c in w.log("calls.log") if c["role"] == "devcontainer" and c["argv"][:1] == [name]]

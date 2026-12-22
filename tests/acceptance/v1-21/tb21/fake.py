@@ -94,6 +94,9 @@ class Fake:
             want = ch["afterCall"]
             if (isinstance(want, str) and want == call) or want == args:
                 self.st["done"].append(i)
+                if ch.get("addContainer"):
+                    self.add_container(ch["addContainer"])
+                    continue
                 path = ch["path"]
                 os.makedirs(os.path.dirname(path), exist_ok=True)
                 with open(path, "a" if ch.get("append") else "w") as fh:

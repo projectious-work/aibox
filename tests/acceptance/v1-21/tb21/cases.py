@@ -174,6 +174,8 @@ class Side:
             flags.append(r.replace("<digest>", digest).replace("<id>", w.primary()))
         if not rest or rest == ["--purge-home"]:
             flags += self.approval(verb, digest)
+        if "--purge-home" in rest and "--home-volume" not in rest:
+            flags += ["--home-volume", w.home_volume]
         return self.execute(verb, flags)
 
     def execute(self, verb, flags):
