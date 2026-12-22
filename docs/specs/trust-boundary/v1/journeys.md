@@ -76,7 +76,7 @@ Cases `changed-*`: `up`, edit, `up --no-input`; `up`, edit, `stop`, `up --no-inp
 
 Cases `hook-*`. The hook of a case writes a marker file outside the root.
 **Expect:** without approval `not_authorized`, no child process and no marker; `--allow-host-hooks` is `usage_error`. At a terminal the summary shows the complete command, with control characters as visible escapes, and the sentence about the rights. After an approved `up`, a change of the command or of a file that it names, and an approved or unapproved `build` in between, lead to `not_authorized` again.
-**Negative control:** with `--yes` and the digest, or over MCP with a grant whose `allowHostHooks` is true, the marker exists after `up`; a second start of the unchanged definition needs no approval; `build` succeeds without approval and leaves no marker.
+**Negative control:** with `--yes` and the digest, or over MCP with a grant whose `allowHostHooks` is true, the marker exists after `up`; in the CLI a second start of the unchanged definition needs no approval, over MCP it still needs that grant; `build` succeeds without approval and leaves no marker.
 
 ### J-TR-10: Deletion scope under attack
 

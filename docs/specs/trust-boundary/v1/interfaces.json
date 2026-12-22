@@ -76,7 +76,7 @@
       "HostConfig.Privileged, PidMode, IpcMode, UTSMode, UsernsMode, NetworkMode, CapAdd, SecurityOpt, Devices, DeviceRequests, DeviceCgroupRules, VolumesFrom",
       "Mounts[].RW",
       "State.Paused",
-      "for running containers that are not members: Mounts[].Type, Name, Source, RW; and Options of the volume inspect of each of their volume mounts"
+      "for running containers that are not members: Mounts[].Type, Name, Source, RW; and, for them and for members, Options of the volume inspect of each of their volume mounts"
     ]
   },
   "buildOptions": {
@@ -162,7 +162,7 @@
   "hostHook": {
     "members": ["initializeCommand"],
     "display": "The value as the pinned CLI will run it, variables substituted as TR-017 says: a string as one line, an array as its quoted elements, an object with one line per name. Known secret values are redacted; control characters are shown as visible escapes (TR-052). The command appears in the confirmation summary only; results, records and logs name the member, never its value.",
-    "approval": "CLI: LC-082 (typed confirmation, or --yes with --expected-input-digest; no resource ID is needed for an up that creates). MCP: a grant with allowHostHooks true, a member that the operator policy already has. There is no flag --allow-host-hooks.",
+    "approval": "CLI: LC-082 (typed confirmation, or --yes with --expected-input-digest; no resource ID is needed for an up that creates). MCP: a grant with allowHostHooks true, a member that the operator policy already has, for every call that would run the hook; an earlier approval in the CLI does not replace it. There is no flag --allow-host-hooks.",
     "files": "The command text is split at white space and at the characters ; | & ( ) < > after quotes are removed. Each part that, relative to the root, names an existing regular file below the root is an input file; an absolute path below the root counts too. A directory, a missing path and a path outside the root add nothing."
   },
   "failures": [

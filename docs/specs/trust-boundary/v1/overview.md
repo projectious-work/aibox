@@ -110,6 +110,9 @@ The call order is `sequences` of `interfaces.json`; it becomes `approval.order` 
 | LC-015 | A failed `read-configuration` is `failed`, `child_failed`. | TR-013 |
 | LC-016 | `--frozen-lockfile` goes to `build` and `up` only; `metadata.pinnedConfig` and `metadata.lockfileRule` are added. | TR-013 |
 | LC-330, LC-352 | For Compose, `read-configuration` gets `--docker-compose-path` too. | TR-013 |
+| LC-030, `gapProof` | Name `pause` and `unpause` with `stop` and `remove`: the pinned CLI has no command for them either. | TR-018, TR-025 |
+| LC-221, `messageValues` | A message may name the fixed commands of TR-018 and TR-025: fixed words, the runtime executable of the policy and full container IDs only. | TR-018, TR-025 |
+| LC-355, new requirement | Where the primary container is absent, `stop` and `remove` take the recorded primary ID, and members are found through the project listing. | TR-018 |
 | LC-031, `delegation.runtime` | Add `delegation.runtimeArgvAdded`: `pause` and `unpause` to `argv` and `native`, the running list to `argv` and `readOnly`. Remove `pause` and `unpause` from `forbidden`. | TR-018, TR-026 |
 | `delegation.runtime.inspectMembers` | Add `delegation.inspectMembersAdded`. | TR-012 to TR-018, TR-026 |
 | LC-049, `identity.states` | A paused container stays `unknown`. `build` runs with a paused member; `status` shows `pausedHint`; the other refusals are unchanged. | TR-018, TR-025 |
@@ -133,7 +136,7 @@ The call order is `sequences` of `interfaces.json`; it becomes `approval.order` 
 | LC-203, `logging.events` | `fields.subcommand` adds `logging.childSubcommandsAdded`; order of redaction for `stderrTail`; `textRules.events` for events and human output. | TR-052, TR-053 |
 | LC-340 | `up` is refused while a member that can write the project runs; mount check before a start. | TR-016, TR-018 |
 | LC-343 | As `sequences.rebuild`: members are stopped, the inputs checked again, then removed. | TR-027 |
-| `schemas/operation-record.schema.json`, `baseline.relation` | Optional `inputFiles`, `delegatedCall`, `pausedContainers`. State that this supersedes OPC-042 of `operation-core@v1` for these members; no new `operation-core` version. An older aibox refuses such a record (OPC-056), so a downgrade needs an empty record directory. | TR-019, TR-025 |
+| `schemas/operation-record.schema.json`, `baseline.relation` | Optional `inputFiles`, `delegatedCall`, `pausedContainers`. State that this supersedes OPC-042 of `operation-core@v1` for these members; no new `operation-core` version. An older aibox refuses such a record when it reads it by operation ID (OPC-056) and passes over it silently in a listing. Before a downgrade no record may be non-terminal and no container paused, and the record directory is moved away. | TR-019, TR-025 |
 | `fakes`, `schemas/fake-scenario.schema.json`, fixtures, journeys | The fake CLI answers `read-configuration`; the fake runtime answers `pause`, `unpause`, the running list and the added members; scenarios for the engine states of `fixtures/attacks.json`; new argument vectors and calls in J-LC-03, J-LC-05, J-LC-21, J-LC-28 and the Compose journeys. | |
 
 | LC-075, D31, `inputSet.hostHooksRefused`, `approval.order`, J-LC-04, J-LC-10 step 6, J-LC-09 | A host hook needs the approval of TR-030 for `up` and `rebuild` and none for `build`; `allowHostHooks` has its effect; still no flag `--allow-host-hooks`. LC-076 excludes `host_hook` as before. | TR-030 |
