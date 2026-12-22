@@ -150,7 +150,7 @@ def removed_items(repo: Path) -> list[str]:
             name = Path(rel.rstrip("/")).name
             if name in ("integration.json", "pin.json", "processkit.lock.json") or name.startswith("aibox-processkit"):
                 found.append(f"{rel} exists")
-    for p, rel in walk(repo / "spec", repo):
+    for p, rel in walk(repo / "docs/specs", repo):
         if rel.startswith("docs/specs/processkit-integration/") or rel.endswith("/"):
             continue
         name = Path(rel).name
@@ -163,7 +163,7 @@ def removed_items(repo: Path) -> list[str]:
 
 def inspect_schema_has_processkit(repo: Path) -> list[str]:
     out = []
-    for p in (repo / "spec").rglob("*.schema.json"):
+    for p in (repo / "docs/specs").rglob("*.schema.json"):
         rel = str(p.relative_to(repo))
         if rel.startswith("docs/specs/processkit-integration/"):
             continue
