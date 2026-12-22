@@ -48,6 +48,9 @@ func TestMCPServeStartsReducedWithARejectedUserSettingsFile(t *testing.T) {
 				}
 			case "operator":
 				doctorTool, doctorArgs = "check_environment", map[string]any{"requestId": "r-doctor", "projectRoot": h.project, "runtimeContext": "fake"}
+				if got := callTool(t, client, "migrate_preview", map[string]any{"requestId": "r3", "projectRoot": root}); got["operation"] != "invalid_request" || errorCodeOf(got) != "invalid_input" {
+					t.Errorf("migrate_preview is served in the reduced start: %v", got)
+				}
 				got := callTool(t, client, "migrate_apply", map[string]any{"requestId": "r2", "projectRoot": root, "planId": planID, "expectedInputDigest": digest})
 				message := got["error"].(map[string]any)["message"].(string)
 				if got["operation"] != "invalid_request" || errorCodeOf(got) != "invalid_input" || !strings.Contains(message, "user") || !strings.Contains(message, "unknown_key") {

@@ -310,6 +310,9 @@ func (s *Service) createCaps(root string) []string {
 	return probeCreate(root)
 }
 
+// statFree asks the file system for its free space; a test replaces it.
+var statFree = freeBytesOf
+
 func freeBytesOf(dir string) int64 {
 	for d := dir; ; d = filepath.Dir(d) {
 		var st syscall.Statfs_t
@@ -326,7 +329,7 @@ func (s *Service) free(root string) int64 {
 	if s.Seams.HasFreeBytes {
 		return s.Seams.FreeBytes
 	}
-	a, b := freeBytesOf(root), freeBytesOf(filepath.Join(s.StateRoot, "aibox"))
+	a, b := statFree(root), statFree(filepath.Join(s.StateRoot, "aibox"))
 	switch {
 	case a < 0:
 		return b

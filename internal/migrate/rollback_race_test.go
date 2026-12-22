@@ -39,6 +39,13 @@ func (s *spyTree) CreateNoReplace(oldRel, newRel string, caps []string) (bool, e
 	return s.tree.CreateNoReplace(oldRel, newRel, caps)
 }
 
+func (s *spyTree) Replace(oldRel, newRel string) error {
+	if s.beforeCreate != nil {
+		s.beforeCreate(newRel)
+	}
+	return s.tree.Replace(oldRel, newRel)
+}
+
 // rollbackWith applies c02-full and runs the rollback over a tree that the test watches.
 func rollbackWith(t *testing.T, e *env, s *spyTree) error {
 	t.Helper()
