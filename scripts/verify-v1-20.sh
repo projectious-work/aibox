@@ -3,7 +3,8 @@
 # format/vet/tests (also -race and with the tag mgtest), the reproducible static builds of the executable (the release build and
 # the seam build), the refusal of the seam variables by the release build, the specification, migration, guidance and architecture
 # checks, the embedded knowledge store, the roadmap demo (preview, apply and rollback of a v0 project), the documentation (the v1
-# Hugo build), the acceptance suite of tests/acceptance/v1-20 when it exists, then the V1-16 gate unless --no-chain is given.
+# Hugo build), the acceptance suite of tests/acceptance/v1-20, then the V1-16 gate unless --no-chain is given. A missing
+# freeze tag and a missing suite fail the gate.
 # It runs in localhost/aibox-docs-build:go1.27.0 as the gate user.
 #
 # The V1-20 acceptance suite is called as
@@ -11,7 +12,8 @@
 # where BIN is the release build and BIN_MGTEST is the build with the tag mgtest (the seams of v0-migration@v1 testSeams).
 # The host journeys J-MG-30 to J-MG-34 run separately on a disposable linux/amd64 host.
 # Prerequisites: uv with the pinned package jsonschema 4.23.0 (the uv script headers; a warm uv cache for an offline run),
-# node, python3, git.
+# node, python3, git. In a fresh worktree run `python3 .standards/standards.py sync` first: without the generated views
+# `standards.py check` fails. The freeze tags of the four contracts must be in the checkout (git fetch --tags).
 set -euo pipefail
 source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/lib/frozen-spec.sh"
 
@@ -37,14 +39,12 @@ tmp="$(mktemp -d "${TMPDIR:-/tmp}/aibox-v1-20.XXXXXX")"
 trap 'rm -rf "$tmp"' EXIT
 
 # The frozen contracts are unchanged: their checksum lists and their freeze tags.
-contract_commit="none (tags missing in this checkout)"
 for contract in operation-core/v1 v0-migration/v1 operator-interface/v5 guidance/v3; do
   (cd "docs/specs/$contract" && sha256sum --quiet -c FREEZE.sha256)
-  if git rev-parse -q --verify "spec/${contract%/*}/${contract#*/}^{commit}" > /dev/null; then
-    tag_commit="$(git rev-parse "spec/${contract%/*}/${contract#*/}^{commit}")"
-    frozen_spec_unchanged "$tag_commit" "$contract" || exit 1
-    [[ "$contract" == v0-migration/v1 ]] && contract_commit="$tag_commit"
-  fi
+  tag="spec/${contract%/*}/${contract#*/}"
+  tag_commit="$(git rev-parse -q --verify "$tag^{commit}")" || { printf 'The freeze tag %s is missing in this checkout.\n' "$tag" >&2; exit 1; }
+  frozen_spec_unchanged "$tag_commit" "$contract" || exit 1
+  if [[ "$contract" == v0-migration/v1 ]]; then contract_commit="$tag_commit"; fi
 done
 
 python3 .standards/standards.py check
@@ -53,8 +53,10 @@ if grep -E '^error: docs/specs/(operation-core|v0-migration|operator-interface/v
   printf 'check-specs reports errors under the specs of V1-20.\n' >&2; exit 1
 fi
 known="$(grep -cE '^error: ' <<<"$specs_out" || true)"
-printf 'check-specs: %s error line(s) outside the specs of V1-20 (96 known when V1-20 was written)\n' "$known"
-if [[ "$known" -gt 96 ]]; then printf 'more than the 96 known errors.\n' >&2; exit 1; fi
+printf 'check-specs: %s error line(s) outside the specs of V1-20 (91 known)\n' "$known"
+if [[ "$known" -ne 91 ]]; then
+  printf 'check-specs does not report exactly the 91 known errors; fix the new one, or lower the number where one is gone.\n' >&2; exit 1
+fi
 
 unformatted="$(gofmt -l cmd internal)"
 if [[ -n "$unformatted" ]]; then
@@ -131,13 +133,11 @@ rm -rf "$demo"
 ./scripts/build-docs.sh --destination "$evidence_dir/hugo" > "$evidence_dir/hugo-build.txt"
 git diff --check
 
-# The V1-20 acceptance suite (tests/acceptance/v1-20), when it exists.
-acceptance_status=absent
-if [[ -x tests/acceptance/v1-20/run.sh ]]; then
-  acceptance_status=ran
-  tests/acceptance/v1-20/run.sh --aibox "$evidence_dir/aibox" --aibox-mgtest "$seam_dir/aibox" \
-    --evidence "$evidence_dir/acceptance" > "$evidence_dir/acceptance.txt"
-fi
+# The V1-20 acceptance suite (tests/acceptance/v1-20).
+[[ -x tests/acceptance/v1-20/run.sh ]] || { printf 'The acceptance suite tests/acceptance/v1-20/run.sh is missing.\n' >&2; exit 1; }
+acceptance_status=ran
+tests/acceptance/v1-20/run.sh --aibox "$evidence_dir/aibox" --aibox-mgtest "$seam_dir/aibox" \
+  --evidence "$evidence_dir/acceptance" > "$evidence_dir/acceptance.txt"
 rm -rf "$seam_dir"
 
 # The earlier phases still pass: V1-16 chains V1-18, V1-12, V1-10, V1-06 and V1-07 (and exits 3 where tmux 3.5a is missing in the image).
@@ -190,7 +190,6 @@ const evidence = {
     'reproducible builds of aibox', 'linux/amd64 build and vet', 'the release build refuses the migration seam variables', 'specification, migration fixture, guidance fixture and architecture checks',
     'embedded knowledge store is current', 'roadmap demo (preview, apply, rollback)', 'v1 Hugo build', 'git diff --check', 'no v0 source change'],
   notRun: ['host journeys J-MG-30 to J-MG-34 (a disposable linux/amd64 host with Docker)',
-    ...(acceptanceStatus === 'absent' ? ['the acceptance suite tests/acceptance/v1-20 is absent in this checkout'] : []),
     ...(chainStatus === 'skipped' ? ['the V1-16 gate (--no-chain)'] : []),
     ...(Number(chainExit) === 3 ? ['offline-tmux journeys of the V1-12 gate (tmux 3.5a is missing in the gate image)'] : [])],
   failed: [], skipped: [],
