@@ -8,6 +8,9 @@ FAULTS is a comma list of planted faults ("-" for none); MODE is `normal` (no se
 `mgtest`. A planted fault changes what the fake does after (or instead of) the correct behaviour, so that a journey of the
 suite must fail on it (negative controls, unit/test_journeys.py). This file is test scaffolding; it is not the product."""
 
+import fcntl
+import fnmatch
+import hashlib
 import json
 import os
 import shutil
@@ -92,6 +95,108 @@ def facts_of(env):
     return f
 
 
+def harden_model(root, faults):
+    """The rules of verification round 1 that the reference model lacks, so that the baseline of the fake passes."""
+    def private(rel, local_env):
+        clean = os.path.normpath(rel).lower()
+        if clean in (".aibox-local.toml", ".aibox-local.env", os.path.normpath(local_env).lower()) or clean.split("/")[0] in (".aibox-home", ".root"):
+            return True
+        others = [root / ".aibox-local.toml", root / ".aibox-local.env", root / local_env]
+        others += [p for h in (".aibox-home", ".root") for p in (root / h).rglob("*")]
+        try:
+            return any(p.is_file() and os.path.samefile(p, root / rel) for p in others)
+        except OSError:
+            return False
+
+    resolve, kind, ignored = R.resolve, R.Src.kind, R.gitignored
+
+    def resolve_private(cfg, lock, findings):
+        e = resolve(cfg, lock, findings)
+        for k in ("dockerfile_local", "docker_compose_override"):
+            if private(e["paths"][k], e["paths"]["local_env"]):
+                e["paths"][k] = "__private__"
+        return e
+    if "private_source_read" not in faults:
+        R.resolve = resolve_private
+        R.Src.kind = lambda self, rel: "special" if rel == "__private__" else kind(self, rel)
+    if "gitignore_model_rule" not in faults:
+        def counts(line, rel):
+            """As Git: a leading space is part of the pattern, and a pattern with a trailing slash matches directories only."""
+            if line.startswith(" "):
+                return False
+            return not line.rstrip().endswith("/") or any(fnmatch.fnmatchcase(part, line.strip().strip("/")) for part in rel.split("/")[:-1])
+        R.gitignored = lambda gi, rel: ignored("\n".join(x for x in gi.splitlines() if counts(x, rel)), rel)
+    if "resume_ignores_sources" in faults:
+        RUN.resume_changed = lambda *a: False
+
+
+def put_state(state, rel, data):
+    p = state / rel
+    for d in (state, p.parent):
+        d.mkdir(mode=0o700, parents=True, exist_ok=True)
+    p.write_text(data)
+    p.chmod(0o600)
+
+
+def put_record(state, request, op, outcome, effects=(), result=None):
+    put_state(state, "operations/%s.json" % request, json.dumps({"operationId": request, "operation": "migrate_" + op, "state": outcome,
+                                                                 "completedEffects": list(effects), "result": result}))
+
+
+def stopped_rollback(faults, doc, state, planid, request):
+    """A rollback that stops names what it did, in the result and in the record (MG-100, MG-113)."""
+    recs = R.segment(R.read_journal(state / "migrations" / planid / "journal.jsonl")[0])
+    if "stopped_rollback_says_unchanged" in faults:
+        doc["error"]["message"] = "A path is no longer a regular file; nothing was changed."
+    if "stopped_rollback_silent" not in faults:
+        done = list(dict.fromkeys(r["path"] for r in recs if r["event"] in ("rb_moved", "rb_restored")))
+        doc["changedResources"] = done
+        doc["completedEffects"] = [{"resource": p, "action": "rollback", "status": "confirmed"} for p in done]
+        doc["evidence"] = ["planId " + planid] + ["rolled-back " + r["folder"] for r in recs if r["event"] == "rollback_begin"][-1:]
+        doc["evidence"] += ["kept planned %s %s" % (r["path"], r["to"]) for r in recs if r["event"] == "rb_kept"]
+    if "stopped_rollback_record_empty" in faults:
+        put_record(state, request, "rollback", "refused")
+    else:
+        put_record(state, request, "rollback", "refused", doc.get("completedEffects") or [], doc)
+
+
+def rejected_call(faults, doc, state):
+    """A rejected call touches no record; the planted fault closes the record of a killed run (MG-103)."""
+    if "rejected_call_closes_record" in faults and doc.get("error", {}).get("code") in ("plan_not_found", "input_changed"):
+        for p in (state / "operations").glob("*.json"):
+            rec = json.loads(p.read_text())
+            if rec.get("state") == "executing":
+                p.write_text(json.dumps({**rec, "state": "partial"}))
+
+
+def cli_policy(faults, env, root):
+    """The CLI asks the runtime that the operator policy names, unless the policy lies in the project."""
+    p = Path(env.get("XDG_CONFIG_HOME") or (Path(env["HOME"]) / ".config")) / "aibox/operator-policy.json"
+    if p.is_file() and (root not in p.resolve().parents or "policy_in_project_run" in faults):
+        subprocess.run([json.loads(p.read_text())["executables"]["runtime"], "info", "--format", "{{.ID}}"], check=False, capture_output=True)
+
+
+def lock_held(faults, env, root, state):
+    """OPC-060: the lock of the key of MG-082, where someone made the file, is honoured."""
+    key = "\0".join([str(root), str(root / ".devcontainer/devcontainer.json"), env.get("AIBOX_TEST_ENDPOINT", "")])
+    p = state / "locks" / (hashlib.sha256(key.encode()).hexdigest() + ".lock")
+    if "no_devcontainer_lock" in faults or not p.is_file():
+        return False
+    fd = os.open(p, os.O_RDWR)
+    try:
+        fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except OSError:
+        return True
+    finally:
+        os.close(fd)
+    return False
+
+
+def refusal(op, code, category, message, state_root, request):
+    doc = R.envelope(op, "failed", error=RUN.err(code, category, message, "manual_recovery"), request=request)
+    sys.exit(emit(doc, state_root))
+
+
 def bookkeeping_fault(faults, op, doc, state, request):
     """Entries in the state directory that look like the bookkeeping of operation-core@v1 but are not (AM-21)."""
     def put(rel, data):
@@ -144,12 +249,33 @@ def main():
     if env.get("AIBOX_TEST_CLOCK"):
         R.OBSERVED_AT = env["AIBOX_TEST_CLOCK"]
     request = flags.get("--request-id", "req-1")
+    harden_model(root, faults)
+    if op in ("apply", "rollback"):
+        if not flags.get("--yes") and "yes_not_required" not in faults:
+            refusal(op, "invalid_input", "invalid_input", "--yes is required", state_root, request)
+        if (state / "operations").is_file():
+            code = "operation_record_unavailable" if "record_code_foreign" in faults else "io_error"
+            refusal(op, code, "internal", "The operation record cannot be written.", state_root, request)
+        inside = Path(os.path.realpath(state_root))
+        inside = inside == root or root in inside.parents
+        if inside and op == "apply" and "state_inside_project_allowed" not in faults:
+            refusal(op, "invalid_input", "invalid_input", "The state directory lies inside the project.", state_root, request)
+        if inside and op == "rollback" and "rollback_state_inside_refused" in faults:
+            refusal(op, "invalid_input", "invalid_input", "The state directory lies inside the project.", state_root, request)
+        regular = [p for p in (root / "aibox.toml", root / ".devcontainer/devcontainer.json") if p.is_file() and not p.is_symlink()]
+        needs_toml = "rollback_needs_toml" in faults and op == "rollback" and root / "aibox.toml" not in regular
+        if needs_toml or (op == "rollback" and not regular and "no_lock_refusal" not in faults):
+            refusal(op, "io_error", "internal", "The environment lock cannot be taken." if needs_toml else "Put aibox.toml or .devcontainer/devcontainer.json back.", state_root, request)
+        if mode == "normal" and "AIBOX_TEST_ENDPOINT" not in env:
+            cli_policy(faults, env, root)
     dec = None
     if "--decisions" in flags:
         dp = Path(flags["--decisions"]).resolve()
         dec = Path(flags["--decisions"]).read_text()
         if root.resolve() in dp.parents:
             dec = "{ inside the project: not accepted"  # MG-065: the file shall lie outside the project root
+        if os.path.islink(flags["--decisions"]) and "decisions_link_followed" not in faults:
+            dec = "{ a link: not followed"
     facts = facts_of(env)
     case = {"root": str(root), "decisions": dec, "facts": facts}
     crash = int(env["AIBOX_TEST_CRASH_AFTER"]) if env.get("AIBOX_TEST_CRASH_AFTER") else None
@@ -162,6 +288,8 @@ def main():
         facts.pop("engine", None)
     if "lock_ignored" in faults:
         facts.pop("lockHeld", None)
+    if op in ("apply", "rollback") and lock_held(faults, env, root, state):
+        facts["lockHeld"] = True
 
     try:
         if op == "preview":
@@ -204,6 +332,9 @@ def main():
         else:
             doc, run = RUN.rollback_op(root, state, planid, digest, project_root=str(root), case=case, crash_after=crash, torn=torn, io_error=io_error, request=request)
             post_rollback(faults, doc, root, state, planid)
+            if doc.get("error", {}).get("code") == "migration_conflict":
+                stopped_rollback(faults, doc, state, planid, request)
+        rejected_call(faults, doc, state)
         doc["requestId"] = request
         bookkeeping_fault(faults, op, doc, state, request)
         code = emit(doc, state_root)
@@ -213,6 +344,8 @@ def main():
             code = 0
         sys.exit(code)
     except RUN.Crash:
+        if (state / "migrations").is_dir():
+            put_record(state, request, op, "executing")
         sys.stdout.flush()
         os._exit(137)
 
@@ -250,6 +383,9 @@ def post_apply(faults, doc, root, state, mdir, crash):
 
 
 def post_rollback(faults, doc, root, state, planid):
+    if doc["outcome"] == "succeeded" and "restored_not_named" not in faults:
+        recs = R.segment(R.read_journal(state / "migrations" / planid / "journal.jsonl")[0])
+        doc["changedResources"] = sorted(set(doc.get("changedResources", [])) | {r["path"] for r in recs if r["event"] == "rb_restored"})
     if "rollback_drops_kept" in faults and doc["outcome"] == "succeeded":
         shutil.rmtree(state / "migrations" / planid / "rolled-back", ignore_errors=True)
     if "rollback_deletes_user_file" in faults and doc["outcome"] == "succeeded":
