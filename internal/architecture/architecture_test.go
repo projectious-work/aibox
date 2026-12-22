@@ -106,7 +106,7 @@ func TestA3UseCasesImportNoAdapter(t *testing.T) {
 // A4: each operation of interfaces.json has one use-case entry point that both
 // adapters call.
 func TestA4OperationsHaveOneEntryPoint(t *testing.T) {
-	raw, err := os.ReadFile("../../docs/specs/operator-interface/v4/interfaces.json")
+	raw, err := os.ReadFile("../../docs/specs/operator-interface/v5/interfaces.json")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -138,10 +138,21 @@ func TestA4OperationsHaveOneEntryPoint(t *testing.T) {
 	}
 	cli, mcp := source("cmd/aibox"), source("internal/mcpserver")
 	core := source("internal/usecase") + source("internal/lifecycle") + source("internal/knowledge") + source("internal/terminal/refresh")
-	if len(spec.Operations) != 12 || len(spec.Knowledge) != 6 {
+	if len(spec.Operations) != 15 || len(spec.Knowledge) != 6 {
 		t.Fatalf("the contract lists %d operations and %d resources", len(spec.Operations), len(spec.Knowledge))
 	}
 	for _, op := range spec.Operations {
+		if name, ok := strings.CutPrefix(op.UseCase, "migrate."); ok {
+			// The migration use cases are methods of migrate.Service.
+			if !strings.Contains(source("internal/migrate"), "func (s *Service) "+name+"(") {
+				t.Errorf("%s: no use-case entry point", op.UseCase)
+			}
+			call := "." + name + "(ctx, migrate." + name + "Request{"
+			if !strings.Contains(cli, call) || !strings.Contains(mcp, call) {
+				t.Errorf("%s: not called by both adapters", op.UseCase)
+			}
+			continue
+		}
 		pattern := regexp.MustCompile(`func \([^)]*\) ` + op.UseCase + `\(`)
 		lifecycleOp := strings.HasSuffix(op.UseCase, "Environment") && op.UseCase != "InspectEnvironment" || op.UseCase == "InspectOperation" || op.UseCase == "InspectEnvironment" || op.UseCase == "ReadLogs"
 		if op.UseCase == "RefreshWorkspace" {
@@ -218,6 +229,9 @@ var useCaseTable = []struct{ useCase, dir, symbol string }{
 	{"StopEnvironment", "internal/lifecycle", "StopEnvironment"},
 	{"RemoveEnvironment", "internal/lifecycle", "RemoveEnvironment"},
 	{"RebuildEnvironment", "internal/lifecycle", "RebuildEnvironment"},
+	{"migrate.Preview", "internal/migrate", "func (s *Service) Preview("},
+	{"migrate.Apply", "internal/migrate", "func (s *Service) Apply("},
+	{"migrate.Rollback", "internal/migrate", "func (s *Service) Rollback("},
 	{"ReadProduct", "internal/knowledge", "func (s *Store) ReadProduct("},
 	{"ReadGuideIndex", "internal/knowledge", "func (s *Store) ReadGuideIndex("},
 	{"ReadGuide", "internal/knowledge", "func (s *Store) ReadGuide("},
@@ -227,7 +241,7 @@ var useCaseTable = []struct{ useCase, dir, symbol string }{
 }
 
 func TestUseCaseTableCoversTheContract(t *testing.T) {
-	raw, err := os.ReadFile("../../docs/specs/operator-interface/v4/interfaces.json")
+	raw, err := os.ReadFile("../../docs/specs/operator-interface/v5/interfaces.json")
 	if err != nil {
 		t.Fatal(err)
 	}
