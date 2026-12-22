@@ -988,7 +988,7 @@
         "resourceId (where the request has one)",
         "expiresAt in the future"
       ],
-      "extra": "allowHostHooks true where hostHook.required holds; allowPurgeHome only with purgeHome (approval.purgeHome)",
+      "extra": "allowHostHooks true where the definition holds a host hook and the call would run a delegated up (hostHook.requiredMcp); allowPurgeHome only with purgeHome (approval.purgeHome)",
       "path": "policy_grant",
       "noGrantTool": true,
       "expiredOnly": "approval_expired where every member matches except expiresAt"
@@ -2942,8 +2942,9 @@
     ],
     "display": "The value as the pinned CLI will run it, variables substituted as LC-366 says: a string as one line, an array as its quoted elements, an object with one line per name. Known secret values are redacted; control characters are shown as visible escapes. The command appears in the confirmation summary only; results, records and logs name the member, never its value.",
     "sentence": "this command runs on this computer with your rights",
-    "approval": "CLI: LC-082 (typed confirmation, or --yes with --expected-input-digest; no resource ID for an up that creates). MCP: a grant with allowHostHooks true, a member that the operator policy already has. There is no flag --allow-host-hooks.",
-    "required": "an up or rebuild that would run a delegated up, where no start_environment or rebuild_environment record of the environment with delegatedCall true is found or the newest such record has another inputDigest",
+    "approval": "CLI: LC-082 (typed confirmation, or --yes with --expected-input-digest; no resource ID for an up that creates). MCP: a grant with allowHostHooks true, a member that the operator policy already has; an earlier approval in the CLI does not replace it. There is no flag --allow-host-hooks.",
+    "requiredMcp": "every start_environment or rebuild_environment that would run a delegated up",
+    "required": "CLI: an up or rebuild that would run a delegated up, where no start_environment or rebuild_environment record of the environment with delegatedCall true is found or the newest such record has another inputDigest",
     "files": "The command text is split at white space and at the characters ; | & ( ) < > after quotes are removed. Each part that, relative to the root, names an existing regular file below the root is an input file; an absolute path below the root counts too. A directory, a missing path and a path outside the root add nothing."
   }
 }

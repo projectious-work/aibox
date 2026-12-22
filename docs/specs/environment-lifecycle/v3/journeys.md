@@ -1082,7 +1082,7 @@ kinds:
 3. **Do:** Run `hook-build-is-no-approval`.  
    **Expect:** `build` succeeds and leaves no marker; the following `up` still needs the approval.
 4. **Do:** Run `hook-grant`.  
-   **Expect:** `not_authorized` with `allowHostHooks` false; success with true.
+   **Expect:** `not_authorized` with `allowHostHooks` false; success with true. After an approved CLI `up`, a `stop` and the removal of the container, `start_environment` for the unchanged definition is still `not_authorized` with false.
 5. **Do:** Put an escape character and U+202E into the command and run `up` under a pseudo-terminal.  
    **Expect:** Both are shown as visible escapes; no result, record or log event holds the command.
 
