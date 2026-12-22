@@ -268,6 +268,12 @@ func runMerge(parsed *options, stdout, stderr io.Writer) int {
 		fmt.Fprintln(stderr, "aibox-harness: merge needs at least one --source FILE; this version ships no managed entry")
 		return exitInvalid
 	}
+	// without the tag trtest every variable of the trust test seams is refused
+	// (testSeams.release)
+	if name := harnessmerge.RefusedSeam(os.Environ()); name != "" {
+		fmt.Fprintf(stderr, "aibox-harness: %s is a test variable that this build refuses\n", name)
+		return exitInvalid
+	}
 	var sources []*harnessmerge.Source
 	for _, path := range parsed.sources {
 		text, err := readBounded(path, harnessmerge.MaxSourceBytes)
