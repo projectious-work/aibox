@@ -518,13 +518,15 @@ func ComputePlan(in PlanInput) (*Plan, *PlanError) {
 	}
 	ws := workspaceSection(e)
 	validateWorkspace(ws, fsp, "")
+	s.localEnv = e.paths["local_env"]
 	for _, p := range [][2]string{{"devcontainer_json", ".devcontainer/devcontainer.json"}, {"dockerfile", ".devcontainer/Dockerfile"}} {
 		if e.paths[p[0]] != p[1] {
 			s.add(newFinding("unsupported_output_path", p[0], "container.paths."+p[0], "v0:aibox.toml", ""))
+			// a private file is named to the user even where nothing of it would be read
+			s.reportPrivate(e.paths[p[0]], "container.paths."+p[0])
 		}
 	}
 	// personal overlay: the private env file is referenced, never copied
-	s.localEnv = e.paths["local_env"]
 	localEnv := ""
 	lenv := objOr(objOr(local.M["container"]).M["environment"])
 	if lenv.Len() > 0 {
@@ -616,7 +618,8 @@ func ComputePlan(in PlanInput) (*Plan, *PlanError) {
 	}
 	rep("v0_defaults_not_carried", "container")
 	cpath := e.paths["docker_compose_override"]
-	if kk := s.kind(cpath); kk == KindFile {
+	if kk := s.kind(cpath); kk == KindFile && s.reportPrivate(cpath, "container.paths.docker_compose_override") {
+	} else if kk == KindFile {
 		report = append(report, newFinding("compose_override_manual", "file present", "container.paths.docker_compose_override", "v0:"+cpath, ""))
 	} else if kk != KindMissing {
 		report = append(report, newFinding("input_not_read", string(kk), "container.paths.docker_compose_override", "v0:aibox.toml", ""))

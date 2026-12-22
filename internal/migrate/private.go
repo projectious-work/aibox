@@ -11,75 +11,51 @@ import (
 
 var privateHomes = []string{".aibox-home", ".root"}
 
-const (
-	privateNamePrefix = ".aibox-local"
-	// privateSearchLimit bounds the search for another name of a file below the v0 homes.
-	privateSearchLimit = 4096
-)
+const privateNamePrefix = ".aibox-local"
 
-// privatePath reports a regular file that is private, by its cleaned path without regard to case (a case-insensitive
-// filesystem opens the same file under any spelling) or by file identity (a hard link gives it a second name).
-func (s *src) privatePath(rel string) bool {
+// privateReason says why a regular file that a setting names counts as private, or nothing. It compares the cleaned path
+// without regard to case (a case-insensitive file system opens the same file under any spelling) and the identity with
+// the private files of the root. A file with a second name is not read either: the other name, which may lie anywhere
+// below a home, cannot be proven harmless.
+func (s *src) privateReason(rel string) string {
+	const private = "private file"
 	clean := strings.ToLower(path.Clean(rel))
 	parts := strings.Split(clean, "/")
 	if contains(privateHomes, parts[0]) {
-		return true
+		return private
 	}
 	for _, p := range parts {
 		if strings.HasPrefix(p, privateNamePrefix) {
-			return true
+			return private
 		}
 	}
-	if s.localEnv != "" && clean == strings.ToLower(path.Clean(s.localEnv)) {
-		return true
+	if s.localEnv != "" && (clean == strings.ToLower(path.Clean(s.localEnv)) || s.fs.SameFile(rel, s.localEnv)) {
+		return private
 	}
 	root, err := s.fs.List(".")
 	if err != nil {
-		return true
+		return private
 	}
-	var homes []string
 	for _, n := range root {
-		lower := strings.ToLower(n)
-		if strings.HasPrefix(lower, privateNamePrefix) && s.fs.SameFile(rel, n) {
-			return true
-		}
-		if contains(privateHomes, lower) {
-			homes = append(homes, n)
+		if strings.HasPrefix(strings.ToLower(n), privateNamePrefix) && s.fs.SameFile(rel, n) {
+			return private
 		}
 	}
-	if s.localEnv != "" && s.fs.SameFile(rel, s.localEnv) {
-		return true
+	if s.fs.Links(rel) > 1 {
+		return "hard link, the other name cannot be proven harmless"
 	}
-	return s.fs.Links(rel) > 1 && s.linkedInto(rel, homes)
+	return ""
 }
 
-// linkedInto looks for another name of the file below the directories, without following links. It answers yes when it
-// cannot tell: a directory that cannot be listed, or more entries than it looks at.
-func (s *src) linkedInto(rel string, dirs []string) bool {
-	seen := 0
-	for len(dirs) > 0 {
-		cur := dirs[len(dirs)-1]
-		dirs = dirs[:len(dirs)-1]
-		if s.kind(cur) != KindDir {
-			continue
-		}
-		names, err := s.fs.List(cur)
-		if err != nil {
-			return true
-		}
-		for _, n := range names {
-			if seen++; seen > privateSearchLimit {
-				return true
-			}
-			switch p := cur + "/" + n; s.kind(p) {
-			case KindDir:
-				dirs = append(dirs, p)
-			case KindFile:
-				if s.fs.SameFile(rel, p) {
-					return true
-				}
-			}
-		}
+// reportPrivate reports a configured path that names a private file and says whether it did.
+func (s *src) reportPrivate(rel, key string) bool {
+	if s.kind(rel) != KindFile {
+		return false
 	}
-	return false
+	reason := s.privateReason(rel)
+	if reason == "" {
+		return false
+	}
+	s.add(newFinding("input_not_read", reason, key, "v0:aibox.toml", ""))
+	return true
 }

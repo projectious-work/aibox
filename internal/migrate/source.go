@@ -364,8 +364,8 @@ func (s *src) readOptional(rel, key string) (string, bool) {
 		s.add(newFinding("input_not_read", reason, key, "v0:aibox.toml", ""))
 		return "", false
 	}
-	if s.privatePath(rel) {
-		s.add(newFinding("input_not_read", "private file", key, "v0:aibox.toml", ""))
+	if reason := s.privateReason(rel); reason != "" {
+		s.add(newFinding("input_not_read", reason, key, "v0:aibox.toml", ""))
 		return "", false
 	}
 	data, err := s.fs.ReadFile(rel, limitSourceFileBytes)

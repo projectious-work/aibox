@@ -91,12 +91,35 @@ func TestASettingThatNamesAPrivateFileIsNotRead(t *testing.T) {
 	}
 }
 
-// A second name alone does not make a file private.
-func TestAHardLinkedSharedLayerFileIsRead(t *testing.T) {
+// A file with a second name is not read, wherever that name is: it cannot be proven harmless.
+func TestAHardLinkedLayerFileIsNotRead(t *testing.T) {
 	p := planWith(t, "[container.paths]\ndockerfile_local = \"layers\"\n",
-		map[string]string{"shared/layers": "RUN echo " + privateCanary + "\n", ".aibox-home/x": "x\n"}, map[string]string{"layers": "shared/layers"})
-	if !strings.Contains(p.Texts[".devcontainer/Dockerfile"], privateCanary) {
-		t.Errorf("the layer file was not read: %+v", p.Findings)
+		map[string]string{"shared/layers": "RUN echo " + privateCanary + "\n"}, map[string]string{"layers": "shared/layers"})
+	if strings.Contains(p.Texts[".devcontainer/Dockerfile"], privateCanary) {
+		t.Error("the hard-linked file was read")
+	}
+	reason := ""
+	for _, f := range p.Findings {
+		if f.Code == "input_not_read" {
+			reason = f.Message
+		}
+	}
+	if !strings.Contains(reason, "hard link") {
+		t.Errorf("the finding does not give the reason: %q", reason)
+	}
+}
+
+// A configured path that names a private file is reported, also where the migration would read nothing of it.
+func TestAPrivateFileThatASettingNamesIsReported(t *testing.T) {
+	for _, key := range []string{"docker_compose_override", "dockerfile", "devcontainer_json"} {
+		p := planWith(t, "[container.paths]\n"+key+" = \".aibox-local.env\"\n", map[string]string{".aibox-local.env": "A=1\n"}, nil)
+		reported := false
+		for _, f := range p.Findings {
+			reported = reported || f.Code == "input_not_read" && f.Path == "container.paths."+key
+		}
+		if !reported {
+			t.Errorf("%s: %+v", key, p.Findings)
+		}
 	}
 }
 
