@@ -7,10 +7,9 @@ import (
 	"io/fs"
 	"os"
 	"syscall"
-	"unsafe"
-)
 
-const renameNoReplaceFlag = 1 // RENAME_NOREPLACE
+	"golang.org/x/sys/unix"
+)
 
 var errUnsupported = errors.New("operation not supported by this file system")
 
@@ -26,29 +25,18 @@ func (t *osTree) renameNoReplace(oldRel, newRel string) error {
 		return err
 	}
 	defer d.Close()
-	op, err := syscall.BytePtrFromString(oldBase)
-	if err != nil {
-		return err
-	}
-	np, err := syscall.BytePtrFromString(newBase)
-	if err != nil {
-		return err
-	}
-	fd := d.Fd()
-	_, _, e := syscall.Syscall6(syscall.SYS_RENAMEAT2, fd, uintptr(unsafe.Pointer(op)), fd, uintptr(unsafe.Pointer(np)), renameNoReplaceFlag, 0)
-	runtimeKeepAlive(op, np)
-	switch e {
-	case 0:
+	fd := int(d.Fd())
+	err = unix.Renameat2(fd, oldBase, fd, newBase, unix.RENAME_NOREPLACE)
+	switch {
+	case err == nil:
 		return nil
-	case syscall.EEXIST:
+	case errors.Is(err, syscall.EEXIST):
 		return fs.ErrExist
-	case syscall.ENOSYS, syscall.EINVAL, syscall.ENOTSUP:
+	case errors.Is(err, syscall.ENOSYS), errors.Is(err, syscall.EINVAL), errors.Is(err, syscall.ENOTSUP):
 		return errUnsupported
 	}
-	return e
+	return err
 }
-
-func runtimeKeepAlive(_ ...*byte) {}
 
 // probeCreate reports the ways to create a file without replacing one that the file system below dir offers, without
 // changing anything: both calls name files that do not exist.
@@ -59,10 +47,7 @@ func probeCreate(dir string) []string {
 		return nil
 	}
 	defer syscall.Close(fd)
-	a, _ := syscall.BytePtrFromString(".aibox-probe-a")
-	b, _ := syscall.BytePtrFromString(".aibox-probe-b")
-	_, _, e := syscall.Syscall6(syscall.SYS_RENAMEAT2, uintptr(fd), uintptr(unsafe.Pointer(a)), uintptr(fd), uintptr(unsafe.Pointer(b)), renameNoReplaceFlag, 0)
-	if e == syscall.ENOENT {
+	if err := unix.Renameat2(fd, ".aibox-probe-a", fd, ".aibox-probe-b", unix.RENAME_NOREPLACE); errors.Is(err, syscall.ENOENT) {
 		caps = append(caps, "rename_noreplace")
 	}
 	if err := syscall.Link(dir+"/.aibox-probe-a", dir+"/.aibox-probe-b"); err == syscall.ENOENT {

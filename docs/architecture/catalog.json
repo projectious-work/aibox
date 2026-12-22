@@ -581,9 +581,10 @@
     },
     {
       "module": "golang.org/x/sys",
-      "purpose": "Terminal modes and signals of the sidebar pane process",
+      "purpose": "Terminal modes and signals of the sidebar pane process; renameat2 with RENAME_NOREPLACE of the migration",
       "usedBy": [
-        "cmd/aibox-sidebar"
+        "cmd/aibox-sidebar",
+        "internal/migrate"
       ],
       "source": "harness-sidebar@v2"
     },
