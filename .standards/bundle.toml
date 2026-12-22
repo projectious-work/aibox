@@ -96,6 +96,11 @@ description = "Working with agents: what to delegate, verification-heavy work, o
 files = ["agent-use.md"]
 
 [[skill]]
+name = "s-model-routing"
+description = "Which AI model does which task type. Use when creating or refreshing models.toml, researching model prices and benchmark scores, or drawing docs/models/. Not for declaring models in standards.toml (s-agent-building) or delegating work (s-agent-use)."
+files = ["model-routing.md"]
+
+[[skill]]
 name = "s-ui-design"
 description = "User-interface design for GUIs, TUIs, CLI output, and sites: tokens, states, appearances, layout, motion, icons, charts, WCAG 2.2 AA, prohibited patterns, evidence. Not for writing DESIGN.md (s-design-system)."
 files = ["user-interface-design.md"]

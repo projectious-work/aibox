@@ -16,7 +16,7 @@ Ports in the core, adapters at the edge, dependencies inward and explicit
 Principle*. Level in `standards.toml`; `advanced`: read `modules.toml` first,
 use only public APIs. Never swallow errors; fix root causes. Explicit state
 machines, bounded queues; optimize only against measurements. Comments say
-why; public elements documented; flags registered; ADRs in `docs/adrs/`.
+why; public elements documented; flags registered, release flags off; ADRs in `docs/adrs/`.
 
 Full standard: `.standards/software-architecture-and-code-design.md`. Sections:
 

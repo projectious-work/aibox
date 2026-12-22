@@ -36,8 +36,9 @@ and how long loops may continue.
   Cost-efficient models take bounded search, inventories, mechanical edits,
   fixtures, formatting, and routine checks. Deeper reasoning takes
   architecture, security, migrations, ambiguous failures, synthesis, and
-  conformance review. Within a class, pick the cheapest model the repository
-  declares (`ABL-015`).
+  conformance review. Where `models.toml` has a route for the task type, take
+  its model and level ([model routing](model-routing.md)). Otherwise, pick the
+  cheapest model of the class that the repository declares (`ABL-015`).
 - **BUD-016** Reasoning effort stays at the default. Raise it only for a task
   of the deeper class or after a failure that shallow reasoning caused; a
   vague brief is fixed by a better brief, not by more effort.
@@ -55,7 +56,9 @@ and how long loops may continue.
 - **BUD-019** Agents that write at the same time own disjoint files or work
   in isolated worktrees; the primary agent integrates and runs the checks.
 - **BUD-020** Each delegated batch records the agents started, their model
-  classes, review rounds, and the usage the harness reports. Recurring waste
+  classes, review rounds, and the usage the harness reports. Where a
+  repository has a `models.toml`, the results also go there
+  ([model routing](model-routing.md#evidence)). Recurring waste
   becomes an improvement item and, where possible, a check (`ABL-025`).
 
 ## Review and verification loops
@@ -97,8 +100,8 @@ and how long loops may continue.
 ## Agent briefing
 
 > At most 3 sub-agents at once, in waves; keep core work yourself. Cheapest
-> model that does the task reliably, default effort; small or known work
-> yourself, follow-ups to the agent holding the context. Narrow, self-sufficient
+> model that does the task reliably (`models.toml`, if present), default
+> effort; small or known work yourself, follow-ups to the agent holding the context. Narrow, self-sufficient
 > briefs. Review gates get at most 2 rounds (`agents.review_rounds`), failed
 > verifications 1 rerun, infrastructure failures one evidenced report to the
 > owner. Push batches, not findings. Never poll.
