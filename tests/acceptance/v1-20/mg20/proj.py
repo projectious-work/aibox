@@ -5,6 +5,7 @@ endpoint of the test seam and every path are unique per sandbox, so parallel run
 from __future__ import annotations
 
 import json
+import re
 import os
 import secrets
 import shutil
@@ -131,6 +132,8 @@ class Box:
         self.endpoint = "sha256:" + secrets.token_hex(32)
         self.rid = "mg20-%s-%s" % (t.jid.lower(), secrets.token_hex(4))
         self._n = 0
+        self.last_op = None
+        self.mutations: dict = {}  # request id -> (operation, outcome, error code) of every apply and rollback
         self.last = None
         self.planid = None
         self.digest = None
@@ -229,6 +232,9 @@ class Box:
         res = run(argv, self.env(mg, seams), cwd=self.base, timeout=timeout)
         out = Out(res)
         self.last = out
+        self.last_op = op
+        if op in ("apply", "rollback"):
+            self.mutations[argv[argv.index("--request-id") + 1]] = (op, None if out.crashed else out.outcome, out.code)
         return out
 
     def preview(self, mg: bool = None, seams: dict = None, request: str = None, decisions: bool = True) -> Out:
@@ -253,6 +259,7 @@ class Box:
         """An arbitrary command line (usage errors): `aibox <argv...>` with the sandbox environment."""
         res = run([self.binary(mg)] + list(argv), self.env(mg, seams), cwd=self.base, timeout=timeout)
         self.last = Out(res)
+        self.last_op = None
         return self.last
 
     def apply_ok(self, **kw) -> Out:
@@ -290,6 +297,38 @@ class Box:
 
     def everything(self) -> dict:
         return {"project": self.project_tree(), "state": self.state_tree(), "home": self.home_tree()}
+
+    def _bookkeeping(self, rel: str, desc: str) -> bool:
+        """True for a new entry of the state directory that operation-core@v1 makes for an apply or a rollback (AM-21): the private
+        directories, an empty lock file, and the operation record of exactly a request of this box whose state is its outcome."""
+        if rel in ("aibox", "aibox/locks", "aibox/operations"):
+            return desc == "dir 700"
+        if re.fullmatch(r"aibox/locks/[0-9a-f]{64}\.lock", rel):
+            return desc == "file 600 " + M.sha256_hex(b"")
+        m = re.fullmatch(r"aibox/operations/([^/]+)\.json", rel)
+        if not m or m[1] not in self.mutations or not desc.startswith("file 600 "):
+            return False
+        op, outcome, code = self.mutations[m[1]]
+        if code in ("busy", "dependency_missing"):  # ends before the lock: no record
+            return False
+        try:
+            rec = json.loads((self.state_root / rel).read_text())
+        except (OSError, ValueError):
+            return False
+        return (rec.get("operationId") == m[1] and rec.get("operation") == "migrate_" + op
+                and (outcome is None or rec.get("state") == outcome))
+
+    def changes(self, before: dict) -> dict:
+        """{part: differences} since the snapshot of everything(). After an apply or a rollback the bookkeeping of operation-core@v1
+        (MG-082 lock, MG-113 record) is no change where it is new and well formed; after a preview nothing is excused (MG-003)."""
+        now = self.everything()
+        if self.last_op in ("apply", "rollback"):
+            early = self.last.code in ("busy", "dependency_missing")
+            now["state"] = {k: v for k, v in now["state"].items() if k in before["state"] or (early and v.startswith("file ")) or not self._bookkeeping(k, v)}
+        return {part: d for part in now if (d := M.diff_trees(before[part], now[part]))}
+
+    def unchanged(self, before: dict) -> bool:
+        return not self.changes(before)
 
     def shim_calls(self) -> list:
         try:

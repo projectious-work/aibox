@@ -91,12 +91,12 @@ def preview_matches_case(t, cid: str, out: Out, reqs=()) -> bool:
 
 
 def tree_unchanged(t, box: Box, before: dict, label: str, reqs, state_too: bool = True) -> bool:
-    now = box.everything()
+    diff = box.changes(before)
     ok = True
     for part in (("project", "project"), ("state", "state"), ("home", "home")):
         if part[0] == "state" and not state_too:
             continue
-        d = M.diff_trees(before[part[0]], now[part[0]])
+        d = diff.get(part[0], [])
         ok &= t.check(not d, "%s: the %s tree is unchanged" % (label, part[1]), reqs=reqs, actual=d)
     return bool(ok)
 

@@ -55,7 +55,11 @@ def parse(argv):
     if flags.get("--format", "json") not in ("human", "json", "yaml"):
         usage("--format must be human, json or yaml")
     if op in ("apply", "rollback") and flags.get("--yes") and not ("--plan-id" in flags and "--digest" in flags):
-        usage("--yes requires --plan-id and --digest")
+        if flags.get("--format") == "json":  # AM-22
+            print(json.dumps({"schemaVersion": "aibox.operation-result/v1", "operation": "invalid_request", "requestId": flags.get("--request-id", "req-1"),
+                              "actors": {"initiator": "cli", "executor": "aibox"}, "outcome": "failed", "changedResources": [], "warnings": [], "evidence": [],
+                              "error": {"code": "invalid_input", "category": "invalid_input", "message": "--yes requires --plan-id and --digest", "retryable": False, "nextAction": "edit_configuration"}}))
+        usage("--yes requires --plan-id and --digest (reason=usage_error)")
     return op, flags
 
 
@@ -88,7 +92,35 @@ def facts_of(env):
     return f
 
 
+def bookkeeping_fault(faults, op, doc, state, request):
+    """Entries in the state directory that look like the bookkeeping of operation-core@v1 but are not (AM-21)."""
+    def put(rel, data):
+        p = state / rel
+        for d in (state, p.parent):
+            d.mkdir(mode=0o700, parents=True, exist_ok=True)
+        p.write_text(data)
+        p.chmod(0o600)
+
+    def record(name, outcome):
+        put("operations/%s.json" % name, json.dumps({"operationId": name, "operation": "migrate_" + op, "state": outcome}))
+    if "preview_locks" in faults and op == "preview":
+        put("locks/" + "a" * 64 + ".lock", "")
+    if op == "preview" or doc["outcome"] == "succeeded":
+        return
+    if "state_stray" in faults:
+        put("stray", "")
+    if "lock_with_content" in faults:
+        put("locks/" + "a" * 64 + ".lock", "x")
+    if "record_wrong_state" in faults:
+        record(request, "succeeded")
+    if "record_foreign_id" in faults:
+        record("someone-else", doc["outcome"])
+    if "record_before_engine" in faults and doc.get("error", {}).get("code") == "dependency_missing":
+        record(request, doc["outcome"])
+
+
 def emit(env_doc, state_root):
+    env_doc["actors"]["executor"] = "aibox"  # AM-23
     text = json.dumps(env_doc, indent=2)
     text = text.replace("/STATE", str(state_root))
     sys.stdout.write(text + "\n")
@@ -146,6 +178,7 @@ def main():
                 doc["data"]["planId"] = "mg-" + d[7:27]
             if "preview_writes" in faults:
                 (root / ".aibox-preview-leak").write_text("x\n")
+            bookkeeping_fault(faults, op, doc, state, request)
             if "preview_child" in faults:
                 subprocess.run(["docker", "version"], check=False)
             sys.exit(emit(doc, state_root) if "exit_zero_on_refusal" not in faults or doc["outcome"] != "refused" else (emit(doc, state_root) and 0))
@@ -172,6 +205,7 @@ def main():
             doc, run = RUN.rollback_op(root, state, planid, digest, project_root=str(root), case=case, crash_after=crash, torn=torn, io_error=io_error, request=request)
             post_rollback(faults, doc, root, state, planid)
         doc["requestId"] = request
+        bookkeeping_fault(faults, op, doc, state, request)
         code = emit(doc, state_root)
         if "wrong_exit_class" in faults and code == 6:
             code = 1

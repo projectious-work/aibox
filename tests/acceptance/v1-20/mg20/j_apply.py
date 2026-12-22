@@ -322,7 +322,7 @@ def j25_io(t):
     box.apply()
     snap = box.everything()
     ap = box.apply()
-    t.check(ap.outcome == "no_change" and box.everything() == snap, "a repeat of a project with private outputs gives no_change and changes nothing", reqs="MG-089", result=ap)
+    t.check(ap.outcome == "no_change" and box.unchanged(snap), "a repeat of a project with private outputs gives no_change and changes nothing", reqs="MG-089", result=ap)
     t.eq(len([d for d in box.migrations.iterdir()]), 1, "one migration only", reqs="MG-089")
     t.check(M.files_of(box.plan_dir() / "private").keys() and len(M.files_of(box.plan_dir() / "private")) == 2, "two private outputs", reqs="MG-089")
 
@@ -343,7 +343,7 @@ def j26(t):
             after = box.project_tree()
             snap = box.everything()
             rp = box.apply()
-            t.check(rp.outcome == "no_change" and rp.exit == 0 and box.everything() == snap, "the same digest again is no_change and changes nothing", reqs=["MG-089", "MG-103"], result=rp)
+            t.check(rp.outcome == "no_change" and rp.exit == 0 and box.unchanged(snap), "the same digest again is no_change and changes nothing", reqs=["MG-089", "MG-103"], result=rp)
             rb = box.rollback()
             t.check(rb.outcome == "succeeded" and M.files_tree(box.project) == origf, "rollback gives the original tree (directories that the migration made may stay)", reqs=["MG-100", "MG-105"], result=rb)
             t.check(any(re.fullmatch(r"rolled-back rolled-back/\d{4}-\d{2}-\d{2}T\d{6}Z", e) for e in rb.evidence) and (box.plan_dir() / "rolled-back").is_dir(), "the result names rolled-back/<time>/", reqs="MG-100", actual=rb.evidence)
@@ -398,10 +398,10 @@ def j27(t):
         with t.case(label):
             o = box.rollback(**kw)
             t.eq([o.outcome, o.code, o.exit], want, "rollback with %s" % label, reqs="MG-103", result=o)
-            t.check(box.everything() == snap, "nothing changes", reqs="MG-103")
+            t.check(box.unchanged(snap), "nothing changes", reqs="MG-103")
     other = case_box(t, "c01-minimal", "other-root")
     o = box.rollback(project=other.project)
-    t.check(o.outcome == "failed" and o.code == "plan_not_found" and box.everything() == snap, "a wrong project root is plan_not_found and changes nothing", reqs="MG-103", result=o)
+    t.check(o.outcome == "failed" and o.code == "plan_not_found" and box.unchanged(snap), "a wrong project root is plan_not_found and changes nothing", reqs="MG-103", result=o)
     bk = sorted(p for p in (box.plan_dir() / "backup").rglob("*") if p.is_file())
     if bk:
         data = bk[0].read_bytes()
@@ -409,7 +409,7 @@ def j27(t):
         snap = box.everything()
         o = box.rollback()
         t.eq([o.outcome, o.code, o.exit], ["refused", "recovery_required", 6], "a truncated backup is refused with recovery_required", reqs="MG-104", result=o)
-        t.check(box.everything() == snap, "nothing changes", reqs="MG-104")
+        t.check(box.unchanged(snap), "nothing changes", reqs="MG-104")
     else:
         t.check(False, "c01 has a backup to damage", reqs="MG-104")
     # the rollback crashes at every effect
@@ -493,7 +493,7 @@ def j28(t):
     snap = box.everything()
     ap = box.apply(seams={"AIBOX_TEST_LOCK_HELD": 1})
     t.eq([ap.outcome, ap.code, ap.exit], ["refused", "busy", 5], "a held lock gives busy for apply", reqs="MG-082", result=ap)
-    t.check(box.everything() == snap, "nothing changes", reqs="MG-082")
+    t.check(box.unchanged(snap), "nothing changes", reqs="MG-082")
     box.apply()
     rb = box.rollback(seams={"AIBOX_TEST_LOCK_HELD": 1})
     t.check(rb.outcome == "refused" and rb.code == "busy", "a held lock gives busy for rollback", reqs=["MG-082", "MG-105"], result=rb)
@@ -512,7 +512,7 @@ def j28(t):
     box, pv = prepared(t, "c01-minimal", "engine")
     snap = box.everything()
     ap = box.apply(seams={"AIBOX_TEST_ENDPOINT": ""})
-    t.check(ap.outcome == "failed" and ap.code == "dependency_missing" and ap.exit == 4 and box.everything() == snap and not box.migrations.exists(), "without a reachable engine apply ends with dependency_missing (exit 4) before any effect and writes no state", reqs="MG-082", result=ap)
+    t.check(ap.outcome == "failed" and ap.code == "dependency_missing" and ap.exit == 4 and box.unchanged(snap) and not box.migrations.exists(), "without a reachable engine apply ends with dependency_missing (exit 4) before any effect and writes no state", reqs="MG-082", result=ap)
     t.check(pv.outcome == "succeeded", "a preview works without an engine", reqs="MG-082")
     box.apply()
     snap = box.project_tree()

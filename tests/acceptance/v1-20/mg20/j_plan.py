@@ -27,6 +27,7 @@ def golden_envelope(t, out, box, golden_rel: str, reqs) -> bool:
         txt = json.dumps(want).replace(d_want, str(d_got)).replace(p_want, str(p_got))
         want = json.loads(txt)
     want["requestId"] = got.get("requestId")
+    want["actors"]["executor"] = "aibox"  # AM-23: the three goldens hold `operator`
     ok = t.check(jschema.equal(got, want), "the envelope equals the golden %s (paths, digest and request id substituted)" % golden_rel, reqs=reqs,
                  expected=want if len(json.dumps(want)) < 3000 else "see golden", actual=got if len(json.dumps(got)) < 3000 else "see output", result=out)
     return ok
@@ -157,7 +158,10 @@ def j03(t):
     bad = box2.apply(digest="sha256:" + "1" * 64)
     t.eq([bad.outcome, bad.code, bad.exit], ["refused", "input_changed", 2], "apply with a wrong digest is input_changed", reqs="MG-080", result=bad)
     nop = box2.call("apply", ["--yes"], mg=True)
-    t.eq([nop.exit, nop.res.out.strip() == ""], [2, True], "--yes without --plan-id and --digest is a usage error, exit 2, nothing on stdout", reqs="MG-081", result=nop)
+    t.eq([nop.exit, nop.outcome, nop.code, (nop.env or {}).get("operation"), "reason=usage_error" in nop.res.err], [2, "failed", "invalid_input", "invalid_request", True],
+         "--yes without --plan-id and --digest is a usage error, exit 2, with the invalid_request envelope of --format json (AM-22)", reqs="MG-081", result=nop)
+    plain = box2.raw(["migrate", "apply", "--yes"], mg=True)
+    t.eq([plain.exit, plain.res.out.strip() == ""], [2, True], "the same without --format is a usage error, exit 2, nothing on stdout (grammar g40)", reqs="MG-081", result=plain)
 
 
 @journey("J-MG-04", ["MG-045", "MG-056"], "A harness-only project with a host-only harness; install and profile")

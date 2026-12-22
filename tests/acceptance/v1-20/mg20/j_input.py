@@ -133,7 +133,7 @@ def j16(t):
             pv = box.preview()
             t.check("destination_unsafe" in pv.blockers and pv.outcome == "refused", "a link on an output path or its parent is destination_unsafe", reqs=["MG-024", "MG-130"], result=pv)
             ap = box.apply()
-            t.check(ap.outcome == "refused" and M.tree(outside) == before and box.everything() == snap, "nothing is written through the link", reqs=["MG-024", "MG-130"], result=ap)
+            t.check(ap.outcome == "refused" and M.tree(outside) == before and box.unchanged(snap), "nothing is written through the link", reqs=["MG-024", "MG-130"], result=ap)
     # migrated in place; the CLI has no other destination (g28, g38, g39)
     box = case_box(t, "c01-minimal", "cli")
     snap = box.everything()
@@ -223,7 +223,7 @@ def j18(t):
                    "AIBOX_TEST_LOCK_HELD": "1", "AIBOX_TEST_TORN": "1", "AIBOX_TEST_STATE_ROOT": str(box.base / "elsewhere")}[var]
             o = box.call("preview", [], mg=False, seams={var: val})
             t.check(o.exit not in (0, None) and o.outcome != "succeeded", "the aibox without the tag mgtest refuses %s" % var, reqs="MG-141", result=o)
-            t.check(box.everything() == snap, "a refused seam changes nothing", reqs="MG-141")
+            t.check(box.unchanged(snap), "a refused seam changes nothing", reqs="MG-141")
     # the same facts as real files, without a seam
     box = case_box(t, "c01-minimal", "real-kinds")
     os.remove(box.project / "aibox.lock")

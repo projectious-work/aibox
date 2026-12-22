@@ -16,7 +16,8 @@ FAULTS = {
     "starts_child": "J-MG-01", "repeat_not_noop": "J-MG-26", "state_perms": "J-MG-25-IO", "journal_bad_crc": "J-MG-25",
     "wrong_exit_class": "J-MG-14", "exit_zero_on_refusal": "J-MG-14", "seams_untagged": "J-MG-18", "lock_ignored": "J-MG-28",
     "engine_not_checked": "J-MG-28", "rollback_drops_kept": "J-MG-27", "rollback_deletes_user_file": "J-MG-27", "tmp_left": "J-MG-25",
-    "overwrite_edit": "J-MG-25-EDITS",
+    "overwrite_edit": "J-MG-25-EDITS", "state_stray": "J-MG-03", "lock_with_content": "J-MG-03", "record_wrong_state": "J-MG-03",
+    "record_foreign_id": "J-MG-03", "record_before_engine": "J-MG-28", "preview_locks": "J-MG-01",
 }
 
 
