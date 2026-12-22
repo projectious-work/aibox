@@ -118,7 +118,8 @@ func (s *OperationRecordStore) Read(id string) (OperationRecord, error) {
 	if !recordIDPattern.MatchString(id) {
 		return OperationRecord{}, errors.New("invalid operation ID")
 	}
-	file, err := s.root.Open(id + ".json")
+	// O_NONBLOCK: a FIFO named like a record must be refused, not waited for.
+	file, err := s.root.OpenFile(id+".json", os.O_RDONLY|syscall.O_NONBLOCK, 0)
 	if err != nil {
 		return OperationRecord{}, fmt.Errorf("open record: %w", err)
 	}
@@ -153,16 +154,25 @@ func (s *OperationRecordStore) Read(id string) (OperationRecord, error) {
 // then operation ID. A file that is not a valid record is skipped: a damaged
 // record must not stop a later operation, and it is never trusted.
 func (s *OperationRecordStore) List() ([]OperationRecord, error) {
+	records, _, err := s.ListDamaged()
+	return records, err
+}
+
+// ListDamaged is List that also counts the files named like a record that
+// could not be read as one: a reader that must say what it did not see
+// (doctor) cannot ignore them.
+func (s *OperationRecordStore) ListDamaged() ([]OperationRecord, int, error) {
 	directory, err := s.root.Open(".")
 	if err != nil {
-		return nil, fmt.Errorf("open record store: %w", err)
+		return nil, 0, fmt.Errorf("open record store: %w", err)
 	}
 	defer directory.Close()
 	entries, err := directory.ReadDir(-1)
 	if err != nil {
-		return nil, fmt.Errorf("list record store: %w", err)
+		return nil, 0, fmt.Errorf("list record store: %w", err)
 	}
 	var records []OperationRecord
+	damaged := 0
 	for _, entry := range entries {
 		name := entry.Name()
 		if entry.IsDir() || !strings.HasSuffix(name, ".json") {
@@ -170,6 +180,7 @@ func (s *OperationRecordStore) List() ([]OperationRecord, error) {
 		}
 		record, err := s.Read(strings.TrimSuffix(name, ".json"))
 		if err != nil {
+			damaged++
 			continue
 		}
 		records = append(records, record)
@@ -180,7 +191,7 @@ func (s *OperationRecordStore) List() ([]OperationRecord, error) {
 		}
 		return records[i].OperationID < records[j].OperationID
 	})
-	return records, nil
+	return records, damaged, nil
 }
 
 // Delete removes the file of one record by exact operation ID. Only the

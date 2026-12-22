@@ -1,0 +1,384 @@
+{
+  "spec": "harness-sidebar@v2",
+  "commit": "75174c31ad8ecb6c6f00025594fd61623013557a",
+  "started": "2026-12-20T20:09:11Z",
+  "partial": false,
+  "journeys": [
+    {
+      "covers": [
+        "SB-001",
+        "SB-006",
+        "SB-027",
+        "SB-037",
+        "SB-079",
+        "SB-090",
+        "SB-095",
+        "SB-110",
+        "SB-113",
+        "SB-114",
+        "SB-120",
+        "SB-121"
+      ],
+      "outcome": "passed",
+      "checksPassed": 80,
+      "checksFailed": 0,
+      "durationSeconds": 310.481,
+      "journey": "J-SB-01"
+    },
+    {
+      "covers": [
+        "SB-020",
+        "SB-021",
+        "SB-022",
+        "SB-023",
+        "SB-024",
+        "SB-025",
+        "SB-026"
+      ],
+      "outcome": "passed",
+      "checksPassed": 88,
+      "checksFailed": 0,
+      "durationSeconds": 1.418,
+      "journey": "J-SB-02"
+    },
+    {
+      "covers": [
+        "SB-030",
+        "SB-031",
+        "SB-032",
+        "SB-033",
+        "SB-035",
+        "SB-036",
+        "SB-037",
+        "SB-038",
+        "SB-077"
+      ],
+      "outcome": "passed",
+      "checksPassed": 147,
+      "checksFailed": 0,
+      "durationSeconds": 1.04,
+      "journey": "J-SB-03"
+    },
+    {
+      "covers": [
+        "SB-032",
+        "SB-040",
+        "SB-041",
+        "SB-042",
+        "SB-043",
+        "SB-044",
+        "SB-045",
+        "SB-046",
+        "SB-047",
+        "SB-048",
+        "SB-049",
+        "SB-095",
+        "SB-116",
+        "SB-124"
+      ],
+      "outcome": "passed",
+      "checksPassed": 438,
+      "checksFailed": 0,
+      "durationSeconds": 63.454,
+      "journey": "J-SB-04"
+    },
+    {
+      "covers": [
+        "SB-008",
+        "SB-029",
+        "SB-056",
+        "SB-060",
+        "SB-061",
+        "SB-062",
+        "SB-063",
+        "SB-124"
+      ],
+      "outcome": "passed",
+      "checksPassed": 237,
+      "checksFailed": 0,
+      "durationSeconds": 3.391,
+      "journey": "J-SB-05"
+    },
+    {
+      "covers": [
+        "SB-004",
+        "SB-007",
+        "SB-021",
+        "SB-026",
+        "SB-027",
+        "SB-028",
+        "SB-029",
+        "SB-034",
+        "SB-052",
+        "SB-075",
+        "SB-076",
+        "SB-077",
+        "SB-090",
+        "SB-124"
+      ],
+      "outcome": "passed",
+      "checksPassed": 161,
+      "checksFailed": 0,
+      "durationSeconds": 3.444,
+      "journey": "J-SB-06"
+    },
+    {
+      "covers": [
+        "SB-028",
+        "SB-033",
+        "SB-034",
+        "SB-036",
+        "SB-050",
+        "SB-052",
+        "SB-080",
+        "SB-081",
+        "SB-082",
+        "SB-083",
+        "SB-084"
+      ],
+      "outcome": "passed",
+      "checksPassed": 307,
+      "checksFailed": 0,
+      "durationSeconds": 15.216,
+      "journey": "J-SB-07"
+    },
+    {
+      "covers": [
+        "SB-001",
+        "SB-003",
+        "SB-004",
+        "SB-005",
+        "SB-006",
+        "SB-007",
+        "SB-038",
+        "SB-106",
+        "SB-111"
+      ],
+      "outcome": "passed",
+      "checksPassed": 108,
+      "checksFailed": 0,
+      "durationSeconds": 1.847,
+      "journey": "J-SB-08"
+    },
+    {
+      "covers": [
+        "SB-002",
+        "SB-009",
+        "SB-010",
+        "SB-024",
+        "SB-032",
+        "SB-042",
+        "SB-044",
+        "SB-111",
+        "SB-116"
+      ],
+      "outcome": "passed",
+      "checksPassed": 2812,
+      "checksFailed": 0,
+      "durationSeconds": 2.667,
+      "journey": "J-SB-09"
+    },
+    {
+      "covers": [
+        "SB-054",
+        "SB-055",
+        "SB-122"
+      ],
+      "outcome": "passed",
+      "checksPassed": 29,
+      "checksFailed": 0,
+      "durationSeconds": 0.575,
+      "journey": "J-SB-10"
+    },
+    {
+      "covers": [
+        "SB-027",
+        "SB-030",
+        "SB-048",
+        "SB-049",
+        "SB-063",
+        "SB-085",
+        "SB-091",
+        "SB-100",
+        "SB-101",
+        "SB-102",
+        "SB-121"
+      ],
+      "outcome": "passed",
+      "checksPassed": 104,
+      "checksFailed": 0,
+      "durationSeconds": 4.579,
+      "journey": "J-SB-11"
+    },
+    {
+      "covers": [
+        "SB-008",
+        "SB-050",
+        "SB-051",
+        "SB-055",
+        "SB-056",
+        "SB-057",
+        "SB-058",
+        "SB-078",
+        "SB-110",
+        "SB-123"
+      ],
+      "outcome": "passed",
+      "checksPassed": 153,
+      "checksFailed": 0,
+      "durationSeconds": 63.453,
+      "journey": "J-SB-12"
+    },
+    {
+      "covers": [
+        "SB-020",
+        "SB-021",
+        "SB-022",
+        "SB-023",
+        "SB-052"
+      ],
+      "outcome": "passed",
+      "checksPassed": 73,
+      "checksFailed": 0,
+      "durationSeconds": 20.927,
+      "journey": "J-SB-13"
+    },
+    {
+      "covers": [
+        "SB-040",
+        "SB-058",
+        "SB-066",
+        "SB-067",
+        "SB-068",
+        "SB-069",
+        "SB-070"
+      ],
+      "outcome": "passed",
+      "checksPassed": 25,
+      "checksFailed": 0,
+      "durationSeconds": 57.112,
+      "journey": "J-SB-14"
+    },
+    {
+      "covers": [
+        "SB-056",
+        "SB-059",
+        "SB-084"
+      ],
+      "outcome": "passed",
+      "checksPassed": 53,
+      "checksFailed": 0,
+      "durationSeconds": 7.075,
+      "journey": "J-SB-15"
+    },
+    {
+      "covers": [
+        "SB-001",
+        "SB-002",
+        "SB-010",
+        "SB-051",
+        "SB-053",
+        "SB-054",
+        "SB-055",
+        "SB-076",
+        "SB-078",
+        "SB-079",
+        "SB-082",
+        "SB-085",
+        "SB-122"
+      ],
+      "outcome": "passed",
+      "checksPassed": 75,
+      "checksFailed": 0,
+      "durationSeconds": 11.53,
+      "journey": "J-SB-16"
+    },
+    {
+      "covers": [
+        "SB-034",
+        "SB-043",
+        "SB-045",
+        "SB-047"
+      ],
+      "outcome": "passed",
+      "checksPassed": 18,
+      "checksFailed": 0,
+      "durationSeconds": 0.308,
+      "journey": "J-SB-17"
+    },
+    {
+      "journey": "J-SB-18",
+      "outcome": "not_run",
+      "reason": "host journey (scripts/verify-v1-17-host.py)"
+    },
+    {
+      "journey": "J-SB-19",
+      "outcome": "not_run",
+      "reason": "host journey (scripts/verify-v1-17-host.py)"
+    },
+    {
+      "journey": "J-SB-20",
+      "outcome": "not_run",
+      "reason": "host journey (scripts/verify-v1-17-host.py)"
+    }
+  ],
+  "products": {
+    "sidebar": {
+      "name": "aibox-sidebar",
+      "sha256": "5d22c2b1515067ed20fe082dedacfe005049013b8724914f234479874d529f6b"
+    },
+    "sidebar_release": {
+      "name": "aibox-sidebar.native",
+      "sha256": "f6b09c9d93515df2d2f3ec79738dcdce11c78993d5224c7368a8c99d0f8ca46d"
+    },
+    "aibox": {
+      "name": "aibox",
+      "sha256": "a10c404bba7990af1bdf7b36104a985207b0a3952eb320cfbdb90897c4f1ac92"
+    },
+    "aibox_tmux": {
+      "name": "aibox-tmux",
+      "sha256": "c33ab4a909de89be731d23945a400296f2fe825377acbff876b4e20f0ac36d40"
+    },
+    "aibox_agent_signal": {
+      "name": "aibox-agent-signal",
+      "sha256": "7aa1527b5a67c5df5745a011b1f17f92b3ca01413d388826e05dcdf62b201ce1"
+    },
+    "aibox_status": {
+      "name": "aibox-status",
+      "sha256": "64f0fb0a25af3e35ec653d3b45077bd79369bf13d06f8b8daf554e71ab8dc241"
+    }
+  },
+  "tmux": "tmux 3.5a",
+  "counts": {
+    "passed": 17,
+    "failed": 0,
+    "not_run": 3,
+    "total": 20
+  },
+  "passed": [
+    "J-SB-01",
+    "J-SB-02",
+    "J-SB-03",
+    "J-SB-04",
+    "J-SB-05",
+    "J-SB-06",
+    "J-SB-07",
+    "J-SB-08",
+    "J-SB-09",
+    "J-SB-10",
+    "J-SB-11",
+    "J-SB-12",
+    "J-SB-13",
+    "J-SB-14",
+    "J-SB-15",
+    "J-SB-16",
+    "J-SB-17"
+  ],
+  "failed": [],
+  "not_run": [
+    "J-SB-18",
+    "J-SB-19",
+    "J-SB-20"
+  ],
+  "finished": "2026-12-20T20:15:19Z"
+}

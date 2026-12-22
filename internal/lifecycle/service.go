@@ -9,6 +9,7 @@ import (
 	"time"
 
 	"github.com/projectious-work/aibox/internal/contract"
+	"github.com/projectious-work/aibox/internal/doctor"
 	"github.com/projectious-work/aibox/internal/logging"
 	"github.com/projectious-work/aibox/internal/operation"
 	"github.com/projectious-work/aibox/internal/process"
@@ -54,6 +55,14 @@ type Config struct {
 	// Environ and Home feed ChildEnvironment (environment.child).
 	Environ []string
 	Home    string
+	// Registry reads the registry for feature.lock-current; nil is an unreachable registry.
+	Registry func(ctx context.Context, refs []string, lock map[string]string) map[string]string
+	// Clock is the clock of observedAt; nil is time.Now.
+	Clock func() time.Time
+	// ProbeTimeout bounds each probe of check_environment (limits.probeTimeoutSeconds); zero is 5 seconds.
+	ProbeTimeout time.Duration
+	// RecordsUnreadable is true where the record store exists and could not be opened (check_environment).
+	RecordsUnreadable bool
 	// Runner defaults to ProcessRunner. Resolve defaults to
 	// process.ResolveExecutable. Now defaults to time.Now. They exist for tests.
 	Runner  Runner
@@ -132,6 +141,12 @@ type Request struct {
 	HomeVolume            string
 	// EffectiveConfig is accepted by inspect_environment and changes nothing.
 	EffectiveConfig bool
+	// Checks, Online and DoctorSettings are the members of check_environment:
+	// the explicit selection, the registry reads of feature.lock-current and
+	// the effective configuration resolved by the adapter (doctor@v3).
+	Checks         []string
+	Online         bool
+	DoctorSettings doctor.Settings
 	// OperationID is the target of inspect_operation.
 	OperationID string
 
@@ -246,6 +261,8 @@ func (f *flow) run() *contract.Result {
 		return f.inspectOperation()
 	case contract.InspectEnvironment:
 		return f.inspectEnvironment()
+	case contract.CheckEnvironment:
+		return f.checkEnvironment()
 	case contract.ReadLogs:
 		return f.readLogs()
 	default:
@@ -273,7 +290,7 @@ func (f *flow) parse() *contract.Result {
 	if req.Operation == contract.ReadLogs {
 		return f.parseReadLogs()
 	}
-	if !isMutating(req.Operation) && req.Operation != contract.InspectEnvironment && req.Operation != contract.InspectOperation {
+	if !isMutating(req.Operation) && req.Operation != contract.InspectEnvironment && req.Operation != contract.InspectOperation && req.Operation != contract.CheckEnvironment {
 		f.op = contract.InvalidRequest
 		return f.fail(CodeInvalidInput, contract.Failed, "The request could not be parsed.")
 	}
@@ -320,6 +337,11 @@ func (f *flow) parse() *contract.Result {
 	}
 	if req.Operation == contract.InspectOperation && !requestIDPattern.MatchString(req.OperationID) {
 		return bad("the operation ID is not valid.")
+	}
+	if req.Operation == contract.CheckEnvironment {
+		if err := doctor.ValidateChecks(doctor.ContextOperator, req.Checks); err != nil {
+			return bad("The check selection is not valid: it names a check that does not run in this context, repeats a check or has more than 64 entries.")
+		}
 	}
 	return nil
 }

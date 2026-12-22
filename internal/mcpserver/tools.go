@@ -115,6 +115,16 @@ var refreshProps = map[string]string{
 	"operationId":         memberSchemas["operationId"],
 }
 
+// checkProps are the members of check_workspace (doctor@v3 request).
+var checkProps = map[string]string{
+	"requestId":           memberSchemas["requestId"],
+	"projectRoot":         memberSchemas["projectRoot"],
+	"configPath":          memberSchemas["configPath"],
+	"expectedInputDigest": memberSchemas["expectedInputDigest"],
+	"checks":              memberSchemas["checks"],
+	"offline":             memberSchemas["offline"],
+}
+
 func logProps(source string, operator bool) map[string]string {
 	p := map[string]string{
 		"requestId":           memberSchemas["requestId"],
@@ -147,6 +157,8 @@ func (s *Server) toolsFor(contextName string) ([]*toolDef, error) {
 	switch contextName {
 	case ContextLocal:
 		defs = append(defs,
+			&toolDef{name: "check_workspace", ann: ann(true, false, true), output: s.checkOutput(), class: "read", run: s.checkWorkspace, proto: func() any { return &checkInput{} },
+				schema: closedSchema([]string{"requestId", "projectRoot"}, []string{"checks", "configPath", "expectedInputDigest", "offline"}, checkProps, "")},
 			&toolDef{name: "inspect_workspace", schema: inspectWorkspaceSchema, ann: &mcp.ToolAnnotations{ReadOnlyHint: true, DestructiveHint: boolPtr(false), OpenWorldHint: boolPtr(false)},
 				output: workspaceResultSchema, class: "read", run: s.inspectWorkspace, proto: func() any { return &InspectWorkspaceInput{} }},
 			&toolDef{name: "read_logs", ann: ann(true, false, true), output: s.store.SchemaText("read-logs-result"), class: "read", run: s.readLogsLocal, proto: func() any { return &logsInput{} },
@@ -162,6 +174,9 @@ func (s *Server) toolsFor(contextName string) ([]*toolDef, error) {
 				run: func(ctx context.Context, c *call) callResult { return s.operatorCall(ctx, c, t) }}
 			if t.readOnly {
 				def.class = "read"
+			}
+			if t.operation == contract.CheckEnvironment {
+				def.output = s.checkOutput()
 			}
 			defs = append(defs, def)
 		}
@@ -470,4 +485,42 @@ func (refusingPort) InspectOperation(_ context.Context, _ *settings.Resolved, re
 	result.Outcome = contract.Failed
 	result.Error = &contract.Error{Code: "unknown_operation", Category: "invalid_input", Message: "no local operation record with this ID for this project root", NextAction: "none"}
 	return result
+}
+
+// checkInput is the input of check_workspace.
+type checkInput struct {
+	RequestID           string   `json:"requestId"`
+	ProjectRoot         string   `json:"projectRoot"`
+	ConfigPath          string   `json:"configPath"`
+	ExpectedInputDigest string   `json:"expectedInputDigest"`
+	Checks              []string `json:"checks"`
+	Offline             *bool    `json:"offline"`
+}
+
+// checkWorkspace is check_workspace: the same use case as aibox doctor --context local.
+func (s *Server) checkWorkspace(ctx context.Context, c *call) callResult {
+	var in checkInput
+	_ = json.Unmarshal(c.args, &in)
+	scope := s.deps.Logger.Scope(in.RequestID)
+	if filepath.Clean(in.ProjectRoot) != in.ProjectRoot {
+		return wrapOperation(contract.InvalidRequestResult(in.RequestID, "mcp", "The project root is not a canonical absolute path."))
+	}
+	diagnostic := s.deps.Settings.ResolveDiagnostic(settings.ReadProject(in.ProjectRoot))
+	if diagnostic.Fatal != nil {
+		scope.EmitStderr(logging.RejectedEvent(diagnostic.Fatal.Fields()))
+		return wrapOperation(contract.InvalidRequestResult(in.RequestID, "mcp", "the settings were rejected: "+string(diagnostic.Fatal.Reason)))
+	}
+	online := in.Offline != nil && !*in.Offline || in.Offline == nil && !diagnostic.Resolved.Flag(settings.DiagnosticsOffline)
+	d := usecase.Doctor{Health: s.deps.Workspace.Health, Redactor: s.deps.Workspace.Redactor}
+	return wrapOperation(d.CheckWorkspace(ctx, diagnostic, usecase.CheckRequest{
+		RequestID: in.RequestID, Initiator: "mcp", ProjectRoot: in.ProjectRoot, CanonicalOnly: true, ConfigPath: in.ConfigPath,
+		Checks: in.Checks, Online: online, ExpectedInputDigest: in.ExpectedInputDigest}, scope))
+}
+
+// checkOutput is the outputSchema of the two check tools.
+func (s *Server) checkOutput() []byte {
+	if out, err := checkResultSchema(s.store.SchemaText("check-result")); err == nil {
+		return out
+	}
+	return operationCoreResultSchema
 }

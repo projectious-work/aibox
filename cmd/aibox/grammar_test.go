@@ -3,7 +3,6 @@ package main
 import (
 	"encoding/json"
 	"os"
-	"slices"
 	"strings"
 	"testing"
 )
@@ -29,9 +28,6 @@ var openGrammarCases = map[string]string{
 	"g41-mcp-migration-decisions-local":    "OI-347 (mcp serve --migration-decisions) is open until V1-16 is merged",
 	"g42-mcp-migration-decisions-relative": "OI-347 (mcp serve --migration-decisions) is open until V1-16 is merged",
 }
-
-// openGrammarStrings are strings that a case expects in the output and that belong to V1-16 (the command doctor).
-var openGrammarStrings = map[string][]string{"g03-help": {"aibox doctor"}}
 
 // TestCLIGrammarGoldens runs every case of fixtures/cli/grammar.json.
 func TestCLIGrammarGoldens(t *testing.T) {
@@ -90,9 +86,6 @@ func TestCLIGrammarGoldens(t *testing.T) {
 				}
 			}
 			for _, want := range c.Expect.StdoutContains {
-				if slices.Contains(openGrammarStrings[c.ID], want) {
-					continue
-				}
 				if !strings.Contains(out, want) {
 					t.Errorf("stdout lacks %q", want)
 				}

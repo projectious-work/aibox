@@ -35,3 +35,8 @@ func (*OperationRecordStore) List() ([]OperationRecord, error) {
 func (*OperationRecordStore) Delete(string) error {
 	return errors.New("durable operation records are unsupported on this platform")
 }
+
+// ListDamaged fails closed on unsupported platforms.
+func (*OperationRecordStore) ListDamaged() ([]OperationRecord, int, error) {
+	return nil, 0, errors.New("durable operation records are unsupported on this platform")
+}

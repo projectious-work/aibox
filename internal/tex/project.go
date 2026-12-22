@@ -6,7 +6,7 @@ import (
 	"os"
 	"path/filepath"
 
-	"github.com/tailscale/hujson"
+	"github.com/projectious-work/aibox/internal/jsonc"
 )
 
 // Project is a located project definition.
@@ -60,7 +60,7 @@ func Locate(explicit, start, aiboxWorkspace string) (*Project, error) {
 	if err != nil {
 		return nil, ErrProjectNotFound
 	}
-	std, err := hujson.Standardize(data)
+	std, err := jsonc.Standardize(data)
 	if err != nil {
 		return nil, ErrProjectNotFound
 	}

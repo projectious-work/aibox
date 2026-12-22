@@ -87,8 +87,9 @@ def j07(t: T) -> None:
             conf = (g / "tmux" / "tmux.conf").read_text()
             t.eq(evaluator.colour_literals(conf), [], "tmux.conf holds no colour literal", reqs=["TH-032"])
             if t.tools.tmux:
-                for rel in ("tmux/palette.conf", "theme/chooser.tmux"):
-                    cp = subprocess.run([t.tools.tmux, "-f", "/dev/null", "-L", f"th7{os.getpid()}", "start-server", ";", "source-file", "-n", str(g / rel)], capture_output=True, text=True, timeout=20, env={"PATH": "/usr/bin:/bin", "HOME": str(h.home)})
+                # One socket for each file: a server without a session exits at once, and the next client could still reach the one that is exiting.
+                for n, rel in enumerate(("tmux/palette.conf", "theme/chooser.tmux")):
+                    cp = subprocess.run([t.tools.tmux, "-f", "/dev/null", "-L", f"th7{os.getpid()}-{n}", "start-server", ";", "source-file", "-n", str(g / rel)], capture_output=True, text=True, timeout=20, env={"PATH": "/usr/bin:/bin", "HOME": str(h.home)})
                     t.check(cp.returncode == 0 and not cp.stderr.strip(), f"{rel} parses as tmux configuration", reqs=["TH-032", "TH-090"], actual=cp.stderr[:200])
     with t.case("digests of the 82 variants"):
         digests = c.fixture("render/digests.json")["rows"]

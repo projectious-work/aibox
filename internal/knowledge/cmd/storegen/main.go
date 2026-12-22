@@ -15,6 +15,7 @@ import (
 	"flag"
 	"fmt"
 	"os"
+	"path/filepath"
 	"strings"
 
 	"github.com/projectious-work/aibox/internal/knowledge"
@@ -30,6 +31,8 @@ func main() {
 	flag.StringVar(&checkDir, "check", "", "verify that this committed directory is current; write nothing")
 	flag.StringVar(&version, "product-version", knowledge.SourceVersion, "the product version of the generated indexes")
 	flag.Parse()
+	sourceGiven := false
+	flag.Visit(func(f *flag.Flag) { sourceGiven = sourceGiven || f.Name == "source" })
 	check = checkDir != ""
 	if check {
 		out = checkDir
@@ -46,7 +49,7 @@ func main() {
 	if err != nil {
 		fail(err)
 	}
-	opts := knowledge.Options{Root: root, Manifest: manifest, Version: strings.TrimPrefix(version, "v")}
+	opts := knowledge.Options{Root: root, Manifest: manifest, Version: strings.TrimPrefix(version, "v"), Lint: lintApplies(sourceGiven, root)}
 	if check {
 		if err := knowledge.Verify(opts, out); err != nil {
 			fail(err)
@@ -62,6 +65,17 @@ func main() {
 		fail(err)
 	}
 	fmt.Printf("storegen: wrote %d files\n", len(files))
+}
+
+// lintApplies tells whether the generator runs the guide lint of guidance@v2 (GD-021). It always does for the manifest of the product. A manifest
+// that is named with --source and whose root holds no lint profile (docs-site/guide-lint.json) is a foreign store, such as the fixture store of
+// operator-interface@v4 J-OI-04, which has guides of its own and no profile: it is generated without the lint.
+func lintApplies(sourceGiven bool, root string) bool {
+	if !sourceGiven {
+		return true
+	}
+	_, err := os.Stat(filepath.Join(root, "docs-site", "guide-lint.json"))
+	return err == nil
 }
 
 // fail prints the drift reason as "storegen: failed: <reason>" and exits 1.

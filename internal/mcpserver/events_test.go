@@ -245,7 +245,7 @@ func TestOutputSchemasAreTheFrozenContractFiles(t *testing.T) {
 	for name, path := range map[string]string{
 		"workspace": "../../docs/specs/harness-state/v2/schemas/operation-result.schema.json",
 		"lifecycle": "../../docs/specs/environment-lifecycle/v2/schemas/operation-result.schema.json",
-		"logs":      "../../docs/specs/operator-interface/v3/schemas/operation-result.schema.json",
+		"logs":      "../../docs/specs/operator-interface/v4/schemas/operation-result.schema.json",
 		"local":     "../../docs/specs/terminal-workspace/v3/schemas/local-operation-result.schema.json",
 	} {
 		b, err := os.ReadFile(path)
@@ -274,6 +274,17 @@ func TestOutputSchemasAreTheFrozenContractFiles(t *testing.T) {
 				continue
 			}
 			expected := want[name]
+			if name == "check_workspace" || name == "check_environment" {
+				// doctor@v3: the envelope of operation-core@v1 with the check-result data schema.
+				operationCore, err := os.ReadFile("../../docs/specs/operation-core/v1/schemas/operation-result.schema.json")
+				if err != nil || !bytes.Equal(operationCoreResultSchema, operationCore) {
+					t.Fatal("the embedded operation-core envelope differs from the frozen contract file")
+				}
+				if !bytes.Contains(def.output, []byte(`"#/$defs/checkData"`)) || !bytes.Contains(def.output, []byte(`"maxItems": 765`)) {
+					t.Errorf("%s (%s): outputSchema is not the envelope with the check-result data", name, ctx)
+				}
+				continue
+			}
 			if ctx == ContextLocal && (name == "inspect_operation" || name == "refresh_workspace") {
 				expected = frozen["local"]
 			}

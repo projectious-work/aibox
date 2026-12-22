@@ -41,7 +41,7 @@ def j20(t: T) -> None:
 
     The registries of `mcp serve --context local|knowledge|operator`, parity of the CLI and MCP results, and the
     helpers' process and network trace."""
-    oi = t.c.repo / "docs" / "specs" / "operator-interface" / "v2" / "fixtures" / "registry"
+    oi = t.c.repo / "docs" / "specs" / "operator-interface" / "v4" / "fixtures" / "registry"
     gold = {c: json.loads((oi / f"{c}.json").read_text()) for c in ("local", "knowledge", "operator")}
     h = standard_home(t)
     write(h.root / "policy.json", json.dumps({"schemaVersion": "aibox.operator-policy/v1"}), 0o600)
@@ -64,8 +64,8 @@ def j20(t: T) -> None:
             # R-RESERVED (READINGS.md): a phase that ships a guide the frozen operator-interface lists as `store.reserved`
             # (V1-15: processkit) registers it in internal/knowledge/store.source.json; its resource is expected on top of
             # the golden, as in the V1-09 suite (R-V115-1).
-            reserved = {x for v in t.c.external("operator-interface/v3/interfaces.json")["store"]["reserved"].values() for x in v}
-            shipped = set(t.c.external("operator-interface/v3/interfaces.json")["store"]["shipped"]["guides"])
+            reserved = {x for v in t.c.external("operator-interface/v4/interfaces.json")["store"]["reserved"].values() for x in v}
+            shipped = set(t.c.external("operator-interface/v4/interfaces.json")["store"]["shipped"]["guides"])
             srcm = json.loads((t.tools.repo / "internal" / "knowledge" / "store.source.json").read_text())
             extra = [f"aibox://guides/v1/{g['id']}" for g in srcm.get("guides", []) if g["id"] in reserved and g["id"] not in shipped]
             t.eq(sorted(r["uri"] for r in res), sorted([r["uri"] for r in gold[ctx].get("resources", [])] + extra), "the resources equal the golden", reqs="TW-231")

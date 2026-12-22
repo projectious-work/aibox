@@ -15,7 +15,9 @@ const check = process.argv.includes('--check');
 // workspace-theme@v1 (V1-12, TH-106): the customized example also selects the opt-in workspace/theme and sets the
 // documentedChoice of delivery.example (theme, mode, variant, prompt); docs/workspace/themes explains it.
 export const terminalFeatures = ['ghcr.io/projectious-work/aibox-features/workspace/runtime:1', 'ghcr.io/projectious-work/aibox-features/workspace/terminal:1',
-  'ghcr.io/projectious-work/aibox-features/workspace/theme:1'];
+  'ghcr.io/projectious-work/aibox-features/workspace/theme:1', 'ghcr.io/projectious-work/aibox-features/workspace/sidebar:1'];
+// harness-sidebar@v2 (V1-17, SB-106): the customized example also selects the opt-in workspace/sidebar and sets
+// customizations.aibox.workspace.sidebar.enabled; docs/workspace/sidebar/ explains it.
 // workspace-review@v2 (V1-18, RV-095): the customized example also selects the opt-in workspace/review with the Features
 // git-ui/lazygit and git-ui/gh of tool-catalog@v1, and sets customizations.aibox.workspace.review (inert in this version).
 export const reviewFeatures = ['ghcr.io/projectious-work/aibox-features/workspace/review:1',
@@ -290,6 +292,7 @@ function render(flavor) {
     'aibox.workspace.variant': themeChoice.variant,
     'aibox.workspace.prompt': themeChoice.prompt,
     'aibox.workspace.layout': 'dev',
+    'aibox.workspace.sidebar.enabled': true,
     'aibox.workspace.review.enabled': true,
     'aibox.workspace.review.githubTui': 'gh-dash',
     'aibox.workspace.tmux.session_name': 'customized',
@@ -300,7 +303,7 @@ function render(flavor) {
   if (customized) for (const pointer of ['devcontainer.features', 'devcontainer.customizations', 'devcontainer.customizations.aibox',
     'aibox.schemaVersion', 'aibox.workspace', 'aibox.workspace.theme', 'aibox.workspace.mode', 'aibox.workspace.layout'])
     if (!harnesses || !pointer.startsWith('aibox.workspace')) selected.add(pointer);
-  if (flavor === 'customized') for (const pointer of ['aibox.workspace.variant', 'aibox.workspace.prompt']) selected.add(pointer);
+  if (flavor === 'customized') for (const pointer of ['aibox.workspace.variant', 'aibox.workspace.prompt', 'aibox.workspace.sidebar', 'aibox.workspace.sidebar.enabled']) selected.add(pointer);
   if (flavor === 'customized') for (const pointer of ['aibox.workspace.tmux', 'aibox.workspace.tmux.session_name', 'aibox.workspace.tmux.status',
     'aibox.workspace.tmux.status.mode', 'aibox.workspace.tmux.title', 'aibox.workspace.tmux.title.max-length']) selected.add(pointer);
   if (flavor === 'customized') for (const pointer of ['aibox.workspace.review', 'aibox.workspace.review.enabled', 'aibox.workspace.review.githubTui']) selected.add(pointer);
@@ -317,6 +320,8 @@ function render(flavor) {
     ...(flavor === 'customized' ? [
       '// Themes and prompts (Feature workspace/theme, workspace-theme@v1): the theme, mode, variant and prompt below are the choice that the',
       '// documentation page docs/workspace/themes explains; a change needs `aibox refresh` (docs/workspace/live-versus-rebuild).',
+      '// Harness sidebar (Feature workspace/sidebar, harness-sidebar@v2): the Feature and workspace.sidebar.enabled below turn it on;',
+      '// the page docs/workspace/sidebar/ explains the keys and the metrics; in version 1.0.0 every metric reads source_not_qualified.',
       '// Review (Feature workspace/review, workspace-review@v2): docs/workspace/review/ explains the local diff, lazygit and the optional',
       '// pull-request browser. The keys workspace.review.enabled and workspace.review.githubTui are inert in this version: they change no behaviour.',
     ] : []),

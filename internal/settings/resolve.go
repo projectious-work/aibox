@@ -40,6 +40,8 @@ type Loaded struct {
 	envFile []layerResult
 	env     layerResult
 	flags   layerResult
+	// rendering holds the valid --format and --log-format assignments of the invocation, kept when that layer is rejected (DR-S9).
+	rendering []Assignment
 }
 
 // Load reads the system and user files, the environment files, the
@@ -63,6 +65,9 @@ func Load(fsys FileSystem, request Request) *Loaded {
 	loaded.envFile = loadEnvFiles(fsys, check, request, env)
 	loaded.env = loadEnvironment(check, env)
 	loaded.flags = loadInvocation(check, request.Flags)
+	if loaded.flags.rejection != nil {
+		loaded.rendering = renderingFlags(check, request.Flags)
+	}
 	return loaded
 }
 
@@ -234,4 +239,83 @@ func anchor(workDir, path string) string {
 		return filepath.Clean(path)
 	}
 	return filepath.Join(workDir, path)
+}
+
+// Diagnostic is the result of the diagnostic resolution of doctor
+// (doctor@v3 DR-062, operator-interface@v4 supersession of CFG-006).
+type Diagnostic struct {
+	// Resolved is the effective configuration without the rejected layers;
+	// the keys of a rejected layer keep their built-in default. It is nil
+	// where Fatal is set.
+	Resolved *Resolved
+	// Failure is the first defect in the order of settings.failureOrder, or nil.
+	Failure *Rejection
+	// Fatal is set for a defect that fails the command before doctor runs:
+	// the home directory and the selection of --settings-file and --env-file.
+	Fatal *Rejection
+}
+
+// ResolveDiagnostic combines the layers like Resolve, but a defective layer
+// does not abort: the first defect is reported and the layer is left out.
+func (l *Loaded) ResolveDiagnostic(project *ProjectLayer) Diagnostic {
+	if l.noHome {
+		rejection := &Rejection{Reason: NoHome, Message: "the home directory of the running user cannot be determined"}
+		return Diagnostic{Failure: rejection, Fatal: rejection}
+	}
+	ordered := []layerResult{l.system, l.user}
+	if project != nil {
+		ordered = append(ordered, project.result)
+	}
+	ordered = append(ordered, l.envFile...)
+	ordered = append(ordered, l.env, l.flags)
+	var diagnostic Diagnostic
+	kept := ordered[:0:0]
+	for _, result := range ordered {
+		if result.rejection != nil {
+			if diagnostic.Failure == nil {
+				diagnostic.Failure = result.rejection
+			}
+			if selectionDefect(result) {
+				diagnostic.Fatal = result.rejection
+			}
+			result.assignments = nil
+			if result.layer == Invocation {
+				// doctor@v3 DR-062: a valid --format and --log-format of the invocation still decide the rendering.
+				result.assignments = l.rendering
+			}
+		}
+		kept = append(kept, result)
+	}
+	if diagnostic.Fatal == nil {
+		diagnostic.Resolved = combine(l.mode, l.paths, kept)
+	}
+	return diagnostic
+}
+
+// selectionDefect is a defect of the selection of a settings file or an environment file.
+func selectionDefect(result layerResult) bool {
+	switch result.rejection.Reason {
+	case MissingSelectedFile, NotRegularFile, RelativeEnvFile:
+		return result.layer == EnvFile || result.layer == User
+	}
+	return false
+}
+
+// renderingFlags returns the assignments of the valid --format and --log-format flags among the flags of an invocation.
+func renderingFlags(check valueChecker, flags []Flag) []Assignment {
+	var out []Assignment
+	for _, flag := range flags {
+		if flag.Name != "--format" && flag.Name != "--log-format" {
+			continue
+		}
+		key, known := lookupFlag(flag.Name)
+		if !known {
+			continue
+		}
+		converted, ok := convertText(key, flag.Value)
+		if assignment, rejection := check.check(key, Invocation, flag.Name, converted, ok); rejection == nil {
+			out = append(out, assignment)
+		}
+	}
+	return out
 }

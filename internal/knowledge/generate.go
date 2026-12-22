@@ -183,6 +183,11 @@ type Options struct {
 	Manifest Manifest
 	// Version is the product version without a leading v.
 	Version string
+	// Lint turns on the guide lint of guidance@v2 and its limits (the index at most 16384 bytes). The grammar is read from
+	// docs/specs/operator-interface/v4/interfaces.json and the stale-claim pattern from docs-site/guide-lint.json, both under Root.
+	Lint bool
+
+	profile *lintProfile
 }
 
 // Files are the generated files by slash-separated path relative to the store directory.
@@ -320,6 +325,13 @@ func Generate(opts Options) (Files, error) {
 	if err := checkIDs(m); err != nil {
 		return nil, err
 	}
+	if opts.Lint {
+		profile, err := loadLintProfile(opts)
+		if err != nil {
+			return nil, fail(ReasonMissingSource, "", "the guide lint profile cannot be read: %v", err)
+		}
+		opts.profile = profile
+	}
 	var guides []guideData
 	for _, g := range m.Guides {
 		data, err := checkGuide(opts, g, guideIDs)
@@ -438,6 +450,11 @@ func checkGuide(opts Options, g GuideSource, guideIDs map[string]bool) (guideDat
 	}
 	if err := checkApplies(g.ID, g.AppliesTo, opts.Version); err != nil {
 		return guideData{}, err
+	}
+	if opts.profile != nil {
+		if reason := FirstLintReason(Lint(string(body), opts.profile.contextFor(opts, g))); reason != "" {
+			return guideData{}, fail(reason, g.ID, "the guide lint reports %s", reason)
+		}
 	}
 	return guideData{src: g, source: source, body: body}, nil
 }

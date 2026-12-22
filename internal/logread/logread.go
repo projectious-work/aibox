@@ -1,4 +1,4 @@
-// Package logread implements the read_logs data of operator-interface@v3:
+// Package logread implements the read_logs data of operator-interface@v4:
 // the entry processing order of readLogs.entry, the reader of the aibox log
 // rotation set and the bound of the result envelope. Log text is untrusted
 // data; this package never interprets it.

@@ -32,6 +32,8 @@ type Options struct {
 	// Notes are extra lines of the human summary (for example the include line of TW-016); the JSON
 	// result does not carry them.
 	Notes []string
+	// Exit is the exit code of the command, closing the human form of doctor.
+	Exit int
 }
 
 // Write writes the result in the selected format, followed by a newline.
@@ -50,7 +52,7 @@ func Write(out io.Writer, result contract.Result, options Options) error {
 			_, err = out.Write(text)
 		}
 	default:
-		_, err = io.WriteString(out, options.Redactor.Secrets(humanSummary(result, encoded, options.Color)+humanNotes(options.Notes)))
+		_, err = io.WriteString(out, options.Redactor.Secrets(humanSummary(result, encoded, options.Color)+humanDoctor(result, options)+humanNotes(options.Notes)))
 	}
 	return err
 }

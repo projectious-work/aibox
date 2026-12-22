@@ -7,6 +7,12 @@ var descriptions = map[string]map[string]string{
 	"build_environment": {
 		"": "Build the container image of the environment of one project with the pinned Dev Container CLI. The operator policy must hold a matching grant; the call changes the host container runtime.",
 	},
+	"check_environment": {
+		"": "Run the read-only checks of one project and its environment through the operator context and return their findings; findings are data, the call changes nothing.",
+	},
+	"check_workspace": {
+		"": "Run the read-only checks of one project in this workspace and return their findings with remediation; findings are data, the call changes nothing.",
+	},
 	"get_guide": {
 		"": "Read one how-to guide of this aibox release by topic ID; returns the same text as the resource aibox://guides/v1/{topic}.",
 	},

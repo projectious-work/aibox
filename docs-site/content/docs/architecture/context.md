@@ -31,6 +31,7 @@ C4Context
   Rel(dev, dccli, "build, up, exec")
   Rel(dccli, project, "reads definition")
   Rel(dccli, registry, "pulls Features")
+  Rel(aibox, registry, "doctor --online: anonymous manifest read")
   Rel(dccli, engine, "builds and starts containers")
   Rel(engine, sources, "Feature install.sh downloads and verifies")
   UpdateLayoutConfig($c4ShapeInRow="3", $c4BoundaryInRow="1")
@@ -57,7 +58,7 @@ other Feature. Delegating lifecycle commands through aibox is **Planned**
 | Project files | Reads `.devcontainer/devcontainer.json` (JSONC) for the inspection result and the input digest. | Write, merge or translate native configuration. |
 | Dev Container CLI 0.89.0 | Pinned and checksummed for publishing Features and for host acceptance runs (`tools/vendor/devcontainer-cli-0.89.0.tgz`). | Reimplement its configuration merge, Feature resolution or lifecycle. |
 | Container engine | Acceptance runs build disposable workspaces on Docker or Podman. | aibox itself has no engine client in V1-05. |
-| OCI registries | Upstream Features are referenced by digest. aibox Features are published to a local test registry by the acceptance harness. | Publish to `ghcr.io/projectious-work/aibox-features` or the public Feature index; that is **Planned** for a release phase. |
+| OCI registries | Upstream Features are referenced by digest. aibox Features are published to a local test registry by the acceptance harness. `aibox doctor --online` (context operator) reads the manifest digest of each locked Feature reference, anonymously (see [Building blocks](building-blocks.md#doctor-and-its-registry-client)). | Publish to `ghcr.io/projectious-work/aibox-features` or the public Feature index; that is **Planned** for a release phase. |
 | Tool sources | Feature installers download pinned release assets and verify checksums or signatures; Debian packages come from the base image's snapshot. | Resolve floating versions, `latest` or ranges. |
 
 ## Technical context

@@ -11,6 +11,7 @@ import (
 	"sort"
 	"strconv"
 	"strings"
+	"time"
 
 	"github.com/projectious-work/aibox/internal/process"
 )
@@ -83,7 +84,13 @@ type Runtime struct {
 	Tools  Tools
 	// OnChild, where set, receives child.started and child.finished.
 	OnChild func(ChildEvent)
+	// Bound, where positive, is the context of each child of its own (limits.probeTimeoutSeconds): a child that
+	// reaches it, or that cannot start because less than Bound remains of the run, gives ErrProbeBound.
+	Bound time.Duration
 }
+
+// ErrProbeBound is the error of a probe that reached its bound or was not started for lack of time.
+var ErrProbeBound = errors.New("the probe reached its bound")
 
 // ChildEnvironment builds environment.child: PATH of the runtime directory
 // then the system directories, HOME, LANG, DOCKER_HOST only where environ has
@@ -147,7 +154,21 @@ func subcommand(args []string) string {
 	return args[0]
 }
 
-func (rt *Runtime) call(ctx context.Context, executable string, args []string) (CallResult, error) {
+func (rt *Runtime) call(ctx context.Context, executable string, args []string) (result CallResult, err error) {
+	if rt.Bound > 0 {
+		if deadline, ok := ctx.Deadline(); ok && time.Until(deadline) < rt.Bound {
+			return CallResult{}, ErrProbeBound
+		}
+		parent := ctx
+		var cancel context.CancelFunc
+		ctx, cancel = context.WithTimeout(parent, rt.Bound)
+		defer cancel()
+		defer func() {
+			if err != nil && ctx.Err() != nil && parent.Err() == nil {
+				err = ErrProbeBound
+			}
+		}()
+	}
 	tool, sub := toolName(executable), subcommand(args)
 	if tool == toolName(rt.Tools.Devcontainer) && executable == rt.Tools.Devcontainer {
 		tool = "devcontainer"
@@ -158,7 +179,7 @@ func (rt *Runtime) call(ctx context.Context, executable string, args []string) (
 	out, err := rt.Runner.Run(ctx, process.Request{
 		Executable: executable, Arguments: args, Directory: rt.Tools.Root, Environment: rt.Tools.Env,
 	})
-	result := CallResult{Stdout: out.Stdout, Stderr: out.Stderr, Truncated: out.StdoutTruncated, StderrTruncated: out.StderrTruncated}
+	result = CallResult{Stdout: out.Stdout, Stderr: out.Stderr, Truncated: out.StdoutTruncated, StderrTruncated: out.StderrTruncated}
 	switch {
 	case err == nil:
 	case ctx.Err() != nil:
@@ -203,6 +224,30 @@ func (rt *Runtime) CheckVersion(ctx context.Context) error {
 		return refuse(CodeDependencyIncompat, "the Dev Container CLI is not version "+DevcontainerVersion)
 	}
 	return nil
+}
+
+// Version states of the launcher of the Dev Container CLI.
+const (
+	VersionPinned  = "pinned"
+	VersionMissing = "missing"
+	VersionOther   = "other"
+	// VersionCrashed is a launcher that started and did not answer with a version: it exited with an error or reached the bound.
+	VersionCrashed = "crashed"
+)
+
+// VersionState is CheckVersion for a reader that must tell the causes apart (doctor@v3 DR-078).
+func (rt *Runtime) VersionState(ctx context.Context) string {
+	out, err := rt.call(ctx, rt.Tools.Devcontainer, []string{"--version"})
+	var start *StartError
+	switch {
+	case errors.As(err, &start):
+		return VersionMissing
+	case err != nil:
+		return VersionCrashed
+	case strings.TrimSpace(out.Stdout) != DevcontainerVersion:
+		return VersionOther
+	}
+	return VersionPinned
 }
 
 // Endpoint runs delegation.runtime.argv.endpoint.

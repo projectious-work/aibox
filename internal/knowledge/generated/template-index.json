@@ -50,6 +50,57 @@
       "relatedGuide": "start"
     },
     {
+      "id": "feature",
+      "title": "Dev Container Feature skeleton",
+      "summary": "A project-local Dev Container Feature skeleton with a version option, a catalog file and a pinned-digest installer.",
+      "uri": "aibox://templates/v1/feature",
+      "appliesTo": ">=1.0.0-0 <2.0.0",
+      "sourcePath": "templates/knowledge/feature",
+      "sourceDigest": "sha256:261c6c633efbc5268daee8fc98e809d6a44f62910b8d8348132403801e817615",
+      "bytes": 17161,
+      "files": [
+        {
+          "path": "devcontainer-feature.json",
+          "bytes": 393,
+          "sha256": "sha256:fd7b82401441b513af2311c49e2012bc2062d99dbd0671f4a948ea62cf689a6e"
+        },
+        {
+          "path": "install.sh",
+          "bytes": 892,
+          "sha256": "sha256:0f0e0a64c5eedd6da030c7c4f989f8b9aedd6820f5f8925963b830b00435f592"
+        },
+        {
+          "path": "lib/aibox-feature.sh",
+          "bytes": 15443,
+          "sha256": "sha256:baf99a638f687557c7d6e2848fd813ea938a5c8901851534e6b75edb5985f9ca"
+        },
+        {
+          "path": "lib/catalog.sh",
+          "bytes": 433,
+          "sha256": "sha256:917cafa9d529ab167f5901717168bffd4893440efa183f70f50b2cfa67b92c79"
+        }
+      ],
+      "relatedGuide": "features"
+    },
+    {
+      "id": "local-feature",
+      "title": "Project with a local Feature",
+      "summary": "A Dev Container definition that selects one project-local Feature that you copy from the feature template.",
+      "uri": "aibox://templates/v1/local-feature",
+      "appliesTo": ">=1.0.0-0 <2.0.0",
+      "sourcePath": "templates/knowledge/local-feature",
+      "sourceDigest": "sha256:599d021b825568282b10177a64cd5b0f247c2a4cfcd8d96d4324aa6b1b855161",
+      "bytes": 374,
+      "files": [
+        {
+          "path": ".devcontainer/devcontainer.json",
+          "bytes": 374,
+          "sha256": "sha256:446ec545d0a6893930a4ab1d438de6c29e2b43b46b70688dcfa4da282b7fec8c"
+        }
+      ],
+      "relatedGuide": "features"
+    },
+    {
       "id": "minimal",
       "title": "Minimal Dev Container template",
       "summary": "A minimal Dev Container template with a Dockerfile and an install script.",

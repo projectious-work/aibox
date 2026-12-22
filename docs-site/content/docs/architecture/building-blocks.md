@@ -19,7 +19,7 @@ C4Container
   title aibox v1 containers (V1-06)
   Person(dev, "Developer or operator agent")
   System_Boundary(aibox, "aibox repository") {
-    Container(exe, "aibox executable", "Go 1.27", "CLI and stdio MCP server; read-only inspect_workspace; layered settings, events to stderr and a rotating log file")
+    Container(exe, "aibox executable", "Go 1.27", "CLI and stdio MCP server; read-only inspect_workspace and doctor (check_workspace, check_environment); layered settings, events to stderr and a rotating log file")
     Container(tpl, "Templates", "Dev Container Templates", "templates/src/minimal, templates/src/curated; render.mjs")
     Container(feat, "Tool Features", "Dev Container Features, POSIX sh", "features/src: 117 aibox-owned Features")
     ContainerDb(cat, "Interface catalog", "JSON", "docs/specs/tool-catalog/v1/catalog/v1-05-features.json")
@@ -40,6 +40,7 @@ C4Container
   Rel(acc, dccli, "builds disposable workspaces")
   Rel(acc, exe, "checks CLI/MCP inspection")
   Rel(dccli, reg, "pulls Features")
+  Rel(exe, reg, "doctor --online: one anonymous HTTPS manifest request per reference")
   UpdateLayoutConfig($c4ShapeInRow="4", $c4BoundaryInRow="1")
 ```
 
@@ -64,6 +65,10 @@ responsibility each one realizes.
 | [`internal/process`](https://github.com/projectious-work/aibox/tree/main/internal/process) | No-shell child runner with bounded, redacted output and process-group cancellation; executable resolution with byte digest | `internal/process` |
 | [`internal/operation`](https://github.com/projectious-work/aibox/tree/main/internal/operation) | Exact-environment advisory lock, durable operation records, interruption classification | `internal/operation` |
 | [`internal/migrate`](https://github.com/projectious-work/aibox/tree/main/internal/migrate) | One-time, in-place migration of a v0 project: plan with digest, apply with journal, backup and resume, rollback that deletes nothing (`migrate preview`, `apply`, `rollback`) | `internal/migration` |
+| [`internal/doctor`](https://github.com/projectious-work/aibox/tree/main/internal/doctor) | The check model of `doctor@v3`: the closed registry of 45 finding codes, the checks over a project tree and injected facts (`Project` and `Facts` are its ports), the order, the `complete` flag and the exit class. It starts no process, opens no socket and writes nothing. `OSProject` reads the files of the project without leaving it. | Check model |
+| [`internal/doctor/seam`](https://github.com/projectious-work/aibox/tree/main/internal/doctor/seam) | The few values that a test may replace (probe root, clock, registry host and certificate authority); the release build returns the production values and reads no variable. | Test seam |
+| [`internal/doctorfacts`](https://github.com/projectious-work/aibox/tree/main/internal/doctorfacts) | The adapters of the ports of the doctor: the container files, the credential sources of the host (`stat` and `access` only, never opened) and the anonymous **registry client** of `feature.lock-current`. This is the only package of the executable that opens a network connection. | Adapter, network client |
+| [`internal/jsonc`](https://github.com/projectious-work/aibox/tree/main/internal/jsonc) | The one entry to the parsing of JSON with comments: one check of the nesting depth (10000 levels) before every parse of a definition, a manifest, a lock file or a settings file. | Shared parsing |
 | [`internal/schematest`](https://github.com/projectious-work/aibox/tree/main/internal/schematest) | Test-only checker of documents against the frozen contract schemas | Test support |
 
 The contract for these rules (roles, the role-to-role import matrix, helper limits, owners) is the specification `architecture@v1` (`docs/specs/architecture/v1/` in the repository); this page explains it. The list of packages is the catalogue `docs/architecture/catalog.json`.
@@ -232,3 +237,19 @@ catalog, runs builds in parallel on Docker or Podman (by default at most
 four at once), and writes
 `evidence.json` and `summary.txt` per run. Items `trace`, `guards` and
 `inspect` run without a container engine.
+
+## Doctor and its registry client
+
+`aibox doctor` and the tools `check_workspace` and `check_environment` are one use case
+(`internal/usecase` for the context local, `internal/lifecycle` for the context operator) over the check
+model of `internal/doctor`. The core reads through two ports, so it can be tested without a container or a
+network: `Project` (the files of the untrusted project, bounded and never followed out of it) and `Facts`
+(settings, markers, the cgroup, the engine, the registry). The adapters live in `internal/doctorfacts`.
+
+The **registry client** is the only network code of the executable (`doctor@v3` DR-015, declared in
+`docs/architecture/catalog.json` with the requirement that allows it). It runs only with `--online` in the
+context operator, makes anonymous HTTPS requests to the host of the reference, sends no credential of the
+user and no `Referer`, and after a `401` with a Bearer challenge asks for one token for each reference on
+the same host and retries once. It follows at most two redirects and none to another host, to `http` or to a
+URL with userinfo. Every request is bounded to 5 seconds, a manifest to 64 KiB and a token answer to 16 KiB.
+The token lives in memory for one reference and is never printed or logged.
