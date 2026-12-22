@@ -3,9 +3,12 @@
 # requires-python = ">=3.11"
 # dependencies = ["jsonschema[format]==4.23.0", "referencing==0.35.1"]
 # ///
-"""Validate (and with `goldens` regenerate) the fixtures of processkit-integration@v1 offline (J-PK-01 to J-PK-05).
+"""Validate (and with `goldens` regenerate) the fixtures of processkit-integration offline (J-PK-01 to J-PK-05).
 
-Usage: check-processkit-fixtures.py [check|goldens]
+Usage: check-processkit-fixtures.py [check [v1|v2] | goldens v2]   (default: check both versions)
+
+The independence search (PK-150) is a property of the tree, not of a version: it applies the rules of version 2,
+which supersedes version 1 in full.
 
 The merge goldens come from the frozen reference model of harness-state@v2
 (harness_state_reference.py), used with the third-party owner `pkfix`. Nothing
@@ -26,8 +29,17 @@ from jsonschema import Draft202012Validator, FormatChecker
 from referencing import Registry, Resource
 
 import harness_state_reference as H
-from spec_paths import PROCESSKIT_INTEGRATION as SPEC, REPO
+from spec_paths import PROCESSKIT_INTEGRATION, PROCESSKIT_INTEGRATION_V2, REPO
 
+MODE = sys.argv[1] if len(sys.argv) > 1 else "check"
+if MODE == "check" and len(sys.argv) < 3:
+    sys.exit(max(subprocess.run([sys.executable, __file__, "check", v]).returncode for v in ("v1", "v2")))
+VERSION = sys.argv[2] if len(sys.argv) > 2 else None
+if VERSION not in (("v1", "v2") if MODE == "check" else ("v2",)) or MODE not in ("check", "goldens"):
+    sys.exit("usage: check-processkit-fixtures.py [check [v1|v2] | goldens v2]")
+SPEC = {"v1": PROCESSKIT_INTEGRATION, "v2": PROCESSKIT_INTEGRATION_V2}[VERSION]
+ID_PREFIX = {"v1": "spec/processkit-integration/v1", "v2": "docs/specs/processkit-integration/v2"}[VERSION]  # v1 was frozen before the directories moved
+INDEPENDENCE = json.loads((PROCESSKIT_INTEGRATION_V2 / "interfaces.json").read_text())["independence"]
 FIX = SPEC / "fixtures"
 HS = REPO / "docs/specs/harness-state/v2/schemas"
 OWN = {p.name.split(".")[0]: json.loads(p.read_text()) for p in sorted((SPEC / "schemas").glob("*.schema.json"))}
@@ -343,20 +355,75 @@ def check_feature():
         problems.append("project-harness-only: holds a Feature that aibox does not own")
 
 
-def check_independence():
-    """PK-150: no processkit installation, configuration or integration code. Allowed occurrences: the knowledge topic
-    (internal/knowledge/), the frozen warning identifier processkit_mcp_python_warn."""
+def independence_problems(root):
+    """PK-150 over cmd/, internal/ and features/ of a tree. Allowed: the knowledge topic (internal/knowledge/), the frozen
+    warning identifier, and the v0 migration files of exception (4), which shall match no forbidden pattern."""
     pat = re.compile(r"processkit", re.I)
+    named = set(INDEPENDENCE["migrationFiles"])
+    forbidden = INDEPENDENCE["forbiddenInMigrationFiles"]
+    out = []
     for d in ("cmd", "internal", "features"):
-        for p in sorted((REPO / d).rglob("*")):
-            if not p.is_file() or p.suffix in (".png", ".tar", ".gz"):
-                continue
-            rel = str(p.relative_to(REPO))
+        for p in sorted((root / d).rglob("*")):
+            rel = p.relative_to(root).as_posix()
             if rel.startswith("internal/knowledge/"):
                 continue
+            test = rel.startswith("internal/migrate/testdata/") or (p.parent == root / "internal/migrate" and rel.endswith("_test.go"))
+            if test:
+                continue
+            if pat.search(p.name):
+                out.append(f"independence: {rel} names processkit (PK-150)")
+            if not p.is_file() or p.suffix in (".png", ".tar", ".gz"):
+                continue
             text = p.read_text(errors="ignore").replace("processkit_mcp_python_warn", "")
-            if pat.search(text) or pat.search(rel):
-                problems.append(f"independence: {rel} names processkit (PK-150)")
+            if rel in named:
+                out += [f"independence: {rel} holds a processkit {k} (PK-150 exception 4)" if k != "import" else
+                        f"independence: {rel} imports a network or subprocess package (PK-150 exception 4)"
+                        for k, rx in forbidden.items() if re.search(rx, text)]
+            elif pat.search(text):
+                out.append(f"independence: {rel} names processkit (PK-150)")
+    return out
+
+
+def check_independence_controls():
+    """J-PK-02 (f): every control of a scratch tree fails; the reading and reporting forms pass."""
+    named = "internal/migrate/plan.go"
+    good = 'package migrate\n\nimport "regexp"\n\nvar processkitRefRE = regexp.MustCompile(`^x$`)\n\nfunc f() { rep("processkit_recommendation", "processkit") }\n'
+    allowed = {named: good, "internal/migrate/plan_test.go": 'const u = "https://example.com/processkit.git"\n',
+               "internal/migrate/testdata/p.json": '{"source": "https://example.com/processkit.git", "version": "v0.19.0"}\n'}
+    controls = {
+        "another package": {"internal/doctor/x.go": "// processkit\n"},
+        "cmd": {"cmd/aibox/x.go": "// processkit\n"},
+        "another migration file": {"internal/migrate/install.go": "// processkit\n"},
+        "a test in another package": {"internal/doctor/x_test.go": "// processkit\n"},
+        "file name": {"features/src/processkit/x": "\n"},
+        "url": {named: good + 'const s = "https://example.com/org/processkit.git"\n'},
+        "reference": {named: good + 'const r = "ghcr.io/example/processkit/processkit:1"\n'},
+        "archive": {named: good + 'const a = "processkit-v1.tar.gz"\n'},
+        "version": {named: good + '// processkit@0.28.8\n'},
+        "constant": {named: good + 'const processkitVersion = "v0.28.8"\n'},
+        "digest": {named: good + "// processkit " + "0" * 64 + "\n"},
+        "import": {named: good.replace('import "regexp"', 'import (\n\t"net/http"\n\t"regexp"\n)')},
+    }
+    for label, extra in {"allowed": {}, **controls}.items():
+        tmp = Path(tempfile.mkdtemp())
+        try:
+            for rel, text in {**allowed, **extra}.items():
+                (tmp / rel).parent.mkdir(parents=True, exist_ok=True)
+                (tmp / rel).write_text(text)
+            found = independence_problems(tmp)
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
+        if label == "allowed" and found:
+            problems.append(f"independence control: the reading forms fail {found[:2]}")
+        elif label != "allowed" and not found:
+            problems.append(f"independence control: {label} passes")
+
+
+def check_independence():
+    """PK-150: no processkit installation, configuration or integration code (version 2, see independence_problems)."""
+    pat = re.compile(r"processkit", re.I)
+    problems.extend(independence_problems(REPO))
+    check_independence_controls()
     if pat.search((REPO / "docs/specs/tool-catalog/v1/interfaces.json").read_text()):
         problems.append("independence: tool-catalog@v1 names processkit")
     for d in (REPO / "examples").iterdir():
@@ -448,8 +515,10 @@ def check_ledger():
             problems.append(f"roadmap.yaml: V1-15 {key} differs from roadmapWording (PK-169)")
     if '"specs":["processkit-integration@v1"]' not in rt:
         problems.append("roadmap.yaml: V1-15 does not name processkit-integration@v1 in specs (PK-169)")
+    if VERSION == "v2" and not re.search(r'"id":"V1-20",.*"specs":\[[^]]*"processkit-integration@v2"', rt):
+        problems.append("roadmap.yaml: V1-20 does not name processkit-integration@v2 in specs")
     for f in ("scripts/spec/spec_paths.py", "scripts/spec/paths.mjs"):
-        if "docs/specs/processkit-integration/v1" not in (REPO / f).read_text():
+        if f"docs/specs/processkit-integration/{VERSION}" not in (REPO / f).read_text():
             problems.append(f"{f}: does not register the specification (PK-169)")
     for d in iface["productDeltas"]["edits"][:5]:
         f = d["file"].split(" ")[0]
@@ -461,12 +530,15 @@ def check_ledger():
 
 
 def main():
-    mode = sys.argv[1] if len(sys.argv) > 1 else "check"
-    if mode == "goldens":
+    if MODE == "goldens":
         goldens()
         return
     for n, s in OWN.items():
         Draft202012Validator.check_schema(s)
+    for p in sorted((SPEC / "schemas").glob("*.schema.json")):
+        want = f"https://github.com/projectious-work/aibox/blob/main/{ID_PREFIX}/schemas/{p.name}"
+        if json.loads(p.read_text()).get("$id") != want:
+            problems.append(f"{p.name}: $id is not {want}")
     check_documents()
     check_feature()
     check_goldens()
@@ -475,7 +547,7 @@ def main():
     if problems:
         print("\n".join(problems))
         sys.exit(1)
-    print(f"processkit fixtures: {count['valid']} valid, {count['invalid']} invalid documents checked")
+    print(f"processkit-integration@{VERSION}: {count['valid']} valid, {count['invalid']} invalid documents checked")
 
 
 main()

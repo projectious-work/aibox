@@ -30,6 +30,7 @@ export const operatorInterfaceV2 = path.join(repo, 'docs/specs/operator-interfac
 export const operatorInterfaceV3 = path.join(repo, 'docs/specs/operator-interface/v3');
 export const operatorInterfaceV4 = path.join(repo, 'docs/specs/operator-interface/v4');
 export const processkitIntegration = path.join(repo, 'docs/specs/processkit-integration/v1');
+export const processkitIntegrationV2 = path.join(repo, 'docs/specs/processkit-integration/v2');
 export const templates = path.join(repo, 'templates/src');
 
 export function frozenPath(p) {

@@ -1,0 +1,180 @@
+[
+  {
+    "argv": [
+      "merge",
+      "--source",
+      "<pkfix-home>/managed-entries.json",
+      "--project",
+      "<project>",
+      "--kind",
+      "all",
+      "--format",
+      "json"
+    ],
+    "exit": 0,
+    "id": "register",
+    "mode": "register",
+    "stderr": ""
+  },
+  {
+    "argv": [
+      "merge",
+      "--source",
+      "<pkfix-home>/managed-entries.json",
+      "--project",
+      "<project>",
+      "--kind",
+      "all",
+      "--format",
+      "json"
+    ],
+    "exit": 0,
+    "id": "postcreate",
+    "mode": "postcreate",
+    "stderr": ""
+  },
+  {
+    "argv": [
+      "merge",
+      "--source",
+      "<pkfix-home>/managed-entries.json",
+      "--project",
+      "<project>",
+      "--kind",
+      "all",
+      "--format",
+      "json",
+      "--dry-run"
+    ],
+    "exit": 0,
+    "id": "status",
+    "mode": "status",
+    "stderr": ""
+  },
+  {
+    "argv": [
+      "merge",
+      "--source",
+      "<pkfix-home>/empty-entries.json",
+      "--project",
+      "<project>",
+      "--kind",
+      "all",
+      "--format",
+      "json"
+    ],
+    "exit": 0,
+    "id": "detach",
+    "mode": "detach",
+    "stderr": ""
+  },
+  {
+    "argv": [
+      "merge",
+      "--source",
+      "<pkfix-home>/managed-entries.json",
+      "--project",
+      "<project>",
+      "--kind",
+      "all",
+      "--format",
+      "json"
+    ],
+    "exit": 0,
+    "id": "register-twice",
+    "mode": "register",
+    "runs": 2,
+    "sameResultEveryRun": true,
+    "stderr": ""
+  },
+  {
+    "args": [
+      "--project",
+      "/work/space"
+    ],
+    "argv": [
+      "merge",
+      "--source",
+      "<pkfix-home>/managed-entries.json",
+      "--project",
+      "/work/space",
+      "--kind",
+      "all",
+      "--format",
+      "json"
+    ],
+    "exit": 0,
+    "id": "project-flag",
+    "mode": "register",
+    "stderr": ""
+  },
+  {
+    "argv": null,
+    "exit": 0,
+    "helper": false,
+    "id": "helper-absent",
+    "mode": "postcreate",
+    "stderr": "pkfix: aibox-harness not found; entries are not registered"
+  },
+  {
+    "argv": [
+      "merge",
+      "--source",
+      "<pkfix-home>/managed-entries.json",
+      "--project",
+      "<project>",
+      "--kind",
+      "all",
+      "--format",
+      "json"
+    ],
+    "exit": 3,
+    "id": "merge-refused-register",
+    "mode": "register",
+    "stderr": "",
+    "stub_exit": 3
+  },
+  {
+    "argv": [
+      "merge",
+      "--source",
+      "<pkfix-home>/managed-entries.json",
+      "--project",
+      "<project>",
+      "--kind",
+      "all",
+      "--format",
+      "json"
+    ],
+    "exit": 0,
+    "id": "merge-refused-on-create",
+    "mode": "postcreate",
+    "stderr": "pkfix: aibox-harness merge exited 3; entries are not registered",
+    "stub_exit": 3
+  },
+  {
+    "argv": [
+      "merge",
+      "--source",
+      "<pkfix-home>/empty-entries.json",
+      "--project",
+      "<project>",
+      "--kind",
+      "all",
+      "--format",
+      "json"
+    ],
+    "exit": 3,
+    "id": "merge-refused-detach",
+    "mode": "detach",
+    "stderr": "",
+    "stub_exit": 3
+  },
+  {
+    "argv": null,
+    "exit": 1,
+    "id": "bad-mode",
+    "mode": "reset",
+    "stderr": "usage: pkfix-merge.sh postcreate|register|status|detach [--project DIR]"
+  }
+]
