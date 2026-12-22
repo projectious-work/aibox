@@ -2,6 +2,7 @@ package migrate
 
 import (
 	"fmt"
+	"path"
 	"regexp"
 	"sort"
 	"strconv"
@@ -102,9 +103,11 @@ type effective struct {
 	audio         *Obj
 	mcpServers    []any
 	imageVersion  string
-	addons        *Obj
-	latex         *Obj
-	cfg           *Obj
+	// composeElsewhere: the Compose file of v0 is not in .devcontainer, the base of relative mount sources.
+	composeElsewhere bool
+	addons           *Obj
+	latex            *Obj
+	cfg              *Obj
 }
 
 // aliasValue follows v0: a value equal to its default counts as not set, and two spellings that are set to different
@@ -267,6 +270,7 @@ func resolve(cfg *Obj, fs *[]Finding) *effective {
 		"dockerfile_local":        pyStr(getOr(cfg, "container.paths.dockerfile_local", ".devcontainer/Dockerfile.local")),
 		"local_env":               pyStr(getOr(cfg, "container.paths.local_env", ".aibox-local.env")),
 	}
+	e.composeElsewhere = path.Dir(path.Clean(pyStr(getOr(cfg, "container.paths.docker_compose", ".devcontainer/docker-compose.yml")))) != ".devcontainer"
 	e.thresholds = clone(objOr(getOr(cfg, "container.resource_thresholds", nil))).(*Obj)
 	var custKeys []string
 	for _, p := range []string{"customization", "appearance"} {
@@ -784,7 +788,7 @@ var volNameRE = regexp.MustCompile(`^[A-Za-z0-9][A-Za-z0-9_.-]*$`)
 
 // convertVolume converts a v0 extra volume to a mount string, or reports it and returns "" (bind, named volume
 // `<project>_<name>`, `${VAR}` to `${localEnv:VAR}`).
-func convertVolume(v any, project string, fs *[]Finding, label string) string {
+func convertVolume(v any, project string, composeElsewhere bool, fs *[]Finding, label string) string {
 	o, ok := v.(*Obj)
 	var src, tgt string
 	var okS, okT bool
@@ -812,6 +816,10 @@ func convertVolume(v any, project string, fs *[]Finding, label string) string {
 	case strings.HasPrefix(cs, "/") || strings.HasPrefix(cs, "${localEnv:"):
 		return fmt.Sprintf("source=%s,target=%s,type=bind%s", cs, ct, ro)
 	case strings.HasPrefix(cs, "./") || strings.HasPrefix(cs, "../") || cs == "." || cs == "..":
+		if composeElsewhere { // v0 resolved the source against the folder of the Compose file
+			*fs = append(*fs, newFinding("volume_manual", "relative to a Compose file outside .devcontainer", label, "v0:aibox.toml", ""))
+			return ""
+		}
 		rel := cs
 		if strings.HasPrefix(cs, "./") {
 			rel = cs[2:]

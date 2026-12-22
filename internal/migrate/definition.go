@@ -75,7 +75,7 @@ func buildDefinition(e *effective, features, ws *Obj, dec Decisions, fs *[]Findi
 	}
 	project := composeProject(pyStr(getOr(e.cfg, "container.name", "aibox")))
 	for i, v := range e.volumes {
-		if m := convertVolume(v, project, fs, safeName(fmt.Sprintf("%scontainer.extra_volumes[%d]", lab, i))); m != "" {
+		if m := convertVolume(v, project, e.composeElsewhere, fs, safeName(fmt.Sprintf("%scontainer.extra_volumes[%d]", lab, i))); m != "" {
 			mounts = append(mounts, m)
 		}
 	}
@@ -110,6 +110,11 @@ func buildDefinition(e *effective, features, ws *Obj, dec Decisions, fs *[]Findi
 	var ports *Obj
 	if truthy(a.M["enabled"]) {
 		ps := pyStr(a.M["pulse_server"])
+		for name, value := range map[string]string{"PULSE_SERVER": ps, "AUDIODRIVER": "pulseaudio"} {
+			if own, set := cenv[name]; set && own != value {
+				*fs = append(*fs, newFinding("conflicting_alias", "the audio settings set this variable", safeName(lab+"container.environment."+name), "v0:aibox.toml", ""))
+			}
+		}
 		cenv["PULSE_SERVER"] = ps
 		cenv["AUDIODRIVER"] = "pulseaudio"
 		mounts = append(mounts, "source=${localWorkspaceFolder}/.devcontainer/audio/asound.conf,target=/etc/asound.conf,type=bind,readonly")

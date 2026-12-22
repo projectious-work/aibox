@@ -323,34 +323,61 @@ func fileModeString(m uint32) string {
 	return "0644"
 }
 
-// gitignored reports whether a .gitignore of simple patterns (names, globs, anchored paths, directory suffix) ignores the file.
+// gitignored reports whether a .gitignore of simple patterns (names, globs, anchored paths, directory suffix) ignores the
+// file. A line that git does not honour for the file does not count: leading blanks are part of a name, a pattern with a
+// final slash names a directory, and `*` of a path pattern stays inside one name (MG-061).
 func gitignored(gi, rel string) bool {
 	hit := false
-	for _, line := range strings.Split(strings.ReplaceAll(gi, "\r\n", "\n"), "\n") {
-		t := strings.TrimSpace(line)
+	path := strings.Split(rel, "/")
+	for _, line := range strings.Split(strings.TrimPrefix(gi, "\ufeff"), "\n") {
+		t := strings.TrimRight(line, " \r")
 		if t == "" || strings.HasPrefix(t, "#") {
 			continue
 		}
 		neg := strings.HasPrefix(t, "!")
-		t = strings.TrimRight(strings.TrimLeft(t, "!"), "/")
-		anchored := strings.HasPrefix(t, "/") || strings.Contains(t, "/")
-		pat := strings.TrimLeft(t, "/")
-		var ok bool
+		t = strings.TrimPrefix(t, "!")
+		directory := strings.HasSuffix(t, "/")
+		t = strings.TrimRight(t, "/")
+		anchored := strings.Contains(t, "/")
+		pat := literalEscapes.ReplaceAllString(strings.TrimLeft(t, "/"), "$1")
+		last := len(path)
+		if directory {
+			last-- // only the directories above the file
+		}
+		ok := false
 		if anchored {
-			ok = fnmatch(rel, pat)
+			for n := 1; n <= last && !ok; n++ {
+				ok = segmentsMatch(path[:n], strings.Split(pat, "/"))
+			}
 		} else {
-			for _, part := range strings.Split(rel, "/") {
-				if fnmatch(part, pat) {
-					ok = true
-				}
+			for _, part := range path[:last] {
+				ok = ok || fnmatch(part, pat)
 			}
 		}
-		ok = ok || (anchored && fnmatch(rel, pat+"/*"))
 		if ok {
 			hit = !neg
 		}
 	}
 	return hit
+}
+
+// literalEscapes are the escapes of characters that are not wildcards: `\.` is a dot, `\#` a hash.
+var literalEscapes = regexp.MustCompile(`\\([^*?\[\\])`)
+
+// segmentsMatch matches a path against a path pattern name by name; `**` stands for any number of names.
+func segmentsMatch(path, pat []string) bool {
+	if len(pat) == 0 {
+		return len(path) == 0
+	}
+	if pat[0] == "**" {
+		for n := 0; n <= len(path); n++ {
+			if segmentsMatch(path[n:], pat[1:]) {
+				return true
+			}
+		}
+		return false
+	}
+	return len(path) > 0 && fnmatch(path[0], pat[0]) && segmentsMatch(path[1:], pat[1:])
 }
 
 // fnmatch is Python fnmatch.fnmatchcase: `*` matches any run (also `/`), `?` one character, `[seq]` and `[!seq]`.
@@ -726,6 +753,12 @@ func ComputePlan(in PlanInput) (*Plan, *PlanError) {
 			continue
 		}
 		n := ns[0]
+		// a snapshot without its settings is skipped; say so where it holds files that would have been exported. A folder
+		// without them is no snapshot (the frozen case c07 has one, without a finding)
+		has := func(name string) bool { return s.kind(".aibox-env/"+n+"/"+name) != KindMissing }
+		if !has("aibox.toml") && (has("AGENTS.md") || has("CLAUDE.md") || has("context")) {
+			s.add(newFinding("input_not_read", "no aibox.toml in the snapshot", safeName(".aibox-env/"+n), "v0:.aibox-env", ""))
+		}
 		ecfg := snapshotConfig(s, n)
 		if ecfg == nil {
 			continue
@@ -762,7 +795,11 @@ func ComputePlan(in PlanInput) (*Plan, *PlanError) {
 		}
 		var priv []any
 		addFile := func(r string) {
-			digest, _, _ := s.fs.HashFile(r)
+			digest, _, err := s.fs.HashFile(r)
+			if err != nil || s.fs.Unreadable(r) {
+				s.add(newFinding("source_unreadable", "open", safeName(r), "v0:"+r, ""))
+				return
+			}
 			priv = append(priv, O("path", r, "sha256", digest, "mode", fileModeString(s.fs.Mode(r))))
 		}
 		for _, sub := range []string{"AGENTS.md", "CLAUDE.md"} {
@@ -841,7 +878,7 @@ func ComputePlan(in PlanInput) (*Plan, *PlanError) {
 		proj := composeProject(pyStr(getOr(cfg, "container.name", "aibox")))
 		var pm []any
 		for i, v := range localMounts {
-			if m := convertVolume(v, proj, fsp, fmt.Sprintf("local.container.extra_volumes[%d]", i)); m != "" {
+			if m := convertVolume(v, proj, e.composeElsewhere, fsp, fmt.Sprintf("local.container.extra_volumes[%d]", i)); m != "" {
 				pm = append(pm, m)
 			}
 		}
@@ -1021,6 +1058,16 @@ func ComputePlan(in PlanInput) (*Plan, *PlanError) {
 	if pinned != nil {
 		pinnedDoc = pinned
 	}
+	// the plan repeats a few values of the settings; one that looks like a credential is not written (MG-062)
+	shown := func(v any, key string) any {
+		if t, ok := v.(string); ok && secretValue(t) {
+			s.add(newFinding("secret_not_written", "value of the settings", key, "v0:aibox.toml", ""))
+			return "<not written>"
+		}
+		return v
+	}
+	v0Doc := O("configSchema", shown(getOr(cfg, "aibox.config_schema", "1.0.0"), "aibox.config_schema"), "apiVersion", shown(getOr(cfg, "apiVersion", "aibox.projectious.work/v1"), "apiVersion"),
+		"kind", shown(getOr(cfg, "kind", "AiboxProject"), "kind"), "pinnedVersion", pinnedDoc, "imageVersion", shown(e.imageVersion, "image.version"), "lockShape", lockShape)
 	build := func(fs []Finding) (*Obj, []Finding) {
 		fs = dedupeFindings(fs)
 		blockers := 0
@@ -1042,8 +1089,7 @@ func ComputePlan(in PlanInput) (*Plan, *PlanError) {
 		sort.Strings(ack)
 		body := NewObj()
 		body.Set("schemaVersion", "aibox.migration-plan/v1").Set("contract", Contract).Set("v0Commit", V0Commit)
-		body.Set("v0", O("configSchema", getOr(cfg, "aibox.config_schema", "1.0.0"), "apiVersion", getOr(cfg, "apiVersion", "aibox.projectious.work/v1"),
-			"kind", getOr(cfg, "kind", "AiboxProject"), "pinnedVersion", pinnedDoc, "imageVersion", e.imageVersion, "lockShape", lockShape))
+		body.Set("v0", v0Doc)
 		body.Set("source", O("root", in.DisplayRoot, "files", srcDocs))
 		dd := decisions.doc()
 		dd.Set("digest", ShaString(Canon(decisions.doc())))

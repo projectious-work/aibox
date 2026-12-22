@@ -72,7 +72,7 @@ func safeName(s string) string {
 var cleanRE = regexp.MustCompile(`^[A-Za-z0-9._+-]{1,40}$`)
 
 func cleanText(s string) string {
-	if cleanRE.MatchString(s) {
+	if cleanRE.MatchString(s) && !secretValue(s) {
 		return s
 	}
 	return "<unrepresentable>"
