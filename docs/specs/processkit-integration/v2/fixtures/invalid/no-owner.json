@@ -1,0 +1,42 @@
+{
+  "schemaVersion": "aibox.managed-entries/v1",
+  "mcpServers": [
+    {
+      "name": "pkfix-alpha",
+      "command": "/usr/local/share/pkfix/bin/alpha",
+      "args": [
+        "--stdio"
+      ]
+    },
+    {
+      "name": "pkfix-beta",
+      "command": "/usr/local/share/pkfix/bin/beta",
+      "args": [
+        "--stdio"
+      ],
+      "envPassthrough": [
+        "PKFIX_TOKEN"
+      ]
+    },
+    {
+      "name": "pkfix-gamma",
+      "command": "/usr/local/share/pkfix/bin/gamma",
+      "args": [
+        "--stdio"
+      ]
+    }
+  ],
+  "hooks": [
+    {
+      "name": "pkfix-gate",
+      "event": "PreToolUse",
+      "matcher": "Bash",
+      "command": "/usr/local/share/pkfix/bin/gate",
+      "timeoutSeconds": 10,
+      "harnesses": [
+        "claude",
+        "codex"
+      ]
+    }
+  ]
+}
