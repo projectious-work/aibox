@@ -35,6 +35,10 @@ type Seams struct {
 	Effects *int
 }
 
+// Authorization is the approval of an adapter that has no `--yes` (MG-081, MG-112): the identifier of the grant where the
+// operator policy grants exactly this request, else the refusal.
+type Authorization func() (grantID string, denied *contract.Error)
+
 // ApplyRequest is the closed request of `migrate_apply` (MG-080).
 type ApplyRequest struct {
 	Meta                Meta
@@ -45,6 +49,8 @@ type ApplyRequest struct {
 	// Confirmed is the acknowledgement of every code of confirmation.acknowledges: the CLI flag --yes with the digest, or the
 	// MCP policy grant for the exact digest (MG-081). aibox never prompts.
 	Confirmed bool
+	// Authorize, where set, decides instead of Confirmed.
+	Authorize Authorization
 }
 
 // RollbackRequest is the closed request of `migrate_rollback`.
@@ -54,6 +60,8 @@ type RollbackRequest struct {
 	PlanID              string
 	ExpectedInputDigest string
 	Confirmed           bool
+	// Authorize, where set, decides instead of Confirmed.
+	Authorize Authorization
 }
 
 var (
@@ -141,12 +149,18 @@ func (s *Service) lockedOp(ctx context.Context, meta Meta, op contract.Operation
 
 // recorder writes the operation record (MG-113): the states of operation-core@v1 and the non-secret members of the plan.
 type recorder struct {
-	store *operation.OperationRecordStore
-	rec   operation.OperationRecord
-	now   func() time.Time
+	store    *operation.OperationRecordStore
+	rec      operation.OperationRecord
+	now      func() time.Time
+	progress func(step string)
+	// While holding, nothing is saved: the request has no grant, and a refusal for that reason leaves no record (LC-087).
+	holding bool
+	held    []operation.OperationRecord
+	steps   []string
+	dropped bool
 }
 
-func (s *Service) openRecord(meta Meta, op contract.Operation, root, digest, planID string) *recorder {
+func (s *Service) openRecord(meta Meta, op contract.Operation, root, digest, planID, grantID string, holding bool) *recorder {
 	if s.Store == nil {
 		return nil
 	}
@@ -156,16 +170,58 @@ func (s *Service) openRecord(meta Meta, op contract.Operation, root, digest, pla
 	if !digestRE.MatchString(digest) {
 		digest = "sha256:" + strings.Repeat("0", 64)
 	}
-	r := &recorder{store: s.Store, now: s.nowTime, rec: operation.OperationRecord{
+	r := &recorder{store: s.Store, now: s.nowTime, progress: s.Progress, holding: holding, rec: operation.OperationRecord{
 		SchemaVersion: operation.OperationRecordSchemaVersion, OperationID: meta.RequestID, RequestFingerprint: "sha256:" + hex.EncodeToString(fp[:]),
-		Operation: op, ProjectRoot: root, InputDigest: digest, CreatedAt: now.Format(time.RFC3339Nano), UpdatedAt: now.Format(time.RFC3339Nano),
+		Operation: op, ProjectRoot: root, InputDigest: digest, GrantID: grantID, CreatedAt: now.Format(time.RFC3339Nano), UpdatedAt: now.Format(time.RFC3339Nano),
 		Executor: "aibox", State: "validated", LastConfirmedStep: "validated",
 		Resources: []operation.Resource{}, CompletedEffects: []contract.Effect{}, UnknownEffects: []contract.Effect{},
 	}}
-	if err := s.Store.Save(r.rec); err != nil {
+	if err := r.save("validated"); err != nil {
 		return nil
 	}
 	return r
+}
+
+// save stores the record as it stands, or keeps it while the recorder holds. step is the step of progress.mapping.
+func (r *recorder) save(step string) error {
+	if r.holding {
+		r.held, r.steps = append(r.held, r.rec), append(r.steps, step)
+		return nil
+	}
+	if err := r.store.Save(r.rec); err != nil {
+		return err
+	}
+	r.notify(step)
+	return nil
+}
+
+// notify reports the four steps of progress.mapping (OI-148); the other steps of the record send nothing.
+func (r *recorder) notify(step string) {
+	switch step {
+	case "validated", "authorized", "executing", "inspected":
+		if r.progress != nil {
+			r.progress(step)
+		}
+	}
+}
+
+func (r *recorder) release() {
+	if !r.holding {
+		return
+	}
+	r.holding = false
+	for i, snapshot := range r.held {
+		if r.store.Save(snapshot) == nil {
+			r.notify(r.steps[i])
+		}
+	}
+}
+
+// drop forgets the held record: the request was refused for its approval.
+func (r *recorder) drop() {
+	if r != nil {
+		r.dropped, r.held, r.steps = true, nil, nil
+	}
 }
 
 func (r *recorder) step(state, step string) {
@@ -173,11 +229,11 @@ func (r *recorder) step(state, step string) {
 		return
 	}
 	r.rec.State, r.rec.LastConfirmedStep, r.rec.UpdatedAt = state, step, r.now().Format(time.RFC3339Nano)
-	_ = r.store.Save(r.rec)
+	_ = r.save(step)
 }
 
 func (r *recorder) finish(res contract.Result, completed, unknown []contract.Effect) contract.Result {
-	if r == nil {
+	if r == nil || r.dropped {
 		return res
 	}
 	own := "operation-record:" + r.rec.OperationID
@@ -197,10 +253,33 @@ func (r *recorder) finish(res contract.Result, completed, unknown []contract.Eff
 	}
 	rc := res
 	r.rec.Result = &rc
-	if err := r.store.Save(r.rec); err != nil {
-		return res
-	}
+	_ = r.save("recorded")
+	r.release()
 	return res
+}
+
+// cliGrant is the grant identifier of the CLI invocation as approval (LC-083).
+func cliGrant(meta Meta) string {
+	id := "cli-" + meta.withDefaults().RequestID
+	return id[:min(len(id), 128)]
+}
+
+// namesPlan says whether the digest and the identifier name the recorded plan of the root, or the plan of its current
+// sources. It reads only.
+func (s *Service) namesPlan(op contract.Operation, root, planID, digest, decisionsPath string) bool {
+	if manifest, err := ReadManifest(s.StateRoot, planID); err == nil && docString(manifest, "source.root") == root &&
+		docString(manifest, "confirmation.digest") == digest {
+		return true
+	}
+	if op != contract.MigrateApply || planID != "mg-"+digest[7:27] {
+		return false
+	}
+	pl, perr, err := s.computePlan(root, decisionsPath)
+	return err == nil && perr == nil && pl.Digest == digest
+}
+
+func (s *Service) unauthorized(meta Meta, op contract.Operation, denied *contract.Error) contract.Result {
+	return s.envelope(meta, op, contract.Refused, nil, envelopeOpts{err: denied})
 }
 
 func (s *Service) nowTime() time.Time {
@@ -349,25 +428,46 @@ func (s *Service) Apply(ctx context.Context, req ApplyRequest) contract.Result {
 	if !planIDRE.MatchString(req.PlanID) || !digestRE.MatchString(req.ExpectedInputDigest) {
 		return invalidInput(s, req.Meta, op, "planId and expectedInputDigest must name a plan and its digest.")
 	}
-	if !req.Confirmed {
+	if req.Authorize == nil && !req.Confirmed {
 		return s.envelope(req.Meta, op, contract.Refused, nil, envelopeOpts{err: errorOf("not_authorized", "denied", "The apply needs the confirmation of the digest (--yes with --digest, or the policy grant).", "request_authorization", false)})
 	}
 	if err := ctx.Err(); err != nil {
 		return s.interrupted(req.Meta, op, err)
+	}
+	grantID, denied := cliGrant(req.Meta), (*contract.Error)(nil)
+	if req.Authorize != nil {
+		// without a grant for the plan that the request names: no lock, no record, no effect (LC-087); a stale digest is
+		// reported as such below
+		if grantID, denied = req.Authorize(); denied != nil && s.namesPlan(op, root, req.PlanID, req.ExpectedInputDigest, req.DecisionsPath) {
+			return s.unauthorized(req.Meta, op, denied)
+		}
 	}
 	release, refusal := s.lockedOp(ctx, req.Meta, op, root)
 	if refusal != nil {
 		return *refusal
 	}
 	defer release()
-	rec := s.openRecord(req.Meta, op, root, req.ExpectedInputDigest, req.PlanID)
+	rec := s.openRecord(req.Meta, op, root, req.ExpectedInputDigest, req.PlanID, grantID, denied != nil)
 	rec.step("authorized", "authorized")
 	rec.step("authorized", "locked")
-	res, completed, unknown := s.applyLocked(ctx, req, root, rec)
+	res, completed, unknown := s.applyLocked(ctx, req, root, rec, s.gate(req.Meta, op, rec, denied))
 	return rec.finish(res, completed, unknown)
 }
 
-func (s *Service) applyLocked(ctx context.Context, req ApplyRequest, root string, rec *recorder) (contract.Result, []contract.Effect, []contract.Effect) {
+// gate is the last step before anything is reported as done or changed: a request without a grant ends here, although its
+// digest was not the one of a plan before the lock.
+func (s *Service) gate(meta Meta, op contract.Operation, rec *recorder, denied *contract.Error) func() *contract.Result {
+	return func() *contract.Result {
+		if denied == nil {
+			return nil
+		}
+		rec.drop()
+		r := s.unauthorized(meta, op, denied)
+		return &r
+	}
+}
+
+func (s *Service) applyLocked(ctx context.Context, req ApplyRequest, root string, rec *recorder, gate func() *contract.Result) (contract.Result, []contract.Effect, []contract.Effect) {
 	op, meta := contract.MigrateApply, req.Meta
 	pl, perr, err := s.computePlan(root, req.DecisionsPath)
 	if err != nil {
@@ -400,6 +500,13 @@ func (s *Service) applyLocked(ctx context.Context, req ApplyRequest, root string
 	doc, texts, private := pl.Doc, pl.Texts, pl.Private
 	manifest, merr := ReadManifest(s.StateRoot, pid)
 	if (js == jInProgress || js == jCommitted) && merr == nil {
+		// the identifier is only the head of the digest: the whole digest is the one that was confirmed and granted
+		if req.ExpectedInputDigest != docString(manifest, "confirmation.digest") {
+			return s.envelope(meta, op, contract.Refused, nil, envelopeOpts{err: errorOf("input_changed", "invalid_input", "The confirmed digest differs from the recorded plan.", "inspect_operation", false)}), nil, nil
+		}
+		if r := gate(); r != nil {
+			return *r, nil, nil
+		}
 		probe := newRun(proj, s.StateRoot, manifest, nil, nil, NoFaults, nil, nil)
 		if js == jCommitted {
 			var changed []Finding
@@ -420,6 +527,9 @@ func (s *Service) applyLocked(ctx context.Context, req ApplyRequest, root string
 	} else {
 		if req.ExpectedInputDigest != pl.Digest {
 			return s.envelope(meta, op, contract.Refused, nil, envelopeOpts{err: errorOf("input_changed", "invalid_input", "The confirmed digest differs from the plan of the current sources.", "edit_configuration", false)}), nil, nil
+		}
+		if r := gate(); r != nil {
+			return *r, nil, nil
 		}
 		if n := planBlockers(pl.Doc); n > 0 {
 			code, cat, next := "migration_conflict", "incompatible", "edit_configuration"
@@ -479,25 +589,31 @@ func (s *Service) Rollback(ctx context.Context, req RollbackRequest) contract.Re
 	if !planIDRE.MatchString(req.PlanID) || !digestRE.MatchString(req.ExpectedInputDigest) {
 		return invalidInput(s, req.Meta, op, "planId and expectedInputDigest must name a plan and its digest.")
 	}
-	if !req.Confirmed {
+	if req.Authorize == nil && !req.Confirmed {
 		return s.envelope(req.Meta, op, contract.Refused, nil, envelopeOpts{err: errorOf("not_authorized", "denied", "The rollback needs the confirmation of the digest (--yes with --digest, or the policy grant).", "request_authorization", false)})
 	}
 	if err := ctx.Err(); err != nil {
 		return s.interrupted(req.Meta, op, err)
+	}
+	grantID, denied := cliGrant(req.Meta), (*contract.Error)(nil)
+	if req.Authorize != nil {
+		if grantID, denied = req.Authorize(); denied != nil && s.namesPlan(op, root, req.PlanID, req.ExpectedInputDigest, "") {
+			return s.unauthorized(req.Meta, op, denied)
+		}
 	}
 	release, refusal := s.lockedOp(ctx, req.Meta, op, root)
 	if refusal != nil {
 		return *refusal
 	}
 	defer release()
-	rec := s.openRecord(req.Meta, op, root, req.ExpectedInputDigest, req.PlanID)
+	rec := s.openRecord(req.Meta, op, root, req.ExpectedInputDigest, req.PlanID, grantID, denied != nil)
 	rec.step("authorized", "authorized")
 	rec.step("authorized", "locked")
-	res, completed, unknown := s.rollbackLocked(ctx, req, root, rec)
+	res, completed, unknown := s.rollbackLocked(ctx, req, root, rec, s.gate(req.Meta, op, rec, denied))
 	return rec.finish(res, completed, unknown)
 }
 
-func (s *Service) rollbackLocked(ctx context.Context, req RollbackRequest, root string, rec *recorder) (contract.Result, []contract.Effect, []contract.Effect) {
+func (s *Service) rollbackLocked(ctx context.Context, req RollbackRequest, root string, rec *recorder, gate func() *contract.Result) (contract.Result, []contract.Effect, []contract.Effect) {
 	op, meta := contract.MigrateRollback, req.Meta
 	notFound := func(msg string) (contract.Result, []contract.Effect, []contract.Effect) {
 		return s.envelope(meta, op, contract.Failed, nil, envelopeOpts{err: errorOf("plan_not_found", "invalid_input", msg, "inspect_operation", false)}), nil, nil
@@ -513,6 +629,9 @@ func (s *Service) rollbackLocked(ctx context.Context, req RollbackRequest, root 
 		return s.envelope(meta, op, contract.Refused, nil, envelopeOpts{err: errorOf("input_changed", "invalid_input", "The expected digest differs from the recorded plan.", "inspect_operation", false)}), nil, nil
 	}
 	rec.step("authorized", "revalidated")
+	if r := gate(); r != nil {
+		return *r, nil, nil
+	}
 	if JournalState(s.StateRoot, req.PlanID) == jDamaged {
 		return s.envelope(meta, op, contract.Refused, doc, envelopeOpts{err: errorOf("recovery_required", "partial_failure", "The journal of this plan is damaged.", "manual_recovery", false)}), nil, nil
 	}

@@ -460,6 +460,23 @@ func (p *Policy) MatchGrant(q GrantQuery) (grant *Grant, expiredOnly bool) {
 	return nil, expiredOnly
 }
 
+// MatchDigestGrant is the grant of an operation whose request has neither a configuration path nor a runtime context
+// (migrate_apply and migrate_rollback, v0-migration@v1 MG-081, MG-112): requester, root, operation, input digest and expiry
+// must match. A grant that names a resource or a purge is a grant for another kind of request.
+func (p *Policy) MatchDigestGrant(q GrantQuery) *Grant {
+	for index := range p.Grants {
+		g := &p.Grants[index]
+		if g.Requester != q.Requester || g.ProjectRoot != q.ProjectRoot || g.Operation != string(q.Operation) ||
+			g.InputDigest != q.InputDigest || g.ResourceID != "" || g.AllowPurgeHome != nil && *g.AllowPurgeHome {
+			continue
+		}
+		if expires, err := time.Parse(time.RFC3339, g.ExpiresAt); err == nil && expires.After(q.Now) {
+			return g
+		}
+	}
+	return nil
+}
+
 func policyFailure(err error) *refusal {
 	return refuse(CodeNotAuthorized, fmt.Sprintf("the operator policy cannot be used: %s", err.Error()))
 }

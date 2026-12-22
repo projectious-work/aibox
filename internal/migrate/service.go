@@ -34,6 +34,8 @@ type Service struct {
 	LockWait time.Duration
 	// Store keeps the operation records (MG-113); nil means that none is written.
 	Store *operation.OperationRecordStore
+	// Progress, where set, is called for the record saves of progress.mapping (OI-148).
+	Progress func(step string)
 }
 
 // PreviewRequest is the closed request of `migrate_preview` (MG-029): the migration is in place.

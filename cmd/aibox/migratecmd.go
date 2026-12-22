@@ -112,13 +112,13 @@ var migrationOperation = map[string]contract.Operation{
 // operator policy runs `info --format {{.ID}}`, and the answer is the endpoint fingerprint of LC-046. Only the operator
 // policy names the program; a project cannot. Without a loadable policy there is no runtime to ask, and apply and
 // rollback end with dependency_missing before any effect.
-func (h host) engineIdentity(project string) func(context.Context) (string, error) {
+func (h host) engineIdentity(project string, load func() (*lifecycle.Policy, error)) func(context.Context) (string, error) {
 	if h.migrateEngine != nil {
 		return h.migrateEngine
 	}
 	return func(ctx context.Context) (string, error) {
-		policy, err := lifecycle.LoadPolicy(lifecycle.DefaultPolicyPath(h.environ), lifecycle.EffectiveUserName())
-		if err != nil {
+		policy, err := load()
+		if err != nil || policy == nil {
 			return "", errors.New("no operator policy names a container runtime")
 		}
 		identity, err := process.ResolveExecutable(policy.Executables.Runtime, project)
@@ -137,6 +137,37 @@ func (h host) engineIdentity(project string) func(context.Context) (string, erro
 	}
 }
 
+// migrationService builds the service of the three use cases, for the CLI and for the MCP tools alike. A mutating call
+// also gets the operation record store and the lock directory; unavailable says why no record can be kept.
+func (h host) migrationService(resolved *settings.Resolved, project string, load func() (*lifecycle.Policy, error), mutating bool) (svc *migrate.Service, release func(), unavailable *contract.Error, err error) {
+	state := resolved.Paths.StateHome
+	svc = &migrate.Service{StateRoot: state, Endpoint: h.engineIdentity(project, load),
+		LockDir: filepath.Join(state, "aibox", "locks"), LockWait: time.Duration(resolved.Integer(settings.ExecutionLockWait)) * time.Second}
+	release = func() {}
+	if err := migrationSeams(h.environ, svc); err != nil {
+		return nil, release, nil, err
+	}
+	if !mutating {
+		return svc, release, nil, nil
+	}
+	if svc.StateRoot == "" {
+		return svc, release, contract.OperationRecordUnavailable("The per-user state directory is unknown."), nil
+	}
+	records := filepath.Join(svc.StateRoot, "aibox", "operations")
+	svc.LockDir = filepath.Join(svc.StateRoot, "aibox", "locks")
+	for _, dir := range []string{records, svc.LockDir} {
+		if err := os.MkdirAll(dir, 0o700); err != nil {
+			return svc, release, contract.OperationRecordUnavailable("A state directory cannot be created."), nil
+		}
+	}
+	store, err := operation.OpenOperationRecordStore(records)
+	if err != nil {
+		return svc, release, contract.OperationRecordUnavailable("The operation record store cannot be opened."), nil
+	}
+	svc.Store = store
+	return svc, func() { _ = store.Close() }, nil, nil
+}
+
 // runMigrate runs aibox migrate preview|apply|rollback: the same use cases as the MCP tools of the context operator.
 func (h host) runMigrate(line commandLine, requestID string, loaded *settings.Loaded, redactor *redact.Redactor) int {
 	resolved, rejection := loaded.Resolve(nil)
@@ -152,35 +183,15 @@ func (h host) runMigrate(line commandLine, requestID string, loaded *settings.Lo
 	project := h.anchored(line.project)
 	meta := migrate.Meta{RequestID: requestID, Initiator: "cli"}
 
-	state := resolved.Paths.StateHome
-	svc := &migrate.Service{StateRoot: state, Endpoint: h.engineIdentity(project),
-		LockDir: filepath.Join(state, "aibox", "locks"), LockWait: time.Duration(resolved.Integer(settings.ExecutionLockWait)) * time.Second}
-	if err := migrationSeams(h.environ, svc); err != nil {
+	svc, closeService, unavailable, err := h.migrationService(resolved, project, func() (*lifecycle.Policy, error) {
+		return lifecycle.LoadPolicy(lifecycle.DefaultPolicyPath(h.environ), lifecycle.EffectiveUserName())
+	}, op != contract.MigratePreview)
+	if err != nil {
 		fmt.Fprintln(h.stderr, "aibox: migration test seam: "+redactor.All(err.Error()))
 		logger.Close(scope)
 		return 5
 	}
-	var unavailable *contract.Error
-	if op != contract.MigratePreview {
-		if svc.StateRoot == "" {
-			unavailable = contract.OperationRecordUnavailable("The per-user state directory is unknown.")
-		} else {
-			records := filepath.Join(svc.StateRoot, "aibox", "operations")
-			for _, dir := range []string{records, svc.LockDir} {
-				if err := os.MkdirAll(dir, 0o700); err != nil {
-					unavailable = contract.OperationRecordUnavailable("A state directory cannot be created.")
-				}
-			}
-			if unavailable == nil {
-				if store, err := operation.OpenOperationRecordStore(records); err != nil {
-					unavailable = contract.OperationRecordUnavailable("The operation record store cannot be opened.")
-				} else {
-					svc.Store = store
-					defer store.Close()
-				}
-			}
-		}
-	}
+	defer closeService()
 	limit := settings.MutatingLimitSeconds
 	if op == contract.MigratePreview {
 		limit = settings.ReadClassLimitSeconds

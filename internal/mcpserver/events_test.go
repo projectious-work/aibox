@@ -264,6 +264,13 @@ func TestOutputSchemasAreTheFrozenContractFiles(t *testing.T) {
 	for _, name := range []string{"build_environment", "start_environment", "stop_environment", "remove_environment", "rebuild_environment", "inspect_environment", "inspect_operation"} {
 		want[name] = frozen["lifecycle"]
 	}
+	operationCore, err := os.ReadFile("../../docs/specs/operation-core/v1/schemas/operation-result.schema.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, name := range []string{"migrate_preview", "migrate_apply", "migrate_rollback"} {
+		want[name] = operationCore
+	}
 	for _, ctx := range []string{ContextLocal, ContextOperator} {
 		s, err := build(Dependencies{Version: "v1.0.0-dev", Context: ctx, Operator: &Operator{}})
 		if err != nil {
