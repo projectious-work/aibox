@@ -70,13 +70,13 @@ Cases `changed-*`: `up`, edit, `up --no-input`; `up`, edit, `stop`, `up --no-inp
 **Expect:** `not_authorized`, accepted with `--yes --expected-input-digest`; the summary at a terminal names the edited file.
 **Negative control:** the first run, an unchanged second run, and an `up` after a confirmed run that ended `rebuild_required`, need no confirmation.
 
-### J-TR-09: Host hooks stay refused
+### J-TR-09: Host hooks run only after approval
 
-**Kind:** offline. **Covers:** TR-030.
+**Kind:** offline. **Covers:** TR-030, TR-035.
 
-Cases `hook-*`, each with every approval that exists, and `--allow-host-hooks`.
-**Expect:** `unsupported_definition`, no effect; the flag is `usage_error`.
-**Negative control:** the same definition without the hook is accepted.
+Cases `hook-*`. The hook of a case writes a marker file outside the root.
+**Expect:** without approval `not_authorized`, no child process and no marker; `--allow-host-hooks` is `usage_error`. At a terminal the summary shows the complete command, with control characters as visible escapes, and the sentence about the rights. After an approved `up`, a change of the command or of a file that it names, and an approved or unapproved `build` in between, lead to `not_authorized` again.
+**Negative control:** with `--yes` and the digest, or over MCP with a grant whose `allowHostHooks` is true, the marker exists after `up`; a second start of the unchanged definition needs no approval; `build` succeeds without approval and leaves no marker.
 
 ### J-TR-10: Deletion scope under attack
 

@@ -11,6 +11,7 @@
     ],
     "notClaimed": [
       "control over docker, devcontainer or an editor that a human starts directly",
+      "protection from a host hook that the operator approved, or from code that such a hook loads from files its command does not name",
       "protection from a process of the same operating system user on the host",
       "protection when the engine restarts or starts a container without aibox",
       "protection from a kernel or engine escape",
@@ -25,7 +26,6 @@
     "TR-004": ["internal/lifecycle/policy.go:166", "internal/lifecycle/policy.go:400", "internal/lifecycle/approval.go:31", "internal/lifecycle/approval.go:136"],
     "TR-005": ["harness-state@v2 HS-083", "credential-transfer@v2 CT-033, CT-034"],
     "TR-020": ["internal/lifecycle/definition.go:315", "internal/credentialdelivery/classify.go:596"],
-    "TR-030": ["internal/lifecycle/definition.go:328", "internal/lifecycle/policy.go:59"],
     "TR-040": ["internal/lifecycle/service.go:351", "internal/lifecycle/mutation.go:150"],
     "TR-041": ["internal/lifecycle/approval.go:136", "no code path writes the policy file"],
     "TR-042": ["internal/lifecycle/ops_stop_remove.go:124", "internal/lifecycle/purge.go:144", "internal/lifecycle/runtime.go:375"],
@@ -159,6 +159,12 @@
     "where": "status: one line per container in human output on standard output; in json and yaml a paused member is in data.resources with state unknown and no member is added. Where status refuses the definition, the lines are appended to error.message from the records alone, with no child call, and read 'may be paused'."
   },
   "limits": { "inputSet": { "files": 512, "fileBytes": 33554432, "totalBytes": 134217728 }, "secretLineBytes": 8 },
+  "hostHook": {
+    "members": ["initializeCommand"],
+    "display": "The value as the pinned CLI will run it, variables substituted as TR-017 says: a string as one line, an array as its quoted elements, an object with one line per name. Known secret values are redacted; control characters are shown as visible escapes (TR-052). The command appears in the confirmation summary only; results, records and logs name the member, never its value.",
+    "approval": "CLI: LC-082 (typed confirmation, or --yes with --expected-input-digest; no resource ID is needed for an up that creates). MCP: a grant with allowHostHooks true, a member that the operator policy already has. There is no flag --allow-host-hooks.",
+    "files": "The command text is split at white space and at the characters ; | & ( ) < > after quotes are removed. Each part that, relative to the root, names an existing regular file below the root is an input file; an absolute path below the root counts too. A directory, a missing path and a path outside the root add nothing."
+  },
   "failures": [
     {
       "when": "refused kind from any origin, a protected path or a socket as a build source, a refused build member, a sensitive entry of the merged configuration, or a bind mount of a stopped member outside expectedMounts, before a delegated build or up and before a start",
@@ -167,13 +173,13 @@
       "exit": 3
     },
     {
-      "when": "a host hook; a variable where TR-028 refuses it; a Feature that differs from the lockfile",
+      "when": "a variable where TR-028 refuses it; a Feature that differs from the lockfile",
       "code": "unsupported_definition",
       "outcome": "refused",
       "exit": 4
     },
     { "when": "link, absent path, escape, link or special file in a local Feature, over a limit", "code": "invalid_input", "outcome": "failed", "exit": 2 },
-    { "when": "missing confirmation", "code": "not_authorized", "outcome": "refused", "exit": 3 },
+    { "when": "missing confirmation, or a host hook without its approval", "code": "not_authorized", "outcome": "refused", "exit": 3 },
     {
       "when": "pause not possible, foreign writer, container list unreadable, a running member that can write before an up",
       "code": "unsupported_state",
@@ -273,7 +279,7 @@
         "text": "up without an existing container builds again (Sp, IW) and takes the metadata by the same function. With build-no-cache it also passes --pull, so image content behind a moving tag can differ from the preflight build and from the check of TR-013."
       },
       { "id": "F-3", "premise": "P-3", "text": "initializeCommand is taken from the configuration only and has one call site (PG), on the path of up and set-up (qG). exec does not reach it." },
-      { "id": "F-4", "premise": "P-4", "text": "up accepts --override-config and reads the document from the override while relative paths keep following --config (ki). build defines no such option and the parser is strict, so it would refuse it. Used by no requirement; it bears on open question Q3." },
+      { "id": "F-4", "premise": "P-4", "text": "up accepts --override-config and reads the document from the override while relative paths keep following --config (ki). build defines no such option and the parser is strict, so it would refuse it. up runs initializeCommand on the host in the project folder each time it is called; build never runs it (TR-030)." },
       {
         "id": "F-5",
         "text": "--mount-workspace-git-root defaults to true on up and exec; then the CLI runs git rev-parse --show-cdup in the workspace folder and uses the result (mW, GG, YG). build fixes it to false (f9). read-configuration accepts the option."
@@ -313,7 +319,9 @@
       "a Feature that another Feature requires through a moving reference blocks up and rebuild when that reference names another release than the lockfile records, until the lockfile is updated",
       "variables are refused in the members that name files, folders, services and caches",
       "before up creates a container, aibox can pull the base image and fetch Features to read their metadata",
-      "a changed definition is confirmed before it runs"
+      "a changed definition is confirmed before it runs",
+      "a definition with initializeCommand is confirmed at its first start and after each change; a hook that writes a file of the input set leads to a new confirmation at the next start",
+      "rebuild builds before the hook runs, so a file that only the hook creates is missing in the first build"
     ],
     "releaseNote": "A container whose workspace mount was above the project root, or whose mounts the definition no longer states, is not started; it needs one aibox rebuild."
   },
@@ -332,6 +340,7 @@
         "LC-070",
         "LC-072",
         "LC-073",
+        "LC-075",
         "LC-076",
         "LC-082",
         "LC-103",
@@ -362,6 +371,11 @@
       "specification": "credential-transfer@v2",
       "by": "credential-transfer@v3",
       "statements": ["inspection.scope", "inspection.credentialDelivery build.options, runArgs, otherMembers, wrongTypes"]
+    },
+    {
+      "specification": "operator-interface@v5",
+      "by": "operator-interface@v6",
+      "statements": ["OI-035", "OI-040"]
     }
   ],
   "unversionedChanges": {
