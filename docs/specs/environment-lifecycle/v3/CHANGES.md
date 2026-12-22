@@ -30,12 +30,13 @@ Changed:
 | LC-031 | `pause`, `unpause`, the running list |
 | LC-049 | a paused member during `build`; `status` names it |
 | LC-070 | local Feature directories; files a host hook names; one read; per-file digests |
-| LC-072 | links below the root, absent sources |
+| LC-071 | the refusals of LC-072 and LC-369 (a) carry no `inputDigest`; LC-075 is no refusal of the definition |
+| LC-072 | links below the root, absent sources and the message for them |
 | LC-073 | `credential-transfer@v3` |
 | LC-075 | a host hook runs for `up` and `rebuild` after approval; it is no longer refused |
 | LC-076 | new entries and refusals |
 | LC-082 | confirmation for a changed input and for a host hook; visible escapes |
-| LC-103 | refused record; failed `read-configuration` |
+| LC-103 | refused record; a failed `read-configuration`, `invalid_input` and `internal_error` under the lock end `failed` |
 | LC-104 | `pausedContainers`, `delegatedCall` |
 | LC-131 | `build` discovers and pauses |
 | LC-132 | metadata check and container check |
@@ -55,7 +56,17 @@ Changed:
 | LC-340 | `up` refused while a writer runs; mount check |
 | LC-343 | rebuild order |
 | LC-352 | `--docker-compose-path` for `read-configuration` |
+| LC-280, LC-335 (source) | `credential-transfer@v3` |
 | LC-355 | `resourceId` must be the recorded primary where the primary is absent |
+
+The corrections of the contract review (2026-12-22) changed within version 3:
+the namespaces, networks, hooks, device reservations and `privileged`
+spellings of Compose (LC-334, LC-335); the files that a host hook names; the
+second classification of the definition with `workspace.workspaceFolder`
+(LC-360); the pinned Feature key (LC-363); the sources of build secrets and
+unreadable mounts (LC-366); the summary with `--yes` (LC-075, LC-082); the
+record of a refusal that cannot unpause (LC-372); a forbidden property of a
+stopped member (LC-365).
 
 ## Journeys
 
@@ -80,7 +91,7 @@ Changed:
 | J-LC-03 | call list |
 | J-LC-04 | `host-hook`: `build` succeeds; `up` and `rebuild` need approval |
 | J-LC-05 | call list |
-| J-LC-09 | typed confirmation of a host hook |
+| J-LC-09 | typed confirmation of a host hook; verifies LC-075 |
 | J-LC-10 | step 6: the grant member `allowHostHooks` has its effect |
 | J-LC-21 | rebuild order |
 | J-LC-23 | `exec` vector |
@@ -132,7 +143,7 @@ New:
 
 | File | Content |
 |---|---|
-| `fixtures/attacks.json` | attack cases with harmless twins, taken from trust-boundary@v1 |
+| `fixtures/attacks.json` | attack cases with harmless twins, those of trust-boundary@v1 included |
 | `fixtures/definitions/compose-cache-from-options/.devcontainer/Dockerfile` | attack twin of `compose-build-keys` |
 | `fixtures/definitions/compose-cache-from-options/.devcontainer/compose.yaml` | attack twin of `compose-build-keys` |
 | `fixtures/definitions/compose-cache-from-options/.devcontainer/devcontainer.json` | attack twin of `compose-build-keys` |

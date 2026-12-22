@@ -46,12 +46,36 @@
         }
       ]
     },
+    "decoy-same-name": {
+      "description": "a second container has the same name as the member"
+    },
     "edit-at-pause": {
       "description": "member running; a definition file changes when pause is called",
       "members": [
         {
           "role": "primary",
           "status": "running"
+        }
+      ],
+      "changes": [
+        {
+          "afterCall": "pause",
+          "change": "edit_definition"
+        }
+      ]
+    },
+    "edit-at-pause-unpause-fails": {
+      "description": "member running; a definition file changes when pause is called, and unpause fails",
+      "members": [
+        {
+          "role": "primary",
+          "status": "running"
+        }
+      ],
+      "faults": [
+        {
+          "call": "unpause",
+          "exit": 1
         }
       ],
       "changes": [
@@ -162,6 +186,9 @@
         }
       ]
     },
+    "home-volume-in-use": {
+      "description": "a second container mounts the home volume"
+    },
     "killed-in-build": {
       "description": "member running; the first command is killed while the build child runs, and unpause succeeds afterwards",
       "members": [
@@ -219,6 +246,12 @@
           "exit": 1
         }
       ]
+    },
+    "record-foreign-volume": {
+      "description": "the record names a volume of another environment"
+    },
+    "replaced-after-discovery": {
+      "description": "the member is replaced between discovery and lock"
     },
     "running-list-fails": {
       "description": "listing running containers fails",
@@ -281,6 +314,23 @@
         }
       ]
     },
+    "stopped-linked-bind": {
+      "description": "the stopped member also reports a bind mount of <root>/other",
+      "members": [
+        {
+          "role": "primary",
+          "status": "exited",
+          "extraMounts": [
+            {
+              "Type": "bind",
+              "Source": "<root>/other",
+              "Destination": "/o",
+              "RW": true
+            }
+          ]
+        }
+      ]
+    },
     "stopped-primary-running-sidecar": {
       "description": "primary stopped, sidecar running",
       "members": [
@@ -306,6 +356,9 @@
           "status": "exited"
         }
       ]
+    },
+    "undisturbed": {
+      "description": "the environment of the case and nothing else"
     },
     "unpause-fails": {
       "description": "member running; unpause fails",

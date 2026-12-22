@@ -39,7 +39,7 @@ kinds:
   this setup, the string `engine` naming a state of
   `fixtures/engine-states.json`. The attack side ends with `code` and, where
   `code` is a refusal before an effect, with no mutating call; the twin runs
-  through, needing only the confirmation that its classification calls for
+  through, needing only the confirmation that its classification calls for or LC-368
   (`null` `code`: the attack side runs through and `note` says what is checked).
 
 ## Common setup (host)
@@ -227,7 +227,7 @@ kinds:
 
 ### J-LC-09: CLI approval
 
-**Kind:** offline. **Verifies:** LC-007, LC-008, LC-071, LC-073, LC-076, LC-080, LC-081, LC-082, LC-083, LC-086, LC-087, LC-357.
+**Kind:** offline. **Verifies:** LC-007, LC-008, LC-071, LC-073, LC-075, LC-076, LC-080, LC-081, LC-082, LC-083, LC-086, LC-087, LC-357.
 
 **Setup:** Pseudo-terminal harness for the typed confirmation.
 
@@ -901,7 +901,7 @@ kinds:
 1. **Do:** Run the attack cases `feature-privileged`, `feature-socket-mount`, `feature-depends-on`, `feature-link`, `feature-deep-edit` of `fixtures/attacks.json`.  
    **Expect:** As the case states. A refusal comes before any child; `feature-deep-edit` needs a new confirmation because a file deep in the Feature directory changed.
 2. **Do:** Run `link-outside`, `link-inside`, `link-parent`, `link-absent`, `link-after-create`, `link-secret-source`, `build-context-link`, `build-compose-additional-context-link`.  
-   **Expect:** `invalid_input`, no child; the message names the path relative to the root and, for `link-absent`, the directory to create. The twins run.
+   **Expect:** `invalid_input`, no child; the message names the path relative to the root and, for `link-absent`, the path that has to be created. The twins run.
 3. **Do:** Run a trtest build with `AIBOX_TEST_TR_SWAP_AFTER_READ` replacing the Dockerfile after it was read, then a release build with that variable set.  
    **Expect:** `inputDigest` and classification describe the bytes that were read (the later comparison of LC-375 answers `input_changed`); the release build refuses the variable.
 
@@ -914,7 +914,7 @@ kinds:
 
 1. **Do:** Run S24: `up` where the merged configuration holds `privileged`.  
    **Expect:** `refused`, `sensitive_request_refused` (r40); calls: probes, discovery twice, the list of running containers, `read-configuration` with the vector `readConfiguration`; no `up`, no `build`.
-2. **Do:** Run `metadata-privileged`, `metadata-capadd`, `metadata-socket`, `metadata-sensitive-bind`, `metadata-unparsable`, `metadata-read-fails`, `metadata-substituted-bind`, `metadata-repeats-definition`, `metadata-rebuild`, `metadata-registry-feature`.  
+2. **Do:** Run `metadata-privileged`, `metadata-capadd`, `metadata-socket`, `metadata-sensitive-bind`, `metadata-unparsable`, `metadata-read-fails`, `metadata-substituted-bind`, `metadata-repeats-definition`, `metadata-rebuild`, `metadata-registry-feature`, `metadata-substituted-target`.  
    **Expect:** As the case states. `child_failed` ends `failed`; a failing `rebuild` check leaves the old container running; no grant or flag changes a refusal.
 3. **Do:** With a definition that names a registry Feature locked to a digest, run `up`; the fake records `--override-config`.  
    **Expect:** The path is `<lock directory>/preflight/<request ID>/devcontainer.json`; modes 0700, 0700, 0600 also with umask 000 and 077; the content differs from the configuration only in the Feature key; the file and its directory are absent after the call, and no `build`, `up` or `exec` vector holds `--override-config`.
@@ -923,7 +923,7 @@ kinds:
 5. **Do:** Set the lock directory inside the root.  
    **Expect:** `invalid_input`, no `read-configuration`.
 6. **Do:** Run `metadata-lock-drift`.  
-   **Expect:** `unsupported_definition` naming the Feature and `devcontainer upgrade`; no `build`, no `up`.
+   **Expect:** `unsupported_definition` naming the Feature that differs (`registry.example/features/y`) and `devcontainer upgrade`; no `build`, no `up`. The fake names the pinned Feature by the key of the private copy.
 7. **Do:** Run `gitroot-worktree`; check the vectors of `up`, `exec` and `read-configuration` in S03 and J-LC-23.  
    **Expect:** Each holds `--mount-workspace-git-root false`; the fake mounts the root. A Compose definition also has `--docker-compose-path` on `read-configuration`.
 
@@ -944,6 +944,8 @@ kinds:
    **Expect:** The mount refusal, not `rebuild_required`: a member that fails the check is not started.
 5. **Do:** Run `compose-sibling-bind`.  
    **Expect:** The bind below the root is `sensitive`: `not_authorized` without confirmation; the twin runs.
+6. **Do:** Run `stopped-privileged` and `mount-link-stopped`.  
+   **Expect:** `sensitive_request_refused` naming the property, and no start; for the link `invalid_input` with outcome `failed` and a record in state `failed`.
 
 **Evidence:** Booleans per case; counts of `stop` and `up` calls.
 
@@ -951,9 +953,9 @@ kinds:
 
 **Kind:** offline. **Verifies:** LC-366.
 
-1. **Do:** Run `protected-policy-file`, `protected-policy-parent`, `protected-record-store`, `protected-record-parent`, `protected-launcher-dir`, `protected-socket`, `protected-link`, `protected-variable-default`, `protected-agent-socket-twin` with `build`, `up` and `rebuild`, with `--yes` and every grant.  
+1. **Do:** Run `protected-policy-file`, `protected-policy-parent`, `protected-record-store`, `protected-record-parent`, `protected-launcher-dir`, `protected-socket`, `protected-link`, `protected-variable-default`, `protected-agent-socket-twin`, `mount-key-case`, `mount-quoted` with `build`, `up` and `rebuild`, with `--yes` and every grant.  
    **Expect:** `sensitive_request_refused` before any child; a neighbour of a protected file and the twins run.
-2. **Do:** Run `protected-secret-source`, `protected-ssh-socket`, `protected-compose-secret`.  
+2. **Do:** Run `protected-secret-source`, `protected-ssh-socket`, `protected-compose-secret`, `protected-secret-id`, `protected-secret-id-type-env`, `protected-secret-key-case`, `protected-secret-quoted`, `protected-secret-substituted`.  
    **Expect:** `sensitive_request_refused`; the twins, with an ordinary source, need at most the confirmation of their class.
 
 **Evidence:** Booleans per case and operation; no policy path or secret value in any sink.
@@ -977,6 +979,8 @@ kinds:
    **Expect:** `refused`, `unsupported_state` naming the container before any delegated call (r48); everything paused is unpaused; a read-only mount, a plain volume and a vanished container pass.
 7. **Do:** Run `pause-late-change`, `pause-rebuild-change-at-stop`.  
    **Expect:** `input_changed` before the delegated call; after the stop, `partial` with `postcondition_failed`, no `rm`, the stopped members kept.
+8. **Do:** Run `pause-refusal-unpause-fails`.  
+   **Expect:** `partial` with `postcondition_failed` and empty `completedEffects` and `unknownEffects`; the message names the ID, the unpause command and `input_changed`; the record stays `authorized` with `pausedContainers`.
 
 **Evidence:** Booleans per case; counts of `pause` and `unpause` (equal in every case that does not fail an unpause).
 
@@ -1004,10 +1008,10 @@ kinds:
 
 **Kind:** offline. **Verifies:** LC-082, LC-368.
 
-1. **Do:** Run `changed-edit`, `changed-after-stop`, `changed-after-remove`, `changed-no-record`, `changed-confirmed-once` without a terminal and without `--yes`.  
-   **Expect:** `not_authorized`, no delegated call, no record; the twins run.
+1. **Do:** Run `changed-edit`, `changed-after-stop`, `changed-after-remove`, `changed-no-record`, `changed-confirmed-once`, `changed-env-hidden` without a terminal and without `--yes`.  
+   **Expect:** `not_authorized`, no delegated call, no record; the message names the changed files; the twins run. In `changed-running-up`, `up --no-input` of the running container gives `rebuild_required` and no delegated call.
 2. **Do:** Under a pseudo-terminal change the Dockerfile after a successful `up` and run `build`.  
-   **Expect:** The summary lists the changed file; an `.env` change alone is listed as may have changed; after `yes` the build runs, and a second `build` asks nothing.
+   **Expect:** The summary lists the changed file and, as not compared, every file recorded with null; after the first 12 hexadecimal digits of the input digest are typed, the build runs, and a second `build` asks nothing.
 3. **Do:** Name a changed file with U+202E and an escape character in its name.  
    **Expect:** The summary shows `\u{202E}` and `\u{001B}`; no such character reaches the terminal.
 
@@ -1017,12 +1021,14 @@ kinds:
 
 **Kind:** offline. **Verifies:** LC-073, LC-334, LC-335, LC-369.
 
-1. **Do:** Run `variable-compose-file`, `variable-build-context`, `variable-dockerfile`, `variable-compose-source`, `variable-compose-escape`, `variable-compose-build-context`, `variable-compose-cache-from`.  
+1. **Do:** Run `variable-compose-file`, `variable-build-context`, `variable-dockerfile`, `variable-compose-source`, `variable-compose-escape`, `variable-compose-build-context`, `variable-compose-cache-from`, `variable-compose-build-short`, `variable-compose-build-privileged`, `variable-before-privileged`, `compose-network-variable`.  
    **Expect:** `unsupported_definition` naming file and key, no value, no child, and no file named by the value is read; the twins (`$$`, literal values) run.
 2. **Do:** Run `build-option-output`, `build-option-iidfile`, `build-option-build-context`, `build-option-network-host`, `build-option-allow`, `build-option-target`, `build-cache-from`, `build-compose-cache-from`.  
    **Expect:** `sensitive_request_refused` before any child.
 3. **Do:** Run `runargs-pid-container`, `runargs-network-container`, `runargs-network-long-form`, `runargs-volumes-from`, `runargs-variable-flag`, `runargs-restart`, `variable-runargs-network`, `variable-runargs-pid`, `variable-runargs-flag`.  
    **Expect:** As the case states.
+4. **Do:** Run `compose-pid-container`, `compose-ipc-container`, `compose-network-host-name`, `compose-network-default-host`, `compose-network-external-name`, `compose-network-hex`, `compose-post-start-privileged`, `compose-pre-stop-privileged`, `compose-gpu-reservation`, `compose-build-privileged-yes`, `compose-build-privileged-other`.  
+   **Expect:** As the case states; no child for a refusal.
 
 **Evidence:** Booleans per case. The classification itself is verified by the journeys of credential-transfer@v3.
 
@@ -1077,13 +1083,15 @@ kinds:
 
 1. **Do:** Run `hook-devcontainer`, `hook-string`, `hook-compose` and `hook-flag` of `fixtures/attacks.json`.  
    **Expect:** Without approval `not_authorized`, no delegated call and no marker; with `--yes` and the digest the marker exists after `up`.
-2. **Do:** Run `hook-changed` and `hook-file-changed`.  
+2. **Do:** Run `hook-changed`, `hook-file-changed`, `hook-file-variable`, `hook-file-cd`, `hook-file-array-space`.  
    **Expect:** After a change of the command or of a named file the next `up` is `not_authorized`; after a change of an unnamed file it runs without a new approval.
 3. **Do:** Run `hook-build-is-no-approval`.  
    **Expect:** `build` succeeds and leaves no marker; the following `up` still needs the approval.
-4. **Do:** Run `hook-grant`.  
-   **Expect:** `not_authorized` with `allowHostHooks` false; success with true. After an approved CLI `up`, a `stop` and the removal of the container, `start_environment` for the unchanged definition is still `not_authorized` with false.
+4. **Do:** Run `hook-grant` and `hook-grant-covers-cli`.  
+   **Expect:** `not_authorized` with `allowHostHooks` false; success with true. After an approved CLI `up`, a `stop` and the removal of the container, `start_environment` for the unchanged definition is still `not_authorized` with false. In the other direction, after a start by a grant a CLI `up` of the same digest needs no approval, and one after an edit of a named file is `not_authorized`.
 5. **Do:** Put an escape character and U+202E into the command and run `up` under a pseudo-terminal.  
    **Expect:** Both are shown as visible escapes; no result, record or log event holds the command.
+6. **Do:** Run `hook-yes-shows-command`, `hook-file-link` and `hook-creates-source`.  
+   **Expect:** With `--yes` standard error holds the summary with the complete command before the first child call, and the files that were found or that none was found. A link gives `invalid_input`. An absent bind source that the hook would create gives `invalid_input` before the hook runs, with a message that says the path has to be created.
 
 **Evidence:** Booleans per case; marker present or absent.

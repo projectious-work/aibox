@@ -805,7 +805,7 @@
       "recorderCheck": "every devcontainer call for a Compose definition, read-configuration included, holds --docker-compose-path <resolved>; a decoy docker-compose never runs; `<runtime> compose version --short` made by the CLI is not a call of aibox"
     },
     "readConfigurationOutput": {
-      "success": "exit status 0 and one JSON object on standard output with an object mergedConfiguration; anything else is child_failed. The output has no outcome member.",
+      "success": "exit status 0 and one JSON object on standard output with an object mergedConfiguration and a string workspace.workspaceFolder; anything else is child_failed. The output has no outcome member.",
       "read": [
         "mergedConfiguration.mounts (strings or objects)",
         "mergedConfiguration.privileged",
@@ -813,7 +813,8 @@
         "mergedConfiguration.securityOpt",
         "featuresConfiguration.featureSets[].computedDigest",
         "featuresConfiguration.featureSets[].sourceInformation.type",
-        "featuresConfiguration.featureSets[].sourceInformation.userFeatureId"
+        "featuresConfiguration.featureSets[].sourceInformation.userFeatureId",
+        "workspace.workspaceFolder (a string)"
       ],
       "handling": "the output is never saved, logged or shown",
       "cost": "the call can pull the base image and fetch Features, as up does; it accepts no --frozen-lockfile"
@@ -959,7 +960,7 @@
       ]
     },
     "summary": {
-      "shownOn": "standard error, before the prompt",
+      "shownOn": "standard error, before the prompt; where --yes supplies the confirmation, before the first call",
       "members": [
         "operation",
         "canonical project root",
@@ -1002,8 +1003,8 @@
       "read the definition; a refusal of the analysis of the Compose files (for example name: ${X}) ends here and carries the digest of the input set known so far",
       "check that the policy names the executables devcontainer and runtime (dependency_missing, with no call), then resolve them (one that does not resolve is not_authorized, with no call)",
       "compute the input digest from the files (EL-5)",
-      "LC-369 (a) is raised while the definition is read, before the file or folder that a value names is read; its refusal carries no inputDigest. LC-072 refusals, those of links under the root included, carry none either",
-      "apply the refusals of the definition in this order (purge_not_supported, LC-074 with the refusals of LC-360, LC-366 and LC-073 in its place, LC-334 with LC-369 (b), then dependency_missing where a Compose definition has no executables.compose, LC-352, then lockfile_missing): decided from files alone, with no child call, no record, evidence [] and the inputDigest; they come before the stale-digest check (EL-5)",
+      "LC-369 is raised while the definition is read, before the file or folder that a value names is read, and precedes the refusals of the next step; the refusal of (a) carries no inputDigest, that of (b) the digest of LC-071 for a refusal of the Compose analysis. LC-072 refusals, those of links under the root included, carry none",
+      "apply the refusals of the definition in this order (purge_not_supported, LC-074 with the refusals of LC-360, LC-366 and LC-073 in its place, LC-334, then dependency_missing where a Compose definition has no executables.compose, LC-352, then lockfile_missing): decided from files alone, with no child call, no record, evidence [] and the inputDigest; they come before the stale-digest check (EL-5)",
       "bind the request to the input digest (LC-071: a stale expectedInputDigest is input_changed here, before the first probe call)",
       "replay lookup for a request that names no container (build_environment and start_environment): where a terminal record has the same requestId and requestFingerprint and the digest equals the record's, return the saved result with replayed_result, with no child call, no lock and before the approval step (EL-6; LC-107)",
       "probe the runtime and discover the environment (build, up and rebuild discover too; a Compose environment without a primary lists its project, LC-350, LC-376)",
@@ -1149,8 +1150,8 @@
     },
     "earlyTerminal": {
       "no_change": "authorized -> no_change, after revalidated, with no executing state",
-      "refused": "validated or authorized -> refused, after the revalidation step or by a later check under the lock (input_changed, identity_changed, unsupported_state, ambiguous_environment, sensitive_request_refused, unsupported_definition, recovery_required, volume_not_proven, purge_not_supported, invalid_input); a refusal before the lock leaves no record",
-      "failed": "authorized -> failed"
+      "refused": "validated or authorized -> refused, after the revalidation step or by a later check under the lock (input_changed, identity_changed, unsupported_state, ambiguous_environment, sensitive_request_refused, unsupported_definition, recovery_required, volume_not_proven, purge_not_supported); a refusal before the lock leaves no record",
+      "failed": "authorized -> failed (child_failed of read-configuration, invalid_input and internal_error of a check under the lock)"
     },
     "resultEmbedded": "every terminal record embeds the envelope as `result`, with requestId equal to operationId (OPC-057)",
     "reconcile": {
@@ -1175,7 +1176,8 @@
       "inputFiles": "array of {path, sha256|null}, path relative to the root: per input file; null for .env files, every env_file, every build secret source and every file whose name matches redaction.secretNamePattern of settings-and-logging@v1",
       "delegatedCall": "boolean, present only as true: a delegated build or up was started; saved before the call",
       "pausedContainers": "array of full container IDs, present only where not empty; an ID is saved before its pause and removed after inspection shows it unpaused"
-    }
+    },
+    "nonTerminalRefusal": "Where a refusal of LC-374 or LC-375 cannot unpause a container, the result is partial with postcondition_failed and empty completedEffects and unknownEffects, and the record stays in the non-terminal state that it has, with the ID in pausedContainers."
   },
   "results": {
     "schema": "schemas/operation-result.schema.json",
@@ -2241,7 +2243,7 @@
       "aibox operation status <OPERATION_ID> --project examples/minimal --format json",
       "aibox remove --project examples/minimal --resource-id <ID> --expected-input-digest <DIGEST> --purge-home --home-volume <NAME> --yes --format json"
     ],
-    "markup": "Level-2 headings whose anchors are the section names above; credential-transfer@v2 recipe.markup applies the same rule.",
+    "markup": "Level-2 headings whose anchors are the section names above; credential-transfer@v3 recipe.markup applies the same rule.",
     "mustMention": {
       "retention.md": [
         "home volume",
@@ -2377,7 +2379,11 @@
         "image",
         "command",
         "entrypoint",
-        "labels"
+        "labels",
+        "post_start",
+        "pre_stop",
+        "networks",
+        "deploy"
       ],
       "build": [
         "context",
@@ -2433,8 +2439,6 @@
       "extra_hosts",
       "platform",
       "pull_policy",
-      "deploy",
-      "networks",
       "logging",
       "cpus",
       "mem_limit",
@@ -2447,8 +2451,6 @@
       "scale",
       "annotations",
       "attach",
-      "post_start",
-      "pre_stop",
       "develop",
       "group_add",
       "mac_address",
@@ -2467,7 +2469,9 @@
         "a profiles entry that leaves the primary service inactive",
         "a named volume source, secrets entry or configs entry of a service that no merged top-level volumes, secrets or configs definition resolves (compose.classification.topLevel)",
         "build.cache_to or any build key outside buildKeys",
-        "a value of variables.composeKeys that holds a `$` outside a `$$` pair (LC-369 (b)); this replaces the case of a value with ${ under those keys"
+        "a value of variables.composeKeys that holds a `$` outside a `$$` pair (LC-369 (b)); this replaces the case of a value with ${ under those keys",
+        "for up and rebuild only: an element of deploy.resources.reservations.devices of a service where the definition has no hostRequirements.gpu (present and not false); the message names hostRequirements.gpu",
+        "a value of privileged, of a service or of build, that is neither a boolean nor one of the strings that compose.buildKeys names"
       ]
     },
     "classification": {
@@ -2478,9 +2482,10 @@
           "rule": "synthesize the mount string type=<bind|volume>,source=<src>,target=<dst>[,readonly] and apply mountRules of credential-transfer@v3 (runtime_socket_mount, agent_socket_mount, broad_bind_mount, bind_mount, named_volume_mount)"
         },
         {
-          "key": "privileged: true",
+          "key": "privileged",
           "kind": "privileged",
-          "class": "sensitive"
+          "class": "sensitive",
+          "rule": "the value Compose reads as true: the boolean true and the strings true, y, yes and on in any letter case. The boolean false and the strings false, n, no and off are not true. Any other value is unsupported_definition"
         },
         {
           "key": "cap_add (any), security_opt (any), devices (any)",
@@ -2488,8 +2493,27 @@
           "class": "sensitive"
         },
         {
-          "key": "network_mode: host, pid: host, ipc: host, uts: host, userns_mode: host, network_mode: service:/container: of a non-member",
+          "key": "network_mode, pid, ipc, uts, userns_mode",
+          "rule": "the value host, or container:<any>, or service:<name> where the name is no service of the input set",
           "kind": "host_namespace",
+          "class": "sensitive"
+        },
+        {
+          "key": "top-level networks",
+          "rule": "a top-level networks definition, merged as topLevel says, one of whose candidate names is host or starts with container:. The candidate names of a network key are every name and every external.name of its definitions, and the key itself where external of a definition reads as true (true, the strings true, y, yes or on in any letter case, or a mapping). One entry, target networks, for each service that uses the network: a service uses the networks that its networks member names, and default where it has neither networks nor network_mode. Compose gives the engine the name as the network mode, so these names join the host or another container",
+          "kind": "host_namespace",
+          "class": "sensitive"
+        },
+        {
+          "key": "top-level networks (ID form)",
+          "rule": "a top-level networks definition one of whose candidate names (as in the row above) is only hexadecimal digits, and none is host or starts with container:. The engine also finds a network by its ID or a prefix of the ID, so such a name can select the host network. One entry, target networks, for each service that uses the network",
+          "kind": "unrecognized",
+          "class": "sensitive"
+        },
+        {
+          "key": "post_start, pre_stop",
+          "rule": "an element whose privileged is present and not the boolean false; target post_start or pre_stop. Compose runs such a hook as a privileged exec that the container inspection does not show",
+          "kind": "privileged",
           "class": "sensitive"
         },
         {
@@ -2530,7 +2554,8 @@
         {
           "key": "any other key of inspectedKeys that does not map",
           "kind": "not_inspected",
-          "class": "sensitive, warn only"
+          "class": "sensitive, warn only",
+          "rule": "networks, post_start, pre_stop and deploy give no entry beyond their own rows and uninspectable"
         },
         {
           "key": "environment value that holds ${",
@@ -2555,12 +2580,13 @@
         "external": "A volume with external: true is named_volume_mount:sensitive in every case: it may be the home volume of another environment, which this version never mounts without approval.",
         "name": "A Compose volume with a name: member (any value) is named_volume_mount:sensitive in the same way as external: true; the name need not be evaluated, because it can select another environment's volume.",
         "foreignHome": "As inputSet.foreignHome (the rule covers every volume source of a definition): in Compose a named volume key, or the name: of a Compose volume, of the shape ^aibox-home-[0-9a-v]{52}$ that is not the home volume of this environment is named_volume_mount:sensitive. A key such as aibox-home-lc, which Compose scopes to the project, is not that shape.",
-        "driverBind": "A named volume whose driver_opts bind a host path, also of /, is named_volume_mount:sensitive and needs approval, while a native bind of / is broad_bind_mount and refused even with --yes. This is deliberate: the definition of the volume names no mount type that the classifier of credential-transfer@v2 can refuse, and refusing it would make the stricter-wins merge depend on a driver option (EL-8; F-N2 of review round 1)."
+        "driverBind": "A named volume whose driver_opts bind a host path, also of /, is named_volume_mount:sensitive and needs approval, while a native bind of / is broad_bind_mount and refused even with --yes. This is deliberate: the definition of the volume names no mount type that the classifier of credential-transfer@v3 can refuse, and refusing it would make the stricter-wins merge depend on a driver option (EL-8; F-N2 of review round 1).",
+        "networks": "Top-level networks are merged by key in the same way. Every candidate name of every file counts, so that the stricter definition wins: host_namespace over unrecognized over ordinary."
       },
       "order": "data.declared.classification and the status strings are ordered by service name (entries with no service, which come from devcontainer.json, first), then kind, then target; entries that tie keep document order; the strings list each distinct <service>/<kind>:<class> once.",
       "refusal": "as inputSet.approvalKinds: runtime_socket_mount, privileged, host_namespace and broad_bind_mount of any service are refused even with --yes; every other sensitive entry needs confirmation or grant",
       "relativeBind": {
-        "rule": "a bind source (short or long syntax) that is a relative path is resolved against the directory of the Compose file that declares it and normalized lexically (`.` and `..` segments, no symlink resolution; a symlink that leaves the root is refused by LC-072); a source that equals the root or lies inside it is rewritten to ${localWorkspaceFolder} or ${localWorkspaceFolder}/<subpath> and classified by rule 6 of credential-transfer@v2 (so `..:/workspaces/x` from <root>/.devcontainer is bind_mount ordinary); a source outside the root is classified by rules 3, 4, 5 and 7 of credential-transfer@v2 on the absolute path (so `../..:/p` is bind_mount sensitive)",
+        "rule": "a bind source (short or long syntax) that is a relative path is resolved against the directory of the Compose file that declares it and normalized lexically (`.` and `..` segments, no symlink resolution; a symlink that leaves the root is refused by LC-072); a source that equals the root or lies inside it is rewritten to ${localWorkspaceFolder} or ${localWorkspaceFolder}/<subpath> and classified by rule 6 of credential-transfer@v3 (so `..:/workspaces/x` from <root>/.devcontainer is bind_mount ordinary); a source outside the root is classified by rules 3, 4, 5 and 7 of credential-transfer@v3 on the absolute path (so `../..:/p` is bind_mount sensitive)",
         "examples": [
           {
             "declaredIn": "<root>/.devcontainer/compose.yaml",
@@ -2651,11 +2677,12 @@
         "no_cache",
         "dockerfile_inline"
       ],
-      "inspected": "context, dockerfile, additional_contexts (a path inside the root, else refused); args (build_arg per credential-transfer@v2); secrets and ssh (build_secret, sensitive); network: host (host_namespace, sensitive; other values ordinary); privileged: true and entitlements (privileged, sensitive); cache_from (a string or a list; every value an image reference, else privileged, sensitive, target cacheFrom)",
+      "inspected": "context, dockerfile, additional_contexts (a path inside the root, else refused); args (build_arg per credential-transfer@v3); secrets and ssh (build_secret, sensitive); network: host (host_namespace, sensitive; other values ordinary); privileged where it reads as true, and entitlements (privileged, sensitive); cache_from (a string or a list; every value an image reference, else privileged, sensitive, target cacheFrom)",
       "refused": [
         "cache_to",
         "any other build key"
-      ]
+      ],
+      "privileged": "privileged, of a service and of build, counts in every spelling that Compose reads as true: the boolean true and the strings true, y, yes and on in any letter case. The boolean false and the strings false, n, no and off are not true. Any other value is unsupported_definition"
     },
     "purge": {
       "supported": false,
@@ -2665,13 +2692,13 @@
   },
   "failures": [
     {
-      "when": "a refused kind from any origin, a protected path or a socket as a build source, a refused build member, a sensitive entry of the merged configuration or of a local Feature, or a bind mount of a stopped member outside expectedMounts",
+      "when": "a refused kind from any origin, a protected path or a socket as a build source, a refused build member, a sensitive entry of the merged configuration or of a local Feature, or a bind mount of a stopped member outside expectedMounts, a property of forbiddenRuntime of a stopped member, or an unreadable mount (unreadableMount)",
       "code": "sensitive_request_refused",
       "outcome": "refused",
       "exit": 3
     },
     {
-      "when": "a variable where LC-369 refuses it; a Feature that differs from the lockfile",
+      "when": "a variable where LC-369 refuses it; a Feature that differs from the lockfile; a deploy device reservation without hostRequirements.gpu",
       "code": "unsupported_definition",
       "outcome": "refused",
       "exit": 4
@@ -2679,7 +2706,7 @@
     {
       "when": "a link, an absent path, an escape, a link or special file in a local Feature, over a limit, the lock directory inside the root",
       "code": "invalid_input",
-      "outcome": "failed, or refused under the lock",
+      "outcome": "failed",
       "exit": 2
     },
     {
@@ -2713,7 +2740,7 @@
       "exit": 5
     },
     {
-      "when": "a difference found after a delegated build, a stop or a removal, a property of forbiddenRuntime, a container that cannot be unpaused",
+      "when": "a difference found after a delegated build, a stop or a removal, a property of forbiddenRuntime, a container that cannot be unpaused at the end of an operation, also where no effect is listed",
       "code": "postcondition_failed",
       "outcome": "partial",
       "exit": 5
@@ -2745,7 +2772,7 @@
       "securityOpt"
     ],
     "classifier": "the rules of credential-transfer@v3 for the same member of devcontainer.json; a named volume keeps its class",
-    "comparison": "A merged or local Feature entry is held by the definition where the definition's own classification has an entry of the same kind and target whose source, substituted as LC-366 says, equals the other source. The class of the two entries does not count: the output holds substituted paths, so a workspace bind of the definition appears as an absolute path. ${devcontainerId} stays as written.",
+    "comparison": "For this comparison aibox also substitutes every variable in the definition's own members metadata.membersRead, as LC-366 says, with ${containerWorkspaceFolder} and ${containerWorkspaceFolderBasename} from workspace.workspaceFolder of the output of read-configuration, parses them afterwards and classifies the result. A merged or local Feature entry is held by the definition where this second classification has an entry of the same kind and target with the same source. The class does not count. ${devcontainerId} stays as written. The second classification is used for this comparison and for expectedMounts only; approval uses the entries as written. The check of a local Feature before any child process has no workspaceFolder: there the two variables are not substituted, and a Feature entry that holds one is held only by an element of the definition that is written identically.",
     "approval": "none: a sensitive entry is accepted only where the definition's own classification holds it; a user who wants one writes it into the definition",
     "pinnedConfig": {
       "when": "the lockfile records a Feature that `features` of the configuration names and its resolved value names a digest",
@@ -2763,7 +2790,7 @@
       "afterCrash": "under the environment lock, a mutating operation removes preflight/<id> for every record of this environment other than its own, without following a symbolic link",
       "passedTo": "read-configuration only"
     },
-    "lockfileRule": "For every element of featuresConfiguration.featureSets whose sourceInformation.type is oci or direct-tarball, computedDigest equals the integrity that the lockfile records for that Feature (for a Feature of pinnedConfig, found by its original key). With pinnedConfig this fails only for a Feature that another Feature names in dependsOn, or for a tarball whose content changed. With frozenLockfile true a missing entry also fails; with false only an entry that exists is compared."
+    "lockfileRule": "For every element of featuresConfiguration.featureSets whose sourceInformation.type is oci or direct-tarball, computedDigest equals the integrity that the lockfile records for that Feature (for a Feature of pinnedConfig, found by its original key; the output names such a Feature by the key of the private copy, so aibox maps that key back to the key of the configuration before it reads the lockfile). With pinnedConfig this fails only for a Feature that another Feature names in dependsOn, or for a tarball whose content changed. With frozenLockfile true a missing entry also fails; with false only an entry that exists is compared."
   },
   "buildOptions": {
     "classifiedBy": "credential-transfer@v3: every build.options flag other than --secret, --ssh, --build-arg, --progress, --pull and --no-cache is privileged, and so is a cacheFrom value that is not an image reference; LC-074 refuses them",
@@ -2772,13 +2799,13 @@
   },
   "buildSources": {
     "members": [
-      "the src or source value of --secret in build.options",
-      "every path of --ssh in build.options",
+      "the source of each --secret in build.options: the whole value is substituted first, then parsed as comma-separated key=value fields with the keys in lower case. A value that holds a double quote or a line break, a field without =, a repeated key, or both src and source is refused with sensitive_request_refused. The source is the value of src or source, except where type=env stands and env does not (buildx then reads that value as a variable name). Where there is no src, no source and no env (an empty value counts as none, and type=env does not change this), the source is the value of id, which buildx then reads as a file, unless id names a variable that environment.child sets",
+      "every path of --ssh in build.options, after substitution of the whole value",
       "the file of every top-level secrets definition that a Compose build.secrets names",
       "every path of Compose build.ssh"
     ],
-    "resolution": "as LC-366 says; a relative path of build.options is resolved against the root, a relative path of Compose against the directory of the declaring file",
-    "noPath": "--ssh without a path and a secret from env have no source path"
+    "resolution": "after substitution of the whole value, as LC-366 says; a relative path of build.options is resolved against the root, a relative path of Compose against the directory of the declaring file",
+    "noPath": "--ssh without a path, a secret with env and neither src nor source, a secret with type=env and no env but src or source, and a secret without them whose id names a variable of environment.child have no source path"
   },
   "variables": {
     "configuration": [
@@ -2803,7 +2830,9 @@
         "cap_add",
         "security_opt",
         "privileged",
-        "extends"
+        "extends",
+        "post_start",
+        "pre_stop"
       ],
       "build": [
         "context",
@@ -2812,17 +2841,21 @@
         "cache_from",
         "network",
         "secrets",
-        "ssh"
+        "ssh",
+        "privileged",
+        "entitlements",
+        "the string form of build"
       ],
       "topLevel": [
-        "every file value and every driver_opts value of secrets, configs and volumes"
+        "every file value and every driver_opts value of secrets, configs and volumes",
+        "every name, external and external.name value of networks"
       ]
     },
     "escape": "$$ is a literal dollar sign and is allowed; pairs are taken from left to right, so $$$X is refused"
   },
   "expectedMounts": [
     "the workspace mount: source is the resolved root, or the source of an accepted workspaceMount",
-    "every bind source that the accepted classification holds (definition, runArgs, Compose, metadata), and the file of every Compose secrets and configs definition that a member uses, resolved",
+    "every bind source that the accepted classification holds (definition, runArgs, Compose, metadata), and the file of every Compose secrets and configs definition that a member uses, resolved; for the entries of the definition itself the sources of the second classification of metadata.comparison",
     "volume mounts whose volume driver is local without options, or whose volume the accepted classification holds, and tmpfs mounts"
   ],
   "forbiddenRuntime": [
@@ -2846,7 +2879,7 @@
     ]
   },
   "protectedPathRule": "Compare resolved paths; an absent path by its resolved existing prefix. A source S is refused if S equals a protected file or directory, contains one, or lies inside a protected directory. A neighbour of a protected file is not refused.",
-  "changedFiles": "The confirmation summary lists the paths whose digest differs from the compared record, added and removed paths, and, where the input digest differs and no listed digest does, the files recorded with null as 'may have changed'. Without a compared record it says that no earlier run is recorded. The newest record is the one with the latest updatedAt, then the greatest operation ID.",
+  "changedFiles": "The confirmation summary lists the paths whose digest differs from the compared record and the added and removed paths, and it always lists every file recorded with null, as 'not compared'. Without a compared record it says that no earlier run is recorded.",
   "textRules": {
     "events": "In log events and human output, child text included: escape sequences are dropped; C0, C1 and DEL are replaced by a space; category Cf is removed. The line breaks and indentation that aibox itself writes stay.",
     "names": "In names and paths shown in a summary or message each Cc or Cf character is written as \\u{XXXX}."
@@ -2940,11 +2973,13 @@
     "members": [
       "initializeCommand"
     ],
-    "display": "The value as the pinned CLI will run it, variables substituted as LC-366 says: a string as one line, an array as its quoted elements, an object with one line per name. Known secret values are redacted; control characters are shown as visible escapes. The command appears in the confirmation summary only; results, records and logs name the member, never its value.",
+    "display": "The value as the pinned CLI will run it, variables substituted as LC-366 says: a string as one line, an array as its quoted elements, an object with one line per name. Known secret values are redacted; control characters are shown as visible escapes. The command appears in the confirmation summary only, also the one that is written with --yes; results, records and logs name the member, never its value.",
     "sentence": "this command runs on this computer with your rights",
-    "approval": "CLI: LC-082 (typed confirmation, or --yes with --expected-input-digest; no resource ID for an up that creates). MCP: a grant with allowHostHooks true, a member that the operator policy already has; an earlier approval in the CLI does not replace it. There is no flag --allow-host-hooks.",
+    "approval": "CLI: LC-082 (typed confirmation, or --yes with --expected-input-digest; no resource ID for an up that creates). MCP: a grant with allowHostHooks true, a member that the operator policy already has; an earlier approval in the CLI does not replace it. There is no flag --allow-host-hooks. A start that a grant approved over MCP leaves a record with delegatedCall true, so a later CLI up with the same inputDigest needs no approval: the operator wrote the grant for exactly that digest.",
     "requiredMcp": "every start_environment or rebuild_environment that would run a delegated up",
     "required": "CLI: an up or rebuild that would run a delegated up, where no start_environment or rebuild_environment record of the environment with delegatedCall true is found or the newest such record has another inputDigest",
-    "files": "The command text is split at white space and at the characters ; | & ( ) < > after quotes are removed. Each part that, relative to the root, names an existing regular file below the root is an input file; an absolute path below the root counts too. A directory, a missing path and a path outside the root add nothing."
-  }
+    "files": "The command is taken after the substitution of display. Candidates are: every array element as a whole; and every part of a string, or of an array element, that remains after quotes are removed and the text is split at white space and at the characters ; | & ( ) < > = and the back quote; in an object, this holds for the value of every member. A candidate is looked up relative to the root, relative to the directory of the configuration file, and relative to every directory below the root that another candidate names; an absolute path below the root counts too. Each candidate that exists is examined without following links: a symbolic link in a component below the root is refused with invalid_input, a regular file is an input file, a directory adds nothing. A missing path and a path outside the root add nothing. A shell variable or a command substitution in the text names no file. The confirmation summary lists the files that were found, or says that none was found.",
+    "refusalMessage": "The not_authorized refusal of a missing host hook approval names initializeCommand."
+  },
+  "unreadableMount": "A mount that aibox cannot read as the engine reads it is refused in the same way: a mount string of mounts, workspaceMount or --mount of runArgs, after substitution, that holds a double quote, starts or ends with white space, or holds a mount key or a type value that is known only after lower-casing (for example TYPE or SRC or type=Bind)."
 }

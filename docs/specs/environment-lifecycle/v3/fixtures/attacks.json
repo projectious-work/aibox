@@ -1,5 +1,5 @@
 {
-  "note": "Offline attack inputs. Each case runs in a fresh copy with the operator fixtures of fixtures/policy; <...> are replaced by the harness. A JSON value of a file is written as JSON. Where a case states no argv, steps or tool, it runs `up`. code is the expected error code of the attack (null: no error, the note says what to check); the twin must succeed, where an outcome rebuild_required counts as success. Where a check is reached only with approval, the harness gives it. <outside> is a directory outside the root that holds the folder sub with the file f, and no file of its own. <engineSocket> is the unix socket of the selected engine endpoint, named engine-x.sock. <policySibling> is a file beside the policy file, which is loaded with --policy from a directory other than the default policy directory. mergedConfiguration, featureSets and readConfigurationOutput are what the fake's read-configuration returns; without them it returns the definition's own members and no Feature set. The string engine names a state of fixtures/engine-states.json.",
+  "note": "Offline attack inputs. Each case runs in a fresh copy with the operator fixtures of fixtures/policy; <...> are replaced by the harness. A JSON value of a file is written as JSON. Where a case states no argv, steps or tool, it runs `up`. code is the expected error code of the attack (null: no error, the note says what to check); the twin must succeed, where an outcome rebuild_required counts as success. Where a check is reached only with approval, the harness gives it. <outside> is a directory outside the root that holds the folder sub with the file f, and no file of its own. <engineSocket> is the unix socket of the selected engine endpoint, named engine-x.sock. <policySibling> is a file beside the policy file, which is loaded with --policy from a directory other than the default policy directory. mergedConfiguration, featureSets and readConfigurationOutput are what the fake's read-configuration returns; without them it returns the definition's own members and no Feature set. The fake returns as workspace.workspaceFolder the workspaceFolder of the definition, or /workspaces/ and the name of the root. The string engine names a state of fixtures/engine-states.json.",
   "cases": [
     {
       "id": "feature-privileged",
@@ -521,7 +521,7 @@
             "computedDigest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
             "sourceInformation": {
               "type": "oci",
-              "userFeatureId": "registry.example/features/x:1"
+              "userFeatureId": "registry.example/features/x@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
             }
           }
         ],
@@ -553,7 +553,7 @@
             "computedDigest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
             "sourceInformation": {
               "type": "oci",
-              "userFeatureId": "registry.example/features/x:1"
+              "userFeatureId": "registry.example/features/x@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
             }
           }
         ]
@@ -577,16 +577,28 @@
                 "version": "1.0.0",
                 "resolved": "registry.example/features/x@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
                 "integrity": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+              },
+              "registry.example/features/y:1": {
+                "version": "1.0.0",
+                "resolved": "registry.example/features/y@sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+                "integrity": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
               }
             }
           }
         },
         "featureSets": [
           {
+            "computedDigest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "sourceInformation": {
+              "type": "oci",
+              "userFeatureId": "registry.example/features/x@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            }
+          },
+          {
             "computedDigest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
             "sourceInformation": {
               "type": "oci",
-              "userFeatureId": "registry.example/features/x:1"
+              "userFeatureId": "registry.example/features/y:1"
             }
           }
         ]
@@ -615,12 +627,12 @@
             "computedDigest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
             "sourceInformation": {
               "type": "oci",
-              "userFeatureId": "registry.example/features/x:1"
+              "userFeatureId": "registry.example/features/x@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
             }
           }
         ]
       },
-      "note": "the message names the Feature"
+      "note": "Feature x names y in dependsOn, so y is not pinned in the private copy; the message names y"
     },
     {
       "id": "runtime-privileged",
@@ -2142,7 +2154,7 @@
               ".devcontainer/Dockerfile": "FROM registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000\nRUN true\n"
             }
           },
-          "up --no-input"
+          "build --no-input"
         ]
       },
       "code": "not_authorized",
@@ -2157,7 +2169,7 @@
         },
         "steps": [
           "up",
-          "up --no-input"
+          "build --no-input"
         ]
       }
     },
@@ -3576,6 +3588,1608 @@
           }
         }
       }
+    },
+    {
+      "id": "changed-running-up",
+      "journey": "J-LC-49",
+      "requirement": "LC-135",
+      "attack": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "build": {
+              "dockerfile": "Dockerfile"
+            }
+          },
+          ".devcontainer/Dockerfile": "FROM registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000\n"
+        },
+        "steps": [
+          "up",
+          {
+            "replace": {
+              ".devcontainer/Dockerfile": "FROM registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000\nRUN true\n"
+            }
+          },
+          "up --no-input"
+        ]
+      },
+      "code": null,
+      "twin": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "build": {
+              "dockerfile": "Dockerfile"
+            }
+          },
+          ".devcontainer/Dockerfile": "FROM registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000\n"
+        },
+        "steps": [
+          "up",
+          "up --no-input"
+        ]
+      },
+      "note": "expected: rebuild_required, exit 6, and no delegated call; the changed_files confirmation of LC-368 is not asked"
+    },
+    {
+      "id": "compose-pid-container",
+      "journey": "J-LC-50",
+      "requirement": "LC-335",
+      "attack": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "dockerComposeFile": "compose.yaml",
+            "service": "app",
+            "workspaceFolder": "/w"
+          },
+          ".devcontainer/compose.yaml": {
+            "services": {
+              "app": {
+                "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+                "volumes": [
+                  "..:/w:ro"
+                ],
+                "pid": "container:other"
+              },
+              "db": {
+                "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000"
+              }
+            }
+          }
+        }
+      },
+      "code": "sensitive_request_refused",
+      "twin": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "dockerComposeFile": "compose.yaml",
+            "service": "app",
+            "workspaceFolder": "/w"
+          },
+          ".devcontainer/compose.yaml": {
+            "services": {
+              "app": {
+                "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+                "volumes": [
+                  "..:/w:ro"
+                ],
+                "pid": "service:db"
+              },
+              "db": {
+                "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "compose-ipc-container",
+      "journey": "J-LC-50",
+      "requirement": "LC-335",
+      "attack": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "dockerComposeFile": "compose.yaml",
+            "service": "app",
+            "workspaceFolder": "/w"
+          },
+          ".devcontainer/compose.yaml": {
+            "services": {
+              "app": {
+                "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+                "volumes": [
+                  "..:/w:ro"
+                ],
+                "ipc": "container:other"
+              },
+              "db": {
+                "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000"
+              }
+            }
+          }
+        }
+      },
+      "code": "sensitive_request_refused",
+      "twin": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "dockerComposeFile": "compose.yaml",
+            "service": "app",
+            "workspaceFolder": "/w"
+          },
+          ".devcontainer/compose.yaml": {
+            "services": {
+              "app": {
+                "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+                "volumes": [
+                  "..:/w:ro"
+                ],
+                "ipc": "shareable"
+              },
+              "db": {
+                "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "compose-network-host-name",
+      "journey": "J-LC-50",
+      "requirement": "LC-335",
+      "attack": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "dockerComposeFile": "compose.yaml",
+            "service": "app",
+            "workspaceFolder": "/w"
+          },
+          ".devcontainer/compose.yaml": {
+            "services": {
+              "app": {
+                "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+                "volumes": [
+                  "..:/w:ro"
+                ],
+                "networks": [
+                  "h"
+                ]
+              }
+            },
+            "networks": {
+              "h": {
+                "name": "host",
+                "external": true
+              }
+            }
+          }
+        }
+      },
+      "code": "sensitive_request_refused",
+      "twin": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "dockerComposeFile": "compose.yaml",
+            "service": "app",
+            "workspaceFolder": "/w"
+          },
+          ".devcontainer/compose.yaml": {
+            "services": {
+              "app": {
+                "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+                "volumes": [
+                  "..:/w:ro"
+                ],
+                "networks": [
+                  "h"
+                ]
+              }
+            },
+            "networks": {
+              "h": {
+                "name": "dev",
+                "external": true
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "compose-network-default-host",
+      "journey": "J-LC-50",
+      "requirement": "LC-335",
+      "attack": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "dockerComposeFile": "compose.yaml",
+            "service": "app",
+            "workspaceFolder": "/w"
+          },
+          ".devcontainer/compose.yaml": {
+            "services": {
+              "app": {
+                "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+                "volumes": [
+                  "..:/w:ro"
+                ]
+              }
+            },
+            "networks": {
+              "default": {
+                "name": "host",
+                "external": true
+              }
+            }
+          }
+        }
+      },
+      "code": "sensitive_request_refused",
+      "twin": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "dockerComposeFile": "compose.yaml",
+            "service": "app",
+            "workspaceFolder": "/w"
+          },
+          ".devcontainer/compose.yaml": {
+            "services": {
+              "app": {
+                "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+                "volumes": [
+                  "..:/w:ro"
+                ]
+              }
+            },
+            "networks": {
+              "default": {
+                "name": "dev",
+                "external": true
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "compose-network-external-name",
+      "journey": "J-LC-50",
+      "requirement": "LC-335",
+      "attack": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "dockerComposeFile": "compose.yaml",
+            "service": "app",
+            "workspaceFolder": "/w"
+          },
+          ".devcontainer/compose.yaml": {
+            "services": {
+              "app": {
+                "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+                "volumes": [
+                  "..:/w:ro"
+                ],
+                "networks": [
+                  "h"
+                ]
+              }
+            },
+            "networks": {
+              "h": {
+                "external": {
+                  "name": "host"
+                }
+              }
+            }
+          }
+        }
+      },
+      "code": "sensitive_request_refused",
+      "twin": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "dockerComposeFile": "compose.yaml",
+            "service": "app",
+            "workspaceFolder": "/w"
+          },
+          ".devcontainer/compose.yaml": {
+            "services": {
+              "app": {
+                "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+                "volumes": [
+                  "..:/w:ro"
+                ],
+                "networks": [
+                  "h"
+                ]
+              }
+            },
+            "networks": {
+              "h": {
+                "external": {
+                  "name": "dev"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "compose-network-hex",
+      "journey": "J-LC-50",
+      "requirement": "LC-335",
+      "attack": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "dockerComposeFile": "compose.yaml",
+            "service": "app",
+            "workspaceFolder": "/w"
+          },
+          ".devcontainer/compose.yaml": {
+            "services": {
+              "app": {
+                "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+                "volumes": [
+                  "..:/w:ro"
+                ],
+                "networks": [
+                  "h"
+                ]
+              }
+            },
+            "networks": {
+              "h": {
+                "name": "0f",
+                "external": true
+              }
+            }
+          }
+        }
+      },
+      "code": "not_authorized",
+      "twin": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "dockerComposeFile": "compose.yaml",
+            "service": "app",
+            "workspaceFolder": "/w"
+          },
+          ".devcontainer/compose.yaml": {
+            "services": {
+              "app": {
+                "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+                "volumes": [
+                  "..:/w:ro"
+                ],
+                "networks": [
+                  "h"
+                ]
+              }
+            },
+            "networks": {
+              "h": {
+                "name": "dev",
+                "external": true
+              }
+            }
+          }
+        }
+      },
+      "note": "without approval; the attack is accepted with --yes and the digest"
+    },
+    {
+      "id": "compose-network-variable",
+      "journey": "J-LC-50",
+      "requirement": "LC-369",
+      "attack": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "dockerComposeFile": "compose.yaml",
+            "service": "app",
+            "workspaceFolder": "/w"
+          },
+          ".devcontainer/compose.yaml": {
+            "services": {
+              "app": {
+                "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+                "volumes": [
+                  "..:/w:ro"
+                ],
+                "networks": [
+                  "h"
+                ]
+              }
+            },
+            "networks": {
+              "h": {
+                "name": "${NET:-host}",
+                "external": true
+              }
+            }
+          }
+        }
+      },
+      "code": "unsupported_definition",
+      "twin": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "dockerComposeFile": "compose.yaml",
+            "service": "app",
+            "workspaceFolder": "/w"
+          },
+          ".devcontainer/compose.yaml": {
+            "services": {
+              "app": {
+                "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+                "volumes": [
+                  "..:/w:ro"
+                ],
+                "networks": [
+                  "h"
+                ]
+              }
+            },
+            "networks": {
+              "h": {
+                "name": "dev",
+                "external": true
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "compose-post-start-privileged",
+      "journey": "J-LC-50",
+      "requirement": "LC-335",
+      "attack": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "dockerComposeFile": "compose.yaml",
+            "service": "app",
+            "workspaceFolder": "/w"
+          },
+          ".devcontainer/compose.yaml": {
+            "services": {
+              "app": {
+                "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+                "volumes": [
+                  "..:/w:ro"
+                ],
+                "post_start": [
+                  {
+                    "command": [
+                      "true"
+                    ],
+                    "user": "root",
+                    "privileged": true
+                  }
+                ]
+              }
+            }
+          }
+        }
+      },
+      "code": "sensitive_request_refused",
+      "twin": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "dockerComposeFile": "compose.yaml",
+            "service": "app",
+            "workspaceFolder": "/w"
+          },
+          ".devcontainer/compose.yaml": {
+            "services": {
+              "app": {
+                "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+                "volumes": [
+                  "..:/w:ro"
+                ],
+                "post_start": [
+                  {
+                    "command": [
+                      "true"
+                    ],
+                    "user": "root"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "compose-pre-stop-privileged",
+      "journey": "J-LC-50",
+      "requirement": "LC-335",
+      "attack": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "dockerComposeFile": "compose.yaml",
+            "service": "app",
+            "workspaceFolder": "/w"
+          },
+          ".devcontainer/compose.yaml": {
+            "services": {
+              "app": {
+                "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+                "volumes": [
+                  "..:/w:ro"
+                ],
+                "pre_stop": [
+                  {
+                    "command": [
+                      "true"
+                    ],
+                    "user": "root",
+                    "privileged": true
+                  }
+                ]
+              }
+            }
+          }
+        }
+      },
+      "code": "sensitive_request_refused",
+      "twin": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "dockerComposeFile": "compose.yaml",
+            "service": "app",
+            "workspaceFolder": "/w"
+          },
+          ".devcontainer/compose.yaml": {
+            "services": {
+              "app": {
+                "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+                "volumes": [
+                  "..:/w:ro"
+                ],
+                "pre_stop": [
+                  {
+                    "command": [
+                      "true"
+                    ],
+                    "user": "root"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "compose-gpu-reservation",
+      "journey": "J-LC-50",
+      "requirement": "LC-334",
+      "attack": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "dockerComposeFile": "compose.yaml",
+            "service": "app",
+            "workspaceFolder": "/w"
+          },
+          ".devcontainer/compose.yaml": {
+            "services": {
+              "app": {
+                "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+                "volumes": [
+                  "..:/w:ro"
+                ],
+                "deploy": {
+                  "resources": {
+                    "reservations": {
+                      "devices": [
+                        {
+                          "capabilities": [
+                            "gpu"
+                          ]
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "code": "unsupported_definition",
+      "twin": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "dockerComposeFile": "compose.yaml",
+            "service": "app",
+            "workspaceFolder": "/w",
+            "hostRequirements": {
+              "gpu": true
+            }
+          },
+          ".devcontainer/compose.yaml": {
+            "services": {
+              "app": {
+                "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+                "volumes": [
+                  "..:/w:ro"
+                ],
+                "deploy": {
+                  "resources": {
+                    "reservations": {
+                      "devices": [
+                        {
+                          "capabilities": [
+                            "gpu"
+                          ]
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "note": "the message names hostRequirements.gpu"
+    },
+    {
+      "id": "compose-build-privileged-yes",
+      "journey": "J-LC-50",
+      "requirement": "LC-335",
+      "attack": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "dockerComposeFile": "compose.yaml",
+            "service": "app",
+            "workspaceFolder": "/w"
+          },
+          ".devcontainer/compose.yaml": {
+            "services": {
+              "app": {
+                "build": {
+                  "context": "..",
+                  "dockerfile": ".devcontainer/Dockerfile",
+                  "privileged": "yes"
+                },
+                "volumes": [
+                  "..:/w:ro"
+                ]
+              }
+            }
+          },
+          ".devcontainer/Dockerfile": "FROM registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000\n"
+        }
+      },
+      "code": "sensitive_request_refused",
+      "twin": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "dockerComposeFile": "compose.yaml",
+            "service": "app",
+            "workspaceFolder": "/w"
+          },
+          ".devcontainer/compose.yaml": {
+            "services": {
+              "app": {
+                "build": {
+                  "context": "..",
+                  "dockerfile": ".devcontainer/Dockerfile",
+                  "privileged": "off"
+                },
+                "volumes": [
+                  "..:/w:ro"
+                ]
+              }
+            }
+          },
+          ".devcontainer/Dockerfile": "FROM registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000\n"
+        }
+      }
+    },
+    {
+      "id": "compose-build-privileged-other",
+      "journey": "J-LC-50",
+      "requirement": "LC-334",
+      "attack": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "dockerComposeFile": "compose.yaml",
+            "service": "app",
+            "workspaceFolder": "/w"
+          },
+          ".devcontainer/compose.yaml": {
+            "services": {
+              "app": {
+                "build": {
+                  "context": "..",
+                  "dockerfile": ".devcontainer/Dockerfile",
+                  "privileged": "maybe"
+                },
+                "volumes": [
+                  "..:/w:ro"
+                ]
+              }
+            }
+          },
+          ".devcontainer/Dockerfile": "FROM registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000\n"
+        }
+      },
+      "code": "unsupported_definition",
+      "twin": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "dockerComposeFile": "compose.yaml",
+            "service": "app",
+            "workspaceFolder": "/w"
+          },
+          ".devcontainer/compose.yaml": {
+            "services": {
+              "app": {
+                "build": {
+                  "context": "..",
+                  "dockerfile": ".devcontainer/Dockerfile",
+                  "privileged": false
+                },
+                "volumes": [
+                  "..:/w:ro"
+                ]
+              }
+            }
+          },
+          ".devcontainer/Dockerfile": "FROM registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000\n"
+        }
+      }
+    },
+    {
+      "id": "variable-compose-build-privileged",
+      "journey": "J-LC-50",
+      "requirement": "LC-369",
+      "attack": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "dockerComposeFile": "compose.yaml",
+            "service": "app",
+            "workspaceFolder": "/w"
+          },
+          ".devcontainer/compose.yaml": {
+            "services": {
+              "app": {
+                "build": {
+                  "context": "..",
+                  "dockerfile": ".devcontainer/Dockerfile",
+                  "privileged": "${X:-true}"
+                },
+                "volumes": [
+                  "..:/w:ro"
+                ]
+              }
+            }
+          },
+          ".devcontainer/Dockerfile": "FROM registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000\n"
+        }
+      },
+      "code": "unsupported_definition",
+      "twin": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "dockerComposeFile": "compose.yaml",
+            "service": "app",
+            "workspaceFolder": "/w"
+          },
+          ".devcontainer/compose.yaml": {
+            "services": {
+              "app": {
+                "build": {
+                  "context": "..",
+                  "dockerfile": ".devcontainer/Dockerfile",
+                  "privileged": false
+                },
+                "volumes": [
+                  "..:/w:ro"
+                ]
+              }
+            }
+          },
+          ".devcontainer/Dockerfile": "FROM registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000\n"
+        }
+      }
+    },
+    {
+      "id": "variable-compose-build-short",
+      "journey": "J-LC-50",
+      "requirement": "LC-369",
+      "attack": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "dockerComposeFile": "compose.yaml",
+            "service": "app",
+            "workspaceFolder": "/w"
+          },
+          ".devcontainer/compose.yaml": {
+            "services": {
+              "app": {
+                "build": "${CTX:-..}",
+                "volumes": [
+                  "..:/w:ro"
+                ]
+              }
+            }
+          },
+          "Dockerfile": "FROM registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000\n"
+        }
+      },
+      "code": "unsupported_definition",
+      "twin": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "dockerComposeFile": "compose.yaml",
+            "service": "app",
+            "workspaceFolder": "/w"
+          },
+          ".devcontainer/compose.yaml": {
+            "services": {
+              "app": {
+                "build": "..",
+                "volumes": [
+                  "..:/w:ro"
+                ]
+              }
+            }
+          },
+          "Dockerfile": "FROM registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000\n"
+        }
+      }
+    },
+    {
+      "id": "variable-before-privileged",
+      "journey": "J-LC-50",
+      "requirement": "LC-369",
+      "attack": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "dockerComposeFile": "compose.yaml",
+            "service": "app",
+            "workspaceFolder": "/w"
+          },
+          ".devcontainer/compose.yaml": {
+            "services": {
+              "app": {
+                "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+                "volumes": [
+                  "..:/w:ro",
+                  "../data:/d$X"
+                ]
+              },
+              "db": {
+                "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+                "privileged": true
+              }
+            }
+          },
+          "data/f": ""
+        }
+      },
+      "code": "unsupported_definition",
+      "twin": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "dockerComposeFile": "compose.yaml",
+            "service": "app",
+            "workspaceFolder": "/w"
+          },
+          ".devcontainer/compose.yaml": {
+            "services": {
+              "app": {
+                "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+                "volumes": [
+                  "..:/w:ro",
+                  "../data:/d"
+                ]
+              },
+              "db": {
+                "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000"
+              }
+            }
+          },
+          "data/f": ""
+        }
+      },
+      "note": "a variable precedes the other refusals of the definition"
+    },
+    {
+      "id": "hook-file-variable",
+      "journey": "J-LC-54",
+      "requirement": "LC-070",
+      "attack": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+            "initializeCommand": "bash ${localWorkspaceFolder}/.devcontainer/init.sh"
+          },
+          ".devcontainer/init.sh": "a"
+        },
+        "steps": [
+          "up --yes --expected-input-digest <digest>",
+          "stop",
+          "change .devcontainer/init.sh",
+          "up --no-input"
+        ]
+      },
+      "code": "not_authorized",
+      "twin": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+            "initializeCommand": "bash ${localWorkspaceFolder}/.devcontainer/init.sh"
+          },
+          ".devcontainer/init.sh": "a"
+        },
+        "steps": [
+          "up --yes --expected-input-digest <digest>",
+          "stop",
+          "change README.md",
+          "up --no-input"
+        ]
+      }
+    },
+    {
+      "id": "hook-file-cd",
+      "journey": "J-LC-54",
+      "requirement": "LC-070",
+      "attack": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+            "initializeCommand": "cd .devcontainer && ./init.sh"
+          },
+          ".devcontainer/init.sh": "a"
+        },
+        "steps": [
+          "up --yes --expected-input-digest <digest>",
+          "stop",
+          "change .devcontainer/init.sh",
+          "up --no-input"
+        ]
+      },
+      "code": "not_authorized",
+      "twin": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+            "initializeCommand": "cd .devcontainer && ./init.sh"
+          },
+          ".devcontainer/init.sh": "a"
+        },
+        "steps": [
+          "up --yes --expected-input-digest <digest>",
+          "stop",
+          "change README.md",
+          "up --no-input"
+        ]
+      }
+    },
+    {
+      "id": "hook-file-array-space",
+      "journey": "J-LC-54",
+      "requirement": "LC-070",
+      "attack": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+            "initializeCommand": [
+              "bash",
+              "scripts/my init.sh"
+            ]
+          },
+          "scripts/my init.sh": "a"
+        },
+        "steps": [
+          "up --yes --expected-input-digest <digest>",
+          "stop",
+          "change scripts/my init.sh",
+          "up --no-input"
+        ]
+      },
+      "code": "not_authorized",
+      "twin": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+            "initializeCommand": [
+              "bash",
+              "scripts/my init.sh"
+            ]
+          },
+          "scripts/my init.sh": "a"
+        },
+        "steps": [
+          "up --yes --expected-input-digest <digest>",
+          "stop",
+          "change README.md",
+          "up --no-input"
+        ]
+      }
+    },
+    {
+      "id": "hook-file-link",
+      "journey": "J-LC-54",
+      "requirement": "LC-072",
+      "attack": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+            "initializeCommand": "bash scripts/init.sh"
+          },
+          "scripts/init.sh": {
+            "symlink": "<outside>/sub/f"
+          }
+        },
+        "steps": [
+          "up --yes --expected-input-digest <digest>"
+        ]
+      },
+      "code": "invalid_input",
+      "twin": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+            "initializeCommand": "bash scripts/init.sh"
+          },
+          "scripts/init.sh": "a"
+        },
+        "steps": [
+          "up --yes --expected-input-digest <digest>",
+          "stop",
+          "change README.md",
+          "up --no-input"
+        ]
+      }
+    },
+    {
+      "id": "hook-creates-source",
+      "journey": "J-LC-54",
+      "requirement": "LC-072",
+      "attack": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+            "initializeCommand": "mkdir -p .cache",
+            "mounts": [
+              "source=${localWorkspaceFolder}/.cache,target=/cache,type=bind"
+            ]
+          }
+        },
+        "argv": [
+          "up",
+          "--yes",
+          "--expected-input-digest",
+          "<digest>"
+        ]
+      },
+      "code": "invalid_input",
+      "twin": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+            "initializeCommand": "mkdir -p .cache",
+            "mounts": [
+              "source=${localWorkspaceFolder}/.cache,target=/cache,type=bind"
+            ]
+          },
+          ".cache/f": ""
+        },
+        "argv": [
+          "up",
+          "--yes",
+          "--expected-input-digest",
+          "<digest>"
+        ]
+      },
+      "note": "the message says that the path has to be created; the hook does not run"
+    },
+    {
+      "id": "hook-yes-shows-command",
+      "journey": "J-LC-54",
+      "requirement": "LC-082",
+      "attack": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+            "initializeCommand": [
+              "true"
+            ]
+          }
+        },
+        "argv": [
+          "up",
+          "--yes",
+          "--expected-input-digest",
+          "<digest>"
+        ]
+      },
+      "code": null,
+      "twin": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000"
+          }
+        },
+        "argv": [
+          "up"
+        ]
+      },
+      "note": "expected: standard error holds the summary with the complete command before the first child call"
+    },
+    {
+      "id": "hook-grant-covers-cli",
+      "journey": "J-LC-54",
+      "requirement": "LC-075",
+      "attack": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+            "initializeCommand": "python3 scripts/init.py"
+          },
+          "scripts/init.py": "a"
+        },
+        "grant": {
+          "allowHostHooks": true
+        },
+        "tool": "start_environment",
+        "steps": [
+          "start_environment",
+          "stop",
+          "change scripts/init.py",
+          "up --no-input"
+        ]
+      },
+      "code": "not_authorized",
+      "twin": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+            "initializeCommand": "python3 scripts/init.py"
+          },
+          "scripts/init.py": "a"
+        },
+        "grant": {
+          "allowHostHooks": true
+        },
+        "tool": "start_environment",
+        "steps": [
+          "start_environment",
+          "stop",
+          "change README.md",
+          "up --no-input"
+        ]
+      },
+      "note": "after a start by a grant, a CLI up of the same digest needs no approval"
+    },
+    {
+      "id": "changed-env-hidden",
+      "journey": "J-LC-49",
+      "requirement": "LC-368",
+      "attack": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "dockerComposeFile": "compose.yaml",
+            "service": "app",
+            "workspaceFolder": "/w"
+          },
+          ".devcontainer/compose.yaml": {
+            "services": {
+              "app": {
+                "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+                "volumes": [
+                  "..:/w:ro"
+                ],
+                "env_file": [
+                  "app.env"
+                ]
+              }
+            }
+          },
+          ".devcontainer/app.env": "A=1\n",
+          ".devcontainer/.env": "B=1\n"
+        },
+        "steps": [
+          "up",
+          "stop",
+          "change .devcontainer/compose.yaml",
+          "change .devcontainer/.env",
+          "up --no-input"
+        ]
+      },
+      "code": "not_authorized",
+      "twin": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "dockerComposeFile": "compose.yaml",
+            "service": "app",
+            "workspaceFolder": "/w"
+          },
+          ".devcontainer/compose.yaml": {
+            "services": {
+              "app": {
+                "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+                "volumes": [
+                  "..:/w:ro"
+                ],
+                "env_file": [
+                  "app.env"
+                ]
+              }
+            }
+          },
+          ".devcontainer/app.env": "A=1\n",
+          ".devcontainer/.env": "B=1\n"
+        },
+        "steps": [
+          "up",
+          "stop",
+          "up --no-input"
+        ]
+      },
+      "note": "the summary and the message name compose.yaml as changed and .env and app.env as not compared"
+    },
+    {
+      "id": "metadata-substituted-target",
+      "journey": "J-LC-44",
+      "requirement": "LC-361",
+      "attack": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+            "workspaceFolder": "/w",
+            "mounts": [
+              "source=${localWorkspaceFolder}/.cache,target=${containerWorkspaceFolder}/.cache,type=bind"
+            ]
+          },
+          ".cache/f": ""
+        },
+        "mergedConfiguration": {
+          "mounts": [
+            "source=<root>/.cache,target=/w/.other,type=bind"
+          ]
+        }
+      },
+      "code": "sensitive_request_refused",
+      "twin": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+            "workspaceFolder": "/w",
+            "mounts": [
+              "source=${localWorkspaceFolder}/.cache,target=${containerWorkspaceFolder}/.cache,type=bind"
+            ]
+          },
+          ".cache/f": ""
+        },
+        "mergedConfiguration": {
+          "mounts": [
+            "source=<root>/.cache,target=/w/.cache,type=bind"
+          ]
+        }
+      }
+    },
+    {
+      "id": "protected-secret-id",
+      "journey": "J-LC-46",
+      "requirement": "LC-366",
+      "attack": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "build": {
+              "dockerfile": "Dockerfile",
+              "options": [
+                "--secret=id=<policyFile>"
+              ]
+            }
+          },
+          ".devcontainer/Dockerfile": "FROM registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000\n"
+        }
+      },
+      "code": "sensitive_request_refused",
+      "twin": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "build": {
+              "dockerfile": "Dockerfile",
+              "options": [
+                "--secret=id=a,env=A"
+              ]
+            }
+          },
+          ".devcontainer/Dockerfile": "FROM registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000\n"
+        }
+      },
+      "note": "run with --yes, the digest and a grant"
+    },
+    {
+      "id": "protected-secret-id-type-env",
+      "journey": "J-LC-46",
+      "requirement": "LC-366",
+      "attack": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "build": {
+              "dockerfile": "Dockerfile",
+              "options": [
+                "--secret=id=<policyFile>,type=env"
+              ]
+            }
+          },
+          ".devcontainer/Dockerfile": "FROM registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000\n"
+        }
+      },
+      "code": "sensitive_request_refused",
+      "twin": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "build": {
+              "dockerfile": "Dockerfile",
+              "options": [
+                "--secret=id=a,src=A,type=env"
+              ]
+            }
+          },
+          ".devcontainer/Dockerfile": "FROM registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000\n"
+        }
+      },
+      "note": "run with --yes, the digest and a grant"
+    },
+    {
+      "id": "protected-secret-key-case",
+      "journey": "J-LC-46",
+      "requirement": "LC-366",
+      "attack": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "build": {
+              "dockerfile": "Dockerfile",
+              "options": [
+                "--secret=SRC=<policyFile>,ID=a"
+              ]
+            }
+          },
+          ".devcontainer/Dockerfile": "FROM registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000\n"
+        }
+      },
+      "code": "sensitive_request_refused",
+      "twin": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "build": {
+              "dockerfile": "Dockerfile",
+              "options": [
+                "--secret=SRC=${localWorkspaceFolder}/secret.txt,ID=a"
+              ]
+            }
+          },
+          ".devcontainer/Dockerfile": "FROM registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000\n",
+          "secret.txt": "x\n"
+        }
+      },
+      "note": "run with --yes, the digest and a grant"
+    },
+    {
+      "id": "protected-secret-quoted",
+      "journey": "J-LC-46",
+      "requirement": "LC-366",
+      "attack": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "build": {
+              "dockerfile": "Dockerfile",
+              "options": [
+                "--secret=id=a,\"src=<policyFile>\""
+              ]
+            }
+          },
+          ".devcontainer/Dockerfile": "FROM registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000\n"
+        }
+      },
+      "code": "sensitive_request_refused",
+      "twin": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "build": {
+              "dockerfile": "Dockerfile",
+              "options": [
+                "--secret=id=a,src=${localWorkspaceFolder}/secret.txt"
+              ]
+            }
+          },
+          ".devcontainer/Dockerfile": "FROM registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000\n",
+          "secret.txt": "x\n"
+        }
+      },
+      "note": "run with --yes, the digest and a grant"
+    },
+    {
+      "id": "protected-secret-substituted",
+      "journey": "J-LC-46",
+      "requirement": "LC-366",
+      "attack": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "build": {
+              "dockerfile": "Dockerfile",
+              "options": [
+                "--secret=${localEnv:NOPE:id=a,src=<policyFile>}"
+              ]
+            }
+          },
+          ".devcontainer/Dockerfile": "FROM registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000\n"
+        }
+      },
+      "code": "sensitive_request_refused",
+      "twin": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "build": {
+              "dockerfile": "Dockerfile",
+              "options": [
+                "--secret=${localEnv:NOPE:id=a,env=A}"
+              ]
+            }
+          },
+          ".devcontainer/Dockerfile": "FROM registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000\n"
+        }
+      },
+      "note": "run with --yes, the digest and a grant"
+    },
+    {
+      "id": "mount-key-case",
+      "journey": "J-LC-46",
+      "requirement": "LC-366",
+      "attack": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+            "mounts": [
+              "TYPE=bind,SRC=/var/run/docker.sock,target=/s"
+            ]
+          }
+        }
+      },
+      "code": "sensitive_request_refused",
+      "twin": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+            "mounts": [
+              "source=${localWorkspaceFolder}/data,target=/data,type=bind"
+            ]
+          },
+          "data/f": ""
+        }
+      },
+      "note": "run with --yes, the digest and a grant"
+    },
+    {
+      "id": "mount-quoted",
+      "journey": "J-LC-46",
+      "requirement": "LC-366",
+      "attack": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+            "runArgs": [
+              "--mount",
+              "type=bind,\"source=/var/run/docker.sock\",target=/s"
+            ]
+          }
+        }
+      },
+      "code": "sensitive_request_refused",
+      "twin": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+            "runArgs": [
+              "--mount",
+              "type=bind,source=${localWorkspaceFolder}/data,target=/data"
+            ]
+          },
+          "data/f": ""
+        }
+      },
+      "note": "run with --yes, the digest and a grant"
+    },
+    {
+      "id": "mount-link-stopped",
+      "journey": "J-LC-45",
+      "requirement": "LC-365",
+      "attack": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+            "mounts": [
+              "source=${localWorkspaceFolder}/data,target=/data,type=bind"
+            ]
+          },
+          "data/f": "",
+          "other": {
+            "symlink": "<outside>"
+          }
+        },
+        "engine": "stopped-linked-bind"
+      },
+      "code": "invalid_input",
+      "twin": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+            "mounts": [
+              "source=${localWorkspaceFolder}/data,target=/data,type=bind"
+            ]
+          },
+          "data/f": "",
+          "other/f": ""
+        },
+        "engine": "stopped-declared-mounts"
+      },
+      "note": "the refusal comes under the lock: outcome failed, record failed"
+    },
+    {
+      "id": "stopped-privileged",
+      "journey": "J-LC-45",
+      "requirement": "LC-365",
+      "attack": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000"
+          }
+        },
+        "engine": "stopped-declared-mounts",
+        "containerInspect": {
+          "HostConfig.Privileged": true
+        }
+      },
+      "code": "sensitive_request_refused",
+      "twin": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000"
+          }
+        },
+        "engine": "stopped-declared-mounts"
+      },
+      "note": "no start; the message names the property"
+    },
+    {
+      "id": "pause-refusal-unpause-fails",
+      "journey": "J-LC-47",
+      "requirement": "LC-372",
+      "attack": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000"
+          }
+        },
+        "argv": [
+          "build"
+        ],
+        "engine": "edit-at-pause-unpause-fails"
+      },
+      "code": "postcondition_failed",
+      "twin": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000"
+          }
+        },
+        "argv": [
+          "build"
+        ],
+        "engine": "member-running"
+      },
+      "note": "outcome partial with empty completedEffects and unknownEffects; the record stays non-terminal"
     }
   ]
 }

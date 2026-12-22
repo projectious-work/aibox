@@ -1,7 +1,7 @@
 {
   "catalogVersion": "aibox.trust-boundary/v1",
   "status": "draft",
-  "precedence": "This file prevails over requirements.md, journeys.md and fixtures. It states only additions and changes; everything else is as in environment-lifecycle@v2, credential-transfer@v2, operator-interface@v5 and harness-state@v2.",
+  "precedence": "This file prevails over requirements.md, journeys.md and fixtures. It states only additions and changes; everything else is as in environment-lifecycle@v3, credential-transfer@v3, operator-interface@v6 and harness-state@v2.",
   "claims": {
     "holds": "A process in a workspace that aibox built and started from a definition it accepted gets no host lifecycle authority and no host credential through aibox, and cannot widen the operator policy.",
     "conditions": [
@@ -11,14 +11,15 @@
     ],
     "notClaimed": [
       "control over docker, devcontainer or an editor that a human starts directly",
-      "protection from a host hook that the operator approved, or from code that such a hook loads from files its command does not name",
+      "protection from a host hook that the operator approved, or from code that such a hook loads from files its command does not name; a shell variable or a command substitution in the hook text names no file",
       "protection from a process of the same operating system user on the host",
       "protection when the engine restarts or starts a container without aibox",
       "protection from a kernel or engine escape",
       "review of what a base image or Feature does beyond the checked members",
       "that the context local limits a process that runs on the host",
       "that two services of one Compose environment cannot affect each other while they start",
-      "filtering of what a container prints to a terminal during attach"
+      "filtering of what a container prints to a terminal during attach",
+      "any limit for an agent that has a shell on the host: it can use the CLI with --yes and the digest that a refusal returns, without a grant"
     ]
   },
   "existing": {
@@ -58,7 +59,7 @@
       ]
     },
     "readConfigurationOutput": {
-      "success": "exit status 0 and one JSON object on standard output with an object mergedConfiguration; anything else is child_failed. The output has no outcome member.",
+      "success": "exit status 0 and one JSON object on standard output with an object mergedConfiguration and a string workspace.workspaceFolder; anything else is child_failed. The output has no outcome member.",
       "read": [
         "mergedConfiguration.mounts (strings or objects)",
         "mergedConfiguration.privileged",
@@ -66,7 +67,8 @@
         "mergedConfiguration.securityOpt",
         "featuresConfiguration.featureSets[].computedDigest",
         "featuresConfiguration.featureSets[].sourceInformation.type",
-        "featuresConfiguration.featureSets[].sourceInformation.userFeatureId"
+        "featuresConfiguration.featureSets[].sourceInformation.userFeatureId",
+        "workspace.workspaceFolder (a string)"
       ],
       "handling": "the output is never saved, logged or shown",
       "cost": "the call can pull the base image and fetch Features, as up does; it accepts no --frozen-lockfile"
@@ -86,13 +88,13 @@
   },
   "buildSources": {
     "members": [
-      "the src or source value of --secret in build.options",
-      "every path of --ssh in build.options",
+      "the source of each --secret in build.options: the whole value is substituted first, then parsed as comma-separated key=value fields with the keys in lower case. A value that holds a double quote or a line break, a field without =, a repeated key, or both src and source is refused with sensitive_request_refused. The source is the value of src or source, except where type=env stands and env does not (buildx then reads that value as a variable name). Where there is no src, no source and no env (an empty value counts as none, and type=env does not change this), the source is the value of id, which buildx then reads as a file, unless id names a variable that environment.child sets",
+      "every path of --ssh in build.options, after substitution of the whole value",
       "the file of every top-level secrets definition that a Compose build.secrets names",
       "every path of Compose build.ssh"
     ],
-    "resolution": "as TR-017 says; a relative path of build.options is resolved against the project root, a relative path of Compose against the directory of the declaring file",
-    "noPath": "--ssh without a path and a secret from env have no source path"
+    "resolution": "after substitution of the whole value, as TR-017 says; a relative path of build.options is resolved against the project root, a relative path of Compose against the directory of the declaring file",
+    "noPath": "--ssh without a path, a secret with env and neither src nor source, a secret with type=env and no env but src or source, and a secret without them whose id names a variable of environment.child have no source path"
   },
   "variables": {
     "composeKeys": {
@@ -108,25 +110,58 @@
         "cap_add",
         "security_opt",
         "privileged",
-        "extends"
+        "extends",
+        "post_start",
+        "pre_stop"
       ],
-      "build": ["context", "dockerfile", "additional_contexts", "cache_from", "network", "secrets", "ssh"],
-      "topLevel": ["every file value and every driver_opts value of secrets, configs and volumes"]
+      "build": ["context", "dockerfile", "additional_contexts", "cache_from", "network", "secrets", "ssh", "privileged", "entitlements", "the string form of build"],
+      "topLevel": ["every file value and every driver_opts value of secrets, configs and volumes", "every name, external and external.name value of networks"]
     },
     "escape": "$$ is a literal dollar sign and is allowed; pairs are taken from left to right, so $$$X is refused"
   },
+  "compose": {
+    "classification": [
+      {
+        "key": "network_mode, pid, ipc, uts, userns_mode",
+        "rule": "the value host, or container:<any>, or service:<name> where the name is no service of the input set",
+        "kind": "host_namespace",
+        "class": "sensitive"
+      },
+      {
+        "key": "top-level networks",
+        "rule": "a top-level networks definition, merged as topLevel says, one of whose candidate names is host or starts with container:. The candidate names of a network key are every name and every external.name of its definitions, and the key itself where external of a definition reads as true (true, the strings true, y, yes or on in any letter case, or a mapping). One entry, target networks, for each service that uses the network: a service uses the networks that its networks member names, and default where it has neither networks nor network_mode. Compose gives the engine the name as the network mode, so these names join the host or another container",
+        "kind": "host_namespace",
+        "class": "sensitive"
+      },
+      {
+        "key": "top-level networks (ID form)",
+        "rule": "a top-level networks definition one of whose candidate names (as in the row above) is only hexadecimal digits, and none is host or starts with container:. The engine also finds a network by its ID or a prefix of the ID, so such a name can select the host network. One entry, target networks, for each service that uses the network",
+        "kind": "unrecognized",
+        "class": "sensitive"
+      },
+      {
+        "key": "post_start, pre_stop",
+        "rule": "an element whose privileged is present and not the boolean false; target post_start or pre_stop. Compose runs such a hook as a privileged exec that the container inspection does not show",
+        "kind": "privileged",
+        "class": "sensitive"
+      }
+    ],
+    "privileged": "privileged, of a service and of build, counts in every spelling that Compose reads as true: the boolean true and the strings true, y, yes and on in any letter case. The boolean false and the strings false, n, no and off are not true. Any other value is unsupported_definition",
+    "refused": "for up and rebuild only: an element of deploy.resources.reservations.devices of a service where the definition has no hostRequirements.gpu (present and not false); the message names hostRequirements.gpu"
+  },
+  "unreadableMount": "A mount that aibox cannot read as the engine reads it is refused in the same way: a mount string of mounts, workspaceMount or --mount of runArgs, after substitution, that holds a double quote, starts or ends with white space, or holds a mount key or a type value that is known only after lower-casing (for example TYPE or SRC or type=Bind).",
   "metadata": {
     "source": "mergedConfiguration of delegation.argv.readConfiguration",
     "membersRead": ["mounts", "privileged", "capAdd", "securityOpt"],
     "classifier": "the rules of credential-transfer for the same member of devcontainer.json; a named volume keeps its class",
-    "comparison": "A merged entry is held by the definition where the definition's own classification has an entry of the same kind and target whose source, substituted as TR-017 says, equals the merged source. The class of the two entries does not count: the output holds substituted paths, so a workspace bind of the definition appears as an absolute path. ${devcontainerId} stays as written (fact F-8).",
+    "comparison": "For this comparison aibox also substitutes every variable in the definition's own members metadata.membersRead, as TR-017 says, with ${containerWorkspaceFolder} and ${containerWorkspaceFolderBasename} from workspace.workspaceFolder of the output of read-configuration, parses them afterwards and classifies the result. A merged or local Feature entry is held by the definition where this second classification has an entry of the same kind and target with the same source. The class does not count. ${devcontainerId} stays as written. The second classification is used for this comparison and for expectedMounts only; approval uses the entries as written. The check of a local Feature before any child process has no workspaceFolder: there the two variables are not substituted, and a Feature entry that holds one is held only by an element of the definition that is written identically.",
     "pinnedConfig": "Where the lockfile records a Feature that features of the configuration names, aibox passes --override-config with a private copy of the configuration in which the key of each such Feature is its resolved value from the lockfile where that value names a digest; nothing else differs, and relative paths still start at --config. The copy is written with mode 0600 in a new directory of mode 0700 outside the root, and is removed when the call ends, whatever its result. aibox passes it to read-configuration only. Reason: fact F-7.",
-    "lockfileRule": "For every element of featuresConfiguration.featureSets whose sourceInformation.type is oci or direct-tarball, computedDigest shall equal the integrity that the lockfile records for that Feature (for a Feature of pinnedConfig, found by its original key). With pinnedConfig this fails only for a Feature that another Feature names in dependsOn, or for a tarball whose content changed. With frozenLockfile true a missing entry also fails; with frozenLockfile false only an entry that exists is compared. The message names the Feature and the command devcontainer upgrade. The reason is fact F-7.",
+    "lockfileRule": "For every element of featuresConfiguration.featureSets whose sourceInformation.type is oci or direct-tarball, computedDigest shall equal the integrity that the lockfile records for that Feature (for a Feature of pinnedConfig, found by its original key; the output names such a Feature by the key of the private copy, so aibox maps that key back to the key of the configuration before it reads the lockfile). With pinnedConfig this fails only for a Feature that another Feature names in dependsOn, or for a tarball whose content changed. With frozenLockfile true a missing entry also fails; with frozenLockfile false only an entry that exists is compared. The message names the Feature and the command devcontainer upgrade. The reason is fact F-7.",
     "approval": "none: a sensitive entry is accepted only where the definition's own classification holds it; a user who wants one writes it into the definition"
   },
   "expectedMounts": [
     "the workspace mount: source is the resolved root, or the source of an accepted workspaceMount",
-    "every bind source that the accepted classification holds (definition, runArgs, Compose, metadata), and the file of every Compose secrets and configs definition that a member uses, resolved",
+    "every bind source that the accepted classification holds (definition, runArgs, Compose, metadata), and the file of every Compose secrets and configs definition that a member uses, resolved; for the entries of the definition itself the sources of the second classification of metadata.comparison",
     "volume mounts whose volume driver is local without options, or whose volume the accepted classification holds, and tmpfs mounts"
   ],
   "forbiddenRuntime": [
@@ -148,11 +183,11 @@
       "pausedContainers": "array of full container IDs"
     }
   },
-  "changedFiles": "The confirmation summary lists the paths whose digest differs from the compared record, added and removed paths, and, where the input digest differs and no listed digest does, the files recorded with null as 'may have changed'. Without a compared record it says that no earlier run is recorded.",
+  "changedFiles": "The confirmation summary lists the paths whose digest differs from the compared record and the added and removed paths, and it always lists every file recorded with null, as 'not compared'. Without a compared record it says that no earlier run is recorded.",
   "textRules": {
     "events": "In log events and human output, child text included: escape sequences are dropped; C0, C1 and DEL are replaced by a space; category Cf is removed.",
     "names": "In names and paths shown in a summary or message each Cc or Cf character is written as \\u{XXXX}.",
-    "readLogs": "Before step (1) of readLogs.entry.order of operator-interface@v5: make a copy of the raw line without escape sequences and without the characters of Cc and Cf, search it for secrets as RED-001 and RED-002 define, and replace in the raw line every span from the first to the last character of a match, the removed characters between them included, with the redaction marker. Then apply entry.order unchanged. This only redacts more."
+    "readLogs": "The first step of readLogs.entry.order of operator-interface@v6, before its step (1): make a copy of the raw line without escape sequences and without the characters of Cc and Cf, search it for secrets as RED-001 and RED-002 define, and replace in the raw line every span from the first to the last character of a match, the removed characters between them included, with the redaction marker. Then apply the other steps of entry.order unchanged. This only redacts more."
   },
   "pausedHint": {
     "line": "paused: <full ID> (unpause: <runtime executable> unpause <full ID>)",
@@ -161,19 +196,19 @@
   "limits": { "inputSet": { "files": 512, "fileBytes": 33554432, "totalBytes": 134217728 }, "secretLineBytes": 8 },
   "hostHook": {
     "members": ["initializeCommand"],
-    "display": "The value as the pinned CLI will run it, variables substituted as TR-017 says: a string as one line, an array as its quoted elements, an object with one line per name. Known secret values are redacted; control characters are shown as visible escapes (TR-052). The command appears in the confirmation summary only; results, records and logs name the member, never its value.",
-    "approval": "CLI: LC-082 (typed confirmation, or --yes with --expected-input-digest; no resource ID is needed for an up that creates). MCP: a grant with allowHostHooks true, a member that the operator policy already has, for every call that would run the hook; an earlier approval in the CLI does not replace it. There is no flag --allow-host-hooks.",
-    "files": "The command text is split at white space and at the characters ; | & ( ) < > after quotes are removed. Each part that, relative to the root, names an existing regular file below the root is an input file; an absolute path below the root counts too. A directory, a missing path and a path outside the root add nothing."
+    "display": "The value as the pinned CLI will run it, variables substituted as TR-017 says: a string as one line, an array as its quoted elements, an object with one line per name. Known secret values are redacted; control characters are shown as visible escapes (TR-052). The command appears in the confirmation summary only, also the one that is written with --yes; results, records and logs name the member, never its value.",
+    "approval": "CLI: LC-082 (typed confirmation, or --yes with --expected-input-digest; no resource ID is needed for an up that creates). MCP: a grant with allowHostHooks true, a member that the operator policy already has, for every call that would run the hook; an earlier approval in the CLI does not replace it. There is no flag --allow-host-hooks. A start that a grant approved over MCP leaves a record with delegatedCall true, so a later CLI up with the same inputDigest needs no approval: the operator wrote the grant for exactly that digest. Where --yes supplies the confirmation, aibox writes the same summary to standard error before the first call. The not_authorized refusal of a missing approval names initializeCommand.",
+    "files": "The command is taken after the substitution of display. Candidates are: every array element as a whole; and every part of a string, or of an array element, that remains after quotes are removed and the text is split at white space and at the characters ; | & ( ) < > = and the back quote; in an object, this holds for the value of every member. A candidate is looked up relative to the root, relative to the directory of the configuration file, and relative to every directory below the root that another candidate names; an absolute path below the root counts too. Each candidate that exists is examined without following links: a symbolic link in a component below the root is refused with invalid_input, a regular file is an input file, a directory adds nothing. A missing path and a path outside the root add nothing. A shell variable or a command substitution in the text names no file. The confirmation summary lists the files that were found, or says that none was found."
   },
   "failures": [
     {
-      "when": "refused kind from any origin, a protected path or a socket as a build source, a refused build member, a sensitive entry of the merged configuration, or a bind mount of a stopped member outside expectedMounts, before a delegated build or up and before a start",
+      "when": "refused kind from any origin, a protected path or a socket as a build source, a refused build member, a sensitive entry of the merged configuration, an unreadable mount (unreadableMount), a bind mount of a stopped member outside expectedMounts, or a property of forbiddenRuntime of a stopped member, before a delegated build or up and before a start",
       "code": "sensitive_request_refused",
       "outcome": "refused",
       "exit": 3
     },
     {
-      "when": "a variable where TR-028 refuses it; a Feature that differs from the lockfile",
+      "when": "a variable where TR-028 refuses it; a Feature that differs from the lockfile; a deploy device reservation without hostRequirements.gpu",
       "code": "unsupported_definition",
       "outcome": "refused",
       "exit": 4
@@ -199,7 +234,7 @@
       "exit": 5
     },
     {
-      "when": "a difference found after a delegated build, a stop or a removal, a forbidden runtime property, a container that cannot be unpaused",
+      "when": "a difference found after a delegated build, a stop or a removal, a forbidden runtime property, a container that cannot be unpaused at the end of an operation, also where no effect is listed",
       "code": "postcondition_failed",
       "outcome": "partial",
       "exit": 5
@@ -208,7 +243,7 @@
   ],
   "resultChanges": "No new result member, warning or error code. completedEffects and unknownEffects keep their action list: pause and unpause are not effects in results.",
   "sequences": {
-    "readingOrder": "TR-028 is raised while the definition is read, before the file or folder that a value names is read, so it precedes the other refusals of the definition; its refusal carries no inputDigest. TR-015 refuses where LC-072 does. The refusals of TR-012, TR-017 and TR-022 take the place of LC-074 in approval.order.",
+    "readingOrder": "TR-028 is raised while the definition is read, before the file or folder that a value names is read, so it precedes the other refusals of the definition. The refusal of (a) carries no inputDigest; that of (b) carries the digest of the input set known without the analysis of the Compose files, as LC-071 says. TR-015 refuses where LC-072 does. The refusals of TR-012, TR-017 and TR-022 take the place of LC-074 in approval.order.",
     "underLockRefusalOrder": [
       "LC-049 (start, rebuild)",
       "TR-018 running member that can write before an up (start)",
@@ -292,6 +327,11 @@
         "id": "F-8",
         "text": "With --id-label and no container, read-configuration substitutes local variables and leaves ${devcontainerId} as written; it runs ps with the label and inspect of the base image, runs no initializeCommand and changes no file of the project. Run with a fake engine."
       }
+      ,
+      {
+        "id": "F-10",
+        "text": "read-configuration writes workspace as the workspace configuration that it computes from the configuration file (workspace:G.workspaceConfig), so workspace.workspaceFolder is there without a container. Read, not run."
+      }
     ],
     "unverified": [
       {
@@ -314,7 +354,8 @@
       "a running agent in the workspace is frozen, with all its processes, while aibox builds, which can take as long as the operation time limit; its requests in flight can time out",
       "up is refused while a Compose sidecar that can write the project is running; stop the environment first",
       "Git does not work in a project that is a subfolder of a repository unless that repository is the project root",
-      "another running container that mounts a parent of the project blocks build and up",
+      "another running container that mounts a parent of the project, the project root or a path inside it writable blocks build and up (for example a separate database with ./data)",
+      "a bind source or env_file that initializeCommand or Compose would create must exist before up, because an absent one is refused before the hook runs",
       "Features and images that add capabilities or sensitive mounts are refused unless the definition states the mount itself",
       "a Feature that another Feature requires through a moving reference blocks up and rebuild when that reference names another release than the lockfile records, until the lockfile is updated",
       "variables are refused in the members that name files, folders, services and caches",
@@ -335,9 +376,11 @@
         "LC-014",
         "LC-015",
         "LC-016",
+        "LC-030",
         "LC-031",
         "LC-049",
         "LC-070",
+        "LC-071",
         "LC-072",
         "LC-073",
         "LC-075",
@@ -356,12 +399,14 @@
         "LC-164",
         "LC-183",
         "LC-203",
+        "LC-221",
         "LC-330",
         "LC-334",
         "LC-335",
         "LC-340",
         "LC-343",
         "LC-352",
+        "LC-355",
         "operation-record schema",
         "fake-scenario schema",
         "operation-core@v1 OPC-042 for the new record members"
@@ -370,18 +415,17 @@
     {
       "specification": "credential-transfer@v2",
       "by": "credential-transfer@v3",
-      "statements": ["inspection.scope", "inspection.credentialDelivery build.options, runArgs, otherMembers, wrongTypes"]
+      "statements": ["inspection.scope", "inspection.credentialDelivery build.options, runArgs, otherMembers, wrongTypes", "CT-106"]
     },
     {
       "specification": "operator-interface@v5",
       "by": "operator-interface@v6",
-      "statements": ["OI-035", "OI-040"]
+      "statements": ["OI-035", "OI-040", "readLogs.entry.order"]
     }
   ],
   "unversionedChanges": {
     "reason": "these only redact more or change a text that no frozen statement fixes",
     "changes": [
-      "read_logs redaction of textRules.readLogs",
       "the local-context description in internal/mcpserver/server.go and the authority guide, which say 'until V1-21' (OI-035 stays satisfied: the context is still documented as no security boundary)"
     ]
   }

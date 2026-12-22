@@ -39,8 +39,10 @@ Delegated decisions, not answers of the owner; the owner may veto them.
 | D4 | Running members that can write the project are paused for the whole delegated `build`. They are not paused for `up`: there aibox refuses while such a member runs (round 2, N6). Chapters 03, 09 and 18 keep their rules on `build` and `rebuild`. |
 | D5 | Capabilities that Features or images ask for are refused like those of `devcontainer.json`. |
 | D6 | New classifier rules go into a new version of `credential-transfer`. |
-| D7 | No new version of `settings-and-logging` or `operator-interface` (round 2). |
+| D7 | No new version of `settings-and-logging` (round 2). `operator-interface` gets version 6, for the hook approval and the step of `read_logs`. |
 | D8 | All findings of review round 2 are accepted with the proposed corrections. |
+| D9 | A host hook runs after a confirmation at the first run and after a change (see below). |
+| D10 | The findings of the review of the four contracts (2026-12-22) are applied. Where the Docker CLI, Compose or buildx sources showed something else than the review assumed, the rule follows the source (see Source checks). |
 
 **What the pause gives:** while the CLI reads the root for a `build`, no process in a paused member runs, so it cannot change what is read. **What it does not give:** nothing about containers started after the check, host processes, other machines on a shared file system, or `attach`. **Cost:** a running agent is frozen for the whole build, which can take as long as the operation time limit, and its requests in flight can time out.
 
@@ -61,17 +63,30 @@ For the integration owner to check.
 | TR-028 also covers Compose `build.secrets` and `build.ssh` | They name files of the host. |
 | A Compose `restart` policy is named as residual risk, not classified | Common in ordinary Compose files; `claims.notClaimed` already excludes engine restarts. |
 
+## Source checks of the review corrections
+
+Read in public source code on 2026-12-22, nothing run: `docker/compose` v5.8.1,
+`compose-spec/compose-go` v2.17.0 (the version that Compose release names),
+`docker/buildx` v0.39.1, `moby/buildkit` v0.33.1, `docker/cli` v29.10.1.
+
+| Behaviour | Result |
+|---|---|
+| Compose gives the engine the name of the first network of a service as its network mode, and reuses an existing network by name | Confirmed, so a name `host` joins the host network. An external network is also found by its ID or a prefix of it, so a name of hexadecimal digits only needs approval. Compose also reads the old form `external: {name: ...}`. |
+| `post_start` and `pre_stop` hooks can be privileged | Confirmed: an exec with the `privileged` of the hook. |
+| buildx reads the id of a secret as a file where it has no `src` and no variable of that name | Confirmed, also with `type=env` and no `env`. Keys are lower-cased and the value is read as CSV. |
+| The engine CLI lower-cases mount keys and the type value and reads a mount as CSV | Confirmed. It also trims white space around the whole value, so that is unreadable too. |
+
 ## Answers of the owner
 
 Given on 2026-12-22.
 
 | Question | Answer | Effect |
 |---|---|---|
-| Q3. Host hooks | aibox shall not simply refuse them: Dev Containers accept `initializeCommand`, and aibox exposes no more than the Dev Container CLI already does. | TR-030, TR-035. That aibox asks before the first run and after a change is a decision of the integration owner (D7), not part of the answer. |
+| Q3. Host hooks | aibox shall not simply refuse them: Dev Containers accept `initializeCommand`, and aibox exposes no more than the Dev Container CLI already does. | TR-030, TR-035. That aibox asks before the first run and after a change is a decision of the integration owner (D9), not part of the answer. |
 | Q8. Operator policy | It stays as it is today. | D2. The existing grant member `allowHostHooks` gets its effect; no member is added. |
 | Private vulnerability reporting | Turned on for the repository on 2026-12-22. | TR-071 |
 
-**D7.** The confirmation exists because the agent in the container can edit `devcontainer.json`. With the native tool the person who starts it chose to do so; through aibox an operator agent may start it, and nobody would see that the command changed. No snapshot of host-executed code is built: it could not cover code that a hook loads itself.
+**D9.** The confirmation exists because the agent in the container can edit `devcontainer.json`. With the native tool the person who starts it chose to do so; through aibox an operator agent may start it, and nobody would see that the command changed. No snapshot of host-executed code is built: it could not cover code that a hook loads itself.
 
 Roadmap wording for the V1-21 `summary`, to be applied with the freeze:
 
@@ -88,6 +103,8 @@ Nothing frozen is drafted here. Three new versions are needed: **`credential-tra
 | `inspection.scope.members` | Add `build.cacheFrom` (a string, or each element of an array). | TR-022 |
 | `credentialDelivery.otherMembers.buildOptions` | Value-taking flags are `--secret`, `--ssh`, `--build-arg`, `--progress`. `--secret`, `--ssh` and `--build-arg` keep their entries. `--progress`, `--pull`, `--no-cache` give none. Every other element or flag gives one entry: kind `privileged`, class `sensitive`, `sourceForm` `none`, `access` `not_applicable`, `input` the element, `target` as `buildOptions.rule` says. | TR-022 |
 | `credentialDelivery.otherMembers`, new `cacheFrom` | A value or array element that is not an image reference (`buildOptions.cacheFrom`) gives the same entry with `target` `cacheFrom`, `input` `/build/cacheFrom` or `/build/cacheFrom/<i>`. | TR-022 |
+| `credentialDelivery.runArgs`, new `cluster`, and `privileged` | A joined cluster of short flags other than of the letters `d i t P q` only, `--device-cgroup-rule` and `--use-api-socket` are `privileged`. | TR-023 |
+| `credentialDelivery.otherMembers.buildOptions` | The keys of a `--secret` value are compared in lower case; `type=env` is `variable_reference`. | TR-017 |
 | `credentialDelivery.wrongTypes` | A non-string element of `build.options` or of a `cacheFrom` array gives that entry (in `v2`: none). A `cacheFrom` that is neither a string nor an array gives none. | TR-022 |
 | `credentialDelivery.runArgs.hostNamespace` | `host_namespace` where the value, or the `name` field of the comma-separated form of `--network`, is exactly `host`, starts with `container:` or holds `${`; also where that form has no readable `name`. | TR-023 |
 | `credentialDelivery.runArgs`, new rule, before the others | An element where a flag is expected that starts with `${` or `-${`, or whose flag name holds `${` (long flag: the text before the first `=`; short flag: the first two characters), is `privileged`, target `runArgs` (in `v2`: `unrecognized`). `--volumes-from` in every form is `privileged`, target `--volumes-from`. | TR-023 |
@@ -123,7 +140,14 @@ The call order is `sequences` of `interfaces.json`; it becomes `approval.order` 
 | LC-334, `compose.uninspectable` | Add TR-028 (a), which applies to every definition, and (b) with `variables`. | TR-028 |
 | LC-082, `approval.cli`, `approval.summary` | Confirmation when the digest changed; `changedFiles`; visible escapes; in `rebuild` the sentence that the workspace is frozen. | TR-018, TR-019, TR-052 |
 | `approval.order`, `record.sequences` | As `sequences`; `record.steps` gets no new value. A `start_environment` can now hold `stop` effects. | TR-013, TR-014, TR-018, TR-027 |
-| LC-103 | A record in state `refused` also for TR-013, TR-016, TR-018, TR-026 and TR-027; a `child_failed` of `read-configuration` goes `authorized` to `failed`. | TR-040 |
+| LC-103 | A record in state `refused` also for TR-013, TR-016 (except with `invalid_input`), TR-018, TR-026 and TR-027; a `child_failed` of `read-configuration`, and an `invalid_input` or `internal_error` found under the lock, go `authorized` to `failed`. | TR-040 |
+| LC-071 | A refusal of LC-072 or LC-369 (a) carries no `inputDigest`; LC-075 is no refusal of the definition. | TR-028 |
+| LC-072, LC-365, LC-366 | The message of an absent source; a stopped member with a property of `forbiddenRuntime`; `unreadableMount`; the sources of `buildSources`. | TR-015 to TR-017 |
+| LC-334, LC-335, `compose.classification`, `compose.inspectedKeys` | Namespaces of other containers, top-level networks, `post_start` and `pre_stop`, device reservations under `deploy`, the spellings of `privileged`. `post_start`, `pre_stop`, `networks` and `deploy` are inspected keys. | TR-014, TR-023, TR-028 |
+| `metadata.comparison`, `readConfigurationOutput`, `metadata.lockfileRule` | The second classification with `workspace.workspaceFolder`; the output key of a pinned Feature is mapped back. | TR-012, TR-013 |
+| LC-075, LC-082 | The summary with `--yes`, the message of the refusal, and the grant that also covers a later CLI `up`. | TR-019, TR-030 |
+| LC-360, LC-363 | The two workspace folder variables before the call; the key of a pinned Feature in the output. | TR-012, TR-013 |
+| LC-372 | The record stays in its state; a refusal that cannot unpause is `partial`. | TR-025 |
 | LC-104 | Save `pausedContainers` before `pause` and `delegatedCall` before `build` or `up`. | TR-019, TR-025 |
 | LC-120, LC-164, `record.reconcile` | Reconciliation may, and must, unpause a container that a non-terminal record lists; this is the one change it makes to a resource. The state of that container is not compared with the reading before the lock. A record whose unpause failed stays `executing`. | TR-025 |
 | LC-131 | `build` may pause and unpause members and therefore discovers them. | TR-018 |
@@ -150,6 +174,7 @@ No change: LC-074, `errors`, the operator policy schema, the operation-result sc
 |---|---|---|
 | OI-040 and the notes on `allowHostHooks` in `interfaces.json` | A host hook runs after the approval of TR-030; `allowHostHooks` true in the grant approves it over MCP. No snapshot is delivered. | TR-030 |
 | OI-035 and the texts "until V1-21" | The context `local` is not a security boundary on a host; the boundary is where the process runs. | TR-002 |
+| `readLogs.entry.order` | A first step redacts a secret that a Cc or Cf character splits. | TR-052 |
 | Composition | Name `environment-lifecycle@v3` and `credential-transfer@v3`. | |
 | `schemaInForce` of `inspect_workspace` | A result schema of this version: that of `harness-state@v2` with the entries of `credential-transfer@v3`. | TR-022, TR-023 |
 | J-OI-26 | Hook with and without the grant member. | TR-030 |
@@ -184,6 +209,7 @@ Not here: platforms beyond `linux/amd64` with Docker (V1-22); supply-chain signi
 - The fake engine scenarios behind the `engine` values of `fixtures/attacks.json` are not written.
 - Nothing was run on a real engine or against a real registry (fact F-9 and the Compose side of F-1).
 - One release note: `docs.releaseNote` of `interfaces.json`.
+- Not seen in the sources: whether the engine accepts a network whose name starts with `container:` where Compose would create it. The rule refuses it either way.
 
 ## Sources
 

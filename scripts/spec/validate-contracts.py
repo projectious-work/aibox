@@ -453,6 +453,17 @@ def lifecycle_v3_checks():
         assert case["code"] in codes | {None, "usage_error"}, case["id"]
         assert case["attack"] != case["twin"], case["id"]
         used |= {side["engine"] for side in (case["attack"], case["twin"]) if "engine" in side}
+    # trust-boundary@v1 keeps only the cases that this version does not hold; they use the same engine states
+    tb = root.parents[1] / "trust-boundary/v1"
+    tb_cases = json.loads((tb / "fixtures/attacks.json").read_text())["cases"]
+    tb_ids = set(_re.findall(r"^\| (TR-\d{3}) \|", (tb / "requirements.md").read_text(), _re.M))
+    tb_jids = set(_re.findall(r"^### (J-TR-\d{2}):", (tb / "journeys.md").read_text(), _re.M))
+    for case in tb_cases:
+        assert case["requirement"] in tb_ids and case["journey"] in tb_jids, case["id"]
+        assert case["code"] in codes | {None, "usage_error"}, case["id"]
+        assert case["attack"] != case["twin"], case["id"]
+        used |= {side["engine"] for side in (case["attack"], case["twin"]) if "engine" in side}
+    assert not {c["id"] for c in tb_cases} & {c["id"] for c in attacks["cases"]}, "a case is in both attack files"
     assert used == set(states["states"]), ("engine states", sorted(used ^ set(states["states"])))
     old_fixtures = load("fixtures/INDEX.json")["valid"]["records"]
     for rel in old_fixtures:

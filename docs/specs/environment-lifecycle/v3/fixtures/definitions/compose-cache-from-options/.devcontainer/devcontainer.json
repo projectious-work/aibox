@@ -1,8 +1,8 @@
-// Compose: ordinary build keys and an ordinary build arg (accepted).
+// Compose: a build cache_from in the long form, which names a host path (refused: privileged).
 // Synthetic fixture of environment-lifecycle@v2. Never open it with a container tool.
 {
-  "name": "lc-compose-build-keys",
+  "name": "lc-compose-cache-from-options",
   "dockerComposeFile": "compose.yaml",
   "service": "app",
-  "workspaceFolder": "/workspaces/compose-build-keys"
+  "workspaceFolder": "/workspaces/compose-cache-from-options"
 }
