@@ -137,9 +137,10 @@ Sensitive environment values must not be included in public digest material.
 
 The digest detects changes in the declared control-input set; it is **not**
 a claim that arbitrary build context or shell dependencies are immutable.
-Host hooks are denied by default. Granting them requires an operator-controlled
-read-only snapshot of all host-executed code and reviewed mount paths; a hook
-that loads code from a workspace writable by the container agent is refused.
+A host hook (`initializeCommand`) runs for `up` and `rebuild` only after an
+approval bound to the input digest, which includes the files that its command
+names. The approval does not cover code that such a file loads, or a file that
+a shell variable or a command substitution in the command names.
 Ordinary builds run project code in the native build environment. No approval
 can add a host runtime socket or operator credentials to the workspace.
 Revalidate paths after lock acquisition and before each native mutation;
@@ -164,9 +165,11 @@ CLI command surface during V1-03; no private Node imports are allowed.
 Rebuild performs a non-destructive build preflight before stopping/removing
 the exact old primary and owned sidecars, then delegates normal `up`. Native
 `up` may rebuild; the preflight image is not guaranteed to be reused and is
-not advertised as an atomic image swap. Failure before removal leaves the
-old environment intact; failure afterward is partial and requires recovery
-from retained data and the pinned previous definition. Record actual final
+not advertised as an atomic image swap. A failure before the old environment
+is stopped leaves it intact. Where the input changed between the stop and the
+removal, nothing is removed, the members stay stopped and the result is
+`partial`. A failure after removal is partial and requires recovery from
+retained data and the pinned previous definition. Record actual final
 image identities. Do not invent an override file to force image reuse.
 
 ## Environment membership and durable recovery

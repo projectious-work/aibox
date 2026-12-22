@@ -50,11 +50,13 @@ operator-controlled allowlist, not a repository string. Supply a narrow
 environment with only required runtime variables. Child stdout/stderr are
 bounded, redacted and recorded separately; JSON output is decoded only where
 the selected CLI documents JSON. Never parse human progress as authoritative
-state. Standard Dev Container lifecycle hooks are executable project input:
-before a build/up with such hooks, display a deterministic inventory and
-require the operator trust policy to approve the frozen digest. A request
-from a repository cannot approve itself. Reading configuration, `doctor` and
-migration preview must not run hooks.
+state. The host-executed hook (`initializeCommand`) is executable project
+input: before an `up` or `rebuild` that would run it, display a deterministic
+inventory and require approval of the frozen digest. In the CLI the approval
+is the confirmation of the person; over MCP it is a grant of the operator
+trust policy. `build` runs no host hook, and hooks that run in the container
+need no approval. A request from a repository cannot approve itself. Reading
+configuration, `doctor` and migration preview must not run hooks.
 
 ## Concurrency, retries and cancellation
 

@@ -18,8 +18,8 @@ lifecycle or host-file authority. “Same binary” is not “same authority.”
 
 The operator policy lives outside the repository and is configured by the
 human at server launch. It specifies allowed canonical roots, runtime
-endpoints/contexts, operations, hook/trust approval mode, expiry and evidence
-retention. Repository config can request but cannot grant `privileged`, host
+endpoints/contexts, operations, hook/trust approval mode and expiry.
+Repository config can request but cannot grant `privileged`, host
 PID/network, Docker/Podman socket, broad host mount, `initializeCommand`,
 unsafe device or arbitrary host command. Such requests are denied or require
 an out-of-band operator decision binding a digest; a checked-in flag is not
@@ -60,8 +60,11 @@ container-local tools.
   symlink/special-file target, unexpected owner, writable parent escape or
   unclaimed content. Migration follows chapter 12's backups and journal.
 - Hook execution is an acknowledged host-risk: inventory all host-executed
-  lifecycle commands and mounts, bind approval to the exact input digest,
-  and re-review when the digest changes. `doctor` never executes hooks.
+  lifecycle commands and mounts, and bind approval to the exact input digest.
+  In the CLI a person approves at the first run and after a change. Over MCP
+  every start that runs the hook needs a grant with `allowHostHooks`, whatever
+  was approved in the CLI; a start by a grant also covers a later CLI `up`
+  with the same digest. `doctor` never executes hooks.
 - Auth tokens, provider state, audio sockets and private MCP entries are not
   copied to image layers, Git, telemetry, guides or logs. Evidence stores
   hashes, resource IDs and redacted excerpts with explicit local retention.
