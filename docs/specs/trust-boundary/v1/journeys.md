@@ -36,7 +36,7 @@ Cases `feature-*`. With the seam `trSwapAfterRead`, replace the configuration af
 
 Cases `metadata-*` and `runtime-*`.
 **Expect:** the codes of the cases. For `metadata-*` the call log holds `read-configuration` with the vector `delegation.argv.readConfiguration` and neither `build` nor `up`, and `rebuild` removes no container. For `runtime-*` every member is stopped and kept.
-**Negative control:** a merged configuration that repeats a mount of the definition, a workspace bind shown with its absolute path included, succeeds; a Feature whose digest equals the lockfile's succeeds; a clean container inspection with the workspace mount and an anonymous volume succeeds.
+**Negative control:** a merged configuration that repeats a mount of the definition, a workspace bind shown with its absolute path included, succeeds; a Feature whose digest equals the lockfile's succeeds; a Feature whose moving reference has a newer release than the lockfile records succeeds, and the call names the recorded digest in the override file, which is gone afterwards; a clean container inspection with the workspace mount and an anonymous volume succeeds.
 
 ### J-TR-05: Links under the root, at check, at start and between services
 

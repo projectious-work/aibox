@@ -54,7 +54,7 @@ For the integration owner to check.
 
 | Addition | Reason |
 |---|---|
-| TR-013 refuses where a resolved Feature is not the one the lockfile records | `read-configuration` of the pinned CLI resolves Features without the lockfile (fact F-7), so without this rule the check could read another release than `up` installs. **Cost:** a moving reference with a newer release blocks `up` and `rebuild` until the lockfile is updated. The alternative is to accept the difference as residual risk, with only TR-014 after the start. |
+| TR-013 refuses where a resolved Feature is not the one the lockfile records | `read-configuration` of the pinned CLI resolves Features without the lockfile (fact F-7), so without this rule the check could read another release than `up` installs. aibox therefore names the recorded digests in a private override file for this one call (`metadata.pinnedConfig`), so that a newer release of a Feature does not block anything. **Cost:** a Feature that only another Feature names (`dependsOn`) cannot be pinned this way; where its moving reference has a newer release, `up` and `rebuild` are refused until the lockfile is updated. |
 | `status` takes the IDs of paused containers from the records where it refuses the definition | A refused definition is refused from files alone, with no child call (LC-070, LC-334), so `status` cannot list members then. |
 | A `runArgs` flag that holds `${` anywhere before `=` is `privileged`, not only one that starts with it | A variable inside a flag name has the same effect. |
 | TR-028 also covers Compose `build.secrets` and `build.ssh` | They name files of the host. |
@@ -109,10 +109,10 @@ The call order is `sequences` of `interfaces.json`; it becomes `approval.order` 
 | Statement of `v2` | Exact change | From |
 |---|---|---|
 | LC-010 | `read-configuration` is a further delegated command, for the check of TR-013 only. | TR-013 |
-| LC-011, `delegation.devcontainer.argv`, `neverPassed` | `up` and `exec` carry `--mount-workspace-git-root false` at the position of `delegation.argv`. Add the vector `readConfiguration`. It alone holds `--id-label` and `--include-merged-configuration`, which stay never passed in every other vector. | TR-021, TR-013 |
+| LC-011, `delegation.devcontainer.argv`, `neverPassed` | `up` and `exec` carry `--mount-workspace-git-root false` at the position of `delegation.argv`. Add the vector `readConfiguration`. It alone holds `--id-label`, `--include-merged-configuration` and `--override-config`, which stay never passed in every other vector. | TR-021, TR-013 |
 | LC-014, `delegation.devcontainer.output` | Add `delegation.readConfigurationOutput`. | TR-013 |
 | LC-015 | A failed `read-configuration` is `failed`, `child_failed`. | TR-013 |
-| LC-016 | `--frozen-lockfile` goes to `build` and `up` only; `metadata.lockfileRule` is added. | TR-013 |
+| LC-016 | `--frozen-lockfile` goes to `build` and `up` only; `metadata.pinnedConfig` and `metadata.lockfileRule` are added. | TR-013 |
 | LC-330, LC-352 | For Compose, `read-configuration` gets `--docker-compose-path` too. | TR-013 |
 | LC-031, `delegation.runtime` | Add `delegation.runtimeArgvAdded`: `pause` and `unpause` to `argv` and `native`, the running list to `argv` and `readOnly`. Remove `pause` and `unpause` from `forbidden`. | TR-018, TR-026 |
 | `delegation.runtime.inspectMembers` | Add `delegation.inspectMembersAdded`. | TR-012 to TR-018, TR-026 |

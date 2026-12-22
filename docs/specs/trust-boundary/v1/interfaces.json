@@ -51,7 +51,7 @@
         "--workspace-folder",
         "<root>",
         "--config",
-        "<config>",
+        "<config>", "[--override-config <pinned config>]",
         "--docker-path",
         "<runtime>",
         "[--docker-compose-path <compose>]"
@@ -120,7 +120,8 @@
     "membersRead": ["mounts", "privileged", "capAdd", "securityOpt"],
     "classifier": "the rules of credential-transfer for the same member of devcontainer.json; a named volume keeps its class",
     "comparison": "A merged entry is held by the definition where the definition's own classification has an entry of the same kind and target whose source, substituted as TR-017 says, equals the merged source. The class of the two entries does not count: the output holds substituted paths, so a workspace bind of the definition appears as an absolute path. ${devcontainerId} stays as written (fact F-8).",
-    "lockfileRule": "For every element of featuresConfiguration.featureSets whose sourceInformation.type is oci or direct-tarball, computedDigest shall equal features.<userFeatureId>.integrity of the lockfile. With frozenLockfile true a missing entry also fails; with frozenLockfile false only an entry that exists is compared. The message names the Feature and the command devcontainer upgrade. The reason is fact F-7.",
+    "pinnedConfig": "Where the lockfile records a Feature that features of the configuration names, aibox passes --override-config with a private copy of the configuration in which the key of each such Feature is its resolved value from the lockfile where that value names a digest; nothing else differs, and relative paths still start at --config. The copy is written with mode 0600 in a new directory of mode 0700 outside the root, and is removed when the call ends, whatever its result. aibox passes it to read-configuration only. Reason: fact F-7.",
+    "lockfileRule": "For every element of featuresConfiguration.featureSets whose sourceInformation.type is oci or direct-tarball, computedDigest shall equal the integrity that the lockfile records for that Feature (for a Feature of pinnedConfig, found by its original key). With pinnedConfig this fails only for a Feature that another Feature names in dependsOn, or for a tarball whose content changed. With frozenLockfile true a missing entry also fails; with frozenLockfile false only an entry that exists is compared. The message names the Feature and the command devcontainer upgrade. The reason is fact F-7.",
     "approval": "none: a sensitive entry is accepted only where the definition's own classification holds it; a user who wants one writes it into the definition"
   },
   "expectedMounts": [
@@ -279,7 +280,7 @@
       },
       {
         "id": "F-7",
-        "text": "read-configuration resolves Features without the lockfile (eu calls fQ with noLockfile true), so a moving reference can name a newer Feature there than the one that build and up take from the lockfile. Its output holds featuresConfiguration with the computedDigest of each registry and tarball Feature, which is what the lockfile records as integrity (oQ). Read, not run against a registry."
+        "text": "read-configuration resolves Features without the lockfile (eu calls fQ with noLockfile true), so a moving reference can name a newer Feature there than the one that build and up take from the lockfile. Its output holds featuresConfiguration with the computedDigest of each registry and tarball Feature, which is what the lockfile records as integrity (oQ). Run against a public registry with a fake engine on 2026-12-22: with a lockfile that records 2.10.0 the call read 2.17.0; with --override-config naming the recorded digest it read 2.10.0, resolved a relative local Feature against --config and left the project unchanged. Not run for a Compose definition."
       },
       {
         "id": "F-8",
@@ -309,7 +310,7 @@
       "Git does not work in a project that is a subfolder of a repository unless that repository is the project root",
       "another running container that mounts a parent of the project blocks build and up",
       "Features and images that add capabilities or sensitive mounts are refused unless the definition states the mount itself",
-      "a registry Feature whose reference now names another release than the lockfile records blocks up and rebuild until the lockfile is updated",
+      "a Feature that another Feature requires through a moving reference blocks up and rebuild when that reference names another release than the lockfile records, until the lockfile is updated",
       "variables are refused in the members that name files, folders, services and caches",
       "before up creates a container, aibox can pull the base image and fetch Features to read their metadata",
       "a changed definition is confirmed before it runs"
