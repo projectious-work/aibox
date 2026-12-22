@@ -245,7 +245,7 @@ func TestOutputSchemasAreTheFrozenContractFiles(t *testing.T) {
 	for name, path := range map[string]string{
 		"workspace": "../../docs/specs/operator-interface/v6/schemas/inspect-result.schema.json",
 		"lifecycle": "../../docs/specs/environment-lifecycle/v3/schemas/operation-result.schema.json",
-		"logs":      "../../docs/specs/operator-interface/v5/schemas/operation-result.schema.json",
+		"logs":      "../../docs/specs/operator-interface/v6/schemas/operation-result.schema.json",
 		"local":     "../../docs/specs/terminal-workspace/v3/schemas/local-operation-result.schema.json",
 	} {
 		b, err := os.ReadFile(path)

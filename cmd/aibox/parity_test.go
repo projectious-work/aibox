@@ -14,7 +14,7 @@ import (
 // the operator cases need the lifecycle scenario fakes and are covered by the
 // lifecycle goldens; p45 to p51 (migrate) run in migrate_mcp_test.go.
 func TestParityLocalCasesOnTheCLI(t *testing.T) {
-	raw, err := os.ReadFile("../../docs/specs/operator-interface/v5/fixtures/parity/cases.json")
+	raw, err := os.ReadFile("../../docs/specs/operator-interface/v6/fixtures/parity/cases.json")
 	if err != nil {
 		t.Fatal(err)
 	}

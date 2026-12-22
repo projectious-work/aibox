@@ -106,7 +106,7 @@ func TestA3UseCasesImportNoAdapter(t *testing.T) {
 // A4: each operation of interfaces.json has one use-case entry point that both
 // adapters call.
 func TestA4OperationsHaveOneEntryPoint(t *testing.T) {
-	raw, err := os.ReadFile("../../docs/specs/operator-interface/v5/interfaces.json")
+	raw, err := os.ReadFile("../../docs/specs/operator-interface/v6/interfaces.json")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -241,7 +241,7 @@ var useCaseTable = []struct{ useCase, dir, symbol string }{
 }
 
 func TestUseCaseTableCoversTheContract(t *testing.T) {
-	raw, err := os.ReadFile("../../docs/specs/operator-interface/v5/interfaces.json")
+	raw, err := os.ReadFile("../../docs/specs/operator-interface/v6/interfaces.json")
 	if err != nil {
 		t.Fatal(err)
 	}

@@ -28,6 +28,10 @@ A record that was left non-terminal (the process was killed, the host restarted)
 
 If `up` was interrupted, the container may exist, may be created but not started, or may not exist. Read the record, then `status`. A record whose `up` effect is unknown names `container:unresolved` until reconciliation finds exactly one new container; where it finds two or more, or cannot read the engine, the result is `recovery_required` and you inspect the engine by hand with `docker ps -a`. Run `up` again only after that; it starts the existing container and does not create a second one.
 
+## Paused containers
+
+While aibox builds, it pauses the running containers that can write the project, so that the input cannot change under the build, and unpauses them afterwards. A running agent in the workspace is frozen for that time, with all its processes. Where a container cannot be unpaused, the result is `partial` with `postcondition_failed` and names the container; `status` lists it with the command that unpauses it. The next mutating operation unpauses containers that a stale record lists, before it does anything else.
+
 ## Identity changed
 
 `identity_changed` means the container, the runtime endpoint or the labels no longer match the request. It is returned where the ID of the request no longer exists, where the same name belongs to a different ID, where the runtime endpoint fingerprint differs from the one in your policy, or where the member set of a Compose environment changed. aibox applies no effect and never substitutes another container. Run `status` to see the current container and make a new request with its ID and digest.

@@ -33,7 +33,7 @@ This guide applies to aibox 1.x. Operator authority is off by default. It is gra
 - The operator registry lists every operator tool whatever the policy holds; a call that the policy does not allow returns `not_authorized` and has no effect.
 - An invalid policy file starts the server, emits one `policy.rejected` event and refuses every operator call.
 - No tool, resource, prompt, tool annotation, client confirmation or client name is an approval. The policy file, a grant and `--yes` are the only approval paths.
-- The context `local` is not a security boundary until V1-21: a host that starts it reads what the user that started it can read.
+- The context `local` is not a security boundary on a host: a host that starts it reads what the user that started it can read. The boundary is where a process runs and what it can reach, never a flag ([Security](../security.md)).
 - Doctor in the operator context reports two findings that concern authority, without changing anything: `runtime.endpoint` (the engine endpoint is not the one that the policy fingerprint names; ask the operator to review it and update the policy fingerprint) and `credential.source` (a credential source exists but cannot be read, or is missing; create it or fix its permissions; doctor stats the source and never reads or validates the secret).
 
 ## undo
