@@ -44,7 +44,7 @@ type InputManifest struct {
 // the canonical root, checks the opened file identity, and returns stable
 // JSON-hash material. The caller re-hashes after locking and before effects.
 func HashInputManifest(root string, paths []string, policyDigest, executableDigest string) (InputManifest, string, error) {
-	return hashInputManifest(root, paths, policyDigest, executableDigest, true)
+	return hashInputManifest(root, paths, policyDigest, executableDigest, true, nil)
 }
 
 // HashOrderedInputManifest is HashInputManifest for a file set whose order is
@@ -52,10 +52,23 @@ func HashInputManifest(root string, paths []string, policyDigest, executableDige
 // LC-332): the files keep the order given and are not sorted, so reordering
 // them changes the digest.
 func HashOrderedInputManifest(root string, paths []string, policyDigest, executableDigest string) (InputManifest, string, error) {
-	return hashInputManifest(root, paths, policyDigest, executableDigest, false)
+	return hashInputManifest(root, paths, policyDigest, executableDigest, false, nil)
 }
 
-func hashInputManifest(root string, paths []string, policyDigest, executableDigest string, sortFiles bool) (InputManifest, string, error) {
+// FileSum is the SHA-256 and size of one input file that the caller has read.
+type FileSum struct {
+	Digest string
+	Size   int64
+}
+
+// HashReadManifest is HashInputManifest over files that the caller has
+// already read: sum returns the digest of the bytes of that one read, so that
+// what is hashed is what was classified.
+func HashReadManifest(root string, paths []string, policyDigest, executableDigest string, sortFiles bool, sum func(relative string) (FileSum, error)) (InputManifest, string, error) {
+	return hashInputManifest(root, paths, policyDigest, executableDigest, sortFiles, sum)
+}
+
+func hashInputManifest(root string, paths []string, policyDigest, executableDigest string, sortFiles bool, sum func(relative string) (FileSum, error)) (InputManifest, string, error) {
 	if len(paths) == 0 || len(paths) > maxManifestFiles {
 		return InputManifest{}, "", errors.New("input manifest needs a bounded file set")
 	}
@@ -82,6 +95,18 @@ func hashInputManifest(root string, paths []string, policyDigest, executableDige
 			return InputManifest{}, "", errors.New("duplicate manifest file")
 		}
 		seen[normalized] = true
+		if sum != nil {
+			one, err := sum(normalized)
+			if err != nil {
+				return InputManifest{}, "", err
+			}
+			total += one.Size
+			if total > maxManifestTotalBytes {
+				return InputManifest{}, "", errors.New("input manifest exceeds total byte limit")
+			}
+			manifest.Files = append(manifest.Files, ManifestFile{Path: normalized, Digest: one.Digest, Size: one.Size})
+			continue
+		}
 		resolved, err := ConfinedRegularFile(canonicalRoot, filepath.Join(canonicalRoot, relative))
 		if err != nil {
 			return InputManifest{}, "", err

@@ -34,22 +34,18 @@ func (e Entry) String() string {
 var (
 	inspectedServiceKeys = set("volumes", "privileged", "cap_add", "security_opt", "devices", "network_mode", "pid", "ipc",
 		"uts", "userns_mode", "environment", "env_file", "secrets", "configs", "extends", "build", "profiles", "image",
-		"command", "entrypoint", "labels")
+		"command", "entrypoint", "labels", "post_start", "pre_stop", "networks", "deploy")
 	ordinaryServiceKeys = set("container_name", "depends_on", "expose", "ports", "healthcheck", "restart", "working_dir",
 		"user", "hostname", "domainname", "stop_grace_period", "stop_signal", "init", "tty", "stdin_open", "read_only",
 		"tmpfs", "shm_size", "ulimits", "sysctls", "dns", "dns_search", "extra_hosts", "platform", "pull_policy",
-		"deploy", "networks", "logging", "cpus", "mem_limit", "mem_reservation", "memswap_limit", "cpu_shares",
-		"oom_kill_disable", "pids_limit", "runtime", "scale", "annotations", "attach", "post_start", "pre_stop",
+		"logging", "cpus", "mem_limit", "mem_reservation", "memswap_limit", "cpu_shares",
+		"oom_kill_disable", "pids_limit", "runtime", "scale", "annotations", "attach",
 		"develop", "group_add", "mac_address", "cap_drop", "links", "external_links")
 	inspectedBuildKeys = set("context", "dockerfile", "args", "secrets", "ssh", "additional_contexts", "network",
-		"privileged", "entitlements")
-	ordinaryBuildKeys = set("target", "cache_from", "shm_size", "labels", "platforms", "tags", "pull", "isolation",
+		"privileged", "entitlements", "cache_from")
+	ordinaryBuildKeys = set("target", "shm_size", "labels", "platforms", "tags", "pull", "isolation",
 		"extra_hosts", "ulimits", "no_cache", "dockerfile_inline")
-	topKeys = set("services", "volumes", "networks", "secrets", "configs", "name")
-	// interpKeys are the service keys whose value must not hold ${ (LC-334).
-	interpKeys = set("volumes", "devices", "env_file", "network_mode", "pid", "ipc", "uts", "userns_mode", "cap_add",
-		"security_opt", "privileged", "extends")
-
+	topKeys         = set("services", "volumes", "networks", "secrets", "configs", "name")
 	extraConfigFile = regexp.MustCompile(`^docker-compose\.devcontainer\.(build|containerFeatures)-[0-9]+\.yml$`)
 	projectNameLine = regexp.MustCompile(`^COMPOSE_PROJECT_NAME=(.+)$`)
 	nameNormalizer  = regexp.MustCompile(`[^-_a-z0-9]`)
@@ -68,6 +64,8 @@ func set(names ...string) map[string]bool {
 // every service and the derived project name. It is built by loadCompose and
 // is a pure function of the files; it runs nothing.
 type Compose struct {
+	// EnvFiles are the env_file paths of the services, relative to the root.
+	EnvFiles    []string
 	Root        string // canonical root
 	Service     string // primary service of devcontainer.json
 	RunServices []string
@@ -83,6 +81,8 @@ type Compose struct {
 	InputFiles []string
 	// Entries are the classification entries of every service.
 	Entries []Entry
+	// DeviceServices are the services with a device reservation under deploy.
+	DeviceServices []string
 
 	absFiles []string
 }
@@ -96,6 +96,7 @@ type composeDoc struct {
 	volumes       *cnode
 	secrets       *cnode
 	configs       *cnode
+	networks      *cnode
 }
 
 type serviceFiles struct {
@@ -117,6 +118,20 @@ type composeLoader struct {
 	buildFiles []serviceFiles
 	entries    []Entry
 	primary    string
+
+	in             *inputs
+	sources        *sources
+	networksOf     map[string]map[string]bool
+	hasNetworkMode map[string]bool
+	deviceServices map[string]bool
+	binds          []composeBind
+	named          []namedVolume
+}
+
+// namedVolume is a named volume that a service mounts.
+type namedVolume struct {
+	key, name, device string
+	external          bool
 }
 
 func unsupported(file, service, key, reason string) *refusal {
@@ -154,22 +169,15 @@ func resolveAgainst(dir, path string) string {
 // readBounded reads a regular file inside the canonical root within the
 // per-file bound.
 func (l *composeLoader) readBounded(abs string) ([]byte, error) {
-	real, err := project.ConfinedRegularFile(l.canonical, abs)
+	data, err := l.in.read(abs, composeFileBytes)
 	if err != nil {
 		return nil, err
 	}
-	info, err := os.Stat(real)
-	if err != nil {
-		return nil, err
-	}
-	if info.Size() > composeFileBytes {
-		return nil, errors.New("file over bound")
-	}
-	l.total += info.Size()
+	l.total += int64(len(data))
 	if l.total > composeTotalBytes {
 		return nil, errors.New("total over bound")
 	}
-	return os.ReadFile(real)
+	return data, nil
 }
 
 // loadDoc reads and validates one Compose file. extendsFile selects the
@@ -220,7 +228,7 @@ func (l *composeLoader) loadDoc(abs string, extendsFile bool) (*composeDoc, *ref
 			if value.kind != cScalar || value.null {
 				return nil, unsupported(doc.rel, "", key, "the member is not a string")
 			}
-			if strings.Contains(value.text, "${") {
+			if unescapedDollar(value) {
 				return nil, unsupported(doc.rel, "", "name", "the project name holds an interpolation")
 			}
 		default:
@@ -234,8 +242,13 @@ func (l *composeLoader) loadDoc(abs string, extendsFile bool) (*composeDoc, *ref
 				doc.secrets = value
 			case "configs":
 				doc.configs = value
+			case "networks":
+				doc.networks = value
 			}
 		}
+	}
+	if refusal := topLevelVariables(doc); refusal != nil {
+		return nil, refusal
 	}
 	l.docs[abs] = doc
 	return doc, nil
@@ -243,7 +256,7 @@ func (l *composeLoader) loadDoc(abs string, extendsFile bool) (*composeDoc, *ref
 
 // loadCompose analyzes the Compose files named by dockerComposeFile (entries
 // relative to configDir, absolute accepted) for the primary service.
-func loadCompose(root, configDir string, files []string, service string, runServices []string) (*Compose, *refusal) {
+func loadCompose(root, configDir string, files []string, service string, runServices []string, in *inputs, found *sources) (*Compose, *refusal) {
 	canonical, err := project.CanonicalRoot(root)
 	if err != nil {
 		return nil, refuse(CodeInvalidInput, "the project root cannot be resolved")
@@ -251,7 +264,8 @@ func loadCompose(root, configDir string, files []string, service string, runServ
 	if len(files) == 0 || len(files) > composeMaxFiles {
 		return nil, refuse(CodeUnsupportedDefinition, "dockerComposeFile names no file or too many files")
 	}
-	l := &composeLoader{root: root, canonical: canonical, docs: map[string]*composeDoc{}, allNames: map[string]bool{}, primary: service}
+	l := &composeLoader{root: root, canonical: canonical, docs: map[string]*composeDoc{}, allNames: map[string]bool{}, primary: service,
+		in: in, sources: found, networksOf: map[string]map[string]bool{}, hasNetworkMode: map[string]bool{}, deviceServices: map[string]bool{}}
 	c := &Compose{Root: root, Service: service, RunServices: runServices}
 	var docs []*composeDoc
 	seen := map[string]bool{}
@@ -290,12 +304,26 @@ func loadCompose(root, configDir string, files []string, service string, runServ
 			}
 		}
 	}
+	l.classifyNetworks()
+	l.siblingBinds()
+	c.DeviceServices = sortedKeys(l.deviceServices)
 	c.WorkingDir = docs[0].dir
-	name, refusal := deriveProjectName(root, docs)
+	name, refusal := deriveProjectName(root, docs, in)
 	if refusal != nil {
 		return nil, refusal
 	}
 	c.ProjectName = name
+	for _, volume := range l.named {
+		real := volume.name
+		switch {
+		case real != "":
+		case volume.external:
+			real = volume.key
+		default:
+			real = name + "_" + volume.key
+		}
+		l.sources.volume(real, volume.device)
+	}
 	c.Entries = l.entries
 	input, refusal := l.inputFiles(c, docs)
 	if refusal != nil {
@@ -340,6 +368,7 @@ func (l *composeLoader) inputFiles(c *Compose, docs []*composeDoc) ([]string, *r
 	for _, entry := range l.envFiles {
 		for _, rel := range entry.files {
 			add(rel)
+			c.EnvFiles = append(c.EnvFiles, filepath.ToSlash(rel))
 		}
 	}
 	sortByService(l.buildFiles)
@@ -358,7 +387,7 @@ func normalizeProjectName(name string) string {
 
 // readProjectNameFromEnv reads the first COMPOSE_PROJECT_NAME line of an .env
 // file, if the file exists as a regular file.
-func readProjectNameFromEnv(root, path string) (string, bool, *refusal) {
+func readProjectNameFromEnv(root, path string, in *inputs) (string, bool, *refusal) {
 	info, err := os.Stat(path)
 	if err != nil || !info.Mode().IsRegular() {
 		return "", false, nil
@@ -366,7 +395,7 @@ func readProjectNameFromEnv(root, path string) (string, bool, *refusal) {
 	if info.Size() > envFileBytesBound {
 		return "", false, invalidFile(".env", "the file is beyond the bounds")
 	}
-	data, err := os.ReadFile(path)
+	data, err := in.read(path, envFileBytesBound)
 	if err != nil {
 		return "", false, invalidFile(".env", "the file is not readable")
 	}
@@ -388,16 +417,16 @@ func readProjectNameFromEnv(root, path string) (string, bool, *refusal) {
 // deriveProjectName is LC-336 (the pinned CLI 0.89.0: yp, Qg, cg). Step (1),
 // that the child environment has no COMPOSE_PROJECT_NAME, is a property of the
 // process runner, not of the files.
-func deriveProjectName(root string, docs []*composeDoc) (string, *refusal) {
+func deriveProjectName(root string, docs []*composeDoc, in *inputs) (string, *refusal) {
 	first := docs[0]
-	if value, found, refusal := readProjectNameFromEnv(root, filepath.Join(root, ".env")); refusal != nil {
+	if value, found, refusal := readProjectNameFromEnv(root, filepath.Join(root, ".env"), in); refusal != nil {
 		return "", refusal
 	} else if found {
 		if name := normalizeProjectName(value); name != "" {
 			return name, nil
 		}
 	}
-	if value, found, refusal := readProjectNameFromEnv(root, filepath.Join(first.dir, ".env")); refusal != nil {
+	if value, found, refusal := readProjectNameFromEnv(root, filepath.Join(first.dir, ".env"), in); refusal != nil {
 		return "", refusal
 	} else if found {
 		if name := normalizeProjectName(value); name != "" {

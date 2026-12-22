@@ -185,3 +185,6 @@ func (w *Writer) emit(chunk []byte) error {
 	_, err := io.WriteString(w.out, w.redactor.Secrets(string(chunk)))
 	return err
 }
+
+// SecretName is redaction.secretNamePattern, compiled.
+func SecretName() *regexp.Regexp { return secretName }

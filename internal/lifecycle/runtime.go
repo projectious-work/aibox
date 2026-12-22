@@ -380,6 +380,10 @@ func (rt *Runtime) DelegatedArgv(command string, opts BuildOptions, containerID 
 		}
 		argv = append(argv, "--docker-compose-path", rt.Tools.Compose)
 	}
+	if command != "build" {
+		// the workspace mount is the project root, never the Git root above it
+		argv = append(argv, "--mount-workspace-git-root", "false")
+	}
 	switch command {
 	case "build":
 		if opts.NoCache {
@@ -476,6 +480,49 @@ func decodeDevcontainer(stdout string) DevcontainerOutput {
 		}
 	}
 	return out
+}
+
+// ReadConfigurationArgv is delegation.devcontainer.argv.readConfiguration
+// without the executable. override is the private pinned copy, "" without one.
+func (rt *Runtime) ReadConfigurationArgv(operationID, override string, compose bool) []string {
+	argv := []string{"read-configuration", "--include-merged-configuration", "--mount-workspace-git-root", "false",
+		"--id-label", "aibox.preflight=" + operationID, "--workspace-folder", rt.Tools.Root, "--config", rt.configPath()}
+	if override != "" {
+		argv = append(argv, "--override-config", override)
+	}
+	argv = append(argv, "--docker-path", rt.Tools.Runtime)
+	if compose {
+		argv = append(argv, "--docker-compose-path", rt.Tools.Compose)
+	}
+	return argv
+}
+
+// Pause is the native effect `pause <ID>` (LC-031).
+func (rt *Runtime) Pause(ctx context.Context, id string) error { return rt.freeze(ctx, "pause", id) }
+
+// Unpause is the native effect `unpause <ID>`.
+func (rt *Runtime) Unpause(ctx context.Context, id string) error {
+	return rt.freeze(ctx, "unpause", id)
+}
+
+func (rt *Runtime) freeze(ctx context.Context, verb, id string) error {
+	if !ValidContainerID(id) {
+		return errors.New("not a full container ID")
+	}
+	_, err := rt.runtime(ctx, verb, id)
+	return err
+}
+
+// RunningList runs delegation.runtime.argv.runningList.
+func (rt *Runtime) RunningList(ctx context.Context) ([]string, error) {
+	out, err := rt.runtime(ctx, "ps", "--no-trunc", "--format", "{{.ID}}")
+	if err != nil {
+		return nil, err
+	}
+	if out.Truncated {
+		return nil, errors.New("the list of running containers is longer than aibox reads")
+	}
+	return parseIDs(out.Stdout)
 }
 
 // Logs reads the log of one container: `<runtime> logs --tail <n> [--since S]

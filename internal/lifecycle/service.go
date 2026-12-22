@@ -55,6 +55,11 @@ type Config struct {
 	// Environ and Home feed ChildEnvironment (environment.child).
 	Environ []string
 	Home    string
+	// Protected are the files and directories of this process that no source
+	// of a definition may meet, beyond those that the policy names.
+	Protected Protected
+	// Notice writes a human line on standard error (LC-370); nil drops it.
+	Notice func(line string)
 	// Registry reads the registry for feature.lock-current; nil is an unreachable registry.
 	Registry func(ctx context.Context, refs []string, lock map[string]string) map[string]string
 	// Clock is the clock of observedAt; nil is time.Now.
@@ -97,6 +102,13 @@ type Summary struct {
 	Volume           string
 	VolumeDriver     string
 	VolumeContainers []string
+	// ChangedFiles names what differs from the compared record (LC-368).
+	ChangedFiles []string
+	// HostHook is the host command as it will run, HookSentence what it means
+	// and HookFiles the files below the root that it names (LC-075).
+	HostHook     []string
+	HookSentence string
+	HookFiles    []string
 }
 
 // SummaryMember is one member of a Compose environment in the summary.
@@ -160,6 +172,9 @@ type Request struct {
 	Yes     bool
 	NoInput bool
 	Confirm Confirmer
+	// Show writes the summary on standard error where --yes supplies the
+	// confirmation; it may be nil.
+	Show func(Summary)
 }
 
 // Service runs the operations of environment-lifecycle@v2.
@@ -229,6 +244,20 @@ type flow struct {
 	// homeAbsent is set where the read before the lock found neither a
 	// primary container nor the home volume of a purge (LC-315).
 	homeAbsent bool
+	// trust boundary
+	// loose are the members of a Compose environment without a primary.
+	loose []*Container
+	// paused are the containers that this operation paused and has not yet
+	// unpaused; stuck those that could not be unpaused.
+	paused, stuck []string
+	unpausedStale map[string]bool
+	// containerFolder is workspace.workspaceFolder of read-configuration, the
+	// placeholder where none ran; mergedSources what its output mounts.
+	containerFolder string
+	mergedSources   []hostSource
+	mergedVolumes   map[string]string
+	// changed lists the files that differ from the compared record.
+	changed []string
 	// event state
 	opened   bool
 	childOp  string
@@ -236,7 +265,7 @@ type flow struct {
 }
 
 func (s *Service) newFlow(ctx context.Context, req Request) *flow {
-	return &flow{s: s, ctx: ctx, req: req, op: req.Operation, warnings: []string{},
+	return &flow{s: s, ctx: ctx, req: req, op: req.Operation, warnings: []string{}, containerFolder: placeholderFolder,
 		explicitID: req.ResourceID != "", explicitDigest: req.ExpectedInputDigest != ""}
 }
 
@@ -447,7 +476,7 @@ func (f *flow) prepare() *contract.Result {
 	if res := f.checkPolicy(); res != nil {
 		return res
 	}
-	def, err := LoadDefinition(f.root, nil)
+	def, err := f.loadDefinition()
 	if err != nil {
 		if def != nil && def.InputFiles != nil {
 			// a Compose parse refusal: the digest of the known input set, no child call
@@ -475,9 +504,12 @@ func (f *flow) prepare() *contract.Result {
 		return f.fail(CodePurgeNotSupported, contract.Refused, "The home volume of a Compose environment cannot be purged in this version.")
 	}
 	if isMutating(f.op) && f.op != contract.StopEnvironment && f.op != contract.RemoveEnvironment {
-		gate, err := def.Gate()
+		gate, err := def.Gate(f.protected())
 		if err != nil {
 			return f.fromError(err)
+		}
+		if f.op != contract.BuildEnvironment && def.Compose != nil && len(def.Compose.DeviceServices) > 0 && !def.wantsGPU() {
+			return f.fail(CodeUnsupportedDefinition, contract.Refused, "A Compose service reserves devices under deploy; the definition needs hostRequirements.gpu for that.")
 		}
 		f.gate = gate
 		f.warnings = append(f.warnings, gate.Warnings...)
@@ -514,10 +546,39 @@ func (f *flow) prepare() *contract.Result {
 		return f.fromError(err)
 	}
 	f.engine = engine
-	if f.op == contract.BuildEnvironment && def.Compose == nil {
-		return nil // an image build names no container
-	}
 	return f.discover()
+}
+
+// loadDefinition reads the definition with the variables of the child
+// environment.
+func (f *flow) loadDefinition() (*Definition, error) {
+	runtime := ""
+	if policy := f.s.cfg.Policy; policy != nil {
+		runtime = policy.Executables.Runtime
+	}
+	return LoadDefinitionEnv(f.root, nil, ChildEnvironment(runtime, f.s.cfg.Home, f.s.cfg.Environ, false))
+}
+
+// protected is protectedPaths for this process.
+func (f *flow) protected() Protected {
+	cfg := f.s.cfg
+	out := Protected{Files: append([]string{}, cfg.Protected.Files...), Dirs: append([]string{}, cfg.Protected.Dirs...)}
+	out.Dirs = append(out.Dirs, cfg.LockDir)
+	if policy := cfg.Policy; policy != nil {
+		out.Files = append(out.Files, policy.Path)
+		for _, executable := range []string{policy.Executables.Devcontainer, policy.Executables.Runtime, policy.Executables.Compose} {
+			if executable != "" {
+				out.Files = append(out.Files, executable)
+				out.Files = append(out.Files, interpreterOf(executable)...)
+			}
+		}
+	}
+	for _, entry := range cfg.Environ {
+		if path, ok := strings.CutPrefix(entry, "DOCKER_HOST=unix://"); ok {
+			out.Files = append(out.Files, path)
+		}
+	}
+	return out
 }
 
 func (f *flow) resolveTools() *contract.Result {

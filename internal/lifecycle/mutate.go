@@ -40,6 +40,9 @@ func (f *flow) resolveTarget() *contract.Result {
 	primary := f.disc.Primary()
 	discErr := f.disc.Err()
 	if f.explicitIDRequired() && f.req.ResourceID == "" {
+		if discErr != nil && f.op == contract.BuildEnvironment && f.def.Compose == nil {
+			discErr = nil
+		}
 		if discErr != nil {
 			return f.fromError(discErr)
 		}
@@ -164,6 +167,7 @@ func (f *flow) reconcileOnly() *contract.Result {
 	_, err = Reconcile(f.ctx, ReconcileParams{
 		Store: f.s.cfg.Store, Self: "", Root: f.root, ConfigPath: f.config, RuntimeCtx: f.rctx.Name,
 		Observer: RuntimeObserver{Runtime: f.rt, Spec: f.envSpec}, Now: f.s.cfg.Now,
+		Unpause: f.reconcileUnpause,
 	})
 	if err != nil {
 		return f.fromError(err)
@@ -197,8 +201,11 @@ func (f *flow) locked() *contract.Result {
 		Store: f.s.cfg.Store, LockDir: f.s.cfg.LockDir, LockKey: f.lockKey(), Wait: f.s.cfg.LockWait,
 		Header: header, Runtime: f.rt, Spec: f.envSpec, Before: f.disc, RuntimeContext: f.rctx.Name,
 		Now: f.s.cfg.Now, Observer: f.observer(),
-		NoDiscovery:     f.disc == nil || f.deferred != nil,
-		DecideUnderLock: f.op == contract.StartEnvironment,
+		NoDiscovery: f.disc == nil || f.deferred != nil,
+
+		DecideUnderLock: f.op == contract.StartEnvironment || f.op == contract.BuildEnvironment,
+		Unpause:         f.reconcileUnpause,
+		Unpaused:        func() map[string]bool { return f.unpausedStale },
 		RecomputeDigest: func(ctx context.Context) (string, error) {
 			return f.recompute(ctx)
 		},
@@ -220,7 +227,9 @@ func (f *flow) locked() *contract.Result {
 	if err == nil {
 		err = f.deferred
 	}
-	if err == nil && m.Discovery != nil {
+	// an image build acts on no container that ambiguity could confuse: its
+	// members are every candidate
+	if err == nil && m.Discovery != nil && (f.op != contract.BuildEnvironment || f.def.Compose != nil) {
 		err = m.Discovery.Err()
 	}
 	if err != nil {
@@ -234,6 +243,10 @@ func (f *flow) locked() *contract.Result {
 		f.records = records
 	}
 	f.m.Journal.SetResources(f.recordResources(f.disc))
+	f.removeStalePreflight()
+	if f.op == contract.BuildEnvironment || f.op == contract.StartEnvironment || f.op == contract.RebuildEnvironment {
+		f.m.Journal.SetInputFiles(f.inputFiles())
+	}
 	res := f.execute()
 	return f.finish(res)
 }
@@ -241,9 +254,14 @@ func (f *flow) locked() *contract.Result {
 // recompute recomputes the input digest by read-only means under the lock
 // (LC-071); the launcher is resolved again (OPC-081).
 func (f *flow) recompute(ctx context.Context) (string, error) {
-	def, err := LoadDefinition(f.root, nil)
+	def, err := f.loadDefinition()
 	if err != nil {
 		return "", err
+	}
+	if f.op == contract.BuildEnvironment || f.op == contract.StartEnvironment || f.op == contract.RebuildEnvironment {
+		if _, err := def.Gate(f.protected()); err != nil {
+			return "", err
+		}
 	}
 	cli, err := f.s.cfg.Resolve(f.s.cfg.Policy.Executables.Devcontainer, f.root)
 	if err != nil {
@@ -277,6 +295,10 @@ func (f *flow) finish(res *contract.Result) *contract.Result {
 	if !f.recordHeld {
 		return res
 	}
+	f.thaw()
+	if len(f.stuck) > 0 {
+		res = f.stuckResult(res)
+	}
 	own := "operation-record:" + f.req.RequestID
 	if !hasString(res.Evidence, own) && !(res.Error != nil && res.Error.Code == CodeBusy) {
 		res.Evidence = append(res.Evidence, own)
@@ -284,7 +306,13 @@ func (f *flow) finish(res *contract.Result) *contract.Result {
 	if res.Outcome != contract.Partial {
 		res.Warnings = append([]string{}, f.warnings...)
 	}
-	err := f.m.Journal.Finish(res)
+	var err error
+	if len(f.stuck) > 0 {
+		// the record stays open, so that the next operation reconciles it
+		err = f.m.Journal.Keep()
+	} else {
+		err = f.m.Journal.Finish(res)
+	}
 	f.recordHeld = false
 	_ = f.m.Release()
 	if err == nil {

@@ -50,7 +50,23 @@ type OperationRecord struct {
 	CompletedEffects   []contract.Effect  `json:"completedEffects"`
 	UnknownEffects     []contract.Effect  `json:"unknownEffects"`
 	Result             *contract.Result   `json:"result,omitempty"`
+	// InputFiles are the files of the input set of a build, start or rebuild
+	// with their digests; nil for a file that can hold a secret.
+	InputFiles []InputFile `json:"inputFiles,omitempty"`
+	// DelegatedCall says that a delegated build or up was started.
+	DelegatedCall bool `json:"delegatedCall,omitempty"`
+	// PausedContainers are the containers that the operation paused and has
+	// not yet seen unpaused.
+	PausedContainers []string `json:"pausedContainers,omitempty"`
 }
+
+// InputFile is one file of the input set, named relative to the project root.
+type InputFile struct {
+	Path   string  `json:"path"`
+	SHA256 *string `json:"sha256"`
+}
+
+var containerIDPattern = regexp.MustCompile(`^[0-9a-f]{64}$`)
 
 // Validate checks the closed record envelope before a record can be written
 // or trusted after reading. Full semantic authorization remains the caller's
@@ -100,6 +116,19 @@ func (r OperationRecord) Validate() error {
 	for _, effect := range append(append([]contract.Effect{}, r.CompletedEffects...), r.UnknownEffects...) {
 		if effect.Resource == "" || len(effect.Resource) > 4096 || effect.Action == "" || len(effect.Action) > 4096 || !oneOf(effect.Status, "confirmed", "unknown") {
 			return errors.New("invalid record effect")
+		}
+	}
+	if len(r.InputFiles) > 512 || len(r.PausedContainers) > 64 {
+		return errors.New("invalid record lists")
+	}
+	for _, file := range r.InputFiles {
+		if file.Path == "" || len(file.Path) > 4096 || filepath.IsAbs(file.Path) || file.SHA256 != nil && !recordDigestPattern.MatchString(*file.SHA256) {
+			return errors.New("invalid record input file")
+		}
+	}
+	for _, id := range r.PausedContainers {
+		if !containerIDPattern.MatchString(id) {
+			return errors.New("invalid record paused container")
 		}
 	}
 	if r.Result != nil {

@@ -10,7 +10,7 @@ import (
 	"github.com/projectious-work/aibox/internal/contract"
 )
 
-const specResults = "../../docs/specs/environment-lifecycle/v2/fixtures/results"
+const specResults = "../../docs/specs/environment-lifecycle/v3/fixtures/results"
 
 const goldenHome = "aibox-home-0gm6pq1tird67vtq57l6jfb34cov3106bjmsvfrjkm5m3os5j5vr"
 

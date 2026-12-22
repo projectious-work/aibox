@@ -122,13 +122,24 @@ func recordedViews(containers []*Container, stateOf func(*Container) string) []R
 // removeAll stops every running container and removes every container, in the
 // order of LC-342, and returns the IDs of the removed containers.
 func (f *flow) removeAll(containers []*Container) (removed []string, res *contract.Result) {
+	if res := f.stopRunning(containers); res != nil {
+		return nil, res
+	}
+	return f.removeStopped(containers)
+}
+
+func (f *flow) stopRunning(containers []*Container) *contract.Result {
 	for _, c := range containers {
 		if c.Running {
 			if res := f.stopMember(c); res != nil {
-				return removed, res
+				return res
 			}
 		}
 	}
+	return nil
+}
+
+func (f *flow) removeStopped(containers []*Container) (removed []string, res *contract.Result) {
 	for _, c := range containers {
 		if res := f.removeMember(c); res != nil {
 			return removed, res

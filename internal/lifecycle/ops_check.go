@@ -155,7 +155,7 @@ func (f *flow) operatorProbes(parent context.Context, definition []byte) doctor.
 		out.Endpoint = "changed"
 		return out
 	}
-	def, lerr := LoadDefinition(f.root, nil)
+	def, lerr := f.loadDefinition()
 	if lerr != nil {
 		out.EnvironmentsUnreadable = true // the definition of the project cannot be loaded: no environment can be found
 		return out

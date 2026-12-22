@@ -48,8 +48,8 @@ func (l *composeLoader) analyze(doc *composeDoc, name string, svc *cnode, as str
 		if !known && !strings.HasPrefix(key, "x-") {
 			return unsupported(doc.rel, as, key, "the key is in neither the inspected nor the ordinary list")
 		}
-		if interpKeys[key] && value.containsInterp() {
-			return unsupported(doc.rel, as, key, "the value holds an interpolation")
+		if composeVariableKeys[key] && unescapedDollar(value) {
+			return unsupported(doc.rel, as, key, "the value holds a variable")
 		}
 		var refusal *refusal
 		switch key {
@@ -77,6 +77,12 @@ func (l *composeLoader) analyze(doc *composeDoc, name string, svc *cnode, as str
 			refusal = l.extend(doc, as, value, chain)
 		case "build":
 			refusal = l.build(doc, as, value)
+		case "post_start", "pre_stop":
+			refusal = l.hooks(doc, as, key, value)
+		case "networks":
+			l.useNetworks(as, value)
+		case "deploy":
+			l.deploy(as, value)
 		case "profiles":
 			if as == l.primary && value.kind == cSeq && len(value.items) > 0 {
 				refusal = unsupported(doc.rel, as, key, "the primary service is inactive without a profile")
@@ -106,7 +112,7 @@ func truthy(n *cnode) (value, ok bool) {
 }
 
 func (l *composeLoader) privileged(doc *composeDoc, service string, value *cnode) *refusal {
-	on, ok := truthy(value)
+	on, ok := composeBoolean(value)
 	if !ok {
 		return unsupported(doc.rel, service, "privileged", "the value is not a boolean")
 	}
@@ -120,11 +126,13 @@ func (l *composeLoader) namespace(doc *composeDoc, service, key string, value *c
 	if value.kind != cScalar {
 		return unsupported(doc.rel, service, key, "the value is not a string")
 	}
-	text := value.text
+	text := unescape(value.text)
+	if key == "network_mode" && !value.null {
+		l.hasNetworkMode[service] = true
+	}
 	switch {
-	case text == "host":
-	case key == "network_mode" && strings.HasPrefix(text, "container:"):
-	case key == "network_mode" && strings.HasPrefix(text, "service:"):
+	case text == "host" || strings.HasPrefix(text, "container:"):
+	case strings.HasPrefix(text, "service:"):
 		// service:<member> shares the namespace of a service of this environment.
 		if l.allNames[strings.TrimPrefix(text, "service:")] {
 			return nil
@@ -202,7 +210,7 @@ func (l *composeLoader) envFile(doc *composeDoc, service string, value *cnode) *
 	var files []string
 	collect := func(path string, required bool) *refusal {
 		l.add(service, "container_env", classSensitive, credentialdelivery.PathForm(path), "env_file", notApplicable, "env_file")
-		rel, refusal := l.fileInput(doc, service, "env_file", path, required)
+		rel, refusal := l.fileInput(doc, service, "env_file", unescape(path), required)
 		if refusal != nil {
 			return refusal
 		}
@@ -266,6 +274,18 @@ func (l *composeLoader) secretsAndConfigs(doc *composeDoc, service, key string, 
 			file = file || definition.get("file") != nil
 			env = env || definition.get("environment") != nil
 		}
+		for _, d := range l.definitionDocs(doc) {
+			section := d.secrets
+			if key == "configs" {
+				section = d.configs
+			}
+			if section == nil {
+				continue
+			}
+			if named := section.get(source).get("file"); named != nil {
+				l.sources.bind(unescape(named.text), "", d.dir)
+			}
+		}
 		switch {
 		case file:
 			l.add(service, "bind_mount", classSensitive, "relative_path", key, "read_only", key)
@@ -286,7 +306,7 @@ func (l *composeLoader) volumes(doc *composeDoc, service string, value *cnode) *
 	for _, item := range value.items {
 		switch {
 		case item.isScalar():
-			parts := strings.Split(item.text, ":")
+			parts := strings.Split(unescape(item.text), ":")
 			if len(parts) == 1 {
 				l.addMount(service, "type=volume,target="+parts[0], "volumes")
 				continue
@@ -314,11 +334,11 @@ func (l *composeLoader) volumes(doc *composeDoc, service string, value *cnode) *
 					}
 					switch key {
 					case "type":
-						kind = v.text
+						kind = unescape(v.text)
 					case "source":
-						source = v.text
+						source = unescape(v.text)
 					default:
-						target = v.text
+						target = unescape(v.text)
 					}
 				case "read_only":
 					on, ok := truthy(v)
@@ -348,7 +368,7 @@ func (l *composeLoader) volumes(doc *composeDoc, service string, value *cnode) *
 }
 
 // mount synthesizes the mount string of one volume and classifies it with
-// mountRules of credential-transfer@v2 (compose.classification.map and
+// mountRules of credential-transfer@v3 (compose.classification.map and
 // relativeBind). kind is empty for the short syntax.
 func (l *composeLoader) mount(doc *composeDoc, service, kind, source, target string, readOnly bool) *refusal {
 	if kind == "" {
@@ -370,7 +390,26 @@ func (l *composeLoader) mount(doc *composeDoc, service, kind, source, target str
 		if source != "" && len(defs) == 0 {
 			return unsupported(doc.rel, service, "volumes", "a named volume has no top-level definition in the Compose files")
 		}
+		named := namedVolume{key: source}
 		for _, definition := range defs {
+			if options := definition.get("driver_opts"); options != nil {
+				if device := options.get("device"); device != nil {
+					if path := unescape(device.text); filepath.IsAbs(path) {
+						l.sources.devices = append(l.sources.devices, path)
+						named.device = path
+					}
+				}
+			}
+			if name := definition.get("name"); name != nil {
+				named.name = unescape(name.text)
+			}
+			if external := definition.get("external"); external != nil {
+				on, _ := composeBoolean(external)
+				named.external = on || external.kind == cMap
+				if name := external.get("name"); name != nil {
+					named.name = unescape(name.text)
+				}
+			}
 			if disguisedVolume(definition) {
 				extra = ",volume-opt=disguised"
 			}
@@ -380,10 +419,16 @@ func (l *composeLoader) mount(doc *composeDoc, service, kind, source, target str
 			spec += "source=" + source + ","
 		}
 		l.addMount(service, spec+"target="+target+suffix+extra, "volumes")
+		if source != "" {
+			l.named = append(l.named, named)
+		}
 		return nil
 	}
+	written := source
+	l.sources.bind(written, target, doc.dir)
+	abs := ""
 	if !strings.HasPrefix(source, "~") {
-		abs := resolveAgainst(doc.dir, source)
+		abs = resolveAgainst(doc.dir, source)
 		if rel, inside := insideRoot(l.root, abs); inside {
 			// LC-335, LC-072: a symbolic link that resolves outside the root is
 			// rejected before the lexical rule is applied.
@@ -401,6 +446,9 @@ func (l *composeLoader) mount(doc *composeDoc, service, kind, source, target str
 		}
 	}
 	l.addMount(service, "type=bind,source="+source+",target="+target+suffix, "volumes")
+	if abs != "" {
+		l.binds = append(l.binds, composeBind{service: service, abs: abs, readOnly: readOnly, entry: len(l.entries) - 1})
+	}
 	return nil
 }
 
@@ -512,6 +560,11 @@ func (l *composeLoader) build(doc *composeDoc, service string, value *cnode) *re
 	if value.kind != cMap {
 		return unsupported(doc.rel, service, "build", "the value is not a path or a mapping")
 	}
+	for i, key := range value.keys {
+		if composeVariableBuildKeys[key] && unescapedDollar(value.vals[i]) {
+			return unsupported(doc.rel, service, "build."+key, "the value holds a variable")
+		}
+	}
 	context, dockerfile, inline := ".", "Dockerfile", false
 	for i, key := range value.keys {
 		v := value.vals[i]
@@ -523,22 +576,25 @@ func (l *composeLoader) build(doc *composeDoc, service string, value *cnode) *re
 			if !v.isScalar() {
 				return unsupported(doc.rel, service, "build.context", "the value is not a path")
 			}
-			context = v.text
+			context = unescape(v.text)
 		case "dockerfile":
 			if !v.isScalar() {
 				return unsupported(doc.rel, service, "build.dockerfile", "the value is not a path")
 			}
-			dockerfile = v.text
+			dockerfile = unescape(v.text)
 		case "dockerfile_inline":
 			inline = true
 		case "args":
 			if refusal := l.environment(doc, service, "build.args", "build_arg", v); refusal != nil {
 				return refusal
 			}
+		case "cache_from":
+			l.cacheFrom(service, v)
 		case "secrets", "ssh":
 			if !v.null && v.kind == cScalar {
 				return unsupported(doc.rel, service, "build."+key, "the value is not a list or a mapping")
 			}
+			l.buildSecretSources(doc, service, key, v)
 			count := len(v.items) + len(v.keys)
 			for n := 0; n < count; n++ {
 				l.add(service, "build_secret", classSensitive, formNone, "build."+key, notApplicable, "build/"+key)
@@ -557,16 +613,18 @@ func (l *composeLoader) build(doc *composeDoc, service string, value *cnode) *re
 				}
 			}
 			for _, text := range values {
-				if _, refusal := l.contextPath(doc, service, "build.additional_contexts", text); refusal != nil {
+				abs, refusal := l.contextPath(doc, service, "build.additional_contexts", unescape(text))
+				if refusal != nil {
 					return refusal
 				}
+				l.pathSource(abs)
 			}
 		case "network":
 			if v.isScalar() && (v.text == "host" || strings.Contains(v.text, "${")) {
 				l.add(service, "host_namespace", classSensitive, formNone, "build.network", notApplicable, "build/network")
 			}
 		case "privileged":
-			if on, ok := truthy(v); !ok {
+			if on, ok := composeBoolean(v); !ok {
 				return unsupported(doc.rel, service, "build.privileged", "the value is not a boolean")
 			} else if on {
 				l.add(service, "privileged", classSensitive, formNone, "build.privileged", notApplicable, "build/privileged")
@@ -581,6 +639,7 @@ func (l *composeLoader) build(doc *composeDoc, service string, value *cnode) *re
 	if refusal != nil {
 		return refusal
 	}
+	l.pathSource(contextDir)
 	var files []string
 	if !inline {
 		abs := resolveAgainst(contextDir, dockerfile)
@@ -588,6 +647,7 @@ func (l *composeLoader) build(doc *composeDoc, service string, value *cnode) *re
 		if !inside {
 			return unsupported(doc.rel, service, "build.dockerfile", "the value is not a path inside the root")
 		}
+		l.pathSource(abs)
 		if info, err := os.Stat(abs); err != nil || !info.Mode().IsRegular() {
 			return invalidFile(rel, "the Dockerfile is absent or not a regular file")
 		}

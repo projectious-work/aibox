@@ -18,6 +18,18 @@ func (f *flow) doRebuild() *contract.Result {
 	}
 	primary := f.disc.Primary()
 	old := ownedContainers(f.disc)
+	if f.def.Compose == nil {
+		old = f.disc.Candidates
+	}
+	if err := f.freeze(true); err != nil {
+		return f.stepError(err)
+	}
+	if res := f.revalidate(); res != nil {
+		return res
+	}
+	if res := f.readConfiguration(); res != nil {
+		return res
+	}
 	before, err := f.rt.ImageIDs(f.ctx)
 	if err != nil {
 		return f.stepError(err)
@@ -26,7 +38,14 @@ func (f *flow) doRebuild() *contract.Result {
 	if err := j.WriteAhead("image:unresolved", "build"); err != nil {
 		return f.stepError(err)
 	}
+	if res := f.revalidate(); res != nil {
+		return res
+	}
+	if err := j.Delegating(); err != nil {
+		return f.stepError(err)
+	}
 	out, runErr := f.rt.Build(f.ctx, f.buildOptions(f.req.NoCache))
+	f.thaw()
 	if f.ctx.Err() != nil {
 		return f.interrupted(f.ctx.Err())
 	}
@@ -48,8 +67,21 @@ func (f *flow) doRebuild() *contract.Result {
 		return f.stepError(err)
 	}
 	retained := f.retainedFor(old, true)
-	removed, res := f.removeAll(old)
+	if res := f.stopRunning(old); res != nil {
+		return res
+	}
+	if res := f.unchangedAfterStop(); res != nil {
+		return res
+	}
+	removed, res := f.removeStopped(old)
 	if res != nil {
+		return res
+	}
+	f.disc, f.loose = &Discovery{}, nil
+	if err := f.freeze(false); err != nil {
+		return f.stepError(err)
+	}
+	if res := f.revalidate(); res != nil {
 		return res
 	}
 	disc, res := f.runUp(nil, f.req.NoCache)
