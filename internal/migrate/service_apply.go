@@ -444,6 +444,9 @@ func (s *Service) Apply(ctx context.Context, req ApplyRequest) contract.Result {
 	if req.Authorize == nil && !req.Confirmed {
 		return s.envelope(req.Meta, op, contract.Refused, nil, envelopeOpts{err: errorOf("not_authorized", "denied", "The apply needs the confirmation of the digest (--yes with --digest, or the policy grant).", "request_authorization", false)})
 	}
+	if StateInside(s.StateRoot, root) {
+		return invalidInput(s, req.Meta, op, "The per-user state directory lies inside the project, so the backups and private notes would be written into it; set XDG_STATE_HOME to a directory outside the project and repeat.")
+	}
 	if err := ctx.Err(); err != nil {
 		return s.interrupted(req.Meta, op, err)
 	}

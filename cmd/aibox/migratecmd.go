@@ -155,6 +155,9 @@ func (h host) migrationService(resolved *settings.Resolved, project string, load
 	}
 	records := filepath.Join(svc.StateRoot, "aibox", "operations")
 	svc.LockDir = filepath.Join(svc.StateRoot, "aibox", "locks")
+	if _, err := os.Stat(records); err != nil && migrate.StateInside(svc.StateRoot, project) {
+		return svc, release, nil, nil // apply refuses before any effect: nothing is made in the project for it (MG-063)
+	}
 	for _, dir := range []string{records, svc.LockDir} {
 		if err := os.MkdirAll(dir, 0o700); err != nil {
 			return svc, release, contract.OperationRecordUnavailable("A state directory cannot be created."), nil
