@@ -1,0 +1,106 @@
+{
+  "catalogVersion": "aibox.trust-boundary/v1",
+  "status": "draft",
+  "precedence": "This file prevails over requirements.md, journeys.md and fixtures. It states only additions and changes; everything else is as in environment-lifecycle@v2, operator-interface@v5 and harness-state@v2.",
+  "claims": {
+    "holds": "A process in a workspace that aibox built and started from a definition it accepted gets no host lifecycle authority and no host credential through aibox, and cannot widen the operator policy.",
+    "conditions": [
+      "the host is linux/amd64 with Docker, and the engine is not reachable from the container over the network without authentication",
+      "no mount or forwarding that the operator approved gives that authority",
+      "the workspace was built and started through aibox, not through a native tool"
+    ],
+    "notClaimed": [
+      "control over docker, devcontainer or an editor that a human starts directly",
+      "protection from a process of the same operating system user on the host",
+      "protection when the engine restarts a container without aibox",
+      "protection from a kernel or engine escape",
+      "review of what a base image, Feature or approved hook does beyond the checked members",
+      "that the context local limits a process that runs on the host"
+    ]
+  },
+  "existing": {
+    "TR-003": ["the container has no engine: credential-transfer@v2 CT-033", "internal/lifecycle/policy.go:166 LoadPolicy"],
+    "TR-004": ["internal/lifecycle/policy.go:166", "internal/lifecycle/policy.go:400", "internal/lifecycle/approval.go:31", "internal/lifecycle/approval.go:136"],
+    "TR-005": ["harness-state@v2 HS-083", "credential-transfer@v2 CT-033, CT-034"],
+    "TR-020": ["internal/lifecycle/definition.go:315 and :321", "internal/credentialdelivery/classify.go:596"],
+    "TR-040": ["internal/lifecycle/service.go:351", "internal/lifecycle/mutation.go:150"],
+    "TR-041": ["internal/lifecycle/approval.go:136", "no code path writes the policy file"],
+    "TR-042": ["internal/lifecycle/ops_stop_remove.go:124 and :142", "internal/lifecycle/purge.go:144", "internal/lifecycle/runtime.go (delegation.runtime argv)"],
+    "TR-043": ["internal/lifecycle/identity.go:542", "internal/lifecycle/purge.go:94", "internal/lifecycle/mutation.go:175"],
+    "TR-050": ["internal/redact/redact.go:79", "internal/logread/logread.go:81", "internal/lifecycle/effects.go:47"]
+  },
+  "cli": {
+    "newFlags": [
+      { "flag": "--allow-host-hooks", "commands": ["build", "up", "rebuild"], "takesValue": false, "rule": "needs --yes or a terminal confirmation; without a hook in the definition it has no effect; where hostHooks is deny the refusal of TR-030 applies" }
+    ]
+  },
+  "mcp": { "newTools": [], "newInputMembers": [] },
+  "policy": {
+    "schema": "schemas/operator-policy-additions.schema.json",
+    "schemaVersion": "aibox.operator-policy/v1",
+    "newMembers": { "hostHooks": { "values": ["deny", "snapshot"], "default": "deny" } },
+    "compatibility": "An older binary rejects a policy that holds the member, so it fails closed."
+  },
+  "protectedPaths": [
+    "the directory of the loaded policy file and of the default policy path",
+    "the operation record and lock directories",
+    "the log file directory of the resolved settings and the system and user settings directories",
+    "the hook snapshot root",
+    "every executable that the policy names and the running aibox executable",
+    "the directory of the engine endpoint socket"
+  ],
+  "protectedPathRule": "Compare resolved paths of existing components. A source S is refused if S equals a protected path P, lies inside P, or contains P. An absent protected path is compared by its resolved existing prefix.",
+  "metadata": {
+    "label": "devcontainer.metadata",
+    "form": "a JSON object or a JSON array of objects",
+    "membersRead": ["mounts", "privileged", "capAdd", "securityOpt", "containerEnv", "remoteEnv"],
+    "classifier": "credential-transfer@v2 inspection.credentialDelivery, unchanged",
+    "approval": "an entry that LC-074 refuses is refused; another sensitive entry needs the confirmation or grant of the request that runs the operation, bound to inputDigest"
+  },
+  "forbiddenRuntime": ["HostConfig.Privileged true", "PidMode, IpcMode, UTSMode, UsernsMode or NetworkMode host", "a non-empty CapAdd, SecurityOpt or Devices that the approved classification does not hold", "a mount whose source is a runtime socket, a broad source or a protected path"],
+  "hooks": {
+    "directory": ".devcontainer/host-hooks",
+    "form": "a JSON array of strings; element 0 is .devcontainer/host-hooks/<name> with <name> matching ^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$ and naming an executable regular file; the other elements hold no ${, at most 32 elements of 1024 bytes",
+    "snapshotRoot": "${XDG_STATE_HOME:-$HOME/.local/state}/aibox/hook-snapshots/<sha256 of the sorted name and file digests>",
+    "modes": { "directory": "0500", "program": "0500", "otherFile": "0400" },
+    "overrideConfig": "a copy of the classified configuration bytes, held in the operator state directory, with only initializeCommand element 0 replaced by the absolute snapshot path; passed as --override-config together with --config, to build and up only",
+    "environment": "environment.child of environment-lifecycle@v2"
+  },
+  "limits": {
+    "inputSet": { "files": 512, "fileBytes": 33554432, "totalBytes": 134217728 },
+    "hooks": { "files": 64, "totalBytes": 4194304 },
+    "secretLineBytes": 8
+  },
+  "failures": [
+    { "when": "refused kind from any origin, or a protected path", "code": "sensitive_request_refused", "exit": 3 },
+    { "when": "host hook not permitted or not in the accepted form", "code": "unsupported_definition", "exit": 4 },
+    { "when": "link, absent bind source, escape, link in a Feature or hook directory, over a limit", "code": "invalid_input", "exit": 2 },
+    { "when": "missing approval or confirmation", "code": "not_authorized", "exit": 3 },
+    { "when": "running writer, or running member at build", "code": "unsupported_state", "exit": 2 },
+    { "when": "image or label unreadable or unparsable after build", "code": "postcondition_failed", "exit": 5 },
+    { "when": "snapshot store or container list unavailable", "code": "operation_record_unavailable or child_failed", "exit": 5 }
+  ],
+  "resultChanges": "No new result member. evidence may hold hook-snapshot:sha256:<64 hex>. The warning features_not_inspected is kept for inspect and is no longer the only control for build and up.",
+  "testSeams": {
+    "tag": "trtest",
+    "names": { "AIBOX_TEST_TR_SWAP_AFTER_READ": "file of replacements applied to the project after the inputs were read", "AIBOX_TEST_TR_BEFORE_WRITE": "aibox-harness: file of changes applied after the read and before the rename" },
+    "release": "without the tag every AIBOX_TEST_TR_ variable is refused"
+  },
+  "premises": [
+    { "id": "P-1", "text": "the label of the image that build reports holds the metadata of the base image and of every Feature, and up applies no other metadata" },
+    { "id": "P-2", "text": "up after build, with the same inputs, creates the container from that image or one with the same label" },
+    { "id": "P-3", "text": "devcontainer exec runs no host command of the configuration" },
+    { "id": "P-4", "text": "with --override-config the CLI runs only the override's initializeCommand and resolves relative paths as without it" }
+  ],
+  "premiseRule": "P-1 to P-3 false: the version cannot be implemented as written and needs a change before freeze. P-4 false: TR-034 applies.",
+  "docs": {
+    "securityFile": "SECURITY.md",
+    "securityPage": "docs-site/content/docs/security.md",
+    "changedPages": ["docs-site/content/docs/guides/authority.md", "docs-site/content/docs/architecture/risks.md", "docs-site/content/docs/lifecycle"],
+    "securityPageSections": ["Actors and authority", "What aibox claims", "What aibox does not claim", "Controls", "Host hooks", "Report a vulnerability"]
+  },
+  "supersedes": [
+    { "specification": "environment-lifecycle@v2", "statements": ["LC-011 (--override-config for an accepted hook)", "LC-070 and inputSet.files", "LC-072", "LC-075", "LC-076 (not_inspected)", "LC-082", "LC-131", "LC-132", "LC-142", "LC-143", "policy schema", "D31"], "by": "environment-lifecycle@v3" },
+    { "specification": "operator-interface@v5", "statements": ["OI-035", "OI-040", "OI-041", "cli grammar"], "by": "operator-interface@v6" }
+  ]
+}

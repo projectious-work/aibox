@@ -1,0 +1,10 @@
+# Draft for roadmap phase V1-21. Not reviewed and not approved. The open questions are in overview.md;
+# the text applies the recommended option of each until it is answered.
+slug = "trust-boundary"
+kind = "feature"
+version = 1
+status = "draft"
+basis = ["architecture@v1"]
+roadmap = ["V1-21"]
+issues = []
+decisions = []
