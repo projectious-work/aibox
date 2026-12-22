@@ -12,6 +12,11 @@ proven about the exact commit and artifacts at each gate.
 skipped non-applicable check is explicit (`PRF-036`); an unexpected skip in a required
 gate is a failure.
 
+**VER-045** A gate that checked nothing has not passed. A required gate SHOULD
+report how many items it selected, for example tests, files, or records. Zero
+items, such as after a wrong test filter, SHOULD count as a failure unless the
+reason is recorded.
+
 **VER-002** The company has no CI: every gate in this standard runs locally
 or in the development container, and its evidence comes from that run. A
 repository contains no `.github/workflows/` directory and no other

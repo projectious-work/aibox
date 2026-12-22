@@ -376,6 +376,62 @@
         }
       }
     },
+    "flag_registry": {
+      "description": "Content of flags.toml, the feature flag registry of a repository (ARC-039).",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "schema": {
+          "const": 1
+        },
+        "flag": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "name",
+              "kind",
+              "owner",
+              "created"
+            ],
+            "properties": {
+              "name": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]*$"
+              },
+              "kind": {
+                "enum": [
+                  "release",
+                  "operational",
+                  "experiment"
+                ]
+              },
+              "owner": {
+                "description": "Team or role, not a private contact detail.",
+                "type": "string",
+                "pattern": "^[^\\u0000-\\u001f\\u007f-\\u009f]+$"
+              },
+              "created": {
+                "type": "string",
+                "format": "date"
+              },
+              "remove-by": {
+                "description": "Required for release and experiment flags; checked by standards.py.",
+                "type": "string",
+                "format": "date"
+              },
+              "default": {
+                "description": "State when no value can be read. Release and experiment flags are off.",
+                "enum": [
+                  "on",
+                  "off"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
     "relative_path": {
       "type": "string",
       "pattern": "^(?!/)(?![A-Za-z]:)(?!(.*/)?\\.\\.(/|$))[^\\\\]+$"

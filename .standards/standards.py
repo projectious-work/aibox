@@ -35,6 +35,8 @@ Usage inside a consumer repository:
                                             # and standards.toml settings
     python3 .standards/standards.py sync    # regenerate skills and AGENTS.md
     python3 .standards/standards.py check-specs [--base <ref>]
+    python3 .standards/standards.py model-charts [--check]
+                                            # draw docs/models/ from models.toml
 
 Every command accepts -h/--help; --version prints the bundle version; `--`
 ends option parsing. Exit codes: 0 success, 1 check failures or operational
@@ -57,17 +59,24 @@ no `.github/workflows/`, `roadmap.yaml` against
 subset), harness pointer files that link AGENTS.md, the product design file
 (`DESIGN.md`: sections and brand version) for the `ui` profile or a
 `[design]` table, the module map `modules.toml` when
-`architecture.modularization` is `advanced`, and warnings for a missing `[agents]` table, color
-literals in the design file, and TODO/FIXME markers without a ticket.
+`architecture.modularization` is `advanced`, the flag registry `flags.toml`
+when it exists, the choice of models `models.toml` when it exists, and
+warnings for overdue feature flags, an old choice of models, a missing `[agents]`
+table, color literals in the design file, and TODO/FIXME markers without a
+ticket.
 `check-specs` validates `docs/specs/<slug>/v<N>/` as the specification layout
 standard defines, ADR names and SPEC.toml decision references, development
 note names and dated headings, and that `.agents/handover.md` never reaches
 main.
 
+`model-charts`, here and in a consumer repository, draws the Pareto charts and
+the matrix of `models.toml` to `docs/models/`; `--check` only compares.
+
 Never edit `.standards/` or the generated views by hand: change the standard
 upstream, release it, and install the new version.
 """
-import contextlib, datetime, graphlib, hashlib, importlib, io, json, os, re, shutil, subprocess, sys
+import contextlib, datetime, graphlib, hashlib, html, importlib, io, json, math, os, re, shutil, subprocess, sys
+from fractions import Fraction
 from pathlib import Path
 
 
@@ -126,6 +135,7 @@ usage (standards repository):
   standards.py install <consumer-repo> [--allow-unreleased]
   standards.py sync [--check [--release] [--base <ref>]]
   standards.py check-specs [--base <ref>]
+  standards.py model-charts [--check]
   standards.py new-standard --file <name> --prefix <PFX> --kind <kind> --title <text>
                             [--skill <name> | --on-demand <skill>]
   standards.py new-bundle <dir> --name <slug> --owner <text>
@@ -133,7 +143,8 @@ options: -h, --help   show this help; --version   print the bundle version"""
 
 USAGE_CONSUMER = """\
 usage (consumer repository, as .standards/standards.py):
-  standards.py check | sync | check-specs [--base <ref>]
+  standards.py check | sync | check-specs [--base <ref>] |
+               model-charts [--check]
 options: -h, --help   show this help; --version   print the bundle version"""
 
 EXAMPLES_SOURCE = """\
@@ -746,7 +757,7 @@ def lint_manifest(bundle, m, extra_files=()):
     return problems, warnings
 
 
-# ---------- commands/arguments: Arguments of sync, check-specs, and install ----------
+# ---------- commands/arguments: Arguments of sync, check-specs, model-charts, and install ----------
 
 def parse_base(rest):
     if not rest:
@@ -791,6 +802,14 @@ def parse_sync(rest):
     if base is not None and not check:
         usage_error("sync: --base needs --check")
     return check, release, base
+
+
+def parse_charts(rest):
+    """True for `--check` of model-charts."""
+    if rest not in ([], ["--check"]):
+        usage_error(f"model-charts: unexpected arguments {' '.join(rest)}; "
+                    "expected --check or nothing")
+    return bool(rest)
 
 
 def split_operands(rest):
@@ -1258,6 +1277,149 @@ def lint_bundle(bundle, warnings=None, manifest=None):
     return problems, defined, retired
 
 
+# ---------- models/data: The project file models.toml and the data of the bundle, read and indexed ----------
+
+MODEL_FILE = "models.toml"
+MODEL_DATA = "model-routing.toml"
+MODEL_SCHEMA = "schemas/model-routing-v1.schema.json"
+MODEL_FILE_LIMIT = 1_000_000
+
+
+def model_schema_errors(data, part, bundle):
+    """(key path, cause, fix) for every violation of $defs.<part>."""
+    schema = json.loads(read(bundle / MODEL_SCHEMA))
+    check_schema_keywords(schema)
+    errors = []
+    validate(data, schema["$defs"][part], schema, [], errors)
+    return errors
+
+
+def lint_model_data(bundle):
+    """Findings in the bundle data (STR-008); none when the bundle has no file."""
+    path = bundle / MODEL_DATA
+    if not path.is_file():
+        return []
+    if not (bundle / MODEL_SCHEMA).is_file():
+        return [f"{MODEL_SCHEMA}: missing; fix: reinstall the standards"]
+    try:
+        data = load_toml(read(path))
+    except ValueError as e:
+        return [f"{MODEL_DATA}: not valid TOML ({e}); fix: correct the syntax"]
+    errors = model_schema_errors(data, "model_data", bundle)
+    if not errors:
+        tasks = [t["id"] for t in data["task"]]
+        errors = [(f"focus[{i}].front", f"unknown task type {t}", "use a listed one")
+                  for i, f in enumerate(data["focus"]) for t in f["front"]
+                  if t not in tasks]
+        for table in ("task", "focus"):
+            ids = [e["id"] for e in data[table]]
+            errors += [(table, f"{x} listed twice", "keep one entry")
+                       for x in sorted({x for x in ids if ids.count(x) > 1})]
+    return [f"{MODEL_DATA}: {a}: {c}; fix: {f}" for a, c, f in errors]
+
+
+def refresh_skill(bundle):
+    """How a message names the skill that owns the standard beside the bundle
+    data; its name is a value of the manifest (SAU-005)."""
+    standard = MODEL_DATA.replace(".toml", ".md")
+    for skill in load_toml(read(bundle / MANIFEST)).get("skill", []):
+        if standard in skill["files"]:
+            return f"the skill {skill['name']}"
+    return f"the steps of {standard}"
+
+
+def printable(text):
+    """The text with control characters written as escapes."""
+    return re.sub(r"[\x00-\x1f\x7f-\x9f]", lambda m: f"\\x{ord(m[0]):02x}", text)
+
+
+def not_finite(value, at=""):
+    """Key paths of numbers that are infinite or not a number (STR-003)."""
+    if isinstance(value, float) and not math.isfinite(value):
+        return [at]
+    if isinstance(value, dict):
+        return [p for k, v in value.items()
+                for p in not_finite(v, f"{at}.{k}" if at else k)]
+    if isinstance(value, list):
+        return [p for i, v in enumerate(value) for p in not_finite(v, f"{at}[{i}]")]
+    return []
+
+
+def load_model_file(repo, bundle, found):
+    """The content of models.toml when it fits the schema, else None."""
+    path = repo / MODEL_FILE
+    if not path.is_file():
+        found.append("not a regular file; fix: replace it with a file, or remove "
+                     "it (MRT-001)")
+        return None
+    if not inside(repo, path):
+        found.append("resolves outside the repository; fix: replace the symlink "
+                     "with a file (MRT-001)")
+        return None
+    if path.stat().st_size > MODEL_FILE_LIMIT:
+        found.append(f"larger than {MODEL_FILE_LIMIT} bytes; fix: remove models "
+                     "that are neither used nor compared (MRT-001)")
+        return None
+    try:
+        data = load_toml(read(path))
+    except (ValueError, RecursionError) as e:   # also text that is not UTF-8
+        found.append(f"not valid TOML ({e}); fix: correct the syntax (MRT-001)")
+        return None
+    numbers = not_finite(data)
+    found += [f"{a}: not a finite number; fix: write the value, or remove the "
+              "entry (MRT-005)" for a in numbers]
+    found += [f"{a}: {c}; fix: {f} (MRT-001)"
+              for a, c, f in model_schema_errors(data, "model_file", bundle)
+              if a not in numbers]
+    return None if found else data
+
+
+def exact(number):
+    """The number as written, without binary rounding."""
+    return Fraction(str(number))
+
+
+def same_text(text):
+    return text.strip().casefold()
+
+
+class Choice:
+    """models.toml and the bundle data, with the questions asked of them."""
+
+    def __init__(self, data, rules):
+        self.data, self.rules = data, rules
+        self.models = data.get("model", [])
+        self.by_id = {m["id"]: m for m in self.models}
+        self.prices = {p["model"]: p for p in data.get("price", [])}
+        self.scores = {(s["model"], s["level"], s["benchmark"]): s
+                       for s in data.get("score", [])}
+        self.benchmarks = data.get("benchmark", [])
+        self.routes = {r["task"]: r for r in data.get("route", [])}
+        self.titles = {t["id"]: t["title"] for t in rules["task"]}
+        self.configs = [(m["id"], level) for m in self.models for level in m["levels"]]
+        self.offers = {same_text(o) for a in data.get("access", []) for o in a["offers"]}
+        self.own = {same_text(a) for a in data["selection"].get("add", [])}
+        self.max_age = data.get("max-age-days", rules["max_age_days"])
+
+    def names(self, model):
+        """What a selector is compared with (STR terms)."""
+        return {same_text(model[k]) for k in ("id", "name", "family", "provider")}
+
+    def usable(self, model):
+        return model["status"] != "retired" and bool(self.offers & self.names(model))
+
+    def weights(self):
+        """Task type -> weight above 0, heaviest first, then in bundle order."""
+        front = next((f["front"] for f in self.rules["focus"]
+                      if f["id"] == self.data["selection"]["focus"]), [])
+        own = self.data["selection"].get("weights", {})
+        found = {t: exact(own.get(t, self.rules["front_weight" if t in front
+                                                else "other_weight"]))
+                 for t in self.titles}
+        return {t: found[t] for t in sorted(found, key=lambda t: -found[t])
+                if found[t] > 0}
+
+
 # ---------- repository/settings: The repository's standards.toml ----------
 
 SETTINGS_EXAMPLE = """\
@@ -1322,6 +1484,7 @@ def lint_and_settings(repo, bundle, m, prefix, settings):
     Return (lint ok, settings ok)."""
     warnings = []
     problems, defined, retired = lint_bundle(bundle, warnings, m)
+    problems += lint_model_data(bundle)
     lint_ok = report(qualify(problems, prefix), qualify(warnings, prefix))
     settings_ok = True
     if settings:
@@ -1393,6 +1556,903 @@ def report_placeholders(bundle, prefix, release):
     for f, n, q in items:
         print(f"warning: open item: {prefix}{f}:{n}: {q}", file=sys.stderr)
     return True
+
+
+# ---------- models/values: Quality, cost, and Pareto front of model configurations, calculated exactly ----------
+
+PRICE_VIEW, COST_VIEW, OVERALL = "price", "task-cost", "overall"
+
+
+class Point:
+    """One configuration in one chart."""
+
+    def __init__(self, config, cost, quality):
+        self.config, self.cost, self.quality = config, cost, quality
+        self.state, self.routes, self.few = "", [], False
+
+
+def benchmark_quality(choice, config, task):
+    """Mean of the scores in all benchmarks of the task type, each on the scale
+    0 to 100; None when one is missing (STR-020)."""
+    values = []
+    for b in choice.benchmarks:
+        if task in b["tasks"]:
+            score = choice.scores.get((*config, b["id"]))
+            if score is None:
+                return None
+            low, high = exact(b["min"]), exact(b["max"])
+            share = (exact(score["value"]) - low) / (high - low)
+            values.append(100 * (share if b["better"] == "higher" else 1 - share))
+    return sum(values) / len(values) if values else None
+
+
+def own_results(choice, config, task):
+    """(started, accepted, cost) over all results of the task type (STR-022)."""
+    rows = [r for r in choice.data.get("result", [])
+            if (r["model"], r["level"], r["task"]) == (*config, task)]
+    return (sum(r["started"] for r in rows), sum(r["accepted"] for r in rows),
+            sum(exact(r["cost"]) for r in rows))
+
+
+def token_price(choice, model_id):
+    price, share = choice.prices.get(model_id), exact(choice.rules["input_share"])
+    if price is None:
+        return None
+    return share * exact(price["input"]) + (1 - share) * exact(price["output"])
+
+
+def covered_tasks(choice, view):
+    """Task types with a weight and at least one quality in the view (STR-023)."""
+    def has(config, task):
+        if view == PRICE_VIEW:
+            return benchmark_quality(choice, config, task) is not None
+        return own_results(choice, config, task)[1] > 0
+    return {t: w for t, w in choice.weights().items()
+            if any(has(c, t) for c in choice.configs)}
+
+
+def price_point(choice, config, tasks):
+    """(point or None, missing data) in the price view."""
+    qualities = {t: benchmark_quality(choice, config, t) for t in tasks}
+    cost = token_price(choice, config[0])
+    missing = [name for name, gap in (("price", cost is None),
+                                      ("score", None in qualities.values())) if gap]
+    if missing:
+        return None, missing
+    quality = sum(w * qualities[t] for t, w in tasks.items()) / sum(tasks.values())
+    return Point(config, cost, quality), []
+
+
+def cost_point(choice, config, tasks):
+    """(point or None, missing data) in the view of own results."""
+    rows = {t: own_results(choice, config, t) for t in tasks}
+    if any(n == 0 for n, _, _ in rows.values()) or not any(s for _, s, _ in rows.values()):
+        return None, ["result"]
+    total = sum(tasks.values())
+    cost = sum(w * rows[t][2] / rows[t][0] for t, w in tasks.items()) / total
+    rate = sum(w * exact(rows[t][1]) / rows[t][0] for t, w in tasks.items()) / total
+    point = Point(config, cost / rate, 100 * rate)
+    point.few = any(n < choice.rules["min_results"] for n, _, _ in rows.values())
+    return point, []
+
+
+def set_states(choice, view, points):
+    """Mark the efficient points among those that can be compared (STR-025 to
+    STR-027)."""
+    usable = [p for p in points if choice.usable(choice.by_id[p.config[0]])]
+    best = {}
+    for p in usable:
+        best[p.config[0]] = max(p.quality, best.get(p.config[0], p.quality))
+    compared = [p for p in usable
+                if view == COST_VIEW or p.quality == best[p.config[0]]]
+    for p in points:
+        if p not in usable:
+            p.state = "not-usable"
+        elif p not in compared:
+            p.state = "not-compared"
+        else:
+            p.state = "dominated" if any(
+                q.cost <= p.cost and q.quality >= p.quality
+                and (q.cost, q.quality) != (p.cost, p.quality)
+                for q in compared) else "efficient"
+
+
+class Chart:
+    """The points of one view for one task type or overall."""
+
+    def __init__(self, choice, view, task, tasks):
+        self.view, self.task, self.tasks = view, task, tasks
+        self.points, self.missing = [], []
+        for config in choice.configs:
+            make = price_point if view == PRICE_VIEW else cost_point
+            point, missing = make(choice, config, tasks)
+            self.missing += [(what, config) for what in missing]
+            if point:
+                self.points.append(point)
+        set_states(choice, view, self.points)
+        for p in self.points:
+            p.routes = [t for t in tasks if t in choice.routes and p.config
+                        == (choice.routes[t]["model"], choice.routes[t]["level"])]
+
+
+def all_charts(choice):
+    """Overall charts, then those of each task type, cost view first."""
+    covered = {v: covered_tasks(choice, v) for v in (COST_VIEW, PRICE_VIEW)}
+    charts = [Chart(choice, v, OVERALL, tasks) for v, tasks in covered.items() if tasks]
+    for task in choice.weights():
+        charts += [Chart(choice, v, task, {task: tasks[task]})
+                   for v, tasks in covered.items() if task in tasks]
+    return charts
+
+
+# ---------- models/svg: The Pareto chart and the matrix as SVG text ----------
+
+STATES = {"efficient": "efficient", "dominated": "dominated",
+          "not-compared": "level not compared", "not-usable": "not usable here"}
+PRICE_NOTE = ("Price view: shows token prices, not the cost of a task. "
+              "Higher reasoning levels use more tokens.")
+COLORS = {  # role: (light, dark)
+    "bg": ("#ffffff", "#191919"), "ink": ("#191919", "#efefef"),
+    "soft": ("#5c5c5c", "#b4b4b4"), "line": ("#dedede", "#3a3a3a"),
+    "main": ("#257de0", "#338ced"), "rest": ("#6f6f6f", "#a0a0a0"),
+    "used": ("#c2500f", "#f08a4b")}
+COLOR_RULES = """\
+.mc .bg { fill: BG; }
+.mc text { fill: INK; }
+.mc .soft { fill: SOFT; }
+.mc .grid { stroke: LINE; }
+.mc .front { stroke: MAIN; }
+.mc .efficient { fill: MAIN; stroke: BG; }
+.mc .dominated, .mc .not-compared { fill: BG; stroke: REST; }
+.mc .not-usable, .mc .fallback { fill: none; stroke: REST; }
+.mc .ring { fill: none; stroke: USED; }
+.mc .default { fill: MAIN; fill-opacity: .16; stroke: MAIN; }
+"""
+
+
+def colored(mode):
+    """The color rules of the light (0) or dark (1) appearance."""
+    return re.sub(r"[A-Z]{2,}", lambda m: COLORS[m[0].lower()][mode], COLOR_RULES)
+
+
+SVG_STYLE = """\
+.mc { font: 13px system-ui, sans-serif; }
+.mc .title { font-size: 16px; font-weight: 600; }
+.mc .grid { stroke-width: 1; }
+.mc .front { stroke-width: 2; fill: none; opacity: .45; }
+.mc .efficient, .mc .dominated, .mc .not-compared, .mc .not-usable,
+.mc .default { stroke-width: 2; }
+.mc .ring { stroke-width: 2.5; }
+.mc .fallback { stroke-width: 1.5; }
+""" + colored(0) + "@media (prefers-color-scheme: dark) {\n" + colored(1) + "}\n"
+PLOT = {"left": 64, "top": 78, "width": 480, "height": 340, "legend": 590, "total": 1080}
+
+
+def esc(value):
+    return html.escape(str(value), quote=True)
+
+
+def number(value):
+    """At most 4 decimal places, without trailing zeros."""
+    text = f"{float(value):.4f}".rstrip("0").rstrip(".")
+    return "0" if text == "-0" else text
+
+
+def short(text, limit):
+    return text if len(text) <= limit else text[:limit - 1] + "…"
+
+
+def label(choice, config):
+    """Name and level of a configuration."""
+    return f"{choice.by_id[config[0]]['name']} ({config[1]})"
+
+
+def svg_text(x, y, text, css="", anchor="start", extra=""):
+    return (f'<text x="{x:.1f}" y="{y:.1f}" text-anchor="{anchor}"'
+            + (f' class="{css}"' if css else "") + f"{extra}>{esc(text)}</text>")
+
+
+def svg_open(width, height, title, attrs=""):
+    return (f'<svg xmlns="http://www.w3.org/2000/svg" class="mc" role="img" '
+            f'aria-label="{esc(title)}" viewBox="0 0 {width} {height}" width="{width}" '
+            f'height="{height}"{attrs}>')
+
+
+def cost_ticks(low, high):
+    """Round values for a logarithmic axis; at least two."""
+    for steps in ((1, 2, 5), range(1, 10)):
+        first, last = math.floor(math.log10(low)), math.ceil(math.log10(high))
+        ticks = [s * 10.0 ** e for e in range(first, last + 1) for s in steps]
+        ticks = [t for t in ticks if low <= t <= high]
+        if len(ticks) >= 2:
+            return ticks[::math.ceil(len(ticks) / 9)]
+    return [low, high]
+
+
+def tick_text(value):
+    return f"{value:.3g}" if value < 1000 else f"{value:.0f}"
+
+
+class Scales:
+    """Positions of cost and quality in the plot area."""
+
+    def __init__(self, points):
+        costs = [max(float(p.cost), 1e-9) for p in points if p.cost > 0]
+        self.zero = any(p.cost == 0 for p in points)
+        self.left = PLOT["left"] + (56 if self.zero else 0)
+        self.right = PLOT["left"] + PLOT["width"]
+        self.low, self.high = (min(costs) / 1.4, max(costs) * 1.4) if costs else (0, 0)
+        values = [float(p.quality) for p in points]
+        self.floor = max(0, math.floor(min(values) / 10) * 10 - 10)
+        self.top = min(100, math.ceil(max(values) / 10) * 10 + 10)
+
+    def x(self, cost):
+        if cost == 0:
+            return PLOT["left"] + 24.0
+        share = math.log(max(float(cost), 1e-9) / self.low) / math.log(self.high / self.low)
+        return self.left + share * (self.right - self.left)
+
+    def y(self, quality):
+        share = (float(quality) - self.floor) / (self.top - self.floor)
+        return PLOT["top"] + (1 - share) * PLOT["height"]
+
+
+def axes(scales, view):
+    bottom, out = PLOT["top"] + PLOT["height"], []
+    step = 5 if scales.top - scales.floor <= 40 else 10
+    for q in range(scales.floor, scales.top + 1, step):
+        y = scales.y(q)
+        out.append(f'<line class="grid" x1="{PLOT["left"]}" x2="{scales.right}" '
+                   f'y1="{y:.1f}" y2="{y:.1f}"/>')
+        out.append(svg_text(PLOT["left"] - 8, y + 4, q, "soft", "end"))
+    if scales.zero:
+        out.append(svg_text(PLOT["left"] + 24, bottom + 20, "0", "soft", "middle"))
+        out.append(f'<line class="grid" x1="{scales.left - 8}" x2="{scales.left - 8}" '
+                   f'y1="{PLOT["top"]}" y2="{bottom}"/>')
+    for t in cost_ticks(scales.low, scales.high) if scales.high else []:
+        out.append(svg_text(scales.x(t), bottom + 20, tick_text(t), "soft", "middle"))
+    price = view == PRICE_VIEW
+    unit = "Token price" if price else "Cost per accepted task"
+    out.append(svg_text((PLOT["left"] + scales.right) / 2, bottom + 42, unit + ", USD"
+                        + (" per million tokens" if price else "") + ", logarithmic",
+                        "", "middle"))
+    middle = PLOT["top"] + PLOT["height"] / 2
+    out.append(svg_text(16, middle, "Benchmark quality, 0 to 100" if price
+                        else "Accepted tasks, %", "", "middle",
+                        f' transform="rotate(-90 16 {middle:.1f})"'))
+    return out
+
+
+def marker(state, x, y):
+    """The mark of a state; each state has its own shape."""
+    if state == "efficient":
+        return f'<circle class="{state}" cx="{x:.1f}" cy="{y:.1f}" r="7"/>'
+    if state == "dominated":
+        return (f'<rect class="{state}" x="{x - 5:.1f}" y="{y - 5:.1f}" width="10" '
+                'height="10"/>')
+    if state == "not-compared":
+        return (f'<path class="{state}" d="M{x:.1f} {y - 7:.1f}l7 7l-7 7l-7 -7z"/>')
+    return f'<path class="{state}" d="M{x - 5:.1f} {y - 5:.1f}l10 10m0 -10l-10 10"/>'
+
+
+def place_labels(places):
+    """A position for the number of each point that hides neither a mark nor
+    another number, if there is one."""
+    taken = [(x - 9, y - 9, x + 9, y + 9) for x, y in places]
+    spots = [(dx * f, dy * f) for f in (1, 1.6, 2.3) for dx, dy in (
+        (0, -21), (21, 0), (-21, 0), (0, 21), (15, -15), (-15, -15), (15, 15), (-15, 15))]
+    found = []
+    for x, y in places:
+        boxes = [(x + dx - 9, y + dy - 7, x + dx + 9, y + dy + 7) for dx, dy in spots]
+        box = next((b for b in boxes if not any(
+            b[0] < t[2] and t[0] < b[2] and b[1] < t[3] and t[1] < b[3]
+            for t in taken)), boxes[0])
+        taken.append(box)
+        found.append(((box[0] + box[2]) / 2, box[3] - 2))
+    return found
+
+
+def front_line(scales, points):
+    """Steps through the efficient points: what each cost buys at least."""
+    front = sorted({(p.cost, p.quality) for p in points
+                    if p.state == "efficient" and p.cost > 0})
+    if len(front) < 2:
+        return []
+    path = f"M{scales.x(front[0][0]):.1f} {scales.y(front[0][1]):.1f}"
+    for cost, quality in front[1:]:
+        path += f"H{scales.x(cost):.1f}V{scales.y(quality):.1f}"
+    return [f'<path class="front" d="{path}"/>']
+
+
+def point_text(choice, p):
+    """Everything known about a point, for the tooltip."""
+    used = ", ".join(choice.titles[t] for t in p.routes)
+    return (f"{label(choice, p.config)}: quality {number(p.quality)}, USD "
+            f"{number(p.cost)}, {STATES[p.state]}" + (f", used for {used}" if used else "")
+            + (", few results" if p.few else ""))
+
+
+def legend(choice, points):
+    x, y, out = PLOT["legend"], PLOT["top"], []
+    for i, p in enumerate(points, 1):
+        out.append(marker(p.state, x + 34, y - 4))
+        out.append(svg_text(x + 18, y, i, "", "end"))
+        out.append(svg_text(x + 52, y, short(label(choice, p.config), 58)))
+        more = f"{number(p.quality)} at USD {number(p.cost)} · {STATES[p.state]}"
+        out.append(svg_text(x + 52, y + 16, more + (" · few results" if p.few else ""),
+                            "soft"))
+        y += 40
+        if p.routes:
+            out.insert(-3, f'<circle class="ring" cx="{x + 34}" cy="{y - 44:.1f}" r="11"/>')
+            names = [choice.titles[t] for t in p.routes]
+            for j in range(0, len(names), 2):
+                out.append(svg_text(x + 52, y - 8, ("Used for: " if j == 0 else "")
+                                    + ", ".join(names[j:j + 2])))
+                y += 16
+    return out, y
+
+
+def chart_title(choice, chart):
+    what = "all task types together" if chart.task == OVERALL else choice.titles[chart.task]
+    ask = ("the most benchmark quality for its token price" if chart.view == PRICE_VIEW
+           else "the most accepted tasks for its cost")
+    return f"Which model gives {ask}: {what}"
+
+
+def covered_text(choice, chart):
+    return "Covers " + ", ".join(f"{choice.titles[t]} (weight {number(w)})"
+                                 for t, w in chart.tasks.items())
+
+
+def wrap(text, limit):
+    lines = [""]
+    for word in text.split(" "):
+        if lines[-1] and len(lines[-1]) + len(word) >= limit:
+            lines.append("")
+        lines[-1] += (" " if lines[-1] else "") + word
+    return lines
+
+
+def pareto_svg(choice, chart):
+    """One Pareto chart as an svg element."""
+    points = sorted(chart.points, key=lambda p: (-p.quality, p.cost, p.config))
+    scales, title = Scales(points), chart_title(choice, chart)
+    rows, legend_end = legend(choice, points)
+    notes = [f"Refreshed {choice.data['refreshed']}. The line joins the efficient models; "
+             "a ring marks a model in use."]
+    if chart.task == OVERALL:
+        notes += wrap(covered_text(choice, chart), 150)
+    if chart.view == PRICE_VIEW:
+        notes.append(PRICE_NOTE)
+    end = max(PLOT["top"] + PLOT["height"] + 56, legend_end)
+    height = round(end + 18 * len(notes) + 10)
+    out = [svg_open(PLOT["total"], height, title, f' data-chart="pareto" data-view="'
+                    f'{chart.view}" data-task="{chart.task}"'),
+           '<rect class="bg" width="100%" height="100%"/>',
+           svg_text(16, 30, title, "title"), *axes(scales, chart.view),
+           *front_line(scales, points)]
+    places = [(scales.x(p.cost), scales.y(p.quality)) for p in points]
+    for i, (p, (x, y), at) in enumerate(zip(points, places, place_labels(places)), 1):
+        ring = f'<circle class="ring" cx="{x:.1f}" cy="{y:.1f}" r="11"/>' if p.routes else ""
+        out.append(
+            f'<g data-model="{esc(p.config[0])}" data-level="{esc(p.config[1])}" '
+            f'data-x="{number(p.cost)}" data-y="{number(p.quality)}" data-state="{p.state}" '
+            f'data-routes="{" ".join(p.routes)}"><title>{esc(point_text(choice, p))}</title>'
+            f'{ring}{marker(p.state, x, y)}{svg_text(*at, i, "", "middle")}</g>')
+    out += rows
+    out += [svg_text(16, end + 18 * (i + 1), n, "soft") for i, n in enumerate(notes)]
+    return "\n".join([*out, "</svg>"])
+
+
+def matrix_roles(choice, task):
+    """{model id: (role, level, basis)} of the route of a task type."""
+    route, roles = choice.routes.get(task), {}
+    if route:
+        roles[route["model"]] = [("default", route["level"], route["basis"])]
+        if "fallback-model" in route:
+            roles.setdefault(route["fallback-model"], []).append(
+                ("fallback", route["fallback-level"], route["basis"]))
+    return roles
+
+
+def matrix_models(choice):
+    """The columns of the matrix: usable or routed, in the order of the file."""
+    routed = {m for t in choice.weights() for m in matrix_roles(choice, t)}
+    return [m for m in choice.models if choice.usable(m) or m["id"] in routed]
+
+
+def is_own(choice, model):
+    return bool(choice.own & choice.names(model))
+
+
+def matrix_svg(choice):
+    """Task types against models as an svg element."""
+    models, tasks = matrix_models(choice), list(choice.weights())
+    left, top, wide, high = 290, 210, 104, 58
+    width = max(700, left + wide * len(models) + 110)
+    lines = [max([1, *map(len, matrix_roles(choice, t).values())]) for t in tasks]
+    height = top + high * sum(lines) + 46
+    out = [svg_open(width, height, "Which model does which task"),
+           '<rect class="bg" width="100%" height="100%"/>',
+           svg_text(16, 30, "Which model does which task", "title"),
+           svg_text(16, 52, f"Refreshed {choice.data['refreshed']}. Focus: "
+                    f"{choice.data['selection']['focus']}, heaviest task types first.", "soft")]
+    for i, m in enumerate(models):
+        x, y = left + wide * i + wide / 2, top - 12
+        name = short(m["name"], 22) + (" · own" if is_own(choice, m) else "")
+        out.append(f"<g><title>{esc(m['name'])}</title>" + svg_text(
+            x, y, name, "", "start", f' transform="rotate(-45 {x:.1f} {y})"') + "</g>")
+    for j, task in enumerate(tasks):
+        y, roles = top + high * sum(lines[:j]), matrix_roles(choice, task)
+        out.append(f'<line class="grid" x1="16" x2="{width - 16}" y1="{y}" y2="{y}"/>')
+        out.append(svg_text(16, y + high / 2 + 4, choice.titles[task]))
+        if not roles:
+            out.append(svg_text(left + 8, y + high / 2 + 4, "no recommendation", "soft"))
+        for i, m in enumerate(models):
+            for k, (role, level, basis) in enumerate(roles.get(m["id"], [])):
+                x, at = left + wide * i + 4, y + 4 + high * k
+                tip = (f"{choice.titles[task]}: {role} {label(choice, (m['id'], level))}, "
+                       f"basis {basis}")
+                out.append(
+                    f'<g data-task="{task}" data-model="{esc(m["id"])}" data-role="{role}" '
+                    f'data-level="{esc(level)}" data-basis="{basis}"><title>{esc(tip)}</title>'
+                    f'<rect class="{role}" x="{x + 1}" y="{at + 1}" '
+                    f'width="{wide - 10}" height="{high - 10}" rx="4"/>'
+                    + cell_text(x + (wide - 8) / 2, at, role, level, basis) + "</g>")
+    out.append(svg_text(16, height - 16, "Each cell: role, reasoning level, basis of the "
+                        "choice (own results, benchmark, or owner).", "soft"))
+    return "\n".join([*out, "</svg>"])
+
+
+def cell_text(x, y, role, level, basis):
+    return "".join(svg_text(x, y + 15 + 15 * i, short(t, 14), css, "middle")
+                   for i, (t, css) in enumerate(((role, ""), (level, ""), (basis, "soft"))))
+
+
+def standalone(svg, mark):
+    """An svg element as a file: the marker first, then its own style."""
+    head, rest = svg.split("\n", 1)
+    return f"{head}\n{mark}\n<style>\n{SVG_STYLE}</style>\n{rest}\n"
+
+
+# ---------- models/drawings: The generated files in docs/models/: the page and the two SVG files ----------
+
+CHARTS_MARK = "<!-- generated by standards.py model-charts; do not edit -->"
+CHARTS_DIR = "docs/models"
+PAGE = f"{CHARTS_DIR}/index.html"
+VIEW_NAMES = {COST_VIEW: "Own results", PRICE_VIEW: "Benchmarks and token prices"}
+PAGE_STYLE = """\
+:root { color-scheme: light dark; --bg: #ffffff; --ink: #191919; --soft: #5c5c5c;
+  --line: #c8c8c8; --link: #1757ac; }
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #191919; --ink: #efefef; --soft: #b4b4b4; --line: #4a4a4a; --link: #84b9f3; }
+}
+body { margin: 0 auto; max-width: 1140px; padding: 24px; background: var(--bg);
+  color: var(--ink); font: 16px/1.5 system-ui, sans-serif; }
+a { color: var(--link); }
+.soft { color: var(--soft); }
+.scroll { overflow-x: auto; }
+.scroll:focus-visible, a:focus-visible { outline: 3px solid var(--link); outline-offset: 2px; }
+table { border-collapse: collapse; margin: 12px 0; font-size: 14px; }
+caption { text-align: left; font-weight: 600; padding: 4px 0; }
+th, td { border-bottom: 1px solid var(--line); padding: 6px 10px; text-align: left;
+  vertical-align: top; }
+td.n { text-align: right; font-variant-numeric: tabular-nums; }
+"""
+
+
+def scroll(name, content):
+    """A scroll area that the keyboard reaches."""
+    return (f'<div class="scroll" role="region" tabindex="0" aria-label="{esc(name)}">'
+            f"{content}</div>")
+
+
+def table(caption, head, rows):
+    """A table in a scroll area. Cells are HTML."""
+    if not rows:
+        return ""
+    lines = "\n".join(f"<tr>{''.join(r)}</tr>" for r in rows)
+    return scroll(caption, f"<table>\n<caption>{esc(caption)}</caption>\n<thead><tr>"
+            + "".join(f'<th scope="col">{esc(h)}</th>' for h in head)
+            + f"</tr></thead>\n<tbody>\n{lines}\n</tbody></table>")
+
+
+def cell(value, css=""):
+    return f'<td class="{css}">{esc(value)}</td>' if css else f"<td>{esc(value)}</td>"
+
+
+def source_cell(source):
+    if source.startswith("https://"):
+        return f'<td><a href="{esc(source)}" rel="noreferrer">{esc(source)}</a></td>'
+    return cell(source)
+
+
+def date_cell(choice, date):
+    days = (datetime.date.fromisoformat(choice.data["refreshed"])
+            - datetime.date.fromisoformat(date)).days
+    return cell(date + (" (old)" if days > choice.max_age else ""))
+
+
+def chart_section(choice, chart, heading):
+    """A chart, its values as a table, and the configurations without a point."""
+    name = VIEW_NAMES[chart.view]
+    out = [f"<{heading}>{esc(name)}</{heading}>"]
+    if chart.points:
+        out.append(scroll(chart_title(choice, chart), pareto_svg(choice, chart)))
+        cost = "USD per million tokens" if chart.view == PRICE_VIEW else "USD per accepted task"
+        out.append(table(f"Values: {chart_title(choice, chart)}", (
+            "Model", "Level", "Quality" if chart.view == PRICE_VIEW else "Accepted, %", cost,
+            "State", "Used for"), [(
+                cell(choice.by_id[p.config[0]]["name"]), cell(p.config[1]),
+                cell(number(p.quality), "n"), cell(number(p.cost), "n"),
+                cell(STATES[p.state] + (", few results" if p.few else "")),
+                cell(", ".join(choice.titles[t] for t in p.routes))) for p in chart.points]))
+    else:
+        out.append(f"<p>No model has a value for every covered task type. "
+                   f"{esc(covered_text(choice, chart))}.</p>")
+        if chart.view == PRICE_VIEW:
+            out.append(f"<p>{esc(PRICE_NOTE)}</p>")
+    if chart.missing:
+        out.append("<details><summary>Not in this chart: missing data</summary><ul>")
+        out += [f'<li data-missing="{what}" data-model="{esc(c[0])}" data-level="{esc(c[1])}">'
+                f"{esc(label(choice, c))}: no {what}</li>" for what, c in chart.missing]
+        out.append("</ul></details>")
+    return out
+
+
+def matrix_table(choice):
+    """The matrix as an HTML table."""
+    models, rows = matrix_models(choice), []
+    for task in choice.weights():
+        roles = matrix_roles(choice, task)
+        row = [f'<th scope="row">{esc(choice.titles[task])}</th>']
+        if not roles:
+            row.append(f'<td colspan="{max(1, len(models))}">no recommendation</td>')
+        else:
+            for m in models:
+                found = roles.get(m["id"], [])
+                if not found:
+                    row.append("<td></td>")
+                    continue
+                parts = "<br>".join(
+                    f"{role}, {esc(level)}, {basis}" for role, level, basis in found)
+                row.append(f"<td>{parts}</td>")
+        rows.append(row)
+    head = ["Task type"] + [m["name"] + (" (own)" if is_own(choice, m) else "")
+                            for m in models]
+    return table("Which model does which task: role, reasoning level, basis", head, rows)
+
+
+def reason_table(choice):
+    rows = [(cell(choice.titles[t]), cell(choice.routes[t]["reason"]))
+            for t in choice.weights() if t in choice.routes]
+    return table("Why this model", ("Task type", "Reason"), rows)
+
+
+def data_tables(choice):
+    """Models, prices, scores, results, and exclusions with their sources."""
+    data, name = choice.data, lambda i: choice.by_id[i]["name"]
+    marks = {b["id"]: f"{b['name']} {b['version']}" for b in choice.benchmarks}
+    return [table("Models", ("Model", "Identifier", "Provider", "Status", "Weights",
+                             "Usable here", "Source", "Checked"), [(
+        cell(m["name"] + (" (own)" if is_own(choice, m) else "")), cell(m["id"]),
+        cell(m["provider"]), cell(m["status"] + (f", retires {m['retires']}"
+                                                 if "retires" in m else "")),
+        cell(m["weights"]), cell("yes" if choice.usable(m) else "no"),
+        source_cell(m["source"]), date_cell(choice, m["checked"])) for m in choice.models]),
+        table("Prices, USD per million tokens", (
+            "Model", "Input", "Output", "Basis", "Source", "Checked"), [(
+                cell(name(p["model"])), cell(number(p["input"]), "n"),
+                cell(number(p["output"]), "n"), cell(p["basis"]), source_cell(p["source"]),
+                date_cell(choice, p["checked"])) for p in data.get("price", [])]),
+        table("Benchmarks", ("Benchmark", "Task types", "Scale", "Source"), [(
+            cell(marks[b["id"]]), cell(", ".join(choice.titles[t] for t in b["tasks"])),
+            cell(f"{number(b['min'])} to {number(b['max'])}, {b['better']} is better"),
+            source_cell(b["source"])) for b in choice.benchmarks]),
+        table("Scores", ("Model", "Level", "Benchmark", "Value", "Source", "Checked"), [(
+            cell(name(s["model"])), cell(s["level"]), cell(marks[s["benchmark"]]),
+            cell(number(s["value"]), "n"), source_cell(s["source"]),
+            date_cell(choice, s["checked"])) for s in data.get("score", [])]),
+        table("Own results", ("Model", "Level", "Task type", "Started", "Accepted",
+                              "Cost, USD", "Source", "Date"), [(
+            cell(name(r["model"])), cell(r["level"]), cell(choice.titles[r["task"]]),
+            cell(r["started"], "n"), cell(r["accepted"], "n"), cell(number(r["cost"]), "n"),
+            source_cell(r["source"]), cell(r["date"])) for r in data.get("result", [])]),
+        table("Excluded", ("Selector", "Reason"), [(
+            cell(e["match"]), cell(e["reason"])) for e in data.get("exclude", [])])]
+
+
+def page_html(choice, charts):
+    tasks = list(dict.fromkeys(c.task for c in charts if c.task != OVERALL and c.points))
+    links = [("matrix", "Matrix"), (OVERALL, "All task types")]
+    links += [(t, choice.titles[t]) for t in tasks] + [("data", "Data and sources")]
+    out = ["<!doctype html>", CHARTS_MARK, '<html lang="en">', "<head>",
+           '<meta charset="utf-8">', '<meta http-equiv="Content-Security-Policy" '
+           'content="default-src \'none\'; style-src \'unsafe-inline\'">',
+           '<meta name="viewport" content="width=device-width, initial-scale=1">',
+           "<title>Which model does which task</title>",
+           f"<style>\n{PAGE_STYLE}{SVG_STYLE}</style>", "</head>", "<body>", "<main>",
+           "<h1>Which model does which task</h1>",
+           f"<p>Refreshed {esc(choice.data['refreshed'])}. Focus: "
+           f"{esc(choice.data['selection']['focus'])}. Drawn from <code>models.toml</code>.</p>",
+           '<nav aria-label="Sections"><ul>',
+           *(f'<li><a href="#{i}">{esc(t)}</a></li>' for i, t in links), "</ul></nav>",
+           '<h2 id="matrix">Matrix</h2>',
+           scroll("Which model does which task", matrix_svg(choice)), matrix_table(choice), reason_table(choice),
+           f'<h2 id="{OVERALL}">All task types</h2>']
+    overall = [c for c in charts if c.task == OVERALL]
+    if not overall:
+        out.append("<p>No task type has a benchmark score or an own result yet.</p>")
+    for chart in overall:
+        out += chart_section(choice, chart, "h3")
+    for task in tasks:
+        out.append(f'<h2 id="{task}">{esc(choice.titles[task])}</h2>')
+        for chart in charts:
+            if chart.task == task and chart.points:
+                out += chart_section(choice, chart, "h3")
+    out += ['<h2 id="data">Data and sources</h2>', *data_tables(choice),
+            "</main>", "</body>", "</html>"]
+    return "\n".join(o for o in out if o) + "\n"
+
+
+def empty_svg():
+    text = "No model has a value for every covered task type yet"
+    return "\n".join([svg_open(700, 80, text), '<rect class="bg" width="100%" height="100%"/>',
+                      svg_text(16, 44, text), "</svg>"])
+
+
+def draw_all(choice):
+    """{path in the repository: text} of the three files."""
+    charts = all_charts(choice)
+    first = next((c for c in charts if c.task == OVERALL and c.points), None)
+    return {PAGE: page_html(choice, charts),
+            f"{CHARTS_DIR}/pareto.svg": standalone(
+                pareto_svg(choice, first) if first else empty_svg(), CHARTS_MARK),
+            f"{CHARTS_DIR}/matrix.svg": standalone(matrix_svg(choice), CHARTS_MARK)}
+
+
+def drawn(repo, name):
+    """The present text of a generated file, or None."""
+    try:
+        return read(repo / name)
+    except (OSError, ValueError):
+        return None
+
+
+def charts_are_old(repo, choice):
+    """True when the page exists and a file differs from models.toml (STR-032)."""
+    return (repo / PAGE).is_file() and "refreshed" in choice.data and any(
+        drawn(repo, name) != text for name, text in draw_all(choice).items())
+
+
+# ---------- models/check: The checks of models.toml in a repository ----------
+
+def check_models(repo, bundle, problems, warnings, today=None, charts=True):
+    """Validate models.toml and warn when it is old (MRT-001 to MRT-015).
+    Return the choice when it has no error, else None."""
+    path = repo / MODEL_FILE
+    if not (path.exists() or path.is_symlink()) or not (bundle / MODEL_DATA).is_file() \
+            or lint_model_data(bundle):         # reported by the bundle lint
+        return None
+    found, warned = [], []
+    data = load_model_file(repo, bundle, found)
+    choice = None
+    if data is not None:
+        choice = Choice(data, load_toml(read(bundle / MODEL_DATA)))
+        declared = declared_agents(repo)
+        for table, value in data.items():       # in the order of the file (STR-018)
+            if table == "selection":
+                check_selection(choice, found)
+            elif isinstance(value, list):
+                check_records(choice, declared, table, found)
+        remind(choice, f"run {refresh_skill(bundle)}", today or datetime.date.today(), warned)
+        if charts and not found and charts_are_old(repo, choice):
+            warned.append("docs/models/ does not match models.toml; fix: run "
+                          "standards.py model-charts (MRT-014)")
+    problems += [f"{MODEL_FILE}: {printable(f)}" for f in found]
+    warnings += [f"{MODEL_FILE}: {printable(w)}" for w in warned]
+    return None if found else choice
+
+
+def declared_agents(repo):
+    """(model identifiers, services) of the [agents] table, or None when
+    standards.toml cannot be read; that is reported by the settings check."""
+    try:
+        agents = load_toml(read(repo / SETTINGS)).get("agents", {})
+        return list(agents.get("models", {}).values()), list(agents.get("ai_services", []))
+    except (OSError, ValueError, AttributeError, TypeError):
+        return None
+
+
+def unknown(at, what, value):
+    return f"{at}: unknown {what} {value}; fix: use a listed one (MRT-005)"
+
+
+def check_selection(choice, found):
+    selection = choice.data["selection"]
+    if selection["focus"] not in [f["id"] for f in choice.rules["focus"]]:
+        found.append(unknown("selection.focus", "focus", selection["focus"]))
+    found += [unknown(f"selection.weights.{t}", "task type", t)
+              for t in selection.get("weights", {}) if t not in choice.titles]
+
+
+def check_exclusion(choice, _declared, entry, found):
+    found += [f"model {m['id']}: excluded by {entry['match']}; fix: remove the "
+              "model with its data, or the exclusion (MRT-003)"
+              for m in choice.models if same_text(entry["match"]) in choice.names(m)]
+
+
+def check_access(_choice, declared, entry, found):
+    if declared and "service" in entry and entry["service"] not in declared[1]:
+        found.append(f"access {entry['name']}: service {entry['service']} is not in "
+                     f"agents.ai_services of {SETTINGS}; fix: declare it after the "
+                     "owner approved it, or remove the access (ABL-015)")
+
+
+def check_scale(_choice, _declared, entry, found):
+    if entry["min"] >= entry["max"]:
+        found.append(f"benchmark {entry['id']}: min is not below max; fix: correct "
+                     "the scale (MRT-005)")
+
+
+RECORD_KEYS = {"model": ("id",), "benchmark": ("id",), "price": ("model",),
+               "score": ("model", "level", "benchmark"), "route": ("task",)}
+
+
+def check_records(choice, declared, table, found):
+    """All findings about the entries of one table, entry by entry."""
+    own = {"exclude": check_exclusion, "access": check_access,
+           "benchmark": check_scale, "route": check_route}
+    seen = {}
+    for i, entry in enumerate(choice.data[table]):
+        at = f"{table}[{i}]"
+        check_references(choice, at, entry, found)
+        if table in ("score", "result"):
+            check_amounts(choice, at, entry, found)
+        if table in own:
+            own[table](choice, declared, entry, found)
+        if table in RECORD_KEYS:
+            key = tuple(entry[k] for k in RECORD_KEYS[table])
+            seen[key] = seen.get(key, 0) + 1
+            if seen[key] == 2:
+                found.append(f"{table}: {' '.join(key)} listed twice; fix: keep one "
+                             "entry (MRT-005)")
+
+
+def check_references(choice, at, entry, found):
+    for prefix in ("", "fallback-"):
+        model, level = entry.get(prefix + "model"), entry.get(prefix + "level")
+        if model is not None and model not in choice.by_id:
+            found.append(unknown(f"{at}.{prefix}model", "model", model))
+        elif None not in (model, level) and level not in choice.by_id[model]["levels"]:
+            found.append(f"{at}.{prefix}level: {model} has no level {level}; fix: use "
+                         f"one of {', '.join(choice.by_id[model]['levels'])} (MRT-005)")
+    if "task" in entry and entry["task"] not in choice.titles:
+        found.append(unknown(f"{at}.task", "task type", entry["task"]))
+    found += [unknown(f"{at}.tasks", "task type", t) for t in entry.get("tasks", [])
+              if t not in choice.titles]
+
+
+def check_amounts(choice, at, entry, found):
+    if "benchmark" in entry:
+        scale = next((b for b in choice.benchmarks if b["id"] == entry["benchmark"]), None)
+        if scale is None:
+            found.append(unknown(f"{at}.benchmark", "benchmark", entry["benchmark"]))
+        elif scale["min"] < scale["max"] and not (
+                scale["min"] <= entry["value"] <= scale["max"]):
+            found.append(f"{at}.value: {entry['value']} lies outside {scale['min']} to "
+                         f"{scale['max']}; fix: correct the value or the scale (MRT-005)")
+    elif entry["accepted"] > entry["started"]:
+        found.append(f"{at}.accepted: more tasks accepted than started; fix: correct "
+                     "the counts (MRT-005)")
+
+
+def check_route(choice, declared, route, found):
+    default = (route["model"], route["level"])
+    fallback = (route.get("fallback-model"), route.get("fallback-level"))
+    cause = ""
+    if (fallback[0] is None) != (fallback[1] is None):
+        cause = "only one fallback key"
+    elif fallback == default:
+        cause = "the fallback equals the default"
+    if cause:
+        found.append(f"route {route['task']}: {cause}; fix: name another model or level "
+                     "with both fallback keys, or neither (MRT-012)")
+    for config in (default, *([] if cause or fallback[0] is None else [fallback])):
+        if config in choice.configs:
+            check_routed(choice, declared, route, config, found)
+
+
+def check_routed(choice, declared, route, config, found):
+    """One model of a route: usable, declared, and with evidence (STR-010,
+    STR-011)."""
+    (name, level), at = config, f"route {route['task']}"
+    model = choice.by_id[name]
+    if model["status"] == "retired":
+        found.append(f"{at}: {name} is retired; fix: choose an active model (MRT-012)")
+    elif not choice.usable(model):
+        found.append(f"{at}: no access offers {name}; fix: add the access, or choose a "
+                     "usable model (MRT-004)")
+    if declared is not None and name not in declared[0]:
+        found.append(f"{at}: {name} is not in agents.models of {SETTINGS}; fix: declare "
+                     "it after the owner approved it, or choose a declared model "
+                     "(ABL-015)")
+    basis, task = route["basis"], route["task"]
+    if task not in choice.titles or any(b["min"] >= b["max"] for b in choice.benchmarks):
+        return      # reported above
+    lacks = {"own": own_results(choice, config, task)[0] < choice.rules["min_results"],
+             "benchmark": benchmark_quality(choice, config, task) is None,
+             "owner": False}
+    if lacks[basis]:
+        found.append(f"{at}: no {basis} evidence for {name} at level {level}; fix: add "
+                     "it, or choose another model or basis (MRT-012)")
+
+
+def remind(choice, skill, today, warned):
+    """Warnings that depend on the date, and own models without data."""
+    if "refreshed" not in choice.data:
+        warned.append(f"never refreshed; fix: {skill} (MRT-015)")
+    else:
+        days = (today - datetime.date.fromisoformat(choice.data["refreshed"])).days
+        if days < 0:
+            warned.append("refreshed lies in the future; fix: correct the date (MRT-015)")
+        elif days > choice.max_age:
+            warned.append(f"last refreshed {days} day(s) ago, limit {choice.max_age}; "
+                          f"fix: {skill} (MRT-015)")
+        known = {n for m in choice.models for n in choice.names(m)}
+        known |= {same_text(e["match"]) for e in choice.data.get("exclude", [])}
+        warned += [f"selection.add: no data for {a}; fix: {skill}, or correct the name "
+                   "(MRT-007)" for a in choice.data["selection"].get("add", [])
+                   if same_text(a) not in known]
+    for route in choice.data.get("route", []):
+        for name in dict.fromkeys((route["model"], route.get("fallback-model"))):
+            model = choice.by_id.get(name, {})
+            if "retires" in model and model["status"] != "retired":
+                warned.append(f"route {route['task']}: {name} retires on "
+                              f"{model['retires']}; fix: {skill} (MRT-015)")
+
+
+# ---------- models/command: The command model-charts ----------
+
+def cmd_model_charts(repo, bundle, check):
+    """Draw docs/models/ from models.toml; with check, only compare."""
+    path = repo / MODEL_FILE
+    if not (bundle / MODEL_DATA).is_file():
+        fail(f"{MODEL_DATA}: not in this bundle, so there are no charts of models")
+    if not (path.exists() or path.is_symlink()):
+        finding_exit([f"{MODEL_FILE}: not found; fix: create it with "
+                      f"{refresh_skill(bundle)}"])
+    if not report(lint_model_data(bundle)):
+        sys.exit(1)
+    problems, warnings = [], []
+    choice = check_models(repo, bundle, problems, warnings, charts=False)
+    if not report(problems, warnings):
+        sys.exit(1)
+    if "refreshed" not in choice.data:
+        finding_exit([f"{MODEL_FILE}: never refreshed, so there is nothing to draw; "
+                      f"fix: run {refresh_skill(bundle)}"])
+    files = draw_all(choice)
+    changed = [n for n, text in files.items() if drawn(repo, n) != text]
+    if check:
+        if changed:
+            finding_exit([f"{n}: does not match {MODEL_FILE}; fix: run standards.py "
+                          "model-charts" for n in changed])
+        return
+    unsafe = [n for n in files if unsafe_target(repo, repo / n)]
+    if unsafe:
+        finding_exit([symlink_finding(n) for n in unsafe])
+    foreign = [n for n in files if (repo / n).exists()
+               and CHARTS_MARK not in (drawn(repo, n) or "")[:1000]]
+    if foreign:
+        finding_exit([f"{n}: not generated by this command; fix: move the file away and "
+                      "rerun" for n in foreign])
+    try:
+        for name in changed:
+            (repo / name).parent.mkdir(parents=True, exist_ok=True)
+            write(repo / name, files[name])
+            print(f"write: {name}")
+    except OSError as e:
+        fail(f"{name}: cannot be written ({e.strerror}); fix: free the path and rerun")
 
 
 # ---------- repository/agents: Harness pointer files and the [agents] table ----------
@@ -1517,6 +2577,75 @@ def check_design(repo, problems, warnings):
     for n, literal in color_literals(text):
         warnings.append(f"{name}:{n}: color literal {literal}; fix: name the "
                         "brand role token instead (UID-011, UID-015)")
+
+
+# ---------- repository/flags: The feature flag registry flags.toml of a repository ----------
+
+FLAG_REGISTRY = "flags.toml"
+
+
+def check_flags(repo, bundle, problems, warnings, today=None):
+    """Validate the flag registry (ARC-039) and warn about overdue flags
+    (ARC-041). The code that reads the flags is not checked."""
+    path = repo / FLAG_REGISTRY
+    if not (path.exists() or path.is_symlink()):
+        return
+    found, warned = [], []
+    today = today or datetime.date.today()
+    names = {}
+    for flag in load_flags(repo, path, bundle, found):
+        names[flag["name"]] = names.get(flag["name"], 0) + 1
+        if names[flag["name"]] == 2:
+            found.append(f"{flag['name']}: listed twice; fix: keep one entry per "
+                         "flag (ARC-039)")
+        check_flag(flag, today, found, warned)
+    problems += [f"{FLAG_REGISTRY}: {f}" for f in found]
+    warnings += [f"{FLAG_REGISTRY}: {w}" for w in warned]
+
+
+def load_flags(repo, path, bundle, found):
+    """The entries of a registry that fits the schema, else an empty list."""
+    if not path.is_file():
+        found.append("not a regular file; fix: replace it with a file, or remove "
+                     "it (ARC-039)")
+        return []
+    if not inside(repo, path):
+        found.append("resolves outside the repository; fix: replace the symlink "
+                     "with a file (ARC-039)")
+        return []
+    try:
+        data = load_toml(read(path))
+    except ValueError as e:     # also text that is not UTF-8
+        found.append(f"not valid TOML ({e}); fix: correct the syntax (ARC-039)")
+        return []
+    schema = json.loads(read(bundle / SETTINGS_SCHEMA))
+    errors = []
+    validate(data, schema["$defs"]["flag_registry"], schema, [], errors)
+    found += [f"{a}: {c}; fix: {f} (ARC-039)" for a, c, f in errors]
+    return [] if errors else data.get("flag", [])
+
+
+def check_flag(flag, today, found, warned):
+    name, kind = flag["name"], flag["kind"]
+    if kind == "operational":
+        if "default" not in flag:
+            warned.append(f"{name}: operational flag without default; fix: state on "
+                          "or off, whichever is safe when no value can be read "
+                          "(ARC-079)")
+    else:
+        if "remove-by" not in flag:
+            found.append(f"{name}: {kind} flag without remove-by; fix: add the date "
+                         "by which the flag is removed (ARC-039)")
+        if flag.get("default") == "on":
+            found.append(f"{name}: {kind} flag with default on; fix: set default to "
+                         "off and switch the flag on deliberately (ARC-079)")
+    if "remove-by" in flag:
+        days = (today - datetime.date.fromisoformat(flag["remove-by"])).days
+        if days > 0:
+            warned.append(f"{name}: {days} day(s) overdue, remove-by "
+                          f"{flag['remove-by']}, owner {flag['owner']}; fix: remove "
+                          "the flag and the code path it disables, or set a new date "
+                          "in a reviewed change (ARC-041)")
 
 
 # ---------- repository/modules: The module map modules.toml of a repository with level advanced ----------
@@ -2099,6 +3228,8 @@ def check_repository(repo, bundle, exclude, m):
     check_agents_table(repo, warnings)
     check_design(repo, problems, warnings)
     check_modules(repo, bundle, problems)
+    check_flags(repo, bundle, problems, warnings)
+    check_models(repo, bundle, problems, warnings)
     check_todos(repo, list(exclude) + generated_paths(repo, m), warnings)
     return problems, warnings
 
@@ -2973,6 +4104,8 @@ def consumer_main(cmd, rest):
         apply(target, bundle, prefix, m, lock["version"], True, check=False)
         sys.exit(0 if all(lint_and_settings(target, bundle, m, prefix,
                                             settings=False)) else 1)
+    if cmd == "model-charts":
+        return cmd_model_charts(target, bundle, parse_charts(rest))
     if cmd == "check-specs":
         return cmd_check_specs(target, parse_base(rest))
     usage_error(f"unknown command or arguments: {' '.join([cmd, *rest]).strip()}")
@@ -3771,6 +4904,8 @@ def source_main(root, cmd, rest):
                            "--allow-unreleased" in opts)
     if cmd == "check-specs":
         return cmd_check_specs(root, parse_base(rest))
+    if cmd == "model-charts":
+        return cmd_model_charts(root, root / "standards", parse_charts(rest))
     if cmd == "sync":
         return cmd_sync(root, *parse_sync(rest))
     if cmd == "new-standard":
