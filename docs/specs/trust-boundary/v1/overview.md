@@ -1,6 +1,6 @@
 # Trust boundary: overview (version 1, draft)
 
-This file is not normative. The contract is `requirements.md`, `interfaces.json`, `journeys.md`, `schemas/` and `fixtures/`. This version is a **draft** for roadmap phase V1-21, "Harden the two-actor trust boundary". One independent review round found it not ready; this text answers it. It is not approved.
+This file is not normative. The contract is `requirements.md`, `interfaces.json`, `journeys.md`, `schemas/` and `fixtures/`. This version is a **draft** for roadmap phase V1-21, "Harden the two-actor trust boundary". Two independent review rounds are done; the second found it ready after fixes, and this text applies them. Nobody has checked the fixes independently yet. It is not approved.
 
 ## Goal
 
@@ -20,44 +20,64 @@ Read from the code; the review reproduced most of these in tests with a fake eng
 | Namespaces of other containers and restart policies in `runArgs` | TR-023 |
 | Files can change while the CLI reads them | TR-010, TR-018, TR-025 to TR-027 |
 | A changed definition can run without a question | TR-019 |
+| Variables in members that name files, services and caches are read literally by aibox and substituted by the CLI or Compose | TR-028, TR-023 |
 | `stderrTail` redaction, multi-line secrets, format characters | TR-051 to TR-053 |
 | The harness merge uses paths by name | TR-060 |
 | `SECURITY.md` describes v0 only; the reporting route it names was disabled on 2026-12-22; no v1 security page | TR-070 to TR-072 |
 
-TR-021 and TR-022 close ways to the host that need no approval today. They and the Feature gap should be fixed before any v1 release that offers `up`, whether or not this version is frozen by then.
+TR-021, TR-022 and TR-028 close ways to the host that need no approval today. They and the Feature gap should be fixed before any v1 release that offers `up`, whether or not this version is frozen by then.
 
-## Decisions of the integration owner after review round 1
+## Decisions of the integration owner
 
 Delegated decisions, not answers of the owner; the owner may veto them.
 
 | # | Decision |
 |---|---|
 | D1 | The context `local` is never a security boundary on a host; the boundary is where the process runs (TR-002). |
-| D2 | The operator policy gets no new member. Evidence retention stays out, so chapter 13 has to change. |
+| D2 | The operator policy gets no new member. Evidence retention stays out, so chapter 13 has to change. See open question Q8. |
 | D3 | A changed input digest is confirmed; the first run is not (TR-019). |
-| D4 | Running members are paused while the CLI reads the root; where that is not possible the operation is refused. Chapters 03, 09 and 18 keep their rules on `build` and `rebuild`. |
+| D4 | Running members that can write the project are paused for the whole delegated `build`. They are not paused for `up`: there aibox refuses while such a member runs (round 2, N6). Chapters 03, 09 and 18 keep their rules on `build` and `rebuild`. |
 | D5 | Capabilities that Features or images ask for are refused like those of `devcontainer.json`. |
 | D6 | New classifier rules go into a new version of `credential-transfer`. |
+| D7 | No new version of `settings-and-logging` or `operator-interface` (round 2). |
+| D8 | All findings of review round 2 are accepted with the proposed corrections. |
 
-**What the pause gives:** while the CLI reads the root, no process in a paused member runs, so it cannot change what is read. **What it does not give:** nothing about containers started after the check, host processes, other machines on a shared file system, or `attach`. **Cost:** the workspace is frozen for the whole build or start, which can take as long as the operation time limit.
+**What the pause gives:** while the CLI reads the root for a `build`, no process in a paused member runs, so it cannot change what is read. **What it does not give:** nothing about containers started after the check, host processes, other machines on a shared file system, or `attach`. **Cost:** a running agent is frozen for the whole build, which can take as long as the operation time limit, and its requests in flight can time out.
+
+**Why `up` has no pause:** `up` makes a delegated call only where the primary is not running, so only a Compose sidecar could be paused. The refusal is simpler and does not depend on how Compose treats a paused sidecar.
 
 **Limit of D3:** records are kept 30 days, so after a removal and that time a run counts as first.
 
-## Open question for the owner
+## Additions of this revision beyond the review text
+
+For the integration owner to check.
+
+| Addition | Reason |
+|---|---|
+| TR-013 refuses where a resolved Feature is not the one the lockfile records | `read-configuration` of the pinned CLI resolves Features without the lockfile (fact F-7), so without this rule the check could read another release than `up` installs. **Cost:** a moving reference with a newer release blocks `up` and `rebuild` until the lockfile is updated. The alternative is to accept the difference as residual risk, with only TR-014 after the start. |
+| `status` takes the IDs of paused containers from the records where it refuses the definition | A refused definition is refused from files alone, with no child call (LC-070, LC-334), so `status` cannot list members then. |
+| A `runArgs` flag that holds `${` anywhere before `=` is `privileged`, not only one that starts with it | A variable inside a flag name has the same effect. |
+| TR-028 also covers Compose `build.secrets` and `build.ssh` | They name files of the host. |
+| A Compose `restart` policy is named as residual risk, not classified | Common in ordinary Compose files; `claims.notClaimed` already excludes engine restarts. |
+
+## Open questions for the owner
 
 **Q3. Host hooks: build the protected snapshot in v1?** The roadmap gives this phase the snapshot; option B narrows that text, so only the owner can decide it. The text currently applies B.
 
-A. Build it: hooks accepted only in one directory, copied to a read-only operator-owned snapshot, approved by digest, and run by giving `up` a configuration copy (`--override-config`; fact F-4 says `up` supports it, `build` does not and runs no hook). It cannot meet the chapter 18 rule that a hook loading code from a writable workspace is refused: aibox cannot see what a program loads. It would add a policy member, a flag, a state directory and journeys.
+| | A. Build it | B. Keep refusing host hooks in all of v1 (TR-030) |
+|---|---|---|
+| What | Hooks are accepted only in one directory, copied to a read-only operator-owned snapshot, approved by digest, and run by giving `up` a configuration copy (`--override-config`; fact F-4: `up` supports it, `build` does not and runs no hook). | Nothing is added. |
+| Benefit | Projects that need `initializeCommand` can be used through aibox, with the hook code reviewed and fixed by digest. | No new way to run repository code on the host. |
+| Cost | A policy member, a flag, a state directory and journeys; the largest new host execution path of this phase. | A project with `initializeCommand` cannot be built or started through aibox v1. Its user removes the hook or runs the native tool, where none of aibox's checks apply. The roadmap promise is dropped or moved. |
+| Limit | It can meet the chapter 18 rule only in part: aibox can fix the hook's own files, but cannot detect that a hook loads other code from the workspace. Chapter 18 would need a weaker rule. | None for chapter 18. |
 
-B. Keep refusing host hooks in all of v1 (TR-030). No new host execution path.
-
-*Recommendation: B.* No need for host hooks is recorded, it is the largest new way to run repository code on the host, and chapter 18 cannot be met under A.
+*Recommendation: B.* A need for host hooks: none was found in this repository; users were not asked.
 
 Roadmap wording that B would need for the V1-21 `summary` (not applied; `roadmap.yaml` is unchanged):
 
-> Prove in-container denial of host authority, untrusted project-input review, exact deletion scope, secret redaction, race safety and security-reporting paths. Host-executed hooks stay refused: the operator-controlled read-only snapshot (environment-lifecycle@v2 D31 follow-up) is not delivered in v1. The operator policy is not extended in this phase.
+> Prove in-container denial of host authority, untrusted project-input review, exact deletion scope, secret redaction, race safety and security-reporting paths. Host-executed hooks stay refused: the operator-controlled read-only snapshot (environment-lifecycle@v2 D31 follow-up) is not delivered in v1.
 
-The last sentence records D2, which narrows the same summary.
+**Q8. Operator policy: extend it in this phase?** The roadmap summary of V1-21 also promises the operator policy expansion that V1-09 deferred. This does not follow from Q3. The text adds no policy member (D2). Yes means: name the members (chapter 13 lists, among others, evidence retention) and add them in a further version. No means: the summary drops the promise, with the sentence "The operator policy is not extended in this phase." *Recommendation: no*, because no requirement of this phase needs a new member.
 
 ## Action of the owner
 
@@ -65,55 +85,73 @@ Enable GitHub private vulnerability reporting for the repository (asked on 2026-
 
 ## Frozen contracts and product chapters that change
 
-Nothing frozen is drafted here. The behaviour to copy into each new version is in `interfaces.json` and the requirements named.
+Nothing frozen is drafted here. Two new versions are needed: **`credential-transfer@v3`** and **`environment-lifecycle@v3`**. Each is a full copy of its `v2` with a `CHANGES.md`, `basis = ["architecture@v1"]` and, for the roadmap, `V1-21` added. `credential-transfer@v3` comes first, because LC-073 names it. Names in `code` below refer to `interfaces.json` of this specification.
 
-### `environment-lifecycle@v3` (needed; cannot be avoided, LC-011 and LC-031 forbid the new calls)
+### `credential-transfer@v3`
 
-| Statement | Exact change | From |
+| Statement of `v2` | Exact change | From |
 |---|---|---|
-| LC-011, `delegation.devcontainer.argv` | `up` and `exec` carry `--mount-workspace-git-root false` at the position of `delegation.argv`. | TR-021 |
-| LC-031, `delegation.runtime.argv` | Allow `pause <ID>`, `unpause <ID>` (full IDs) and listing running containers; remove `pause` from the forbidden list. | TR-018, TR-026 |
-| `inspectMembers` | Add `delegation.inspectMembersAdded`. | TR-012 to TR-018 |
+| `inspection.scope.members` | Add `build.cacheFrom` (a string, or each element of an array). | TR-022 |
+| `credentialDelivery.otherMembers.buildOptions` | Value-taking flags are `--secret`, `--ssh`, `--build-arg`, `--progress`. `--secret`, `--ssh` and `--build-arg` keep their entries. `--progress`, `--pull`, `--no-cache` give none. Every other element or flag gives one entry: kind `privileged`, class `sensitive`, `sourceForm` `none`, `access` `not_applicable`, `input` the element, `target` as `buildOptions.rule` says. | TR-022 |
+| `credentialDelivery.otherMembers`, new `cacheFrom` | A value or array element that is not an image reference (`buildOptions.cacheFrom`) gives the same entry with `target` `cacheFrom`, `input` `/build/cacheFrom` or `/build/cacheFrom/<i>`. | TR-022 |
+| `credentialDelivery.wrongTypes` | A non-string element of `build.options` or of a `cacheFrom` array gives that entry (in `v2`: none). A `cacheFrom` that is neither a string nor an array gives none. | TR-022 |
+| `credentialDelivery.runArgs.hostNamespace` | `host_namespace` where the value is exactly `host`, starts with `container:` or holds `${`. | TR-023 |
+| `credentialDelivery.runArgs`, new rule, before the others | An element where a flag is expected whose text before the first `=` holds `${` is `privileged`, target `runArgs` (in `v2`: `unrecognized`). | TR-023 |
+| `credentialDelivery.runArgs.ignored` | `--restart` leaves the ignored flags and stays value-taking: the value `no` gives no entry, every other value `unrecognized`, target `--restart`. | TR-023 |
+| `fixtures/classification` (`devcontainer.json`, `expected.json`, `wrong-types.json`) | One case and one twin for each row above. | |
+
+No change: kinds, result schema apart from `$id` and title, `mountRules`, recipes and examples.
+
+### `environment-lifecycle@v3`
+
+The call order is `sequences` of `interfaces.json`; it becomes `approval.order` and `record.sequences`.
+
+| Statement of `v2` | Exact change | From |
+|---|---|---|
+| LC-010 | `read-configuration` is a further delegated command, for the check of TR-013 only. | TR-013 |
+| LC-011, `delegation.devcontainer.argv`, `neverPassed` | `up` and `exec` carry `--mount-workspace-git-root false` at the position of `delegation.argv`. Add the vector `readConfiguration`. It alone holds `--id-label` and `--include-merged-configuration`, which stay never passed in every other vector. | TR-021, TR-013 |
+| LC-014, `delegation.devcontainer.output` | Add `delegation.readConfigurationOutput`. | TR-013 |
+| LC-015 | A failed `read-configuration` is `failed`, `child_failed`. | TR-013 |
+| LC-016 | `--frozen-lockfile` goes to `build` and `up` only; `metadata.lockfileRule` is added. | TR-013 |
+| LC-330, LC-352 | For Compose, `read-configuration` gets `--docker-compose-path` too. | TR-013 |
+| LC-031, `delegation.runtime` | Add `delegation.runtimeArgvAdded`: `pause` and `unpause` to `argv` and `native`, the running list to `argv` and `readOnly`. Remove `pause` and `unpause` from `forbidden`. | TR-018, TR-026 |
+| `delegation.runtime.inspectMembers` | Add `delegation.inspectMembersAdded`. | TR-012 to TR-018, TR-026 |
+| LC-049, `identity.states` | A paused container stays `unknown`. `build` runs with a paused member; `status` shows `pausedHint`; the other refusals are unchanged. | TR-018, TR-025 |
 | LC-070, `inputSet` | Add local Feature directories including relative `dependsOn`; classification and digest from one read; per-file digests. | TR-010, TR-011, TR-019 |
-| LC-072 | Apply to native and metadata bind sources, the Dockerfile and every build context: no link below the root, absent is refused. | TR-015, TR-016 |
-| LC-076, `inputSet.approvalKinds`, `compose.classification` (LC-335) | `not_inspected` no longer stands alone for Features; local and image metadata rules; `protectedPaths`; `cache_from` as image reference; context links; the bind below a root that another service can write is sensitive. | TR-012, TR-013, TR-017, TR-022, TR-024 |
-| LC-082, `approval.order`, `approval.summary` | Confirmation when the digest changed; `changedFiles`; visible escapes; re-check after pause. | TR-019, TR-027, TR-052 |
-| LC-104 | Save `pausedContainers` before `pause`. | TR-025 |
-| LC-120, LC-164 | Reconciliation may, and must, unpause a container a stale record lists; this is the one change it makes to a resource. | TR-025 |
-| LC-132 | A `build` and the metadata check before an `up` that creates; the container check after it. | TR-013, TR-014 |
-| LC-142, LC-143 | Pause for the preflight, metadata check before removal, unpause before stop; a later refusal is `partial` `postcondition_failed`. | TR-013, TR-018 |
-| LC-203 | Order of redaction for `stderrTail`. | TR-053 |
-| `schemas/operation-record.schema.json` | Optional `inputFiles`, `delegatedCall`, `pausedContainers`. An older binary does not know them. | TR-019, TR-025 |
-| Fake scenarios, journeys | Argument vectors with TR-021; the added calls in J-LC-03, J-LC-05, J-LC-21, J-LC-28 and the Compose journeys; scenarios for the engine states of `fixtures/attacks.json`. | |
+| LC-072 | Also for native and metadata bind sources, the Dockerfile, every build context and `buildSources`: no link below the root; absent is refused. | TR-015, TR-016 |
+| LC-073 | Name `credential-transfer@v3`. | D6 |
+| LC-076, `inputSet.approvalKinds`, `compose.classification`, LC-335 | `not_inspected` no longer stands alone for local Features; merged metadata as `metadata`; `protectedPaths` and `protectedPathRule`; `buildSources`; `cache_from` as image reference; the bind below a root that another service can write is `sensitive`. | TR-012, TR-013, TR-017, TR-022, TR-024 |
+| LC-334, `compose.uninspectable` | Add TR-028 (a), which applies to every definition, and (b) with `variables`. | TR-028 |
+| LC-082, `approval.cli`, `approval.summary` | Confirmation when the digest changed; `changedFiles`; visible escapes; in `rebuild` the sentence that the workspace is frozen. | TR-018, TR-019, TR-052 |
+| `approval.order`, `record.sequences` | As `sequences`; `record.steps` gets no new value. A `start_environment` can now hold `stop` effects. | TR-013, TR-014, TR-018, TR-027 |
+| LC-103 | A record in state `refused` also for TR-013, TR-016, TR-018, TR-026 and TR-027; a `child_failed` of `read-configuration` goes `authorized` to `failed`. | TR-040 |
+| LC-104 | Save `pausedContainers` before `pause` and `delegatedCall` before `build` or `up`. | TR-019, TR-025 |
+| LC-120, LC-164, `record.reconcile` | Reconciliation may, and must, unpause a container that a non-terminal record lists; this is the one change it makes to a resource. The state of that container is not compared with the reading before the lock. A record whose unpause failed stays `executing`. | TR-025 |
+| LC-131 | `build` may pause and unpause members and therefore discovers them. | TR-018 |
+| LC-132 | `read-configuration` before an `up` that creates; the container check after `up`, with `stop` where it fails. | TR-013, TR-014, TR-024 |
+| LC-134, LC-135 | The mount check comes before the start of a stopped container; `rebuild_required` only where it passes. | TR-016 |
+| LC-142 | The order of `sequences.rebuild`. | TR-013, TR-018, TR-027 |
+| LC-143 | A refusal or difference after a stop or removal is `partial`, `postcondition_failed`. | TR-027 |
+| LC-145 | `status` shows `pausedHint`. | TR-025 |
+| LC-183, `timeouts.inspectionLimit` | Each unpause and its inspection run in a fresh context of 10 seconds, also after cancellation or time limit. | TR-025 |
+| LC-203, `logging.events` | `fields.subcommand` adds `logging.childSubcommandsAdded`; order of redaction for `stderrTail`; `textRules.events` for events and human output. | TR-052, TR-053 |
+| LC-340 | `up` is refused while a member that can write the project runs; mount check before a start. | TR-016, TR-018 |
+| LC-343 | As `sequences.rebuild`: members are stopped, the inputs checked again, then removed. | TR-027 |
+| `schemas/operation-record.schema.json`, `baseline.relation` | Optional `inputFiles`, `delegatedCall`, `pausedContainers`. State that this supersedes OPC-042 of `operation-core@v1` for these members; no new `operation-core` version. An older aibox refuses such a record (OPC-056), so a downgrade needs an empty record directory. | TR-019, TR-025 |
+| `fakes`, `schemas/fake-scenario.schema.json`, fixtures, journeys | The fake CLI answers `read-configuration`; the fake runtime answers `pause`, `unpause`, the running list and the added members; scenarios for the engine states of `fixtures/attacks.json`; new argument vectors and calls in J-LC-03, J-LC-05, J-LC-21, J-LC-28 and the Compose journeys. | |
 
-No change: LC-074, LC-075, D31, `errors`, the operator policy schema, the operation-result schema (failures reuse its codes; `pause` is not a result effect).
+No change: LC-074, LC-075, `errors`, the operator policy schema, the operation-result schema apart from `$id` (failures reuse its codes; `pause` is not a result effect).
 
-### `credential-transfer@v3` (decision D6; could be avoided)
+### Not versioned
 
-In `inspection.credentialDelivery`, with no new kind and no schema change:
+| Specification | Why no new version |
+|---|---|
+| `settings-and-logging@v1` | TR-051 only redacts more than RED-001 asks; the order for `stderrTail` and the event text are stated here and in LC-203. |
+| `operator-interface@v5` | `textRules.readLogs` only redacts more and keeps the entry format. OI-035 stays met; the text "until V1-21" changes in `internal/mcpserver/server.go` and in the `authority` guide. |
+| `harness-state@v2` | TR-060 adds to HS-048. |
+| `doctor@v3`, `architecture@v1` | Not touched; `doctor` uses only the `mounts` rules of the classifier. |
 
-1. `otherMembers.buildOptions`: every element or flag outside `buildOptions.allowed` gives one entry of kind `privileged`, sensitive, target the flag as written.
-2. `otherMembers`: `build.cacheFrom` (string or array) that is not an image reference gives one `privileged` entry, target `cacheFrom`.
-3. `runArgs`: a namespace flag with a value starting `container:` gives `host_namespace`.
-4. `runArgs`: `--restart` leaves the ignored set; a value other than `no` gives `unrecognized`, target `--restart`.
-5. `fixtures/classification`: cases for 1 to 4 with their twins.
-
-Using `privileged` means these are refused without approval (LC-074). Avoidable by writing the four rules as a gate in `environment-lifecycle@v3`; then `inspect --effective-config` would not show them.
-
-### `operator-interface@v6` (small; needed only for format characters)
-
-1. `readLogs.entry.controlCharacters` and `order`: also C1 replaced by a space and category Cf removed before the second redaction; adjust the goldens that hold such characters (TR-052).
-2. OI-035 wording: "not a security boundary on a host" in place of "until V1-21". Not a contradiction, so alone it would not need a version.
-
-Avoidable if `read_logs` is left out of TR-052; a secret split by a format character in a container log line would then pass.
-
-### `settings-and-logging` next version (not needed; recommended: none)
-
-TR-051 only redacts more than RED-001 asks, and TR-053 and the log event text rule are stated by this version and LC-203. Should a version be wanted: in `redaction.knownSecrets` add each line of at least 8 bytes of a value with line breaks; under `redaction` add the order of TR-053 and the rule `textRules` for child text.
-
-### Unchanged
-
-`harness-state@v2` (TR-060 adds to HS-048), `doctor@v3`, `architecture@v1`. Whether the text change of the `authority` guide needs a new `guidance` version was not established.
+Whether the text change of the `authority` guide needs a new `guidance` version was not established.
 
 ### Product chapters (owner approval)
 
@@ -132,9 +170,10 @@ Not here: platforms beyond `linux/amd64` with Docker (V1-22); supply-chain signi
 
 ## Still to do before freeze
 
+- The integration owner checks the corrections of review round 2.
 - The fake engine scenarios behind the `engine` values of `fixtures/attacks.json` are not written.
-- F-6 (Compose `up` with a paused sidecar) and the Compose side of F-1 are not verified.
-- A second review round.
+- Nothing was run on a real engine or against a real registry (fact F-9 and the Compose side of F-1).
+- One release note: `docs.releaseNote` of `interfaces.json`.
 
 ## Sources
 

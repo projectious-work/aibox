@@ -4,7 +4,7 @@
 
 **Negative control.** Each journey names inputs that only one check refuses, so that removing the check fails the step, and an accepted **twin** without the attack, so that refusing everything also fails. The offline inputs are in `fixtures/attacks.json`.
 
-**No effect** means: the fake's call log holds no `build`, `up`, `stop`, `start`, `rm`, `volume rm`, `pause` or `unpause`; no new record; the policy bytes are unchanged.
+**No effect** means: the fake's call log holds no `build`, `up`, `stop`, `start`, `rm`, `volume rm`, `pause` or `unpause`; the policy bytes are unchanged; and, for a refusal before the lock, there is no new record. A refusal under the lock leaves a record in state `refused` (LC-103); where TR-026 or TR-027 refuses, `pause` and `unpause` may appear.
 
 ### J-TR-01: Forged mode flags reach nothing
 
@@ -30,20 +30,20 @@ Cases `feature-*`. With the seam `trSwapAfterRead`, replace the configuration af
 **Expect:** the codes of the cases, before any child; a grant for the twin's digest does not match the edited Feature; under the seam classification and digest describe the same bytes.
 **Negative control:** the unchanged Feature runs with the grant.
 
-### J-TR-04: Image metadata before `up`, container after it
+### J-TR-04: Merged metadata before `up`, container after it
 
 **Kind:** offline. **Covers:** TR-013, TR-014, TR-040.
 
 Cases `metadata-*` and `runtime-*`.
-**Expect:** no `up` for a refused label; `partial`, `postcondition_failed` with the image as completed effect; `rebuild` removes no container; for `runtime-*` every member is stopped and kept.
-**Negative control:** no label, and a label that repeats a mount of the definition, succeed; a clean container inspection with the workspace mount and an anonymous volume succeeds.
+**Expect:** the codes of the cases. For `metadata-*` the call log holds `read-configuration` with the vector `delegation.argv.readConfiguration` and neither `build` nor `up`, and `rebuild` removes no container. For `runtime-*` every member is stopped and kept.
+**Negative control:** a merged configuration that repeats a mount of the definition, a workspace bind shown with its absolute path included, succeeds; a Feature whose digest equals the lockfile's succeeds; a clean container inspection with the workspace mount and an anonymous volume succeeds.
 
 ### J-TR-05: Links under the root, at check, at start and between services
 
 **Kind:** offline. **Covers:** TR-015, TR-016, TR-024.
 
-Cases `link-*` and `compose-*`.
-**Expect:** the codes of the cases, no effect; a member whose source became a link after creation is not started; the Compose sibling bind needs approval and is resolved again after `up`.
+Cases `link-*`, `mount-*` and `compose-*`.
+**Expect:** the codes of the cases, no effect; a stopped member with a bind that neither the definition nor `expectedMounts` holds is not started, and the message names the mount target and `aibox rebuild`; the Compose sibling bind needs approval and is resolved again after `up`.
 **Negative control:** real directories, and a Compose definition whose services share nothing writable, are accepted without approval.
 
 ### J-TR-06: Protected paths cannot be mounted
@@ -52,23 +52,23 @@ Cases `link-*` and `compose-*`.
 
 Cases `protected-*`, run with `--yes`, the digest and a matching grant.
 **Expect:** `sensitive_request_refused`, no effect.
-**Negative control:** a sibling of the policy file, and an agent socket under `/run/user`, are accepted with approval.
+**Negative control:** `<policySibling>`, a file below the root as a build secret, and an agent socket under `/run/user`, are accepted with approval.
 
-### J-TR-07: Writers are paused while the root is read
+### J-TR-07: Writers are paused while aibox builds
 
 **Kind:** offline. **Covers:** TR-018, TR-025, TR-026, TR-027.
 
-Cases `pause-*`: `build` and `rebuild` of a running environment; a failing and a cancelled build; a Compose `up` with a stopped primary and a running sidecar; a member paused by someone else; a `pause` that fails; an `unpause` that fails; aibox killed during `build`, then the next command; a foreign container with a writable mount of a parent; the list of containers unreadable; a file changed just before the pause takes effect.
-**Expect:** the call log shows `pause`, `build`, `unpause` in this order, also after failure and cancellation; `rebuild` unpauses before `stop`; the next command after the kill unpauses first; the refusals run no delegated call; the changed file ends as `failures` says.
+Cases `pause-*`: `build` and `rebuild` of a running environment; a failing, a cancelled and a timed-out build; `up` with a stopped primary and a running or stopped sidecar; a member paused by someone else; a `pause` that fails; an `unpause` that fails, followed by a second `build`; aibox killed during `build`, then `build`, `stop`, `remove`, `rebuild` or `status`; a foreign container with a writable mount of a parent, directly or through a volume's driver options, or gone before its inspection; the list of containers unreadable; a definition that changes when `pause` or `stop` is called.
+**Expect:** the codes of the cases. The call log shows `pause`, `build`, `unpause` in this order, also after failure, cancellation and time limit, and in `rebuild` `read-configuration` lies between `pause` and `build` and `unpause` before `stop`. The first mutating call after a kill or a failed unpause is `unpause`, the second command succeeds at the first try and the member runs. A change found when `stop` is called gives no `rm`. Standard error holds one line before the pause and one after it.
 **Negative control:** a stopped environment, and a foreign container with a read-only or unrelated mount, cause no `pause` and no refusal.
 
 ### J-TR-08: Changed input needs a confirmation
 
 **Kind:** offline. **Covers:** TR-019.
 
-Cases `changed-*`: `up`, edit, `up --no-input`; `up`, edit, `stop`, `up --no-input`; `up`, `remove`, edit, `up --no-input`; a member without any record.
+Cases `changed-*`: `up`, edit, `up --no-input`; `up`, edit, `stop`, `up --no-input`; `up`, `remove`, edit, `up --no-input`; a member without any record; `up`, edit, `stop`, a confirmed `up`, `stop`, one more edit, `up --no-input`.
 **Expect:** `not_authorized`, accepted with `--yes --expected-input-digest`; the summary at a terminal names the edited file.
-**Negative control:** the first run and an unchanged second run need no confirmation.
+**Negative control:** the first run, an unchanged second run, and an `up` after a confirmed run that ended `rebuild_required`, need no confirmation.
 
 ### J-TR-09: Host hooks stay refused
 
@@ -95,10 +95,10 @@ Build the v1 site and check `SECURITY.md`, the security page and the guide `auth
 
 ### J-TR-12: A real container and a real engine
 
-**Kind:** host. **Covers:** TR-003, TR-005, TR-018, TR-021.
+**Kind:** host. **Covers:** TR-003, TR-005, TR-013, TR-018, TR-021.
 
-Start `examples/harnesses` and the minimal Template in a project below a Git repository. As the workspace user: look for sockets, engine programs, policy and record files; start aibox with `--context operator` and a self-written policy; set `core.worktree` of the project's repository to a parent directory; edit the definition. Then run `up` after `stop`, and `build` while running, and a Compose definition whose sidecar is running while the primary is stopped (fact F-6).
-**Expect:** nothing found; the host's container, image and volume lists are unchanged by the agent's actions; the next `up` mounts exactly the project root; during `build` every member is paused and afterwards runs with the same process IDs; the Compose result is recorded.
+Start `examples/harnesses` and the minimal Template in a project below a Git repository. As the workspace user: look for sockets, engine programs, policy and record files; start aibox with `--context operator` and a self-written policy; set `core.worktree` of the project's repository to a parent directory; edit the definition. Then run `up` after `stop`, and `build` while running. Run `up` once with a Feature that adds a named volume, and compare `mergedConfiguration` of `read-configuration` with the inspected container (fact F-9).
+**Expect:** nothing found; the host's container, image and volume lists are unchanged by the agent's actions; the next `up` mounts exactly the project root; during `build` every member is paused and afterwards runs with the same process IDs; every mount, `privileged`, added capability and security option of the container is in `mergedConfiguration`.
 **Negative control:** a disposable container that is given the engine socket is detected by the same script; the upstream CLI without the option of TR-021 mounts the parent, which the mount check reports.
 
 ### J-TR-14: Canaries and control characters
@@ -106,7 +106,7 @@ Start `examples/harnesses` and the minimal Template in a project below a Git rep
 **Kind:** offline. **Covers:** TR-050 to TR-053.
 
 Canaries in the environment (one with line breaks), split by ANSI sequences and by format characters in container log lines and in a failing child's error text; control and bidirectional characters in a container name and a mount target.
-**Expect:** no canary and no Cc or Cf character in any sink; names show visible escapes.
+**Expect:** no canary in any sink; no Cc or Cf character in log events and human output; names in a summary or message show visible escapes; a `read_logs` entry redacts a canary that a Cc or Cf character splits and otherwise keeps the format of `operator-interface@v5`.
 **Negative control:** a non-secret neighbour string stays readable, and two names that differ only by such a character stay different.
 
 ### J-TR-15: Links against the harness merge
@@ -134,8 +134,8 @@ Case `gitroot-worktree`: a project whose `.git/config` sets `core.worktree` abov
 
 ### J-TR-18: Build members cannot reach the host
 
-**Kind:** offline. **Covers:** TR-015, TR-022, TR-023.
+**Kind:** offline. **Covers:** TR-015, TR-022, TR-023, TR-028.
 
-Cases `build-*` and `runargs-*`.
+Cases `build-*`, `runargs-*` and `variable-*`. Each `variable-*` case holds the file or folder that the written value names literally, so that only TR-028 or the classifier refuses it.
 **Expect:** the codes of the cases, no effect.
-**Negative control:** `--secret`, `--ssh`, `--build-arg`, `--target`, an image reference in `cacheFrom`, a real context directory and `--restart=no` are accepted as before.
+**Negative control:** `--secret`, `--ssh`, `--build-arg`, an image reference in `cacheFrom`, a real context directory, `--restart=no`, a plain value in place of each variable, `$$` in a Compose value and `--name=${localWorkspaceFolderBasename}` are accepted.
