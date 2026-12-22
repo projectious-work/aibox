@@ -1,8 +1,10 @@
 package migrate
 
 import (
+	"context"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 
 	"github.com/projectious-work/aibox/internal/contract"
@@ -84,6 +86,53 @@ func TestARecordOfAnotherPlanStays(t *testing.T) {
 	}
 	if rec, _ = store.Read("req-1"); rec.State != "executing" {
 		t.Errorf("the record of the other project is %s", rec.State)
+	}
+}
+
+// Verification F6: a request that names no plan, or not this one, closes no record; only a validated one does.
+func TestARequestThatIsNotOfThePlanClosesNoRecord(t *testing.T) {
+	e := newEnv(t, "c02-full")
+	store, err := openStore(t, e.dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer store.Close()
+	// the first crash point at which the record says executing and an output is activated
+	killed := e.service(e.state)
+	killed.Store = store
+	killed.Seams.HasFaults, killed.Seams.Faults = true, Faults{CrashAfter: 30, IOErrorAt: -1}
+	if !crashed(func() { e.apply(killed, e.digest) }) {
+		t.Fatal("no crash")
+	}
+	if rec, err := store.Read("req-1"); err != nil || rec.State != "executing" {
+		t.Fatalf("%v %+v", err, rec)
+	}
+	svc := e.service(e.state)
+	svc.Store = store
+	other := "sha256:" + strings.Repeat("0", 64)
+	for name, call := range map[string]func() contract.Result{
+		"rollback, unknown plan": func() contract.Result {
+			return svc.Rollback(context.Background(), RollbackRequest{Meta: e.req(), ProjectRoot: e.root, PlanID: "mg-nonexistent", ExpectedInputDigest: e.digest, Confirmed: true})
+		},
+		"rollback, other digest": func() contract.Result {
+			return svc.Rollback(context.Background(), RollbackRequest{Meta: e.req(), ProjectRoot: e.root, PlanID: e.planID, ExpectedInputDigest: other, Confirmed: true})
+		},
+		"apply, unknown plan": func() contract.Result {
+			return svc.Apply(context.Background(), ApplyRequest{Meta: e.req(), ProjectRoot: e.root, PlanID: "mg-nonexistent", ExpectedInputDigest: e.digest, Confirmed: true})
+		},
+	} {
+		if r := call(); r.Error == nil {
+			t.Fatalf("%s: %s", name, r.Outcome)
+		}
+		if rec, _ := store.Read("req-1"); rec.State != "executing" {
+			t.Errorf("%s closed the record: %s", name, rec.State)
+		}
+	}
+	if r := e.rollback(svc); r.Outcome != contract.Succeeded {
+		t.Fatalf("rollback: %s %+v", r.Outcome, r.Error)
+	}
+	if rec, _ := store.Read("req-1"); rec.State == "executing" {
+		t.Error("the record of the plan stays open")
 	}
 }
 

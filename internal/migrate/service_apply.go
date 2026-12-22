@@ -479,9 +479,6 @@ func (s *Service) Apply(ctx context.Context, req ApplyRequest) contract.Result {
 		return *refusal
 	}
 	defer release()
-	if denied == nil {
-		s.closeStale(root, req.PlanID, req.ExpectedInputDigest)
-	}
 	rec := s.openRecord(req.Meta, op, root, req.ExpectedInputDigest, req.PlanID, grantID, denied != nil)
 	rec.step("authorized", "authorized")
 	rec.step("authorized", "locked")
@@ -542,6 +539,7 @@ func (s *Service) applyLocked(ctx context.Context, req ApplyRequest, root string
 		if r := gate(); r != nil {
 			return *r, nil, nil
 		}
+		s.closeStale(root, pid, req.ExpectedInputDigest) // only a request that names this plan closes its records
 		probe := newRun(proj, s.StateRoot, manifest, nil, nil, NoFaults, nil, nil)
 		if js == jCommitted {
 			var changed []Finding
@@ -566,6 +564,7 @@ func (s *Service) applyLocked(ctx context.Context, req ApplyRequest, root string
 		if r := gate(); r != nil {
 			return *r, nil, nil
 		}
+		s.closeStale(root, pid, req.ExpectedInputDigest)
 		if n := planBlockers(pl.Doc); n > 0 {
 			code, cat, next := "migration_conflict", "incompatible", "edit_configuration"
 			if hasCode(pl.Findings, "migration_in_progress") {
@@ -646,9 +645,6 @@ func (s *Service) Rollback(ctx context.Context, req RollbackRequest) contract.Re
 		return *refusal
 	}
 	defer release()
-	if denied == nil {
-		s.closeStale(root, req.PlanID, req.ExpectedInputDigest)
-	}
 	rec := s.openRecord(req.Meta, op, root, req.ExpectedInputDigest, req.PlanID, grantID, denied != nil)
 	rec.step("authorized", "authorized")
 	rec.step("authorized", "locked")
@@ -682,6 +678,7 @@ func (s *Service) rollbackLocked(ctx context.Context, req RollbackRequest, root 
 	if err != nil {
 		return invalidInput(s, meta, op, "The project root cannot be opened."), nil, nil
 	}
+	s.closeStale(root, req.PlanID, req.ExpectedInputDigest) // manifest, root, identifier and digest are validated
 	rec.step("executing", "executing")
 	run := newRun(proj, s.StateRoot, doc, nil, nil, s.faults(), s.Clock, s.createCaps(root))
 	run.step, run.ctx = s.Seams.StepClock, ctx
