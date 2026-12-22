@@ -8,7 +8,7 @@ weight: 45
 
 ## applies-to
 
-This guide applies to aibox 1.x and to a project that was created by aibox v0. The migration converts the project in place: it writes a Dev Container definition from your v0 settings, keeps a private backup of each file that it replaces, and starts, builds and removes no container. It is also the migration reference for an unknown `schemaVersion` of `customizations.aibox`: aibox refuses such a definition and does not guess its meaning.
+This guide applies to aibox 1.x and to a project that was created by aibox v0. The migration converts the project in place: it writes a Dev Container definition from your v0 settings, keeps a private backup of each file that it replaces, and starts, builds and removes no container. Actor: the user runs the commands and edits the files named in this guide. It is also the migration reference for an unknown `schemaVersion` of `customizations.aibox`: aibox refuses such a definition and does not guess its meaning.
 
 ## prerequisites
 

@@ -123,8 +123,8 @@
       "uri": "aibox://guides/v1/migration",
       "appliesTo": ">=1.0.0-0 <2.0.0",
       "sourcePath": "docs-site/content/docs/guides/migration.md",
-      "sourceDigest": "sha256:64ff5abc35d82f6cd9f10a9787b35d1b3d757d24162c884cb52703405dde2b51",
-      "bytes": 6427,
+      "sourceDigest": "sha256:1ddd9a18464fb08a6edb31ec917a42691a09b14131f36f16aad5800bbc67fbdb",
+      "bytes": 6502,
       "publicPath": "/docs/guides/migration/",
       "related": [
         "authority",
