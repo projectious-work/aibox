@@ -2,7 +2,7 @@
 
 This record declares which application profiles of the
 [company standards](../../.standards/application-profiles.md) apply to aibox,
-and where aibox deviates. Installed version: v3.4.0 (`.standards/lock.json`); the repository settings are in `standards.toml`.
+and where aibox deviates. Installed version: v4.1.0 (`.standards/lock.json`); the repository settings are in `standards.toml`.
 Check the installation with `python3 .standards/standards.py check`.
 
 Review this record when the product boundary or the distribution model
@@ -64,8 +64,16 @@ logs on stderr with file sinks). aibox records no further deviation.
 | Specification layout `docs/specs/<slug>/vN/` | Adopted for every contract; `spec/v1/` no longer exists. `settings-and-logging@v1`, `credential-transfer@v1`, `tool-catalog@v1`, `workspace-customization@v1` and `native-starters@v1` are frozen in the new layout; `operation-core@v1` is a draft until its freeze. The numbered v1 chapters are product documentation in `docs/product/v1/`; ledger, evidence, scripts and examples are outside `spec/` ([path map](spec-layout-migration.md)). With `--base`, `check-specs` reports each file moved out of `spec/v1/` as a deleted specification file, because it compares without rename detection. `spec/v1/` was never a versioned feature specification, so these moves delete no frozen version. | #504 |
 | Roadmap `specs` field, root `roadmap.yaml` | `roadmap.yaml` is at the repository root. The `specs` field is adopted (roadmap schema and `roadmap.yaml`). The status `released` is adopted. | #504 |
 | CLI command style recorded in an ADR | Recorded: style A, Unix utility with Git-style subcommands, in [ADR 0005](../adrs/0005-cli-command-grammar.md). | #510 |
-| Conformance of the v1 code and documents with each selected profile | Not yet audited against v3.4.0; the open points of the migration are listed in the next section. | #511 |
+| Conformance of the v1 code and documents with each selected profile | Not yet audited against v4.1.0; the open points are listed under "Migration to company standards v3.4.0". | #511 |
 | ADR location | `docs/adrs/` (moved from `docs/adr/` in the v3.4.0 migration). Decisions before 2026-11-11 are `DEC-*` records under `archive/processkit/decisions/`. | — |
+
+## Upgrade to company standards v4.1.0 (2026-12-22)
+
+| Change since v3.4.0 | State in aibox |
+|---|---|
+| `ARC-079`, `ARC-039` (v4.0.0, breaking): release and experiment flags are off by default and listed in `flags.toml` | Not applicable: a search of the code, configuration and documentation on 2026-12-22 found no feature flags, so there is no `flags.toml`. |
+| `MRT-001` to `MRT-020` (v4.1.0): the choice of AI models per task type in `models.toml` | Optional; not adopted. There is no `models.toml`; the models stay in `standards.toml` (`agents.models`). |
+| `VER-045`, `ABL-044`, `SEC-037` (v4.1.0): what gates, evaluations and security models cover | Recommendations; not yet assessed for aibox. |
 
 ## Migration to company standards v3.4.0
 

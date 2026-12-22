@@ -72,7 +72,9 @@ one reviewable place. A skill states only the skill fields (`ABL-030` to
   independent review gates (`BUD-008`), and further role names as the
   repository needs them. `agents.ai_services`
   lists every external AI service that receives repository content,
-  including the one behind the agent harness. A model or service not
+  including the one behind the agent harness. Which declared model does which
+  task type is the subject of [model routing](model-routing.md). A model or
+  service not
   declared there is not used. Where `[agents]` is absent, the agent reports
   it to the owner as an open item and sends repository content to no
   service other than its own harness.
@@ -192,6 +194,10 @@ The codebase is also the main input of the agents that change it
   manual process exists, its measured result is the baseline the targets are
   compared with. Underperformance of
   an unchanged job is handled under the evaluation rules below.
+- **ABL-044** An agent under evaluation SHOULD NOT be able to reach the
+  expected answers or the graders: they lie outside its environment. Each
+  attempt starts from a fresh state, and the grader checks the resulting state,
+  not the success the agent reports.
 - **ABL-038** Model and technique choices are compared with the current
   *SOTA (State-of-the-Art)* when the agent is designed and when it is
   reviewed; the dated comparison is recorded in the design or review notes.
