@@ -10,6 +10,8 @@ file is a deviation and is listed in the report.
   `hook_registration.rs` (21,802 lines with their tests).
 - **Approved by the owner on 2026-12-20:** these four files, Claude Sonnet 5.5,
   28 runs (24 runs and up to 4 trial runs) and 1 agent that cuts the code.
+- **Changed by the owner on 2026-12-22:** Claude Sonnet 5.6 for the agent that cuts
+  the code and for all runs, and up to 3 more pilot runs with harder tasks.
 - **Base commit:** `50c8df8713087b06e312695047aa975c384395f9` (v0.35.8).
   *before* is this commit. *after* is the cut on top of it.
 - The cut is not merged before the owner has seen the results.
@@ -18,13 +20,16 @@ file is a deviation and is listed in the report.
 
 The agent sees exactly the text between the outer quotes.
 
-**T1, inside one future module (validation of the settings).**
-"When `aibox.toml` holds several invalid values, aibox reports only the first
-one, so users fix and rerun again and again. Make every command that loads
-`aibox.toml` report all invalid values of the file in one run on standard error,
-each on its own line and only once, and exit with a status other than 0. This
-includes several problems in one section and several wrong entries in one list.
-The text of each single message stays as it is today."
+**T1, inside one future module (reading of the settings).**
+"aibox silently ignores settings that it does not know, so a misspelled name in
+`aibox.toml` or `.aibox-local.toml` has no effect and nobody notices. Make every
+command that loads these files report each unknown setting on standard error, one
+line each and only once: ``unknown setting `<path>` in <file name>``, followed by
+``, did you mean `<name>` `` where a setting with a similar name exists in the same
+place. The path is the full dotted path as written in the file; an entry of a list
+is written as `latex.documents[0]`, counted from 0. An unknown table is one unknown
+setting. The exit status stays as it is. Everything that aibox accepts today must
+stay without a report."
 
 **T2, across settings, settings writer, MCP files of all harnesses.**
 "Extra MCP servers (`[[ai.mcp.servers]]` in `aibox.toml`, `[[mcp.servers]]` in
@@ -39,27 +44,31 @@ settings concerned: both `command` and `url`, neither of them, a `url` that is n
 http or https, and `headers` without `url`. Servers with a command work as before,
 and no setting may get lost when aibox rewrites `aibox.toml`."
 
-**T3, across settings, settings writer, hook files of all harnesses.**
-"aibox writes attention hooks (they call `aibox-agent-signal`) for every enabled
-harness that supports them. Add the optional setting `attention-harnesses` to
-`[customization.tmux.notifications]`: a list of the names `claude`, `codex`,
-`cursor`, `gemini`. Without it nothing changes. With it, only the listed harnesses
-get the hooks, and `aibox apply` removes the attention hooks that it wrote earlier
-for the others, without touching the user's own hooks and settings and without
-leaving empty events behind. An empty list means none. Refuse an unknown name and a
-duplicate entry with an error that names the setting. A listed harness that is not
-enabled is allowed and gets no file. The setting survives when aibox rewrites
-`aibox.toml`."
+**T3, in the settings writer, with an effect on every section.**
+"When `aibox apply` rewrites `aibox.toml`, all comments that the user wrote are
+gone. Keep them: every comment of the user stays where it was, in front of or
+behind the setting, table, list entry or value it belongs to, exactly once, also
+settings that the user commented out and comments at the end of the file, and also
+where aibox moves an older setting to its present place. The comments that aibox
+itself writes must not appear twice, a second `apply` changes nothing, and a file
+without comments of the user looks as before. This holds for
+`--standardize-config` too."
 
-**T4, a defect that shows in the files of all harnesses.**
-"A user reports: after removing a server (`[[ai.mcp.servers]]`) from `aibox.toml`
-and running `aibox apply`, the server is still in `.mcp.json` and Claude Code
-still starts it. Find the cause and fix it for every harness, for personal servers
-(`[[mcp.servers]]` in `.aibox-local.toml`) and also for the last server. Servers and
-settings that the user wrote into the files of the harnesses must stay."
+**T4, across settings, settings writer and the files of all harnesses.**
+"Add two optional settings to an extra MCP server, in `[[ai.mcp.servers]]` of
+`aibox.toml` and in `[[mcp.servers]]` of `.aibox-local.toml`: `enabled` (default
+true) and `harnesses`, a list of harness names. A server goes only into the files
+of the listed harnesses, a disabled one into none. When a server is limited,
+disabled or removed later, or renamed, the next `aibox apply` removes it from every
+file where it no longer belongs, also when it was the last one; today removed
+servers stay there. Servers and settings that the user wrote into those files stay.
+Both settings survive when aibox rewrites `aibox.toml`, and do not appear where the
+user did not set them. Refuse an unknown name, a duplicate and an empty list with a
+one-line error that names the server and the setting. A listed harness that is not
+enabled is allowed and gets no file."
 
-T4 is a real defect of v0.35.8, found while preparing the trial. The tasks name
-neither the structure nor the trial.
+T3 and the removal part of T4 are real defects of v0.35.8, found while preparing the
+trial. The tasks name neither the structure nor the trial.
 
 ## Hidden tests
 
@@ -68,7 +77,7 @@ base commit: no check for new behaviour passes, every `guard` check passes. A
 run's score is the share of new checks that pass; a failed guard counts as a
 broken existing behaviour. The script stays outside the copies.
 
-**Pilot:** up to 4 runs, one task each, on the *before* code. If a task passes all
+**Pilot:** up to 7 runs (4, then 3 more), one task each, on the *before* code. If a task passes all
 its checks at the first attempt, it is replaced or made harder before the cut, and
 that change is committed here. Pilot runs do not count in the result.
 
@@ -77,10 +86,16 @@ Pilot log (before the cut):
 | Pilot | Task | Hidden checks | Tokens read from the cache / written to it / output | Consequence |
 |---|---|---|---|---|
 | 1 | T4, first version: values that are rewritten without escaping | 12 of 12, guards 3 of 3 | 1.03 million / 55 thousand / 7 thousand | Too easy. Replaced by the T4 above. |
+| 2 | T1, first version: report all invalid values in one run | 9 of 9, guards 7 of 7 | 5.03 million / 358 thousand / 44 thousand | Too easy. Replaced by the T1 above. |
+| 3 | T3, first version: choose the harnesses that get attention hooks | 14 of 14, guard 1 of 1 | 1.92 million / 110 thousand / 25 thousand | Too easy. Replaced by the T3 above. |
+| 4 | T4, second version: removed MCP servers stay in the harness files | 12 of 12, guards 3 of 3 | 2.31 million / 150 thousand / 24 thousand | Too easy. Replaced by the T4 above. |
+
+Pilot 1 ran on Sonnet 5.5. Pilots 2 to 4 ran on Sonnet 5.6 by mistake, before the
+owner changed the model. T2 has no pilot.
 
 ## Runs
 
-- 4 tasks, 2 conditions, 3 repeats: 24 runs, Claude Sonnet 5.5, same effort,
+- 4 tasks, 2 conditions, 3 repeats: 24 runs, Claude Sonnet 5.6, same effort,
   fresh session each. Conditions alternate; at most 3 agents run at once.
 - One copy per run below a neutral folder (`repo01` to `repo24`), one-commit
   history, no remote, the tags that tests need, without this folder. The list of

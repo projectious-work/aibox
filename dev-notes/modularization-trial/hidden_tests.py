@@ -88,34 +88,41 @@ def at(d, *path):
 
 
 def t1():
-    single = [("customization.tmux.title", "directory-style", '"sideways"', "customization.tmux.title.directory-style 'sideways' is unsupported; expected basename, abbreviated, or full"),
-              ("customization.tmux.title", "max-length", "0", "customization.tmux.title.max-length must be between 1 and 240 characters"),
-              ("customization.tmux.notifications", "protocol", '"pigeon"', "customization.tmux.notifications.protocol 'pigeon' is unsupported; expected osc-9 or bell"),
-              ("customization.tmux.status.refresh", "interval-seconds", "0", "customization.tmux.status.refresh.interval-seconds must be between 1 and 3600 seconds"),
-              ("container", "name", '"bad name"', "container.name 'bad name' contains invalid characters"),
-              ("container", "hostname", '"bad host"', "container.hostname 'bad host' contains invalid characters")]
-    for table, key, value, text in single:
-        p = Project(("codex",)); p.set(table, key, value); r = p.apply()
-        check("T1", f"one problem keeps its message: {table}.{key}", r.returncode != 0 and text in r.all, guard=True, info=r.all[-300:])
-    p = Project(("codex",))
-    for table, key, value, _ in single:
-        p.set(table, key, value)
-    for cmd in (("apply", "--no-container"), ("get", "runtime")):
-        r = p.run(*cmd)
-        missing = [t for *_, t in single if t not in r.all]
-        check("T1", f"all six problems are reported by `{cmd[0]}`", r.returncode != 0 and not missing, info=missing)
-        check("T1", f"each problem is reported once by `{cmd[0]}`", not missing and all(r.all.count(t) == 1 for *_, t in single), info=r.all[-300:])
-        lines = r.all.splitlines()
-        check("T1", f"one line for each problem in `{cmd[0]}`", not missing and all(sum(t in l for *_, t in single) <= 1 for l in lines), info=r.all[-300:])
-    p = Project(("codex",)); p.set("customization.tmux.title", "directory-style", '"a"'); p.set("customization.tmux.title", "repository-style", '"b"'); p.set("customization.tmux.title", "agent-style", '"c"')
-    r = p.apply()
-    check("T1", "problems inside one section are all reported", all(f"customization.tmux.title.{k}-style '{v}'" in r.all for k, v in (("directory", "a"), ("repository", "b"), ("agent", "c"))), info=r.all[-300:])
-    p = Project(("codex",)); p.set("customization.tmux.notifications", "states", '["nope1", "done", "nope2"]'); r = p.apply()
-    check("T1", "several wrong entries of one list are all reported", "'nope1'" in r.all and "'nope2'" in r.all, info=r.all[-300:])
-    p = Project(("codex",)); p.root("kind", '"Nonsense"'); p.set("customization.tmux.title", "max-length", "0"); r = p.apply()
-    check("T1", "a wrong kind does not hide other problems", "kind 'Nonsense' is not supported" in r.all and "title.max-length" in r.all, info=r.all[-300:])
-    p = Project(("codex",)); r = p.apply()
-    check("T1", "a valid file is applied", r.returncode == 0, guard=True, info=r.all[-300:])
+    form = re.compile(r"unknown setting `([^`]+)` in (\S*?aibox(?:-local)?\.toml)(?:, did you mean `([^`]+)`)?")
+    def seen(r):
+        return [(m[1], m[2].rsplit("/", 1)[-1], m[3]) for l in r.all.splitlines() for m in [form.search(l)] if m]
+    A, L, TYPO = "aibox.toml", ".aibox-local.toml", ("customization.tmux.title.max-lenght", "aibox.toml", "max-length")
+    def project(edit=None):
+        p = Project(("claude", "codex")); p.set("customization.tmux.title", "max-lenght", "50")
+        if edit: edit(p)
+        return p
+    p = project(); r = p.apply()
+    check("T1", "a misspelled setting is named, with a suggestion", seen(r) == [TYPO], info=(seen(r), r.all[-200:]))
+    check("T1", "the exit status stays 0", seen(r) and r.returncode == 0)
+    r = project().run("get", "runtime")
+    check("T1", "`get` reports it too, once", seen(r) == [TYPO] and TYPO[0] not in r.stdout, info=(seen(r), r.all[-200:]))
+    def only(label, edit, *expected):
+        r = project(edit).apply(); got = seen(r)
+        check("T1", label, r.returncode == 0 and sorted(map(str, got)) == sorted(map(str, (TYPO, *expected))), info=(r.returncode, got, r.all[-160:]))
+    only("an unknown table at the top, without a suggestion", lambda p: p.append("[zzqqxx]\na = 1\n"), ("zzqqxx", A, None))
+    only("a misspelled table is reported as one setting", lambda p: p.append("[custmization]\nmode = 'dark'\ntheme = 'nord'\n"), ("custmization", A, "customization"))
+    only("directly in [customization]", lambda p: p.set("customization", "emphsis", '"auto"'), ("customization.emphsis", A, "emphasis"))
+    only("inside an entry of a list", lambda p: p.append(server("a") + "\n" + server("b") + 'arg = ["x"]\n'), ("ai.mcp.servers[1].arg", A, "args"))
+    only("inside a tool of an add-on", lambda p: p.append('[addons.go.tools]\ngo = { versoin = "1.27.5" }\n'), ("addons.go.tools.go.versoin", A, "version"))
+    only("inside the settings of one harness", lambda p: p.append('[ai.harness.claude]\ninstal = true\n'), ("ai.harness.claude.instal", A, "install"))
+    only("in the personal file", lambda p: p.append('[container]\nenviroment = { A = "b" }\n', L), ("container.enviroment", L, "environment"))
+    only("in a server of the personal file", lambda p: p.append(server("mine", "mcp.servers") + "comand = 'x'\n", L), ("mcp.servers[0].comand", L, "command"))
+    # Everything that aibox accepts today must stay silent.
+    only("free names: environment variables", lambda p: p.append('[container.environment]\nenviroment = "x"\nFOO = "y"\n'))
+    only("free names: variables of a server", lambda p: p.append(server("db") + 'env = { nmae = "x" }\n'))
+    only("free names: personal variables", lambda p: p.append('[container.environment]\nTOKEN = "x"\n', L))
+    only("groups inside an add-on", lambda p: p.append('[addons.go.supply-chain.tools]\ngrype = {}\n'))
+    only("other names of a setting: root tables", lambda p: p.append('[mcp]\n' + server("db", "mcp.servers") + '\n[agents]\n'))
+    p = Project(("claude", "codex")); p.write(p.toml.replace("[customization]\n", "[appearance]\n").replace("[customization.", "[appearance.")); p.set("aibox", "profil", '"human-dev"'); r = p.apply()
+    check("T1", "other names of a setting: [appearance]", r.returncode == 0 and seen(r) == [("aibox.profil", A, "profile")], info=(seen(r), r.all[-160:]))
+    only("other names of a setting: skills", lambda p: p.write(re.sub(r"(?ms)^\[skills\]\n.*?(?=^\[|\Z)", "", p.toml)) or p.append('[skills]\nenabled = []\ndisabled = []\n'))
+    only("older settings of [container]", lambda p: p.set("container", "keepalive", "true"))
+    only("older settings of [aibox]", lambda p: p.set("aibox", "config_schema", '"1.0.0"') or p.set("aibox", "base", '"debian"'))
 
 
 URL = "https://mcp.example.test/v1"
@@ -156,48 +163,6 @@ def t2():
             check("T2", f"{label} is refused in {name}", r.returncode != 0 and all(w in err for w in words) and "docs" not in (at(p.json(".mcp.json"), "mcpServers") or {}), info=r.all[-300:])
 
 
-HOOKS = {"claude": ".claude/settings.json", "codex": ".codex/hooks.json", "cursor": ".cursor/hooks.json", "gemini": ".gemini/settings.json"}
-
-
-def has_signal(p, h):
-    f = p.dir / HOOKS[h]
-    return f.exists() and "aibox-agent-signal" in f.read_text()
-
-
-def t3():
-    p = Project(tuple(HOOKS)); p.apply()
-    check("T3", "without the setting every harness has the hooks", all(has_signal(p, h) for h in HOOKS), guard=True)
-    own = {"matcher": "", "hooks": [{"type": "command", "command": "my-own-tool"}]}
-    for h in ("claude", "gemini"):
-        d = p.json(HOOKS[h]); d["hooks"].setdefault("SessionEnd", []).append(own); d["mine"] = 1; (p.dir / HOOKS[h]).write_text(json.dumps(d))
-    d = p.json(HOOKS["codex"]); d["hooks"].setdefault("Stop", []).append({"hooks": [{"type": "command", "command": "my-own-tool"}]}); (p.dir / HOOKS["codex"]).write_text(json.dumps(d))
-    d = p.json(HOOKS["cursor"]); d["hooks"].setdefault("stop", []).append({"command": "my-own-tool"}); (p.dir / HOOKS["cursor"]).write_text(json.dumps(d))
-    p.set("customization.tmux.notifications", "attention-harnesses", '["claude", "cursor"]'); r = p.apply()
-    # today an unknown setting is ignored, so each check also needs the effect of the list
-    done = r.returncode == 0 and not has_signal(p, "codex") and not has_signal(p, "gemini")
-    check("T3", "listed harnesses keep the hooks", done and has_signal(p, "claude") and has_signal(p, "cursor"))
-    for h in ("codex", "gemini"):
-        check("T3", f"the hooks are removed from {h}", r.returncode == 0 and not has_signal(p, h))
-    check("T3", "own hooks stay", done and all("my-own-tool" in (p.dir / f).read_text() for f in HOOKS.values()) and p.json(HOOKS["gemini"]).get("mine") == 1)
-    check("T3", "no empty event stays behind", done and all(v for h in ("codex", "gemini") for v in (p.json(HOOKS[h]).get("hooks") or {"x": 1}).values()))
-    check("T3", "the setting survives apply", done and at(p.load(), "customization", "tmux", "notifications", "attention-harnesses") == ["claude", "cursor"])
-    r = p.apply("--standardize-config")
-    check("T3", "and --standardize-config", r.returncode == 0 and at(p.load(), "customization", "tmux", "notifications", "attention-harnesses") == ["claude", "cursor"], info=r.all[-300:])
-    before = {h: (p.dir / f).read_text() for h, f in HOOKS.items()}; r = p.apply()
-    check("T3", "a second apply changes nothing", r.returncode == 0 and before == {h: (p.dir / f).read_text() for h, f in HOOKS.items()} and not has_signal(p, "codex"))
-    p.set("customization.tmux.notifications", "attention-harnesses", "[]"); r = p.apply()
-    check("T3", "an empty list removes all of them", r.returncode == 0 and not any(has_signal(p, h) for h in HOOKS) and all("my-own-tool" in (p.dir / f).read_text() for f in HOOKS.values()), info=r.all[-300:])
-    check("T3", "the empty list survives apply", not any(has_signal(p, h) for h in HOOKS) and at(p.load(), "customization", "tmux", "notifications", "attention-harnesses") == [])
-    p.write("\n".join(l for l in p.toml.splitlines() if not l.startswith("attention-harnesses")) + "\n"); gone = not any(has_signal(p, h) for h in HOOKS); r = p.apply()
-    check("T3", "removing the setting brings the hooks back", gone and r.returncode == 0 and all(has_signal(p, h) for h in HOOKS))
-    p = Project(("codex",)); p.set("customization.tmux.notifications", "attention-harnesses", '["codex", "cobol"]'); r = p.apply()
-    check("T3", "an unknown name is refused", r.returncode != 0 and any("attention-harnesses" in l and "cobol" in l for l in r.all.splitlines()), info=r.all[-300:])
-    p = Project(("codex",)); p.set("customization.tmux.notifications", "attention-harnesses", '["codex", "codex"]'); r = p.apply()
-    check("T3", "a duplicate is refused", r.returncode != 0 and any("attention-harnesses" in l and "duplicate" in l for l in r.all.splitlines()), info=r.all[-300:])
-    p = Project(("claude",)); p.set("customization.tmux.notifications", "attention-harnesses", '["codex"]'); r = p.apply()
-    check("T3", "a known harness that is not enabled is allowed and writes no file", r.returncode == 0 and not has_signal(p, "claude") and not (p.dir / HOOKS["codex"]).exists(), info=r.all[-300:])
-
-
 def server(name, table="ai.mcp.servers"):
     return f'[[{table}]]\nname = "{name}"\ncommand = "npx"\nargs = ["{name}"]\n'
 
@@ -211,52 +176,89 @@ def places(p, name):
     return found
 
 
+def t3():
+    NOTE = {"A": "before a table", "B": "behind a setting", "C": "before a setting", "D": "behind a setting without a comment", "E": "before a list entry", "F": "behind a setting of a list entry",
+            "G": "inside a list of values", "H": "at the end of the file", "I": "a setting that is commented out", "J": "above an older table name"}
+    def noted():
+        p = Project(("claude", "codex")); p.apply(); t = p.toml
+        for old, new in (("\n[container]\n", "\n# MY-A\n[container]\n"), ('user     = "aibox" ', 'user     = "aibox" # MY-B '), ('\nmode   = "auto"\n', '\n# MY-C\nmode   = "auto" # MY-D\n'),
+                         ("\nport = 8765 ", "\n# MY-I port = 9999\nport = 8765 ")):
+            assert t.count(old) == 1, old
+            t = t.replace(old, new)
+        p.write(t + '\n# MY-E\n[[ai.mcp.servers]]\nname = "db" # MY-F\ncommand = "npx"\nargs = [\n  "x", # MY-G\n  "y",\n]\n\n# MY-J\n[agents]\n\n# MY-H\n')
+        return p
+    count = lambda p: {k: p.toml.count("MY-" + k) for k in NOTE}
+    p = noted(); values = p.load(); r = p.apply(); first = p.toml; n = count(p); lines = [l.strip() for l in first.splitlines()]
+    rewritten = r.returncode == 0
+    for k, label in NOTE.items():
+        check("T3", f"`apply` keeps a comment {label}" if k not in "I" else f"`apply` keeps {label}", rewritten and n[k] == 1, info=(k, n))
+    def nxt(mark):
+        i = next((i for i, l in enumerate(lines) if mark in l), None)
+        return next((l for l in lines[i + 1:] if l and not l.startswith("#")), "") if i is not None else ""
+    def line(mark):
+        return next((l for l in lines if mark in l), "")
+    check("T3", "comments stay in front of what they describe", nxt("MY-A") == "[container]" and nxt("MY-C").startswith("mode") and nxt("MY-E") == "[[ai.mcp.servers]]" and nxt("MY-I").startswith("port"), info=[nxt("MY-" + k) for k in "ACEI"])
+    check("T3", "comments stay behind their setting", line("MY-B").startswith("user") and line("MY-D").startswith("mode") and line("MY-F").startswith("name") and line("MY-G").startswith('"x"'), info=[line("MY-" + k) for k in "BDFG"])
+    check("T3", "the settings keep their values", rewritten and n["A"] == 1 and all(at(p.load(), *k) == at(values, *k) for k in (("ai", "mcp", "servers"), ("container", "user"), ("customization", "mode"))))
+    own = ("# Options: auto | light | dark", "# [container] — runtime and build configuration", "# single source of truth", "# Extra team-shared MCP servers.")
+    check("T3", "aibox does not repeat its own comments", n["A"] == 1 and all(first.count(o) <= 1 for o in own), info=[first.count(o) for o in own])
+    p.apply(); second = p.toml; p.apply("--standardize-config")
+    check("T3", "a second `apply` changes nothing", n["A"] == 1 and second == first)
+    check("T3", "`--standardize-config` keeps all of them once", all(v == 1 for v in count(p).values()), info=count(p))
+    p.set("customization", "mode", '"dark"'); p.apply(); c = count(p)
+    check("T3", "a changed value keeps the comments of its setting", at(p.load(), "customization", "mode") == "dark" and c["C"] == c["A"] == 1, info=c)
+    p = noted(); p.apply(); t = p.toml; cut = re.sub(r"(?ms)^\[\[ai\.mcp\.servers\]\]\n.*?(?=^\[|^# MY-|\Z)", "", t); p.write(cut); r = p.apply()
+    check("T3", "the other comments stay when a server is removed", cut != t and r.returncode == 0 and all(count(p)[k] == 1 for k in "ABCDHI"), info=count(p))
+    p = Project(("claude",)); p.apply(); before = p.toml; p.apply("--standardize-config")
+    check("T3", "a file without own comments looks as before", p.toml == before, guard=True)
+
+
 def t4():
-    def drop(p, name, text="", file="aibox.toml"):
-        """Remove the entry `name` the way a user does (aibox may have rewritten the file) and put `text` in its place."""
-        f = p.dir / file; old = f.read_text()
-        new = re.sub(rf'(?m)^\[\[[a-z.]*servers\]\]\nname\s*=\s*"{name}"\n(?:[a-z_]+\s*=.*\n)*', text, old)
-        assert new != old, f"{name} is not in {file}"
-        f.write_text(new)
-    everywhere = lambda p, *names: all(all(places(p, n).values()) for n in names)
-    nowhere = lambda p, name: not any(places(p, name).values())
-    # One of two servers is removed.
-    p = Project(); p.append(server("stays") + "\n" + server("gone")); p.apply(); assert everywhere(p, "stays", "gone"), places(p, "gone")
-    drop(p, "gone"); r = p.apply(); left = places(p, "gone")
-    for k in ("claude", "cursor", "gemini", "codex", "continue"):
-        check("T4", f"one of two servers removed: {k}", r.returncode == 0 and not left[k], info=left)
-    check("T4", "the other server stays everywhere", everywhere(p, "stays"), guard=True, info=places(p, "stays"))
-    check("T4", "Gemini and Codex keep their other settings", at(p.json(".gemini/settings.json"), "hooks", "BeforeAgent") and p.load(".codex/config.toml").keys() - {"mcp_servers", "unreadable"}, guard=True)
-    # The last server is removed.
-    p = Project(); p.append(server("gone")); p.apply(); assert everywhere(p, "gone"), places(p, "gone")
-    drop(p, "gone"); r = p.apply(); left = places(p, "gone")
-    check("T4", "the last server removed: the files of all harnesses", r.returncode == 0 and not any(v for k, v in left.items() if k != "claude enabled"), info=left)
-    check("T4", "the last server removed: Claude no longer enables it", r.returncode == 0 and not left["claude enabled"], info=left)
-    # A personal server, a renamed server, several applies between.
-    p = Project(); p.append(server("mine", "mcp.servers"), ".aibox-local.toml"); p.append(server("stays")); p.apply(); assert everywhere(p, "mine"), places(p, "mine")
-    drop(p, "mine", file=".aibox-local.toml"); r = p.apply()
-    check("T4", "a personal server removed", r.returncode == 0 and nowhere(p, "mine"), info=places(p, "mine"))
-    p = Project(); p.append(server("old")); p.apply(); drop(p, "old", server("new")); r = p.apply()
-    check("T4", "a renamed server leaves nothing of the old name", r.returncode == 0 and nowhere(p, "old") and everywhere(p, "new"), info=(places(p, "old"), places(p, "new")))
-    p = Project(); p.append(server("a1") + "\n" + server("b1") + "\n" + server("c1")); p.apply(); p.apply(); drop(p, "a1"); p.apply(); p.apply(); drop(p, "b1"); r = p.apply()
-    check("T4", "two servers removed one after the other", r.returncode == 0 and nowhere(p, "a1") and nowhere(p, "b1") and everywhere(p, "c1"), info=(places(p, "a1"), places(p, "b1"), places(p, "c1")))
-    # Servers that the user wrote into the files of the harnesses.
-    def by_hand(p, name):
+    def entry(name, extra="", table="ai.mcp.servers"):
+        return server(name, table) + extra + "\n"
+    KEYS = ("claude", "cursor", "gemini", "codex", "continue")
+    def where(p, name):
+        f = places(p, name)
+        return {k for k in KEYS if f[k]} | ({"claude enabled"} if f["claude enabled"] else set())
+    EVERY = set(KEYS) | {"claude enabled"}
+    p = Project(); p.append(entry("stays") + entry("part", 'harnesses = ["claude", "codex"]\n') + entry("off", "enabled = false\n")); r = p.apply()
+    check("T4", "without the new settings a server goes everywhere", where(p, "stays") == EVERY, guard=True, info=(where(p, "stays"), r.all[-200:]))
+    check("T4", "`harnesses` limits a server", r.returncode == 0 and where(p, "part") == {"claude", "claude enabled", "codex"}, info=where(p, "part"))
+    check("T4", "a disabled server goes nowhere", r.returncode == 0 and not where(p, "off"), info=where(p, "off"))
+    kept = {x.get("name"): x for x in at(p.load(), "ai", "mcp", "servers") or []}
+    check("T4", "both settings survive `apply`", at(kept, "part", "harnesses") == ["claude", "codex"] and at(kept, "off", "enabled") is False and "enabled" not in kept.get("stays", {"enabled": 1}) and "harnesses" not in kept.get("stays", {"harnesses": 1}), info=kept)
+    r = p.apply("--standardize-config"); kept = {x.get("name"): x for x in at(p.load(), "ai", "mcp", "servers") or []}
+    check("T4", "and `--standardize-config`", r.returncode == 0 and at(kept, "part", "harnesses") == ["claude", "codex"] and at(kept, "off", "enabled") is False, info=kept)
+    # The user's own entries, then changes of the settings.
+    def own(p):
         for f in (".mcp.json", ".cursor/mcp.json", ".gemini/settings.json"):
-            d = p.json(f); d.setdefault("mcpServers", {})[name] = {"command": "own"}; (p.dir / f).write_text(json.dumps(d))
-        p.append(f'[mcp_servers.{name}]\ncommand = "own"\n', ".codex/config.toml")
-        (p.dir / f".continue/mcpServers/{name}.json").write_text(json.dumps({"name": name, "type": "stdio", "command": "own"}))
-    def own(p, name):
-        return all(at(p.json(f), "mcpServers", name) == {"command": "own"} for f in (".mcp.json", ".cursor/mcp.json", ".gemini/settings.json")) and at(p.load(".codex/config.toml"), "mcp_servers", name, "command") == "own" and p.json(f".continue/mcpServers/{name}.json").get("command") == "own"
-    p = Project(); p.append(server("gone")); p.apply(); by_hand(p, "handmade"); drop(p, "gone"); r = p.apply(); kept = own(p, "handmade")
-    check("T4", "a server added by hand survives the removal of another one", kept, guard=True, info=places(p, "handmade"))
-    files = lambda: {k: v for k, v in places(p, "gone").items() if k != "claude enabled"}
-    clean = not any(files().values()); p.apply()
-    check("T4", "only the removed one goes", clean and own(p, "handmade"), info=files())
-    if clean:
-        by_hand(p, "gone")
-    p.apply(); p.apply()
-    check("T4", "a removed name that the user adds by hand later is the user's", clean and own(p, "gone"), info=files())
+            d = p.json(f); d.setdefault("mcpServers", {})["own"] = {"command": "mine"}; (p.dir / f).write_text(json.dumps(d))
+        f = p.dir / ".codex/config.toml"; f.write_text(f.read_text() + '\n[mcp_servers.own]\ncommand = "mine"\n')
+        f = p.dir / ".claude/settings.local.json"; d = p.json(".claude/settings.local.json"); d.setdefault("enabledMcpjsonServers", []).append("own"); d["mine"] = 1; f.write_text(json.dumps(d))
+        (p.dir / ".continue/mcpServers/own.json").write_text('{"name": "own", "command": "mine"}')
+    p = Project(); p.append(entry("a1") + entry("b1")); p.apply(); own(p); base = where(p, "a1") == EVERY
+    p.write(p.toml.replace('args = ["a1"]\n', 'args = ["a1"]\nharnesses = ["cursor"]\n')); r = p.apply()
+    check("T4", "a server that is limited later leaves the other harnesses", base and r.returncode == 0 and where(p, "a1") == {"cursor"}, info=where(p, "a1"))
+    check("T4", "servers written by hand stay", where(p, "a1") == {"cursor"} and where(p, "own") == EVERY and p.json(".claude/settings.local.json").get("mine") == 1, info=where(p, "own"))
+    p.write(p.toml.replace('args = ["b1"]\n', 'args = ["b1"]\nenabled = false\n')); r = p.apply()
+    check("T4", "a server that is disabled later disappears", r.returncode == 0 and not where(p, "b1") and where(p, "own") == EVERY, info=where(p, "b1"))
+    p.write(p.toml.replace("enabled = false\n", "enabled = true\n", 1) if 'args = ["b1"]\nenabled = false' in p.toml else p.toml); r = p.apply()
+    check("T4", "and comes back when it is enabled again", r.returncode == 0 and where(p, "b1") == EVERY and where(p, "a1") == {"cursor"}, info=where(p, "b1"))
+    p.write(re.sub(r'(?m)^\[\[ai\.mcp\.servers\]\]\n(?:[a-z_]+\s*=.*\n)*', "", p.toml)); r = p.apply()
+    check("T4", "removing the last servers leaves only the own ones", r.returncode == 0 and not where(p, "a1") and not where(p, "b1") and where(p, "own") == EVERY, info=(where(p, "a1"), where(p, "b1"), where(p, "own")))
+    p = Project(); p.append(entry("mine", 'harnesses = ["gemini", "continue"]\n', "mcp.servers"), ".aibox-local.toml"); r = p.apply()
+    check("T4", "a personal server with `harnesses`", r.returncode == 0 and where(p, "mine") == {"gemini", "continue"} and "mine" not in p.toml, info=where(p, "mine"))
+    (p.dir / ".aibox-local.toml").write_text(entry("mine", "enabled = false\n", "mcp.servers")); r = p.apply()
+    check("T4", "a personal server that is disabled later", r.returncode == 0 and not where(p, "mine"), info=where(p, "mine"))
+    p = Project(); p.append(entry("db")); p.apply(); f = p.dir / "aibox.toml"; had = where(p, "db") == EVERY
+    f.write_text(re.sub(r'(?m)^( *(?:"|\{ *harness = ")cursor".*\n)', "", f.read_text())); r = p.apply()
+    check("T4", "the other harnesses keep a server when one harness is switched off", r.returncode == 0 and had and where(p, "db") >= EVERY - {"cursor"}, guard=True, info=where(p, "db"))
+    p = Project(("claude",)); p.append(entry("db", 'harnesses = ["codex"]\n')); r = p.apply()
+    check("T4", "a harness that is not enabled is allowed and gets no file", r.returncode == 0 and not where(p, "db") and not (p.dir / ".codex/config.toml").exists(), info=r.all[-200:])
+    for label, extra, word in (("an unknown harness", 'harnesses = ["claude", "cobol"]\n', "cobol"), ("a duplicate harness", 'harnesses = ["claude", "claude"]\n', "duplicate"), ("an empty list", "harnesses = []\n", "empty")):
+        for name, table in (("aibox.toml", "ai.mcp.servers"), (".aibox-local.toml", "mcp.servers")):
+            p = Project(("claude",)); p.append(entry("db", extra, table), name); r = p.apply()
+            check("T4", f"{label} is refused in {name}", r.returncode != 0 and any("db" in l and "harnesses" in l and word in l for l in r.all.splitlines()), info=r.all[-200:])
 
 
 if __name__ == "__main__":
