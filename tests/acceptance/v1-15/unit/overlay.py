@@ -19,7 +19,7 @@ sys.path.insert(0, str(SUITE))
 
 from pk15 import j_docs  # noqa: E402
 
-COPY = ["cmd", "internal", "features", "examples", "spec", "ledger/v0-parity", "scripts/spec", "docs/product/v1", "roadmap.yaml",
+COPY = ["cmd", "internal", "features", "examples", "docs/specs", "ledger/v0-parity", "scripts/spec", "docs/product/v1", "roadmap.yaml",
         "docs-site/content/docs/guides"]
 
 BUILD_DOCS = r'''#!/usr/bin/env python3

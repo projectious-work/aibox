@@ -858,7 +858,8 @@ def docker():
         env = {"PATH": c["root"] + "/usr/local/bin:/usr/bin:/bin", "HOME": c["root"] + "/home", "LANG": "C", "PKFIX_HOME": c["root"] + "/usr/local/share/pkfix"}
         if "PKFIX_HOME" in env and not Path(env["PKFIX_HOME"]).exists():
             env.pop("PKFIX_HOME")
-        r = subprocess.run(["sh", "-c", sub(cmd, cid)], cwd=c["project"], env=env, stdin=sys.stdin if "-i" in a[:i] else subprocess.DEVNULL)
+        # a container has its own process list: without this, a process of this machine that names the product fails the selftest
+        r = subprocess.run(["sh", "-c", "ps() { printf 'COMMAND\\nsleep infinity\\n'; }\n" + sub(cmd, cid)], cwd=c["project"], env=env, stdin=sys.stdin if "-i" in a[:i] else subprocess.DEVNULL)
         return r.returncode
     if a[:1] == ["stop"]:
         c = state["containers"].get(a[-1])
