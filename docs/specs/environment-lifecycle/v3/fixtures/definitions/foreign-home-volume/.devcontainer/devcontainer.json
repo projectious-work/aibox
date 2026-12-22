@@ -1,0 +1,10 @@
+// Native: a second volume mount with the shape of another environment's home volume: named_volume_mount sensitive, needs approval (EL-8).
+// Synthetic fixture of environment-lifecycle@v2. Never open it with a container tool.
+{
+  "name": "lc-fixture",
+  "image": "debian:trixie-slim",
+  "mounts": [
+    "source=aibox-home-${devcontainerId},target=/home/aibox,type=volume",
+    "source=aibox-home-0123456789abcdefghijklmnopqrstuv0123456789abcdefghij,target=/mnt/other,type=volume"
+  ]
+}

@@ -1,0 +1,11 @@
+// Compose: primary app, sidecar db, user-owned override listed (accepted). The override sets POSTGRES_HOST_AUTH_METHOD, a name that matches the auth rule of credential-transfer envRules: db/container_env:sensitive, so build and up need approval.
+// Synthetic fixture of environment-lifecycle@v2. Never open it with a container tool.
+{
+  "name": "lc-compose",
+  "dockerComposeFile": [
+    "compose.yaml",
+    "compose.local.yaml"
+  ],
+  "service": "app",
+  "workspaceFolder": "/workspaces/compose"
+}

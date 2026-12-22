@@ -1,0 +1,10 @@
+# Draft for roadmap phase V1-21 (trust boundary). Complete copy of environment-lifecycle@v2 with the changes listed in CHANGES.md. Not approved.
+slug = "environment-lifecycle"
+kind = "feature"
+version = 3
+supersedes = "environment-lifecycle@v2"
+basis = ["architecture@v1"]
+status = "draft"
+roadmap = ["V1-21"]
+issues = []
+decisions = []
