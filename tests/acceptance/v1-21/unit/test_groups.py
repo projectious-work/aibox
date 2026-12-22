@@ -31,7 +31,7 @@ CONTROLS = [
     ("journeys-output", "leak", "j-tr-14-control-characters", "Cc or Cf"),
     ("journeys-harness", "accept", "j-tr-15-links", "refused"),
     ("journeys-records", "accept", "j-lc-52-older-records", "not_authorized"),
-    ("classification", "accept", "ct-classification-golden", "expected.json"),
+    ("classification", "accept", "ct-classification-golden", "same number of entries"),
     ("definitions", "accept", "definition-privileged", "code, exit status and outcome"),
     ("parity", "refuse", "oi-p52-rebuild-over-mcp", "MCP rebuild"),
 ]
