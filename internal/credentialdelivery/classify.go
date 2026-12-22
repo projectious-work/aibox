@@ -1,6 +1,7 @@
 // Package credentialdelivery classifies the credential-bearing requests of
 // the selected devcontainer.json as sensitive or ordinary
-// (credential-transfer@v1, inspection.credentialDelivery, CT-092 to CT-099).
+// (credential-transfer@v3, inspection.credentialDelivery, CT-092 to CT-099 and
+// CT-106).
 //
 // It is a pure function of the declaration bytes: it opens no file, source,
 // socket or network, runs nothing, and never puts a value, a source path or
@@ -69,11 +70,14 @@ var (
 	privilegeFlags = set("--cap-add", "--security-opt", "--device")
 	namespaceFlags = set("--network", "--net", "--pid", "--ipc", "--userns", "--uts")
 	labelFlags     = set("--label", "-l")
-	ignoredValued  = set("--name", "--hostname", "-h", "--memory", "-m", "--cpus", "--shm-size", "--ulimit", "--restart",
+	ignoredValued  = set("--name", "--hostname", "-h", "--memory", "-m", "--cpus", "--shm-size", "--ulimit",
 		"--platform", "--pull", "--add-host", "--dns", "-p", "--publish", "--user", "-u", "--workdir", "-w")
 	ignoredBoolean = set("--init", "--rm", "-i", "-t", "-it", "--read-only")
-	runArgsValued  = union(envFlags, volumeFlags, privilegeFlags, namespaceFlags, labelFlags, ignoredValued)
-	buildValued    = set("--secret", "--ssh", "--build-arg")
+	runArgsValued  = union(envFlags, volumeFlags, privilegeFlags, namespaceFlags, labelFlags, ignoredValued,
+		set("--volumes-from", "--device-cgroup-rule", "--restart"))
+	buildValued = set("--secret", "--ssh", "--build-arg", "--progress")
+	// The boolean short flags of the engine CLI that a joined cluster may hold.
+	clusterBooleans = "ditPq"
 )
 
 func set(names ...string) map[string]bool {
@@ -257,8 +261,41 @@ func (c *classifier) build(value node, pointer string) {
 			}
 		case "options":
 			c.buildOptions(entry.value.items, at)
+		case "cacheFrom":
+			c.cacheFrom(entry.value, at)
 		}
 	}
+}
+
+// otherBuild is the entry of a build.options element or a cacheFrom value that
+// no rule accepts.
+func (c *classifier) otherBuild(target, pointer string) {
+	c.add("privileged", sensitive, formNone, target, notApplicable, pointer, "build")
+}
+
+// cacheFrom accepts image references only: any other value can name a host
+// file or a remote store.
+func (c *classifier) cacheFrom(value node, pointer string) {
+	check := func(item node, at string) {
+		if item.kind == stringNode && ImageReference(item.text) {
+			return
+		}
+		c.otherBuild("cacheFrom", at)
+	}
+	switch value.kind {
+	case stringNode:
+		check(value, pointer)
+	case arrayNode:
+		for index, item := range value.items {
+			check(item, pointer+"/"+itoa(index))
+		}
+	}
+}
+
+// ImageReference is otherMembers.cacheFrom: a value that holds no = and no ,
+// and does not start with -.
+func ImageReference(value string) bool {
+	return !strings.ContainsAny(value, "=,") && !strings.HasPrefix(value, "-")
 }
 
 func (c *classifier) buildOptions(items []node, pointer string) {
@@ -266,20 +303,28 @@ func (c *classifier) buildOptions(items []node, pointer string) {
 		at := pointer + "/" + itoa(token.index)
 		switch token.flag {
 		case "--secret", "--ssh":
-			form := formNone
+			form, typedEnv := formNone, false
 			for _, part := range strings.Split(token.value, ",") {
 				name, value, _ := strings.Cut(part, "=")
+				if token.flag == "--secret" {
+					name = strings.ToLower(name) // buildx lower-cases the keys of --secret
+				}
 				switch name {
 				case "src", "source":
 					form = pathForm(value)
 				case "env":
 					form = formReference
+				case "type":
+					typedEnv = typedEnv || (token.flag == "--secret" && value == "env")
 				}
+			}
+			if typedEnv {
+				form = formReference
 			}
 			c.add("build_secret", sensitive, form, token.flag, notApplicable, at, "build")
 		case "--build-arg":
 			if !token.hasValue {
-				continue
+				break
 			}
 			name, value, hasValue := strings.Cut(token.value, "=")
 			if !hasValue || valueSensitive(name, value) {
@@ -289,15 +334,95 @@ func (c *classifier) buildOptions(items []node, pointer string) {
 				}
 				c.add("build_arg", sensitive, form, name, notApplicable, at, "build")
 			}
+		case "--progress", "--pull", "--no-cache":
+		default:
+			target := "build.options"
+			if token.flag != "" {
+				element := items[token.index].text
+				if strings.HasPrefix(element, "--") {
+					target, _, _ = strings.Cut(element, "=")
+				} else {
+					target = firstRunes(element, 2)
+				}
+			}
+			c.otherBuild(target, at)
+		}
+		// A value-taking flag consumed an element that is not a string.
+		if next := token.index + 1; buildValued[token.flag] && !token.hasValue && next < len(items) {
+			c.otherBuild("build.options", pointer+"/"+itoa(next))
 		}
 	}
+}
+
+func firstRunes(text string, count int) string {
+	runes := []rune(text)
+	if len(runes) <= count {
+		return text
+	}
+	return string(runes[:count])
+}
+
+// variableFlag is runArgs.variableFlag: an element where a flag is expected
+// whose flag or flag name is a variable.
+func variableFlag(element string) bool {
+	if strings.HasPrefix(element, "${") || strings.HasPrefix(element, "-${") {
+		return true
+	}
+	name, _, _ := strings.Cut(element, "=")
+	return strings.HasPrefix(element, "--") && strings.Contains(name, "${")
+}
+
+// flagCluster is runArgs.cluster: a joined cluster of short flags, one of which
+// can take the rest of the element as its value.
+func flagCluster(element string) bool {
+	runes := []rune(element)
+	if len(runes) <= 2 || runes[0] != '-' || runes[1] == '-' || ignoredBoolean[element] ||
+		shortFlags[string(runes[1])] || runes[1] == 'a' || runes[1] == 'c' {
+		return false
+	}
+	letters, _, _ := strings.Cut(string(runes[1:]), "=")
+	return strings.Trim(letters, clusterBooleans) != ""
+}
+
+// namespaceRequest is runArgs.hostNamespace and runArgs.networkLongForm.
+func namespaceRequest(flag, value string) bool {
+	if (flag == "--network" || flag == "--net") && strings.Contains(value, "=") {
+		return longFormNamespace(value)
+	}
+	return value == "host" || strings.HasPrefix(value, "container:") || strings.Contains(value, "${")
+}
+
+// longFormNamespace reports whether the comma-separated form of --network names
+// the host or another container, or a name that cannot be read.
+func longFormNamespace(value string) bool {
+	if strings.ContainsAny(value, "\"\r\n") || strings.Contains(value, "${") {
+		return true
+	}
+	var names []string
+	for _, field := range strings.Split(value, ",") {
+		key, one, found := strings.Cut(field, "=")
+		if !found {
+			return true
+		}
+		if strings.ToLower(strings.TrimSpace(key)) == "name" {
+			names = append(names, strings.ToLower(strings.TrimSpace(one)))
+		}
+	}
+	return len(names) != 1 || names[0] == "" || names[0] == "host" || strings.HasPrefix(names[0], "container:")
 }
 
 func (c *classifier) runArgs(items []node, pointer string) {
 	for _, token := range tokenize(items, runArgsValued) {
 		at := pointer + "/" + itoa(token.index)
 		flag := token.flag
+		element := items[token.index]
+		if element.kind == stringNode && (variableFlag(element.text) || flagCluster(element.text)) {
+			c.add("privileged", sensitive, formNone, "runArgs", notApplicable, at, "runArgs")
+			continue
+		}
 		switch {
+		case flag == "--use-api-socket" || flag == "--volumes-from" || flag == "--device-cgroup-rule":
+			c.add("privileged", sensitive, formNone, flag, notApplicable, at, "runArgs")
 		case flag == "" || !strings.HasPrefix(flag, "-"):
 			c.unrecognized("runArgs", at)
 		case runArgsValued[flag] && !token.hasValue:
@@ -322,8 +447,12 @@ func (c *classifier) runArgs(items []node, pointer string) {
 		case flag == "--privileged" || privilegeFlags[flag]:
 			c.add("privileged", sensitive, formNone, flag, notApplicable, at, "runArgs")
 		case namespaceFlags[flag]:
-			if token.value == "host" {
+			if namespaceRequest(flag, token.value) {
 				c.add("host_namespace", sensitive, formNone, flag, notApplicable, at, "runArgs")
+			}
+		case flag == "--restart":
+			if token.value != "no" {
+				c.add("unrecognized", sensitive, formNone, flag, notApplicable, at, "runArgs")
 			}
 		case labelFlags[flag]:
 			if name, value, found := strings.Cut(token.value, "="); found && valueSensitive(name, value) {

@@ -43,10 +43,10 @@ func ContractPath(name string) string {
 }
 
 // CredentialTransferPath returns the path of a file of the frozen
-// credential-transfer@v2 contract.
+// credential-transfer@v3 contract.
 func CredentialTransferPath(name string) string {
 	_, file, _, _ := runtime.Caller(0)
-	return filepath.Join(filepath.Dir(file), "..", "..", "docs", "specs", "credential-transfer", "v2", name)
+	return filepath.Join(filepath.Dir(file), "..", "..", "docs", "specs", "credential-transfer", "v3", name)
 }
 
 // Load reads a schema of the frozen settings-and-logging@v1 contract, for
@@ -203,6 +203,24 @@ func (s *Schema) keyword(schema map[string]any, keyword string, value any, at st
 		for _, sub := range rule.([]any) {
 			if err := s.check(sub.(map[string]any), value, at); err != nil {
 				return err
+			}
+		}
+	case "anyOf", "oneOf":
+		matched := 0
+		for _, sub := range rule.([]any) {
+			if s.check(sub.(map[string]any), value, at) == nil {
+				matched++
+			}
+		}
+		if matched == 0 || keyword == "oneOf" && matched > 1 {
+			return fmt.Errorf("%s: matches %d schemas of %s", at, matched, keyword)
+		}
+	case "propertyNames":
+		if object, ok := value.(map[string]any); ok {
+			for name := range object {
+				if err := s.check(rule.(map[string]any), name, at+"."+name); err != nil {
+					return err
+				}
 			}
 		}
 	case "if":
