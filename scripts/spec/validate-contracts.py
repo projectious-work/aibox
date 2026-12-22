@@ -7,10 +7,10 @@ import copy
 import json
 from jsonschema import Draft202012Validator, FormatChecker
 from referencing import Registry, Resource
-from spec_paths import frozen_path, CREDENTIAL_TRANSFER, CREDENTIAL_TRANSFER_V2, ENVIRONMENT_LIFECYCLE, OPERATION_CORE, SETTINGS_AND_LOGGING, EXAMPLES, NATIVE_STARTERS, ROADMAP, ROADMAP_SCHEMA, TEMPLATES, TOOL_CATALOG, WORKSPACE_CUSTOMIZATION
+from spec_paths import frozen_path, CREDENTIAL_TRANSFER, CREDENTIAL_TRANSFER_V2, CREDENTIAL_TRANSFER_V3, ENVIRONMENT_LIFECYCLE, OPERATION_CORE, SETTINGS_AND_LOGGING, EXAMPLES, NATIVE_STARTERS, ROADMAP, ROADMAP_SCHEMA, TEMPLATES, TOOL_CATALOG, WORKSPACE_CUSTOMIZATION
 
 schemas = {p.name: json.loads(p.read_text()) for p in [*OPERATION_CORE.glob("schemas/*.schema.json"), SETTINGS_AND_LOGGING / "schemas/log-event.schema.json", SETTINGS_AND_LOGGING / "schemas/process-settings.schema.json", *TOOL_CATALOG.glob("schemas/*.schema.json"), *WORKSPACE_CUSTOMIZATION.glob("schemas/*.schema.json"), ROADMAP_SCHEMA]}
-CT_VERSIONS = {"v1": CREDENTIAL_TRANSFER, "v2": CREDENTIAL_TRANSFER_V2}
+CT_VERSIONS = {"v1": CREDENTIAL_TRANSFER, "v2": CREDENTIAL_TRANSFER_V2, "v3": CREDENTIAL_TRANSFER_V3}
 for tag, root in CT_VERSIONS.items():
     schemas.update({f"credential-delivery.{tag}.schema.json": json.loads((root / "schemas/credential-delivery.schema.json").read_text()), f"credential-transfer-result.{tag}.schema.json": json.loads((root / "schemas/operation-result.schema.json").read_text())})
 LC_NAMES = {"lc-result": "operation-result", "lc-record": "operation-record", "lc-scenario": "fake-scenario", "lc-evidence": "host-evidence", "lc-request": "operation-request", "lc-policy": "operator-policy"}
@@ -277,17 +277,18 @@ for name in starters["templates"]["ids"]:
     for relative in starters["templates"]["files"]:
         assert (TEMPLATES / name / relative).is_file(), f"{name}: {relative}"
 
-# credential-transfer@v1 and @v2: credentialDelivery schema, the result schema that embeds it, goldens.
+# credential-transfer@v1, @v2 and @v3: credentialDelivery schema, the result schema that embeds it, goldens.
 import re
 import credential_delivery_reference as ref
 def credential_transfer_checks(tag, CT_ROOT):
     global golden
     DELIVERY, RESULT = f"credential-delivery.{tag}.schema.json", f"credential-transfer-result.{tag}.schema.json"
     ct = CT_ROOT / "fixtures"
+    classify = lambda doc: ref.classify(doc, v3=tag == "v3")
     def golden_check(source, expected_path, text=None):
         global golden
         doc = json.loads(ref.strip_jsonc(text if text is not None else source.read_text()))
-        produced, truncated = ref.classify(doc)
+        produced, truncated = classify(doc)
         assert not truncated, source
         assert produced == json.loads(expected_path.read_text()), f"golden differs: {source.name} / {expected_path.name}"
         check(DELIVERY, produced)
@@ -332,7 +333,7 @@ def credential_transfer_checks(tag, CT_ROOT):
     wrong = ct / "classification/wrong-types.json"
     if wrong.is_file():
         for case in json.loads(wrong.read_text()):
-            produced, _ = ref.classify(case["definition"])
+            produced, _ = classify(case["definition"])
             assert produced == case["expected"], f"wrong-types case differs: {case['name']}"
             check(DELIVERY, produced)
             golden += 1
@@ -342,17 +343,17 @@ def credential_transfer_checks(tag, CT_ROOT):
         members = ["mounts", "workspaceMount", "containerEnv", "remoteEnv", "runArgs", "privileged", "capAdd", "securityOpt", "initializeCommand", "dockerComposeFile", "features", "build"]
         for member in members:
             for value in scalars:
-                produced, _ = ref.classify({member: value})
+                produced, _ = classify({member: value})
                 assert isinstance(produced, list), (member, value)
                 check(DELIVERY, produced)
                 golden += 1
-        for sub in ("args", "options"):
+        for sub in ("args", "options", "cacheFrom"):
             for value in scalars:
-                check(DELIVERY, ref.classify({"build": {sub: value}})[0])
+                check(DELIVERY, classify({"build": {sub: value}})[0])
         for value in scalars:
-            check(DELIVERY, ref.classify({"features": {"f": value}})[0])
-            check(DELIVERY, ref.classify(value if isinstance(value, dict) else {"x": value})[0])
-        assert ref.classify([1, 2])[0] == [] and ref.classify("x")[0] == []
+            check(DELIVERY, classify({"features": {"f": value}})[0])
+            check(DELIVERY, classify(value if isinstance(value, dict) else {"x": value})[0])
+        assert classify([1, 2])[0] == [] and classify("x")[0] == []
     print(f"Credential-transfer@{tag} contracts passed: {golden} golden and schema checks so far, interface/schema agreement.")
     return golden
 golden = 0
