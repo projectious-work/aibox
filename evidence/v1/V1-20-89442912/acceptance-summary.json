@@ -1,0 +1,671 @@
+{
+  "spec": "v0-migration@v1",
+  "commit": "89442912f29eac683118f3688eaa17d9e8f73688",
+  "started": "2026-12-22T11:19:44Z",
+  "journeys": [
+    {
+      "journey": "J-MG-01",
+      "covers": [
+        "MG-003",
+        "MG-011",
+        "MG-013",
+        "MG-015",
+        "MG-028",
+        "MG-041",
+        "MG-053",
+        "MG-085",
+        "MG-089"
+      ],
+      "outcome": "passed",
+      "checksPassed": 69,
+      "checksFailed": 0,
+      "durationSeconds": 0.319,
+      "readings": []
+    },
+    {
+      "journey": "J-MG-02",
+      "covers": [
+        "MG-040",
+        "MG-041",
+        "MG-042",
+        "MG-043",
+        "MG-044",
+        "MG-046",
+        "MG-049",
+        "MG-056",
+        "MG-083"
+      ],
+      "outcome": "passed",
+      "checksPassed": 29,
+      "checksFailed": 0,
+      "durationSeconds": 0.213,
+      "readings": []
+    },
+    {
+      "journey": "J-MG-03",
+      "covers": [
+        "MG-010",
+        "MG-011",
+        "MG-012",
+        "MG-080",
+        "MG-081"
+      ],
+      "outcome": "passed",
+      "checksPassed": 18,
+      "checksFailed": 0,
+      "durationSeconds": 0.371,
+      "readings": []
+    },
+    {
+      "journey": "J-MG-04",
+      "covers": [
+        "MG-045",
+        "MG-056"
+      ],
+      "outcome": "passed",
+      "checksPassed": 64,
+      "checksFailed": 0,
+      "durationSeconds": 0.385,
+      "readings": [
+        "AM-04"
+      ]
+    },
+    {
+      "journey": "J-MG-05",
+      "covers": [
+        "MG-051"
+      ],
+      "outcome": "passed",
+      "checksPassed": 39,
+      "checksFailed": 0,
+      "durationSeconds": 0.296,
+      "readings": [
+        "AM-05"
+      ]
+    },
+    {
+      "journey": "J-MG-06",
+      "covers": [
+        "MG-049",
+        "MG-054",
+        "MG-061",
+        "MG-062",
+        "MG-063",
+        "MG-131"
+      ],
+      "outcome": "passed",
+      "checksPassed": 86,
+      "checksFailed": 0,
+      "durationSeconds": 0.538,
+      "readings": []
+    },
+    {
+      "journey": "J-MG-07",
+      "covers": [
+        "MG-026",
+        "MG-027",
+        "MG-028",
+        "MG-030",
+        "MG-043",
+        "MG-083"
+      ],
+      "outcome": "passed",
+      "checksPassed": 64,
+      "checksFailed": 0,
+      "durationSeconds": 0.353,
+      "readings": [
+        "AM-07"
+      ]
+    },
+    {
+      "journey": "J-MG-08",
+      "covers": [
+        "MG-042",
+        "MG-052"
+      ],
+      "outcome": "passed",
+      "checksPassed": 96,
+      "checksFailed": 0,
+      "durationSeconds": 0.445,
+      "readings": []
+    },
+    {
+      "journey": "J-MG-09",
+      "covers": [
+        "MG-047",
+        "MG-048"
+      ],
+      "outcome": "passed",
+      "checksPassed": 42,
+      "checksFailed": 0,
+      "durationSeconds": 0.496,
+      "readings": []
+    },
+    {
+      "journey": "J-MG-10",
+      "covers": [
+        "MG-022",
+        "MG-023",
+        "MG-044",
+        "MG-053"
+      ],
+      "outcome": "passed",
+      "checksPassed": 41,
+      "checksFailed": 0,
+      "durationSeconds": 0.356,
+      "readings": []
+    },
+    {
+      "journey": "J-MG-11",
+      "covers": [
+        "MG-022"
+      ],
+      "outcome": "passed",
+      "checksPassed": 25,
+      "checksFailed": 0,
+      "durationSeconds": 0.051,
+      "readings": [
+        "AM-10"
+      ]
+    },
+    {
+      "journey": "J-MG-12",
+      "covers": [
+        "MG-064",
+        "MG-070",
+        "MG-071",
+        "MG-073",
+        "MG-074"
+      ],
+      "outcome": "passed",
+      "checksPassed": 118,
+      "checksFailed": 0,
+      "durationSeconds": 0.876,
+      "readings": []
+    },
+    {
+      "journey": "J-MG-13",
+      "covers": [
+        "MG-071",
+        "MG-143"
+      ],
+      "outcome": "passed",
+      "checksPassed": 60,
+      "checksFailed": 0,
+      "durationSeconds": 0.607,
+      "readings": []
+    },
+    {
+      "journey": "J-MG-14",
+      "covers": [
+        "MG-013",
+        "MG-014",
+        "MG-020",
+        "MG-021",
+        "MG-042",
+        "MG-080"
+      ],
+      "outcome": "passed",
+      "checksPassed": 161,
+      "checksFailed": 0,
+      "durationSeconds": 0.511,
+      "readings": [
+        "AM-08"
+      ]
+    },
+    {
+      "journey": "J-MG-15",
+      "covers": [
+        "MG-060",
+        "MG-061",
+        "MG-062",
+        "MG-131"
+      ],
+      "outcome": "passed",
+      "checksPassed": 215,
+      "checksFailed": 0,
+      "durationSeconds": 2.272,
+      "readings": [
+        "AM-09",
+        "AM-25"
+      ]
+    },
+    {
+      "journey": "J-MG-15-PATHS",
+      "covers": [
+        "MG-060",
+        "MG-062",
+        "MG-131"
+      ],
+      "outcome": "passed",
+      "checksPassed": 52,
+      "checksFailed": 0,
+      "durationSeconds": 3.447,
+      "readings": [
+        "AM-24"
+      ]
+    },
+    {
+      "journey": "J-MG-16",
+      "covers": [
+        "MG-024",
+        "MG-026",
+        "MG-029",
+        "MG-030",
+        "MG-130"
+      ],
+      "outcome": "passed",
+      "checksPassed": 82,
+      "checksFailed": 0,
+      "durationSeconds": 0.785,
+      "readings": []
+    },
+    {
+      "journey": "J-MG-17",
+      "covers": [
+        "MG-013",
+        "MG-023"
+      ],
+      "outcome": "passed",
+      "checksPassed": 27,
+      "checksFailed": 0,
+      "durationSeconds": 0.153,
+      "readings": []
+    },
+    {
+      "journey": "J-MG-18",
+      "covers": [
+        "MG-016",
+        "MG-024",
+        "MG-130",
+        "MG-141"
+      ],
+      "outcome": "passed",
+      "checksPassed": 170,
+      "checksFailed": 0,
+      "durationSeconds": 0.578,
+      "readings": []
+    },
+    {
+      "journey": "J-MG-19",
+      "covers": [
+        "MG-014",
+        "MG-016",
+        "MG-052"
+      ],
+      "outcome": "passed",
+      "checksPassed": 89,
+      "checksFailed": 0,
+      "durationSeconds": 2.126,
+      "readings": []
+    },
+    {
+      "journey": "J-MG-20",
+      "covers": [
+        "MG-046"
+      ],
+      "outcome": "passed",
+      "checksPassed": 73,
+      "checksFailed": 0,
+      "durationSeconds": 0.561,
+      "readings": []
+    },
+    {
+      "journey": "J-MG-21",
+      "covers": [
+        "MG-054",
+        "MG-055"
+      ],
+      "outcome": "passed",
+      "checksPassed": 50,
+      "checksFailed": 0,
+      "durationSeconds": 0.388,
+      "readings": []
+    },
+    {
+      "journey": "J-MG-22",
+      "covers": [
+        "MG-065"
+      ],
+      "outcome": "passed",
+      "checksPassed": 28,
+      "checksFailed": 0,
+      "durationSeconds": 0.248,
+      "readings": []
+    },
+    {
+      "journey": "J-MG-23",
+      "covers": [
+        "MG-020",
+        "MG-040",
+        "MG-044",
+        "MG-049",
+        "MG-050",
+        "MG-140",
+        "MG-143"
+      ],
+      "outcome": "passed",
+      "checksPassed": 116,
+      "checksFailed": 0,
+      "durationSeconds": 0.828,
+      "readings": [
+        "AM-06"
+      ]
+    },
+    {
+      "journey": "J-MG-24",
+      "covers": [
+        "MG-046",
+        "MG-140"
+      ],
+      "outcome": "passed",
+      "checksPassed": 20,
+      "checksFailed": 0,
+      "durationSeconds": 0.144,
+      "readings": [
+        "AM-11"
+      ]
+    },
+    {
+      "journey": "J-MG-25",
+      "covers": [
+        "MG-003",
+        "MG-082",
+        "MG-083",
+        "MG-084",
+        "MG-086",
+        "MG-087",
+        "MG-090",
+        "MG-091",
+        "MG-113",
+        "MG-141"
+      ],
+      "outcome": "passed",
+      "checksPassed": 175,
+      "checksFailed": 0,
+      "durationSeconds": 215.581,
+      "readings": [
+        "AM-12"
+      ]
+    },
+    {
+      "journey": "J-MG-25-EDITS",
+      "covers": [
+        "MG-084",
+        "MG-087"
+      ],
+      "outcome": "passed",
+      "checksPassed": 28,
+      "checksFailed": 0,
+      "durationSeconds": 9.147,
+      "readings": [
+        "AM-16"
+      ]
+    },
+    {
+      "journey": "J-MG-25-IO",
+      "covers": [
+        "MG-084",
+        "MG-090",
+        "MG-091",
+        "MG-141"
+      ],
+      "outcome": "passed",
+      "checksPassed": 97,
+      "checksFailed": 0,
+      "durationSeconds": 24.199,
+      "readings": [
+        "AM-13"
+      ]
+    },
+    {
+      "journey": "J-MG-26",
+      "covers": [
+        "MG-028",
+        "MG-073",
+        "MG-089",
+        "MG-100",
+        "MG-101",
+        "MG-103",
+        "MG-104",
+        "MG-105"
+      ],
+      "outcome": "passed",
+      "checksPassed": 161,
+      "checksFailed": 0,
+      "durationSeconds": 4.638,
+      "readings": []
+    },
+    {
+      "journey": "J-MG-26-STOP",
+      "covers": [
+        "MG-082",
+        "MG-100",
+        "MG-101",
+        "MG-105",
+        "MG-113"
+      ],
+      "outcome": "passed",
+      "checksPassed": 118,
+      "checksFailed": 0,
+      "durationSeconds": 1.637,
+      "readings": [
+        "AM-26"
+      ]
+    },
+    {
+      "journey": "J-MG-27",
+      "covers": [
+        "MG-064",
+        "MG-101",
+        "MG-104"
+      ],
+      "outcome": "passed",
+      "checksPassed": 212,
+      "checksFailed": 0,
+      "durationSeconds": 236.57,
+      "readings": [
+        "AM-16"
+      ]
+    },
+    {
+      "journey": "J-MG-28",
+      "covers": [
+        "MG-082",
+        "MG-088",
+        "MG-105",
+        "MG-111"
+      ],
+      "outcome": "passed",
+      "checksPassed": 162,
+      "checksFailed": 0,
+      "durationSeconds": 4.584,
+      "readings": []
+    },
+    {
+      "journey": "J-MG-28-STATE",
+      "covers": [
+        "MG-063",
+        "MG-103",
+        "MG-111",
+        "MG-113"
+      ],
+      "outcome": "passed",
+      "checksPassed": 178,
+      "checksFailed": 0,
+      "durationSeconds": 1.868,
+      "readings": [
+        "AM-27",
+        "AM-28"
+      ]
+    },
+    {
+      "journey": "J-MG-29",
+      "covers": [
+        "MG-001",
+        "MG-002",
+        "MG-015",
+        "MG-029",
+        "MG-080",
+        "MG-081",
+        "MG-103",
+        "MG-110",
+        "MG-111",
+        "MG-112",
+        "MG-113"
+      ],
+      "outcome": "passed",
+      "checksPassed": 53,
+      "checksFailed": 0,
+      "durationSeconds": 0.779,
+      "readings": [
+        "AM-14"
+      ]
+    },
+    {
+      "journey": "J-MG-29-AUTH",
+      "covers": [
+        "MG-065",
+        "MG-081",
+        "MG-082",
+        "MG-087",
+        "MG-105"
+      ],
+      "outcome": "passed",
+      "checksPassed": 20,
+      "checksFailed": 0,
+      "durationSeconds": 4.643,
+      "readings": [
+        "AM-29",
+        "AM-30"
+      ]
+    },
+    {
+      "journey": "J-MG-29-MCP",
+      "covers": [
+        "MG-001",
+        "MG-004",
+        "MG-029",
+        "MG-065",
+        "MG-080",
+        "MG-081",
+        "MG-112",
+        "MG-113"
+      ],
+      "outcome": "passed",
+      "checksPassed": 26,
+      "checksFailed": 0,
+      "durationSeconds": 0.734,
+      "readings": []
+    },
+    {
+      "journey": "J-MG-29-MCP-AUTH",
+      "covers": [
+        "MG-081",
+        "MG-112"
+      ],
+      "outcome": "passed",
+      "checksPassed": 5,
+      "checksFailed": 0,
+      "durationSeconds": 0.392,
+      "readings": []
+    },
+    {
+      "journey": "J-MG-29-OI346",
+      "covers": [
+        "MG-112"
+      ],
+      "outcome": "passed",
+      "checksPassed": 6,
+      "checksFailed": 0,
+      "durationSeconds": 0.087,
+      "readings": []
+    },
+    {
+      "journey": "J-MG-30",
+      "covers": [
+        "MG-085",
+        "MG-142"
+      ],
+      "outcome": "not_run",
+      "reason": "host journey: needs a disposable linux/amd64 Docker host and the real v0.35.x release (run-host.sh)",
+      "host": true
+    },
+    {
+      "journey": "J-MG-31",
+      "covers": [
+        "MG-086",
+        "MG-142"
+      ],
+      "outcome": "not_run",
+      "reason": "host journey: needs a disposable linux/amd64 Docker host and the real v0.35.x release (run-host.sh)",
+      "host": true
+    },
+    {
+      "journey": "J-MG-32",
+      "covers": [
+        "MG-100",
+        "MG-142"
+      ],
+      "outcome": "not_run",
+      "reason": "host journey: needs a disposable linux/amd64 Docker host and the real v0.35.x release (run-host.sh)",
+      "host": true
+    },
+    {
+      "journey": "J-MG-33",
+      "covers": [
+        "MG-120",
+        "MG-142"
+      ],
+      "outcome": "not_run",
+      "reason": "host journey: needs a disposable linux/amd64 Docker host and the real v0.35.x release (run-host.sh)",
+      "host": true
+    },
+    {
+      "journey": "J-MG-34",
+      "covers": [
+        "MG-120",
+        "MG-142"
+      ],
+      "outcome": "not_run",
+      "reason": "host journey: needs a disposable linux/amd64 Docker host and the real v0.35.x release (run-host.sh)",
+      "host": true
+    },
+    {
+      "journey": "J-MG-34-GUIDE",
+      "covers": [
+        "MG-120"
+      ],
+      "outcome": "passed",
+      "checksPassed": 17,
+      "checksFailed": 0,
+      "durationSeconds": 0.026,
+      "readings": []
+    }
+  ],
+  "partial": false,
+  "stride": 1,
+  "python": "3.13.5",
+  "runPending": false,
+  "aibox": {
+    "name": "aibox",
+    "sha256": "decde909e31d91db9a8c482c5bfa76ad285a4e9ece746e30ffa3ea7560aaff2f"
+  },
+  "aiboxMgtest": {
+    "name": "aibox",
+    "sha256": "0d3616146dcf5902110cf46dbd6fe882feebbbaae8071203ac88914d23af3df8"
+  },
+  "frozenInputs": {
+    "missing": [],
+    "changed": []
+  },
+  "counts": {
+    "passed": 39,
+    "failed": 0,
+    "pending": 0,
+    "not_run": 5,
+    "host": 5,
+    "total": 44
+  },
+  "finished": "2026-12-22T11:28:26Z"
+}
