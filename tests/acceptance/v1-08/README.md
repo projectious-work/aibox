@@ -1,7 +1,8 @@
 # V1-08 acceptance tests (environment-lifecycle@v2)
 
 Black-box tests written against the frozen contract `docs/specs/environment-lifecycle/v2`. They contain no product
-code and read none.
+code and read none. One exception to v2: the `credential-file-bind*` rows and definitions come from
+`environment-lifecycle@v4` (LC-389), in J-LC-04, J-LC-09 step 9 and the classification step that uses them.
 
 ## Offline journeys J-LC-01 to J-LC-29
 

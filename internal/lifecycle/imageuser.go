@@ -454,11 +454,19 @@ type imageConfig struct {
 // imageUser is the user that the CLI writes; inspect gives the configuration
 // of an image and pulls it where the engine lacks it.
 func (p *primaryService) imageUser(values composeValues, inspect func(reference string) (imageConfig, error)) (string, error) {
+	inspected := map[string]imageConfig{}
 	image := func(reference string) (imageConfig, error) {
 		if !formImage.MatchString(reference) {
 			return imageConfig{}, undetermined(whyNoReference)
 		}
-		return inspect(reference)
+		if config, seen := inspected[reference]; seen {
+			return config, nil
+		}
+		config, err := inspect(reference)
+		if err == nil {
+			inspected[reference] = config
+		}
+		return config, err
 	}
 	if !p.build {
 		if p.image == nil {
@@ -476,6 +484,9 @@ func (p *primaryService) imageUser(values composeValues, inspect func(reference 
 		return "", undetermined(whyInline)
 	case p.file == nil:
 		return "", undetermined(whyNoImage)
+	}
+	if why := unreadable(p.file); why != "" {
+		return "", undetermined(why)
 	}
 	global, stages, why := parseDockerfile(p.file)
 	if why != "" {
@@ -640,14 +651,78 @@ func (p *primaryService) imageUser(values composeValues, inspect func(reference 
 			case why != "":
 				return "", undetermined(why)
 			}
-			return user, nil
+			return p.asTheCLIReads(values, stages, base, user, image)
 		}
 	}
 	found, ok := config()
 	if !ok {
 		return "", failure
 	}
-	return found.user, nil
+	return p.asTheCLIReads(values, stages, base, found.user, image)
+}
+
+// asTheCLIReads returns user where the pinned CLI finds the same image and the
+// same user in the Dockerfile (writtenValues.imageUser.cliReading), and the
+// same last FROM where no build target names a stage: it labels that line.
+func (p *primaryService) asTheCLIReads(values composeValues, stages []stage, base, user string,
+	image func(reference string) (imageConfig, error)) (string, error) {
+	target := ""
+	if p.target != nil {
+		var why string
+		if target, why = values.evaluate(*p.target); why != "" {
+			return "", undetermined(why)
+		}
+	}
+	reading, syntax := parseCLI(p.file)
+	if frontend, _, _ := strings.Cut(syntax, ":"); syntax != "" && strings.TrimSpace(frontend) != "docker/dockerfile" {
+		return "", undetermined(whyFrontend)
+	}
+	// build.args as `compose config` gives them to the CLI
+	reading.arg = func(name string) (string, bool, string) {
+		given, declared := p.args[name]
+		switch {
+		case !declared:
+			return "", false, ""
+		case given == nil:
+			return values.lookup(name)
+		}
+		value, why := values.evaluate(*given)
+		if why == "" && strings.Contains(value, "$") {
+			why = whyExpression // `compose config` doubles it
+		}
+		return value, true, why
+	}
+	if target == "" {
+		last := stages[len(stages)-1]
+		from, label, line, ok := lastFrom(p.file)
+		if !ok || from != unquoted(last.from.rest) || strings.ToLower(label) != last.label {
+			return "", undetermined(atLine(whyDiffers, line))
+		}
+	}
+	// only the image of the other reading is ever inspected or pulled
+	switch found := reading.base(target); {
+	case reading.why != "":
+		return "", undetermined(reading.why)
+	case found != unquoted(base):
+		return "", undetermined(atLine(whyDiffers, reading.fromLine))
+	}
+	found, err := reading.user(target, func(string) (imageConfig, error) {
+		if base == "scratch" {
+			return imageConfig{}, nil
+		}
+		return image(base)
+	})
+	if err != nil {
+		return "", err
+	}
+	named := user
+	if named == "" {
+		named = "root"
+	}
+	if found != named {
+		return "", undetermined(atLine(whyDiffers, reading.userLine))
+	}
+	return user, nil
 }
 
 // checkImageUser is LC-390, before every delegated build and up.

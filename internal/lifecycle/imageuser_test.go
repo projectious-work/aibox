@@ -38,13 +38,13 @@ func TestImageUserOfADockerfileAndAnImage(t *testing.T) {
 		"the .env files differ":  {file: "FROM x\nARG U\nUSER $U\n", args: map[string]*string{"U": text("$TWICE")}, want: unknown},
 		"unknown without a word": {file: "FROM x\nUSER $NOPE\n", want: unknown, calls: 1},
 		"word for unset":         {file: "FROM scratch\nUSER ${NOPE:-w}\n", want: "w"},
-		"ENV":                    {file: "FROM x\nENV A=e B=\"f\"\nENV C g\nARG D=$A$B$C\nUSER $D\n", want: "efg"},
+		"ENV":                    {file: "FROM x\nENV A=e B=\"f\"\nENV C g\nARG D=$A$B$C\nUSER $D\n", want: unknown}, // the CLI reads the first pair of an ENV only
 		"the image environment":  {file: "FROM x\nUSER $FROMENV\n", want: "fromenv", calls: 1},
 		"before the first FROM":  {file: "ARG V=1\nARG U=u$V\nFROM x:$V\nUSER $U\n", want: "u1"},
 		"another expression":     {file: "FROM x\nARG A=1\nUSER ${A#1}\n", want: unknown},
 		"continuation":           {file: "FROM x\nUSER a \\\nb\n", want: unknown},
 		"continuation elsewhere": {file: "FROM x\nRUN a \\\n  # c\n  USER evil\nENV Z=1 \\\n Y=2\nUSER ok\n", want: "ok"},
-		"heredoc":                {file: "FROM x\nUSER ok\nRUN <<EOF\nUSER evil\nEOF\n", want: "ok"},
+		"heredoc":                {file: "FROM x\nUSER ok\nRUN <<EOF\nUSER evil\nEOF\n", want: unknown}, // the CLI reads evil
 		"heredoc open":           {file: "FROM x\nRUN <<EOF\nUSER evil\n", want: unknown},
 		"escape directive":       {file: "# escape=`\nFROM x\nRUN a `\nUSER evil\nUSER ok\n", want: "ok"},
 		"another frontend":       {file: "# syntax=evil/frontend\nFROM x\nUSER ok\n", want: unknown},

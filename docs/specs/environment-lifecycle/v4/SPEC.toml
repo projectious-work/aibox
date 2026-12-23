@@ -1,10 +1,12 @@
-# Draft. Version 3 plus the corrections of the independent implementation review of V1-21 (round 1); see CHANGES.md. Version 3 stays frozen and unchanged.
+# Frozen 2026-12-23 by the integration owner under the owner's delegated approval of 2026-12-04; the owner may veto.
+# Version 3 plus the corrections of the independent implementation review of V1-21 (round 1); round 2 of the same reviewer attacked the implementation of this version and recommends the merge. See CHANGES.md. Version 3 stays frozen and unchanged.
+# Corrected and frozen again 2026-12-23, before publication (no pushed tag, not on main): LC-390 also reads the Dockerfile as the pinned CLI does.
 slug = "environment-lifecycle"
 kind = "feature"
 version = 4
 supersedes = "environment-lifecycle@v3"
 basis = ["architecture@v1"]
-status = "draft"
+status = "frozen"
 roadmap = ["V1-21"]
 issues = []
 decisions = []

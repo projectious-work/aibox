@@ -328,7 +328,9 @@ def override_interrupted(c, ck):
                  cmd.sequence())
         ck.eq(left_behind(w), [], how + ": the copy is gone when aibox returns")
     w = feature_world(c, "kill")
-    w.cfg["faults"] = [{"call": "read-configuration", "effect": "kill_aibox_during_build", "exit": 0, "onCommand": 1}]
+    # the call with the private copy, not the comparison of LC-382 before it
+    w.cfg["faults"] = [{"call": "read-configuration", "has": "--include-merged-configuration",
+                        "effect": "kill_aibox_during_build", "exit": 0, "onCommand": 1}]
     digest = w.digest()
     cmd = w.run("up", "--yes", "--expected-input-digest", digest, rid="k-1")
     ck.check(cmd.exit == -signal.SIGKILL and len(left_behind(w)) == 1, "after a kill the copy exists",

@@ -25,7 +25,13 @@ def load(path: Path):
 
 INTERFACES = load(SPEC / "interfaces.json")
 INDEX = load(FIX / "INDEX.json")
-EXPECTED_DEFS = load(FIX / "definitions" / "expected.json")
+# The credential file rows are those of environment-lifecycle@v4: a variable that is not passed on (environment.child)
+# never reaches the Dev Container CLI, so the definition of v2 is refused and the one below HOME takes the approval.
+V4 = REPO / "docs" / "specs" / "environment-lifecycle" / "v4"
+CREDENTIAL_HOME = str(V4 / "fixtures" / "definitions" / "credential-file-bind-home")
+EXPECTED_DEFS = [r for r in load(FIX / "definitions" / "expected.json") if not r["name"].startswith("credential-file-bind")] + [
+    dict(r, source=str(V4 / r["source"])) for r in load(V4 / "fixtures" / "definitions" / "expected.json")
+    if r["name"].startswith("credential-file-bind")]
 GOLDEN = load(FIX / "devcontainer-id" / "golden.json")
 IDS = INDEX["ids"]
 C1, C2, C3, D1, D2 = (IDS[k] for k in ("C1", "C2", "C3", "D1", "D2"))

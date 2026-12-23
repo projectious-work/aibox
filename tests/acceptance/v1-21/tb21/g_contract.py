@@ -91,7 +91,12 @@ def definition_case(row):
         if not os.path.exists(w.config):
             w.config = os.path.join(w.root, ".devcontainer.json")
         w.write_policy()
-        status = w.run("status")
+        env = w.subst(row.get("environment", {}))
+        if env:
+            os.makedirs(w.host_dir, exist_ok=True)
+            with open(os.path.join(w.host_dir, "credential"), "w") as fh:
+                fh.write("stand-in\n")
+        status = w.run("status", env_extra=env)
         want = row["status"]
         declared = ((status.env or {}).get("data") or {}).get("declared") or {}
         if "classification" in want:
@@ -104,9 +109,15 @@ def definition_case(row):
             flags = []
             for f in spec["flags"]:
                 flags += f.replace("<D>", digest).split(" ")
-            cmd = w.run("build", *flags)
+            cmd = w.run("build", *flags, env_extra=env)
             ck.eq((cmd.code, cmd.exit, cmd.outcome), (spec["code"], spec["exit"], spec["outcome"]),
                   key + ": code, exit status and outcome")
+            if row["name"].startswith("credential-file-bind") and spec["code"] == "unsupported_definition":
+                # LC-389: a variable that is not passed on is named, never its value
+                ck.check("EXAMPLE_CREDENTIAL_FILE" in cmd.message, key + ": the message names the variable", cmd.message)
+                ck.check(not any(v in cmd.message for v in env.values()), key + ": not its value", cmd.message)
+                ck.check(re.search(r"documentation|approval\.md", cmd.message), key + ": the message points to the list of "
+                         "variables that are passed on", cmd.message)
             if spec["code"]:
                 ck.check(not cmd.dc("build") and not cmd.dc("up"), key + ": no delegated call", cmd.sequence())
                 if not spec["childCalls"] and spec["code"] != "not_authorized":
@@ -173,7 +184,7 @@ def p52(c, ck):
     want.get("error", {}).pop("message", None)
     ck.eq(got, want, "same result as the CLI golden apart from the actors")
     ck.eq([x for x in cmd.sequence()], [x for x in cmd.sequence() if x], "calls were made")
-    ck.eq(cmd.sequence(), ["pause", "read-configuration", "build", "unpause", "stop", "rm", "up"],
+    ck.eq(cmd.sequence(), ["pause", "read-configuration", "read-configuration", "build", "unpause", "stop", "rm", "up"],
           "order of sequences.rebuild")
 
 
@@ -268,6 +279,14 @@ def downgrade(c, ck):
     body = plain(read(DOCS / "lifecycle" / "recovery.md"))
     for words in (("older aibox",), ("downgrade",), ("non-terminal",), ("paused",), ("record directory",)):
         ck.check(all(w in body for w in words), "recovery.md states: " + words[0])
+
+
+@journey("lc-301-passed-variables", "docs")
+def passed_variables(c, ck):
+    text = read(DOCS / "lifecycle" / "approval.md")
+    for name in S.load(S.LC / "interfaces.json")["environment"]["child"]["names"]:
+        ck.check(re.search(r"`%s`" % name, text), "approval.md lists the passed-on variable " + name)
+    ck.check("${localEnv:" in text and "${env:" in text, "approval.md says that ${localEnv:...} and ${env:...} read only these")
 
 
 @journey("j-tr-11-release-note", "docs")

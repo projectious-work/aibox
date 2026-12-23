@@ -159,11 +159,13 @@ def j09(ctx: Ctx):
     o = Outcome(s4, s4.run(["build", "--project", ".", "--runtime-context", "fake", "--policy", s4.policy_path, "--format", "json", "--log-format", "jsonl", "--request-id", "lc09-sq"]))
     ctx.check(not [e for e in (o.env or {}).get("evidence", []) if e.startswith("source-")], "step 8: --project . adds no source evidence")
     # step 9
-    s5 = ctx.sandbox("cred", project="fixtures/definitions/credential-file-bind")
+    s5 = ctx.sandbox("cred", project=C.CREDENTIAL_HOME)
+    with open(os.path.join(s5.home, "credential"), "w") as fh:
+        fh.write("stand-in\n")
     s5.load_scenario("s01-build-success")
     d = s5.digest()
     o = s5.op("build")
-    ctx.check(o.code == "not_authorized", "step 9: credential-file-bind without --yes is not_authorized", o.brief())
+    ctx.check(o.code == "not_authorized", "step 9: credential-file-bind-home without --yes is not_authorized", o.brief())
     o = s5.op("build", "--yes", "--expected-input-digest", d)
     ctx.check(o.outcome == "succeeded", "step 9: with --yes and digest it succeeds", o.brief())
     r = s5.run(s5.cmd("build", "--allow-host-hooks"))

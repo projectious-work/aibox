@@ -241,7 +241,8 @@
     "fixtures/scenarios/s31-up-start-stopped.json",
     "fixtures/cli-answers/legacy-members.json",
     "fixtures/cli-answers/proto-key.json",
-    "fixtures/cli-generated/compose-override.json"
+    "fixtures/cli-generated/compose-override.json",
+    "fixtures/cli-generated/image-user.json"
   ],
   "valid": {
     "results": [

@@ -1,13 +1,16 @@
 """Read the frozen contracts. No expected result is taken from product code."""
 
 import json
+import os
 from functools import lru_cache
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[4]
 SPECS = REPO / "docs" / "specs"
 TB = SPECS / "trust-boundary" / "v1"
-LC = SPECS / "environment-lifecycle" / "v3"
+# the one place that names the lifecycle specification. AIBOX_V121_LC_DIR runs the suite against a draft directory.
+LC_VERSION = "v4"
+LC = Path(os.environ.get("AIBOX_V121_LC_DIR") or SPECS / "environment-lifecycle" / LC_VERSION)
 CT = SPECS / "credential-transfer" / "v3"
 OI = SPECS / "operator-interface" / "v6"
 FIX = LC / "fixtures"
@@ -25,7 +28,7 @@ def interfaces():
 
 
 def error_entry(code):
-    """(outcomes, exit) of an error code (errors.codes of environment-lifecycle@v3)."""
+    """(outcomes, exit) of an error code (errors.codes of environment-lifecycle@v4)."""
     e = interfaces()["errors"]["codes"][code]
     return e["outcomes"], e["exit"]
 

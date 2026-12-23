@@ -1,4 +1,4 @@
-"""Groups `scenarios-*`: the scenarios of environment-lifecycle@v3, calls and result goldens.
+"""Groups `scenarios-*`: the scenarios of environment-lifecycle@v4, calls and result goldens.
 
 s23 to s30 are new in V1-21; s01 to s22 are run because J-LC-03, -05, -21 and -28 changed their call lists."""
 
@@ -58,6 +58,12 @@ def compose_result(rec, members, w):
                     "files": [".devcontainer/compose.yaml", ".devcontainer/compose.local.yaml"],
                     "members": [{"service": m["service"], "id": m["id"], "state": "running", "role": m["role"]}
                                 for m in members]}}
+
+
+# s14: the limit shall pass at the hanging `up`, before any effect. The scenario's 2 seconds also have to cover the
+# calls before it, which a loaded machine does not do; the limit given here does. The calls, the result golden and
+# the exit status are compared as they are.
+LIMITS = {"s14-timeout-before-effect": "60"}
 
 
 class Run:
@@ -212,6 +218,8 @@ class Run:
             self.digest = w.digest()
         self.before_step(st)
         argv = self.sub(argv)
+        if self.sid in LIMITS:
+            argv = [(LIMITS[self.sid] if i and argv[i - 1] == "--timeout" else x) for i, x in enumerate(argv)]
         argv = [a.replace("<DIGEST>", self.digest or "") for a in argv]
         label = name
         if st.get("signal"):

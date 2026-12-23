@@ -205,7 +205,7 @@ Changes to `.devcontainer/` affect our development. Changes to `images/` affect 
 | `cli/` | The Rust CLI (`aibox` binary) — the only shipped artifact besides addon YAMLs |
 | `addons/` | YAML addon definitions (python, rust, node, latex, …) |
 | `images/` | Container image build recipes published to GHCR |
-| `docs-site/` | Hugo/Docsy documentation site |
+| `docs-site/` | Hugo documentation site with the pinned `brand-theme-hugo-vanilla` module |
 | `archive/processkit/` | Read-only records of the former processkit setup (decisions, work items, notes, logs) |
 | `docs/adrs/` | Architecture decision records |
 | `scripts/` | Release and maintenance tooling (`maintain.sh`, `record-asciinema.sh`, …) |

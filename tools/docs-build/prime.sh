@@ -51,4 +51,7 @@ echo "prime: one Hugo build fills ${HUGO_CACHEDIR}" >&2
 out="$(mktemp -d)"
 trap 'rm -rf "${v0_dir:-}" "${out:-}"' EXIT
 (cd "${SITE}" && hugo --minify --destination "${out}" >/dev/null)
+# Since theme v0.4.0 this build stores nothing in the Hugo cache: the theme comes from the Go module cache. The gate treats an
+# empty directory as "never primed" (tests/acceptance/v1-19/dm19/core.py), so record that this script ran to its end.
+hugo version > "${HUGO_CACHEDIR}/primed-by-docs-build.txt"
 echo "prime: done" >&2
