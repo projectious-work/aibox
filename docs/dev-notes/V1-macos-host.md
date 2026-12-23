@@ -153,5 +153,5 @@ whether listing `~/Documents` asks for permission; a project below a folder of
 | --- | --- |
 | Version | v0.40.0 (`go.sum` pins it); it raises `golang.org/x/sync` to v0.22.0 |
 | Use | `unicode/norm`: absent names that differ in Unicode form (LC-391) |
-| Licence | BSD-3-Clause, The Go Authors; no notices file for Go modules exists in this repository |
+| Licence | BSD-3-Clause, The Go Authors; in `THIRD-PARTY-NOTICES.md` (the release archives do not carry it yet) |
 | Weight | the normalization tables of one package; pure Go, no cgo |
