@@ -147,3 +147,14 @@ func TestFailedUnpauseKeepsTheBuiltImageInChangedResources(t *testing.T) {
 	wantOutcome(t, res, contract.Partial, CodePostcondition)
 	mustEqual(t, res.ChangedResources, []string{"image:" + imgNew})
 }
+
+// LC-143: what a partial rebuild removed and built is named as changed.
+func TestPartialRebuildNamesWhatChanged(t *testing.T) {
+	f := newSvc(t, "minimal")
+	f.addContainer(cid("c1"), "exited")
+	digest := f.digest()
+	f.upCreates = false
+	res := f.run(contract.RebuildEnvironment, func(r *Request) { r.Yes, r.ResourceID, r.ExpectedInputDigest = true, cid("c1"), digest })
+	wantOutcome(t, res, contract.Partial, CodePostcondition)
+	mustEqual(t, res.ChangedResources, []string{"container:" + cid("c1"), "image:" + imgNew})
+}

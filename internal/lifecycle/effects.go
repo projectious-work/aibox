@@ -207,7 +207,8 @@ func (f *flow) observeEffect(ctx context.Context, e contract.Effect) (occurred b
 		if ierr != nil {
 			return false, "", ierr
 		}
-		return len(newIDs(f.imagesBefore, after)) > 0, "", nil
+		f.builtImages = newIDs(f.imagesBefore, after)
+		return len(f.builtImages) > 0, "", nil
 	}
 	return false, "", errors.New("unknown effect")
 }

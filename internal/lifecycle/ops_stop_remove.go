@@ -48,6 +48,9 @@ func (f *flow) resolve() (*target, *contract.Result) {
 				t.containers = append(t.containers, c)
 			}
 		}
+		if len(t.containers) > 0 {
+			f.targetID = f.req.ResourceID // the recorded primary (r44)
+		}
 	}
 	return t, nil
 }
@@ -107,6 +110,7 @@ func (f *flow) doStop() *contract.Result {
 	}
 	if primary == nil {
 		data.Resources = recordedViews(t.containers, stateOverride(changed))
+		data.Compose = f.sidecarView(t.containers, stateOverride(changed))
 	}
 	outcome := contract.Succeeded
 	if len(ids) == 0 {
@@ -241,7 +245,8 @@ func (f *flow) removeAbsent(t *target) *contract.Result {
 	if len(changed) > 0 {
 		outcome = contract.Succeeded
 	}
-	data := removeData{Resources: absentViews(f.records, f.req.ResourceID), RetainedData: retained, PreviousState: StateAbsent, Purged: purged}
+	data := removeData{Resources: absentViews(f.records, f.req.ResourceID), RetainedData: retained, PreviousState: StateAbsent, Purged: purged,
+		Compose: f.sidecarView(t.containers, func(*Container) string { return StateAbsent })}
 	return f.ok(outcome, data, changed)
 }
 

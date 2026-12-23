@@ -57,6 +57,8 @@ func (f *flow) resolveTarget() *contract.Result {
 	switch {
 	case discErr != nil:
 		f.deferred = discErr
+	case f.looseErr != nil:
+		f.deferred = f.looseErr
 	case f.explicitIDRequired() && primary != nil && primary.ID != f.req.ResourceID:
 		f.deferred = refuse(CodeIdentityChanged, "The container named by the request is not the container that carries the labels of this workspace; nothing was changed.")
 	case f.req.PurgeHome && f.op == contract.RemoveEnvironment:
@@ -306,6 +308,7 @@ func (f *flow) finish(res *contract.Result) *contract.Result {
 	if res.Outcome != contract.Partial {
 		res.Warnings = append([]string{}, f.warnings...)
 	}
+	f.addChanged(res)
 	var err error
 	if len(f.stuck) > 0 {
 		// the record stays open, so that the next operation reconciles it
@@ -326,7 +329,36 @@ func (f *flow) finish(res *contract.Result) *contract.Result {
 	}
 	out := f.fail(CodeRecordUnavailable, contract.Partial, "The operation record cannot be saved after an effect; inspect the runtime by hand.")
 	out.CompletedEffects, out.UnknownEffects = &completed, &unknown
+	f.addChanged(out)
 	return out
+}
+
+// addChanged names in a partial result of build, up or rebuild what its
+// confirmed effects changed: the containers that were started, stopped or
+// removed and the images that a build of this operation added (LC-131; golden
+// r41, r45). The goldens of an interrupted operation (r13) and of stop and
+// remove (r22, r28) list nothing, so those keep their lists as they are.
+func (f *flow) addChanged(res *contract.Result) {
+	if res.Outcome != contract.Partial || res.Error.Code == CodeCancelled || res.Error.Code == CodeTimeout {
+		return
+	}
+	switch f.op {
+	case contract.BuildEnvironment, contract.StartEnvironment, contract.RebuildEnvironment:
+	default:
+		return
+	}
+	changed := append([]string{}, res.ChangedResources...)
+	if res.CompletedEffects != nil {
+		for _, effect := range *res.CompletedEffects {
+			if id, ok := cutPrefix(effect.Resource, "container:"); ok && id != "unresolved" {
+				changed = append(changed, effect.Resource)
+			}
+		}
+	}
+	for _, id := range f.builtImages {
+		changed = append(changed, "image:"+id)
+	}
+	res.ChangedResources = sortedUnique(changed)
 }
 
 func hasString(list []string, s string) bool {
