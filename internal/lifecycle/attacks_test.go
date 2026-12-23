@@ -41,15 +41,16 @@ type attackSide struct {
 }
 
 type attackCase struct {
-	ID     string     `json:"id"`
-	Note   string     `json:"note"`
-	Attack attackSide `json:"attack"`
-	Twin   attackSide `json:"twin"`
-	Code   *string    `json:"code"`
+	ID     string      `json:"id"`
+	Note   string      `json:"note"`
+	Attack attackSide  `json:"attack"`
+	Twin   *attackSide `json:"twin"` // none where the member itself is refused
+	Code   *string     `json:"code"`
 }
 
 type engineMember struct {
 	Role, Status, Name string
+	DevcontainerLabels bool
 	RootBind           *bool
 	ExtraMounts        []map[string]any
 	Volumes            []engineVolume
@@ -273,7 +274,7 @@ func (w *attackWorld) addMember(index int, member engineMember) {
 			service = "db"
 		}
 		labels = composeLabels(definition, service, nil)
-		if member.Role != "sidecar" {
+		if member.Role != "sidecar" || member.DevcontainerLabels {
 			labels[LabelLocalFolder], labels[LabelConfigFile] = w.root, w.config
 		}
 	} else if member.Role == "sidecar" {
@@ -681,7 +682,7 @@ func TestTrustBoundaryAttacksAndTwins(t *testing.T) {
 			// the case grants the digest of its twin to an MCP client
 			var granted string
 			if strings.HasPrefix(c.Note, "MCP grant") {
-				twin := newAttackWorld(t, c.Twin, states.States[c.Twin.Engine])
+				twin := newAttackWorld(t, *c.Twin, states.States[c.Twin.Engine])
 				granted = twin.inputDigest()
 				side.Tool, side.Grant = "start_environment", map[string]any{}
 			}
@@ -699,8 +700,11 @@ func TestTrustBoundaryAttacksAndTwins(t *testing.T) {
 			}
 			checkErrorTable(t, w.svcFixture, result)
 		})
+		if c.Twin == nil {
+			continue
+		}
 		t.Run(c.ID+"/twin", func(t *testing.T) {
-			w := newAttackWorld(t, c.Twin, states.States[c.Twin.Engine])
+			w := newAttackWorld(t, *c.Twin, states.States[c.Twin.Engine])
 			result := w.play(true)
 			switch result.Outcome {
 			case contract.Succeeded, contract.NoChange, contract.RebuildRequired:

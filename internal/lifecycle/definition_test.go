@@ -15,7 +15,9 @@ const specFixtures = "../../docs/specs/environment-lifecycle/v4/fixtures/definit
 type expectedCase struct {
 	Name   string `json:"name"`
 	Source string `json:"source"`
-	Status struct {
+	// Environment is what the row runs with; <hostDir>/credential is a file.
+	Environment map[string]string `json:"environment"`
+	Status      struct {
 		Classification []string `json:"classification"`
 		HostHooks      []string `json:"hostHooks"`
 		ComposeBased   bool     `json:"composeBased"`
@@ -50,8 +52,8 @@ func copyTree(t *testing.T, from, to string) {
 }
 
 // outcome runs the definition through the load and the gates of a build.
-func outcome(root string) (def *Definition, code string) {
-	def, err := LoadDefinition(root, nil)
+func outcome(root string, environ []string) (def *Definition, code string) {
+	def, err := LoadDefinitionEnv(root, nil, environ)
 	if err != nil {
 		var r *refusal
 		if errors.As(err, &r) {
@@ -89,8 +91,16 @@ func TestDefinitionFixtures(t *testing.T) {
 		}
 		t.Run(c.Name, func(t *testing.T) {
 			root := t.TempDir()
-			copyTree(t, filepath.Join(specFixtures, c.Name), root)
-			def, code := outcome(root)
+			copyTree(t, filepath.Join(specFixtures, strings.TrimPrefix(c.Source, "fixtures/definitions/")), root)
+			hostDir := t.TempDir()
+			if err := os.WriteFile(filepath.Join(hostDir, "credential"), []byte("synthetic\n"), 0o600); err != nil {
+				t.Fatal(err)
+			}
+			var environ []string
+			for name, value := range c.Environment {
+				environ = append(environ, name+"="+strings.ReplaceAll(value, "<hostDir>", hostDir))
+			}
+			def, code := outcome(root, environ)
 			wantCode, wantClass, wantHooks := "", c.Status.Classification, c.Status.HostHooks
 			if c.Build.Code != nil {
 				wantCode = *c.Build.Code
