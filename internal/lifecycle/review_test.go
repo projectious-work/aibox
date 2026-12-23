@@ -150,3 +150,41 @@ func TestChangedInputIsDecidedAgainUnderTheLock(t *testing.T) {
 		t.Fatal("up ran")
 	}
 }
+
+// Finding 5: the summary shows the whole command, and no value from outside
+// reaches the terminal unescaped.
+func TestSummaryShowsTheWholeCommand(t *testing.T) {
+	f := newSvc(t, "minimal")
+	command := "true " + strings.Repeat("a", 4000) + "; touch HOOK-RAN"
+	f.define(ConfigRelPath, `{"image":"x","initializeCommand":"`+command+`"}`)
+	var shown Summary
+	res := f.approved(contract.StartEnvironment, func(r *Request) { r.Show = func(s Summary) { shown = s } })
+	wantOutcome(t, res, contract.Succeeded, "")
+	if len(shown.HostHook) != 1 || shown.HostHook[0] != command {
+		t.Fatalf("shown: %.100q", shown.HostHook)
+	}
+}
+
+func TestOverlongHostCommandIsRefused(t *testing.T) {
+	f := newSvc(t, "minimal")
+	f.define(ConfigRelPath, `{"image":"x","initializeCommand":{"a":"`+strings.Repeat("a", 9000)+`","b":"`+strings.Repeat("b", 9000)+`"}}`)
+	res := f.run(contract.StartEnvironment, nil)
+	wantOutcome(t, res, contract.Refused, CodeUnsupportedDefinition)
+	if f.called("devcontainer") || !strings.Contains(res.Error.Message, "initializeCommand") {
+		t.Fatal(mustJSON(res))
+	}
+}
+
+func TestSummaryValuesAreEscaped(t *testing.T) {
+	f := newSvc(t, "minimal")
+	f.define(ConfigRelPath, `{"image":"x","initializeCommand":"sh '\u001b[2K.sh'"}`)
+	f.define("\x1b[2K.sh", "x")
+	c := f.addContainer(cid("c1"), "exited")
+	c.Name = "n\x1b[2J\r"
+	var shown Summary
+	f.approved(contract.StartEnvironment, func(r *Request) { r.Show = func(s Summary) { shown = s } })
+	text := mustJSON(shown)
+	if shown.Operation == "" || len(shown.HookFiles) != 1 || strings.Contains(text, `\u001b`) || strings.Contains(text, `\r`) {
+		t.Fatal(text)
+	}
+}

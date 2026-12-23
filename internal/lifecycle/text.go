@@ -6,9 +6,18 @@ import (
 	"unicode"
 )
 
-// visible shows each character of the categories Cc and Cf in a name or path
-// as a visible escape (textRules.names).
+// visible is escaped, cut for a message.
 func visible(name string) string {
+	s := escaped(name)
+	if len(s) > 512 {
+		return s[:512] + "..."
+	}
+	return s
+}
+
+// escaped shows each character of the categories Cc and Cf in a name or path
+// as a visible escape (textRules.names).
+func escaped(name string) string {
 	var b strings.Builder
 	for _, r := range name {
 		if unicode.IsControl(r) || unicode.Is(unicode.Cf, r) {
@@ -16,9 +25,6 @@ func visible(name string) string {
 			continue
 		}
 		b.WriteRune(r)
-	}
-	if b.Len() > 512 {
-		return b.String()[:512] + "..."
 	}
 	return b.String()
 }

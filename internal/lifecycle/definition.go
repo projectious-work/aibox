@@ -136,6 +136,9 @@ func LoadDefinitionEnv(root string, redact func(string) string, environ []string
 		d.Classification = append(d.Classification, Entry{CredentialEntry: entry})
 		if entry.Kind == "host_hook" {
 			d.HookLines = hookDisplay(d.sub.value(native["initializeCommand"]))
+			if len(strings.Join(d.HookLines, "\n")) > maxHookCommand {
+				return nil, refuse(CodeUnsupportedDefinition, "initializeCommand is longer than 16 KiB, so it cannot be shown for approval in full.")
+			}
 			d.HostHooks = append(d.HostHooks, entry.Target)
 		}
 	}

@@ -8,6 +8,9 @@ import (
 	"strings"
 )
 
+// maxHookCommand bounds the host command that a summary shows in full.
+const maxHookCommand = 16 << 10
+
 // hookDisplay is hostHook.display: the command as the pinned CLI will run it,
 // one line per command of an object.
 func hookDisplay(value any) []string {

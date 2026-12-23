@@ -161,8 +161,29 @@ func (f *flow) announceAuthorized() {
 	f.event("operation.authorized", logging.Info, "lifecycle", map[string]string{"via": f.approval, "grantId": f.grantID, "policyDigest": f.policyDigest})
 }
 
+// escape shows every value of the summary that comes from outside with visible
+// escapes; nothing is cut (hostHook.display).
+func (s *Summary) escape() {
+	for _, value := range []*string{&s.Root, &s.Config, &s.RuntimeContext, &s.ContainerID, &s.ContainerName, &s.ContainerState,
+		&s.ImageID, &s.Volume, &s.VolumeDriver, &s.Consequence} {
+		*value = escaped(*value)
+	}
+	for _, list := range []*[]string{&s.VolumeContainers, &s.RetainedData, &s.HostHook, &s.HookFiles} {
+		var out []string // the lists belong to the definition and the discovery
+		for _, value := range *list {
+			out = append(out, escaped(value))
+		}
+		*list = out
+	}
+	for i := range s.Members {
+		m := &s.Members[i]
+		m.Service, m.ID, m.State = escaped(m.Service), escaped(m.ID), escaped(m.State)
+	}
+}
+
 // confirmation is the typed word and the summary of approval.summary.
 func (f *flow) confirmation() (want string, summary Summary, ok bool) {
+	defer func() { summary.escape() }()
 	summary = Summary{Operation: string(f.op), Root: f.root, Config: f.config, RuntimeContext: f.rctx.Name, InputDigest: f.digest,
 		ChangedFiles: f.changed}
 	if len(f.def.HostHooks) > 0 && (f.hookApprovalRequired() || f.op == contract.RebuildEnvironment) {
@@ -171,7 +192,7 @@ func (f *flow) confirmation() (want string, summary Summary, ok bool) {
 			if redactor != nil {
 				line = redactor.Secrets(line)
 			}
-			summary.HostHook = append(summary.HostHook, visible(line))
+			summary.HostHook = append(summary.HostHook, line)
 		}
 		summary.HookSentence = "this command runs on this computer with your rights"
 		summary.HookFiles = f.def.HookFiles

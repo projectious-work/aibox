@@ -112,16 +112,16 @@ func changedFiles(before, now []operation.InputFile) []string {
 		previous, known := old[file.Path]
 		switch {
 		case !known:
-			out = append(out, "added: "+visible(file.Path))
+			out = append(out, "added: "+escaped(file.Path))
 		case previous == nil || file.SHA256 == nil:
-			out = append(out, "not compared: "+visible(file.Path))
+			out = append(out, "not compared: "+escaped(file.Path))
 		case *previous != *file.SHA256:
-			out = append(out, "changed: "+visible(file.Path))
+			out = append(out, "changed: "+escaped(file.Path))
 		}
 	}
 	for path := range old {
 		if !seen[path] {
-			out = append(out, "removed: "+visible(path))
+			out = append(out, "removed: "+escaped(path))
 		}
 	}
 	sort.Strings(out)
