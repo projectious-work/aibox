@@ -207,7 +207,7 @@ func (f *flow) locked() *contract.Result {
 
 		DecideUnderLock: f.op == contract.StartEnvironment || f.op == contract.BuildEnvironment,
 		Unpause:         f.reconcileUnpause,
-		Unpaused:        func() map[string]bool { return f.unpausedStale },
+		Unpaused:        f.statesLeftToTheApproval,
 		RecomputeDigest: func(ctx context.Context) (string, error) {
 			return f.recompute(ctx)
 		},
@@ -251,6 +251,24 @@ func (f *flow) locked() *contract.Result {
 	}
 	res := f.execute()
 	return f.finish(res)
+}
+
+// statesLeftToTheApproval names the containers whose state the comparison of
+// the two discoveries does not read: those that the reconciliation unpaused,
+// and in a rebuild of the CLI every one, because LC-383 then decides by the
+// summary, which holds whether the primary runs and no state of a sidecar.
+func (f *flow) statesLeftToTheApproval() map[string]bool {
+	if f.op != contract.RebuildEnvironment || f.req.Initiator != InitiatorCLI {
+		return f.unpausedStale
+	}
+	out := map[string]bool{}
+	for id := range f.unpausedStale {
+		out[id] = true
+	}
+	for id := range f.containerStates() {
+		out[id] = true
+	}
+	return out
 }
 
 // recompute recomputes the input digest by read-only means under the lock
