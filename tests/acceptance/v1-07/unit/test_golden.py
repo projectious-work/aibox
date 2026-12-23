@@ -110,6 +110,10 @@ class PointerTests(unittest.TestCase):
             self.check(cfg, golden)
             self.assertEqual(len(devcfg.scope_members(cfg)), len(golden), name)
 
+    def test_cache_from_is_a_value_or_a_list(self):
+        self.assertEqual(devcfg.scope_members({"build": {"cacheFrom": "a"}}), [("/build/cacheFrom", "a")])
+        self.assertEqual(devcfg.scope_members({"build": {"cacheFrom": ["a", 1]}}), [("/build/cacheFrom/0", "a"), ("/build/cacheFrom/1", 1)])
+
     def test_pointer_escaping(self):
         cfg = {"features": {"ghcr.io/example/feature:1": {"opt": "v"}}}
         self.assertEqual([p for p, _ in devcfg.scope_members(cfg)],
@@ -136,10 +140,10 @@ class ReferenceClassifierTests(unittest.TestCase):
 
 
 class WrongTypesFixtureTests(unittest.TestCase):
-    def test_the_54_cases_are_well_formed(self):
+    def test_the_73_cases_are_well_formed(self):
         cases = ji.wrong_type_cases()
-        self.assertEqual(len(cases), 54)
-        self.assertEqual(len({c["name"] for c in cases}), 54)
+        self.assertEqual(len(cases), 73)
+        self.assertEqual(len({c["name"] for c in cases}), 73)
         for c in cases:
             self.assertEqual(validate(c["expected"], CONTRACT.delivery_schema), [], c["name"])
 

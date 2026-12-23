@@ -17,21 +17,23 @@ from v107.evidence import EvidenceWriter
 
 
 class SpecVersion(unittest.TestCase):
-    def test_the_suite_reads_v2(self):
+    def test_the_suite_reads_v3(self):
         from v107.contract import SPEC_ID
-        self.assertEqual(SPEC_ID, "credential-transfer@v2")
-        self.assertEqual(CONTRACT.spec.name, "v2")
-        self.assertEqual(CONTRACT.interfaces["catalogVersion"], "credential-transfer@v2")
+        self.assertEqual(SPEC_ID, "credential-transfer@v3")
+        self.assertEqual(CONTRACT.spec.name, "v3")
+        self.assertEqual(CONTRACT.interfaces["catalogVersion"], "credential-transfer@v3")
         self.assertTrue({"CT-105", "CT-106", "CT-107"} <= CONTRACT.requirement_ids)
         self.assertIn("CT-105", CONTRACT.covers("J-CT-06"))
         self.assertIn("CT-107", CONTRACT.covers("J-CT-16"))
 
 
 class WrongTypesJourney(Base):
-    def test_all_54_cases_run_and_pass_with_a_conforming_fake(self):
+    def test_all_cases_run_and_pass_with_a_conforming_fake(self):
         r = self.run_j("J-CT-06")
         self.assertEqual(r["outcome"], "passed", r["failures"][:2])
-        self.assertGreaterEqual(r["checksPassed"], 54 * 3)
+        cases = len(json.loads((CONTRACT.spec / "fixtures/classification/wrong-types.json").read_text()))
+        self.assertGreaterEqual(cases, 54)
+        self.assertGreaterEqual(r["checksPassed"], cases * 3)
 
     def test_a_wrong_answer_for_one_case_fails(self):
         bad = self.tmp / "wrong-case"
