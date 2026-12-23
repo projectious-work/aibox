@@ -53,6 +53,7 @@ mod sync_perimeter;
 mod theme_cmd;
 mod themes;
 mod tmux;
+mod toml_comments;
 mod update;
 mod v1_v2_migration;
 mod version_resolve;

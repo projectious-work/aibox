@@ -2913,7 +2913,9 @@ pub struct TmuxStatusSection {
     pub refresh: TmuxStatusRefreshSection,
     #[serde(default)]
     pub forge: TmuxStatusForgeSection,
-    #[serde(default)]
+    /// aibox writes this table as `model-providers`; `model_providers` is the
+    /// older spelling. A file with both is rejected as a duplicate field.
+    #[serde(default, alias = "model-providers")]
     pub model_providers: TmuxStatusModelProviderStatusSection,
 }
 
@@ -4309,6 +4311,11 @@ impl AiboxConfig {
         }
 
         if self.context != ContextSection::default() {
+            // aibox writes `schema_version` to `[processkit.context]` and the
+            // rest to `[context]`.
+            if self.context.schema_version == default_schema_version() {
+                self.context.schema_version = self.processkit.context.schema_version.clone();
+            }
             self.processkit.context = self.context.clone();
         } else {
             self.context = self.processkit.context.clone();
@@ -4665,6 +4672,7 @@ impl AiboxConfig {
                     "copilot",
                     "opencode",
                     "hermes",
+                    "tau",
                     "mistral",
                 ],
                 &mut mismatches,
@@ -5837,10 +5845,30 @@ fn check_customization_table(
                 "status",
                 "title",
                 "notifications",
+                "layout_switch",
+                "theme_switch",
             ],
             mismatches,
         );
         if let Some(tmux) = table_child(customization, "tmux") {
+            check_child_table(
+                tmux,
+                "layout_switch",
+                &["enabled", "prefix-key", "style", "confirm"],
+                mismatches,
+            );
+            check_child_table(
+                tmux,
+                "theme_switch",
+                &[
+                    "enabled",
+                    "prefix-key",
+                    "themes",
+                    "include-mode-toggle",
+                    "confirm-restart-tuis",
+                ],
+                mismatches,
+            );
             check_child_table(
                 tmux,
                 "title",
@@ -5883,6 +5911,7 @@ fn check_customization_table(
                     "refresh",
                     "forge",
                     "model-providers",
+                    "model_providers",
                 ],
                 mismatches,
             );
@@ -5930,41 +5959,52 @@ fn check_customization_table(
                     mismatches,
                 );
                 check_child_table(status, "forge", &["github-hosts"], mismatches);
-                check_child_table(
-                    status,
-                    "model-providers",
-                    &[
-                        "enabled",
-                        "cache-ttl-seconds",
-                        "timeout-seconds",
-                        "show-ok",
-                        "providers",
-                    ],
-                    mismatches,
-                );
-                if let Some(model_providers) = table_child(status, "model-providers")
-                    && let Some(entries) = model_providers
-                        .get("providers")
-                        .and_then(toml::Value::as_array)
-                {
-                    for (index, entry) in entries.iter().enumerate() {
-                        if let Some(table) = entry.as_table() {
-                            check_unknown_keys(
-                                &format!(
-                                    "[[customization.tmux.status.model-providers.providers]][{index}]"
-                                ),
-                                table,
-                                &[
-                                    "provider",
-                                    "label",
-                                    "checks",
-                                    "status-url",
-                                    "overall-components",
-                                    "model-components",
-                                    "harness-components",
-                                ],
-                                mismatches,
-                            );
+                for name in ["model-providers", "model_providers"] {
+                    check_child_table(
+                        status,
+                        name,
+                        &[
+                            "enabled",
+                            "cache-ttl-seconds",
+                            "timeout-seconds",
+                            "show-ok",
+                            "show-glyph-when-ok",
+                            "admin-usage-enabled",
+                            "providers",
+                        ],
+                        mismatches,
+                    );
+                    if let Some(model_providers) = table_child(status, name)
+                        && let Some(entries) = model_providers
+                            .get("providers")
+                            .and_then(toml::Value::as_array)
+                    {
+                        for (index, entry) in entries.iter().enumerate() {
+                            if let Some(table) = entry.as_table() {
+                                check_unknown_keys(
+                                    &format!(
+                                        "[[customization.tmux.status.{name}.providers]][{index}]"
+                                    ),
+                                    table,
+                                    &[
+                                        "provider",
+                                        "label",
+                                        "checks",
+                                        "status-url",
+                                        "overall-components",
+                                        "model-components",
+                                        "harness-components",
+                                        "show-agent-count",
+                                        "agent-binaries",
+                                        "show-quota",
+                                        "quota-window",
+                                        "quota-api-key-env",
+                                        "show-admin-usage",
+                                        "admin-api-key-env",
+                                    ],
+                                    mismatches,
+                                );
+                            }
                         }
                     }
                 }
@@ -5986,6 +6026,7 @@ fn check_customization_table(
                         "datetime",
                         "git",
                         "github",
+                        "forge",
                         "kubernetes",
                         "terraform",
                         "cloud",

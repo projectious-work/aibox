@@ -12,6 +12,7 @@ use std::fs;
 use std::path::Path;
 
 use crate::output;
+use crate::toml_comments::keep_user_comments;
 
 /// Check for version mismatch and generate migration document if needed.
 /// Called during `aibox apply`. Operates in the current working directory.
@@ -63,7 +64,7 @@ pub fn migrate_retired_addons(root: &Path) -> Result<()> {
         return Ok(());
     }
 
-    fs::write(&path, doc.to_string())
+    fs::write(&path, keep_user_comments(&raw, doc.to_string()))
         .with_context(|| format!("Failed to write {}", path.display()))?;
     output::ok(&format!(
         "Removed retired addon section(s) ({})",
@@ -112,7 +113,7 @@ pub fn migrate_retired_addon_tools(root: &Path) -> Result<()> {
         return Ok(());
     }
 
-    fs::write(&path, doc.to_string())
+    fs::write(&path, keep_user_comments(&raw, doc.to_string()))
         .with_context(|| format!("Failed to write {}", path.display()))?;
     output::ok(&format!(
         "Removed retired addon tool entries ({})",
@@ -235,7 +236,7 @@ pub fn migrate_misplaced_addon_tools(root: &Path) -> Result<()> {
         moved.push(format!("{}: {} -> {}", tool_name, from_addon, to_addon));
     }
 
-    fs::write(&path, doc.to_string())
+    fs::write(&path, keep_user_comments(&raw, doc.to_string()))
         .with_context(|| format!("Failed to write {}", path.display()))?;
     output::ok(&format!(
         "Migrated addon tool ownership ({})",
@@ -264,7 +265,8 @@ pub fn migrate_aibox_toml_structure(root: &Path) -> Result<()> {
     // text so duplicates merge (last-write-wins on colliding keys) before
     // handing it to toml_edit's strict parser. Array-of-tables (`[[…]]`) are
     // left alone since they are legitimately repeatable.
-    let (raw, merged_table_headers) = merge_duplicate_table_blocks(&raw);
+    let original = raw;
+    let (raw, merged_table_headers) = merge_duplicate_table_blocks(&original);
     if !merged_table_headers.is_empty() {
         let preview: Vec<String> = merged_table_headers.iter().take(3).cloned().collect();
         let suffix = if merged_table_headers.len() > 3 {
@@ -391,6 +393,7 @@ pub fn migrate_aibox_toml_structure(root: &Path) -> Result<()> {
 
     if changed {
         let rendered = hoist_aibox_object_tables(doc.to_string(), &doc);
+        let rendered = keep_user_comments(&original, rendered);
         fs::write(&path, rendered)
             .with_context(|| format!("Failed to write {}", path.display()))?;
         output::ok("Merged aibox.toml into current config structure");
@@ -592,24 +595,29 @@ fn hoist_aibox_object_tables(rendered: String, doc: &toml_edit::DocumentMut) -> 
 }
 
 fn remove_known_table_block(input: &str, table: &str, keys: &[&str]) -> String {
-    let header = format!("[{table}]");
     let mut out = Vec::new();
     let mut skipping = false;
+    // Comments inside the block go with it: `keep_user_comments` puts them
+    // back. Comments behind its last key stay, with the blank lines around
+    // them.
+    let mut pending: Vec<&str> = Vec::new();
 
     for line in input.lines() {
         let trimmed = line.trim();
-        if trimmed == header {
+        if parse_table_header_line(line).as_deref() == Some(table) {
             skipping = true;
             continue;
         }
 
         if skipping {
-            if trimmed.starts_with('[') {
-                skipping = false;
-                out.push(line);
+            if trimmed.is_empty() || trimmed.starts_with('#') {
+                pending.push(line);
                 continue;
             }
-            if trimmed.is_empty() {
+            if trimmed.starts_with('[') {
+                skipping = false;
+                keep_commented(&mut pending, &mut out);
+                out.push(line);
                 continue;
             }
             let is_known_key = keys.iter().any(|key| {
@@ -618,13 +626,16 @@ fn remove_known_table_block(input: &str, table: &str, keys: &[&str]) -> String {
                     || trimmed.starts_with(&format!("{key}\t"))
             });
             if is_known_key {
+                pending.clear();
                 continue;
             }
             skipping = false;
+            keep_commented(&mut pending, &mut out);
         }
 
         out.push(line);
     }
+    keep_commented(&mut pending, &mut out);
 
     let mut rendered = out.join("\n");
     if input.ends_with('\n') {
@@ -633,10 +644,20 @@ fn remove_known_table_block(input: &str, table: &str, keys: &[&str]) -> String {
     rendered
 }
 
+/// Move the held-back lines to `out` if they hold more than blank lines.
+fn keep_commented<'a>(pending: &mut Vec<&'a str>, out: &mut Vec<&'a str>) {
+    if pending.iter().any(|line| !line.trim().is_empty()) {
+        out.append(pending);
+    }
+    pending.clear();
+}
+
 fn insert_after_table(input: &str, table: &str, insert: &str) -> String {
-    let header = format!("[{table}]");
     let lines: Vec<&str> = input.lines().collect();
-    let Some(start) = lines.iter().position(|line| line.trim() == header) else {
+    let Some(start) = lines
+        .iter()
+        .position(|line| parse_table_header_line(line).as_deref() == Some(table))
+    else {
         let mut rendered = String::new();
         rendered.push_str(insert);
         rendered.push_str(input);
@@ -706,6 +727,7 @@ pub fn refresh_generated_aibox_toml_comments(root: &Path) -> Result<()> {
         )
     })?;
     let rendered = crate::container::serialize_config_with_comments(&config);
+    let rendered = keep_user_comments(&raw, rendered);
     if rendered != raw {
         fs::write(&path, rendered)
             .with_context(|| format!("Failed to write {}", path.display()))?;
@@ -763,6 +785,7 @@ pub fn standardize_aibox_toml_file(path: &Path) -> Result<()> {
             .collect();
     }
     let rendered = crate::container::serialize_config_with_comments(&config);
+    let rendered = keep_user_comments(&raw, rendered);
     if rendered != raw {
         fs::write(path, rendered).with_context(|| format!("Failed to write {}", path.display()))?;
         output::ok("Standardized aibox.toml into the current config structure");
@@ -1424,7 +1447,7 @@ Check https://github.com/projectious-work/aibox/issues for known issues with v{t
 /// NOTE: the source URL here must match `crate::processkit_vocab::PROCESSKIT_GIT_SOURCE`.
 /// Rust's `concat!` macro does not accept non-literal `const` values, so we
 /// cannot embed the constant directly. Update both places together.
-const DEFAULT_PROCESSKIT_BLOCK: &str = "\
+pub(crate) const DEFAULT_PROCESSKIT_BLOCK: &str = "\
 # =============================================================================
 # [processkit] — content layer source (skills, primitives, processes)
 # =============================================================================
@@ -1511,10 +1534,7 @@ fn context_mode_is_harness_only(toml_src: &str) -> bool {
 fn has_processkit_section(toml_src: &str) -> bool {
     for line in toml_src.lines() {
         let trimmed = line.trim_start();
-        if trimmed.starts_with('#') {
-            continue;
-        }
-        if trimmed.trim_end() == "[processkit]" {
+        if parse_table_header_line(trimmed).as_deref() == Some("processkit") {
             return true;
         }
     }
@@ -1535,12 +1555,10 @@ fn insert_processkit_section(toml_src: &str) -> String {
     // Locate the [customization] / [appearance] header line, if present.
     let mut header_idx: Option<usize> = None;
     for (i, line) in lines.iter().enumerate() {
-        let trimmed = line.trim_start();
-        if trimmed.starts_with('#') {
-            continue;
-        }
-        let head = trimmed.trim_end();
-        if head == "[customization]" || head == "[appearance]" {
+        if matches!(
+            parse_table_header_line(line).as_deref(),
+            Some("customization" | "appearance")
+        ) {
             header_idx = Some(i);
             break;
         }
@@ -1830,7 +1848,7 @@ pub fn migrate_processkit_context_settings(root: &Path) -> Result<()> {
         }
     }
 
-    fs::write(&aibox_toml_path, doc.to_string())
+    fs::write(&aibox_toml_path, keep_user_comments(&raw, doc.to_string()))
         .with_context(|| format!("Failed to write {}", aibox_toml_path.display()))?;
 
     output::ok(&format!(
@@ -2531,6 +2549,38 @@ packages = ["managed"]
 "#
         );
         fs::write(dir.join("aibox.toml"), content).unwrap();
+    }
+
+    #[test]
+    fn a_removed_table_keeps_the_blank_line_before_a_later_comment() {
+        assert_eq!(
+            remove_known_table_block("[a]\n\n[image]\nbase = 1\n\n# MARK\n", "image", &["base"]),
+            "[a]\n\n\n# MARK\n"
+        );
+    }
+
+    #[test]
+    fn migrations_accept_comments_on_and_inside_tables() {
+        let tmp = TempDir::new().unwrap();
+        let path = tmp.path().join("aibox.toml");
+        fs::write(
+            &path,
+            "[aibox] # MARK a\nversion = \"latest\"\n\n[image] # MARK i\n# MARK pin\n\
+             version = \"latest\"\n\n[container]\nname = \"x\"\n\n\
+             [processkit] # MARK p\nversion = \"unset\"\n",
+        )
+        .unwrap();
+
+        migrate_aibox_toml_structure(tmp.path()).unwrap();
+        ensure_processkit_section_in(tmp.path()).unwrap();
+
+        let after = fs::read_to_string(&path).unwrap();
+        let parsed: toml::Table = toml::from_str(&after).unwrap_or_else(|e| panic!("{e}\n{after}"));
+        assert_eq!(parsed["kind"].as_str(), Some("Workspace"), "{after}");
+        assert_eq!(parsed["image"]["version"].as_str(), Some("latest"));
+        for mark in ["# MARK a", "# MARK i", "# MARK pin", "# MARK p\n"] {
+            assert_eq!(after.matches(mark).count(), 1, "{mark:?} in:\n{after}");
+        }
     }
 
     #[test]

@@ -1,0 +1,299 @@
+apiVersion = "aibox.projectious.work/v1"
+kind = "Workspace"
+
+[aibox]
+project_name = "Round Trip"
+profile = "headless-runner"
+
+[container]
+name = "rt-box"
+hostname = "rt-host"
+user = "root"
+
+[container.image]
+release_version = "0.35.1"
+base = "debian"
+
+[container.paths]
+devcontainer_json = "d/devcontainer.json"
+docker_compose = "d/compose.yml"
+docker_compose_override = "d/override.yml"
+dockerfile = "d/Dockerfile"
+dockerfile_local = "d/Dockerfile.local"
+local_env = "d/local.env"
+
+[container.lifecycle]
+post_create_command = "echo \"hi\""
+keepalive = true
+
+[container.resource_thresholds]
+memory_mib_warn = 1024
+process_count_warn = 10
+processkit_mcp_python_warn = 11
+oom_kill_warn = 2
+
+[container.environment]
+"A.B" = "x\\y"
+FOO = "bar"
+
+[[container.extra_volumes]]
+source = "~/.cache/x"
+target = "/srv/x"
+read_only = true
+
+[context]
+mode = "processkit"
+packages = ["minimal"]
+
+[ai]
+model_providers = ["openai", "mistral"]
+harnesses = [
+    { harness = "codex", enable = true, install = false, version = "1.2.3" },
+    { harness = "claude", enable = true, install = true },
+]
+
+[ai.execution]
+filesystem = "read-only"
+approval = "never"
+network = "deny"
+
+[ai.execution.tau]
+filesystem = "container-full"
+
+[ai.execution.claude]
+approval = "ask"
+network = "allow"
+
+[ai.agents]
+canonical = "OTHER.md"
+provider_mode = "full"
+
+[ai.mcp.permissions]
+default_mode = "deny"
+allow_patterns = ["a*"]
+deny_patterns = ["b*"]
+
+[ai.mcp.permissions.harness.claude]
+enabled = false
+default_mode = "allow"
+allow_patterns = ["c*"]
+deny_patterns = ["d*"]
+
+[ai.mcp.gateway]
+mode = "daemon"
+lazy_catalog = false
+host = "localhost"
+port = 9000
+path = "/other"
+
+[[ai.mcp.servers]]
+name = "srv"
+command = "uv"
+args = ["run"]
+env = { K = "v" }
+
+[skills]
+enabled = ["event-log", "my-skill"]
+exclude = ["standup-context"]
+
+[processkit]
+source = "https://example.com/pk.git"
+version = "v1.2.3"
+src_path = "other"
+branch = "dev"
+release_asset_url_template = "https://example.com/{version}.tar.gz"
+
+[processkit.context]
+schema_version = "9.9.9"
+
+[addons.python.tools]
+python = { version = "3.13" }
+uv = { enabled = false }
+
+[addons.go.supply-chain.tools]
+syft = {}
+
+[customization]
+theme = "catppuccin"
+mode = "dark"
+variant = "frappe"
+emphasis = "minimal"
+prompt = "arrow"
+layout = "cowork"
+
+[customization.emphasis_overrides]
+code_comment = "italic"
+
+[customization.tmux]
+layout = "focus"
+prefix = "C-a"
+session_name = "rt"
+
+[customization.tmux.title]
+enabled = false
+format = "{project}"
+max-length = 33
+directory-style = "full"
+repository-style = "full"
+agent-style = "full"
+done-ttl-seconds = 7
+message-max-length = 8
+
+[customization.tmux.title.states]
+working = "w"
+question = "q"
+done = "d"
+error = "e"
+idle = "i"
+
+[customization.tmux.notifications]
+enabled = true
+protocol = "bell"
+states = ["done"]
+include-message = false
+
+[customization.tmux.layout_switch]
+enabled = false
+prefix-key = "K"
+style = "table"
+confirm = false
+
+[customization.tmux.theme_switch]
+enabled = false
+prefix-key = "Y"
+themes = ["dracula"]
+include-mode-toggle = false
+confirm-restart-tuis = false
+
+[customization.tmux.status]
+mode = "plain"
+
+[customization.tmux.status.elements]
+hostname = false
+external-ip = false
+ssh = false
+uptime = false
+weather = false
+datetime = false
+forge = false
+git = true
+github = true
+kubernetes = false
+terraform = false
+cloud = false
+cloudstatus = true
+cpu = false
+loadavg = false
+mem = false
+swap = false
+disk = false
+gpu = false
+netspeed = false
+ping = false
+aibox = false
+
+[customization.tmux.status.elements.aibox-metrics]
+log = false
+oom = false
+proc = false
+ai = false
+mcp = false
+mig = false
+
+[customization.tmux.status.layout]
+line1-left = ["session"]
+line1-right = ["uptime"]
+line2-left = ["git"]
+line2-right = ["cpu"]
+
+[customization.tmux.status.labels]
+aibox-log = "1"
+aibox-oom = "2"
+aibox-proc = "3"
+aibox-ai = "4"
+aibox-mcp = "5"
+aibox-mig = "6"
+kubernetes = "7"
+cloud = "8"
+cloud-aws = "9"
+cloud-gcp = "10"
+cloud-azure = "11"
+cloud-multi = "12"
+uptime = "13"
+netspeed = "14"
+netspeed-download = "15"
+netspeed-upload = "16"
+
+[customization.tmux.status.separators]
+style = "slant"
+edge-style = "pixel"
+elements-spacing = "windows"
+
+[customization.tmux.status.refresh]
+interval-seconds = 1
+aibox-metrics-cache-ttl-seconds = 2
+netspeed-cache-ttl-seconds = 3
+kubernetes-cache-ttl-seconds = 4
+cloud-cache-ttl-seconds = 5
+github-cache-ttl-seconds = 6
+
+[customization.tmux.status.forge]
+github-hosts = ["github-work"]
+
+[customization.tmux.status.model-providers]
+enabled = true
+cache-ttl-seconds = 61
+timeout-seconds = 9
+show-ok = true
+show-glyph-when-ok = true
+admin-usage-enabled = true
+
+[[customization.tmux.status.model-providers.providers]]
+provider = "openai"
+label = "O"
+checks = ["overall"]
+status-url = "https://example.com/s.json"
+overall-components = ["a"]
+model-components = ["b"]
+harness-components = ["c"]
+show-agent-count = false
+agent-binaries = ["cx"]
+show-quota = true
+quota-window = "requests"
+quota-api-key-env = "QK"
+show-admin-usage = true
+admin-api-key-env = "AK"
+
+[audio]
+enabled = true
+backend = "pulseaudio"
+install = false
+pulse_server = "tcp:example:1"
+
+[latex]
+engine = "xelatex"
+cache_dir = ".c"
+options = ["-x"]
+
+[[latex.documents]]
+name = "one"
+source = "a.tex"
+output_dir = "out/one"
+
+[latex.preview]
+enabled = true
+engine = "embedpdf"
+bind = "0.0.0.0"
+port = 9100
+document = "one"
+allow_public = true
+
+[integrations.github]
+credential_helper = "none"
+
+[apply]
+purge_disabled_harness_state = true
+preserve_disabled_harness_state = false
+
+[security]
+acknowledge_seccomp_unconfined = true
