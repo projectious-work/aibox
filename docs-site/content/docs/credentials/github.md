@@ -24,7 +24,7 @@ Deliver a **fine-grained token with read-only repository and pull-request permis
 | [persistent-home](persistent-home.md) | run `gh auth login` inside the container; the login is stored in the home volume | `gh auth login` cannot open a browser in the container (no `BROWSER`); use the device code flow and open the URL on the host. The stored token stays in the named volume (`stored_in_volume`) and in each backup of it |
 | [file-bind](file-bind.md) | a read-only bind of a prepared `GH_CONFIG_DIR` file set (`hosts.yml`) | `gh` must be able to refresh the file, so a read-only bind limits `gh`; `aibox-review doctor` reports the category `gh_hosts_file` |
 | [agent-socket](agent-socket.md) | SSH `git push` and `git fetch` through a forwarded agent | the key files of persistent-home and file-bind are the category `ssh_key_file`; the agent socket is `ssh_agent_socket` |
-| [env-var](env-var.md) | `GH_TOKEN` through `remoteEnv` with `${localEnv:GH_TOKEN}` | the variable is visible to every process of the container user and in `docker inspect`; `aibox-review doctor` reports the name `GH_TOKEN` and never the value |
+| [env-var](env-var.md) | `GH_TOKEN` through `remoteEnv` with `${localEnv:GH_TOKEN}` | the variable is visible to every process of the container user and in `docker inspect`; `aibox-review doctor` reports the name `GH_TOKEN` and never the value; through aibox the reference is empty, see [env-var](env-var.md) |
 | [sops-age](sops-age.md) | a decrypted file delivered as in file-bind | the decrypted file is as sensitive as the token |
 
 ## `gh auth setup-git`

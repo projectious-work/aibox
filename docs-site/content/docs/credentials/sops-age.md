@@ -61,6 +61,8 @@ A request that `aibox inspect` classifies as `sensitive` (a `broad_bind_mount`, 
 
 The region is the one between `// BEGIN recipe:sops-age` and `// END recipe:sops-age` in the [example](https://github.com/projectious-work/aibox/tree/main/examples/credential-sops/.devcontainer/devcontainer.json). The project holds only ciphertext; the decrypted file is delivered as one read-only file bind.
 
+**Through aibox.** aibox does not pass `EXAMPLE_SOPS_OUTPUT` to the Dev Container CLI ([variables of a definition](../lifecycle/approval.md#variables-of-a-definition)), so it refuses the recipe as written with `unsupported_definition`. Write the path of the output file in place of the reference: `source=<PRIVATE_DIR>/example-credential` literally, or below `${localEnv:HOME}`.
+
 ## Run
 
 Decryption is a manual step that you run on the host, outside the image build, never in `initializeCommand`, a Feature or aibox, and never on `up`. aibox ships no wrapper script.

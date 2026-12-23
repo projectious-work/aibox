@@ -135,6 +135,14 @@ There are exactly four recipes. Pick by the target of the machine that runs the 
 }
 ```
 
+**Through aibox.** aibox does not pass `XDG_RUNTIME_DIR` to the Dev Container CLI ([variables of a definition](../lifecycle/approval.md#variables-of-a-definition)), so the reference in the recipe is read as empty and the mount would name `/pulse`. Write the directory of your user instead: `id -u` on the host prints the number that stands in `/run/user/<number>`. For the number 1000 the first mount is:
+
+```json
+"source=/run/user/1000/pulse,target=/run/user/1000/pulse,type=bind,readonly"
+```
+
+The bind of a host directory is a sensitive request, so `build` and `up` ask for your confirmation.
+
 Each recipe lists the members to add; keep your other members. Leave out `runArgs` when it is empty. A TCP recipe for another port changes the port in `PULSE_SERVER` and in `portsAttributes` together; the recipes themselves keep 4714.
 
 ## Run diagnostics {#run-diagnostics}

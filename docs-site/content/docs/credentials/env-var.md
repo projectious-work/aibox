@@ -60,6 +60,8 @@ A request that `aibox inspect` classifies as `sensitive` (a `broad_bind_mount`, 
 
 The region is the one between `// BEGIN recipe:env-var` and `// END recipe:env-var` in the [example](https://github.com/projectious-work/aibox/tree/main/examples/credential-env/.devcontainer/devcontainer.json): the `remoteEnv-localEnv` variant. A value reaches the container only through a variant of this table.
 
+**Through aibox.** aibox does not pass your variable to the Dev Container CLI ([variables of a definition](../lifecycle/approval.md#variables-of-a-definition)), so the `localEnv` variants give the container an empty value, without an error. Never write the token into the definition instead; use [file-bind](file-bind.md), or run this recipe with the Dev Container CLI yourself.
+
 | Variant | Definition | Status |
 |---|---|---|
 | `containerEnv-localEnv` | `containerEnv` with `${localEnv:NAME}` | unverified until J-CT-13 |

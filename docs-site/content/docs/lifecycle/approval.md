@@ -31,6 +31,26 @@ Over MCP a mutating call needs one grant in the policy file that matches, at the
 
 The approval is bound to the input digest, which covers the command and the files that aibox can see it names. It does not cover what the command loads from other files, or names through a shell variable or a command substitution. A hook that writes a file of the input set leads to a new confirmation at the next start. A hook that names a symbolic link below the project root is refused.
 
+## Variables of a definition
+
+aibox starts the Dev Container CLI with a narrow environment. `${localEnv:NAME}` and `${env:NAME}` of a definition can read only these variables:
+
+| Variable | What the CLI receives |
+| --- | --- |
+| `HOME` | the home directory of your user |
+| `PATH` | the directory of the container runtime, then `/usr/local/bin:/usr/bin:/bin` |
+| `LANG` | always `C.UTF-8` |
+| `DOCKER_HOST` | yours, only where it begins with `unix://` |
+| `TERM` | yours, for `attach` only |
+
+Every other variable is read as empty, or as the default after a second colon, also where your shell has it set. Instead of such a variable, write a literal path, or a path below `${localEnv:HOME}`:
+
+```json
+"mounts": ["type=bind,source=${localEnv:HOME}/credential,target=/run/secrets/example-credential,readonly"]
+```
+
+Where the empty value is not a permitted one, `build`, `up` and `rebuild` fail with `unsupported_definition`, and the message names the variable. Do not write a secret value into the definition in place of a variable.
+
 ## Sensitive requests
 
 The inspect command classifies each credential-bearing request of the definition. A request of the kinds `runtime_socket_mount`, `privileged`, `host_namespace` or `broad_bind_mount`, and a mount or build source that meets one of aibox's own paths, is refused with `sensitive_request_refused` and no effect; no grant, flag or confirmation approves it. Any other sensitive entry (for example a secret-shaped environment variable) makes `build`, `up` and `rebuild` need the confirmation or the grant above, and where Features are not inspected aibox adds the warning `features_not_inspected`. aibox does not inspect what a Feature installs, so a clean classification is a review aid and not a guarantee.

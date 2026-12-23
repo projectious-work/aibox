@@ -61,6 +61,8 @@ A request that `aibox inspect` classifies as `sensitive` (a `broad_bind_mount`, 
 
 The region is the one between `// BEGIN recipe:file-bind` and `// END recipe:file-bind` in the [example](https://github.com/projectious-work/aibox/tree/main/examples/credential-file-bind/.devcontainer/devcontainer.json). The home mount stays; the second entry is the credential. Bind exactly one named file or one named directory, always with `readonly`.
 
+**Through aibox.** aibox does not pass `EXAMPLE_CREDENTIAL_FILE` to the Dev Container CLI ([variables of a definition](../lifecycle/approval.md#variables-of-a-definition)), so it refuses the recipe as written with `unsupported_definition`. Write the path of the file in place of the reference: literally, or below your home directory, as in `source=${localEnv:HOME}/<FILE>`.
+
 Where the pinned CLI accepts it, the object form is `{"type":"bind","source":"<HOST_FILE>","target":"<CONTAINER_TARGET>","readOnly":true}`; the string form above is the one qualified for the pinned CLI. Docker does not expand `$HOME` in a mount target, so a target of your own choice must be an absolute path such as `<ABSOLUTE_CONTAINER_PATH>`.
 
 **Target.** Prefer `/run/secrets/<NAME>`. A target inside the named home volume makes Docker create root-owned stub directories and a stub file in the volume; they persist after removal.
