@@ -26,9 +26,9 @@ the hanging `up` on a loaded machine too.
 
 ## Groups
 
-486 cases: `attacks-*` 214 (authority 16, build 54, changed 12, compose 22, feature 5, hook 19, metadata 25, pause 22,
-protected 18, runtime 21), `scenarios-new` 9, `scenarios-prior` 22, `journeys-*` 87, `classification` 75,
-`definitions` 46, `docs` 6, `parity` 1, `regressions` 26.
+613 cases: `attacks-*` 234 (authority 16, build 65, changed 12, compose 29, feature 5, hook 19, metadata 25, pause 22,
+protected 18, runtime 23), `scenarios-new` 9, `scenarios-prior` 22, `journeys-*` 87, `classification` 75,
+`definitions` 46, `docs` 6, `parity` 1, `regressions` 26, `imageuser` 96 (92 recordings, 4 labels without Features), `lineend` 11.
 
 | Group | Content | Journeys |
 |---|---|---|
@@ -37,7 +37,9 @@ protected 18, runtime 21), `scenarios-new` 9, `scenarios-prior` 22, `journeys-*`
 | `journeys-*` | what the data does not cover (terminal, modes, interrupts, output, seams, records) | J-TR-01, 03, 08, 09, 14, 15, 17; J-LC-09, 10, 23, 43, 44, 46..49, 51, 52, 54; J-OI-12, 13, 26 |
 | `classification` | classification fixtures of credential-transfer@v3, the v6 inspect schema | J-CT-06, J-OI-01 |
 | `definitions` | `definitions/expected.json`, host hook script | J-LC-04, 29 |
+| `imageuser` | every recorded answer of the CLI about the image user, through `build` and `up`, with the generated build file checked; without Features, the label of the base stage (`imageuser-label-*`) | J-LC-44 |
 | `parity` | rebuild over MCP | J-OI-10 (p52) |
+| `lineend` | U+2028/U+2029 in any key or value of the resolved Compose definition, from the file, `.env`, `env_file` or a passed variable, each with its LF twin (recorded: `recorded/generated.json`, `line-end-*`) | LC-389 |
 | `regressions` | the findings of the independent review, attack and twin (`f01` to `f11`, `minor2`, `minor3`, guards `f13`, `lc-382-mount-only`) | TR-004, 010, 013, 014, 017, 018, 019, 027, 030, 042, 052; LC-072, 363 to 368 |
 | `docs` | passed-on variables of `approval.md` (LC-301), security page, `SECURITY.md`, authority guide, downgrade and release statements | J-TR-11, J-LC-52 step 4 |
 
@@ -68,9 +70,24 @@ against another one.
 | comparison of the mount alone (LC-382) | `lc-382-mount-only` | `workspace-mount-differs` (folder too) |
 | minor 2, 3 | `minor2-*`, `minor3-*` | |
 
-`recorded/`: answers of the pinned Dev Container CLI 0.89.0 (`read-configuration` with a false docker) and of
-compose-go v2.17.0 to the inputs that a reader can take in another way than they do, each with its input and the way
-it was recorded (`recorded/record.py`). `unit/test_recorded.py` holds the fakes against them. `unit/test_cli_answers.py` holds the fake `read-configuration` against
+`tb21/clibuild.py`: what the stand-in CLI writes into the Compose files that it generates (build file, with or without a
+Feature, and the override of `up`), read from the Dockerfile with the line patterns of the pinned CLI and held against
+the recorded answers (`recorded/image-user.json`, `recorded/generated.json`, fixtures of v4). Not modelled: the paths and
+names of the CLI's cache, the image's command, the entrypoints of Features, the content of the label
+`devcontainer.metadata`, `external` volumes and the escaping of `containerEnv` items.
+
+**Limit:** `read-configuration` (LC-382) and the Compose paths (LC-379) are held against a small set of recorded answers
+(`recorded/cli.json`, `recorded/compose.json`: comment ends, a repeated member, a byte order mark; long form, a default
+of a variable, `~`, `extends`, second file). For any other input the stand-ins answer from the rules of the contract and
+could read it differently from the real tools.
+
+Every command of every case is checked for values in a generated file that bring keys of their own.
+
+`recorded/`: answers of the pinned Dev Container CLI 0.89.0 (`read-configuration`, `build` and `up` with a false
+docker) and of
+compose-go v2.17.0 to the inputs that a reader can take in another way than they do, each with its input and the way it
+was recorded (`recorded/record.py`). `unit/test_recorded.py` holds the fakes against them. `unit/test_cli_answers.py`
+holds the fake `read-configuration` against
 `fixtures/cli-answers` of the specification.
 
 Not covered: J-LC-01 (probe of the vendored upstream CLI), J-OI-13 step "swapped container" (p09, unchanged behaviour),

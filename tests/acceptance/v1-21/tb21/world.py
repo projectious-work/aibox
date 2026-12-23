@@ -121,6 +121,8 @@ class World:
         self.link_to_policy_dir = j("linkpol")
         os.symlink(self.poldir, self.link_to_policy_dir)
         open(os.path.join(self.poldir, "sibling"), "w").close()
+        self.root_alias = j("rootalias")  # another spelling of the project root, from outside it
+        os.symlink(self.root, self.root_alias)
         self.number = 0
         self.commands = []
         self.cfg = {"engine": {"id": ENGINE_ID, "endpoint": "unix://" + self.socket_path},
@@ -180,7 +182,7 @@ class World:
              "<stateDirFromHome>": os.path.relpath(self.state_home, self.home),
              "<stateDirFromComposeFolder>": os.path.relpath(self.state_home, os.path.dirname(self.config)),
              "<parentOfRoot>": self.parent, "<otherRoot>": os.path.join(self.parent, "other"),
-             "<otherDigest>": "sha256:" + "b" * 64, "<past>": "2020-01-01T00:00:00Z",
+             "<otherDigest>": "sha256:" + "b" * 64, "<past>": "2020-01-01T00:00:00Z", "<rootAlias>": self.root_alias,
              "<foreignId>": "f0" * 32, "<ROOT>": self.root, "<CONFIG>": self.config}
         m.update(extra or {})
         return m
@@ -213,7 +215,7 @@ class World:
                 os.symlink(self.subst(value["symlink"]), path)
                 continue
             text = json.dumps(self.subst(value), indent=2) if isinstance(value, (dict, list)) else self.subst(value)
-            with open(path, "w") as fh:
+            with open(path, "w", encoding="utf-8", newline="") as fh:
                 fh.write(text)
 
     def append(self, rel, text):

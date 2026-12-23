@@ -20,6 +20,11 @@ import subprocess
 import sys
 import time
 
+if __package__:
+    from . import clibuild
+else:  # the launcher of a fake imports this file by itself
+    import clibuild
+
 
 def sdir_path(sdir, name):
     return os.path.join(sdir, name)
@@ -238,6 +243,11 @@ def docker(f, args):
         st.setdefault("pulled", []).append(args[1])
         return 0, "", ""
     base = f.cfg.get("baseImage")
+    named = f.cfg.get("baseImages", {})
+    if args[:2] == ["image", "inspect"] and len(args) == 3 and args[2] in named:
+        return 0, json.dumps([{"Id": "sha256:" + "ba" * 32, "RepoTags": [args[2]], "Architecture": "amd64", "Os": "linux",
+                               "Config": {"User": named[args[2]].get("user", ""),
+                                          "Env": named[args[2]].get("env", [])}}]), ""
     if args[:2] == ["image", "inspect"] and len(args) == 3 and \
             not any(args[2] == im["id"] or args[2] in im["names"] for im in st["images"]):
         # the image of the primary service (LC-390): `baseImage` of the engine state; without one, an image with no
@@ -378,7 +388,7 @@ def load_json(path):
     """devcontainer.json and the Compose files of the cases."""
     try:
         with open(path, encoding="utf-8", newline="") as fh:
-            text = fh.read()
+            text = fh.read().removeprefix("\ufeff")  # the CLI skips it (recorded/cli.json, byte-order-mark)
     except OSError:
         return {}
     try:
@@ -402,6 +412,63 @@ def volume_fields(spec):
     return "bind" if drive or parts[0].startswith((".", "/", "~")) else "volume", parts[0], parts[1], rw
 
 
+INTERPOLATION = re.compile(r"\$\$|\$\{([A-Za-z_]\w*)(?:(:?-)([^}]*))?\}|\$([A-Za-z_]\w*)")
+
+
+def interpolate(value, env):
+    """`$X`, `${X}`, `${X-default}` and `${X:-default}`, as far as the cases use them; `$$` is a `$`."""
+    def one(m):
+        if m.group(0) == "$$":
+            return "$"
+        found = env.get(m.group(1) or m.group(4))
+        if m.group(2) == ":-":
+            return found or m.group(3)
+        if m.group(2) == "-":
+            return m.group(3) if found is None else found
+        return found or ""
+
+    if isinstance(value, str):
+        return INTERPOLATION.sub(one, value)
+    if isinstance(value, list):
+        return [interpolate(v, env) for v in value]
+    if isinstance(value, dict):
+        return {k: interpolate(v, env) for k, v in value.items()}
+    return value
+
+
+def extended(svc, doc, folder, depth=0):
+    """A service with what it `extends`. A relative path of another file is read from the folder of that file
+    (recorded/compose.json, extends-volume)."""
+    ref = svc.get("extends")
+    if not ref or depth > 4:
+        return svc
+    ref = {"service": ref} if isinstance(ref, str) else ref
+    if ref.get("file"):
+        path = os.path.normpath(os.path.join(folder, ref["file"]))
+        other, where = load_json(path), os.path.dirname(path)
+    else:
+        other, where = doc, folder
+    base = extended((other.get("services") or {}).get(ref.get("service")) or {}, other, where, depth + 1)
+    if ref.get("file"):
+        def placed(v):
+            return os.path.normpath(os.path.join(where, v)) if v == "." or v.startswith(("./", "../")) else v
+
+        base = dict(base)
+        if "volumes" in base:
+            base["volumes"] = [placed(v.split(":", 1)[0]) + ":" + v.split(":", 1)[1] if isinstance(v, str) and ":" in v
+                               else dict(v, source=placed(v.get("source", ""))) if isinstance(v, dict) else v
+                               for v in base["volumes"]]
+        envs = base.get("env_file", [])
+        if envs:
+            base["env_file"] = [placed(e) for e in ([envs] if isinstance(envs, str) else envs)]
+    merged = dict(base, **{k: v for k, v in svc.items() if k != "extends"})
+    for key in ("volumes", "env_file"):
+        if key in base and key in svc:
+            both = [[x] if isinstance(x, str) else x for x in (base[key], svc[key])]
+            merged[key] = both[0] + both[1]
+    return merged
+
+
 def compose_model(paths, home=None):
     """The files of dockerComposeFile merged as far as the fakes need it. Every relative path, of every file, is
     resolved against the folder of the first file (recorded/compose.json, second-file-*)."""
@@ -412,9 +479,19 @@ def compose_model(paths, home=None):
             value = (home or os.path.expanduser("~")) + value[1:]
         return os.path.normpath(os.path.join(first, value))
 
+    env = {}
+    try:
+        with open(os.path.join(first, ".env"), encoding="utf-8", errors="replace") as fh:
+            env.update(line.rstrip("\r\n").split("=", 1) for line in fh if "=" in line and not line.startswith("#"))
+    except OSError:
+        pass
+    env.update(os.environ)
     services, volumes = {}, {}
     for path in paths:
         doc = load_json(path)
+        doc = dict(doc, services={n: interpolate(extended(v or {}, doc, os.path.dirname(path)), env)
+                                  for n, v in (doc.get("services") or {}).items()},
+                   volumes=interpolate(doc.get("volumes") or {}, env))
         volumes.update({k: v or {} for k, v in (doc.get("volumes") or {}).items()})
         for name, svc in (doc.get("services") or {}).items():
             have = services.setdefault(name, {"mounts": [], "envFiles": []})
@@ -514,6 +591,99 @@ def workspace_of(f, opts, conf):
             root = wt
     wsf = subst(conf.get("workspaceFolder") or "", root, "") or "/workspaces/" + os.path.basename(root)
     return root, wsf
+
+
+class Images(dict):
+    """The images that the pinned CLI finds: those that the case names, else the one of the engine state for any name."""
+
+    def __init__(self, cfg):
+        super().__init__(cfg.get("baseImages", {}))
+        self.other = None if self else (cfg.get("baseImage") or {"user": "", "env": []})
+
+    def __missing__(self, name):
+        return self.other
+
+    def __contains__(self, name):
+        return name is not None and (self.other is not None or super().__contains__(name))
+
+
+def generate_files(f, sub, opts):
+    """The Compose files that the pinned CLI generates, as far as values of the definition or of the Dockerfile go
+    into them unquoted: the build file (with Features the user and the base stage, without them the base stage, both
+    read with the CLI's own line patterns) and, for `up`, the override. Each is logged with the values it holds."""
+    conf_path = opts.get("--config", f.cfg["config"])
+    conf = load_json(conf_path)
+    files = conf.get("dockerComposeFile")
+    if not files:
+        return
+    files = files if isinstance(files, list) else [files]
+    paths = [os.path.normpath(os.path.join(os.path.dirname(conf_path), p)) for p in files]
+    service, name = {}, conf.get("service")
+    for path in paths:
+        service.update((load_json(path).get("services") or {}).get(name) or {})
+
+    def log(kind, text, **values):
+        f.log("generated.log", dict(values, command=f.command_number(), sub=sub, kind=kind, text=text))
+
+    if sub == "up":
+        merged = (f.cfg.get("readConfiguration") or {}).get("mergedConfiguration") or conf
+        with open(paths[0], encoding="utf-8", errors="replace", newline="") as fh:
+            version = clibuild.version_line(fh.read())
+        user = merged.get("containerUser") or ""
+        environment = ["%s=%s" % kv for kv in (merged.get("containerEnv") or {}).items()]
+        cap_add, security_opt = merged.get("capAdd") or [], merged.get("securityOpt") or []
+        volumes, named = [], []
+        for m in merged.get("mounts") or []:
+            kv = m if isinstance(m, dict) else dict(p.split("=", 1) for p in m.split(",") if "=" in p)
+            source = kv.get("source", kv.get("src", ""))
+            volumes.append("%s:%s" % (source, kv.get("target", kv.get("dst", kv.get("destination", "")))))
+            if kv.get("type") == "volume" and source:
+                named.append(source)
+        values = [user, *cap_add, *security_opt, *volumes]
+        # of the copied line only a further line end counts: its own `: ` is the key
+        values += [c for c in version if clibuild.BREAKS.match(c)]
+        root = os.path.dirname(os.path.dirname(conf_path))
+        image_based = service.get("build") is None and not conf.get("features")
+        log("override", clibuild.override_file(version, name, root, image_based,
+                                               merged.get("init"),
+                                               user, environment, cap_add, security_opt, volumes, named),
+            values=values)
+    build, features = service.get("build"), conf.get("features")
+    images = Images(f.cfg)
+    try:
+        if build is None:
+            user = None
+            if features:
+                if service.get("image") not in images:
+                    return
+                user = images[service["image"]].get("user") or "root"
+            elif sub != "build":
+                return
+            log("build", clibuild.build_file(name, clibuild.ADDED_LABEL, user, image_only=True),
+                values=[user or ""], user=user, base=clibuild.ADDED_LABEL)
+            return
+        build = {"context": build} if isinstance(build, str) else build
+        context = os.path.join(os.path.dirname(paths[0]), build.get("context", "."))
+        if "dockerfile_inline" in build:
+            return
+        with open(os.path.join(context, build.get("dockerfile", "Dockerfile")), encoding="utf-8", newline="") as fh:
+            text = fh.read()
+        labels = build.get("labels")
+        last = str(labels[max(labels)]) if isinstance(labels, dict) and labels else ""
+        if "\n" in last and last.endswith(("\u2028", "\u2029")):
+            # the CLI does not see the line that follows in the output of `config` (recorded/generated.json, line-end-*)
+            build = {k: v for k, v in build.items() if k != "target"}
+        args = build.get("args") or {}
+        if isinstance(args, list):
+            args = dict(a.split("=", 1) for a in args if "=" in a)
+        if features:
+            user, base = clibuild.written(text, images, args, build.get("target"))
+        else:
+            user, base = None, build.get("target") or clibuild.base_label(text)
+        log("build", clibuild.build_file(name, base, user, target=bool(build.get("target"))),
+            values=[user or "", base], user=user, base=base)
+    except (clibuild.NoImage, OSError, UnicodeError):
+        return
 
 
 def run_hook(f, hook, cwd):
@@ -735,6 +905,9 @@ def run_child(sdir, args, sub):
     if after == "fail_up_after_create":
         b["exit"] = 1
     with f:
+        if sub == "build" and b["effect"] == "build_image" or \
+                sub == "up" and b["effect"] == "create_container" and not f.st["containers"]:
+            generate_files(f, sub, opts)
         if b["effect"] == "build_image":
             im = f.cfg["buildResultImage"]
             if all(i["id"] != im["id"] for i in f.st["images"]):
