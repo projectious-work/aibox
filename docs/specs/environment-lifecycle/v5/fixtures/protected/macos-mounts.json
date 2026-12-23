@@ -1,5 +1,5 @@
 {
-  "description": "LC-391: whether a mount source is refused on macOS. `identity` gives the file (device and inode as one string) of every path that exists; a path that is absent there does not exist. `refusedAlways` are the sources of LC-391, `protected` the protected paths.",
+  "description": "LC-391: whether a mount source is refused on macOS. `identity` gives the file (device and inode as one string) of every path that exists; a path that is absent there does not exist. `refusedAlways` are the sources of LC-391, `protected` the protected files and directories, `protectedDirectories` those in which every source is refused. `absent` removes paths from `identity` for one case.",
   "refusedAlways": [
     "/System/Volumes/Data",
     "/System/Volumes",
@@ -32,7 +32,9 @@
     "/usr/local/bin": "2:12",
     "/usr/local/bin/docker": "2:13",
     "/Volumes/Disk": "3:2",
-    "/private/tmp": "2:14"
+    "/private/tmp": "2:14",
+    "/System/Volumes/Data/Users": "2:5",
+    "/System/Volumes/Data/Users/u/.config": "2:7"
   },
   "cases": [
     {
@@ -104,6 +106,65 @@
       "id": "folder-of-a-protected-link",
       "source": "/usr/local/bin",
       "expect": "refused"
+    },
+    {
+      "id": "absent-protected-folder-through-the-data-volume",
+      "source": "/System/Volumes/Data/Users/u/.config/aibox",
+      "expect": "refused",
+      "absent": [
+        "/System/Volumes/Data/Users/u/.config/aibox",
+        "/Users/u/.config/aibox",
+        "/Users/u/.config/aibox/policy.json"
+      ]
+    },
+    {
+      "id": "absent-protected-folder-under-its-own-name",
+      "source": "/Users/u/.config/aibox",
+      "expect": "refused",
+      "absent": [
+        "/System/Volumes/Data/Users/u/.config/aibox",
+        "/Users/u/.config/aibox",
+        "/Users/u/.config/aibox/policy.json"
+      ]
+    },
+    {
+      "id": "absent-parent-of-the-protected-folder-through-the-data-volume",
+      "source": "/System/Volumes/Data/Users/u/.config",
+      "expect": "refused",
+      "absent": [
+        "/System/Volumes/Data/Users/u/.config/aibox",
+        "/Users/u/.config",
+        "/Users/u/.config/aibox",
+        "/Users/u/.config/aibox/policy.json"
+      ]
+    },
+    {
+      "id": "inside-the-protected-directory-through-the-data-volume",
+      "source": "/System/Volumes/Data/Users/u/.config/aibox/state",
+      "expect": "refused"
+    },
+    {
+      "id": "inside-the-absent-protected-directory-through-the-data-volume",
+      "source": "/System/Volumes/Data/Users/u/.config/aibox/state",
+      "expect": "refused",
+      "absent": [
+        "/System/Volumes/Data/Users/u/.config/aibox",
+        "/Users/u/.config/aibox",
+        "/Users/u/.config/aibox/policy.json"
+      ]
+    },
+    {
+      "id": "absent-neighbour-through-the-data-volume",
+      "source": "/System/Volumes/Data/Users/u/code/new",
+      "expect": "accepted"
+    },
+    {
+      "id": "neighbour-of-a-protected-file",
+      "source": "/usr/local/bin/other",
+      "expect": "accepted"
     }
+  ],
+  "protectedDirectories": [
+    "/Users/u/.config/aibox"
   ]
 }

@@ -845,21 +845,36 @@ def lifecycle_checks(tag, prefix, root):
 for tag, (prefix, lc_root) in LC_VERSIONS.items():
     lifecycle_checks(tag, prefix, lc_root)
 # environment-lifecycle@v5: LC-391 over the stated file identities.
-def macos_mount_refused(rules, source):
-    identity, folded = rules["identity"], lambda path: path.casefold().rstrip("/")
+def macos_mount_refused(rules, source, absent=()):
+    import unicodedata as _unicode
+    identity = {path: value for path, value in rules["identity"].items() if path not in absent}
+    def missing(path):  # how many last names lead to no existing path
+        count = 0
+        while path not in identity and path != "/":
+            path, count = posixpath.dirname(path), count + 1
+        return count
     def same(a, b):
-        return identity[a] == identity[b] if a in identity and b in identity else folded(a) == folded(b)
+        count, names = max(missing(a), missing(b)), []
+        for _ in range(count):
+            if "/" in (a, b):
+                return False
+            names.append(tuple(_unicode.normalize("NFD", posixpath.basename(path)).casefold() for path in (a, b)))
+            a, b = posixpath.dirname(a), posixpath.dirname(b)
+        return identity[a] == identity[b] and all(x == y for x, y in names)
+    def chain(path):
+        while True:
+            yield path
+            if path == "/":
+                return
+            path = posixpath.dirname(path)
     if any(same(source, path) for path in rules["refusedAlways"]):
         return True
-    for path in rules["protected"]:
-        while path != "/":
-            if same(source, path):
-                return True
-            path = posixpath.dirname(path)
-    return False
+    if any(same(source, path) for protected in rules["protected"] for path in chain(protected) if path != "/"):
+        return True
+    return any(same(path, inside) for path in chain(source) for inside in rules["protectedDirectories"])
 macos_ = json.loads((ENVIRONMENT_LIFECYCLE_V5 / "fixtures/protected/macos-mounts.json").read_text())
 for case_ in macos_["cases"]:
-    assert macos_mount_refused(macos_, case_["source"]) == (case_["expect"] == "refused"), case_["id"]
+    assert macos_mount_refused(macos_, case_["source"], case_.get("absent", ())) == (case_["expect"] == "refused"), case_["id"]
 print(f"Environment-lifecycle@v5 macOS mount cases passed: {len(macos_['cases'])}.")
 # environment-lifecycle@v4 only: attack cases, their engine states and the new record members.
 def lifecycle_v4_checks():
