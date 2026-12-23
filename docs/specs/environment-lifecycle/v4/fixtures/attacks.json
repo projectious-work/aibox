@@ -1,5 +1,5 @@
 {
-  "note": "Offline attack inputs. Each case runs in a fresh copy with the operator fixtures of fixtures/policy; <...> are replaced by the harness. A JSON value of a file is written as JSON. Where a case states no argv, steps or tool, it runs `up`. code is the expected error code of the attack (null: no error, the note says what to check); the twin must succeed, where an outcome rebuild_required counts as success. Where a check is reached only with approval, the harness gives it. <outside> is a directory outside the root that holds the folder sub with the file f, and no file of its own. <engineSocket> is the unix socket of the selected engine endpoint, named engine-x.sock. <policySibling> is a file beside the policy file, which is loaded with --policy from a directory other than the default policy directory. mergedConfiguration, featureSets and readConfigurationOutput are what the fake's read-configuration returns; without them it returns the definition's own members and no Feature set. The fake returns as workspace.workspaceFolder the workspaceFolder of the definition, or /workspaces/ and the name of the root. The string engine names a state of fixtures/engine-states.json. The member configuration is what the fake returns as configuration (without it the document that the fake read, variables substituted); The member workspace is what the fake returns as workspace. <digest> is the input digest of the case. toolArguments are further arguments of the MCP call. <stateDirFromHome> is the path of the operation record directory relative to HOME, <stateDirFromComposeFolder> relative to the folder of the first Compose file. <ID> is the full container ID of the primary member. written-cap-add and written-security-opt have no twin, because every definition with that member is refused (LC-074).",
+  "note": "Offline attack inputs. Each case runs in a fresh copy with the operator fixtures of fixtures/policy; <...> are replaced by the harness. A JSON value of a file is written as JSON. Where a case states no argv, steps or tool, it runs `up`. code is the expected error code of the attack (null: no error, the note says what to check); the twin must succeed, where an outcome rebuild_required counts as success. Where a check is reached only with approval, the harness gives it. <rootAlias> is a symbolic link outside the root that leads to the root. <outside> is a directory outside the root that holds the folder sub with the file f, and no file of its own. <engineSocket> is the unix socket of the selected engine endpoint, named engine-x.sock. <policySibling> is a file beside the policy file, which is loaded with --policy from a directory other than the default policy directory. mergedConfiguration, featureSets and readConfigurationOutput are what the fake's read-configuration returns; without them it returns the definition's own members and no Feature set. The fake returns as workspace.workspaceFolder the workspaceFolder of the definition, or /workspaces/ and the name of the root. The string engine names a state of fixtures/engine-states.json. The member configuration is what the fake returns as configuration (without it the document that the fake read, variables substituted); The member workspace is what the fake returns as workspace. <digest> is the input digest of the case. toolArguments are further arguments of the MCP call. <stateDirFromHome> is the path of the operation record directory relative to HOME, <stateDirFromComposeFolder> relative to the folder of the first Compose file. <ID> is the full container ID of the primary member. written-cap-add and written-security-opt have no twin, because every definition with that member is refused (LC-074).",
   "cases": [
     {
       "id": "feature-privileged",
@@ -844,6 +844,37 @@
             ]
           },
           "p/data/f": ""
+        }
+      }
+    },
+    {
+      "id": "link-root-alias",
+      "journey": "J-LC-43",
+      "requirement": "LC-072",
+      "attack": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+            "mounts": [
+              "source=<rootAlias>/data,target=/data,type=bind"
+            ]
+          },
+          "data": {
+            "symlink": "real"
+          },
+          "real/f": ""
+        }
+      },
+      "code": "invalid_input",
+      "twin": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+            "mounts": [
+              "source=<rootAlias>/data,target=/data,type=bind"
+            ]
+          },
+          "data/f": ""
         }
       }
     },
