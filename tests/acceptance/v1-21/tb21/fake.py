@@ -78,6 +78,8 @@ class Fake:
                     continue
             elif f.get("call") != call:
                 continue
+            if "has" in f and f["has"] not in args:
+                continue
             if f.get("onCommand") and f["onCommand"] != self.command_number():
                 continue
             used = self.st["faultUses"].get(str(i), 0)
