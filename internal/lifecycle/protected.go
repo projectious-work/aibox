@@ -7,6 +7,7 @@ import (
 	"path/filepath"
 	"strings"
 
+	"github.com/projectious-work/aibox/internal/credentialdelivery"
 	"github.com/projectious-work/aibox/internal/project"
 )
 
@@ -15,6 +16,16 @@ import (
 type Protected struct {
 	Files []string
 	Dirs  []string
+	// Links are symbolic links on the way to an executable: a source that is
+	// one, or holds one, can exchange it. They are not followed.
+	Links []string
+}
+
+// nameOf is path with the links of its directory resolved, and its last name
+// as it stands, whether it is a link or not.
+func nameOf(path string) string {
+	path = filepath.Clean(path)
+	return filepath.Join(resolvedPath(filepath.Dir(path)), filepath.Base(path))
 }
 
 // resolvedPath resolves the links of a path; an absent path keeps its absent
@@ -34,14 +45,31 @@ func resolvedPath(path string) string {
 }
 
 // within reports whether path equals dir or lies inside it.
-func within(dir, path string) bool {
-	_, inside := insideRoot(project.ComparablePath(dir), project.ComparablePath(path))
-	return inside
+func within(dir, path string) bool { return project.Holds(dir, path) }
+
+// refusedMount is the rule that no approval can pass for a resolved source.
+// On macOS these folders hold the user's data under other names.
+func refusedMount(source, target string) (kind string, refused bool) {
+	if project.Host.MacOS {
+		for _, broad := range []string{"/System", "/System/Volumes", "/private", "/Volumes"} {
+			if strings.EqualFold(source, broad) {
+				return "broad_bind_mount", true
+			}
+		}
+	}
+	return credentialdelivery.RefusedMount(source, target)
 }
 
 // meets is protectedPathRule for one absolute source.
 func (p Protected) meets(source string) bool {
+	written := nameOf(source)
 	source = resolvedPath(source)
+	for _, link := range p.Links {
+		// a source that is the link itself, or a directory that holds it
+		if name := nameOf(link); within(source, name) || within(written, name) {
+			return true
+		}
+	}
 	for _, file := range p.Files {
 		if file != "" && within(source, resolvedPath(file)) {
 			return true

@@ -11,3 +11,6 @@ type ExecutableIdentity struct{ Path, Digest string }
 func ResolveExecutable(string, string) (ExecutableIdentity, error) {
 	return ExecutableIdentity{}, errors.New("operator executable resolution is unsupported on this platform")
 }
+
+// LinksOf finds no link where ResolveExecutable accepts no executable.
+func LinksOf(string) []string { return nil }

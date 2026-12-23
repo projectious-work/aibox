@@ -6,7 +6,6 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/projectious-work/aibox/internal/credentialdelivery"
 	"github.com/projectious-work/aibox/internal/operation"
 )
 
@@ -103,7 +102,7 @@ func (f *flow) checkMount(ctx context.Context, m Mount, want expected) error {
 		if f.protected().meets(m.Source) {
 			return errMount
 		}
-		if _, refused := credentialdelivery.RefusedMount(resolvedPath(m.Source), m.Destination); refused {
+		if _, refused := refusedMount(resolvedPath(m.Source), m.Destination); refused {
 			return errMount
 		}
 		if !want.sources[resolvedPath(m.Source)] {

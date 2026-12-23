@@ -11,6 +11,7 @@ import (
 	"os"
 	"path/filepath"
 	"runtime"
+	"slices"
 	"syscall"
 
 	"github.com/projectious-work/aibox/internal/project"
@@ -38,18 +39,12 @@ func ResolveExecutable(configuredPath, projectRoot string) (ExecutableIdentity, 
 	if err != nil {
 		return ExecutableIdentity{}, err
 	}
-	resolved, err := filepath.EvalSymlinks(configuredPath)
+	operator := account{euid: uint32(os.Geteuid()), macOS: runtime.GOOS == "darwin"}
+	found, err := operator.examine(hostFiles, configuredPath, root)
 	if err != nil {
 		return ExecutableIdentity{}, fmt.Errorf("resolve operator executable: %w", err)
 	}
-	resolved = project.OnDiskSpelling(filepath.Clean(resolved))
-	if relative, err := filepath.Rel(root, resolved); err == nil && relative != ".." && relative != "." && !hasParentPrefix(relative) {
-		return ExecutableIdentity{}, errors.New("operator executable is inside the project")
-	}
-	operator := account{euid: uint32(os.Geteuid()), macOS: runtime.GOOS == "darwin"}
-	if err := operator.examineAncestors(resolved, lstatFacts); err != nil {
-		return ExecutableIdentity{}, err
-	}
+	resolved := project.OnDiskSpelling(found.resolved)
 	// The file may have been replaced since the path was resolved: a link is
 	// not followed, and a FIFO does not hold the open.
 	file, err := os.OpenFile(resolved, os.O_RDONLY|syscall.O_NOFOLLOW|syscall.O_NONBLOCK, 0)
@@ -63,7 +58,7 @@ func ResolveExecutable(configuredPath, projectRoot string) (ExecutableIdentity, 
 	}
 	facts, err := factsOf(info)
 	if err != nil || !operator.trustsFile(facts) {
-		return ExecutableIdentity{}, errors.New("operator executable is not a trusted executable file")
+		return ExecutableIdentity{}, &Refused{Path: resolved, Reason: "is not an executable file that you or root own and only the owner can write"}
 	}
 	if info.Size() > maxExecutableBytes {
 		return ExecutableIdentity{}, errors.New("operator executable exceeds identity limit")
@@ -73,13 +68,14 @@ func ResolveExecutable(configuredPath, projectRoot string) (ExecutableIdentity, 
 	if err != nil || read > maxExecutableBytes {
 		return ExecutableIdentity{}, errors.New("operator executable cannot be hashed within limit")
 	}
-	// The directories are examined again and the name compared last, so that a
-	// directory or file exchanged during the hashing is not accepted.
-	if err := operator.examineAncestors(resolved, lstatFacts); err != nil {
-		return ExecutableIdentity{}, err
+	// The way is walked and examined again and the name compared last, so that
+	// a link, directory or file exchanged during the hashing is not accepted.
+	again, err := operator.examine(hostFiles, configuredPath, root)
+	if err != nil {
+		return ExecutableIdentity{}, fmt.Errorf("resolve operator executable: %w", err)
 	}
 	current, err := os.Lstat(resolved)
-	if err != nil || !os.SameFile(info, current) {
+	if err != nil || !os.SameFile(info, current) || again.resolved != found.resolved || !slices.Equal(again.links, found.links) {
 		return ExecutableIdentity{}, errors.New("operator executable changed during resolution")
 	}
 	return ExecutableIdentity{Path: resolved, Digest: "sha256:" + hex.EncodeToString(hash.Sum(nil))}, nil
@@ -130,33 +126,23 @@ func (a account) trustsFile(f pathFacts) bool {
 	return f.mode.IsRegular() && f.mode.Perm()&0o111 != 0 && f.mode.Perm()&0o022 == 0 && a.ownerIsTrusted(f.uid)
 }
 
-// trustsDirectory is OPC-083 for one directory on the resolved path.
-func (a account) trustsDirectory(f pathFacts) bool {
+// distrusts is OPC-083 for one directory on the way: why the directory is not
+// trusted, or "".
+func (a account) distrusts(f pathFacts) string {
 	switch {
 	case !f.mode.IsDir():
-		return false
+		return "is not a directory"
+	case !a.ownerIsTrusted(f.uid):
+		return "is a directory of another account than yours or root, which can exchange what it holds"
 	case f.mode.Perm()&0o022 == 0:
-		return true
+		return ""
 	case f.mode&os.ModeSticky != 0 && f.uid == 0:
-		return true
+		return ""
 	}
 	// /Applications and the Homebrew folders of macOS belong to the group of
 	// the administrators, who can become root without aibox's help.
-	return a.macOS && f.mode.Perm()&0o002 == 0 && a.ownerIsTrusted(f.uid) && f.gid == adminGroup
-}
-
-// examineAncestors applies OPC-083 from the directory of path up to the root.
-func (a account) examineAncestors(path string, look func(string) (pathFacts, error)) error {
-	for directory := filepath.Dir(path); ; directory = filepath.Dir(directory) {
-		facts, err := look(directory)
-		if err != nil {
-			return err
-		}
-		if !a.trustsDirectory(facts) {
-			return fmt.Errorf("operator executable lies below %s, which is not a directory that only trusted accounts can write", directory)
-		}
-		if directory == filepath.Dir(directory) {
-			return nil
-		}
+	if a.macOS && f.mode.Perm()&0o002 == 0 && f.gid == adminGroup {
+		return ""
 	}
+	return "is a directory that others than its owner can write"
 }

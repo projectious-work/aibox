@@ -99,3 +99,65 @@ func TestMacOSRefusesTheSecondNameOfABroadFolder(t *testing.T) {
 		t.Error("/private/etc was not refused")
 	}
 }
+
+// An absent protected folder, and one whose parent cannot be listed, is met in
+// another case.
+func TestMacOSFindsAProtectedFolderWithoutItsSpelling(t *testing.T) {
+	base := resolvedPath(t.TempDir())
+	if err := os.MkdirAll(filepath.Join(base, ".config", "aibox"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	protected := Protected{Dirs: []string{filepath.Join(base, ".config", "aibox"), filepath.Join(base, "Later", "State")}}
+	asMacOS(t, base)
+	project.Host.Names = func(string) ([]string, error) { return nil, os.ErrPermission }
+	for _, source := range []string{".CONFIG/aibox", ".CONFIG/AIBOX/new", ".Config", "later/state", "LATER/STATE/x", "later"} {
+		if !protected.meets(filepath.Join(base, source)) {
+			t.Error("a protected folder is reached as", source)
+		}
+	}
+	for _, source := range []string{".config2", "later/other", "work"} {
+		if protected.meets(filepath.Join(base, source)) {
+			t.Error("not protected:", source)
+		}
+	}
+}
+
+func TestMacOSRefusesTheParentsOfTheDataUnderTheirOtherNames(t *testing.T) {
+	asMacOS(t, t.TempDir())
+	for _, source := range []string{"/System", "/System/Volumes", "/System/Volumes/Data", "/System/Volumes/Data/Users", "/private", "/Volumes", "/system/volumes"} {
+		if _, refused := refusedMount(resolvedPath(source), "/x"); !refused {
+			t.Error("not refused:", source)
+		}
+	}
+	if _, refused := refusedMount("/Volumes/disk/project", "/x"); refused {
+		t.Error("a folder of a disk is refused")
+	}
+}
+
+// A container with a mount of a folder that holds a link to a program could
+// point the link elsewhere.
+func TestMountOfTheFolderOfALinkIsProtected(t *testing.T) {
+	base := resolvedPath(t.TempDir())
+	for _, dir := range []string{"links", "programs", "work", "alias"} {
+		if err := os.MkdirAll(filepath.Join(base, dir), 0o755); err != nil {
+			t.Fatal(err)
+		}
+	}
+	link := filepath.Join(base, "links", "docker")
+	for from, to := range map[string]string{link: "../programs/docker", filepath.Join(base, "alias", "links"): "../links"} {
+		if err := os.Symlink(to, from); err != nil {
+			t.Fatal(err)
+		}
+	}
+	protected := Protected{Links: []string{link}}
+	for _, source := range []string{link, filepath.Join(base, "links"), base, filepath.Join(base, "alias", "links"), filepath.Join(base, "alias", "links", "docker")} {
+		if !protected.meets(source) {
+			t.Error("the link is reached by", source)
+		}
+	}
+	for _, source := range []string{filepath.Join(base, "work"), filepath.Join(base, "links", "other"), filepath.Join(base, "programs", "x")} {
+		if protected.meets(source) {
+			t.Error("not the link:", source)
+		}
+	}
+}

@@ -4,8 +4,9 @@ package process
 
 import (
 	"encoding/json"
-	"errors"
 	"os"
+	"path/filepath"
+	"slices"
 	"strconv"
 	"testing"
 )
@@ -46,6 +47,13 @@ func TestExecutableAncestorsFixture(t *testing.T) {
 			EffectiveUID uint32         `json:"effectiveUid"`
 			Directories  []fixtureFacts `json:"directories"`
 			File         fixtureFacts   `json:"file"`
+			Configured   string         `json:"configuredPath"`
+			ProjectRoot  string         `json:"projectRoot"`
+			Links        []struct {
+				Path   string `json:"path"`
+				Target string `json:"target"`
+				UID    uint32 `json:"uid"`
+			} `json:"links"`
 		} `json:"cases"`
 	}
 	if err := json.Unmarshal(raw, &fixture); err != nil {
@@ -63,39 +71,68 @@ func TestExecutableAncestorsFixture(t *testing.T) {
 			for _, d := range c.Directories {
 				directories[d.Path] = d.facts(t, os.ModeDir)
 			}
-			deepest := c.Directories[len(c.Directories)-1].Path
-			looked := 0
+			links, targets := map[string]pathFacts{}, map[string]string{}
+			for _, l := range c.Links {
+				links[l.Path], targets[l.Path] = pathFacts{mode: os.ModeSymlink | 0o777, uid: l.UID}, l.Target
+			}
+			files := map[string]bool{}
+			fsys := fileSystem{
+				lstat: func(path string) (pathFacts, error) {
+					if facts, ok := links[path]; ok {
+						return facts, nil
+					}
+					if facts, ok := directories[path]; ok {
+						return facts, nil
+					}
+					files[path] = true
+					return c.File.facts(t, 0), nil
+				},
+				readlink: func(path string) (string, error) { return targets[path], nil },
+			}
 			operator := account{euid: c.EffectiveUID, macOS: c.OS == "darwin"}
-			err := operator.examineAncestors(deepest+"/program", func(path string) (pathFacts, error) {
-				facts, ok := directories[path]
-				if !ok {
-					return pathFacts{}, errors.New("not in the case: " + path)
-				}
-				looked++
-				return facts, nil
-			})
+			found, err := operator.examine(fsys, c.Configured, c.ProjectRoot)
 			accepted := err == nil && operator.trustsFile(c.File.facts(t, 0))
 			if accepted != (c.Expect == "accepted") {
 				t.Fatalf("accepted = %v, want %s (%v)", accepted, c.Expect, err)
 			}
-			if err == nil && looked != len(directories) {
-				t.Fatalf("examined %d of %d directories", looked, len(directories))
+			if accepted && (len(files) != 1 || !files[found.resolved] || len(found.directories) != len(directories) || len(found.links) != len(links)) {
+				t.Fatalf("walked to %q: %d files, %d of %d directories, %d of %d links",
+					found.resolved, len(files), len(found.directories), len(directories), len(found.links), len(links))
 			}
 		})
 	}
 }
 
-// A link that takes the place of a directory of the resolved path is refused,
-// whatever it points to.
-func TestExecutableAncestorsRefuseALink(t *testing.T) {
-	operator := account{euid: 501, macOS: true}
-	err := operator.examineAncestors("/opt/bin/docker", func(path string) (pathFacts, error) {
-		if path == "/opt/bin" {
-			return pathFacts{mode: os.ModeSymlink | 0o755, uid: 501, gid: adminGroup}, nil
+// The walk leaves ".." from where a link led, stops at a loop, and reports the
+// links in their physical directories.
+func TestWalkFollowsLinksAsTheSystemDoes(t *testing.T) {
+	top, err := filepath.EvalSymlinks(t.TempDir())
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, directory := range []string{"real/bin", "lib", "links"} {
+		if err := os.MkdirAll(filepath.Join(top, directory), 0o700); err != nil {
+			t.Fatal(err)
 		}
-		return pathFacts{mode: os.ModeDir | 0o755}, nil
-	})
-	if err == nil {
-		t.Fatal("accepted a link in the resolved path")
+	}
+	program := filepath.Join(top, "real/program")
+	if err := os.WriteFile(program, nil, 0o700); err != nil {
+		t.Fatal(err)
+	}
+	for name, target := range map[string]string{"links/bin": "../real/bin", "links/again": "bin/../program", "links/loop": "loop"} {
+		if err := os.Symlink(target, filepath.Join(top, name)); err != nil {
+			t.Fatal(err)
+		}
+	}
+	found, err := hostFiles.walk(filepath.Join(top, "links/again"))
+	if err != nil || found.resolved != program {
+		t.Fatalf("resolved %q: %v", found.resolved, err)
+	}
+	want := []string{filepath.Join(top, "links/again"), filepath.Join(top, "links/bin")}
+	if got := LinksOf(filepath.Join(top, "links/again")); !slices.Equal(got, want) {
+		t.Fatalf("links %v, want %v", got, want)
+	}
+	if _, err := hostFiles.walk(filepath.Join(top, "links/loop")); err == nil {
+		t.Fatal("followed a loop")
 	}
 }

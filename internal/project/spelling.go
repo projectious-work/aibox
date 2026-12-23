@@ -82,14 +82,61 @@ func ComparablePath(path string) string {
 	if !Host.MacOS {
 		return path
 	}
-	path = OnDiskSpelling(path)
-	if rest, found := strings.CutPrefix(path, "/System/Volumes/Data/"); found {
-		path = "/" + rest
-	}
+	path = withoutDataVolume(OnDiskSpelling(path))
 	for _, name := range []string{"etc", "tmp", "var"} {
 		if path == "/private/"+name || strings.HasPrefix(path, "/private/"+name+"/") {
 			return strings.TrimPrefix(path, "/private")
 		}
 	}
 	return path
+}
+
+const dataVolume = "/System/Volumes/Data"
+
+// withoutDataVolume writes a path below the data volume of macOS as the system
+// volume shows it; the data volume itself is "/".
+func withoutDataVolume(path string) string {
+	if path == dataVolume {
+		return "/"
+	}
+	if rest, found := strings.CutPrefix(path, dataVolume+"/"); found {
+		return "/" + rest
+	}
+	return path
+}
+
+// Holds reports whether path is dir or lies inside it, for absolute paths
+// without links. On macOS a name counts as the same where the system finds the
+// same directory, also where a folder cannot be listed, and names that are
+// absent are compared whatever their case.
+func Holds(dir, path string) bool {
+	dir, path = ComparablePath(dir), ComparablePath(path)
+	if relative, err := filepath.Rel(dir, path); err == nil && relative != ".." && !strings.HasPrefix(relative, "../") {
+		return true
+	}
+	if !Host.MacOS {
+		return false
+	}
+	// the deepest existing part of dir, and the absent names below it
+	var absent []string
+	existing, err := Host.Stat(dir)
+	for err != nil && dir != filepath.Dir(dir) {
+		absent = append([]string{filepath.Base(dir)}, absent...)
+		dir = filepath.Dir(dir)
+		existing, err = Host.Stat(dir)
+	}
+	if err != nil {
+		return false
+	}
+	var below []string // the names of path below current
+	for current := path; ; current = filepath.Dir(current) {
+		if found, err := Host.Stat(current); err == nil && os.SameFile(existing, found) &&
+			len(below) >= len(absent) && slices.EqualFunc(below[:len(absent)], absent, strings.EqualFold) {
+			return true
+		}
+		if current == filepath.Dir(current) {
+			return false
+		}
+		below = append([]string{filepath.Base(current)}, below...)
+	}
 }

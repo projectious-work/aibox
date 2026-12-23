@@ -207,7 +207,7 @@ func (s *sources) bind(path, target, base string) {
 		return
 	}
 	s.list = append(s.list, hostSource{path: path, target: target, base: base})
-	if kind, refused := credentialdelivery.RefusedMount(path, target); refused {
+	if kind, refused := refusedMount(path, target); refused {
 		s.refuse("the definition requests " + kind + ":sensitive")
 	}
 }

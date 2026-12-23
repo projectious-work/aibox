@@ -27,7 +27,11 @@ func CanonicalRoot(root string) (string, error) {
 	if !info.IsDir() {
 		return "", errors.New("project root is not a directory")
 	}
-	return OnDiskSpelling(filepath.Clean(real)), nil
+	real = OnDiskSpelling(filepath.Clean(real))
+	if Host.MacOS {
+		real = withoutDataVolume(real)
+	}
+	return real, nil
 }
 
 // ConfinedRegularFile resolves an existing absolute file path and refuses

@@ -542,7 +542,7 @@ func (d *Definition) checkProtected(protected Protected) *refusal {
 	// itself a broad path stays a volume that needs approval, as the
 	// definition fixtures of the contract state.
 	for _, device := range d.found.devices {
-		if _, broad := credentialdelivery.RefusedMount(device, ""); !broad && protected.meets(device) {
+		if _, broad := refusedMount(device, ""); !broad && protected.meets(device) {
 			return refuse(CodeSensitiveRefused, "a volume of the definition binds a path that aibox protects, which no approval can allow")
 		}
 	}
@@ -557,7 +557,7 @@ func (d *Definition) checkProtected(protected Protected) *refusal {
 		if protected.meets(abs) {
 			return refuse(CodeSensitiveRefused, "a source of the definition is, holds or lies in a path that aibox protects (operator policy, records, executables, settings or engine socket), which no approval can allow")
 		}
-		if kind, refused := credentialdelivery.RefusedMount(resolvedPath(abs), source.target); refused && (!source.build || kind == "runtime_socket_mount") {
+		if kind, refused := refusedMount(resolvedPath(abs), source.target); refused && (!source.build || kind == "runtime_socket_mount") {
 			return refuse(CodeSensitiveRefused, "the definition requests "+kind+":sensitive, which no approval can allow")
 		}
 	}

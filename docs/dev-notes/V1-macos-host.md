@@ -18,23 +18,22 @@ policy file and its parents (LC-080) is unchanged.
 
 Looked at as an attacker:
 
-- A folder or file exchanged during the check: the walk and the open follow no
-  link, a FIFO does not hold the open, and the folders and the name are
-  examined again after the hashing. An exchange between this and the start of
-  the program stays possible for an account that may write one of the folders:
-  aibox starts a program by its path.
-- Links on the way (`/usr/local/bin/docker`, `~/.orbstack/bin/docker`): the
-  folders of the resolved path are examined, as OPC-083 says, not the folders
-  that hold the links. Who can write such a folder chooses which program is
-  run, among those that OPC-082 accepts: any program of root or of the user,
-  a shell included. aibox starts the resolved path.
-- The group of the file plays no part: a file that its group can write is
-  refused, also with group `admin`.
-- The owner of a folder that neither group nor others can write is not
-  examined, so a folder of a third account is accepted, as in v1, although its
-  owner can exchange what it holds.
+- A folder, link or file exchanged during the check: the way is walked and
+  examined again after the hashing and compared. An exchange between this and
+  the start of the program stays possible for an account that may write one of
+  the folders: aibox starts a program by its path.
+- Links on the way (`/usr/local/bin/docker`, `~/.orbstack/bin/docker`): after
+  the review of `operation-core@v2` every folder in which a component is looked
+  up is examined, a link belongs to root or the user and lies outside the
+  project (OPC-083, OPC-086), and no mount may be or hold a link (OPC-087).
+- Every such folder belongs to root or the user, also one that nobody else can
+  write.
+- The group of the file plays no part.
 - An access control list of macOS can give rights that the mode does not show.
   It is not read.
+- Built from `operation-core@v2` at cf2675287. The later draft also accepts
+  owners without an account and examines interpreters (OPC-089, OPC-097 to
+  OPC-099); that is not implemented here.
 
 ## 2026-12-23 Fixed
 
@@ -49,6 +48,16 @@ Looked at as an attacker:
   keeps the spelling given. A grant and `allowedRoots` must name the project;
   `allowedRoots` is respelled, a grant's `projectRoot` is compared as written,
   so write it as the disk holds it.
+
+## 2026-12-23 Review, round 1
+
+- `/System/Volumes/Data` is `/`; `/System`, `/System/Volumes`, `/private` and
+  `/Volumes` are refused as sources like the other broad folders.
+- A protected folder is met where the system finds the same folder, also below
+  one that cannot be listed, and absent names are compared whatever their case.
+  Absent names that are not ASCII are not compared in another Unicode form.
+- A project root below the data volume is written as the system volume shows it.
+- The refusal of a program of the policy names the path and the reason.
 
 ## 2026-12-23 Open: not verified without a Mac
 
