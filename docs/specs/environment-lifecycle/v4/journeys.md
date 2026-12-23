@@ -1069,6 +1069,8 @@ kinds:
    **Expect:** `unsupported_definition`, no child; the twins run and the pinned CLI is given no value that starts with `-`.
 8. **Do:** Run the cases `written-*` (`written-target-variable` and `written-ordinary-values` among them) and `compose-device-unresolved`.  
    **Expect:** `unsupported_definition` naming the member, never its value, and no child; no confirmation changes it; the twins run. `written-cap-add` and `written-security-opt` are `sensitive_request_refused` (LC-074 comes first) and have no twin. `fixtures/cli-generated/compose-override.json` shows what the pinned CLI writes for three of them.
+9. **Do:** Without a Feature, run `base-label-next-line-character`, `base-label-form`, `base-label-from-heredoc`, `written-version-comment-next-line`, `written-version-behind-space`, `written-primary-image`, `written-compose-mount-characters`.  
+   **Expect:** `unsupported_definition` with no `build` and no `up`; the twins run.
 
 **Evidence:** Booleans per case. The classification itself is verified by the journeys of credential-transfer@v3.
 
