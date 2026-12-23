@@ -8,7 +8,7 @@ import unittest
 
 from support import Env, run
 
-from tb21 import g_contract
+from tb21 import fake, g_contract, g_scenarios
 from tb21.check import Checks
 from tb21.invariants import vector_violations
 from tb21.world import World
@@ -52,6 +52,20 @@ class Invariants(unittest.TestCase):
     def test_the_fake_mounts_the_parent_without_the_option(self):
         result = run("refuse", "j-tr-17-fake-mounts-parent-without-option")
         self.assertEqual(result["outcome"], "passed", result)
+
+
+class Fake(unittest.TestCase):
+    def inspect(self, container):
+        f = fake.Fake.__new__(fake.Fake)
+        f.cfg, f.st = {}, {"images": [], "volumes": {}, "containers": {}}
+        return fake.inspect_doc(f, dict({"id": "c1" * 32, "status": "running"}, **container))["HostConfig"]
+
+    def test_what_a_scenario_states_is_reported_in_host_config(self):
+        self.assertIs(self.inspect({})["Privileged"], False)
+        self.assertIs(self.inspect({"privileged": True})["Privileged"], True)
+        self.assertEqual(self.inspect({"pidMode": "host", "capAdd": ["SYS_ADMIN"]})["CapAdd"], ["SYS_ADMIN"])
+        s25 = g_scenarios.scenario("s25-up-forbidden-runtime")["createdContainer"]
+        self.assertIs(self.inspect(s25)["Privileged"], True)
 
 
 class Texts(unittest.TestCase):

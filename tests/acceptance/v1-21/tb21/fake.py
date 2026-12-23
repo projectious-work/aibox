@@ -134,11 +134,29 @@ def initial_state(cfg):
 
 # -- docker ------------------------------------------------------------------
 
+# container members of fake-scenario.schema.json and the HostConfig members of inspectMembersAdded that report them
+STATED = {"privileged": "Privileged", "pidMode": "PidMode", "ipcMode": "IpcMode", "utsMode": "UTSMode",
+          "usernsMode": "UsernsMode", "networkMode": "NetworkMode", "capAdd": "CapAdd", "securityOpt": "SecurityOpt",
+          "deviceCgroupRules": "DeviceCgroupRules", "volumesFrom": "VolumesFrom"}
+
+
+def stated(c, hc):
+    """What a scenario states about a container, in the form the engine reports it."""
+    for member, key in STATED.items():
+        if member in c:
+            hc[key] = c[member]
+    if c.get("devices"):
+        hc["Devices"] = [{"PathOnHost": d, "PathInContainer": d, "CgroupPermissions": "rwm"} for d in c["devices"]]
+    if c.get("deviceRequests"):
+        hc["DeviceRequests"] = [{"Driver": d} for d in c["deviceRequests"]]
+
+
 def inspect_doc(f, c):
     status = c["status"]
     hc = {"Privileged": False, "PidMode": "", "IpcMode": "private", "UTSMode": "", "UsernsMode": "",
           "NetworkMode": "bridge", "CapAdd": None, "SecurityOpt": None, "Devices": [], "DeviceRequests": None,
           "DeviceCgroupRules": None, "VolumesFrom": None}
+    stated(c, hc)
     mounts = [dict({"RW": True, "Name": ""}, **m) for m in c.get("mounts", [])]
     for key, value in f.cfg.get("containerInspect", {}).items():
         if key.startswith("HostConfig."):
