@@ -534,6 +534,11 @@ func (f *flow) prepare() *contract.Result {
 		f.req.FrozenLockfile && def.HasFeatures && !def.HasLockfile {
 		return f.fail(CodeLockfileMissing, contract.Refused, "The definition selects Features but has no devcontainer-lock.json; frozen lockfile needs one.")
 	}
+	if f.op == contract.BuildEnvironment || f.op == contract.StartEnvironment || f.op == contract.RebuildEnvironment {
+		if res := f.checkResolved(); res != nil {
+			return res
+		}
+	}
 	// LC-071: a stale expected digest is refused before any probe call.
 	if isMutating(f.op) {
 		if res := f.bindDigest(); res != nil {

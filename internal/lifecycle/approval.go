@@ -284,6 +284,12 @@ func (f *flow) grantQuery() GrantQuery {
 
 // authorizeGrant is LC-084 and LC-317.
 func (f *flow) authorizeGrant() *contract.Result {
+	switch f.op {
+	case contract.BuildEnvironment, contract.StartEnvironment, contract.RebuildEnvironment:
+		if !f.req.FrozenLockfile { // LC-386: no grant allows it
+			return f.fail(CodeNotAuthorized, contract.Refused, "frozenLockfile false is not allowed over MCP; the lockfile check cannot be turned off by a client.")
+		}
+	}
 	query := f.grantQuery()
 	grant, expiredOnly := f.s.cfg.Policy.MatchGrant(query)
 	if grant == nil {

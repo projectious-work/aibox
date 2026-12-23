@@ -63,14 +63,58 @@ func (f *flow) lockfile() map[string]lockEntry {
 	if err != nil {
 		return nil
 	}
-	var parsed struct {
-		Features map[string]lockEntry `json:"features"`
-	}
+	// by exact names, as JSON.parse reads them: decoding into a struct would
+	// accept a member in another case
+	var parsed map[string]any
 	standard, err := jsonc.Standardize(data)
 	if err != nil || json.Unmarshal(standard, &parsed) != nil {
 		return nil
 	}
-	return parsed.Features
+	out := map[string]lockEntry{}
+	for key, value := range asMap(parsed["features"]) {
+		entry := asMap(value)
+		resolved, _ := entry["resolved"].(string)
+		integrity, _ := entry["integrity"].(string)
+		out[key] = lockEntry{Resolved: resolved, Integrity: integrity}
+	}
+	return out
+}
+
+// registryFeature reports whether a key of `features` names a Feature of a
+// registry: no relative path and no address of an archive.
+func registryFeature(key string) bool {
+	lower := strings.ToLower(key)
+	return !strings.HasPrefix(key, ".") && !strings.HasPrefix(lower, "http://") && !strings.HasPrefix(lower, "https://")
+}
+
+// registryRepository is R of metadata.lockfileRule: the key in lower case
+// without digest and tag.
+func registryRepository(key string) string {
+	repository, _, _ := strings.Cut(strings.ToLower(key), "@")
+	last := strings.LastIndexByte(repository, '/') + 1
+	name, _, _ := strings.Cut(repository[last:], ":")
+	return repository[:last] + name
+}
+
+// checkResolved is LC-385 as the files decide it: a resolved value names the
+// registry and repository of its key and the digest of integrity.
+func (f *flow) checkResolved() *contract.Result {
+	lock := f.lockfile()
+	for _, key := range sortedKeys(asMap(f.def.native["features"])) {
+		entry, ok := lock[key]
+		if !ok {
+			continue
+		}
+		valid := !strings.Contains(entry.Resolved, "@sha256:")
+		if registryFeature(key) {
+			valid = strings.HasPrefix(entry.Integrity, "sha256:") && entry.Resolved == registryRepository(key)+"@"+entry.Integrity
+		}
+		if !valid {
+			return f.fail(CodeUnsupportedDefinition, contract.Refused, "The lockfile resolves the Feature "+visible(key)+
+				" to something other than its own registry, repository and integrity; update the lockfile with `devcontainer upgrade`.")
+		}
+	}
+	return nil
 }
 
 const lockfileName = "devcontainer-lock.json"
@@ -268,6 +312,22 @@ func (f *flow) readConfiguration() *contract.Result {
 	}
 	if err := f.checkMerged(parsed.MergedConfiguration, *parsed.Workspace.Folder); err != nil {
 		return f.stepError(err)
+	}
+	seen := map[string]bool{}
+	for _, set := range parsed.Features.Sets {
+		if set.Source.Type == "oci" {
+			name := set.Source.UserFeatureID
+			if original, ok := renamed[name]; ok {
+				name = original
+			}
+			seen[name] = true
+		}
+	}
+	for _, key := range sortedKeys(asMap(f.def.native["features"])) {
+		if registryFeature(key) && !seen[key] {
+			return f.refusedOrPartial(CodeUnsupportedDefinition, "The Dev Container CLI does not take the Feature "+visible(key)+
+				" from its registry.")
+		}
 	}
 	// lockfileRule
 	for _, set := range parsed.Features.Sets {

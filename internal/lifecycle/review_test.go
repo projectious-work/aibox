@@ -236,3 +236,86 @@ func TestAmbiguousFeatureAndLockfileAreRefused(t *testing.T) {
 		}
 	}
 }
+
+// LC-385 (review finding 6): resolved names the registry and repository of the
+// key and the digest of integrity.
+func TestLockfileResolvedHasToNameTheFeature(t *testing.T) {
+	const key, digest = "Ghcr.io/o/f:1", "sha256:1111111111111111111111111111111111111111111111111111111111111111"
+	const good = "ghcr.io/o/f@" + digest
+	lock := func(members string) string { return `{"features":{"` + key + `":{` + members + `}}}` }
+	entry := func(resolved string) string {
+		return lock(`"resolved":"` + resolved + `","integrity":"` + digest + `"`)
+	}
+	for name, lockfile := range map[string]string{
+		"local folder":  entry("./x@" + digest),
+		"other repo":    entry("ghcr.io/o/g@" + digest),
+		"other digest":  entry("ghcr.io/o/f@sha256:2222222222222222222222222222222222222222222222222222222222222222"),
+		"with tag":      entry("ghcr.io/o/f:1@" + digest),
+		"no resolved":   lock(`"integrity":"` + digest + `"`),
+		"other case":    lock(`"resolved":"./x@` + digest + `","Resolved":"` + good + `","integrity":"` + digest + `"`),
+		"for a tarball": `{"features":{"https://e.example/f.tgz":{"resolved":"` + good + `","integrity":"` + digest + `"}}}`,
+	} {
+		for _, frozen := range []bool{true, false} {
+			f := newSvc(t, "minimal")
+			features := `{"` + key + `":{}}`
+			if strings.Contains(name, "tarball") {
+				features = `{"https://e.example/f.tgz":{}}`
+			}
+			f.define(ConfigRelPath, `{"image":"x","features":`+features+`}`)
+			f.define(".devcontainer/devcontainer-lock.json", lockfile)
+			res := f.run(contract.BuildEnvironment, func(r *Request) { r.FrozenLockfile = frozen })
+			wantOutcome(t, res, contract.Refused, CodeUnsupportedDefinition)
+			if f.called("devcontainer read") || f.called("devcontainer build") || !strings.Contains(res.Error.Message, "Feature") {
+				t.Errorf("%s: %s", name, res.Error.Message)
+			}
+		}
+	}
+}
+
+func TestRegistryFeatureHasToAppearAsSuch(t *testing.T) {
+	const key, digest = "ghcr.io/o/f:1", "sha256:1111111111111111111111111111111111111111111111111111111111111111"
+	for kind, ok := range map[string]bool{"oci": true, "file-path": false, "": false} {
+		f := newSvc(t, "minimal")
+		f.define(ConfigRelPath, `{"image":"x","features":{"`+key+`":{}}}`)
+		f.define(".devcontainer/devcontainer-lock.json", `{"features":{"`+key+`":{"resolved":"ghcr.io/o/f@`+digest+`","integrity":"`+digest+`"}}}`)
+		sets := []any{}
+		if kind != "" {
+			sets = append(sets, map[string]any{"computedDigest": digest,
+				"sourceInformation": map[string]any{"type": kind, "userFeatureId": "ghcr.io/o/f@" + digest}})
+		}
+		inner := f.box.hook
+		f.box.hook = func(a []string) (string, string, int, bool) {
+			if len(a) > 1 && a[1] == "read-configuration" {
+				data, _ := json.Marshal(map[string]any{"mergedConfiguration": map[string]any{}, "workspace": map[string]any{"workspaceFolder": "/w"},
+					"featuresConfiguration": map[string]any{"featureSets": sets}})
+				return string(data), "", 0, true
+			}
+			return inner(a)
+		}
+		res := f.run(contract.StartEnvironment, nil)
+		if ok != (res.Error == nil) || !ok && f.called("devcontainer up") {
+			t.Errorf("%q: %s", kind, mustJSON(res))
+		}
+	}
+}
+
+// LC-386: a client cannot turn the lockfile off.
+func TestUnfrozenLockfileIsRefusedOverMCP(t *testing.T) {
+	for _, op := range []contract.Operation{contract.BuildEnvironment, contract.StartEnvironment, contract.RebuildEnvironment} {
+		f := newSvc(t, "minimal")
+		digest, resource := f.digest(), ""
+		if op == contract.RebuildEnvironment {
+			resource = f.addContainer(cid("c1"), "running").ID
+		}
+		f.policy.Grants = []Grant{grantFor(f, op, digest, resource)}
+		f.box.reset()
+		res := f.run(op, func(r *Request) {
+			r.Initiator, r.ExpectedInputDigest, r.ResourceID, r.FrozenLockfile = InitiatorMCP, digest, resource, false
+			r.AcknowledgeDisruption = op == contract.RebuildEnvironment
+		})
+		wantOutcome(t, res, contract.Refused, CodeNotAuthorized)
+		if _, err := f.store.Read(res.RequestID); err == nil || f.called("devcontainer") {
+			t.Error(op, "left a record or ran the CLI")
+		}
+	}
+}
