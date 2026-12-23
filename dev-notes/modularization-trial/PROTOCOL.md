@@ -166,4 +166,6 @@ from the agent's log with the script of the guide. Time is not compared.
   when it is repeated on a quiet machine, and passes there on the unchanged copy.
 - The helper that hides the container engine now leaves the fake engines of tests visible.
   In the pilots it hid them, which made four existing tests fail.
+- **Deviation:** on 2026-12-23 the owner allowed up to 10 agents at once, so more than 3 runs
+  may share the machine, always from both conditions.
 - Order: the condition that comes first changes from task to task and from repeat to repeat.
