@@ -33,6 +33,10 @@ type attackSide struct {
 	Features []any                      `json:"featureSets"`
 	Output   *string                    `json:"readConfigurationOutput"`
 	Inspect  map[string]any             `json:"containerInspect"`
+	Read     map[string]any             `json:"configuration"`
+	ToolArgs struct {
+		FrozenLockfile *bool `json:"frozenLockfile"`
+	} `json:"toolArguments"`
 }
 
 type attackCase struct {
@@ -44,19 +48,24 @@ type attackCase struct {
 }
 
 type engineMember struct {
-	Role, Status string
-	ExtraMounts  []map[string]any
+	Role, Status, Name string
+	RootBind           *bool
+	ExtraMounts        []map[string]any
+	Volumes            []engineVolume
+}
+
+type engineVolume struct {
+	Name, Driver string
+	Options      map[string]string
 }
 
 type engineState struct {
 	Members []engineMember
 	Others  []struct {
-		Name, Status string
-		Mounts       []map[string]any
-		Volumes      []struct {
-			Name, Driver string
-			Options      map[string]string
-		}
+		Name, Status   string
+		ComposeProject bool
+		Mounts         []map[string]any
+		Volumes        []engineVolume
 	}
 	Faults []struct {
 		Call, Effect    string
@@ -76,6 +85,16 @@ type attackWorld struct {
 	last    *contract.Result
 	cancel  context.CancelFunc
 	ctx     context.Context
+	exited  bool // the primary has exited under the test
+}
+
+func (w *attackWorld) volume(v engineVolume) {
+	expanded := map[string]string{}
+	for key, value := range v.Options {
+		expanded[key] = w.expand(value)
+	}
+	options, _ := json.Marshal(expanded)
+	w.volumes[v.Name] = string(options)
 }
 
 func (w *attackWorld) expand(text string) string {
@@ -162,6 +181,9 @@ func newAttackWorld(t *testing.T, side attackSide, state engineState) *attackWor
 	f.policy.Path = policyFile
 	f.policy.Executables.Devcontainer = filepath.Join(launcher, "devcontainer")
 	f.cfg.Protected = Protected{Dirs: []string{stateDir}}
+	fromHome, _ := filepath.Rel("/h", stateDir)
+	fromCompose, _ := filepath.Rel(filepath.Join(f.root, ".devcontainer"), stateDir)
+	w.places["stateDirFromHome"], w.places["stateDirFromComposeFolder"] = fromHome, fromCompose
 	for name, content := range side.Files {
 		w.write(name, content)
 	}
@@ -179,12 +201,13 @@ func newAttackWorld(t *testing.T, side attackSide, state engineState) *attackWor
 			w.addMount(c, m)
 		}
 		for _, v := range other.Volumes {
-			expanded := map[string]string{}
-			for key, value := range v.Options {
-				expanded[key] = w.expand(value)
+			w.volume(v)
+		}
+		if other.ComposeProject {
+			if definition, err := LoadDefinition(w.root, nil); err == nil && definition.Compose != nil {
+				c.Labels[LabelComposeProj] = definition.Compose.ProjectName
 			}
-			options, _ := json.Marshal(expanded)
-			w.volumes[v.Name] = string(options)
+			c.Status = other.Status
 		}
 		if other.Status != "gone_before_inspect" {
 			f.box.add(c)
@@ -251,9 +274,17 @@ func (w *attackWorld) addMember(index int, member engineMember) {
 		return // only a Compose definition has sidecars
 	}
 	c := &fakeContainer{ID: id, Status: member.Status, Labels: labels, Mounts: mounts}
+	if member.RootBind != nil && !*member.RootBind {
+		c.Mounts = nil
+	}
 	for _, m := range member.ExtraMounts {
 		w.addMount(c, m)
 	}
+	for _, v := range member.Volumes {
+		w.volume(v)
+		w.box.volumes[v.Name] = true
+	}
+	c.Name = member.Name
 	w.declared(c)
 	if member.Status == "exited" && w.side.Inspect != nil {
 		w.apply(c)
@@ -303,7 +334,19 @@ func (w *attackWorld) fault(call string) (exit int, effect string, ok bool) {
 
 func (w *attackWorld) change(call string) {
 	for _, change := range w.state.Changes {
-		if change.AfterCall == call {
+		if change.AfterCall != call {
+			continue
+		}
+		switch change.Change {
+		case "exit_primary":
+			for _, c := range w.box.containers {
+				if c.ID == cid("c1") && !w.exited {
+					c.Status, w.exited = "exited", true
+				}
+			}
+		case "write_lockfile":
+			w.append(".devcontainer/devcontainer-lock.json", "\n")
+		default:
 			w.append(".devcontainer/devcontainer.json", "\n")
 		}
 	}
@@ -324,6 +367,11 @@ func (w *attackWorld) hook(a []string) (string, string, int, bool) {
 	case a[0] == "devcontainer" && a[1] == "read-configuration":
 		if exit, _, ok := w.fault("read-configuration"); ok {
 			return "", "failed", exit, true
+		}
+		if w.side.Read != nil {
+			data, _ := json.Marshal(map[string]any{"configuration": w.side.Read, "mergedConfiguration": map[string]any{},
+				"featuresConfiguration": map[string]any{"featureSets": []any{}}, "workspace": map[string]any{"workspaceFolder": "/workspaces/project"}})
+			return w.expand(string(data)), "", 0, true
 		}
 		if w.side.Output != nil {
 			return *w.side.Output, "", 0, true
@@ -364,8 +412,23 @@ func (w *attackWorld) hook(a []string) (string, string, int, bool) {
 		case ok && exit != 0:
 			return `{"outcome":"error"}`, "build failed", exit, true
 		}
+		w.change("build")
 	case a[0] == "devcontainer" && a[1] == "up":
-		return w.up()
+		stdout, stderr, code, ok := w.up()
+		switch _, effect, _ := w.fault("up"); effect {
+		case "cancel_up_after_create":
+			w.cancel()
+			return "", "cancelled", 1, true
+		case "fail_up_after_create":
+			return `{"outcome":"error"}`, "up failed", 1, true
+		}
+		return stdout, stderr, code, ok
+	case a[0] == "docker" && a[1] == "inspect":
+		if c, ok := w.box.containers[a[len(a)-1]]; ok {
+			stdout := c.inspectJSON() // the state before the change
+			w.change("inspect")
+			return stdout, "", 0, true
+		}
 	case a[0] == "docker" && (a[1] == "pause" || a[1] == "unpause" || a[1] == "stop"):
 		if exit, _, ok := w.fault(a[1]); ok {
 			return "", "failed", exit, true
@@ -452,6 +515,9 @@ func (w *attackWorld) invoke(line string, approve bool) *contract.Result {
 	if words[0] == "start_environment" {
 		return w.run(contract.StartEnvironment, func(r *Request) {
 			r.Initiator, r.ExpectedInputDigest = InitiatorMCP, w.inputDigest()
+			if frozen := w.side.ToolArgs.FrozenLockfile; frozen != nil {
+				r.FrozenLockfile = *frozen
+			}
 		})
 	}
 	operation := mutatingVerbs[words[0]]
@@ -459,6 +525,8 @@ func (w *attackWorld) invoke(line string, approve bool) *contract.Result {
 		return func(r *Request) {
 			for _, word := range words[1:] {
 				switch word {
+				case "--no-frozen-lockfile":
+					r.FrozenLockfile = false
 				case "--yes":
 					yes = true
 				case "--no-input":
