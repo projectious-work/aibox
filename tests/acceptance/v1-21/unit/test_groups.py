@@ -45,6 +45,7 @@ CONTROLS = [
     ("definitions", "accept", "definition-privileged", "code, exit status and outcome"),
     ("regressions", "accept", "f06-local-resolved-frozen", "refused with unsupported_definition"),
     ("regressions", "refuse", "f06-local-resolved-frozen", "twin: succeeds"),
+    ("regressions", "nomount", "lc-382-mount-only", "refused with sensitive_request_refused"),
     ("parity", "refuse", "oi-p52-rebuild-over-mcp", "MCP rebuild"),
     ("docs", "accept", "j-tr-11-authority-guide", "in the tool descriptions"),
     ("journeys-feature", "accept", "j-lc-43-swap-after-read", "control: the change took place"),
@@ -69,6 +70,11 @@ class Groups(unittest.TestCase):
                 self.assertEqual(result["group"], group)
                 self.assertEqual(result["outcome"], "failed", result)
                 self.assertTrue(any(text in label for label in failed_labels(result)), failed_labels(result))
+
+    def test_the_mount_only_case_turns_on_the_comparison_of_the_mount(self):
+        """The same model passes the case with the comparison of workspaceMount and fails it without."""
+        self.assertEqual(run("compare", "lc-382-mount-only")["outcome"], "passed")
+        self.assertEqual(run("nomount", "lc-382-mount-only")["outcome"], "failed")
 
     def test_the_controls_cover_every_group(self):
         from support import Env, registry
