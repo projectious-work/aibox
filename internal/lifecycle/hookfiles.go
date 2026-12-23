@@ -1,6 +1,7 @@
 package lifecycle
 
 import (
+	"errors"
 	"os"
 	"path/filepath"
 	"sort"
@@ -111,6 +112,9 @@ func hookFiles(root, canonical, configDir string, command any) ([]string, *refus
 			if err != nil {
 				if absent {
 					continue
+				}
+				if !errors.Is(err, errLink) {
+					return nil, refuse(CodeInvalidInput, "initializeCommand names a path that cannot be examined: "+visible(filepath.ToSlash(rel)))
 				}
 				return nil, refuse(CodeInvalidInput, "initializeCommand names a path that is or passes through a symbolic link: "+visible(filepath.ToSlash(rel)))
 			}

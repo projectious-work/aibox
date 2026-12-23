@@ -6,6 +6,7 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
+	"syscall"
 
 	"github.com/projectious-work/aibox/internal/credentialdelivery"
 )
@@ -279,7 +280,7 @@ func (s *sources) buildOptions(elements []any, sub substitution, root string) {
 }
 
 // errLink is a source below the root that aibox does not follow.
-var errLink = errors.New("the path is absent, has a link below the root or leaves the root")
+var errLink = errors.New("the path is absent, has a link below the root or cannot be examined")
 
 // belowRoot walks a path below the root and refuses a link in any component
 // (LC-072). rel is "" where the path is the root or lies outside it.
@@ -293,10 +294,11 @@ func belowRoot(canonical, abs string) (rel string, absent bool, err error) {
 		current = filepath.Join(current, part)
 		info, err := os.Lstat(current)
 		switch {
-		case errors.Is(err, fs.ErrNotExist):
+		// below a file, and with a name that is too long, nothing exists
+		case errors.Is(err, fs.ErrNotExist), errors.Is(err, syscall.ENOTDIR), errors.Is(err, syscall.ENAMETOOLONG):
 			return filepath.ToSlash(rel), true, errLink
 		case err != nil:
-			return filepath.ToSlash(rel), false, errLink
+			return filepath.ToSlash(rel), false, err
 		case info.Mode()&fs.ModeSymlink != 0:
 			return filepath.ToSlash(rel), false, errLink
 		}
@@ -316,6 +318,8 @@ func checkBelowRoot(root, canonical, abs string) *refusal {
 		return nil
 	case absent:
 		return refuse(CodeInvalidInput, "a source below the project root is absent and has to be created: "+visible(rel))
+	case !errors.Is(err, errLink):
+		return refuse(CodeInvalidInput, "a source below the project root cannot be examined: "+visible(rel))
 	}
 	return refuse(CodeInvalidInput, "a source below the project root is or passes through a symbolic link: "+visible(rel))
 }
