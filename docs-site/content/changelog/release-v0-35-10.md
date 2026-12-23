@@ -19,6 +19,10 @@ two projects share a name for.
   `model_providers`, so changes to the written table had no effect. Both names
   are read now. If your file has both, they are read as one table, the values
   of `model_providers` win, and the next rewrite of the file leaves one table.
+- **`aibox.toml` stays loadable when aibox adds skills.** With
+  `[skills] include` or `disabled`, `aibox apply` and the skill commands wrote
+  a second list under the other name, and the file no longer loaded. They now
+  extend the list that you have.
 - **Containers of another project are left alone.** Two project directories
   with the same `container.name` share container and Compose project names, so
   `aibox delete runtime`, `aibox down`, `aibox up` and others could stop,

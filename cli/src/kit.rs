@@ -749,8 +749,7 @@ pub fn cmd_kit_skill_install(config_path: &Option<String>, name: &str) -> Result
         return Ok(());
     }
 
-    std::fs::write(&path, doc.to_string())
-        .with_context(|| format!("failed to write {}", path.display()))?;
+    write_edited_config(&path, &content, &doc.to_string())?;
 
     output::ok(&format!(
         "Skill '{}' added to active set. Run 'aibox apply --config-only' to apply.",
@@ -806,8 +805,7 @@ pub fn cmd_kit_skill_uninstall(config_path: &Option<String>, name: &str) -> Resu
         set_skills_array(&mut doc, "exclude", &new_exclude);
     }
 
-    std::fs::write(&path, doc.to_string())
-        .with_context(|| format!("failed to write {}", path.display()))?;
+    write_edited_config(&path, &content, &doc.to_string())?;
 
     output::ok(&format!(
         "Skill '{}' removed from active set. Run 'aibox apply --config-only' to apply.",
@@ -816,8 +814,25 @@ pub fn cmd_kit_skill_uninstall(config_path: &Option<String>, name: &str) -> Resu
     Ok(())
 }
 
-/// Write a `[skills].<key>` TOML array, creating `[skills]` if needed.
-fn set_skills_array(doc: &mut toml_edit::DocumentMut, key: &str, values: &[&str]) {
+/// The name under which `doc` holds a `[skills]` list. Each list has two
+/// names; writing one beside the other makes a file that cannot be loaded.
+pub(crate) fn skills_list_key(doc: &toml_edit::DocumentMut, list: &str) -> &'static str {
+    // (name in the file if it uses neither, its other name)
+    let (usual, other) = match list {
+        "include" | "enabled" => ("enabled", "include"),
+        _ => ("exclude", "disabled"),
+    };
+    let has_other = doc
+        .get("skills")
+        .and_then(toml_edit::Item::as_table_like)
+        .is_some_and(|skills| skills.contains_key(other));
+    if has_other { other } else { usual }
+}
+
+/// Write a `[skills]` list under the name the file already uses for it,
+/// creating `[skills]` if needed.
+pub(crate) fn set_skills_array(doc: &mut toml_edit::DocumentMut, list: &str, values: &[&str]) {
+    let key = skills_list_key(doc, list);
     if doc.get("skills").is_none() {
         doc.insert("skills", toml_edit::Item::Table(toml_edit::Table::new()));
     }
@@ -826,6 +841,19 @@ fn set_skills_array(doc: &mut toml_edit::DocumentMut, key: &str, values: &[&str]
         arr.push(*v);
     }
     doc["skills"][key] = toml_edit::value(arr);
+}
+
+/// Write an edited aibox.toml, unless the edit would make it unloadable.
+pub(crate) fn write_edited_config(path: &Path, before: &str, after: &str) -> Result<()> {
+    if AiboxConfig::from_str(before).is_ok()
+        && let Err(error) = AiboxConfig::from_str(after)
+    {
+        return Err(error.context(format!(
+            "Not writing {}: aibox could not load the result; the file is unchanged",
+            path.display()
+        )));
+    }
+    std::fs::write(path, after).with_context(|| format!("failed to write {}", path.display()))
 }
 
 /// `aibox get process [--all] [--format]`

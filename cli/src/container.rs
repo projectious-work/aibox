@@ -504,9 +504,10 @@ fn persist_skill_includes(config_path: &Option<String>, skills: &[String]) -> Re
     let mut doc: toml_edit::DocumentMut = content
         .parse()
         .with_context(|| format!("Failed to parse {}", toml_path.display()))?;
+    let key = crate::kit::skills_list_key(&doc, "include");
     let mut enabled: Vec<String> = doc
         .get("skills")
-        .and_then(|skills| skills.get("enabled"))
+        .and_then(|skills| skills.get(key))
         .and_then(toml_edit::Item::as_array)
         .map(|array| {
             array
@@ -521,21 +522,10 @@ fn persist_skill_includes(config_path: &Option<String>, skills: &[String]) -> Re
         }
     }
     enabled.sort();
-    let mut array = toml_edit::Array::default();
-    for skill in enabled {
-        array.push(skill);
-    }
-    if doc
-        .get("skills")
-        .and_then(toml_edit::Item::as_table)
-        .is_none()
-    {
-        doc["skills"] = toml_edit::table();
-    }
-    doc["skills"]["enabled"] = toml_edit::Item::Value(toml_edit::Value::Array(array));
+    let enabled: Vec<&str> = enabled.iter().map(String::as_str).collect();
+    crate::kit::set_skills_array(&mut doc, "include", &enabled);
     let rendered = crate::toml_comments::keep_user_comments(&content, doc.to_string());
-    std::fs::write(&toml_path, rendered)
-        .with_context(|| format!("Failed to write {}", toml_path.display()))?;
+    crate::kit::write_edited_config(&toml_path, &content, &rendered)?;
     render_after_edit(&toml_path)
 }
 
@@ -4816,6 +4806,52 @@ mod tests {
             }
         }
         assert!(ignored.is_empty(), "{ignored:#?}");
+    }
+
+    #[test]
+    fn skill_edits_extend_the_list_under_the_name_the_file_uses() {
+        load_addon_catalog();
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("aibox.toml");
+        let config_path = Some(path.to_str().unwrap().to_string());
+        for (include, exclude) in [("include", "disabled"), ("enabled", "exclude")] {
+            let load = || {
+                let text = std::fs::read_to_string(&path).unwrap();
+                let skills = crate::config::AiboxConfig::from_str(&text).unwrap().skills;
+                (text, skills)
+            };
+            std::fs::write(
+                &path,
+                format!(
+                    "[aibox]\nversion = \"latest\"\n[container]\nname = \"demo\"\n\n\
+                     [skills]\n{include} = [\"mine\"] # MARK\n"
+                ),
+            )
+            .unwrap();
+            persist_skill_includes(&config_path, &["added".to_string()]).unwrap();
+            let (text, skills) = load();
+            assert_eq!(skills.include, ["added", "mine"], "{text}");
+            assert!(text.contains(&format!("{include} = [")), "{text}");
+            assert_eq!(text.matches("# MARK").count(), 1, "{text}");
+
+            crate::kit::cmd_kit_skill_install(&config_path, "more").unwrap();
+            crate::kit::cmd_kit_skill_uninstall(&config_path, "mine").unwrap();
+            let (text, skills) = load();
+            assert_eq!(skills.include, ["added", "more"], "{text}");
+
+            std::fs::write(
+                &path,
+                format!(
+                    "[aibox]\nversion = \"latest\"\n[container]\nname = \"demo\"\n\n\
+                     [skills]\n{exclude} = [\"a\"]\n"
+                ),
+            )
+            .unwrap();
+            crate::kit::cmd_kit_skill_uninstall(&config_path, "b").unwrap();
+            let (text, skills) = load();
+            assert_eq!(skills.exclude, ["a", "b"], "{text}");
+            assert!(text.contains(&format!("{exclude} = [")), "{text}");
+        }
     }
 
     #[test]
