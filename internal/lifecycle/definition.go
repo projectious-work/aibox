@@ -486,6 +486,9 @@ func composeArguments(runServices any, compose *Compose) *refusal {
 // of the authorization (LC-075).
 func (d *Definition) Gate(protected Protected) (Gate, error) {
 	var gate Gate
+	if refusal := permittedForms(d.native); refusal != nil {
+		return gate, refusal
+	}
 	for _, entry := range d.Classification {
 		if refusedAlways[entry.Kind] {
 			return gate, refuse(CodeSensitiveRefused, "the definition requests "+visible(entry.String())+", which no approval can allow")

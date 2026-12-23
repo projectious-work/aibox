@@ -465,6 +465,9 @@ func (f *flow) compareExisting() *contract.Result {
 // checkMerged applies LC-361 and LC-366 to the merged members.
 func (f *flow) checkMerged(merged map[string]any, folder string) error {
 	f.containerFolder = folder
+	if refusal := permittedForms(merged); refusal != nil {
+		return refusal
+	}
 	sub := f.def.sub.withFolder(folder)
 	members := map[string]any{}
 	for _, key := range membersRead {
