@@ -29,9 +29,6 @@ func (f *flow) expectedMounts(container string) expected {
 	out := expected{sources: map[string]bool{}, volumes: map[string]bool{}, gpu: def.wantsGPU()}
 	all := append(append([]hostSource{}, d.found.list...), def.composeSources...)
 	all = append(all, f.mergedSources...)
-	for name := range f.mergedVolumes {
-		out.volumes[name] = true
-	}
 	for _, source := range all {
 		if source.build || source.linksOnly {
 			continue
@@ -40,11 +37,13 @@ func (f *flow) expectedMounts(container string) expected {
 			out.sources[resolvedPath(abs)] = true
 		}
 	}
-	for name := range def.volumeNames() {
-		out.volumes[name] = true
-	}
-	for name := range d.volumeNames() {
-		out.volumes[name] = true
+	// the engine reports the name that the pinned CLI substitutes
+	id := DevcontainerID(f.root, f.config)
+	hold := func(name string) { out.volumes[strings.ReplaceAll(name, "${devcontainerId}", id)] = true }
+	for _, names := range []map[string]string{f.mergedVolumes, def.volumeNames(), d.volumeNames()} {
+		for name := range names {
+			hold(name)
+		}
 	}
 	return out
 }

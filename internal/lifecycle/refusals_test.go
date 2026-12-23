@@ -107,3 +107,32 @@ func TestLockDirectoryInsideTheRootIsInvalidInput(t *testing.T) {
 		}
 	}
 }
+
+// expectedMounts: a volume that the accepted classification holds, the home
+// volume among them, is allowed without a look at its driver.
+func TestHomeVolumeIsNotInspectedByUpAndRebuild(t *testing.T) {
+	f := newSvc(t, "minimal")
+	noVolumeInspect := func() {
+		t.Helper()
+		for _, c := range f.calls() {
+			if strings.HasPrefix(c, "docker volume inspect") {
+				t.Errorf("unexpected call %q", c)
+			}
+		}
+		f.box.reset()
+	}
+	res := f.run(contract.StartEnvironment, nil) // creates
+	wantOutcome(t, res, contract.Succeeded, "")
+	noVolumeInspect()
+	f.box.containers[f.upID].Status = "exited"
+	res = f.run(contract.StartEnvironment, nil) // starts
+	wantOutcome(t, res, contract.Succeeded, "")
+	noVolumeInspect()
+	digest := f.digest()
+	f.box.reset()
+	old := f.upID
+	f.upID = cid("c2")
+	res = f.run(contract.RebuildEnvironment, func(r *Request) { r.Yes, r.ResourceID, r.ExpectedInputDigest = true, old, digest })
+	wantOutcome(t, res, contract.Succeeded, "")
+	noVolumeInspect()
+}
