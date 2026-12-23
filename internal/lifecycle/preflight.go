@@ -6,8 +6,10 @@ import (
 	"errors"
 	"io/fs"
 	"os"
+	"path"
 	"path/filepath"
 	"reflect"
+	"slices"
 	"strings"
 
 	"github.com/projectious-work/aibox/internal/contract"
@@ -41,14 +43,43 @@ func (f *flow) revalidate() *contract.Result {
 // unchangedAfterStop is the second sentence of LC-375: a rebuild removes
 // nothing where the input differs once every member is stopped.
 func (f *flow) unchangedAfterStop() *contract.Result {
+	approved := f.def
+	var now *Definition
+	f.recomputed = &now
 	digest, err := f.recompute(f.ctx)
+	f.recomputed = nil
 	if f.ctx.Err() != nil {
 		return f.interrupted(f.ctx.Err())
 	}
 	if err == nil && digest == f.digest {
 		return nil
 	}
-	return f.partial(CodePostcondition, "The declared input changed while the containers were stopped; no container was removed and the stopped containers are kept.")
+	message := "The declared input changed while the containers were stopped; no container was removed and the stopped containers are kept."
+	if !f.req.FrozenLockfile && now != nil && onlyLockfileDiffers(approved, now) {
+		message += " The build wrote the lockfile. Run `aibox build --no-frozen-lockfile` first, then confirm the rebuild for the new digest."
+	}
+	return f.partial(CodePostcondition, message)
+}
+
+// onlyLockfileDiffers reports whether two computations of the input set differ
+// in the lockfile and in nothing else (LC-375).
+func onlyLockfileDiffers(before, after *Definition) bool {
+	lockfile := path.Join(path.Dir(ConfigRelPath), lockfileName)
+	differs := false
+	for _, rel := range append(append([]string{}, before.InputFiles...), after.InputFiles...) {
+		was, errWas := before.in.sum(rel)
+		is, errIs := after.in.sum(rel)
+		same := errWas == nil && errIs == nil && was.Digest == is.Digest &&
+			slices.Contains(before.InputFiles, rel) && slices.Contains(after.InputFiles, rel)
+		if same {
+			continue
+		}
+		if rel != lockfile {
+			return false
+		}
+		differs = true
+	}
+	return differs
 }
 
 type lockEntry struct {
@@ -396,7 +427,7 @@ func (f *flow) checkMerged(merged map[string]any, folder string) error {
 	added := memberEntries(members, sub, f.def.foreignVolume)
 	for _, entry := range added {
 		if refusedAlways[entry.kind] {
-			return refuse(CodeSensitiveRefused, "the image or a Feature requests "+entry.kind+" ("+entry.member+"), which no approval can allow")
+			return refuse(CodeSensitiveRefused, "the image or a Feature requests "+entry.kind+" ("+visible(entry.member)+"), which no approval can allow")
 		}
 	}
 	found := sources{}
@@ -419,7 +450,7 @@ func (f *flow) checkMerged(merged map[string]any, folder string) error {
 		}
 	}
 	if entry, found := newSensitive(added, f.def.heldEntries(sub), true); found {
-		return refuse(CodeSensitiveRefused, "the image or a Feature requests "+entry.kind+" ("+entry.member+") that the definition does not hold; write it into the definition to approve it")
+		return refuse(CodeSensitiveRefused, "the image or a Feature requests "+entry.kind+" ("+visible(entry.member)+") that the definition does not hold; write it into the definition to approve it")
 	}
 	f.mergedSources = found.list
 	f.mergedVolumes = found.volumes

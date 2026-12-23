@@ -260,6 +260,9 @@ func (f *flow) recompute(ctx context.Context) (string, error) {
 	if err != nil {
 		return "", err
 	}
+	if f.recomputed != nil {
+		*f.recomputed = def
+	}
 	if f.op == contract.BuildEnvironment || f.op == contract.StartEnvironment || f.op == contract.RebuildEnvironment {
 		if _, err := def.Gate(f.protected()); err != nil {
 			return "", err

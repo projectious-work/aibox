@@ -406,3 +406,56 @@ func TestContainersOfAFailedOrCancelledUpAreChecked(t *testing.T) {
 		}
 	}
 }
+
+// Review minor 1: the rebuild that writes the lockfile says how to go on.
+func TestRebuildThatWritesTheLockfileNamesTheWayRound(t *testing.T) {
+	f := newSvc(t, "minimal")
+	c := f.addContainer(cid("c1"), "running")
+	f.define(".devcontainer/devcontainer-lock.json", `{"features":{}}`)
+	digest := f.digest()
+	inner := f.box.hook
+	f.box.hook = func(a []string) (string, string, int, bool) {
+		if len(a) > 1 && a[1] == "build" {
+			f.define(".devcontainer/devcontainer-lock.json", "{\"features\":{}}\n")
+		}
+		return inner(a)
+	}
+	res := f.run(contract.RebuildEnvironment, func(r *Request) {
+		r.Yes, r.ResourceID, r.ExpectedInputDigest, r.FrozenLockfile = true, c.ID, digest, false
+	})
+	wantOutcome(t, res, contract.Partial, CodePostcondition)
+	if !strings.Contains(res.Error.Message, "aibox build --no-frozen-lockfile") || f.called("docker rm") {
+		t.Fatal(res.Error.Message, f.calls())
+	}
+}
+
+// Review minor 3: a service name in a refusal is shown with visible escapes.
+func TestServiceNamesInRefusalsAreEscaped(t *testing.T) {
+	f := newSvc(t, "compose")
+	f.define(ConfigRelPath, `{"dockerComposeFile":"compose.yaml","service":"app","workspaceFolder":"/w"}`)
+	f.define(".devcontainer/compose.yaml", "services:\n  app:\n    image: x\n  \"d\\u202eb\":\n    image: x\n    privileged: true\n")
+	res := f.run(contract.StartEnvironment, nil)
+	wantOutcome(t, res, contract.Refused, CodeSensitiveRefused)
+	if strings.ContainsRune(res.Error.Message, '\u202e') || !strings.Contains(res.Error.Message, `\u{202E}`) {
+		t.Fatalf("%q", res.Error.Message)
+	}
+}
+
+// Review minor 4: the notice does not say unpaused where one stayed paused.
+func TestThawNoticeSaysWhatStayedPaused(t *testing.T) {
+	f := newSvc(t, "minimal")
+	f.addContainer(cid("c1"), "running", Mount{Type: "bind", Source: f.root, Destination: "/w"})
+	var notices []string
+	f.svc.cfg.Notice = func(line string) { notices = append(notices, line) }
+	inner := f.box.hook
+	f.box.hook = func(a []string) (string, string, int, bool) {
+		if len(a) > 1 && a[1] == "unpause" {
+			return "", "no", 1, true
+		}
+		return inner(a)
+	}
+	f.approved(contract.BuildEnvironment)
+	if len(notices) != 2 || strings.Contains(notices[1], "unpaused the containers") || !strings.Contains(notices[1], cid("c1")) {
+		t.Fatal(notices)
+	}
+}

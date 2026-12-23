@@ -240,6 +240,8 @@ type flow struct {
 	explicitID, explicitDigest bool
 	fingerprint                string
 	imagesBefore               []string
+	// recomputed receives the definition of a recomputation, where wanted.
+	recomputed **Definition
 	// afterUp is what the check after a cancelled up saw (LC-364).
 	afterUp *startedState
 	// grantHooks is allowHostHooks of the matched grant.
