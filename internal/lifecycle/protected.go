@@ -6,6 +6,8 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
+
+	"github.com/projectious-work/aibox/internal/project"
 )
 
 // Protected are the host paths that no source may be, contain or lie in
@@ -22,10 +24,10 @@ func resolvedPath(path string) string {
 	rest := ""
 	for current := path; ; current = filepath.Dir(current) {
 		if real, err := filepath.EvalSymlinks(current); err == nil {
-			return filepath.Join(real, rest)
+			return project.ComparablePath(filepath.Join(real, rest))
 		}
 		if current == filepath.Dir(current) {
-			return path
+			return project.ComparablePath(path)
 		}
 		rest = filepath.Join(filepath.Base(current), rest)
 	}
@@ -33,7 +35,7 @@ func resolvedPath(path string) string {
 
 // within reports whether path equals dir or lies inside it.
 func within(dir, path string) bool {
-	_, inside := insideRoot(dir, path)
+	_, inside := insideRoot(project.ComparablePath(dir), project.ComparablePath(path))
 	return inside
 }
 

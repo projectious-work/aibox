@@ -18,6 +18,7 @@ import (
 	"time"
 
 	"github.com/projectious-work/aibox/internal/contract"
+	"github.com/projectious-work/aibox/internal/project"
 )
 
 // PolicySchemaVersion is the const of operator-policy.schema.json.
@@ -382,7 +383,7 @@ func (p *Policy) RootAllowed(root string) bool {
 		if err != nil {
 			continue
 		}
-		relative, err := filepath.Rel(filepath.Clean(resolved), root)
+		relative, err := filepath.Rel(project.OnDiskSpelling(filepath.Clean(resolved)), root)
 		if err == nil && relative != ".." && !strings.HasPrefix(relative, ".."+string(filepath.Separator)) {
 			return true
 		}
@@ -397,7 +398,7 @@ func (p *Policy) CheckOutsideProject(root string) error {
 	if err != nil {
 		return errors.New("the policy file cannot be resolved")
 	}
-	relative, err := filepath.Rel(root, resolved)
+	relative, err := filepath.Rel(root, project.OnDiskSpelling(resolved))
 	if err == nil && relative != ".." && !strings.HasPrefix(relative, ".."+string(filepath.Separator)) {
 		return errors.New("the policy file lies inside the project")
 	}

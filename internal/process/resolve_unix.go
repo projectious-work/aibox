@@ -41,7 +41,7 @@ func ResolveExecutable(configuredPath, projectRoot string) (ExecutableIdentity, 
 	if err != nil {
 		return ExecutableIdentity{}, fmt.Errorf("resolve operator executable: %w", err)
 	}
-	resolved = filepath.Clean(resolved)
+	resolved = project.OnDiskSpelling(filepath.Clean(resolved))
 	if relative, err := filepath.Rel(root, resolved); err == nil && relative != ".." && relative != "." && !hasParentPrefix(relative) {
 		return ExecutableIdentity{}, errors.New("operator executable is inside the project")
 	}
