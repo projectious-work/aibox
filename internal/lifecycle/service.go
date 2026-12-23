@@ -240,6 +240,8 @@ type flow struct {
 	explicitID, explicitDigest bool
 	fingerprint                string
 	imagesBefore               []string
+	// afterUp is what the check after a cancelled up saw (LC-364).
+	afterUp *startedState
 	// grantHooks is allowHostHooks of the matched grant.
 	grantHooks bool
 	// builtImages are the images that were not present before the build of this

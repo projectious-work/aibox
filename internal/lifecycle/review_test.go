@@ -1,6 +1,7 @@
 package lifecycle
 
 import (
+	"context"
 	"encoding/json"
 	"os"
 	"path/filepath"
@@ -362,6 +363,46 @@ func TestLooseMemberIsAnExistingEnvironment(t *testing.T) {
 		res := f.run(contract.StartEnvironment, func(r *Request) { r.NoInput = true })
 		if asked := res.Error != nil && res.Error.Code == CodeNotAuthorized; asked != sidecar || sidecar && f.called("devcontainer up") {
 			t.Errorf("sidecar %v: %s", sidecar, mustJSON(res))
+		}
+	}
+}
+
+// LC-364 (review finding 11): the check after up runs however up ends, also
+// without a primary container.
+func TestContainersOfAFailedOrCancelledUpAreChecked(t *testing.T) {
+	for _, end := range []string{"failed", "cancelled", "sidecar"} {
+		name := "minimal"
+		if end == "sidecar" {
+			name = "compose"
+		}
+		f := newSvc(t, name)
+		if end == "sidecar" {
+			f.define(ConfigRelPath, `{"dockerComposeFile":"compose.yaml","service":"app","workspaceFolder":"/w"}`)
+			f.define(".devcontainer/compose.yaml", "services:\n  app:\n    image: x\n  db:\n    image: x\n")
+		}
+		ctx, cancel := context.WithCancel(context.Background())
+		inner := f.box.hook
+		f.box.hook = func(a []string) (string, string, int, bool) {
+			if len(a) < 2 || a[0] != "devcontainer" || a[1] != "up" {
+				return inner(a)
+			}
+			var c *fakeContainer
+			if end == "sidecar" {
+				c = f.composeContainer(cid("c2"), "db", "running", false, f.project())
+				c.Labels["com.docker.compose.project.config_files"] = f.root + "/.devcontainer/compose.yaml"
+			} else {
+				c = f.addContainer(cid("c1"), "running")
+			}
+			c.Host.Privileged = true
+			if end == "cancelled" {
+				cancel()
+			}
+			return `{"outcome":"error"}`, "up failed", 1, true
+		}
+		res := f.svc.Execute(ctx, f.req(contract.StartEnvironment, nil))
+		cancel()
+		if res.Outcome != contract.Partial || res.Error.Code != CodePostcondition || !f.called("docker stop") {
+			t.Errorf("%s: %s %v", end, mustJSON(res), f.calls())
 		}
 	}
 }

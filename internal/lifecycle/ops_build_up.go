@@ -1,7 +1,10 @@
 package lifecycle
 
 import (
+	"context"
+	"errors"
 	"sort"
+	"time"
 
 	"github.com/projectious-work/aibox/internal/contract"
 )
@@ -131,23 +134,12 @@ func (f *flow) runUp(existing *Container, noCache bool) (*Discovery, *contract.R
 		return nil, f.stepError(err)
 	}
 	out, runErr := f.rt.Up(f.ctx, f.buildOptions(noCache))
-	if f.ctx.Err() != nil {
-		return nil, f.interrupted(f.ctx.Err())
-	}
-	disc, err := f.rt.Discover(f.ctx, f.envSpec)
-	if err != nil {
-		if f.ctx.Err() != nil {
-			return nil, f.interrupted(f.ctx.Err())
-		}
-		return nil, f.partial(CodePostcondition, "The environment cannot be discovered after up.")
+	disc, res := f.checkStarted(resource, runErr)
+	if res != nil {
+		return nil, res
 	}
 	primary := disc.Primary()
 	occurred := primary != nil && (existing == nil || primary.Running)
-	if primary != nil {
-		if res := f.checkStarted(resource, disc); res != nil {
-			return nil, res
-		}
-	}
 	if runErr != nil {
 		if !occurred && len(disc.Candidates) == 0 || existing != nil && primary != nil && !primary.Running {
 			message := childFailure("devcontainer up", runErr) + " See the operation record " + f.req.RequestID + "."
@@ -197,49 +189,136 @@ func (f *flow) listProject() *contract.Result {
 	return nil
 }
 
-// checkStarted is LC-364 and LC-367: after up every member is inspected, and
-// where one holds what is not allowed every running member is stopped and kept.
-func (f *flow) checkStarted(resource string, disc *Discovery) *contract.Result {
-	members := ownedContainers(disc)
-	if f.def.Compose == nil {
-		members = disc.Candidates
+// The limits of the check after a cancelled or timed-out up (LC-364).
+const (
+	lookAfterUpLimit = 10 * time.Second
+	stopAfterUpLimit = 20 * time.Second
+)
+
+// startedState is what the engine holds after up: the discovery, the members
+// and what one of them holds that is not allowed, or "".
+type startedState struct {
+	disc    *Discovery
+	members []*Container
+	problem string
+}
+
+// lookAfterUp lists the environment again and inspects every member; a
+// Compose environment without a primary is found in its project listing
+// (LC-350, LC-351).
+func (f *flow) lookAfterUp(ctx context.Context) (startedState, error) {
+	var state startedState
+	disc, err := f.rt.Discover(ctx, f.envSpec)
+	if err != nil {
+		return state, err
 	}
-	want := f.expectedMounts(f.containerFolder)
-	problem := ""
-	for _, c := range members {
-		property, target, err := f.memberViolation(f.ctx, c, members, want)
-		if f.ctx.Err() != nil {
-			return f.interrupted(f.ctx.Err())
+	state.disc = disc
+	switch {
+	case f.def.Compose == nil:
+		state.members = disc.Candidates
+	case disc.Primary() != nil:
+		state.members = ownedContainers(disc)
+	default:
+		ids, err := f.rt.PsByLabel(ctx, LabelComposeProj+"="+f.def.Compose.ProjectName)
+		if err != nil {
+			return state, err
 		}
-		switch {
-		case err != nil && target == "":
-			problem = "a volume of a container cannot be inspected"
-		case property != "":
-			problem = "a container holds " + property + ", which aibox does not allow"
-		case target != "":
-			problem = "a container holds a mount at " + target + " that the definition does not allow"
-		}
-		if problem != "" {
-			break
-		}
-	}
-	if problem == "" {
-		return nil
-	}
-	if primary := disc.Primary(); primary != nil {
-		f.targetID = primary.ID
-		if err := f.m.Journal.Confirm(resource, "container:"+primary.ID, "up", StepUp); err != nil {
-			return f.stepError(err)
-		}
-	}
-	for _, c := range members {
-		if c.Running {
-			if res := f.stopMember(c); res != nil {
-				return res
+		for _, id := range ids {
+			c, err := f.rt.Inspect(ctx, id)
+			if errors.Is(err, ErrNotFound) {
+				continue
+			}
+			if err != nil {
+				return state, err
+			}
+			if f.def.Compose.MemberLabels(c.Labels) {
+				state.members = append(state.members, c)
 			}
 		}
 	}
-	return f.partial(CodePostcondition, "After up "+problem+". The containers are stopped and kept.")
+	want := f.expectedMounts(f.containerFolder)
+	for _, c := range state.members {
+		property, target, err := f.memberViolation(ctx, c, state.members, want)
+		switch {
+		case ctx.Err() != nil:
+			return state, ctx.Err()
+		case err != nil && target == "":
+			state.problem = "a volume of a container cannot be inspected"
+		case property != "":
+			state.problem = "a container holds " + property + ", which aibox does not allow"
+		case target != "":
+			state.problem = "a container holds a mount at " + target + " that the definition does not allow"
+		}
+		if state.problem != "" {
+			break
+		}
+	}
+	return state, nil
+}
+
+// checkStarted is LC-364 and LC-367: however up ended, every member is
+// inspected, and where one holds what is not allowed every running member is
+// stopped and kept. It returns the discovery, or the result that ends the
+// operation.
+func (f *flow) checkStarted(resource string, runErr error) (*Discovery, *contract.Result) {
+	ctx := f.ctx
+	var state startedState
+	var err error
+	if ctx.Err() == nil {
+		state, err = f.lookAfterUp(ctx)
+	}
+	cause := ctx.Err()
+	if cause != nil {
+		fresh, cancel := context.WithTimeout(context.WithoutCancel(ctx), lookAfterUpLimit)
+		state, err = f.lookAfterUp(fresh)
+		cancel()
+	}
+	switch {
+	case (err != nil || state.problem == "") && cause != nil:
+		if err == nil {
+			f.afterUp = &state // the engine is not asked twice
+		}
+		return nil, f.interrupted(cause)
+	case err != nil:
+		return nil, f.partial(CodePostcondition, "The environment cannot be discovered after up.")
+	case state.problem == "":
+		return state.disc, nil
+	}
+	ended := ""
+	switch {
+	case errors.Is(cause, context.DeadlineExceeded):
+		ended = ", which timed out,"
+	case cause != nil:
+		ended = ", which was cancelled,"
+	case runErr != nil:
+		ended = ", which failed,"
+	}
+	// what follows runs also where the operation was cancelled
+	f.ctx = context.WithoutCancel(ctx)
+	if primary := state.disc.Primary(); primary != nil {
+		f.targetID = primary.ID
+		if err := f.m.Journal.Confirm(resource, "container:"+primary.ID, "up", StepUp); err != nil {
+			return nil, f.stepError(err)
+		}
+	}
+	var failed *contract.Result
+	for _, c := range state.members {
+		if !c.Running {
+			continue
+		}
+		base := f.ctx
+		limited, cancel := context.WithTimeout(base, stopAfterUpLimit)
+		f.ctx = limited
+		if res := f.stopMember(c); res != nil && failed == nil {
+			failed = res
+		}
+		cancel()
+		f.ctx = base
+	}
+	if failed != nil {
+		return nil, failed
+	}
+	return nil, f.partial(CodePostcondition, "After up"+ended+" "+state.problem+". The containers are stopped and kept.")
 }
 
 // startResult builds the result of up from the discovery that proved it.

@@ -167,15 +167,27 @@ func (f *flow) observeEffect(ctx context.Context, e contract.Effect) (occurred b
 	switch e.Action {
 	case "up":
 		if rid, ok := cutPrefix(e.Resource, "container:"); ok && rid != "unresolved" {
+			if f.afterUp != nil {
+				for _, c := range f.afterUp.members {
+					if c.ID == rid {
+						return c.Running, rid, nil
+					}
+				}
+			}
 			c, ierr := f.rt.Inspect(ctx, rid)
 			if ierr != nil {
 				return false, "", ierr
 			}
 			return c.Running, rid, nil
 		}
-		disc, derr := f.rt.Discover(ctx, f.envSpec)
-		if derr != nil {
-			return false, "", derr
+		var disc *Discovery
+		if f.afterUp != nil {
+			disc = f.afterUp.disc
+		} else {
+			var derr error
+			if disc, derr = f.rt.Discover(ctx, f.envSpec); derr != nil {
+				return false, "", derr
+			}
 		}
 		if len(disc.Candidates) > 1 {
 			return false, "", errors.New("several candidates")
