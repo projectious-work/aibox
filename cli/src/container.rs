@@ -1727,7 +1727,16 @@ pub(crate) fn serialize_config_with_comments(config: &AiboxConfig) -> String {
     ));
     render_ai_mcp_section(&mut out, config, sep);
 
-    if config.processkit_enabled() || config.processkit != Default::default() {
+    // `packages` and `mode` of its context are those of [context].
+    let fresh = crate::config::ProcessKitSection::default();
+    let own_source = crate::config::ProcessKitSection {
+        context: fresh.context.clone(),
+        ..config.processkit.clone()
+    };
+    if config.processkit_enabled()
+        || own_source != fresh
+        || config.processkit.context.schema_version != fresh.context.schema_version
+    {
         // [processkit] section
         out.push('\n');
         out.push_str(sep);
