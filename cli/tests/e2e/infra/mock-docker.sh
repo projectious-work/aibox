@@ -47,7 +47,11 @@ if [[ -n "${MOCK_CONTAINERS_DIR:-}" ]]; then
             target="$MOCK_CONTAINERS_DIR/$wanted"
             [[ -d "$target" ]] || { echo "Error: No such object: $wanted" >&2; exit 1; }
             case "$3" in
-                *"json .Config.Labels"*) printf 'id-%s\t' "$wanted"; cat "$target/labels"; echo ;;
+                *"json .Config.Labels"*)
+                    [[ "$3" != *".Id"* ]] || printf 'id-%s\t' "$wanted"
+                    cat "$target/labels"
+                    echo
+                    ;;
                 *".Mounts"*) cat "$target/mounts" ;;
                 *"com.docker.compose.project"*) cat "$target/project" ;;
                 *"Labels"*) echo "" ;;
