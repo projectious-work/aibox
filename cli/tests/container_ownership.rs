@@ -294,6 +294,17 @@ fn no_advice_to_remove_the_container_of_a_project_that_exists() {
     assert!(text(&output).contains("rm -f"), "{}", text(&output));
 }
 
+#[test]
+fn a_session_restart_does_not_end_a_foreign_session() {
+    let setup = Setup::new();
+    setup.composed(NAME, NAME, &setup.other);
+    setup.assert_refused(
+        &["set", "theme.name", "nord", "--apply", "--restart-session"],
+        NAME,
+        "other",
+    );
+}
+
 #[cfg(unix)]
 #[test]
 fn a_project_reached_through_a_symbolic_link_is_the_same_project() {
