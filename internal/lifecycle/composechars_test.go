@@ -104,3 +104,46 @@ func TestComposeLineCharactersOfVariablesAndPaths(t *testing.T) {
 		}
 	}
 }
+
+// writtenValues.dateLike: the CLI reads such a string as a date.
+func TestComposeDateLikeValues(t *testing.T) {
+	const from = "FROM registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000 AS "
+	for _, c := range []struct {
+		service, stage string
+		ok             bool
+	}{
+		{"    image: base\n    user: \"2001-12-14\"\n", "a", false},
+		{"    image: base\n    user: \"u2001-12-14\"\n", "a", true},
+		{"    image: base\n    user: ${U:-2001-1-4}\n", "a", false},
+		{"    image: base\n    user: ${UID:-1000}:${GID}\n", "a", true},
+		{"    image: 2001-12-14\n", "a", false},
+		{"    image: base:2001-12-14\n", "a", true},
+		{"    build: {context: .., dockerfile: .devcontainer/Dockerfile, target: 2200-33-32}\n", "2200-33-32", false},
+		{"    build: {context: .., dockerfile: .devcontainer/Dockerfile, target: s2200-33-32}\n", "s2200-33-32", true},
+	} {
+		root, err := filepath.EvalSymlinks(t.TempDir())
+		if err != nil {
+			t.Fatal(err)
+		}
+		for name, content := range map[string]string{
+			".devcontainer/compose.yaml": "services:\n  app:\n" + c.service,
+			".devcontainer/Dockerfile":   from + c.stage + "\n",
+		} {
+			path := filepath.Join(root, name)
+			if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+				t.Fatal(err)
+			}
+			if err := os.WriteFile(path, []byte(content), 0o644); err != nil {
+				t.Fatal(err)
+			}
+		}
+		compose, refused := loadCompose(root, filepath.Join(root, ".devcontainer"), []string{"compose.yaml"}, "app", nil,
+			newInputs(root), &sources{env: map[string]string{}})
+		if refused != nil {
+			t.Fatal(c.service, refused)
+		}
+		if got := compose.unwritable == nil; got != c.ok {
+			t.Errorf("%q: %v", c.service, compose.unwritable)
+		}
+	}
+}

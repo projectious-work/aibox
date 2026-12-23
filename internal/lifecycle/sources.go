@@ -320,11 +320,37 @@ func belowRoot(canonical, abs string) (rel string, absent bool, err error) {
 	return filepath.ToSlash(rel), false, nil
 }
 
+// belowSameFolder is the path of abs below the outermost of its parents that
+// is the same folder as the root, by file identity.
+func belowSameFolder(canonical, abs string) (string, bool) {
+	root, err := os.Stat(canonical)
+	if err != nil {
+		return "", false
+	}
+	rel, found := "", false
+	below := "."
+	for current := abs; ; current = filepath.Dir(current) {
+		if info, err := os.Stat(current); err == nil && os.SameFile(root, info) {
+			rel, found = below, true
+		}
+		if current == filepath.Dir(current) {
+			return rel, found
+		}
+		below = filepath.Join(filepath.Base(current), below)
+	}
+}
+
 // checkBelowRoot applies LC-072 to one source that lies under the root in its
 // written form. root and canonical are the two forms of the project root.
 func checkBelowRoot(root, canonical, abs string) *refusal {
 	if rel, inside := insideRoot(root, abs); inside && root != canonical {
 		abs = filepath.Join(canonical, rel)
+	}
+	// another spelling of the root, or a link to it, leads below it too
+	if _, inside := insideRoot(canonical, abs); !inside {
+		if rel, ok := belowSameFolder(canonical, abs); ok {
+			abs = filepath.Join(canonical, rel)
+		}
 	}
 	rel, absent, err := belowRoot(canonical, abs)
 	switch {

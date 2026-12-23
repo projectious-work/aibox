@@ -111,3 +111,8 @@ blanks, `|+`, trailing `\`, 60000 characters) and for 18000 random values.
 A comparison of the printed model with the checked one is not built: aibox
 runs no `compose config` (LC-331), so it needs a new call of the runtime in
 the frozen contract and a second YAML reader with the line rules of the CLI.
+
+A target, image or user of the primary service that begins like a date
+(`2200-33-32`) is refused: `compose config` may write it without quotes and the
+CLI reads a date (`writtenValues.dateLike`). Fuzzing compose-go v2.17.0 against
+the CLI's js-yaml load showed no other type change of a string.

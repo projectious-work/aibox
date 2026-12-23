@@ -10,7 +10,7 @@ Where `devcontainer.json` names `dockerComposeFile`, the same commands work, wit
 
 ## Detection
 
-aibox detects a Compose environment from `dockerComposeFile` in the selected definition. The policy needs `executables.compose`; without it aibox refuses with `dependency_missing` before any call, so that the native CLI never looks Compose up on a `PATH`. aibox reads the Compose files only to classify them. No key or value of them, of `.env` or of an `env_file` may hold a control character other than tab and line feed, U+2028, U+2029 or U+FEFF: Compose and the Dev Container CLI do not end a line at the same ones. A definition it cannot inspect is refused with `unsupported_definition` that names the file, the service and the key, never a value.
+aibox detects a Compose environment from `dockerComposeFile` in the selected definition. The policy needs `executables.compose`; without it aibox refuses with `dependency_missing` before any call, so that the native CLI never looks Compose up on a `PATH`. aibox reads the Compose files only to classify them. No key or value of them, of `.env` or of an `env_file` may hold a control character other than tab and line feed, U+2028, U+2029 or U+FEFF: Compose and the Dev Container CLI do not end a line at the same ones. The `build.target`, `image` and `user` of the primary service may not begin like a date (`2001-12-14`): the CLI would read a date. A definition it cannot inspect is refused with `unsupported_definition` that names the file, the service and the key, never a value.
 
 ## Identity and members
 

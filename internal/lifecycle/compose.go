@@ -378,6 +378,10 @@ func loadCompose(root, configDir string, files []string, service string, runServ
 // unreadExpression is the name and operator of `${NAME:?…}` and `${NAME:+…}`.
 var unreadExpression = regexp.MustCompile(`\$\{([A-Za-z_][A-Za-z0-9_]{0,63})(:?[?+])`)
 
+// dateLike is writtenValues.dateLike: `compose config` may write such a string
+// without quotes, and the CLI then reads a date and not the string.
+var dateLike = regexp.MustCompile(`^[0-9]{4}-[0-9]{1,2}-[0-9]{1,2}`)
+
 // readPrimary keeps what LC-389 and LC-390 need of the primary service: its
 // declarations, the Dockerfile and the values of the variables.
 func (l *composeLoader) readPrimary(c *Compose, dir string) *refusal {
@@ -401,7 +405,7 @@ func (l *composeLoader) readPrimary(c *Compose, dir string) *refusal {
 			l.unwritable = refuse(CodeUnsupportedDefinition, "The image of the primary service uses the expression ${"+
 				form[1]+form[2]+"…}, which aibox does not read; write $NAME, ${NAME}, ${NAME:-word} or ${NAME-word}")
 		}
-		l.written("image of the primary service", why == "" && formImage.MatchString(image))
+		l.written("image of the primary service", why == "" && formImage.MatchString(image) && !dateLike.MatchString(image))
 	}
 	if p.build && p.inline && l.unwritable == nil {
 		l.unwritable = refuse(CodeUnsupportedDefinition, "The primary service declares build.dockerfile_inline; "+
@@ -426,7 +430,11 @@ func (l *composeLoader) readPrimary(c *Compose, dir string) *refusal {
 	}
 	if p.target != nil {
 		target, why := c.values.evaluate(*p.target)
-		l.written("build.target", why == "" && (target == "" || formTarget.MatchString(target)))
+		l.written("build.target", why == "" && (target == "" || formTarget.MatchString(target) && !dateLike.MatchString(target)))
+	}
+	if p.user != nil {
+		user, why := c.values.written(*p.user)
+		l.written("user of the primary service", why == "" && !dateLike.MatchString(user))
 	}
 	c.primary = p
 	return nil
