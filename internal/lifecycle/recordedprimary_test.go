@@ -13,7 +13,7 @@ import (
 // changed.
 func TestAbsentPrimaryAcceptsOnlyTheRecordedPrimary(t *testing.T) {
 	for _, recorded := range []bool{true, false} {
-		for _, id := range []string{cid("d9"), cid("c2")} {
+		for _, id := range []string{cid("d9"), cid("c2"), cid("c1")} {
 			for _, op := range []contract.Operation{contract.StopEnvironment, contract.RemoveEnvironment} {
 				f := newSvc(t, "compose")
 				f.composeContainer(cid("c2"), "db", "running", false, f.project())
@@ -40,6 +40,10 @@ func TestAbsentPrimaryAcceptsOnlyTheRecordedPrimary(t *testing.T) {
 				}
 				f.box.reset()
 				res := f.run(op, func(r *Request) { r.Yes, r.ResourceID, r.ExpectedInputDigest = true, id, digest })
+				if recorded && id == cid("c1") { // s26, the accepted case
+					wantOutcome(t, res, contract.Succeeded, "")
+					continue
+				}
 				if res.Outcome != contract.Refused || res.Error.Code != CodeIdentityChanged {
 					t.Errorf("record %v, %s %s: %s", recorded, op, id[:2], mustJSON(res))
 				}
