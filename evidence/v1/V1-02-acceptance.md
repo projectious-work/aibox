@@ -3,8 +3,8 @@
 Closes item B7 of the
 [conformance review](V1-01-V1-02-conformance-review.md). Run on 2026-12-23 in
 the documentation build image (Hugo 0.167.0 extended, linux/arm64) with
-network access for the Node install. These are local builds, not a phase gate
-run and not proof about published pages.
+network access for the Node install. These are local builds, not proof about
+published pages; the phase gate is described below.
 
 | Point | Value |
 |---|---|
@@ -24,9 +24,27 @@ release notes of v0.35.7 to v0.35.9 that leave the base path, and a test
 version of the check that is now a real v0 release. Both are fixed in commit
 `c5b7dc4ab`.
 
-Not run: the V1-19 phase gate with its acceptance suite, the same journeys with
-no network interface, and the host journey J-DM-30 (browser), which goes to the
-combined host session.
+## Phase gate
+
+The V1-19 gate chains the V1-10, V1-07 and V1-06 gates. On 2026-12-23 it did
+not pass in one uninterrupted run: the machine was heavily loaded, and tests
+that measure elapsed time failed. It was therefore run in separate parts on
+`d88345a83`:
+
+| Part | Result |
+|---|---|
+| `scripts/verify-v1-06.sh` and `scripts/verify-v1-07.sh`, unchanged, with one Go package at a time | exit 0 each |
+| V1-10 steps up to and including the documentation | pass; one stall test of the deploy package and the timing tests of `internal/doctor` passed only when repeated alone |
+| `internal/doctor` with the race detector, alone | pass |
+| J-DM-01 to J-DM-09 and J-DM-14 | pass |
+| J-DM-10 to J-DM-13, no network interface, primed caches (at `3dcedbc12`) | pass |
+
+`3dcedbc12` changes only `tools/docs-build/prime.sh`: Hugo stores nothing in
+its own cache any more, so the script leaves a record there for the check that
+the caches were prepared.
+
+Not run: the host journey J-DM-30 (browser), which goes to the combined host
+session.
 
 The integration owner accepts `docs-matrix@v1` as the specification of V1-02
 under the owner's delegated approval of 2026-12-04. The owner may veto.
