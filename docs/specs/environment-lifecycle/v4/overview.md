@@ -15,28 +15,47 @@ from the tool that executes it, or decides before the lock.
 Checked against the real tool:
 
 - The pinned CLI 0.89.0 ran `read-configuration` with a `docker` that creates
-  nothing (`fixtures/cli-answers`). `configuration` holds the compared members
-  as the document holds them, with variables substituted once; merged values of
-  Feature and image metadata appear in `mergedConfiguration` only.
+  nothing (`fixtures/cli-answers`), and `up` for Compose definitions, which
+  showed the generated override file (`fixtures/cli-generated`).
+- By its source, `up` and `read-configuration` read the configuration with one
+  function: the same file, folder and environment, converted and substituted
+  once. They differ where `configuration` does not show what the workspace mount
+  was computed from (LC-382, LC-388), where an override file is passed (which is
+  why the comparison passes none), and in `${devcontainerId}`, which only `up`
+  substitutes.
+- `up` passes a mount object without its `readOnly` member, so the mount is
+  writable. LC-389 therefore refuses the member, also in the object form that
+  `credential-transfer@v3` lists for a credential file; the string form with
+  `readonly` works for a definition without `dockerComposeFile`.
+- The mapping of `git` and `golang` to their registry names, with the short name
+  kept as `userFeatureId`, was observed against the public registry.
 - The short-volume rule of LC-380 was checked with a program built on compose-go
   2.17.0.
 
 Not verified:
 
 - The path rules of LC-379 follow the source of compose-go 2.17.0; no engine or
-  Compose binary ran.
-- `up` of the pinned CLI is assumed to read the configuration as its
-  `read-configuration` does.
+  Compose binary ran, and no host other than Linux.
+- The list `writtenValues.writtenWhere` is read from the source of the bundled
+  CLI; only some of its places were run.
 
 Limits that remain:
 
+- `_DEV_CONTAINERS_IMAGE_USER` of the generated build file, which `up` uses too,
+  is the user of the image. A user that comes from the configuration of a base
+  image, or from a variable of it in the `USER` line of a Dockerfile, is not
+  checked before `up`: an image that was built to hold a line break there can
+  add keys to the service. LC-364 finds a forbidden property after the start and
+  stops the container.
+- The values of the metadata of an existing container are not checked again at
+  its start; they were at its creation by aibox.
 - `build_environment` runs no `read-configuration`; there LC-382 does not apply
-  and LC-381 is the only guard against a parser difference. It runs no host
-  hook.
+  and LC-381 and LC-388 are the only guards against a parser difference. It runs
+  no host hook.
 - Between the comparison and `up`, a host process of the same user can change a
   file after LC-375.
-- The comparison reads sixteen members. Lifecycle commands that run inside the
-  container are not compared.
+- Values that reach only the image build (the build sandbox of the engine) are
+  not limited beyond LC-389 and LC-334.
 
 ## Version 3
 

@@ -3,7 +3,6 @@
   "cli": "@devcontainers/cli 0.89.0",
   "command": [
     "read-configuration",
-    "--include-merged-configuration",
     "--mount-workspace-git-root",
     "false",
     "--id-label",

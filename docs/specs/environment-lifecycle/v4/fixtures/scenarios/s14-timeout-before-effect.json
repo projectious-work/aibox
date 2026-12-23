@@ -121,6 +121,20 @@
         [
           "<DEVCONTAINER>",
           "read-configuration",
+          "--mount-workspace-git-root",
+          "false",
+          "--id-label",
+          "aibox.preflight=lc-s14-1",
+          "--workspace-folder",
+          "<ROOT>",
+          "--config",
+          "<CONFIG>",
+          "--docker-path",
+          "<RUNTIME>"
+        ],
+        [
+          "<DEVCONTAINER>",
+          "read-configuration",
           "--include-merged-configuration",
           "--mount-workspace-git-root",
           "false",

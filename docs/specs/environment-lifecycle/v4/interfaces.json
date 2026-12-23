@@ -831,26 +831,16 @@
         "featuresConfiguration.featureSets[].sourceInformation.type",
         "featuresConfiguration.featureSets[].sourceInformation.userFeatureId",
         "workspace.workspaceFolder (a string)",
-        "configuration.initializeCommand",
-        "configuration.runArgs",
-        "configuration.mounts",
-        "configuration.workspaceMount",
-        "configuration.workspaceFolder",
-        "configuration.service",
-        "configuration.runServices",
-        "configuration.dockerComposeFile",
-        "configuration.image",
-        "configuration.build",
-        "configuration.dockerFile",
-        "configuration.context",
-        "configuration.containerEnv",
-        "configuration.remoteUser",
-        "configuration.overrideCommand",
-        "configuration.features"
+        "mergedConfiguration.containerUser",
+        "mergedConfiguration.remoteUser",
+        "mergedConfiguration.containerEnv",
+        "mergedConfiguration.entrypoints",
+        "configuration (the whole of it, in the answer of readConfigurationOfExisting)",
+        "workspace.workspaceMount"
       ],
       "handling": "the output is never saved, logged or shown",
       "cost": "readConfiguration can pull the base image and fetch Features, as up does; it accepts no --frozen-lockfile. readConfigurationOfExisting inspects no image and fetches no Feature (recorded with the pinned CLI: fixtures/cli-answers)",
-      "successOfExisting": "for readConfigurationOfExisting: exit status 0 and one JSON object on standard output with an object configuration and a string workspace.workspaceFolder; anything else is child_failed. Of it aibox reads workspace.workspaceFolder and the members of metadata.configurationComparison."
+      "successOfExisting": "for readConfigurationOfExisting: exit status 0 and one JSON object on standard output with an object configuration and an object workspace that holds a string workspaceFolder; anything else is child_failed. aibox reads of it the whole of configuration and workspace.workspaceFolder and workspace.workspaceMount (metadata.configurationComparison)."
     }
   },
   "identity": {
@@ -993,7 +983,7 @@
       ]
     },
     "summary": {
-      "shownOn": "standard error, before the prompt; where --yes supplies the confirmation, before the first call",
+      "shownOn": "standard error, before the prompt; where --yes is given for build, up or rebuild, before the first delegated call, with the hook command for up and rebuild of a definition with a hook (LC-384)",
       "members": [
         "operation",
         "canonical project root",
@@ -1007,10 +997,12 @@
         "retained data list",
         "one sentence: the consequence of the operation",
         "changedFiles, where LC-368 applies",
+        "the sensitive entries of the classification (kind and target), where any",
         "the host hook command and hostHook.sentence, where hostHook.required holds or the operation is a rebuild of a definition with a hook"
       ],
       "rebuildSentence": "the workspace is frozen while aibox builds",
-      "valuesFromOutside": "every value that comes from outside the program is written with textRules.names"
+      "valuesFromOutside": "every value that comes from outside the program is written with textRules.names",
+      "digest": "SHA-256 of the canonical JSON of {operation, inputDigest, hooks: the displayed commands, sensitive: the [kind, target, input] triples in sorted order, containers: the [full ID, role, state] triples of the members in sorted order, changedFiles: the sorted paths}. It is compared between the summary that was written and the one that aibox would write from what it found under the lock. It is neither shown nor saved."
     },
     "mcp": {
       "grantMatch": [
@@ -1037,8 +1029,8 @@
       "read the definition; a refusal of the analysis of the Compose files (for example name: ${X}) ends here and carries the digest of the input set known so far",
       "check that the policy names the executables devcontainer and runtime (dependency_missing, with no call), then resolve them (one that does not resolve is not_authorized, with no call)",
       "compute the input digest from the files (EL-5)",
-      "LC-381 and LC-369 are raised while the definition is read, before the file or folder that a value names is read, and precedes the refusals of the next step; the refusal of (a) carries no inputDigest, that of (b) the digest of LC-071 for a refusal of the Compose analysis. LC-072 refusals, those of links under the root included, carry none",
-      "apply the refusals of the definition in this order (purge_not_supported, LC-074 with the refusals of LC-360, LC-366 and LC-073 in its place, LC-334 with LC-380, then LC-387, then the hook length of LC-384 (up and rebuild), then dependency_missing where a Compose definition has no executables.compose, LC-352, then lockfile_missing, then the resolved values of LC-385): decided from files alone, with no child call, no record, evidence [] and the inputDigest; they come before the stale-digest check (EL-5)",
+      "LC-381, LC-388 and LC-369 are raised while the definition is read, before the file or folder that a value names is read, and precede the refusals of the next step; the refusal of (a) carries no inputDigest, that of (b) the digest of LC-071 for a refusal of the Compose analysis. LC-072 refusals, those of links under the root included, carry none",
+      "apply the refusals of the definition in this order (purge_not_supported, LC-074 with the refusals of LC-360, LC-366 and LC-073 in its place, LC-334 with LC-380 and the device rule of LC-379, then LC-387, then LC-389, then the hook length of LC-384 (up and rebuild), then dependency_missing where a Compose definition has no executables.compose, LC-352, then lockfile_missing, then the resolved values of LC-385): decided from files alone, with no child call, no record, evidence [] and the inputDigest; they come before the stale-digest check (EL-5)",
       "bind the request to the input digest (LC-071: a stale expectedInputDigest is input_changed here, before the first probe call)",
       "replay lookup for a request that names no container (build_environment and start_environment): where a terminal record has the same requestId and requestFingerprint and the digest equals the record's, return the saved result with replayed_result, with no child call, no lock and before the approval step (EL-6; LC-107)",
       "probe the runtime and discover the environment (build, up and rebuild discover too; a Compose environment without a primary lists its project, LC-350, LC-376)",
@@ -1068,7 +1060,7 @@
       "mcp": "a grant with allowPurgeHome true, operation remove_environment, resourceId and homeVolume equal to the request, otherwise not_authorized; a grant without allowPurgeHome never authorizes purgeHome and a grant with allowPurgeHome authorizes only purgeHome requests",
       "summary": "the summary members of approval.summary plus the volume name, driver and the list of containers that reference it"
     },
-    "underLock": "LC-383: decided again after reconciliation and discovery, before any pause, effect or delegated call; more needed than given is not_authorized with the record refused; the message names what changed since the question and the command of messageValues.commands"
+    "underLock": "LC-383: decided again after reconciliation and discovery, before any pause, effect or delegated call; more needed than given, or a needed confirmation whose summary digest differs, is not_authorized with the record refused; the message names what changed since the question and the command of messageValues.commands"
   },
   "lock": {
     "key": "operation-core@v1 OPC-060 over (canonical root, canonical config path, endpoint identity)",
@@ -1945,7 +1937,7 @@
       ],
       "behaviour": "per scenario: exit, standard output, standard error, an effect (create_container, start_container, build_image, none) and whether the effect happens before or after the exit, an optional delay in milliseconds, and an optional hang until killed",
       "log": "every argv, working directory and the environment variable names to calls.log",
-      "readConfiguration": "devcontainer.readConfiguration of a scenario: exit, stdout, and the objects configuration and mergedConfiguration and the list featureSets. Where stdout is absent the fake prints {\"configuration\":C,\"mergedConfiguration\":M,\"featuresConfiguration\":{\"featureSets\":F}}, with C the configuration that the fake read (or the member configuration of the case or scenario), M the members of metadata.membersRead of the configuration that the fake read (the override file where one is passed) and F empty. C is printed with variables substituted as metadata.configurationComparison.substitution says, unless the case or scenario gives the member configuration, which is printed as it is. Without --include-merged-configuration the fake prints only {\"configuration\":C,\"workspace\":W}. It mounts nothing and changes nothing. Where --override-config is passed, the fake records the path, its file mode, the modes of its two parent directories and the file content in its private state directory.",
+      "readConfiguration": "devcontainer.readConfiguration of a scenario: exit, stdout, and the objects configuration and mergedConfiguration and the list featureSets. Where stdout is absent the fake prints {\"configuration\":C,\"mergedConfiguration\":M,\"featuresConfiguration\":{\"featureSets\":F}}, with C the configuration that the fake read (or the member configuration of the case or scenario), M the members of metadata.membersRead of the configuration that the fake read (the override file where one is passed) and F empty. C is printed with variables substituted as metadata.configurationComparison.substitution says, unless the case or scenario gives the member configuration, which is printed as it is; workspace is derived as metadata.configurationComparison says from the document read, unless the case gives the member workspace. Without --include-merged-configuration the fake prints only {\"configuration\":C,\"workspace\":W}. It mounts nothing and changes nothing. Where --override-config is passed, the fake records the path, its file mode, the modes of its two parent directories and the file content in its private state directory. The fake converts the old members of C as metadata.configurationComparison.convertOldMembers says. hang and delayMillis of devcontainer.readConfiguration apply to the vector readConfiguration only; readConfigurationOfExisting answers at once.",
       "gitRoot": "without --mount-workspace-git-root false on up, exec or read-configuration, a fake started in a project whose .git/config sets core.worktree mounts that directory and reports it",
       "hostHook": "up runs the initializeCommand of the configuration that it read, in the project folder, before it creates or starts a container, as the pinned CLI does; build and read-configuration run none"
     },
@@ -2623,7 +2615,7 @@
       "order": "data.declared.classification and the status strings are ordered by service name (entries with no service, which come from devcontainer.json, first), then kind, then target; entries that tie keep document order; the strings list each distinct <service>/<kind>:<class> once.",
       "refusal": "as inputSet.approvalKinds: runtime_socket_mount, privileged, host_namespace and broad_bind_mount of any service are refused even with --yes; every other sensitive entry needs confirmation or grant",
       "relativeBind": {
-        "rule": "A path that is `~` or starts with `~/` stands for HOME of environment.child. Every other path that is not absolute, in every file that dockerComposeFile names, is resolved against the Compose project folder, which is the folder of the first of these files (LC-379): bind sources (short and long syntax), env_file, build.context, every value of build.additional_contexts, build.ssh paths, the file of secrets and configs, extends.file and driver_opts.device of a volume definition. Only the content of a file that is reached by extends.file is resolved against the folder of that file, its own extends.file included; a file that both dockerComposeFile and extends.file name is read by each rule for that use. build.dockerfile is resolved against the resolved build context. A device is resolved in this way for every volume definition, whatever driver and o say (Compose does it for driver local with o bind; aibox is stricter), and is then compared with protectedPathRule; its class stays that of topLevel.driverBind. A bind source so resolved is normalized lexically (`.` and `..` segments, no symlink resolution; a symlink that leaves the root is refused by LC-072); a source that equals the root or lies inside it is rewritten to ${localWorkspaceFolder} or ${localWorkspaceFolder}/<subpath> and classified by rule 6 of credential-transfer@v3 (so `..:/workspaces/x` from <root>/.devcontainer is bind_mount ordinary); a source outside the root is classified by rules 3, 4, 5 and 7 of credential-transfer@v3 on the absolute path (so `../..:/p` is bind_mount sensitive)",
+        "rule": "A path that is `~` or starts with `~/` stands for HOME of environment.child. Every other path that is not absolute, in every file that dockerComposeFile names, is resolved against the Compose project folder, which is the folder of the first of these files (LC-379): bind sources (short and long syntax), env_file, build.context, every value of build.additional_contexts, build.ssh paths, the file of secrets and configs, extends.file and driver_opts.device of a volume definition. Only the content of a file that is reached by extends.file is resolved against the folder of that file, its own extends.file included; a file that both dockerComposeFile and extends.file name is read by each rule for that use. build.dockerfile is resolved against the resolved build context. A device that is relative or starts with `~` is accepted only where the volume definition has driver written as local and the driver option o written as exactly bind: there Compose resolves it, and it is then compared with protectedPathRule; its class stays that of topLevel.driverBind. Every other such device is unsupported_definition (the engine would get the value as written). A device names no host path, and is accepted as written, only where type is nfs or nfs4 and it starts with `:/`, or type and device are both tmpfs, and in both cases no comma-separated part of o is bind or rbind. A bind source so resolved is normalized lexically (`.` and `..` segments, no symlink resolution; a symlink that leaves the root is refused by LC-072); a source that equals the root or lies inside it is rewritten to ${localWorkspaceFolder} or ${localWorkspaceFolder}/<subpath> and classified by rule 6 of credential-transfer@v3 (so `..:/workspaces/x` from <root>/.devcontainer is bind_mount ordinary); a source outside the root is classified by rules 3, 4, 5 and 7 of credential-transfer@v3 on the absolute path (so `../..:/p` is bind_mount sensitive)",
         "examples": [
           {
             "declaredIn": "<root>/.devcontainer/compose.yaml",
@@ -2819,19 +2811,19 @@
       "exit": 6
     },
     {
-      "when": "a short volume entry of compose.shortVolume; a construct of textParsing.differences; a hook command over hostHook.commandLimitBytes; a lockfile resolved or a registry Feature of LC-385; a value of LC-387",
+      "when": "a short volume entry of compose.shortVolume; a construct of textParsing.differences; a hook command over hostHook.commandLimitBytes; a lockfile resolved or a registry Feature of LC-385; a value of LC-387; a key of LC-388; a value of LC-389; a device of LC-379",
       "code": "unsupported_definition",
       "outcome": "refused",
       "exit": 4
     },
     {
-      "when": "a member of the configuration of read-configuration that differs (LC-382)",
+      "when": "an answer of readConfigurationOfExisting that differs from what aibox read (LC-382)",
       "code": "sensitive_request_refused",
       "outcome": "refused",
       "exit": 3
     },
     {
-      "when": "an approval that the environment found under the lock needs and that was not given (LC-383); frozenLockfile false over MCP (LC-386)",
+      "when": "an approval that the environment found under the lock needs and that was not given, or whose summary differs (LC-383); frozenLockfile false over MCP (LC-386)",
       "code": "not_authorized",
       "outcome": "refused",
       "exit": 3
@@ -2874,45 +2866,32 @@
       },
       "setExplicitly": "whatever the umask; an existing preflight directory must be a directory of the effective user without group or other access and no symbolic link; an existing <operationId> entry is removed first; the file is created exclusively",
       "why_there": "the lock directory is a protected directory (protectedPaths), so no accepted definition can mount the copy",
-      "created": "after the record is revalidated, immediately before read-configuration",
+      "created": "after the record is revalidated, immediately before the read-configuration of the vector readConfiguration",
       "removed": "after the process group of the call has ended, whatever the result, also after cancellation or time limit, before aibox returns",
       "afterCrash": "under the environment lock, a mutating operation removes preflight/<id> for every record of this environment other than its own, without following a symbolic link",
-      "passedTo": "read-configuration only"
+      "passedTo": "the vector readConfiguration only"
     },
-    "lockfileRule": "For every element of featuresConfiguration.featureSets whose sourceInformation.type is oci or direct-tarball, computedDigest equals the integrity that the lockfile records for that Feature (for a Feature of pinnedConfig, found by its original key; the output names such a Feature by the key of the private copy, so aibox maps that key back to the key of the configuration before it reads the lockfile). With pinnedConfig this fails only for a Feature that another Feature names in dependsOn, or for a tarball whose content changed. With frozenLockfile true a missing entry also fails; with false only an entry that exists is compared. Before that (LC-385): the key of a registry Feature is one that is neither a relative path nor begins with http:// or https://; R is that key in lower case without `@` and what follows, and without a `:` tag after its last `/`. The resolved of its entry is R@D with D equal to integrity. No other entry of a Feature of the configuration has a resolved that holds `@sha256:`. Every registry Feature of `features` is the userFeatureId (the pinned key mapped back) of an element of featureSets with sourceInformation.type oci, also with frozenLockfile false.",
+    "lockfileRule": "For every element of featuresConfiguration.featureSets whose sourceInformation.type is oci or direct-tarball, computedDigest equals the integrity that the lockfile records for that Feature (for a Feature of pinnedConfig, found by its original key; the output names such a Feature by the key of the private copy, so aibox maps that key back to the key of the configuration before it reads the lockfile). With pinnedConfig this fails only for a Feature that another Feature names in dependsOn, or for a tarball whose content changed. With frozenLockfile true a missing entry also fails; with false only an entry that exists is compared. Before that (LC-385): the key of a registry Feature is one that is neither a relative path nor begins with http:// or https://; R is that key in lower case without `@` and what follows, and without a `:` tag after its last `/`; for a key of lockfile.legacyNames, R is the name that it maps to. The resolved of its entry is R@D with D equal to integrity. No other entry of a Feature of the configuration has a resolved that holds `@sha256:`. Every registry Feature of `features` is the userFeatureId (the pinned key mapped back) of an element of featureSets with sourceInformation.type oci, also with frozenLockfile false.",
     "configurationComparison": {
-      "members": [
-        "initializeCommand",
-        "runArgs",
-        "mounts",
-        "workspaceMount",
-        "workspaceFolder",
-        "service",
-        "runServices",
-        "dockerComposeFile",
-        "image",
-        "build",
-        "dockerFile",
-        "context",
-        "containerEnv",
-        "remoteUser",
-        "overrideCommand",
-        "features"
+      "answer": "the output of readConfigurationOfExisting, before every delegated up; in rebuild once, before the build preflight",
+      "expected": "the configuration file as aibox read and classified it (never a copy that aibox made), after convertOldMembers and substitution",
+      "configuration": "the member configuration of the answer, without the members of exceptions, and expected are equal as JSON values: the same object keys at every depth, arrays element by element in order, strings equal, numbers equal as IEEE 754 doubles, true, false and null identical. An absent member and an empty array or object differ.",
+      "exceptions": [
+        "configFilePath: the pinned CLI adds it to configuration; it is not compared",
+        "old members: the pinned CLI converts extensions, settings and devPort (convertOldMembers); aibox converts its own reading in the same way before it compares",
+        "variables: the pinned CLI substitutes them (substitution); aibox substitutes its own reading"
       ],
-      "answerOfThePinnedCli": "Each of these members is returned in `configuration` as the document holds it, with variables substituted: none is dropped, renamed or completed with a default. Values of Feature and image metadata are merged into mergedConfiguration only, never into configuration. Recorded with @devcontainers/cli 0.89.0 in fixtures/cli-answers.",
-      "left": "the member of the document that the pinned CLI read (the configuration file as aibox classified it, or the copy of pinnedConfig where one is passed), with variables substituted as `substitution` says",
-      "right": "the member of configuration of the output of read-configuration, as returned: aibox substitutes nothing in it",
+      "convertOldMembers": "Only where extensions or settings holds a value other than null, false, 0 and \"\", or devPort is present: customizations and customizations.vscode are made empty objects where absent; extensions is appended to customizations.vscode.extensions and removed; the members of settings are added to customizations.vscode.settings, a member that exists there winning, and settings is removed; devPort moves to customizations.vscode.devPort where that is absent. Where a member that is used so has another JSON type (customizations, vscode and settings objects, the two extensions arrays), the answer counts as different.",
       "substitution": {
-        "where": "every string value of the member, at every depth; object keys (names of containerEnv, keys of features) stay as written",
+        "where": "every string value, at every depth; object keys stay as written",
         "passes": "one: a text that a substitution produced is not substituted again",
-        "${env:NAME}, ${localEnv:NAME}": "the value of NAME in environment.child, also where it is empty; where NAME is not set, the text after NAME up to the next `:` , else empty",
+        "${env:NAME}, ${localEnv:NAME}": "the value of NAME in environment.child, also where it is empty; where NAME is not set, the text after NAME up to the next `:`, else empty",
         "${localWorkspaceFolder}, ${localWorkspaceFolderBasename}": "the canonical project root and its last segment",
-        "${containerWorkspaceFolder}, ${containerWorkspaceFolderBasename}": "workspace.workspaceFolder of the same output and its last segment, which is empty for `/` (the folder of a Compose definition without workspaceFolder)",
+        "${containerWorkspaceFolder}, ${containerWorkspaceFolderBasename}": "the workspace.workspaceFolder that aibox derives, and its last segment, which is empty for `/`",
         "other": "${devcontainerId}, ${containerEnv:...} and every other text stay as written"
       },
-      "rule": "The two JSON values are equal: arrays element by element in order, objects member by member; an absent member equals an empty array or object. A workspaceFolder that itself holds ${containerWorkspaceFolder} is never equal, because the pinned CLI substitutes it repeatedly, and is refused.",
-      "notCompared": "Every other member of configuration: privileged, capAdd and securityOpt are checked in mergedConfiguration (LC-361); the rest is not read. The output member workspace.workspaceMount is not compared (configuration.workspaceMount is).",
-      "when": "before every delegated up; in rebuild once, before the build preflight",
+      "workspaceFolder": "workspace.workspaceFolder of the answer equals: the substituted workspaceFolder where the document has a string there; else `/` for a Compose definition; else /workspaces/<last segment of the canonical root>. A workspaceFolder that holds ${containerWorkspaceFolder} is refused, because the pinned CLI substitutes it repeatedly.",
+      "workspaceMount": "workspace.workspaceMount of the answer equals: the substituted workspaceMount where the document has that member; else it is absent for a Compose definition; else exactly type=bind,source=<canonical root>,target=/workspaces/<last segment of the root>, followed on a host other than Linux by ,consistency=consistent. Where the root or the segment holds a comma, the pinned CLI puts double quotes around that whole field.",
       "code": "sensitive_request_refused"
     }
   },
@@ -3029,7 +3008,7 @@
       "LC-365 (start)",
       "LC-374",
       "LC-375",
-      "LC-361, LC-363, LC-382 and LC-385 (start, rebuild; at the start of an existing container LC-382 alone)"
+      "LC-382, then LC-361, LC-363, LC-385 and LC-389 (start, rebuild; at the start of an existing container LC-382 alone)"
     ],
     "build": [
       "revalidated",
@@ -3053,7 +3032,9 @@
       "LC-365",
       "LC-374",
       "LC-375",
-      "LC-382: read-configuration, where a delegated up follows: with LC-361, LC-363 and LC-385 (vector readConfiguration) where no primary container exists, else the vector readConfigurationOfExisting",
+      "LC-382: readConfigurationOfExisting and the comparison, where a delegated up follows",
+      "LC-375",
+      "readConfiguration with LC-361, LC-363, LC-385 and LC-389, only where no primary container exists",
       "LC-375",
       "up",
       "discover (Compose: project listing), inspect every member, however up ended; LC-364 and LC-367; where one fails, stop every running member",
@@ -3067,7 +3048,9 @@
       "LC-374",
       "save pausedContainers, pause, inspect",
       "LC-375",
-      "read-configuration with LC-361, LC-363, LC-382 and LC-385",
+      "LC-382: readConfigurationOfExisting and the comparison",
+      "LC-375",
+      "readConfiguration with LC-361, LC-363, LC-385 and LC-389",
       "image ls",
       "build",
       "unpause, inspect",
@@ -3114,7 +3097,8 @@
   "textParsing": {
     "files": "every file that aibox reads as JSON with comments: the configuration file, devcontainer-feature.json of a local Feature and the lockfile",
     "differences": [
-      "inside a line comment, a carriage return (U+000D) that no line feed (U+000A) follows: the pinned CLI ends the comment there, aibox at the line feed"
+      "inside a line comment, a carriage return (U+000D) that no line feed (U+000A) follows: the pinned CLI ends the comment there, aibox at the line feed",
+      "an object key that is __proto__, constructor or prototype after its escapes are decoded, at any depth: the parser of the pinned CLI assigns keys to an ordinary object, so __proto__ sets a prototype whose members the CLI acts on and does not print (LC-388)"
     ],
     "code": "unsupported_definition"
   },
@@ -3130,5 +3114,108 @@
       "every element of imageName of the output of build"
     ],
     "options": "the elements of runArgs and build.options that the contract classifies flag by flag, and the literal flags of the argument vectors"
+  },
+  "lockfile": {
+    "legacyNames": {
+      "aws-cli": "ghcr.io/devcontainers/features/aws-cli",
+      "azure-cli": "ghcr.io/devcontainers/features/azure-cli",
+      "desktop-lite": "ghcr.io/devcontainers/features/desktop-lite",
+      "docker-in-docker": "ghcr.io/devcontainers/features/docker-in-docker",
+      "docker-from-docker": "ghcr.io/devcontainers/features/docker-from-docker",
+      "dotnet": "ghcr.io/devcontainers/features/dotnet",
+      "git": "ghcr.io/devcontainers/features/git",
+      "git-lfs": "ghcr.io/devcontainers/features/git-lfs",
+      "github-cli": "ghcr.io/devcontainers/features/github-cli",
+      "java": "ghcr.io/devcontainers/features/java",
+      "kubectl-helm-minikube": "ghcr.io/devcontainers/features/kubectl-helm-minikube",
+      "node": "ghcr.io/devcontainers/features/node",
+      "powershell": "ghcr.io/devcontainers/features/powershell",
+      "python": "ghcr.io/devcontainers/features/python",
+      "ruby": "ghcr.io/devcontainers/features/ruby",
+      "rust": "ghcr.io/devcontainers/features/rust",
+      "sshd": "ghcr.io/devcontainers/features/sshd",
+      "terraform": "ghcr.io/devcontainers/features/terraform",
+      "golang": "ghcr.io/devcontainers/features/go",
+      "common": "ghcr.io/devcontainers/features/common-utils"
+    }
+  },
+  "writtenValues": {
+    "rule": "LC-389. The forms are regular expressions that the whole value matches. They apply to every definition, to the configuration, local Feature metadata and the Compose files before any child process (variables substituted as metadata.configurationComparison.substitution says, and ${devcontainerId} replaced by the identifier of LC-312 (f)), and to the members containerUser, remoteUser, containerEnv, mounts, capAdd, securityOpt and entrypoints of mergedConfiguration. An absent member, and an empty containerUser or remoteUser, is no value. A value of another JSON type than stated is refused.",
+    "code": "unsupported_definition",
+    "forms": {
+      "containerUser, remoteUser": "^([A-Za-z0-9_][A-Za-z0-9_.-]*(:[A-Za-z0-9_][A-Za-z0-9_.-]*)?)?$",
+      "name in containerEnv": "^[A-Za-z_][A-Za-z0-9_.-]*$",
+      "value in containerEnv": "^[^\\u0000-\\u001f\\u007f-\\u009f\\u2028\\u2029]*$",
+      "element of capAdd": "^[A-Za-z0-9_]+$",
+      "element of securityOpt": "^[A-Za-z][A-Za-z0-9_-]*([=:][A-Za-z0-9_./-]+){0,2}$",
+      "element of runArgs, string in appPort": "^[^\\u0000-\\u001f\\u007f-\\u009f\\u2028\\u2029]*$",
+      "entrypoint": "^[^\"\\\\$\\u0000-\\u001f\\u007f-\\u009f\\u2028\\u2029]*$",
+      "workspaceFolder": "^/[^\\u0000-\\u001f\\u007f-\\u009f\\u2028\\u2029]*$",
+      "canonical project root, not a Compose definition": "^[^\"\\u0000-\\u001f\\u007f-\\u009f\\u2028\\u2029]*$",
+      "service, element of runServices": "^[A-Za-z0-9._-]+$",
+      "image of the primary service": "^[A-Za-z0-9][A-Za-z0-9._/:@-]*$",
+      "build.target of the primary service": "^[A-Za-z0-9_.-]+$",
+      "name or value of build.args of the primary service": "^[^\\u0000-\\u001f\\u007f-\\u009f\\u2028\\u2029]*$",
+      "first line of the first Compose file that matches ^\\s*version:": "^\\s*version:[ \\t]*(\"[0-9]+(\\.[0-9]+)?\"|'[0-9]+(\\.[0-9]+)?'|[0-9]+(\\.[0-9]+)?)[ \\t]*(#.*)?$",
+      "volume source of a mount": "^[A-Za-z0-9][A-Za-z0-9_.-]+$",
+      "bind source and target of a mount": "^/([^:$#,=\"\\\\\\u0000-\\u001f\\u007f-\\u009f\\u2028\\u2029]*[^:$#,=\"\\\\\\s\\u0000-\\u001f\\u007f-\\u009f\\u2028\\u2029])?$"
+    },
+    "mount": {
+      "of": "every element of mounts and, for a definition without dockerComposeFile, workspaceMount; the value of every --mount of runArgs",
+      "string": "parts separated by `,`. A part is `readonly` or `ro`, or key=value with exactly one `=`, a key of keys and a value that is not empty; no key twice and no two keys of one field. type is bind, volume or tmpfs, volume where absent.",
+      "keys": [
+        "type",
+        "source",
+        "src",
+        "target",
+        "dst",
+        "destination",
+        "external",
+        "readonly",
+        "ro",
+        "consistency",
+        "bind-propagation",
+        "volume-driver",
+        "volume-nocopy",
+        "volume-subpath",
+        "tmpfs-size",
+        "tmpfs-mode"
+      ],
+      "object": "members type, source, target and external only (external a boolean): the pinned CLI drops every other member, readOnly included, so the mount would be writable",
+      "values": "target matches the form of a target and is present; a source of a bind mount matches the form of a bind source and is present; a source of a volume mount, where present, matches the form of a volume source; a tmpfs mount has no source",
+      "compose": "for a Compose definition readonly and ro are refused as well: the pinned CLI writes source:target and drops them"
+    },
+    "writtenWhere": {
+      "generated Compose file, unquoted": [
+        "version line: copied from the first Compose file to the head of both generated files",
+        "image: <image> of the primary service",
+        "user: <containerUser>",
+        "cap_add items: <capAdd>",
+        "security_opt items: <securityOpt>",
+        "volumes items: <source>:<target> of each mount",
+        "top-level volumes keys: <source> of each volume mount, with external: true",
+        "build.args items of the build file: _DEV_CONTAINERS_BASE_IMAGE=<image or stage name>, _DEV_CONTAINERS_IMAGE_USER=<user of the image>",
+        "build file: the service name as a key; dockerfile, context and additional_contexts with paths of the CLI's own cache folder; cache_from items of --cache-from, which aibox never passes"
+      ],
+      "generated Compose file, quoted without complete escaping": [
+        "the service name in single quotes",
+        "environment items '<name>=<value>': the name is not escaped at all; in the value the CLI escapes line feed, $ and '",
+        "the entrypoint lines of Feature and image metadata inside a double-quoted string of a flow sequence, unescaped"
+      ],
+      "generated Compose file, escaped": [
+        "labels: single-quoted with $ and ' doubled",
+        "command and the image's Entrypoint: JSON strings"
+      ],
+      "arguments of the runtime, no shell": [
+        "--mount <workspaceMount> and --mount for each mount: a string as written, an object as type=,src=,dst= joined by commas",
+        "-p <appPort>, -e <name>=<value>, -u <containerUser>, --cap-add, --security-opt, -l <label>, every element of runArgs, the image name",
+        "the entrypoint lines, joined into the script of sh -c that runs inside the container"
+      ],
+      "files of the image build, which runs in the build sandbox of the engine": [
+        "ENV lines of containerEnv of the configuration and of Features, the name unescaped",
+        "the user names in the environment file of the Features and in a getent command",
+        "the option values of Features"
+      ]
+    }
   }
 }

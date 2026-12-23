@@ -364,6 +364,149 @@ golden = 0
 for tag, root in CT_VERSIONS.items():
     credential_transfer_checks(tag, root)
 
+# environment-lifecycle@v4: the comparison of LC-382 and the forms of LC-388 and LC-389, as interfaces.json states them.
+def lc_compare(answer):
+    import re as _re
+    document = answer["files"][".devcontainer/devcontainer.json"]
+    if isinstance(document, str):  # read as a reader that ends a line comment at a line feed only
+        document = json.loads(_re.sub(r"(?<!:)//[^\n]*", "", document))
+    root, env = answer["root"], answer["environment"]
+    base = root.rsplit("/", 1)[-1]
+    compose = "dockerComposeFile" in document
+    folder = None
+
+    def variable(found):
+        name, *args = found.group(1).split(":")
+        if name in ("env", "localEnv") and args:
+            return env[args[0]] if args[0] in env else (args[1] if len(args) > 1 else "")
+        values = {"localWorkspaceFolder": root, "localWorkspaceFolderBasename": base}
+        if folder is not None:
+            values.update(containerWorkspaceFolder=folder, containerWorkspaceFolderBasename=folder.rsplit("/", 1)[-1])
+        return values.get(name, found.group(0))
+
+    def substitute(value):
+        if isinstance(value, str):
+            return _re.sub(r"\$\{(.*?)\}", variable, value)
+        if isinstance(value, list):
+            return [substitute(item) for item in value]
+        return {key: substitute(item) for key, item in value.items()} if isinstance(value, dict) else value
+
+    configured = document.get("workspaceFolder")
+    folder = substitute(configured) if isinstance(configured, str) else ("/" if compose else "/workspaces/" + base)
+    expected = json.loads(json.dumps(document))
+    if expected.get("extensions") or expected.get("settings") or "devPort" in expected:
+        vscode = expected.setdefault("customizations", {}).setdefault("vscode", {})
+        if expected.get("extensions"):
+            vscode["extensions"] = vscode.get("extensions", []) + expected.pop("extensions")
+        if expected.get("settings"):
+            vscode["settings"] = {**expected.pop("settings"), **vscode.get("settings", {})}
+        if "devPort" in expected and "devPort" not in vscode:
+            vscode["devPort"] = expected.pop("devPort")
+    expected = substitute(expected)
+    actual = answer["configuration"]
+    differs = sorted(m for m in set(expected) | set(actual) if m not in expected or m not in actual or expected[m] != actual[m])
+    workspace = {"workspaceFolder": folder}
+    if "workspaceMount" in document:
+        workspace["workspaceMount"] = substitute(document["workspaceMount"])
+    elif not compose:
+        workspace["workspaceMount"] = f"type=bind,source={root},target=/workspaces/{base}"
+    return differs + sorted("workspace." + m for m in ("workspaceFolder", "workspaceMount") if workspace.get(m) != answer["workspace"].get(m))
+
+def lc_refused(forms, side):
+    import re as _re
+    found = []
+    form, mount = forms["forms"], forms["mount"]
+    files = side.get("files", {})
+
+    def fill(value):
+        value = value.replace("${devcontainerId}", "x" * 52).replace("${localWorkspaceFolder}", "/ROOT").replace("${localWorkspaceFolderBasename}", "ROOT")
+        value = _re.sub(r"\$\{containerWorkspaceFolder[^}]*\}", "/w", value)
+        value = _re.sub(r"\$\{(local)?[Ee]nv:[^}]*\}", "/home/user", value)
+        return _re.sub(r"<[A-Za-z]+>", "/placeholder", value)
+
+    def check(name, value, label):
+        if not isinstance(value, str) or not _re.fullmatch(form[name][1:-1], fill(value)):
+            found.append(label)
+
+    def keys(value):
+        if isinstance(value, dict):
+            return any(k in ("__proto__", "constructor", "prototype") or keys(v) for k, v in value.items())
+        return isinstance(value, list) and any(keys(v) for v in value)
+
+    def one_mount(entry, compose, label):
+        if isinstance(entry, str):
+            fields = {}
+            for part in fill(entry).split(","):
+                if part in ("readonly", "ro"):
+                    key, value = "readonly", "true"
+                elif part.count("=") == 1 and part.split("=")[0] in mount["keys"] and part.split("=")[1]:
+                    key, value = part.split("=")
+                else:
+                    return found.append(label)
+                key = {"src": "source", "dst": "target", "destination": "target", "ro": "readonly"}.get(key, key)
+                if key in fields:
+                    return found.append(label)
+                fields[key] = value
+        else:
+            if not isinstance(entry, dict) or set(entry) - {"type", "source", "target", "external"}:
+                return found.append(label)
+            fields = entry
+        kind = fields.get("type", "volume")
+        if kind not in ("bind", "volume", "tmpfs") or "target" not in fields or (compose and "readonly" in fields):
+            return found.append(label)
+        check("bind source and target of a mount", fields["target"], label)
+        if kind == "tmpfs" and "source" in fields or kind == "bind" and "source" not in fields:
+            return found.append(label)
+        if "source" in fields:
+            check("bind source and target of a mount" if kind == "bind" else "volume source of a mount", fields["source"], label)
+
+    documents = []
+    for name, content in files.items():
+        if name.endswith(".json") and isinstance(content, str):
+            try:
+                content = json.loads(content)
+            except ValueError:
+                continue
+        if name.endswith(".json") and keys(content):
+            found.append("key")
+        if name.endswith("devcontainer.json") or name.endswith("devcontainer-feature.json"):
+            documents.append(content)
+    main = files.get(".devcontainer/devcontainer.json", {})
+    compose = isinstance(main, dict) and "dockerComposeFile" in main
+    if "mergedConfiguration" in side:
+        merged = dict(side["mergedConfiguration"])
+        merged["entrypoint"] = merged.pop("entrypoints", [])
+        documents.append(merged)
+    for document in documents:
+        if not isinstance(document, dict):
+            continue
+        for member in ("containerUser", "remoteUser"):
+            if member in document:
+                check("containerUser, remoteUser", document[member], member)
+        for key, value in (document.get("containerEnv") or {}).items():
+            check("name in containerEnv", key, "containerEnv")
+            check("value in containerEnv", value, "containerEnv")
+        for member, name in (("capAdd", "element of capAdd"), ("securityOpt", "element of securityOpt"), ("runArgs", "element of runArgs, string in appPort")):
+            for value in document.get(member) or []:
+                check(name, value, member)
+        entry = document.get("entrypoint", [])
+        for value in entry if isinstance(entry, list) else [entry]:
+            check("entrypoint", value, "entrypoint")
+        for value in document.get("mounts") or []:
+            one_mount(value, compose, "mounts")
+    if compose:
+        text = files.get(".devcontainer/compose.yaml")
+        if isinstance(text, str):
+            for line in _re.split("[\r\n\u2028\u2029]", text):
+                if _re.match(r"\s*version:", line):
+                    check("first line of the first Compose file that matches ^\\s*version:", line, "version")
+                    break
+        elif isinstance(text, dict):
+            build = text.get("services", {}).get(main.get("service"), {}).get("build")
+            if isinstance(build, dict) and "target" in build:
+                check("build.target of the primary service", build["target"], "build.target")
+    return found
+
 # environment-lifecycle@v2 to @v4: schemas, fixtures, interface/schema agreement.
 def lifecycle_checks(tag, prefix, root):
     global count
@@ -466,31 +609,27 @@ def lifecycle_v4_checks():
     assert not {c["id"] for c in tb_cases} & {c["id"] for c in attacks["cases"]}, "a case is in both attack files"
     assert used == set(states["states"]), ("engine states", sorted(used ^ set(states["states"])))
     # LC-382: the stated comparison holds on the recorded answers of the pinned CLI
-    compared = load("interfaces.json")["metadata"]["configurationComparison"]["members"]
     for rel in idx["cliAnswers"]:
         answer = load(rel)
-        document = answer["override"]
-        if document is None:
-            document = answer["files"][".devcontainer/devcontainer.json"]
-            if isinstance(document, str):  # read as a reader that ends a line comment at a line feed only
-                document = json.loads(_re.sub(r"//[^\n]*", "", document))
-        env, folder = answer["environment"], answer["workspace"]["workspaceFolder"]
-        def variable(found, root=answer["root"], env=env, folder=folder):
-            name, *args = found.group(1).split(":")
-            if name in ("env", "localEnv") and args:
-                return env[args[0]] if args[0] in env else (args[1] if len(args) > 1 else "")
-            return {"localWorkspaceFolder": root, "localWorkspaceFolderBasename": root.rsplit("/", 1)[-1], "containerWorkspaceFolder": folder, "containerWorkspaceFolderBasename": folder.rsplit("/", 1)[-1]}.get(name, found.group(0))
-        def substitute(value):
-            if isinstance(value, str):
-                return _re.sub(r"\$\{(.*?)\}", variable, value)
-            if isinstance(value, list):
-                return [substitute(item) for item in value]
-            return {key: substitute(item) for key, item in value.items()} if isinstance(value, dict) else value
-        def present(mapping, member):
-            return mapping[member] if member in mapping and mapping[member] not in ([], {}) else "<absent>"
-        differs = [m for m in compared if substitute(present(document, m)) != present(answer["configuration"], m)]
-        assert differs == [m for m in compared if m in answer["differingMembers"]], (rel, differs)
+        differs = lc_compare(answer)
+        assert differs == answer["differingMembers"], (rel, differs)
         assert bool(differs) == (answer["expect"] == "differs"), rel
+    # LC-388 and LC-389: no twin holds a refused key or value, and every attack of these cases does
+    forms = load("interfaces.json")["writtenValues"]
+    for case in attacks["cases"]:
+        for side in ("attack", "twin"):
+            found = lc_refused(forms, case[side])
+            if side == "twin":
+                assert not found, (case["id"], side, found)
+            elif case["requirement"] in ("LC-388", "LC-389"):
+                assert found, (case["id"], side)
+    for path in sorted((root / "fixtures/definitions").rglob("devcontainer.json")) + sorted(EXAMPLES.rglob("devcontainer.json")):
+        try:
+            document = json.loads(_re.sub(r"(?m)^\s*//.*$", "", path.read_text()))
+        except ValueError:
+            continue
+        found = lc_refused(forms, {"files": {".devcontainer/devcontainer.json": document}})
+        assert not found or "refused" in path.parts[-3], (str(path), found)
     old_fixtures = load("fixtures/INDEX.json")["valid"]["records"]
     for rel in old_fixtures:
         record = load(rel)

@@ -1,0 +1,43 @@
+{
+  "description": "Override files that `up` of @devcontainers/cli 0.89.0 generated for Compose definitions, with a docker that creates nothing: where values go unquoted, or are cut or dropped (LC-389).",
+  "cli": "@devcontainers/cli 0.89.0",
+  "cases": [
+    {
+      "id": "container-user-line-break",
+      "configuration": {
+        "dockerComposeFile": "c.yml",
+        "service": "app",
+        "containerUser": "root\n    privileged: true"
+      },
+      "files": {
+        ".devcontainer/c.yml": "services:\n  app:\n    image: alpine\n"
+      },
+      "override": "services:\n  'app':\n    entrypoint: [\"/bin/sh\", \"-c\", \"echo Container started\\n\ntrap \\\"exit 0\\\" 15\\n\n\\n\nexec \\\"$$@\\\"\\n\nwhile sleep 1 & wait $$!; do :; done\", \"-\"]\n    command: []\n    user: root\n    privileged: true\n    labels:\n      - 'devcontainer.local_folder=/projects/demo'\n      - 'devcontainer.config_file=/projects/demo/.devcontainer/devcontainer.json'\n      - 'devcontainer.metadata=[{\"containerUser\":\"root\\n    privileged: true\"}]'\n"
+    },
+    {
+      "id": "version-line",
+      "configuration": {
+        "dockerComposeFile": "c.yml",
+        "service": "app"
+      },
+      "files": {
+        ".devcontainer/c.yml": "x-note: |\n  version: '\nversion: '3'\nservices:\n  app:\n    image: alpine\n"
+      },
+      "override": "version: '\n\nservices:\n  'app':\n    entrypoint: [\"/bin/sh\", \"-c\", \"echo Container started\\n\ntrap \\\"exit 0\\\" 15\\n\n\\n\nexec \\\"$$@\\\"\\n\nwhile sleep 1 & wait $$!; do :; done\", \"-\"]\n    command: []\n    labels:\n      - 'devcontainer.local_folder=/projects/demo'\n      - 'devcontainer.config_file=/projects/demo/.devcontainer/devcontainer.json'\n      - 'devcontainer.metadata=[]'\n"
+    },
+    {
+      "id": "mount-second-equals",
+      "configuration": {
+        "dockerComposeFile": "c.yml",
+        "service": "app",
+        "mounts": [
+          "type=bind,source=/p=y,target=/x,readonly"
+        ]
+      },
+      "files": {
+        ".devcontainer/c.yml": "services:\n  app:\n    image: alpine\n"
+      },
+      "override": "services:\n  'app':\n    entrypoint: [\"/bin/sh\", \"-c\", \"echo Container started\\n\ntrap \\\"exit 0\\\" 15\\n\n\\n\nexec \\\"$$@\\\"\\n\nwhile sleep 1 & wait $$!; do :; done\", \"-\"]\n    command: []\n    labels:\n      - 'devcontainer.local_folder=/projects/demo'\n      - 'devcontainer.config_file=/projects/demo/.devcontainer/devcontainer.json'\n      - 'devcontainer.metadata=[{\"mounts\":[\"type=bind,source=/p=y,target=/x,readonly\"]}]'\n    volumes:\n      - /p:/x\n"
+    }
+  ]
+}

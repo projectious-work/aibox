@@ -1,9 +1,8 @@
 {
-  "description": "A local and a registry Feature, run as aibox runs it: the registry key is pinned in the document given by --override-config. The metadata of the Features (mounts, containerEnv) is not in `configuration`.",
+  "description": "A local and a registry Feature, read from the file itself with the vector readConfigurationOfExisting: no override and no Feature fetch.",
   "cli": "@devcontainers/cli 0.89.0",
   "command": [
     "read-configuration",
-    "--include-merged-configuration",
     "--mount-workspace-git-root",
     "false",
     "--id-label",
@@ -12,8 +11,6 @@
     "/projects/demo",
     "--config",
     "/projects/demo/.devcontainer/devcontainer.json",
-    "--override-config",
-    "<pinned copy>",
     "--docker-path",
     "<false docker>"
   ],
@@ -66,18 +63,7 @@
       }
     }
   },
-  "override": {
-    "image": "registry.example/base:1",
-    "features": {
-      "./x": {
-        "p": "${localWorkspaceFolderBasename} ${containerWorkspaceFolder} ${devcontainerId}"
-      },
-      "registry.example/ns/f@sha256:650db5403cfceddf3fd9ee815bada0b73e5cb5bc08037cf91c97f25911733a28": {
-        "o": "${localEnv:HOME}"
-      }
-    },
-    "initializeCommand": "true"
-  },
+  "override": null,
   "exitCode": 0,
   "configuration": {
     "image": "registry.example/base:1",
@@ -85,7 +71,7 @@
       "./x": {
         "p": "demo /workspaces/demo ${devcontainerId}"
       },
-      "registry.example/ns/f@sha256:650db5403cfceddf3fd9ee815bada0b73e5cb5bc08037cf91c97f25911733a28": {
+      "registry.example/ns/f:1": {
         "o": "/home/user"
       }
     },

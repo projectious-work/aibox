@@ -909,11 +909,11 @@ kinds:
 
 ### J-LC-44: The metadata check before `up` creates
 
-**Kind:** offline. **Verifies:** LC-010, LC-011, LC-014, LC-015, LC-016, LC-076, LC-132, LC-330, LC-352, LC-361, LC-362, LC-363, LC-381, LC-382, LC-385, LC-386.
+**Kind:** offline. **Verifies:** LC-010, LC-011, LC-014, LC-015, LC-016, LC-076, LC-132, LC-330, LC-352, LC-361, LC-362, LC-363, LC-381, LC-382, LC-385, LC-386, LC-388, LC-389.
 **Scenarios:** `fixtures/scenarios/s24-up-metadata-refused.json`, `fixtures/scenarios/s31-up-start-stopped.json`.
 
 1. **Do:** Run S24: `up` where the merged configuration holds `privileged`.  
-   **Expect:** `refused`, `sensitive_request_refused` (r40); calls: probes, discovery twice, the list of running containers, `read-configuration` with the vector `readConfiguration`; no `up`, no `build`.
+   **Expect:** `refused`, `sensitive_request_refused` (r40); calls: probes, discovery twice, the list of running containers, `read-configuration` with the vector `readConfigurationOfExisting` and then with `readConfiguration`; no `up`, no `build`.
 2. **Do:** Run `metadata-privileged`, `metadata-capadd`, `metadata-socket`, `metadata-sensitive-bind`, `metadata-unparsable`, `metadata-read-fails`, `metadata-substituted-bind`, `metadata-repeats-definition`, `metadata-rebuild`, `metadata-registry-feature`, `metadata-substituted-target`.  
    **Expect:** As the case states. `child_failed` ends `failed`; a failing `rebuild` check leaves the old container running; no grant or flag changes a refusal.
 3. **Do:** With a definition that names a registry Feature locked to a digest, run `up`; the fake records `--override-config`.  
@@ -928,16 +928,20 @@ kinds:
    **Expect:** Each holds `--mount-workspace-git-root false`; the fake mounts the root. A Compose definition also has `--docker-compose-path` on `read-configuration`.
 8. **Do:** Run `jsonc-carriage-return`.  
    **Expect:** `unsupported_definition`, no child; the twin with CR LF runs.
-9. **Do:** Run `configuration-differs`: the fake `read-configuration` returns a `runArgs` that the definition does not hold. Run `configuration-differs-existing` and `configuration-differs-remote-user` as well.  
-   **Expect:** `sensitive_request_refused` naming the member; no `build`, no `up`; no grant or flag changes it. At the start of the stopped container the vector is `readConfigurationOfExisting` and the container stays stopped.
+9. **Do:** Run `configuration-differs`, `configuration-differs-existing`, `configuration-differs-remote-user`, `configuration-differs-pinned`, `configuration-extra-member` and `workspace-mount-differs`: the answer of `readConfigurationOfExisting` differs from the files.  
+   **Expect:** `sensitive_request_refused` naming the member; no `build`, no `up`; no grant or flag changes it. At the start of the stopped container it stays stopped.
 10. **Do:** Run `lock-resolved-local` and `lock-feature-missing`, also with `--no-frozen-lockfile`.  
    **Expect:** `unsupported_definition` naming the Feature, no `up`; for the local `resolved` no child at all.
 11. **Do:** Call `build_environment`, `start_environment` and `rebuild_environment` with `frozenLockfile` false and a matching grant; the case `mcp-unfrozen-lockfile`.  
    **Expect:** `not_authorized`, no lock, record or effect; the twin with `frozenLockfile` true runs.
 12. **Do:** Run S31: `up` of the stopped container.  
-   **Expect:** `succeeded` (r50); one `read-configuration` with the vector `readConfigurationOfExisting`, then `up`.
+   **Expect:** `succeeded` (r50); one `read-configuration`, with the vector `readConfigurationOfExisting`, then `up`. In S03 both vectors run, `readConfigurationOfExisting` first.
 13. **Do:** Give each document of `fixtures/cli-answers` to aibox with the recorded answer of the pinned CLI as the answer of `read-configuration`.  
    **Expect:** The comparison of LC-382 is equal or differs in exactly the members that the fixture names.
+14. **Do:** Run `json-proto-key`, `json-constructor-key` and `written-merged-user`.  
+   **Expect:** `unsupported_definition`; for the keys no child, for the merged user after `read-configuration` with no `up`; the twins run.
+15. **Do:** Run `legacy-feature-name` and `legacy-feature-merged`.  
+   **Expect:** `git` with its lockfile entry under `git` passes LC-385; `gradle` is `unsupported_definition` with a message that names `ghcr.io/devcontainers/features/java`.
 
 **Evidence:** Booleans per case and mode check; no output of `read-configuration` in any sink (canary).
 
@@ -1035,15 +1039,17 @@ kinds:
 3. **Do:** Name a changed file with U+202E and an escape character in its name.  
    **Expect:** The summary shows `\u{202E}` and `\u{001B}`; no such character reaches the terminal.
 4. **Do:** Run `changed-under-lock` and `grant-under-lock`: the primary runs at the discovery before the lock and has exited at the one under it.  
-   **Expect:** `not_authorized`, record `refused`, no `pause`, no delegated call, no hook marker; the message names the container, its two states and the command to go on; with `--yes` and the digest the CLI `up` runs.
-5. **Do:** Run `changed-loose-member`: only an unrecorded proven sidecar exists.  
+   **Expect:** `not_authorized`, record `refused`, no `pause`, no delegated call, no hook marker; the message names the container, its two states and the command to go on. With `--yes` and the digest the first run ends in the same way, because the written summary shows the container as running, and the next run succeeds.
+5. **Do:** Run `confirmed-other-summary`: `--yes` with the digest, a definition with a hook, and the primary exits between the written summary and the discovery under the lock.  
+   **Expect:** `not_authorized`, record `refused`, no hook marker; the summary on standard error held the hook command; the twin, without the change, runs.
+6. **Do:** Run `changed-loose-member`: only an unrecorded proven sidecar exists.  
    **Expect:** `not_authorized` with `--no-input`; without the sidecar `up` runs.
 
 **Evidence:** Booleans per case; counts of prompts.
 
 ### J-LC-50: Variables, build options and `runArgs`
 
-**Kind:** offline. **Verifies:** LC-073, LC-334, LC-335, LC-369, LC-332, LC-379, LC-380, LC-387.
+**Kind:** offline. **Verifies:** LC-073, LC-334, LC-335, LC-369, LC-332, LC-379, LC-380, LC-387, LC-389.
 
 1. **Do:** Run `variable-compose-file`, `variable-build-context`, `variable-dockerfile`, `variable-compose-source`, `variable-compose-escape`, `variable-compose-build-context`, `variable-compose-cache-from`, `variable-compose-build-short`, `variable-compose-build-privileged`, `variable-before-privileged`, `compose-network-variable`.  
    **Expect:** `unsupported_definition` naming file and key, no value, no child, and no file named by the value is read; the twins (`$$`, literal values) run.
@@ -1059,6 +1065,8 @@ kinds:
    **Expect:** `unsupported_definition` naming file, service and key, no child; the twins run.
 7. **Do:** Run `runservices-option`, `runservices-undeclared` and `image-option`.  
    **Expect:** `unsupported_definition`, no child; the twins run and the pinned CLI is given no value that starts with `-`.
+8. **Do:** Run the cases `written-*` and `compose-device-unresolved`.  
+   **Expect:** `unsupported_definition` naming the member, never its value, and no child; no confirmation changes it; the twins run. `fixtures/cli-generated/compose-override.json` shows what the pinned CLI writes for three of them.
 
 **Evidence:** Booleans per case. The classification itself is verified by the journeys of credential-transfer@v3.
 

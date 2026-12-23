@@ -237,7 +237,10 @@
     "fixtures/cli-answers/native-existing.json",
     "fixtures/cli-answers/native.json",
     "fixtures/results/r50-up-start-stopped.json",
-    "fixtures/scenarios/s31-up-start-stopped.json"
+    "fixtures/scenarios/s31-up-start-stopped.json",
+    "fixtures/cli-answers/legacy-members.json",
+    "fixtures/cli-answers/proto-key.json",
+    "fixtures/cli-generated/compose-override.json"
   ],
   "valid": {
     "results": [
@@ -693,6 +696,8 @@
     "fixtures/cli-answers/build.json",
     "fixtures/cli-answers/legacy-build.json",
     "fixtures/cli-answers/comment-carriage-return.json",
-    "fixtures/cli-answers/native-existing.json"
+    "fixtures/cli-answers/native-existing.json",
+    "fixtures/cli-answers/legacy-members.json",
+    "fixtures/cli-answers/proto-key.json"
   ]
 }

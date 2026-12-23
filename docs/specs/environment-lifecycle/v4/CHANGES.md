@@ -9,9 +9,12 @@ Version 4 is a small correcting version for roadmap phase V1-21. It is a complet
 | Relative Compose paths, `driver_opts.device` included, resolve against the folder of the first Compose file; only extended content uses its own folder. Version 3 named the folder of the declaring file, which Compose does not use | new LC-379; LC-332 | TR-015, TR-017 |
 | Short volume syntax that Compose reads differently from the plain split is `unsupported_definition`, a `:` inside `$${...}` included | new LC-380 | TR-017, TR-020 |
 | A carriage return without a line feed in a line comment is refused | new LC-381 | TR-010, TR-020 |
-| `configuration` of `read-configuration` must equal the document that the pinned CLI read, in sixteen members, before every delegated `up` | new LC-382 | TR-013, TR-030 |
-| `read-configuration` also runs before an `up` of an existing container, without merged configuration and override | LC-010, LC-330, LC-361, LC-362 | TR-013, TR-030 |
-| The need for a confirmation or for `allowHostHooks` is decided again under the lock; the refusal names what changed and the command to go on | new LC-383; LC-103 | TR-004, TR-019, TR-030 |
+| Before every delegated `up` the whole `configuration` of a `read-configuration` without override, and the workspace folder and mount, must equal what aibox reads from the files | new LC-382; LC-010, LC-330, LC-361, LC-362 | TR-013, TR-017, TR-030 |
+| The object keys `__proto__`, `constructor` and `prototype` are refused | new LC-388 | TR-010, TR-020 |
+| Values that the pinned CLI writes into generated Compose files and arguments have a closed permitted form | new LC-389 | TR-012, TR-013, TR-017 |
+| A `device` that Compose does not resolve is refused where it is relative | LC-379 | TR-015 |
+| Short Feature names that the pinned CLI maps to a registry name are read with the same mapping in the lockfile rules | LC-362, LC-385 | TR-013 |
+| The need for a confirmation or for `allowHostHooks` is decided again under the lock; a confirmation counts only for the summary that was written; the refusal names what changed and the command to go on | new LC-383; LC-103 | TR-004, TR-019, TR-030 |
 | The hook command is shown complete, at most 16 KiB; values from outside are escaped | new LC-384 | TR-030, TR-052 |
 | `resolved` of a lockfile entry, and each registry Feature in `featureSets` | new LC-385 | TR-013 |
 | `frozenLockfile` false over MCP is `not_authorized` | new LC-386 | TR-004, TR-013 |
@@ -24,7 +27,7 @@ Version 4 is a small correcting version for roadmap phase V1-21. It is a complet
 
 ## Requirements
 
-New: LC-379, LC-380, LC-381, LC-382, LC-383, LC-384, LC-385, LC-386, LC-387. Changed: LC-010, LC-103, LC-330, LC-332, LC-361, LC-362, LC-364, LC-368, LC-370, LC-375, LC-376. Retired: none.
+New: LC-379, LC-380, LC-381, LC-382, LC-383, LC-384, LC-385, LC-386, LC-387, LC-388, LC-389. Changed: LC-010, LC-103, LC-330, LC-332, LC-361, LC-362, LC-364, LC-368, LC-370, LC-375, LC-376. Retired: none.
 
 ## Parity with operator-interface@v6
 
@@ -35,6 +38,8 @@ No new version of `operator-interface` is needed. LC-386 is a case of `parity.ad
 No journey is new. Steps are added to J-LC-44, J-LC-45, J-LC-47, J-LC-48, J-LC-49, J-LC-50 and J-LC-54.
 
 ## Files
+
+At the freeze, outside this directory: `scripts/verify-v1-21.sh` checks the freeze list and tag of v3 only and has to include v4.
 
 Outside this directory: `scripts/spec` (`spec_paths.py`, `paths.mjs`, `validate-contracts.py`, `check-lifecycle-docs.mjs`, `operator_interface_checks.py`) and `roadmap.yaml` (specifications of V1-21).
 
@@ -52,14 +57,26 @@ Changed:
 | `fixtures/cli-answers/compose.json` | new: recorded input and answer |
 | `fixtures/cli-answers/feature.json` | new: recorded input and answer |
 | `fixtures/cli-answers/legacy-build.json` | new: recorded input and answer |
+| `fixtures/cli-answers/legacy-members.json` | new: recorded input and answer |
+| `fixtures/cli-answers/proto-key.json` | new: recorded input and answer |
+| `fixtures/cli-generated/compose-override.json` | new: Compose override files that `up` of the pinned CLI generated |
 | `fixtures/cli-answers/native-existing.json` | new: recorded input and answer |
 | `fixtures/cli-answers/native.json` | new: recorded input and answer |
+| `fixtures/scenarios/s03-up-create.json` | the call of `readConfigurationOfExisting` before the full one |
+| `fixtures/scenarios/s09-up-exit0-no-container.json` | the call of `readConfigurationOfExisting` before the full one |
+| `fixtures/scenarios/s10-rebuild-preflight-failure.json` | the call of `readConfigurationOfExisting` before the full one |
+| `fixtures/scenarios/s11-cancel-during-up.json` | the call of `readConfigurationOfExisting` before the full one |
+| `fixtures/scenarios/s13-cancel-before-effect.json` | the call of `readConfigurationOfExisting` before the full one |
+| `fixtures/scenarios/s14-timeout-before-effect.json` | the call of `readConfigurationOfExisting` before the full one |
+| `fixtures/scenarios/s24-up-metadata-refused.json` | the call of `readConfigurationOfExisting` before the full one |
+| `fixtures/scenarios/s25-up-forbidden-runtime.json` | the call of `readConfigurationOfExisting` before the full one |
+| `fixtures/scenarios/s30-rebuild-paused.json` | the call of `readConfigurationOfExisting` before the full one |
 | `fixtures/scenarios/s31-up-start-stopped.json` | new: the start of a stopped container |
 | `fixtures/results/r50-up-start-stopped.json` | new: its result |
 | `journeys.md` | steps listed above |
 | `interfaces.json` | `relativeBind`, `shortVolume`, `buildSources`, `textParsing`, `argumentValues`, `metadata`, `readConfigurationOutput`, `approval`, `hostHook`, `textRules`, `failures`, `sequences`, `record`, `mcp`, `messageValues`, `delegation` (the vector `readConfigurationOfExisting`), `compose`, fakes |
 | `overview.md` | version 4 |
-| `schemas/attack-cases.schema.json` | `$id`, title; members `configuration` and `toolArguments` |
+| `schemas/attack-cases.schema.json` | `$id`, title; members `configuration`, `workspace` and `toolArguments` |
 | `schemas/engine-states.schema.json` | `$id`, title; member names, `rootBind`, volumes, `composeProject`; faults and changes of `up`, `inspect` and `build` |
 | `schemas/fake-scenario.schema.json` | `$id`; `readConfiguration.configuration` |
 | `schemas/host-evidence.schema.json` | `$id`, title, version constant |
