@@ -165,6 +165,10 @@ impl Scanner {
                 }
                 run += 1;
                 if run == 3 {
+                    // Up to two more quotes belong to the string.
+                    while self.peek() == Some(quote) {
+                        self.bump();
+                    }
                     break;
                 }
                 continue;
@@ -1208,7 +1212,7 @@ fn keep(old: &str, new: String, generated: &Generated) -> String {
 /// write the new settings as they are, with the comments at the end.
 fn checked(woven: String, new: String, kept: &[Kept]) -> String {
     let settings = |text: &str| toml::from_str::<toml::Table>(text).ok();
-    if settings(&woven) == settings(&new) {
+    if settings(&woven).is_some_and(|woven| Some(woven) == settings(&new)) {
         return woven;
     }
     crate::output::warn("Could not keep comments in place in aibox.toml; moved them to the end");
@@ -1706,6 +1710,17 @@ theme = \"nord\"
     }
 
     #[test]
+    fn a_multi_line_string_can_end_in_up_to_five_quotes() {
+        for quotes in ["\"\"\"", "\"\"\"\"", "\"\"\"\"\""] {
+            let text = format!("a = \"\"\"say hi{quotes} # MARK\nb = 1\n");
+            toml::from_str::<toml::Table>(&text).unwrap();
+            let scan = Scan::new(&text);
+            assert_eq!(scan.comments.len(), 1, "{text}");
+            assert_eq!(scan.items.len(), 2, "{text}");
+        }
+    }
+
+    #[test]
     fn a_placement_that_would_change_a_setting_is_not_written() {
         let kept = kept_comments(&Scan::new("# MARK\n"), &[true]);
         let new = "a = 1\n".to_string();
@@ -1716,6 +1731,11 @@ theme = \"nord\"
         assert_eq!(
             checked("a = 1 # MARK\n".to_string(), new, &kept),
             "a = 1 # MARK\n"
+        );
+        // Two texts that do not parse are not taken as equal.
+        assert_eq!(
+            checked("a = \n".to_string(), "b = \n".to_string(), &kept),
+            "b = \n\n# MARK\n"
         );
     }
 
