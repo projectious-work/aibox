@@ -6,6 +6,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"slices"
 	"strings"
 	"sync"
 	"testing"
@@ -184,16 +185,20 @@ func TestClosedStderrKeepsTheResult(t *testing.T) {
 }
 
 func TestStaticBinaryWithoutUserDatabase(t *testing.T) {
-	// CFG-024: HOME only. The binary needs no cgo and no os/user.
-	list := exec.Command("go", "list", "-deps", ".")
-	list.Env = append(os.Environ(), "CGO_ENABLED=0")
-	output, err := list.Output()
-	if err != nil {
-		t.Fatal(err)
-	}
-	for _, dependency := range strings.Split(string(output), "\n") {
-		if dependency == "os/user" || dependency == "runtime/cgo" {
-			t.Fatalf("the binary depends on %s", dependency)
+	// CFG-024: HOME only. No binary needs cgo, and the Linux one no os/user.
+	// The macOS one asks os/user for the login name, which /etc/passwd does
+	// not hold there.
+	for goos, banned := range map[string][]string{"linux": {"os/user", "runtime/cgo"}, "darwin": {"runtime/cgo"}} {
+		list := exec.Command("go", "list", "-deps", ".")
+		list.Env = append(os.Environ(), "CGO_ENABLED=0", "GOOS="+goos)
+		output, err := list.Output()
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, dependency := range strings.Split(string(output), "\n") {
+			if slices.Contains(banned, dependency) {
+				t.Fatalf("the %s binary depends on %s", goos, dependency)
+			}
 		}
 	}
 }

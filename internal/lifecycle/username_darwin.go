@@ -13,5 +13,11 @@ import (
 // without cgo. The name comes from the effective user ID and never from the
 // environment.
 func EffectiveUserName() string {
-	return userNameByID(os.Geteuid(), user.LookupId)
+	return userNameByID(os.Geteuid(), func(id string) (string, error) {
+		account, err := user.LookupId(id)
+		if err != nil {
+			return "", err
+		}
+		return account.Username, nil
+	})
 }
