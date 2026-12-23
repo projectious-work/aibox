@@ -478,7 +478,7 @@ tmux kill-session -t "{session}" >/dev/null 2>&1 || true
 (
   # A loaded machine needs more than five seconds for the generated layout; giving up leaves the recording
   # attached until its own limit and the test without its files.
-  for _ in $(seq 1 250); do
+  for _ in $(seq 1 1500); do
     tmux has-session -t "{session}" >/dev/null 2>&1 && break
     sleep 0.1
   done
@@ -818,7 +818,7 @@ fn visual_yazi_previews_git_symbols_and_optional_plugins_render() {
             r#"  tmux new-window -t "{session}" -n "preview-{label}" -c "{workspace}" "exec yazi {workspace}/{entry}"
   # The layout script runs at the same time and selects its own window when it is ready. Only the selected
   # window has the size of the client; in the 80 columns of the others Yazi shortens the names the test looks for.
-  for _ in $(seq 1 30); do
+  for _ in $(seq 1 180); do
     tmux select-window -t "{session}:preview-{label}" >/dev/null 2>&1 || true
     preview_pane="$(tmux list-panes -t "{session}:preview-{label}" -F '#{{window_index}}.#{{pane_index}}' | head -1 || true)"
     [ -n "$preview_pane" ] && tmux capture-pane -p -t "{session}:$preview_pane" > "{workspace}/yazi-preview-{label}.screen" 2>/dev/null || true

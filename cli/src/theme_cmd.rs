@@ -72,6 +72,7 @@ fn update_theme_toml(
 
 fn restart_tmux_session(config: &AiboxConfig) -> Result<()> {
     let runtime = Runtime::detect()?;
+    crate::ownership::ensure_own_containers(&runtime, config)?;
     let name = &config.container.name;
     let session_name = config.tmux_session_name();
 

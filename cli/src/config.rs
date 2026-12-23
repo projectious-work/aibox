@@ -2896,6 +2896,230 @@ impl Default for TmuxStatusModelProviderStatusSection {
     }
 }
 
+/// Parse the text of an aibox.toml.
+///
+/// The model-provider table that aibox writes, `model-providers`, was not read
+/// before: a value in it that aibox cannot use must not stop the file from
+/// loading, so it is dropped with a warning. A file can also hold the table a
+/// second time, as `model_providers`, added by hand because the first had no
+/// effect. The two become one, in which the hand-added values win.
+fn parse_config_toml(content: &str) -> std::result::Result<AiboxConfig, toml::de::Error> {
+    let Ok(mut document) = toml::from_str::<toml::Table>(content) else {
+        return toml::from_str(content);
+    };
+    let ignored = drop_unusable_model_provider_settings(&mut document);
+    let merged = merge_model_provider_tables(&mut document);
+    if ignored.is_empty() && !merged {
+        // Read the text itself, so that errors name their line.
+        return toml::from_str(content);
+    }
+    static IGNORED: std::sync::Once = std::sync::Once::new();
+    static MERGED: std::sync::Once = std::sync::Once::new();
+    if !ignored.is_empty() {
+        IGNORED.call_once(|| {
+            crate::output::warn(&format!(
+                "aibox.toml: ignoring what aibox cannot use in \
+                 [customization.tmux.status.model-providers]: {}",
+                ignored.join(", ")
+            ));
+        });
+    }
+    if merged {
+        MERGED.call_once(|| {
+            crate::output::warn(
+                "aibox.toml has both [customization.tmux.status.model-providers] and \
+                 ...model_providers; they are read as one, and model_providers wins",
+            );
+        });
+    }
+    AiboxConfig::deserialize(toml::Value::Table(document))
+}
+
+/// `[<root>.tmux.status]` of the document, if it has a `model-providers`.
+fn status_with_model_providers(document: &mut toml::Table) -> Option<&mut toml::Table> {
+    let root = ["customization", "appearance"].into_iter().find(|root| {
+        document
+            .get(*root)
+            .and_then(|v| v.get("tmux")?.get("status")?.get("model-providers"))
+            .is_some()
+    })?;
+    document
+        .get_mut(root)?
+        .get_mut("tmux")?
+        .get_mut("status")?
+        .as_table_mut()
+}
+
+/// Put the two model-provider tables into one, if the document has both.
+fn merge_model_provider_tables(document: &mut toml::Table) -> bool {
+    let Some(status) = status_with_model_providers(document) else {
+        return false;
+    };
+    if !status
+        .get("model_providers")
+        .is_some_and(toml::Value::is_table)
+    {
+        return false;
+    }
+    let Some(toml::Value::Table(by_hand)) = status.remove("model_providers") else {
+        return false;
+    };
+    if let Some(written) = status
+        .get_mut("model-providers")
+        .and_then(toml::Value::as_table_mut)
+    {
+        written.extend(by_hand);
+    }
+    true
+}
+
+/// Remove from `model-providers` what would not load, and unknown names.
+/// Returns what was removed, by name.
+fn drop_unusable_model_provider_settings(document: &mut toml::Table) -> Vec<String> {
+    let mut ignored = Vec::new();
+    let Some(status) = status_with_model_providers(document) else {
+        return ignored;
+    };
+    let Some(table) = status
+        .get_mut("model-providers")
+        .and_then(toml::Value::as_table_mut)
+    else {
+        status.remove("model-providers");
+        return vec!["model-providers".to_string()];
+    };
+
+    table.retain(|key, value| {
+        let usable = key == "providers"
+            || MODEL_PROVIDER_SECTION_KEYS.contains(&key)
+                && loads_as::<TmuxStatusModelProviderStatusSection>(&[(key, value)]);
+        if !usable {
+            ignored.push(key.to_string());
+        }
+        usable
+    });
+
+    let Some(providers) = table.get_mut("providers") else {
+        return ignored;
+    };
+    let Some(entries) = providers.as_array_mut() else {
+        table.remove("providers");
+        ignored.push("providers".to_string());
+        return ignored;
+    };
+    let before = ignored.len();
+    let mut seen = std::collections::BTreeSet::new();
+    let mut number = 0;
+    entries.retain_mut(|entry| {
+        number += 1;
+        let at = format!("providers[{number}]");
+        let Some(entry) = entry.as_table_mut() else {
+            ignored.push(at);
+            return false;
+        };
+        let text = |v: &str| toml::Value::String(v.to_string());
+        entry.retain(|key, value| {
+            // The two required settings decide about the entry, not the field.
+            let usable = key == "provider"
+                || key == "label"
+                || MODEL_PROVIDER_ENTRY_KEYS.contains(&key)
+                    && loads_as::<TmuxStatusModelProviderStatusProvider>(&[
+                        ("provider", &text("openai")),
+                        ("label", &text("x")),
+                        (key, value),
+                    ]);
+            if !usable {
+                ignored.push(format!("{at}.{key}"));
+            }
+            usable
+        });
+        if let Some(checks) = entry.get_mut("checks").and_then(toml::Value::as_array_mut) {
+            checks.retain(|check| {
+                let known = check
+                    .as_str()
+                    .is_some_and(|c| MODEL_PROVIDER_CHECKS.contains(&c));
+                if !known {
+                    ignored.push(format!("{at}.checks value {check}"));
+                }
+                known
+            });
+        }
+        let id = entry.get("provider").and_then(toml::Value::as_str);
+        let label = entry.get("label").and_then(toml::Value::as_str);
+        let usable = id.is_some_and(|id| MODEL_PROVIDERS.contains(&id))
+            && label.is_some_and(|label| !label.trim().is_empty())
+            && id.is_some_and(|id| seen.insert(id.to_string()));
+        if !usable {
+            ignored.push(match id {
+                Some(id) => format!("{at} (provider \"{id}\")"),
+                None => at,
+            });
+        }
+        usable
+    });
+    // With nothing left, the default list applies, as when nothing was read.
+    if entries.is_empty() && ignored.len() > before {
+        table.remove("providers");
+    }
+    ignored
+}
+
+/// Whether a table of these settings can be read as `T`.
+fn loads_as<'a, T: serde::de::DeserializeOwned>(settings: &[(&'a str, &'a toml::Value)]) -> bool {
+    let table: toml::Table = settings
+        .iter()
+        .map(|(key, value)| (key.to_string(), (*value).clone()))
+        .collect();
+    T::deserialize(toml::Value::Table(table)).is_ok()
+}
+
+const MODEL_PROVIDER_SECTION_KEYS: &[&str] = &[
+    "enabled",
+    "cache-ttl-seconds",
+    "timeout-seconds",
+    "show-ok",
+    "show-glyph-when-ok",
+    "admin-usage-enabled",
+    "providers",
+];
+
+const MODEL_PROVIDER_ENTRY_KEYS: &[&str] = &[
+    "provider",
+    "label",
+    "checks",
+    "status-url",
+    "overall-components",
+    "model-components",
+    "harness-components",
+    "show-agent-count",
+    "agent-binaries",
+    "show-quota",
+    "quota-window",
+    "quota-api-key-env",
+    "show-admin-usage",
+    "admin-api-key-env",
+];
+
+const MODEL_PROVIDERS: &[&str] = &[
+    "openai",
+    "anthropic",
+    "google",
+    "mistral",
+    "deepseek",
+    "cohere",
+    "xai",
+    "alibaba",
+    "aws",
+    "meta",
+    "microsoft",
+    "minimax",
+    "moonshot",
+    "nvidia",
+    "xiaomi",
+    "zai",
+];
+
+const MODEL_PROVIDER_CHECKS: &[&str] = &["overall", "models", "harness"];
+
 /// [customization.tmux.status] section.
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 pub struct TmuxStatusSection {
@@ -2913,7 +3137,9 @@ pub struct TmuxStatusSection {
     pub refresh: TmuxStatusRefreshSection,
     #[serde(default)]
     pub forge: TmuxStatusForgeSection,
-    #[serde(default)]
+    /// aibox writes this table as `model-providers`; `model_providers` is the
+    /// older spelling. A file with both is merged by [`parse_config_toml`].
+    #[serde(default, alias = "model-providers")]
     pub model_providers: TmuxStatusModelProviderStatusSection,
 }
 
@@ -4238,7 +4464,7 @@ impl AiboxConfig {
     pub fn load(path: &Path) -> Result<Self> {
         let content = std::fs::read_to_string(path)
             .with_context(|| format!("Failed to read config file: {}", path.display()))?;
-        let mut config: AiboxConfig = toml::from_str(&content)
+        let mut config = parse_config_toml(&content)
             .with_context(|| format!("Failed to parse config file: {}", path.display()))?;
         config.migrate_legacy_sections();
         config.resolve_ai_provider_addons();
@@ -4309,6 +4535,11 @@ impl AiboxConfig {
         }
 
         if self.context != ContextSection::default() {
+            // aibox writes `schema_version` to `[processkit.context]` and the
+            // rest to `[context]`.
+            if self.context.schema_version == default_schema_version() {
+                self.context.schema_version = self.processkit.context.schema_version.clone();
+            }
             self.processkit.context = self.context.clone();
         } else {
             self.context = self.processkit.context.clone();
@@ -4465,8 +4696,7 @@ impl AiboxConfig {
     /// Parse config from a TOML string. Useful for testing and programmatic use.
     #[allow(dead_code)]
     pub fn from_str(toml_str: &str) -> Result<Self> {
-        let mut config: AiboxConfig =
-            toml::from_str(toml_str).context("Failed to parse TOML config")?;
+        let mut config = parse_config_toml(toml_str).context("Failed to parse TOML config")?;
         config.migrate_legacy_sections();
         config.resolve_ai_provider_addons();
         config.resolve_addon_groups();
@@ -4665,6 +4895,7 @@ impl AiboxConfig {
                     "copilot",
                     "opencode",
                     "hermes",
+                    "tau",
                     "mistral",
                 ],
                 &mut mismatches,
@@ -5219,28 +5450,8 @@ impl AiboxConfig {
     }
 
     fn validate_tmux_model_provider_status(&self) -> Result<()> {
-        const PROVIDERS: &[&str] = &[
-            "openai",
-            "anthropic",
-            "google",
-            "mistral",
-            "deepseek",
-            "cohere",
-            "xai",
-            "alibaba",
-            "aws",
-            "meta",
-            "microsoft",
-            "minimax",
-            "moonshot",
-            "nvidia",
-            "xiaomi",
-            "zai",
-        ];
-        const CHECKS: &[&str] = &["overall", "models", "harness"];
-
-        let providers: BTreeSet<&str> = PROVIDERS.iter().copied().collect();
-        let checks: BTreeSet<&str> = CHECKS.iter().copied().collect();
+        let providers: BTreeSet<&str> = MODEL_PROVIDERS.iter().copied().collect();
+        let checks: BTreeSet<&str> = MODEL_PROVIDER_CHECKS.iter().copied().collect();
         let mut seen = BTreeSet::new();
         for provider in &self.customization.tmux.status.model_providers.providers {
             if !providers.contains(provider.provider.as_str()) {
@@ -5837,10 +6048,30 @@ fn check_customization_table(
                 "status",
                 "title",
                 "notifications",
+                "layout_switch",
+                "theme_switch",
             ],
             mismatches,
         );
         if let Some(tmux) = table_child(customization, "tmux") {
+            check_child_table(
+                tmux,
+                "layout_switch",
+                &["enabled", "prefix-key", "style", "confirm"],
+                mismatches,
+            );
+            check_child_table(
+                tmux,
+                "theme_switch",
+                &[
+                    "enabled",
+                    "prefix-key",
+                    "themes",
+                    "include-mode-toggle",
+                    "confirm-restart-tuis",
+                ],
+                mismatches,
+            );
             check_child_table(
                 tmux,
                 "title",
@@ -5883,6 +6114,7 @@ fn check_customization_table(
                     "refresh",
                     "forge",
                     "model-providers",
+                    "model_providers",
                 ],
                 mismatches,
             );
@@ -5930,41 +6162,26 @@ fn check_customization_table(
                     mismatches,
                 );
                 check_child_table(status, "forge", &["github-hosts"], mismatches);
-                check_child_table(
-                    status,
-                    "model-providers",
-                    &[
-                        "enabled",
-                        "cache-ttl-seconds",
-                        "timeout-seconds",
-                        "show-ok",
-                        "providers",
-                    ],
-                    mismatches,
-                );
-                if let Some(model_providers) = table_child(status, "model-providers")
-                    && let Some(entries) = model_providers
-                        .get("providers")
-                        .and_then(toml::Value::as_array)
+                // `model-providers` reports on load and never blocks a rewrite.
                 {
-                    for (index, entry) in entries.iter().enumerate() {
-                        if let Some(table) = entry.as_table() {
-                            check_unknown_keys(
-                                &format!(
-                                    "[[customization.tmux.status.model-providers.providers]][{index}]"
-                                ),
-                                table,
-                                &[
-                                    "provider",
-                                    "label",
-                                    "checks",
-                                    "status-url",
-                                    "overall-components",
-                                    "model-components",
-                                    "harness-components",
-                                ],
-                                mismatches,
-                            );
+                    let name = "model_providers";
+                    check_child_table(status, name, MODEL_PROVIDER_SECTION_KEYS, mismatches);
+                    if let Some(model_providers) = table_child(status, name)
+                        && let Some(entries) = model_providers
+                            .get("providers")
+                            .and_then(toml::Value::as_array)
+                    {
+                        for (index, entry) in entries.iter().enumerate() {
+                            if let Some(table) = entry.as_table() {
+                                check_unknown_keys(
+                                    &format!(
+                                        "[[customization.tmux.status.{name}.providers]][{index}]"
+                                    ),
+                                    table,
+                                    MODEL_PROVIDER_ENTRY_KEYS,
+                                    mismatches,
+                                );
+                            }
                         }
                     }
                 }
@@ -5986,6 +6203,7 @@ fn check_customization_table(
                         "datetime",
                         "git",
                         "github",
+                        "forge",
                         "kubernetes",
                         "terraform",
                         "cloud",

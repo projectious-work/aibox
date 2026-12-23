@@ -9,6 +9,9 @@ use crate::config::{
 use crate::context;
 use crate::generate;
 use crate::output;
+use crate::ownership::{
+    ensure_own_containers, ensure_startable, stop_own_containers, survey_again,
+};
 use crate::runtime::{ContainerState, Runtime};
 use crate::seed;
 
@@ -503,9 +506,10 @@ fn persist_skill_includes(config_path: &Option<String>, skills: &[String]) -> Re
     let mut doc: toml_edit::DocumentMut = content
         .parse()
         .with_context(|| format!("Failed to parse {}", toml_path.display()))?;
+    let key = crate::kit::skills_list_key(&doc, "include");
     let mut enabled: Vec<String> = doc
         .get("skills")
-        .and_then(|skills| skills.get("enabled"))
+        .and_then(|skills| skills.get(key))
         .and_then(toml_edit::Item::as_array)
         .map(|array| {
             array
@@ -520,21 +524,21 @@ fn persist_skill_includes(config_path: &Option<String>, skills: &[String]) -> Re
         }
     }
     enabled.sort();
-    let mut array = toml_edit::Array::default();
-    for skill in enabled {
-        array.push(skill);
+    let enabled: Vec<&str> = enabled.iter().map(String::as_str).collect();
+    crate::kit::set_skills_array(&mut doc, "include", &enabled);
+    let rendered = crate::toml_comments::keep_user_comments(&content, doc.to_string());
+    crate::kit::write_edited_config(&toml_path, &content, &rendered)?;
+    render_after_edit(&toml_path)
+}
+
+/// Render a generated `aibox.toml` again after an edit in place, as the next
+/// `apply` would, so that this one already leaves the final file.
+fn render_after_edit(toml_path: &Path) -> Result<()> {
+    if toml_path.file_name() != Some(std::ffi::OsStr::new("aibox.toml")) {
+        return Ok(());
     }
-    if doc
-        .get("skills")
-        .and_then(toml_edit::Item::as_table)
-        .is_none()
-    {
-        doc["skills"] = toml_edit::table();
-    }
-    doc["skills"]["enabled"] = toml_edit::Item::Value(toml_edit::Value::Array(array));
-    std::fs::write(&toml_path, doc.to_string())
-        .with_context(|| format!("Failed to write {}", toml_path.display()))?;
-    Ok(())
+    let root = toml_path.parent().unwrap_or_else(|| Path::new(""));
+    crate::migration::refresh_generated_aibox_toml_comments(root)
 }
 
 fn reconcile_tooling_skill_recommendations(
@@ -624,8 +628,10 @@ fn persist_missing_required_addons(
         return Ok(Vec::new());
     }
 
-    std::fs::write(&toml_path, doc.to_string())
+    let rendered = crate::toml_comments::keep_user_comments(&content, doc.to_string());
+    std::fs::write(&toml_path, rendered)
         .with_context(|| format!("Failed to write {}", toml_path.display()))?;
+    render_after_edit(&toml_path)?;
     Ok(persisted)
 }
 
@@ -839,6 +845,7 @@ pub fn cmd_start(
 ) -> Result<()> {
     let mut config = AiboxConfig::from_cli_option(config_path)?;
     let runtime = Runtime::detect()?;
+    let survey = ensure_startable(&runtime, &config)?;
 
     let added_required_addons = complete_missing_required_addons(&mut config);
     if !added_required_addons.is_empty() {
@@ -995,16 +1002,28 @@ pub fn cmd_start(
         }
     }
 
+    // Compose would recreate another project's container under a sidecar name.
     let diagnostics_service = format!("{name}-diagnostics");
-    if let Err(error) =
-        runtime.compose_up_no_deps(crate::config::COMPOSE_FILE, &diagnostics_service)
+    let preview_service = crate::latex::preview_service_name(&config);
+    for service in [&diagnostics_service, &preview_service] {
+        if survey.taken.contains(service) {
+            output::warn(&format!(
+                "Not starting '{service}': a container of another project has this name."
+            ));
+        }
+    }
+    if !survey.taken.contains(&diagnostics_service)
+        && let Err(error) =
+            runtime.compose_up_no_deps(crate::config::COMPOSE_FILE, &diagnostics_service)
     {
         output::warn(&format!(
             "Diagnostics sidecar could not be started: {error}. Continuing with main container attach."
         ));
     }
 
-    if let Err(error) = crate::latex::start_enabled_preview(config_path, &runtime, &config) {
+    if !survey.taken.contains(&preview_service)
+        && let Err(error) = crate::latex::start_enabled_preview(config_path, &runtime, &config)
+    {
         output::warn(&format!(
             "LaTeX preview sidecar could not be started: {error}. Continuing with container attach."
         ));
@@ -1085,6 +1104,7 @@ fn runtime_home_read_only_mounts(runtime: &Runtime, config: &AiboxConfig) -> Res
 pub fn cmd_emergency(config_path: &Option<String>, harness: AiHarness) -> Result<()> {
     let config = AiboxConfig::from_cli_option(config_path)?;
     let runtime = Runtime::detect()?;
+    ensure_startable(&runtime, &config)?;
     let name = &config.container.name;
 
     match runtime.container_status(name)? {
@@ -1193,28 +1213,35 @@ fn shell_single_quote(value: &str) -> String {
     format!("'{}'", value.replace('\'', "'\"'\"'"))
 }
 
+/// Fail if the configured container names are in use by another project.
+/// Without a container engine there is nothing to check.
+pub fn check_container_ownership(config_path: &Option<String>) -> Result<()> {
+    let config = AiboxConfig::from_cli_option(config_path)?;
+    if let Ok(runtime) = Runtime::detect() {
+        ensure_startable(&runtime, &config)?;
+    }
+    Ok(())
+}
+
 pub fn cmd_stop(config_path: &Option<String>) -> Result<()> {
     let config = AiboxConfig::from_cli_option(config_path)?;
     let runtime = Runtime::detect()?;
+    let survey = ensure_own_containers(&runtime, &config)?;
     let name = &config.container.name;
 
     let state = runtime.container_status(name)?;
-    let preview_state = runtime
-        .container_status(&crate::latex::preview_service_name(&config))
-        .unwrap_or(ContainerState::Missing);
-    if state == ContainerState::Running || preview_state == ContainerState::Running {
+    let mut running = false;
+    for container in &survey.own {
+        running |= runtime.container_status(&container.id)? == ContainerState::Running;
+    }
+    if running {
         output::info("Stopping workspace services...");
-        runtime.compose_stop_all(crate::config::COMPOSE_FILE)?;
-        if runtime.container_status(name)? == ContainerState::Running {
-            output::info("Stopping stale same-name container outside current compose project...");
-            runtime.stop_container_by_name(name)?;
-        }
+        stop_own_containers(&runtime, &survey)?;
         output::ok("Workspace services stopped");
     } else {
         match state {
-            ContainerState::Running => unreachable!(),
-            ContainerState::Stopped => output::info("Container is already stopped"),
             ContainerState::Missing => output::warn("No container found"),
+            _ => output::info("Container is already stopped"),
         }
     }
 
@@ -1222,56 +1249,27 @@ pub fn cmd_stop(config_path: &Option<String>) -> Result<()> {
 }
 
 pub fn cmd_remove(config_path: &Option<String>) -> Result<()> {
-    use std::collections::BTreeSet;
-
     let config = AiboxConfig::from_cli_option(config_path)?;
     let runtime = Runtime::detect()?;
     let name = &config.container.name;
 
-    let expected_project = crate::generate::sanitize_compose_project_name(name);
-    let mut compose_projects = BTreeSet::new();
-    compose_projects.insert(expected_project);
-
-    let state = runtime.container_status(name)?;
-    if state != ContainerState::Missing
-        && let Ok(Some(actual_project)) = runtime.get_container_compose_project(name)
-    {
-        compose_projects.insert(actual_project);
-    }
-
-    let mut initial_project_containers = BTreeSet::new();
-    for project in &compose_projects {
-        for container in runtime.list_containers_by_compose_project(project)? {
-            initial_project_containers.insert(container);
-        }
-    }
-
-    if state == ContainerState::Missing && initial_project_containers.is_empty() {
+    let survey = ensure_own_containers(&runtime, &config)?;
+    if survey.own.is_empty() {
         output::info("No runtime containers found");
         return Ok(());
     }
 
     output::info("Stopping and removing runtime containers...");
-    runtime.compose_down(crate::config::COMPOSE_FILE)?;
-
-    let mut removed = BTreeSet::new();
-    for project in &compose_projects {
-        let containers = runtime.list_containers_by_compose_project(project)?;
-        if !containers.is_empty() {
-            output::info(&format!(
-                "Removing remaining containers in compose project '{}'...",
-                project
-            ));
-        }
-        for container in containers {
-            runtime.remove_container_by_name(&container)?;
-            removed.insert(container);
-        }
+    if !survey.shared {
+        runtime.compose_down(crate::config::COMPOSE_FILE)?;
     }
-
-    if runtime.container_status(name)? != ContainerState::Missing && !removed.contains(name) {
-        output::info("Removing stale same-name container outside current compose project...");
-        runtime.remove_container_by_name(name)?;
+    // Only what is there now and passes the check, by the id that passed it.
+    let mut own = survey_again(&runtime, &config, &survey)?.own;
+    // The main container goes last: others can require it (podman-compose).
+    own.sort_by_key(|container| container.name == *name);
+    for container in own {
+        output::info(&format!("Removing container '{}'...", container.name));
+        runtime.remove_container_by_name(&container.id)?;
     }
     output::ok(&format!("Runtime containers for '{}' removed", name));
 
@@ -1374,16 +1372,11 @@ pub(crate) fn serialize_config_with_comments(config: &AiboxConfig) -> String {
         toml_quote(&config.container.hostname)
     ));
 
-    // user — active if non-root, commented if root
-    if config.container.user != "root" {
-        out.push_str(&format!(
-            "user     = {:20} # User inside the container (controls mount paths)\n",
-            toml_quote(&config.container.user)
-        ));
-    } else {
-        out.push_str("# user     = \"root\"               # User inside the container. Options: root, aibox, or any username\n");
-        out.push_str("#                                  # Controls mount paths (e.g. /root vs /home/<user>/.vim)\n");
-    }
+    // Always written: an omitted `user` means "aibox", not "root".
+    out.push_str(&format!(
+        "user     = {:20} # User inside the container (controls mount paths)\n",
+        toml_quote(&config.container.user)
+    ));
 
     out.push('\n');
     out.push_str("[container.image]\n");
@@ -1475,11 +1468,11 @@ pub(crate) fn serialize_config_with_comments(config: &AiboxConfig) -> String {
         if let Some(value) = config.container.resource_thresholds.process_count_warn {
             out.push_str(&format!("process_count_warn = {}\n", value));
         }
-        if config.processkit_enabled()
-            && let Some(value) = config
-                .container
-                .resource_thresholds
-                .processkit_mcp_python_warn
+        if let Some(value) = config
+            .container
+            .resource_thresholds
+            .processkit_mcp_python_warn
+            && (config.processkit_enabled() || value != 50)
         {
             out.push_str(&format!("processkit_mcp_python_warn = {}\n", value));
         }
@@ -1551,6 +1544,28 @@ pub(crate) fn serialize_config_with_comments(config: &AiboxConfig) -> String {
     } else {
         out.push_str("[context]\n");
         out.push_str("mode = \"harness-only\"\n");
+        if config.context.packages != crate::config::ContextSection::default().packages {
+            out.push_str(&format!(
+                "packages = {}\n",
+                toml_string_array(&config.context.packages)
+            ));
+        }
+        // Kept for the day processkit is switched on again.
+        if config.skills != Default::default() {
+            out.push_str("\n[skills]\n");
+            if !config.skills.include.is_empty() {
+                out.push_str(&format!(
+                    "enabled = {}\n",
+                    toml_string_array(&config.skills.include)
+                ));
+            }
+            if !config.skills.exclude.is_empty() {
+                out.push_str(&format!(
+                    "exclude = {}\n",
+                    toml_string_array(&config.skills.exclude)
+                ));
+            }
+        }
     }
 
     if config.processkit_enabled() {
@@ -1565,6 +1580,12 @@ pub(crate) fn serialize_config_with_comments(config: &AiboxConfig) -> String {
         out.push_str("[skills]\n");
         let skill_catalog = skill_catalog_entries_for_comments(config);
         render_skill_array(&mut out, "enabled", &config.skills.include, &skill_catalog);
+        if !config.skills.exclude.is_empty() {
+            out.push_str(&format!(
+                "exclude = {}\n",
+                toml_string_array(&config.skills.exclude)
+            ));
+        }
     }
 
     // [addons] section
@@ -1706,7 +1727,16 @@ pub(crate) fn serialize_config_with_comments(config: &AiboxConfig) -> String {
     ));
     render_ai_mcp_section(&mut out, config, sep);
 
-    if config.processkit_enabled() {
+    // `packages` and `mode` of its context are those of [context].
+    let fresh = crate::config::ProcessKitSection::default();
+    let own_source = crate::config::ProcessKitSection {
+        context: fresh.context.clone(),
+        ..config.processkit.clone()
+    };
+    if config.processkit_enabled()
+        || own_source != fresh
+        || config.processkit.context.schema_version != fresh.context.schema_version
+    {
         // [processkit] section
         out.push('\n');
         out.push_str(sep);
@@ -1883,6 +1913,9 @@ pub(crate) fn serialize_config_with_comments(config: &AiboxConfig) -> String {
         "session_name = {}\n",
         toml_quote(&config.tmux_session_name())
     ));
+    if let Some(layout) = &config.customization.tmux.layout {
+        out.push_str(&format!("layout = {}\n", toml_quote(layout)));
+    }
     out.push('\n');
     out.push_str("# tmux terminal/tab title. The runtime attention helper updates the\n");
     out.push_str("# @aibox_attention_* tmux options used by this format.\n");
@@ -1961,6 +1994,7 @@ pub(crate) fn serialize_config_with_comments(config: &AiboxConfig) -> String {
         "include-message = {}\n",
         config.customization.tmux.notifications.include_message
     ));
+    render_tmux_switch_sections(&mut out, config);
     out.push('\n');
     out.push_str("# tmux status presentation.\n");
     out.push_str("# - extended: full aibox themed status (legacy alias: powerline)\n");
@@ -1971,6 +2005,7 @@ pub(crate) fn serialize_config_with_comments(config: &AiboxConfig) -> String {
         "mode = {}  # extended | plain | disabled (legacy: powerline -> extended)\n",
         toml_quote(&config.customization.tmux.status.mode)
     ));
+    render_tmux_status_elements(&mut out, &config.customization.tmux.status.elements);
     out.push('\n');
     out.push_str("[customization.tmux.status.layout]\n");
     out.push_str("# Row lists are ordered. Removing a name disables that status element.\n");
@@ -2072,11 +2107,14 @@ pub(crate) fn serialize_config_with_comments(config: &AiboxConfig) -> String {
         "aibox-ai = {}\n",
         toml_string_value(&labels.aibox_ai)
     ));
-    if config.processkit_enabled() {
+    let fresh = crate::config::TmuxStatusLabelsSection::default();
+    if config.processkit_enabled() || labels.aibox_mcp != fresh.aibox_mcp {
         out.push_str(&format!(
             "aibox-mcp = {}\n",
             toml_string_value(&labels.aibox_mcp)
         ));
+    }
+    if config.processkit_enabled() || labels.aibox_mig != fresh.aibox_mig {
         out.push_str(&format!(
             "aibox-mig = {}\n",
             toml_string_value(&labels.aibox_mig)
@@ -2229,6 +2267,24 @@ pub(crate) fn serialize_config_with_comments(config: &AiboxConfig) -> String {
         "show-ok = {}\n",
         config.customization.tmux.status.model_providers.show_ok
     ));
+    if config
+        .customization
+        .tmux
+        .status
+        .model_providers
+        .show_glyph_when_ok
+    {
+        out.push_str("show-glyph-when-ok = true\n");
+    }
+    if config
+        .customization
+        .tmux
+        .status
+        .model_providers
+        .admin_usage_enabled
+    {
+        out.push_str("admin-usage-enabled = true\n");
+    }
     out.push_str("# Provider entries:\n");
     out.push_str("# - provider: stable key from the model roster (openai, anthropic, google, mistral, deepseek, cohere, xai, alibaba, aws, meta, microsoft, minimax, moonshot, nvidia, xiaomi, zai)\n");
     out.push_str("# - label: short category header shown in the status segment; use text or a symbol that your font supports\n");
@@ -2270,6 +2326,20 @@ pub(crate) fn serialize_config_with_comments(config: &AiboxConfig) -> String {
                 toml_string_list(&provider.harness_components)
             ));
         }
+        render_model_provider_options(&mut out, provider);
+    }
+
+    if config.apply != crate::config::ApplySection::default() {
+        out.push('\n');
+        out.push_str("[apply]\n");
+        out.push_str(&format!(
+            "purge_disabled_harness_state = {}\n",
+            config.apply.purge_disabled_harness_state
+        ));
+        out.push_str(&format!(
+            "preserve_disabled_harness_state = {}\n",
+            config.apply.preserve_disabled_harness_state
+        ));
     }
 
     // [security] section — only emitted when non-default (avoid noise in normal projects)
@@ -2294,6 +2364,136 @@ pub(crate) fn serialize_config_with_comments(config: &AiboxConfig) -> String {
     out
 }
 
+/// Written only when changed, so that generated files stay short.
+fn render_tmux_switch_sections(out: &mut String, config: &AiboxConfig) {
+    let layout = &config.customization.tmux.layout_switch;
+    if *layout != Default::default() {
+        out.push_str("\n[customization.tmux.layout_switch]\n");
+        out.push_str(&format!("enabled = {}\n", layout.enabled));
+        out.push_str(&format!(
+            "prefix-key = {}\n",
+            toml_quote(&layout.prefix_key)
+        ));
+        out.push_str(&format!("style = {}\n", toml_quote(&layout.style)));
+        out.push_str(&format!("confirm = {}\n", layout.confirm));
+    }
+    let theme = &config.customization.tmux.theme_switch;
+    if *theme != Default::default() {
+        out.push_str("\n[customization.tmux.theme_switch]\n");
+        out.push_str(&format!("enabled = {}\n", theme.enabled));
+        out.push_str(&format!("prefix-key = {}\n", toml_quote(&theme.prefix_key)));
+        out.push_str(&format!("themes = {}\n", toml_string_array(&theme.themes)));
+        out.push_str(&format!(
+            "include-mode-toggle = {}\n",
+            theme.include_mode_toggle
+        ));
+        out.push_str(&format!(
+            "confirm-restart-tuis = {}\n",
+            theme.confirm_restart_tuis
+        ));
+    }
+}
+
+/// Only the elements that differ from their defaults.
+fn render_tmux_status_elements(
+    out: &mut String,
+    elements: &crate::config::TmuxStatusElementsSection,
+) {
+    let defaults = crate::config::TmuxStatusElementsSection::default();
+    let flags = |e: &crate::config::TmuxStatusElementsSection| {
+        [
+            ("hostname", e.hostname),
+            ("external-ip", e.external_ip),
+            ("ssh", e.ssh),
+            ("uptime", e.uptime),
+            ("weather", e.weather),
+            ("datetime", e.datetime),
+            ("forge", e.forge),
+            ("git", e.git),
+            ("github", e.github),
+            ("kubernetes", e.kubernetes),
+            ("terraform", e.terraform),
+            ("cloud", e.cloud),
+            ("cloudstatus", e.cloudstatus),
+            ("cpu", e.cpu),
+            ("loadavg", e.loadavg),
+            ("mem", e.mem),
+            ("swap", e.swap),
+            ("disk", e.disk),
+            ("gpu", e.gpu),
+            ("netspeed", e.netspeed),
+            ("ping", e.ping),
+            ("aibox", e.aibox),
+        ]
+    };
+    let metric_flags = |m: &crate::config::TmuxStatusAiboxMetricsSection| {
+        [
+            ("log", m.log),
+            ("oom", m.oom),
+            ("proc", m.proc),
+            ("ai", m.ai),
+            ("mcp", m.mcp),
+            ("mig", m.mig),
+        ]
+    };
+    let changed = |now: &[(&str, bool)], before: &[(&str, bool)]| {
+        now.iter()
+            .zip(before)
+            .filter(|(now, before)| now != before)
+            .map(|((name, value), _)| format!("{name} = {value}\n"))
+            .collect::<String>()
+    };
+    let own = changed(&flags(elements), &flags(&defaults));
+    if !own.is_empty() {
+        out.push_str("\n[customization.tmux.status.elements]\n");
+        out.push_str(&own);
+    }
+    let metrics = changed(
+        &metric_flags(&elements.aibox_metrics),
+        &metric_flags(&defaults.aibox_metrics),
+    );
+    if !metrics.is_empty() {
+        out.push_str("\n[customization.tmux.status.elements.aibox-metrics]\n");
+        out.push_str(&metrics);
+    }
+}
+
+/// The provider settings that are written only when changed.
+fn render_model_provider_options(
+    out: &mut String,
+    provider: &crate::config::TmuxStatusModelProviderStatusProvider,
+) {
+    if !provider.show_agent_count {
+        out.push_str("show-agent-count = false\n");
+    }
+    if !provider.agent_binaries.is_empty()
+        && provider.agent_binaries != crate::config::default_agent_binaries_for(&provider.provider)
+    {
+        out.push_str(&format!(
+            "agent-binaries = {}\n",
+            toml_string_array(&provider.agent_binaries)
+        ));
+    }
+    if provider.show_quota {
+        out.push_str("show-quota = true\n");
+    }
+    if provider.quota_window != "tokens" {
+        out.push_str(&format!(
+            "quota-window = {}\n",
+            toml_quote(&provider.quota_window)
+        ));
+    }
+    if let Some(env) = &provider.quota_api_key_env {
+        out.push_str(&format!("quota-api-key-env = {}\n", toml_quote(env)));
+    }
+    if provider.show_admin_usage {
+        out.push_str("show-admin-usage = true\n");
+    }
+    if let Some(env) = &provider.admin_api_key_env {
+        out.push_str(&format!("admin-api-key-env = {}\n", toml_quote(env)));
+    }
+}
+
 fn render_audio_section(out: &mut String, config: &AiboxConfig, sep: &str) {
     out.push('\n');
     out.push_str(sep);
@@ -2310,7 +2510,9 @@ fn render_audio_section(out: &mut String, config: &AiboxConfig, sep: &str) {
         "install = {}  # selects the internal audio-voice recipe\n",
         config.audio.install
     ));
-    if config.audio.enabled {
+    if config.audio.enabled
+        || config.audio.pulse_server != crate::config::AudioSection::default().pulse_server
+    {
         out.push_str(&format!(
             "pulse_server = {}  # PulseAudio TCP endpoint (default port: 4714)\n",
             toml_quote(&config.audio.pulse_server)
@@ -2456,7 +2658,7 @@ fn render_ai_mcp_section(out: &mut String, config: &AiboxConfig, sep: &str) {
             ));
         }
     }
-    if config.processkit_enabled() {
+    if config.processkit_enabled() || config.ai.mcp.gateway != Default::default() {
         out.push('\n');
         out.push_str("# [ai.mcp.gateway] — processkit MCP topology. Options for mode: auto | daemon | stdio | separate\n");
         out.push_str("[ai.mcp.gateway]\n");
@@ -2656,11 +2858,16 @@ fn render_ai_harness_detail_catalog_entry(
     let selected = config.ai.harnesses.contains(harness);
     let install = config.ai.harness_install_enabled(harness) && !harness.addon_name().is_empty();
     let version = ai_harness_version_for_render(config, harness);
-    if selected {
+    // A disabled entry that carries settings of its own stays an entry.
+    let disabled_with_settings = !selected
+        && config.ai.harness.get(harness).is_some_and(|own| {
+            own.enabled == Some(false) && (own.install == Some(true) || own.version.is_some())
+        });
+    if selected || disabled_with_settings {
         out.push_str("    { ");
         out.push_str(&format!(
-            "harness = \"{}\", enable = true, install = {}",
-            harness, install
+            "harness = \"{}\", enable = {}, install = {}",
+            harness, selected, install
         ));
         if let Some(version) = version {
             out.push_str(&format!(", version = \"{}\"", version));
@@ -3566,9 +3773,10 @@ fn write_seccomp_consent_to_toml(toml_path: &Path) -> Result<()> {
             toml_path.display()
         );
     }
-    std::fs::write(toml_path, doc.to_string())
+    let rendered = crate::toml_comments::keep_user_comments(&content, doc.to_string());
+    std::fs::write(toml_path, rendered)
         .with_context(|| format!("Failed to write {}", toml_path.display()))?;
-    Ok(())
+    render_after_edit(toml_path)
 }
 
 /// Resolve which TOML file backs the loaded config, defaulting to
@@ -4557,6 +4765,261 @@ fn warn_if_container_lags_image(runtime: &Runtime, config: &AiboxConfig) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// A file with non-default values in every settings section.
+    const ALL_SETTINGS: &str = include_str!("../tests/fixtures/all-settings.toml");
+
+    /// The catalog decides how addons and their groups are read and written.
+    fn load_addon_catalog() {
+        let addons = Path::new(env!("CARGO_MANIFEST_DIR")).join("../addons");
+        let _ = crate::addon_loader::init_from_dir(&addons);
+    }
+
+    fn loaded_json(toml: &str) -> serde_json::Value {
+        load_addon_catalog();
+        serde_json::to_value(crate::config::AiboxConfig::from_str(toml).unwrap()).unwrap()
+    }
+
+    /// Keys of the fixture whose value is the default, so that removing them
+    /// changes nothing.
+    const DEFAULT_VALUED: &[&str] = &[
+        "apiVersion",
+        "kind",
+        "container.image.base",
+        "context.mode",
+        // Omitted in a `[ai.mcp.gateway]` table means false, not the default.
+        "ai.mcp.gateway.lazy_catalog",
+        "audio.backend",
+        "latex.preview.engine",
+        "apply.preserve_disabled_harness_state",
+    ];
+
+    fn key_paths(table: &toml::Table, parents: &[String], out: &mut Vec<Vec<String>>) {
+        for (key, value) in table {
+            let mut path = parents.to_vec();
+            path.push(key.clone());
+            match value.as_table() {
+                Some(child) => key_paths(child, &path, out),
+                None => out.push(path),
+            }
+        }
+    }
+
+    /// A key that aibox reads under another name shows up here: removing it
+    /// leaves the loaded config as it was.
+    #[test]
+    fn every_setting_of_the_fixture_is_read() {
+        let full: toml::Table = toml::from_str(ALL_SETTINGS).unwrap();
+        let loaded = loaded_json(ALL_SETTINGS);
+        let mut paths = Vec::new();
+        key_paths(&full, &[], &mut paths);
+        let mut ignored = Vec::new();
+        for path in paths {
+            let mut without = full.clone();
+            let (key, parents) = path.split_last().unwrap();
+            let mut table = &mut without;
+            for parent in parents {
+                table = table[parent.as_str()].as_table_mut().unwrap();
+            }
+            table.remove(key);
+            let text = toml::to_string(&without).unwrap();
+            let same = crate::config::AiboxConfig::from_str(&text)
+                .is_ok_and(|config| serde_json::to_value(config).unwrap() == loaded);
+            let name = path.join(".");
+            if same && !DEFAULT_VALUED.contains(&name.as_str()) {
+                ignored.push(name);
+            }
+        }
+        assert!(ignored.is_empty(), "{ignored:#?}");
+    }
+
+    #[test]
+    fn skill_edits_extend_the_list_under_the_name_the_file_uses() {
+        load_addon_catalog();
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("aibox.toml");
+        let config_path = Some(path.to_str().unwrap().to_string());
+        for (include, exclude) in [("include", "disabled"), ("enabled", "exclude")] {
+            let load = || {
+                let text = std::fs::read_to_string(&path).unwrap();
+                let skills = crate::config::AiboxConfig::from_str(&text).unwrap().skills;
+                (text, skills)
+            };
+            std::fs::write(
+                &path,
+                format!(
+                    "[aibox]\nversion = \"latest\"\n[container]\nname = \"demo\"\n\n\
+                     [skills]\n{include} = [\"mine\"] # MARK\n"
+                ),
+            )
+            .unwrap();
+            persist_skill_includes(&config_path, &["added".to_string()]).unwrap();
+            let (text, skills) = load();
+            assert_eq!(skills.include, ["added", "mine"], "{text}");
+            assert!(text.contains(&format!("{include} = [")), "{text}");
+            assert_eq!(text.matches("# MARK").count(), 1, "{text}");
+
+            crate::kit::cmd_kit_skill_install(&config_path, "more").unwrap();
+            crate::kit::cmd_kit_skill_uninstall(&config_path, "mine").unwrap();
+            let (text, skills) = load();
+            assert_eq!(skills.include, ["added", "more"], "{text}");
+
+            std::fs::write(
+                &path,
+                format!(
+                    "[aibox]\nversion = \"latest\"\n[container]\nname = \"demo\"\n\n\
+                     [skills]\n{exclude} = [\"a\"]\n"
+                ),
+            )
+            .unwrap();
+            crate::kit::cmd_kit_skill_uninstall(&config_path, "b").unwrap();
+            let (text, skills) = load();
+            assert_eq!(skills.exclude, ["a", "b"], "{text}");
+            assert!(text.contains(&format!("{exclude} = [")), "{text}");
+        }
+    }
+
+    #[test]
+    fn unusable_values_in_model_providers_as_written_do_not_stop_the_file() {
+        let file = |table: &str| {
+            format!(
+                "[aibox]\nversion = \"latest\"\n[container]\nname = \"demo\"\n\n\
+                 [customization.tmux.status.{table}]\nenabled = true\n\
+                 cache-ttl-seconds = \"5m\"\nwho-knows = 1\n\n\
+                 [[customization.tmux.status.{table}.providers]]\n\
+                 provider = \"groq\"\nlabel = \"G\"\n\n\
+                 [[customization.tmux.status.{table}.providers]]\n\
+                 provider = \"openai\"\nlabel = \"O\"\n\
+                 checks = [\"models\", \"nope\"]\nshow-quota = \"yes\"\n"
+            )
+        };
+        let text = file("model-providers");
+        let config = crate::config::AiboxConfig::from_str(&text).unwrap();
+        let section = &config.customization.tmux.status.model_providers;
+        assert!(section.enabled);
+        assert_eq!(section.cache_ttl_seconds, 300);
+        assert_eq!(section.providers.len(), 1);
+        assert_eq!(section.providers[0].checks, ["models"]);
+        assert!(!section.providers[0].show_quota);
+        let unknown = crate::config::AiboxConfig::schema_mismatches(&text).unwrap();
+        assert!(unknown.is_empty(), "{unknown:#?}");
+
+        // The name that was always read is as strict as before.
+        assert!(crate::config::AiboxConfig::from_str(&file("model_providers")).is_err());
+    }
+
+    #[test]
+    fn model_providers_table_is_read_under_both_names() {
+        load_addon_catalog();
+        let old = ALL_SETTINGS.replace("status.model-providers", "status.model_providers");
+        for text in [ALL_SETTINGS, old.as_str()] {
+            let config = crate::config::AiboxConfig::from_str(text).unwrap();
+            let section = &config.customization.tmux.status.model_providers;
+            assert!(section.enabled);
+            assert_eq!(section.cache_ttl_seconds, 61);
+            assert_eq!(section.providers.len(), 1);
+            assert_eq!(section.providers[0].label, "O");
+            let unknown = crate::config::AiboxConfig::schema_mismatches(text).unwrap();
+            assert!(unknown.is_empty(), "{unknown:#?}");
+        }
+        let rendered =
+            serialize_config_with_comments(&crate::config::AiboxConfig::from_str(&old).unwrap());
+        assert!(rendered.contains("[customization.tmux.status.model-providers]\n"));
+        assert!(!rendered.contains("status.model_providers"));
+
+        // The generated table beside a hand-added one: the latter wins per key.
+        let both = format!(
+            "{ALL_SETTINGS}\n[customization.tmux.status.model_providers]\ncache-ttl-seconds = 7\n"
+        );
+        let config = crate::config::AiboxConfig::from_str(&both).unwrap();
+        let section = &config.customization.tmux.status.model_providers;
+        assert_eq!(section.cache_ttl_seconds, 7);
+        assert!(section.enabled);
+        assert_eq!(section.providers[0].label, "O");
+    }
+
+    fn differences(
+        a: &serde_json::Value,
+        b: &serde_json::Value,
+        path: &str,
+        out: &mut Vec<String>,
+    ) {
+        match (a.as_object(), b.as_object()) {
+            (Some(x), Some(y)) => {
+                let keys: std::collections::BTreeSet<_> = x.keys().chain(y.keys()).collect();
+                for key in keys {
+                    let null = serde_json::Value::Null;
+                    differences(
+                        x.get(key).unwrap_or(&null),
+                        y.get(key).unwrap_or(&null),
+                        &format!("{path}.{key}"),
+                        out,
+                    );
+                }
+            }
+            _ if a != b => out.push(format!("{path}: {a} -> {b}")),
+            _ => {}
+        }
+    }
+
+    #[test]
+    fn every_setting_survives_rendering() {
+        load_addon_catalog();
+        let rendered = serialize_config_with_comments(
+            &crate::config::AiboxConfig::from_str(ALL_SETTINGS).unwrap(),
+        );
+        let mut lost = Vec::new();
+        differences(
+            &loaded_json(ALL_SETTINGS),
+            &loaded_json(&rendered),
+            "",
+            &mut lost,
+        );
+        // A group header is rewritten as the addon that it stands for.
+        lost.retain(|line| !line.starts_with(".addons.addons.go.supply-chain:"));
+        assert!(
+            rendered.contains("\nsyft = {}"),
+            "the group's tool is gone:\n{rendered}"
+        );
+        assert!(lost.is_empty(), "{lost:#?}");
+        for text in [ALL_SETTINGS, rendered.as_str()] {
+            let unknown = crate::config::AiboxConfig::schema_mismatches(text).unwrap();
+            assert!(unknown.is_empty(), "{unknown:#?}");
+        }
+        assert_eq!(
+            serialize_config_with_comments(
+                &crate::config::AiboxConfig::from_str(&rendered).unwrap()
+            ),
+            rendered
+        );
+    }
+
+    #[test]
+    fn a_switched_off_section_keeps_its_settings() {
+        load_addon_catalog();
+        let mut section = String::new();
+        let off: String = ALL_SETTINGS
+            .lines()
+            .map(|line| {
+                if line.starts_with('[') {
+                    section = line.to_string();
+                }
+                match line {
+                    "enabled = true" => "enabled = false\n".to_string(),
+                    "mode = \"processkit\"" if section == "[context]" => {
+                        "mode = \"harness-only\"\n".to_string()
+                    }
+                    _ => format!("{line}\n"),
+                }
+            })
+            .collect();
+        let rendered =
+            serialize_config_with_comments(&crate::config::AiboxConfig::from_str(&off).unwrap());
+        let mut lost = Vec::new();
+        differences(&loaded_json(&off), &loaded_json(&rendered), "", &mut lost);
+        lost.retain(|line| !line.starts_with(".addons.addons.go.supply-chain:"));
+        assert!(lost.is_empty(), "{lost:#?}");
+    }
 
     #[test]
     fn toml_quote_round_trips_special_characters() {

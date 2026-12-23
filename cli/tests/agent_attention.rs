@@ -275,7 +275,7 @@ fn signal_helper_aggregates_panes_and_expires_done() {
         "agents",
         "-c",
         repository.to_str().expect("repository path is UTF-8"),
-        "sleep 30",
+        "sleep 600",
     ]);
     let pane_one = value(&[
         "display-message",
@@ -284,7 +284,7 @@ fn signal_helper_aggregates_panes_and_expires_done() {
         "attention:agents.1",
         "#{pane_id}",
     ]);
-    success(&["split-window", "-d", "-t", "attention:agents", "sleep 30"]);
+    success(&["split-window", "-d", "-t", "attention:agents", "sleep 600"]);
     let pane_two = value(&["list-panes", "-t", "attention:agents", "-F", "#{pane_id}"])
         .lines()
         .last()
@@ -294,7 +294,7 @@ fn signal_helper_aggregates_panes_and_expires_done() {
         ("@aibox_title_message_max_length", "32"),
         ("@aibox_title_repository_style", "basename"),
         ("@aibox_title_agent_style", "full"),
-        ("@aibox_done_ttl_seconds", "1"),
+        ("@aibox_done_ttl_seconds", "10"),
         ("@aibox_notifications_enabled", "0"),
         ("@aibox_notifications_protocol", "bell"),
         ("@aibox_title_state_working", "working"),
@@ -329,6 +329,16 @@ fn signal_helper_aggregates_panes_and_expires_done() {
     };
     let window_value =
         |option: &str| value(&["show-window-option", "-v", "-t", "attention:agents", option]);
+    // A busy machine needs longer than any fixed pause.
+    let wait_for_state = |expected: &str| {
+        let deadline = std::time::Instant::now() + std::time::Duration::from_secs(60);
+        while window_value("@aibox_attention_state") != expected
+            && std::time::Instant::now() < deadline
+        {
+            std::thread::sleep(std::time::Duration::from_millis(200));
+        }
+        assert_eq!(window_value("@aibox_attention_state"), expected);
+    };
 
     signal(&pane_one, "working --harness codex --message build");
     assert_eq!(window_value("@aibox_attention_repository"), "aibox");
@@ -455,8 +465,7 @@ fn signal_helper_aggregates_panes_and_expires_done() {
         r#"{{"type":"response_item","payload":{{"type":"custom_tool_call_output","output":"accepted"}}}}"#,
     )
     .expect("append Codex inline response");
-    std::thread::sleep(std::time::Duration::from_secs(2));
-    assert_eq!(window_value("@aibox_attention_state"), "working");
+    wait_for_state("working");
 
     let notify_payload = r#"{"type":"agent-turn-complete","last-assistant-message":"Finished."}"#;
     let notify_command = format!(
@@ -469,8 +478,7 @@ fn signal_helper_aggregates_panes_and_expires_done() {
     );
     success(&["run-shell", "-t", &pane_one, &notify_command]);
     assert_eq!(window_value("@aibox_attention_state"), "done");
-    std::thread::sleep(std::time::Duration::from_secs(2));
-    assert_eq!(window_value("@aibox_attention_state"), "idle");
+    wait_for_state("idle");
     assert_eq!(window_value("@aibox_attention_repository"), "aibox");
     assert_eq!(window_value("@aibox_attention_harness"), "codex");
     assert_eq!(window_value("@aibox_attention_agent"), "gpt-5.6-sol low");

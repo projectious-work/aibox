@@ -125,6 +125,41 @@ impl Runtime {
         }
     }
 
+    /// The engine command in use, for messages.
+    pub fn engine(&self) -> &str {
+        &self.runtime_bin
+    }
+
+    /// Id and labels of a container, read together. `None` when it cannot be
+    /// inspected.
+    pub fn get_container_identity(
+        &self,
+        container_name: &str,
+    ) -> Result<Option<(String, std::collections::BTreeMap<String, String>)>> {
+        let output = Command::new(&self.runtime_bin)
+            .args([
+                "inspect",
+                "--format",
+                "{{.Id}}\t{{json .Config.Labels}}",
+                container_name,
+            ])
+            .output()
+            .context("Failed to inspect container labels")?;
+
+        if !output.status.success() {
+            return Ok(None);
+        }
+
+        let body = String::from_utf8_lossy(&output.stdout);
+        let (id, labels) = body
+            .trim()
+            .split_once('\t')
+            .context("Unexpected output of container inspect")?;
+        let labels: Option<std::collections::BTreeMap<String, String>> =
+            serde_json::from_str(labels).context("Failed to parse container labels")?;
+        Ok(Some((id.to_string(), labels.unwrap_or_default())))
+    }
+
     /// Read the runtime mount table for a container.
     ///
     /// Docker and Podman both expose `.Mounts` through `inspect`; the `RW`

@@ -12,6 +12,11 @@
 #   MOCK_CONTAINER_VERSION — Value to return for aibox.version label inspect (default: "")
 #   MOCK_CONTAINER_PROJECT — Value to return for compose project label inspect (default: "")
 #   MOCK_PROJECT_CONTAINERS — Newline-delimited container names returned by ps
+#   MOCK_CONTAINERS_DIR    — If set, only the containers described there exist:
+#                            one directory each with the files labels (JSON),
+#                            mounts (JSON) and project; a container's id is
+#                            "id-" and its name
+#   MOCK_ON_DOWN           — With the above: script to run on `compose down`
 # =============================================================================
 
 set -euo pipefail
@@ -33,6 +38,43 @@ if [[ -n "$FAIL_CMD" ]]; then
     fi
 fi
 
+# A described set of containers, each with its own facts.
+if [[ -n "${MOCK_CONTAINERS_DIR:-}" ]]; then
+    case "${1:-}" in
+        inspect)
+            wanted="${!#}"
+            wanted="${wanted#id-}"
+            target="$MOCK_CONTAINERS_DIR/$wanted"
+            [[ -d "$target" ]] || { echo "Error: No such object: $wanted" >&2; exit 1; }
+            case "$3" in
+                *"json .Config.Labels"*)
+                    [[ "$3" != *".Id"* ]] || printf 'id-%s\t' "$wanted"
+                    cat "$target/labels"
+                    echo
+                    ;;
+                *".Mounts"*) cat "$target/mounts" ;;
+                *"com.docker.compose.project"*) cat "$target/project" ;;
+                *"Labels"*) echo "" ;;
+                *) echo "$STATE" ;;
+            esac
+            exit 0
+            ;;
+        compose)
+            if [[ -n "${MOCK_ON_DOWN:-}" && "$* " == *" down "* ]]; then
+                bash "$MOCK_ON_DOWN"
+            fi
+            ;;
+        ps)
+            for target in "$MOCK_CONTAINERS_DIR"/*/; do
+                if [[ -f "$target/project" && "$* " == *"com.docker.compose.project=$(cat "$target/project") "* ]]; then
+                    basename "$target"
+                fi
+            done
+            exit 0
+            ;;
+    esac
+fi
+
 # Route by subcommand
 case "${1:-}" in
     info)
@@ -41,6 +83,7 @@ case "${1:-}" in
         ;;
     inspect)
         shift
+        TARGET="${!#}"
         # Parse --format <value> properly so we can route by format string.
         FORMAT=""
         while [[ $# -gt 0 ]]; do
@@ -66,7 +109,11 @@ case "${1:-}" in
 
         # Route by format: label queries return their specific mocked label;
         # state queries return MOCK_CONTAINER_STATE.
-        if [[ "$FORMAT" == *"com.docker.compose.project"* ]]; then
+        if [[ "$FORMAT" == *"json .Config.Labels"* ]]; then
+            # A container of the project in the current directory.
+            printf '%s\t{"com.docker.compose.project":"%s","com.docker.compose.project.working_dir":"%s/.devcontainer"}\n' \
+                "$TARGET" "${MOCK_CONTAINER_PROJECT:-}" "$PWD"
+        elif [[ "$FORMAT" == *"com.docker.compose.project"* ]]; then
             echo "${MOCK_CONTAINER_PROJECT:-}"
         elif [[ "$FORMAT" == *"aibox.version"* ]]; then
             echo "${MOCK_CONTAINER_VERSION:-}"

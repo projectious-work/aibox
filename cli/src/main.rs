@@ -38,6 +38,7 @@ mod mcp_registration;
 mod migration;
 mod model_migration;
 mod output;
+mod ownership;
 mod preauth;
 mod processkit_deregistration;
 mod processkit_vocab;
@@ -53,6 +54,7 @@ mod sync_perimeter;
 mod theme_cmd;
 mod themes;
 mod tmux;
+mod toml_comments;
 mod update;
 mod v1_v2_migration;
 mod version_resolve;
@@ -204,6 +206,8 @@ fn dispatch(cli: cli::Cli) -> anyhow::Result<()> {
             forget_tmux_state,
         } => {
             if apply {
+                // Before `apply` writes anything: `up` would refuse afterwards.
+                container::check_container_ownership(config_path)?;
                 container::cmd_sync(config_path, false, false, false, false, false)?;
             }
             let config = crate::config::AiboxConfig::from_cli_option(config_path)?;
