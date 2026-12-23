@@ -823,6 +823,11 @@ pub static COMPAT_TABLE: &[CompatEntry] = &[
         processkit_version: "v0.28.8",
         note: "Patch release: a removed MCP server leaves the files of every harness, rewritten settings keep quotes and backslashes, and the images ship fzf 0.76.0 built with fixed libraries. Brings the changes of 0.35.7 to the published images.",
     },
+    CompatEntry {
+        aibox_version: "0.35.10",
+        processkit_version: "v0.28.8",
+        note: "Patch release: aibox keeps the comments and settings in aibox.toml, reads the model-provider settings it writes, and leaves the containers of other projects alone.",
+    },
 ];
 
 /// Find the minimum compatible processkit version for the given aibox version.

@@ -1,49 +1,57 @@
-# aibox v0.35.9 — 2026-12-20
+# aibox v0.35.10 — 2026-12-23
 
-**Summary:** v0.35.9 fixes two defects of aibox and brings the changes of v0.35.7 to the published container images, with fzf built so that the security scan of the release passes.
+**Summary:** v0.35.10 keeps your comments and settings in `aibox.toml`, and aibox no longer stops or removes containers of other projects.
 
 ## Fixed
 
-- **A removed MCP server is removed everywhere.** After a server was deleted
-  from `[[ai.mcp.servers]]` in `aibox.toml` or from `[[mcp.servers]]` in
-  `.aibox-local.toml`, `aibox apply` left it in `.mcp.json`, in the list of
-  enabled servers of Claude Code, and in the files of Codex, Cursor, Gemini and
-  Continue, so the harness still started it. This was also true when the last
-  server was removed. `aibox apply` now removes it from all of them. Servers
-  and settings that you wrote into these files yourself stay. aibox keeps the
-  names of the servers it wrote in `.aibox/mcp-extra-servers.json`.
-- **Rewritten settings keep quotes and backslashes.** Where aibox rewrites
-  `aibox.toml`, a value with a quote, a backslash or a line break (in a
-  command, an environment value, a path or a name) is now escaped, so the file
-  stays valid and keeps the value.
-- **fzf without known vulnerabilities.** The published fzf 0.76.0 uses
-  `golang.org/x/text` 0.28.0 (`GO-2026-5970`, fixed in 0.39.0), and fzf 0.75.0
-  was built with a Go before 1.27.5 (`GO-2026-7038`). The security scan stopped
-  the images of v0.35.7 and v0.35.8 for these. The images now build fzf 0.76.0
-  from its release source, checked against its SHA-256, with Go 1.27.5 and
-  `golang.org/x/text` 0.39.0, after fzf's own tests pass. The images go back to
-  the published fzf once a release contains the fixed library.
-- The base image page now says where each tool comes from: ripgrep, fd, bat,
-  eza, zoxide and delta are the projects' own release files, not Debian
-  packages.
-
-## Changed
-
-- v0.35.7 and v0.35.8 were published with the Linux command-line files only.
-  With v0.35.9 their changes reach the images and macOS: untrusted directories
-  start no program in Yazi and tmux, the tab title keeps its dot while Claude's
-  background work runs, safer previews and the tool updates.
+- **Your comments stay in `aibox.toml`.** `aibox apply` and
+  `aibox apply --standardize-config` keep every comment that you wrote, at its
+  setting, and the headings that aibox writes look as in a new file. A second
+  run changes nothing.
+- **Your settings stay.** A rewrite of `aibox.toml` dropped some settings
+  without a word: `user = "root"` of the container, `[skills] exclude`, the
+  tmux `layout`, `layout_switch`, `theme_switch` and status `elements`,
+  `[apply]`, and several options of the model providers. They are kept now.
+  `schema_version` under `[processkit.context]` is also used when `[context]`
+  has other settings.
+- **The model-provider settings now take effect.** `aibox apply` wrote the table
+  `[customization.tmux.status.model-providers]`, but aibox did not read it.
+- **`aibox.toml` stays loadable when aibox adds skills.** With
+  `[skills] include` or `disabled`, `aibox apply` and the skill commands wrote
+  a second list under the other name, and the file no longer loaded. They now
+  extend the list that you have.
+- **Containers of other projects are left alone.** `aibox down`,
+  `aibox delete runtime` and other commands could stop or remove containers that
+  are not of your project: those of another directory with the same
+  `container.name`, those of other projects in a Compose project that several
+  share, or your own Compose stack in the project folder. aibox now acts only on
+  containers made from the Compose files of the project you are in: those in
+  `.devcontainer`, or the one that `[container.paths] docker_compose` names. It
+  skips all others. If the container with your `container.name` is not one of
+  them, the command is refused and names the container. `aibox up` is also
+  refused when a container of another project holds the same service in the same
+  Compose project. The guard also covers the session restart of
+  `aibox set theme.name … --restart-session`.
 
 ## Upgrade
 
-Run `aibox apply` (or `aibox up`) in each project and rebuild the image. If you
-come from v0.35.6 or earlier, restart Yazi and your tmux session as well.
+**Look at your model-provider settings.** What you, or aibox, wrote under
+`[customization.tmux.status.model-providers]` counts from now on. With
+`enabled = true` the status line shows the provider segments, which ask the
+providers' status pages over the network. A value that aibox cannot use is
+ignored with a warning that names it, and the next rewrite of the file writes
+the default in its place. If you added a `model_providers` table because the
+other one had no effect, both are read as one: your values in `model_providers`
+win, and those that only the other table has now count too.
 
-A server that you removed before v0.35.9 is not known to aibox, so remove it
-once by hand from `.mcp.json`, `.claude/settings.local.json`,
-`.codex/config.toml`, `.cursor/mcp.json`, `.gemini/settings.json` and
-`.continue/mcpServers/`. Later removals need nothing.
+**Check `user` in `[container]`.** If you had set `user = "root"` and a rewrite
+dropped it, your container has run as `aibox`. Set it again if you want `root`.
 
-For the changes of v0.35.7 see [the v0.35.7 release notes](https://github.com/projectious-work/aibox/releases/tag/v0.35.7).
+**A refused command** means the container belongs elsewhere. Choose another
+`container.name` in `aibox.toml` and run `aibox apply`. This also applies to a
+second Git worktree of a project that uses the same name, and to running aibox
+inside a dev container, where the recorded folders are those of your computer.
+If the folder of a project was moved or renamed, remove its old container
+yourself with the command that the message shows.
 
-[Full v0.35.9 release notes](https://github.com/projectious-work/aibox/releases/tag/v0.35.9)
+[Full v0.35.10 release notes](https://github.com/projectious-work/aibox/releases/tag/v0.35.10)
