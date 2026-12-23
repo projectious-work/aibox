@@ -91,9 +91,12 @@ def main(argv):
     results = []
     jobs = max(1, min(a.jobs, 2))
     with concurrent.futures.ThreadPoolExecutor(jobs) as pool:
-        futures = [pool.submit(run_case, env, *c) for c in selected]
-        for fut in concurrent.futures.as_completed(futures):
-            r = fut.result()
+        if jobs == 1:  # in this thread: a result is on disk as soon as its case ends
+            done = (run_case(env, *c) for c in selected)
+        else:
+            futures = [pool.submit(run_case, env, *c) for c in selected]
+            done = (f.result() for f in concurrent.futures.as_completed(futures))
+        for r in done:
             results.append(r)
             (evidence / "cases" / (r["case"] + ".json")).write_text(json.dumps(r, indent=1) + "\n")
             print("%-8s %-22s %-40s %3d/%3d failed %6.1fs" % (r["outcome"], r["group"], r["case"], r["failed"],

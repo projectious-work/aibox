@@ -5,7 +5,7 @@ import re
 
 from .world import HEX64
 
-DOCKER_VERBS = {"info", "context", "ps", "inspect", "image", "stop", "rm", "pause", "unpause", "volume", "logs"}
+DOCKER_VERBS = {"info", "context", "ps", "inspect", "image", "stop", "rm", "pause", "unpause", "volume", "logs", "pull"}
 NO_GIT_ROOT = ["--mount-workspace-git-root", "false"]
 
 
@@ -26,6 +26,8 @@ def vector_violations(world, cmd):
                 bad.append("%s that is not one full ID: %s" % (a[0], line))
             elif a[0] == "volume" and not (len(a) == 3 and a[1] in ("inspect", "rm") and not a[2].startswith("-")):
                 bad.append("volume command: " + line)
+            elif a[0] == "pull" and not (len(a) == 2 and not a[1].startswith("-")):
+                bad.append("pull that is not one reference: " + line)
             elif a[0] == "image" and a[1:2] not in (["ls"], ["inspect"]):
                 bad.append("image command: " + line)
             continue
@@ -49,7 +51,12 @@ def vector_violations(world, cmd):
 
 
 def read_configuration_violations(world, a):
-    """delegation.argv.readConfiguration, element by element."""
+    """delegation.argv.readConfiguration and readConfigurationOfExisting, element by element."""
+    existing = "--include-merged-configuration" not in a
+    if existing and "--override-config" in a:
+        return ["readConfigurationOfExisting with --override-config"]
+    if existing:
+        a = a[:1] + ["--include-merged-configuration"] + a[1:]
     want = ["read-configuration", "--include-merged-configuration", "--mount-workspace-git-root", "false",
             "--id-label", None, "--workspace-folder", world.root, "--config", world.config]
     got = list(a)

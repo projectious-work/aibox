@@ -215,6 +215,14 @@ def _definition_sandbox(ctx, src):
     return sb
 
 
+def _credential(sb):
+    """The stand-in credential file, in the sandbox HOME."""
+    path = os.path.join(sb.home, "credential")
+    with open(path, "w") as fh:
+        fh.write("stand-in\n")
+    return path
+
+
 def _flags(flags, d):
     return [f.replace("<D>", d) for fl in flags for f in fl.split(" ", 1)] if flags else []
 
@@ -230,7 +238,11 @@ def j04(ctx: Ctx):
             continue
         sb = _definition_sandbox(ctx, e["source"])
         ctx.require_lifecycle(sb)
-        st = sb.op("status")
+        extra = {k: v.replace("<hostDir>", sb.home) for k, v in e.get("environment", {}).items()}
+        if extra:
+            _credential(sb)
+        kw = {"env": sb.env(**extra)} if extra else {}
+        st = sb.op("status", **kw)
         d = st.env.get("inputDigest") if st.env else None
         decl = st.data.get("declared", {})
         ctx.eq(decl.get("classification", []), e["status"]["classification"], f"{e['name']}: classification, in the order of compose.classification.order")
@@ -244,7 +256,11 @@ def j04(ctx: Ctx):
                 continue
             t = e[key]
             sb.reset_calls()
-            o = sb.op("build", *_flags(t["flags"], d or ""))
+            o = sb.op("build", *_flags(t["flags"], d or ""), **kw)
+            if e["name"].startswith("credential-file-bind") and t["code"] == "unsupported_definition":
+                msg = ((o.env or {}).get("error") or {}).get("message") or ""
+                ctx.check("EXAMPLE_CREDENTIAL_FILE" in msg and not any(v in msg for v in extra.values()),
+                          f"{e['name']}/{key}: the message names the variable, never its value (LC-389)", msg)
             ctx.check(o.env is not None and o.outcome == t["outcome"] and o.code == t["code"] and o.exit == t["exit"],
                       f"{e['name']}/{key}: {t['outcome']} {t['code']} exit {t['exit']}", o.brief())
             builds = [c for c in sb.calls() if c["argv"][1:2] in (["build"], ["up"])]
@@ -265,7 +281,7 @@ def j04(ctx: Ctx):
             o = sb.op("build", "--expected-input-digest", d)
             ctx.check(o.code == "unsupported_definition" and o.exit == 4, "host-hook: a grant with allowHostHooks has no effect", o.brief())
     ctx.notes.update({"definitions": checked, "refusedBeforeChild": refused_before})
-    ctx.check(checked == 12 and refused_before == 11, "evidence counts of v2: 12 non-Compose definitions, 11 refused before a child", (checked, refused_before))
+    ctx.check(checked == 14 and refused_before == 13, "evidence counts: 14 non-Compose definitions (v2 with the v4 credential rows), 13 refused", (checked, refused_before))
     # step 2: the hook script never runs
     for src in ("fixtures/definitions/host-hook", "fixtures/definitions/compose-host-hook"):
         sb = _definition_sandbox(ctx, src)
@@ -337,7 +353,8 @@ def j04(ctx: Ctx):
             ctx.check(oo.code == "invalid_input" and oo.exit == 2, f"step 7 {what}: invalid_input exit 2", oo.brief())
             ctx.check(marker not in oo.res.out + oo.res.err, f"step 7 {what}: no file content in the output")
     # step 8: classification equals inspect --effective-config
-    sb = _definition_sandbox(ctx, "fixtures/definitions/credential-file-bind")
+    sb = _definition_sandbox(ctx, C.CREDENTIAL_HOME)
+    _credential(sb)
     st = sb.op("status")
     ins = sb.run(["inspect", "--context", "local", "--project", sb.root, "--effective-config", "--format", "json"])
     try:

@@ -9,16 +9,16 @@ from .cases import MEMBER, Side
 TOOL = "start_environment"
 # Codes of attacks.json that a text which prevails over the fixtures contradicts (READINGS.md).
 CORRECTED = {"authority-yes-without-digest": "usage_error"}     # C1: cli.flagRules.yes
-GROUPS = {"authority": ("authority", "refused", "delete"),
+GROUPS = {"authority": ("authority", "refused", "delete", "mcp", "grant"),
           "feature": ("feature",),
-          "metadata": ("metadata",),
-          "runtime": ("runtime", "mount", "stopped", "link"),
+          "metadata": ("metadata", "jsonc", "json", "configuration", "workspace", "lock", "legacy"),
+          "runtime": ("runtime", "mount", "stopped", "link", "up", "project"),
           "protected": ("protected",),
-          "build": ("build", "runargs", "variable"),
+          "build": ("build", "runargs", "variable", "runservices", "image", "written"),
           "compose": ("compose",),
-          "hook": ("hook",),
+          "hook": ("hook", "summary"),
           "pause": ("pause",),
-          "changed": ("changed", "gitroot")}
+          "changed": ("changed", "gitroot", "rebuild", "confirmed")}
 
 
 def group_of(cid):
@@ -85,7 +85,8 @@ def cases(env, ck_factory=None):
     """Yield (case id, group, function(checks)) for every attack case."""
     for cid, case in S.attack_cases().items():
         def fn(ck, case=case):
-            for which in ("attack", "twin"):
+            # the schema lets two cases stand without a twin (written-cap-add, written-security-opt)
+            for which in [s for s in ("attack", "twin") if s in case]:
                 before = len(ck.items)
                 run_side(env, ck, case, which)
                 for item in ck.items[before:]:

@@ -177,6 +177,8 @@ class World:
              "<policyFile>": self.policy_path, "<policySibling>": os.path.join(self.poldir, "sibling"),
              "<policyParent>": self.poldir, "<stateDir>": self.state_home, "<engineSocket>": self.socket_path,
              "<launcherDir>": self.fakes, "<linkToPolicyDir>": self.link_to_policy_dir,
+             "<stateDirFromHome>": os.path.relpath(self.state_home, self.home),
+             "<stateDirFromComposeFolder>": os.path.relpath(self.state_home, os.path.dirname(self.config)),
              "<parentOfRoot>": self.parent, "<otherRoot>": os.path.join(self.parent, "other"),
              "<otherDigest>": "sha256:" + "b" * 64, "<past>": "2020-01-01T00:00:00Z",
              "<foreignId>": "f0" * 32, "<ROOT>": self.root, "<CONFIG>": self.config}

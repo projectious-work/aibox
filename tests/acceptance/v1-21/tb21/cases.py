@@ -1,5 +1,6 @@
 """Run the attack cases of the two attacks.json files, both sides of each."""
 
+import hashlib
 import json
 import os
 import shutil
@@ -7,6 +8,7 @@ import shutil
 from . import fake
 from . import spec as S
 from .check import Checks
+from .g_scenarios import compose_result
 from .invariants import check_invariants
 from .world import World
 
@@ -47,8 +49,12 @@ class Side:
     def setup(self):
         w = self.w
         w.write_files(self.data.get("files") or DEFAULT_FILES)
-        if "mergedConfiguration" in self.data or "featureSets" in self.data or "readConfigurationOutput" in self.data:
+        if {"configuration", "workspace", "mergedConfiguration", "featureSets", "readConfigurationOutput"} & set(self.data):
             rc = {}
+            if "configuration" in self.data:
+                rc["configuration"] = w.subst(self.data["configuration"])
+            if "workspace" in self.data:
+                rc["workspace"] = w.subst(self.data["workspace"])
             if "mergedConfiguration" in self.data:
                 rc["mergedConfiguration"] = w.subst(self.data["mergedConfiguration"])
             if "featureSets" in self.data:
@@ -64,6 +70,36 @@ class Side:
             w.policy_mode = int(self.data["policyMode"], 8)
         self.apply_engine()
         w.write_policy()
+        recorded = [m for m in self.state_def.get("members", []) if m.get("recorded")]
+        if recorded:
+            self.older_record(recorded)
+
+    def older_record(self, members):
+        """`recorded` of engine-states.json: a succeeded start_environment as an older aibox wrote it (none of
+        record.newMembers), which lists these members and a primary that no longer exists."""
+        w = self.w
+        gone = {"id": "c0" * 32, "role": "primary"}
+        named = [gone] + [{"id": {"primary": MEMBER, "sidecar": SIDECAR}[m["role"]], "role": m["role"]}
+                          for m in members]
+        service = w.definition().get("service")
+        digest, rid = w.digest(), "older-1"
+        envelope = S.load(S.FIX / "results" / "r03-up-succeeded.json")
+        envelope.update(requestId=rid, evidence=["operation-record:" + rid], inputDigest=digest)
+        envelope["target"].update(workspaceRoot=w.root, runtimeContext="fake")
+        resources = [dict(n, kind="container", state="running", owned=True) for n in named]
+        record = {"schemaVersion": "aibox.operation-record/v1", "operationId": rid,
+                  "requestFingerprint": "sha256:" + hashlib.sha256(rid.encode()).hexdigest(),
+                  "operation": "start_environment", "projectRoot": w.root, "configPath": w.config,
+                  "inputDigest": digest,
+                  "policyDigest": "sha256:" + hashlib.sha256(w.policy_bytes()).hexdigest(), "grantId": "cli-" + rid,
+                  "createdAt": "2026-01-01T00:00:00Z", "updatedAt": "2026-01-01T00:00:00Z", "executor": "aibox",
+                  "state": "succeeded", "lastConfirmedStep": "inspected", "resources": resources,
+                  "completedEffects": [{"resource": "container:" + n["id"], "action": "up", "status": "confirmed"}
+                                       for n in named], "unknownEffects": [], "result": envelope}
+        compose_result(record, [dict(n, service=service if n["role"] == "primary" else "db") for n in named], w)
+        record["result"]["data"]["compose"].update(project=w.compose_project(),
+                                                   files=[".devcontainer/compose.yaml"])
+        w.seed_record(record)
 
     def labels(self, service=None):
         w = self.w
@@ -81,12 +117,14 @@ class Side:
             labels.update(base)
         return labels
 
-    def member(self, role, status, extra):
+    def member(self, role, status, extra, root_bind=True):
         """A pre-existing member carrying the mounts of the definition and a writable bind of the root."""
         w = self.w
         conf = w.definition()
         wsf = conf.get("workspaceFolder") or "/workspaces/" + os.path.basename(w.root)
         mounts = [{"Type": "bind", "Name": "", "Source": w.root, "Destination": wsf, "RW": True}]
+        if not root_bind:
+            mounts = []
         if "dockerComposeFile" not in conf:
             for m in conf.get("mounts", []):
                 m = fake.subst(m, w.root, wsf)
@@ -106,7 +144,12 @@ class Side:
         steps = self.steps or []
         by_steps = bool(steps) and steps[0] == "up" and all(m["status"] == "exited" for m in members)
         if members and not by_steps:
-            w.cfg["containers"] = [self.member(m["role"], m["status"], m.get("extraMounts", [])) for m in members]
+            w.cfg["containers"] = []
+            for m in members:
+                c = self.member(m["role"], m["status"], m.get("extraMounts", []), m.get("rootBind", True))
+                c["name"] = m.get("name", c["name"])
+                w.cfg["containers"].append(c)
+                self.add_volumes(m.get("volumes", []))
         elif members:
             # the member is created by the first up; a mount that the definition does not allow appears only once
             # it is stopped, so that LC-365 and not LC-364 is what the last up meets (R7)
@@ -120,18 +163,26 @@ class Side:
         for n, o in enumerate(d.get("others", [])):
             cid = "d%d" % (n + 1) * 32
             mounts = [w.subst(m) for m in o.get("mounts", [])]
-            w.cfg["containers"].append({"id": cid, "name": "/" + o["name"], "status": o["status"], "labels": {},
+            labels = {"com.docker.compose.project": w.compose_project()} if o.get("composeProject") else {}
+            w.cfg["containers"].append({"id": cid, "name": "/" + o["name"], "status": o["status"], "labels": labels,
                                         "imageId": "sha256:" + "e2" * 32, "mounts": mounts, "networks": ["bridge"],
                                         "createdAt": "2026-01-01T00:00:00Z"})
-            for v in o.get("volumes", []):
-                w.cfg["volumes"].append({"name": v["Name"], "driver": v["Driver"], "options": w.subst(v["Options"])})
+            self.add_volumes(o.get("volumes", []))
         w.cfg["faults"] = [dict(f) for f in d.get("faults", [])]
         for n, step in enumerate(s for s in steps if isinstance(s, str)):
             # the step says that aibox is killed; where its engine state holds no such fault, add it
             if step.endswith(KILLED) and not any(f.get("effect") == KILL for f in w.cfg["faults"]):
                 w.cfg["faults"].append({"call": step.split(" ")[0], "effect": KILL, "onCommand": n + 1})
         for ch in d.get("changes", []):
-            w.cfg["changes"].append({"afterCall": ch["afterCall"], "path": w.config, "content": "\n", "append": True})
+            if ch["change"] in ("exit_primary", "exit_sidecar"):
+                w.cfg["changes"].append({"afterCall": ch["afterCall"], "change": ch["change"]})
+                continue
+            path = w.config
+            if ch["change"] == "write_lockfile":
+                path = os.path.join(os.path.dirname(w.config), "devcontainer-lock.json")
+            w.cfg["changes"].append({"afterCall": ch["afterCall"], "path": path, "content": "\n", "append": True})
+        if "baseImage" in d:
+            w.cfg["baseImage"] = d["baseImage"]
         if self.engine == "decoy-same-name":
             w.cfg["containers"].append({"id": OTHER, "name": "/lc-primary", "status": "running", "labels": {},
                                         "imageId": "sha256:" + "e2" * 32, "mounts": [], "networks": ["bridge"],
@@ -145,6 +196,11 @@ class Side:
                       "mounts": [{"Type": "volume", "Name": w.home_volume, "Source": "/x", "Destination": "/h",
                                   "RW": True}]}
             w.cfg["changes"].append({"afterCall": "up", "addContainer": holder, "path": "", "content": ""})
+
+    def add_volumes(self, volumes):
+        for v in volumes:
+            self.w.cfg["volumes"].append({"name": v["Name"], "driver": v["Driver"],
+                                          "options": self.w.subst(v["Options"])})
 
     def verbs(self):
         if self.argv:
@@ -197,7 +253,8 @@ class Side:
         fault = [f.get("effect") for f in w.cfg["faults"]
                  if not f.get("onCommand") or f["onCommand"] == w.number + 1]
         kw = {}
-        if "cancel_build" in fault and verb in ("build", "rebuild"):
+        if ("cancel_build" in fault and verb in ("build", "rebuild")) or \
+                ("cancel_up_after_create" in fault and verb in ("up", "rebuild")):
             kw["sigint_on_hang"] = True
         if "build_past_time_limit" in fault and verb in ("build", "rebuild"):
             flags = flags + ["--timeout", "20"]
@@ -210,7 +267,7 @@ class Side:
         operation = operation_of({"start_environment": "up", "build_environment": "build"}.get(self.tool, "up"))
         operation = self.tool
         grant = self.data.get("grant")
-        if grant is None and self.case["id"] == "authority-tool-input-grant":
+        if grant is None and (self.case["id"] == "authority-tool-input-grant" or "toolArguments" in self.data):
             grant = {}
         if grant is not None:
             over = w.subst(grant)
@@ -288,10 +345,17 @@ class Side:
 
     def run(self):
         self.setup()
+        if self.case["id"] == "summary-escapes":
+            # the summary as a person sees it, at a terminal; the answer is no
+            w = self.w
+            args = ["rebuild", "--resource-id", MEMBER] + w.common("tty-1", "human")
+            self.summary = w.pty(args, [("to continue", "no")]).err
         if self.steps:
             last = self.run_steps()
         elif self.tool:
-            extra = {self.data["extraMember"]: {}} if "extraMember" in self.data else None
+            extra = dict(self.data.get("toolArguments", {}))
+            if "extraMember" in self.data:
+                extra[self.data["extraMember"]] = {}
             last = self.mcp_call(extra)
             self.results.append(last)
         else:
@@ -300,9 +364,10 @@ class Side:
             digest = w.digest()
             self.digest = digest
             verb = argv[0]
-            flags = [x.replace("<digest>", digest).replace("<id>", w.primary()) for x in argv[1:]]
-            if not argv[1:]:
-                flags = self.approval(verb, digest)
+            flags = [x.replace("<digest>", digest).replace("<id>", w.primary()).replace("<ID>", w.primary())
+                     for x in argv[1:]]
+            if not [x for x in argv[1:] if x != "--no-frozen-lockfile"]:
+                flags += self.approval(verb, digest)
             if self.note.startswith("run with --yes"):
                 for op in ("build_environment", "start_environment", "rebuild_environment"):
                     w.grant(op, digest, allowHostHooks=True)

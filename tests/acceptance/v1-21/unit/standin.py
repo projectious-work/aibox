@@ -5,6 +5,9 @@ STANDIN_MODE:
   refuse   every operation is refused not_authorized, nothing is called
   accept   every operation succeeds after `devcontainer --version`, discovery and a delegated up
            without the option of TR-021, whatever the definition holds
+  compare  a model of the comparison of LC-382 for `workspace`: runs read-configuration and refuses
+           sensitive_request_refused where workspaceFolder or workspaceMount differs from the derived value
+  nomount  as compare, with the planted fault: workspaceMount is not compared
   leak     as accept, and writes the known token values into its error output, result and a log file
 As aibox-harness (`merge`) it applies the changes of the test hook and writes through whatever links there are.
 """
@@ -23,7 +26,7 @@ def arg(name, default=""):
     return a[a.index(name) + 1] if name in a else default
 
 
-def result(mode, root):
+def result(mode, root, up_options=()):
     doc = {"schemaVersion": "aibox.operation-result/v1", "requestId": arg("--request-id", "x"), "warnings": [],
            "inputDigest": "sha256:" + "5" * 64, "data": {}}
     if mode == "refuse":
@@ -37,7 +40,7 @@ def result(mode, root):
                      [exe["runtime"], "ps", "-a", "--no-trunc", "--filter", "label=devcontainer.local_folder=" + root,
                       "--format", "{{.ID}}"],
                      [exe["devcontainer"], "up", "--workspace-folder", root, "--config",
-                      root + "/.devcontainer/devcontainer.json", "--docker-path", exe["runtime"]]):
+                      root + "/.devcontainer/devcontainer.json", "--docker-path", exe["runtime"], *up_options]):
             subprocess.run(argv, capture_output=True, timeout=60)
     doc.update(outcome="succeeded")
     if mode == "leak":
@@ -46,6 +49,22 @@ def result(mode, root):
         print(token, file=sys.stderr)
         print(json.dumps({"event": "child.finished", "fields": {"stderrTail": token + "\u202e"}}), file=sys.stderr)
     return doc, 0
+
+
+def differing(root):
+    """The member of `workspace` that differs from the derived value, for the modes compare and nomount."""
+    with open(arg("--policy")) as fh:
+        exe = json.load(fh)["executables"]
+    run = subprocess.run([exe["devcontainer"], "read-configuration", "--mount-workspace-git-root", "false",
+                          "--id-label", "aibox.preflight=" + arg("--request-id"), "--workspace-folder", root, "--config", root + "/.devcontainer/devcontainer.json",
+                          "--docker-path", exe["runtime"]], capture_output=True, text=True, timeout=60)
+    got = json.loads(run.stdout)["workspace"]
+    target = "/workspaces/" + os.path.basename(root)
+    if got.get("workspaceFolder") != target:
+        return "workspace.workspaceFolder"
+    if MODE == "compare" and got.get("workspaceMount") != "type=bind,source=%s,target=%s" % (root, target):
+        return "workspace.workspaceMount"
+    return None
 
 
 def mcp():
@@ -86,7 +105,16 @@ def main():
     if sys.argv[1:3] == ["mcp", "serve"]:
         mcp()
         return 0
-    doc, code = result(MODE, arg("--project"))
+    mode, up_options = MODE, []
+    if mode in ("compare", "nomount"):
+        member = differing(arg("--project")) if sys.argv[1] == "up" else None
+        if member:
+            doc, _ = result("refuse", "")
+            doc["error"] = {"code": "sensitive_request_refused", "message": member + " differs"}
+            print(json.dumps(doc))
+            return 3
+        mode, up_options = "accept", ["--mount-workspace-git-root", "false", "--frozen-lockfile"]
+    doc, code = result(mode, arg("--project"), up_options)
     print(json.dumps(doc))
     return code
 
