@@ -2443,7 +2443,8 @@
         "networks",
         "secrets",
         "configs",
-        "name"
+        "name",
+        "version"
       ],
       "readForReportingOnly": [
         "image",
@@ -3022,7 +3023,7 @@
       "LC-374",
       "LC-375",
       "LC-382, then LC-361, LC-363, LC-385 and LC-389 (start, rebuild; at the start of an existing container LC-382 alone)",
-      "LC-390"
+      "LC-390 (in build before LC-375)"
     ],
     "build": [
       "revalidated",
@@ -3030,8 +3031,8 @@
       "LC-383",
       "LC-374",
       "save pausedContainers, pause, inspect",
-      "LC-375",
       "LC-390 (Compose with a Feature)",
+      "LC-375",
       "image ls",
       "build",
       "unpause, inspect",
@@ -3240,7 +3241,7 @@
       "build": "Primary service with build: start at the stage that build.target names, else at the last stage of the Dockerfile. In a stage the last USER instruction decides: its operand, evaluated, is the user. Without one, the operand of FROM, evaluated with the ARG instructions before the first FROM, is a stage label, and the search goes on there, or an image, and the user is its Config.User. `scratch` has the user root.",
       "dockerfileVariables": "$NAME, ${NAME}, ${NAME:-word} and ${NAME:+word}. The value is that of the nearest earlier ARG or ENV of the stage, then of the stages that it is built from, then of the ARG instructions before the first FROM, then of Config.Env of the base image. For an ARG a value of build.args goes before its default; that value is evaluated as composeVariables says, and an argument without a value is the variable of its name.",
       "composeVariables": "$NAME, ${NAME}, ${NAME:-word} and ${NAME-word}, with $$ read as $. The value is that of environment.child, else that of the `.env` files of compose.inputSet. A line of `.env` counts only as NAME=value, the value plain or in one pair of quotes and made of the characters A-Z a-z 0-9 . _ / : @ + - only.",
-      "undetermined": "Any other expression, an unknown name without a default, a `.env` value of another form, a name for which the two `.env` files differ, a stage loop, or an ONBUILD, heredoc or line continuation inside a FROM, USER, ARG or ENV instruction that the search uses: refused with a message that says to write `USER <name>` with a literal name in the last stage of the Dockerfile, or a literal image.",
+      "undetermined": "Any other expression; an unknown name without a default; a stage loop; `build.dockerfile_inline`; a `# syntax=` directive that names another frontend than `docker/dockerfile`, with or without a tag; a FROM that names an additional context or a later stage; an ONBUILD, heredoc or line continuation inside a FROM, USER, ARG or ENV instruction that the search uses; a name for which the two `.env` files differ, or that a `.env` file writes in another form than composeVariables counts; a `.env` file with a quote left open or with a line that is neither empty, a comment nor an assignment, for every name that is looked up in the files. Refused with a message that names the reason and says to write `USER <name>` with a literal name in the last stage of the Dockerfile, or a literal image.",
       "form": "an empty value is root; else the form of containerUser. An image reference has the form `^[A-Za-z0-9][A-Za-z0-9._/:@-]*$`.",
       "calls": "imageInspect of the image; where it exits non-zero: pull, then imageInspect. Of the answer aibox reads Config.User and Config.Env. No call where the Dockerfile decides alone."
     }

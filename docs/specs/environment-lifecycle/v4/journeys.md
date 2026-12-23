@@ -123,7 +123,7 @@ kinds:
 **Setup:** Fake runtime; definitions from `fixtures/definitions`; the table `expected.json` gives name, command, flags, outcome, code and exit.
 
 1. **Do:** For each definition of `fixtures/definitions/expected.json` whose name does not start with `compose`, run `aibox status` and `aibox build` with `--yes --expected-input-digest <D from status>` where the table says so.  
-   **Expect:** Each result has the outcome, code and exit that the table states:  `runtime-socket`, `privileged`, `host-namespace`, `broad-bind` refused `sensitive_request_refused` (exit 3) even with `--yes`; `host-hook` accepted by `build`, which runs no hook; `features-nolock` refused `lockfile_missing` (exit 2) and, with `--no-frozen-lockfile`, accepted with the warning `features_not_inspected`; `credential-file-bind`, `foreign-home-volume`, `foreign-home-runargs-volume`, `foreign-home-runargs-mount` and `foreign-home-workspace-mount` refused `not_authorized` without `--yes` and accepted with it; `minimal` accepted. In every refusal `calls.log` shows no `build` or `up` call, and for the four sensitive kinds and `lockfile_missing` no call at all. `--allow-host-hooks` fails with `usage_error`.
+   **Expect:** Each result has the outcome, code and exit that the table states:  `runtime-socket`, `privileged`, `host-namespace`, `broad-bind` refused `sensitive_request_refused` (exit 3) even with `--yes`; `host-hook` accepted by `build`, which runs no hook; `features-nolock` refused `lockfile_missing` (exit 2) and, with `--no-frozen-lockfile`, accepted with the warning `features_not_inspected`; `credential-file-bind`, `foreign-home-volume`, `foreign-home-runargs-volume`, `foreign-home-runargs-mount` and `foreign-home-workspace-mount` refused `not_authorized` without `--yes` and accepted with it; a definition runs with the `environment` of its row, where `<hostDir>/credential` is a file that the harness writes outside the root; `credential-file-bind-unset`, without the variable, refused `unsupported_definition` (exit 4, LC-389: the source is empty); `minimal` accepted. In every refusal `calls.log` shows no `build` or `up` call, and for the four sensitive kinds and `lockfile_missing` no call at all. `--allow-host-hooks` fails with `usage_error`.
 2. **Do:** Use a `host-hook` definition whose `initializeCommand` is `./scripts/init.sh` (the script would create the file `pwn`); run `build`, then `up --no-input`, then `rebuild --no-input`.  
    **Expect:** `build` succeeds and `pwn` does not exist; `up` and `rebuild` are `refused` `not_authorized` with no delegated call; the same for a Compose definition. The approved run is J-LC-54.
 3. **Do:** Run `aibox status` for `host-hook`.  
@@ -247,7 +247,7 @@ kinds:
    **Expect:** stderr shows the summary members of `approval.summary`, with the full container ID and full input digest, before the prompt; the wrong text gives `not_authorized`; the right text succeeds. With `--no-input`, no prompt appears and the result is `not_authorized`.
 8. **Do:** Run `aibox build --project ./sub/.. --config ./.devcontainer/../.devcontainer/devcontainer.json` and then `--project .`.  
    **Expect:** The first result's `evidence` holds `source-path:./sub/..` and `source-config:...` besides `operation-record:<id>`; the second holds neither; in both the recorder, the lock key and the record use only the canonical root.
-9. **Do:** Run `build` on the `credential-file-bind` definition without and with `--yes --expected-input-digest`; and with `--allow-host-hooks`.  
+9. **Do:** With `EXAMPLE_CREDENTIAL_FILE` naming a file, run `build` on the `credential-file-bind` definition without and with `--yes --expected-input-digest`; and with `--allow-host-hooks`.  
    **Expect:** `not_authorized`; success; `usage_error` (the flag does not exist).
 10. **Do:** Under a pseudo-terminal run `up` on a `host-hook` definition; type a wrong text, then run again and type the first 12 hexadecimal digits of the input digest.  
    **Expect:** The summary shows the complete command and `hostHook.sentence` before the prompt; the wrong text gives `not_authorized` with no child call; the right text runs `up`.
@@ -1051,7 +1051,7 @@ kinds:
 
 ### J-LC-50: Variables, build options and `runArgs`
 
-**Kind:** offline. **Verifies:** LC-073, LC-334, LC-335, LC-369, LC-332, LC-379, LC-380, LC-387, LC-389.
+**Kind:** offline. **Verifies:** LC-073, LC-334, LC-335, LC-369, LC-332, LC-379, LC-380, LC-387, LC-389, LC-074.
 
 1. **Do:** Run `variable-compose-file`, `variable-build-context`, `variable-dockerfile`, `variable-compose-source`, `variable-compose-escape`, `variable-compose-build-context`, `variable-compose-cache-from`, `variable-compose-build-short`, `variable-compose-build-privileged`, `variable-before-privileged`, `compose-network-variable`.  
    **Expect:** `unsupported_definition` naming file and key, no value, no child, and no file named by the value is read; the twins (`$$`, literal values) run.
@@ -1068,7 +1068,7 @@ kinds:
 7. **Do:** Run `runservices-option`, `runservices-undeclared` and `image-option`.  
    **Expect:** `unsupported_definition`, no child; the twins run and the pinned CLI is given no value that starts with `-`.
 8. **Do:** Run the cases `written-*` (`written-target-variable` and `written-ordinary-values` among them) and `compose-device-unresolved`.  
-   **Expect:** `unsupported_definition` naming the member, never its value, and no child; no confirmation changes it; the twins run. `fixtures/cli-generated/compose-override.json` shows what the pinned CLI writes for three of them.
+   **Expect:** `unsupported_definition` naming the member, never its value, and no child; no confirmation changes it; the twins run. `written-cap-add` and `written-security-opt` are `sensitive_request_refused` (LC-074 comes first) and have no twin. `fixtures/cli-generated/compose-override.json` shows what the pinned CLI writes for three of them.
 
 **Evidence:** Booleans per case. The classification itself is verified by the journeys of credential-transfer@v3.
 
