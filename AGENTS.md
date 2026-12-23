@@ -340,6 +340,10 @@ Changes to `.devcontainer/` affect our development. Changes to `images/` affect 
 
 ### Project structure
 
+The modularization level is `advanced` (`standards.toml`): read `modules.toml` first, then only the
+modules that the task touches and the public APIs these use. Change the map together with the code;
+`python3 -I scripts/check-module-boundaries.py` compares the two.
+
 | Path | Owns |
 |---|---|
 | `cli/` | The Rust CLI (`aibox` binary) — the only shipped artifact besides addon YAMLs |
