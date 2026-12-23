@@ -103,7 +103,7 @@ func LoadDefinitionEnv(root string, redact func(string) string, environ []string
 	}
 	standard, err := jsonc.Standardize(declaration)
 	if errors.Is(err, jsonc.ErrAmbiguous) {
-		return nil, refuse(CodeInvalidInput, "the configuration file is read differently by the Dev Container CLI: a name twice or __proto__, a carriage return inside a // comment, a byte order mark or text that is not valid Unicode")
+		return nil, readDifferently(ConfigRelPath)
 	}
 	if err != nil {
 		return nil, refuse(CodeInvalidInput, "the configuration file is not JSON with comments")
@@ -147,6 +147,11 @@ func LoadDefinitionEnv(root string, redact func(string) string, environ []string
 	lockfile := filepath.Join(configDir, "devcontainer-lock.json")
 	if _, err := os.Stat(lockfile); err == nil {
 		d.HasLockfile = true
+		if data, err := in.read(resolvedPath(lockfile), maxDeclarationBytes); err == nil {
+			if _, err := jsonc.Standardize(data); errors.Is(err, jsonc.ErrAmbiguous) {
+				return nil, readDifferently(lockfileName)
+			}
+		}
 		inputs = append(inputs, ConfigRelPath[:strings.LastIndexByte(ConfigRelPath, '/')+1]+"devcontainer-lock.json")
 	}
 	buildFiles, refusal := nativeBuildInputs(canonical, configDir, native)
@@ -428,6 +433,11 @@ type Gate struct {
 }
 
 var refusedAlways = set("runtime_socket_mount", "privileged", "host_namespace", "broad_bind_mount")
+
+// readDifferently is LC-381.
+func readDifferently(file string) *refusal {
+	return refuse(CodeUnsupportedDefinition, visible(file)+" is read differently by the Dev Container CLI: a carriage return without a line feed in a // comment, a name twice or __proto__, a byte order mark or text that is not valid Unicode")
+}
 
 // Gate applies LC-074 to LC-076, LC-360 and LC-366 (and LC-335 for
 // services). Its refusals are sensitive_request_refused: the message names the

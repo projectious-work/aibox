@@ -42,8 +42,9 @@ func (f *flow) bindDigest() *contract.Result {
 }
 
 // reauthorize decides the approval again from the discovery and the records
-// under the lock: `up` and `build` need not find the discovery equal to the one
-// before it, and a record may have been written since (LC-368, LC-075): where more is needed now than was given, nothing is run.
+// under the lock (LC-383): `up` and `build` need not find the discovery equal
+// to the one before it, and a record may have been written since. Where more
+// is needed now than was given, nothing is run.
 func (f *flow) reauthorize() *contract.Result {
 	switch f.op {
 	case contract.BuildEnvironment, contract.StartEnvironment, contract.RebuildEnvironment:
@@ -51,31 +52,57 @@ func (f *flow) reauthorize() *contract.Result {
 		return nil // the others run no build, up or hook
 	}
 	deny := func(message string) *contract.Result {
-		return f.fail(CodeNotAuthorized, contract.Refused, message+" The environment changed while the request waited; repeat the command.")
+		return f.fail(CodeNotAuthorized, contract.Refused, "The environment changed while the request waited for the lock: "+message)
 	}
 	if f.req.Initiator == InitiatorMCP {
-		query := f.grantQuery()
-		if !query.HostHook || f.hookConfirmed {
+		if f.grantHooks || !f.grantQuery().HostHook {
 			return nil
 		}
-		if grant, _ := f.s.cfg.Policy.MatchGrant(query); grant == nil || grant.ID != f.grantID {
-			return deny("The definition runs initializeCommand on this computer and the grant has no allowHostHooks.")
-		}
+		return deny("this call would now run initializeCommand on this computer and the grant has no allowHostHooks. Add it to the grant, then repeat the call.")
+	}
+	idBound := f.op == contract.RebuildEnvironment
+	// a confirmation, or --yes with what it has to name, is what was given,
+	// also where the decision before the lock did not need it
+	given := f.req.Yes && f.explicitDigest && (!idBound || f.explicitID)
+	if f.approval == pathConfirmation {
 		return nil
 	}
 	changed, files := f.inputChange()
 	if changed {
 		f.changed = files
 	}
-	switch {
-	case changed && !f.changeConfirmed:
-		return deny("The declared input changed since the last run: " + strings.Join(files, ", ") + "; that was not confirmed.")
-	case f.hookApprovalRequired() && !f.hookConfirmed:
-		return deny("The definition runs initializeCommand on this computer and that was not confirmed.")
-	case f.needsConfirmation() && f.approval != pathConfirmation:
-		return deny("No confirmation was given.")
+	if !f.needsConfirmation() {
+		return nil
 	}
-	return nil
+	if given {
+		f.showSummary() // what is approved is shown before the first call
+		return nil
+	}
+	var what []string
+	if changed {
+		what = append(what, "the declared input differs from the last run ("+strings.Join(files, ", ")+")")
+	}
+	if f.hookApprovalRequired() {
+		what = append(what, "initializeCommand would now run on this computer")
+	}
+	if len(what) == 0 {
+		what = append(what, "a confirmation is now needed")
+	}
+	command := "aibox up"
+	if f.op == contract.BuildEnvironment {
+		command = "aibox build"
+	}
+	message := strings.Join(what, " and ") + ". Run " + command + " again and confirm it, or add --yes --expected-input-digest " + f.digest + "."
+	if len(message) > 3900 {
+		message = message[:3900] + "..."
+	}
+	return deny(message)
+}
+
+func (f *flow) showSummary() {
+	if _, summary, ok := f.confirmation(); ok && f.req.Show != nil {
+		f.req.Show(summary)
+	}
 }
 
 // authorize is the approval step of approval.order: the CLI invocation, the
@@ -117,9 +144,7 @@ func (f *flow) authorize() *contract.Result {
 		}
 		// what is approved is shown before the first call
 		if f.changed != nil || f.hookApprovalRequired() || f.op == contract.RebuildEnvironment && len(f.def.HostHooks) > 0 {
-			if _, summary, ok := f.confirmation(); ok && f.req.Show != nil {
-				f.req.Show(summary)
-			}
+			f.showSummary()
 		}
 	case !f.req.NoInput && f.req.Confirm != nil:
 		want, summary, ok := f.confirmation()
@@ -130,7 +155,6 @@ func (f *flow) authorize() *contract.Result {
 		return denied()
 	}
 	f.approval, f.grantID = pathConfirmation, "cli-"+f.req.RequestID
-	f.changeConfirmed, f.hookConfirmed = f.changed != nil, f.hookApprovalRequired()
 	f.announceAuthorized()
 	return nil
 }
@@ -276,7 +300,7 @@ func (f *flow) authorizeGrant() *contract.Result {
 		return f.fail(CodeNotAuthorized, contract.Refused, "No grant of the operator policy matches this request.")
 	}
 	f.approval, f.grantID = pathGrant, grant.ID
-	f.hookConfirmed = query.HostHook
+	f.grantHooks = grant.AllowHostHooks != nil && *grant.AllowHostHooks
 	f.announceAuthorized()
 	return nil
 }

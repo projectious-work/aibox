@@ -2,6 +2,7 @@ package lifecycle
 
 import (
 	"encoding/json"
+	"errors"
 	"io/fs"
 	"path/filepath"
 	"sort"
@@ -92,6 +93,9 @@ func loadLocalFeatures(in *inputs, root, configDir string, features map[string]a
 		}
 		var metadata map[string]any
 		standard, err := jsonc.Standardize(data)
+		if errors.Is(err, jsonc.ErrAmbiguous) {
+			return nil, nil, readDifferently(rel + "/" + featureFile)
+		}
 		if err != nil || json.Unmarshal(standard, &metadata) != nil {
 			return nil, nil, refuse(CodeInvalidInput, "the metadata of a local Feature is not a JSON object: "+visible(rel))
 		}

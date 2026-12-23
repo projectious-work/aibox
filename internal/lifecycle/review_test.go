@@ -95,8 +95,8 @@ func TestTextAfterACarriageReturnInACommentIsRefused(t *testing.T) {
 	f := newSvc(t, "minimal")
 	f.define(ConfigRelPath, "{\"image\":\"x\" // note\r, \"initializeCommand\":\"touch HOOK-RAN\"\n}")
 	res := f.run(contract.StartEnvironment, nil)
-	wantOutcome(t, res, contract.Failed, CodeInvalidInput)
-	if f.called("devcontainer") || !strings.Contains(res.Error.Message, "differently") {
+	wantOutcome(t, res, contract.Refused, CodeUnsupportedDefinition)
+	if f.called("devcontainer") || !strings.Contains(res.Error.Message, "devcontainer.json is read differently") {
 		t.Fatal(mustJSON(res))
 	}
 }
@@ -127,15 +127,44 @@ func TestApprovalIsDecidedAgainUnderTheLock(t *testing.T) {
 		f.policy.Grants = []Grant{grantFor(f, contract.StartEnvironment, digest, "")}
 		f.box.reset()
 		res := f.run(contract.StartEnvironment, func(r *Request) {
-			r.Initiator, r.ExpectedInputDigest, r.Yes = initiator, digest, initiator == InitiatorCLI
+			r.Initiator, r.ExpectedInputDigest, r.NoInput = initiator, digest, true
 		})
 		wantOutcome(t, res, contract.Refused, CodeNotAuthorized)
-		if f.called("devcontainer up") {
-			t.Errorf("%s: up ran", initiator)
+		if !strings.Contains(res.Error.Message, "initializeCommand") || f.called("devcontainer up") {
+			t.Errorf("%s: %s", initiator, res.Error.Message)
 		}
 		record, err := f.store.Read(res.RequestID)
 		if err != nil || record.State != "refused" {
 			t.Errorf("%s: record %v %v", initiator, record.State, err)
+		}
+	}
+}
+
+// --yes with the digest confirms also what only the lock shows (LC-383), and
+// a grant with allowHostHooks allows the hook.
+func TestWhatWasGivenHoldsUnderTheLock(t *testing.T) {
+	const hook = `{"image":"x","initializeCommand":"touch HOOK-RAN"}`
+	for _, initiator := range []string{InitiatorCLI, InitiatorMCP} {
+		f := newSvc(t, "minimal")
+		f.define(ConfigRelPath, hook)
+		container := f.addContainer(cid("c1"), "running")
+		digest := f.digest()
+		f.exitsBeforeTheLock(container)
+		grant := grantFor(f, contract.StartEnvironment, digest, "")
+		allow := true
+		grant.AllowHostHooks = &allow
+		f.policy.Grants = []Grant{grant}
+		f.box.reset()
+		shown := 0
+		f.run(contract.StartEnvironment, func(r *Request) {
+			r.Initiator, r.ExpectedInputDigest, r.Yes = initiator, digest, initiator == InitiatorCLI
+			r.Show = func(Summary) { shown++ }
+		})
+		if !f.called("devcontainer up") {
+			t.Errorf("%s: up did not run", initiator)
+		}
+		if initiator == InitiatorCLI && shown != 1 {
+			t.Error("the summary was shown", shown, "times")
 		}
 	}
 }
@@ -186,5 +215,24 @@ func TestSummaryValuesAreEscaped(t *testing.T) {
 	text := mustJSON(shown)
 	if shown.Operation == "" || len(shown.HookFiles) != 1 || strings.Contains(text, `\u001b`) || strings.Contains(text, `\r`) {
 		t.Fatal(text)
+	}
+}
+
+// LC-381: the files of textParsing.files.
+func TestAmbiguousFeatureAndLockfileAreRefused(t *testing.T) {
+	const bad = "{// x\r\n}// y\r"
+	for name, file := range map[string]string{
+		"feature":  ".devcontainer/f/devcontainer-feature.json",
+		"lockfile": ".devcontainer/devcontainer-lock.json",
+	} {
+		f := newSvc(t, "minimal")
+		f.define(ConfigRelPath, `{"image":"x","features":{"./f":{}}}`)
+		f.define(".devcontainer/f/devcontainer-feature.json", "{}")
+		f.define(file, bad)
+		res := f.run(contract.StartEnvironment, nil)
+		wantOutcome(t, res, contract.Refused, CodeUnsupportedDefinition)
+		if f.called("devcontainer") || !strings.Contains(res.Error.Message, filepath.Base(file)) {
+			t.Errorf("%s: %s", name, res.Error.Message)
+		}
 	}
 }
