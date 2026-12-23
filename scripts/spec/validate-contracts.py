@@ -245,25 +245,29 @@ for case_ in ancestors["mounts"]:  # OPC-087
     hit = any(link == case_["source"] or link.startswith(case_["source"].rstrip("/") + "/") for link in case_["links"])
     assert hit == (case_["expect"] == "refused"), case_["id"]
 def account_exists(answer):  # OPC-089, Linux
-    if answer["inPasswd"]:
+    if answer["inPasswd"] or answer["inSubordinateRange"] or answer["overflowId"]:  # "unreadable" is true too
         return True
-    if answer["passwdSources"] in (None, "files"):
-        return False
+    if answer["getent"] == "missing":
+        return answer["nsswitch"] not in ("absent", "files")
     return answer["getent"] != 2
-def interpreter_of(case):  # OPC-090 and OPC-092
-    shim = lambda path: posixpath.basename(path) in ("volta-shim", "mise") or path.startswith(case["home"] + "/.asdf/shims/")
+def interpreter_of(case):  # OPC-097 and OPC-099
+    shim = lambda path: "shims" in path.split("/")[:-1] or posixpath.basename(path) in ("volta-shim", "mise")
     programs, path, line = case["programs"], case["configuredPath"], case["line"]
     if shim(path) or (path in programs and shim(programs[path]["resolved"])):
         return "refused"
-    words = line[2:].split(None, 1)
-    if not words[0].startswith("/"):
+    words = (line or "#!")[2:].split()
+    if not words or not words[0].startswith("/"):
         return "refused"
+    resolved = programs.get(words[0], {}).get("resolved", words[0])
     if words[0] == "/usr/bin/env":
         name = words[1] if len(words) == 2 else ""
-        if not name or any(c in name for c in " \t/=") or name.startswith("-"):
+        if not name or "/" in name or "=" in name or name.startswith("-"):
             return "refused"
         folders = ([posixpath.dirname(path)] if case["role"] == "launcher" else []) + case["searchPath"]
-        found = next((programs[f + "/" + name] for f in folders if f + "/" + name in programs), None)
+        candidates = (programs.get(folder + "/" + name) for folder in folders)
+        found = next((program for program in candidates if program and program["mayExecute"]), None)
+    elif "env" in (posixpath.basename(words[0]), posixpath.basename(resolved)) or len(words) > 2:
+        return "refused"
     else:
         found = programs.get(words[0])
     if found is None or found["script"] or shim(found["resolved"]):
@@ -274,6 +278,11 @@ for case_ in ancestors["accountAnswers"]:
 for case_ in ancestors["interpreters"]:
     assert interpreter_of(case_) == case_["expect"], (case_["id"], interpreter_of(case_))
 ancestors = ancestors["cases"]
+import re as _re
+for contract_ in sorted(OPERATION_CORE_V2.parents[1].glob("*/v*/requirements.md")):
+    ids_ = _re.findall(r"(?m)^\| ([A-Z]+-\d+) \|", contract_.read_text())
+    twice_ = sorted(i for i in set(ids_) if ids_.count(i) > 1)
+    assert not twice_, (str(contract_), twice_)
 assert len({c["id"] for c in ancestors}) == len(ancestors)
 print(f"Operation-core@v2 executable cases passed: {len(ancestors)}.")
 

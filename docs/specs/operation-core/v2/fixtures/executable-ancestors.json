@@ -1,5 +1,5 @@
 {
-  "description": "Facts about the way to an operator executable and whether OPC-081 to OPC-083 and OPC-086 accept it; `mounts` states which mount sources OPC-087 refuses. mode is octal with the sticky bit; directories are every one in which a component is looked up; a link has its owner and target. `accounts` are the user IDs that have an account, `nameService` says whether only /etc/passwd counts (`files`), a further service answers (`answers`) or cannot be asked (`unavailable`). `accountAnswers` states OPC-089 on Linux. `interpreters` states OPC-090 and OPC-092: `programs` are the files that exist by path, with their resolved path and whether they begin with `#!`; `expect` is the resolved interpreter or `refused`.",
+  "description": "Facts about the way to an operator executable and whether OPC-081 to OPC-083 and OPC-086 accept it; `mounts` states which mount sources OPC-087 refuses. mode is octal with the sticky bit; directories are every one in which a component is looked up; a link has its owner and target. `accounts` are the user IDs that have an account, `nameService` says whether only /etc/passwd counts (`files`), a further service answers (`answers`) or cannot be asked (`unavailable`). `accountAnswers` states OPC-089 on Linux. `interpreters` states OPC-097 and OPC-099: `programs` are the files that exist by path, with their resolved path, whether they begin with `#!` and whether the effective user may execute them; `expect` is the resolved interpreter or `refused`.",
   "cases": [
     {
       "id": "macos-applications",
@@ -1860,63 +1860,141 @@
       ],
       "source": "/usr/local/bin",
       "expect": "refused"
+    },
+    {
+      "id": "mount-parent-of-absent-searched-folder",
+      "links": [
+        "/usr/local/bin"
+      ],
+      "source": "/usr/local",
+      "expect": "refused"
     }
   ],
   "accountAnswers": [
     {
       "id": "in-passwd",
       "inPasswd": true,
-      "passwdSources": "files sss",
+      "inSubordinateRange": false,
+      "overflowId": false,
       "getent": 2,
+      "nsswitch": "files",
       "accountExists": true
     },
     {
-      "id": "files-only",
+      "id": "subordinate-user-id",
       "inPasswd": false,
-      "passwdSources": "files",
-      "getent": null,
-      "accountExists": false
-    },
-    {
-      "id": "no-nsswitch",
-      "inPasswd": false,
-      "passwdSources": null,
-      "getent": null,
-      "accountExists": false
-    },
-    {
-      "id": "asked-not-found",
-      "inPasswd": false,
-      "passwdSources": "files systemd",
+      "inSubordinateRange": true,
+      "overflowId": false,
       "getent": 2,
+      "nsswitch": "files",
+      "accountExists": true
+    },
+    {
+      "id": "subordinate-group-id",
+      "inPasswd": false,
+      "inSubordinateRange": true,
+      "overflowId": false,
+      "getent": 2,
+      "nsswitch": "files",
+      "accountExists": true
+    },
+    {
+      "id": "subordinate-ranges-unreadable",
+      "inPasswd": false,
+      "inSubordinateRange": "unreadable",
+      "overflowId": false,
+      "getent": 2,
+      "nsswitch": "files",
+      "accountExists": true
+    },
+    {
+      "id": "overflow-id",
+      "inPasswd": false,
+      "inSubordinateRange": false,
+      "overflowId": true,
+      "getent": 2,
+      "nsswitch": "files",
+      "accountExists": true
+    },
+    {
+      "id": "not-found",
+      "inPasswd": false,
+      "inSubordinateRange": false,
+      "overflowId": false,
+      "getent": 2,
+      "nsswitch": "files",
       "accountExists": false
     },
     {
       "id": "asked-found",
       "inPasswd": false,
-      "passwdSources": "files sss",
+      "inSubordinateRange": false,
+      "overflowId": false,
       "getent": 0,
+      "nsswitch": "files",
       "accountExists": true
     },
     {
       "id": "asked-fails",
       "inPasswd": false,
-      "passwdSources": "files ldap",
+      "inSubordinateRange": false,
+      "overflowId": false,
       "getent": 1,
-      "accountExists": true
-    },
-    {
-      "id": "getent-missing",
-      "inPasswd": false,
-      "passwdSources": "files sss",
-      "getent": "missing",
+      "nsswitch": "files",
       "accountExists": true
     },
     {
       "id": "getent-time-out",
       "inPasswd": false,
-      "passwdSources": "files sss",
+      "inSubordinateRange": false,
+      "overflowId": false,
       "getent": "time-out",
+      "nsswitch": "files",
+      "accountExists": true
+    },
+    {
+      "id": "no-getent-files-only",
+      "inPasswd": false,
+      "inSubordinateRange": false,
+      "overflowId": false,
+      "getent": "missing",
+      "nsswitch": "files",
+      "accountExists": false
+    },
+    {
+      "id": "no-getent-no-nsswitch",
+      "inPasswd": false,
+      "inSubordinateRange": false,
+      "overflowId": false,
+      "getent": "missing",
+      "nsswitch": "absent",
+      "accountExists": false
+    },
+    {
+      "id": "no-getent-other-service",
+      "inPasswd": false,
+      "inSubordinateRange": false,
+      "overflowId": false,
+      "getent": "missing",
+      "nsswitch": "other",
+      "accountExists": true
+    },
+    {
+      "id": "no-getent-no-passwd-line",
+      "inPasswd": false,
+      "inSubordinateRange": false,
+      "overflowId": false,
+      "getent": "missing",
+      "nsswitch": "no-passwd-line",
+      "accountExists": true
+    },
+    {
+      "id": "no-getent-nsswitch-unreadable",
+      "inPasswd": false,
+      "inSubordinateRange": false,
+      "overflowId": false,
+      "getent": "missing",
+      "nsswitch": "unreadable",
       "accountExists": true
     }
   ],
@@ -1936,7 +2014,8 @@
       "programs": {
         "/usr/local/bin/node": {
           "resolved": "/usr/local/bin/node",
-          "script": false
+          "script": false,
+          "mayExecute": true
         }
       },
       "expect": "/usr/local/bin/node"
@@ -1956,7 +2035,8 @@
       "programs": {
         "/opt/homebrew/bin/node": {
           "resolved": "/opt/homebrew/Cellar/node/1/bin/node",
-          "script": false
+          "script": false,
+          "mayExecute": true
         }
       },
       "expect": "/opt/homebrew/Cellar/node/1/bin/node"
@@ -1976,7 +2056,8 @@
       "programs": {
         "/opt/homebrew/bin/node": {
           "resolved": "/opt/homebrew/Cellar/node/1/bin/node",
-          "script": false
+          "script": false,
+          "mayExecute": true
         }
       },
       "expect": "refused"
@@ -1996,7 +2077,8 @@
       "programs": {
         "/home/u/.nvm/versions/node/v1/bin/node": {
           "resolved": "/home/u/.nvm/versions/node/v1/bin/node",
-          "script": false
+          "script": false,
+          "mayExecute": true
         }
       },
       "expect": "/home/u/.nvm/versions/node/v1/bin/node"
@@ -2016,7 +2098,8 @@
       "programs": {
         "/home/u/.asdf/installs/nodejs/1/bin/node": {
           "resolved": "/home/u/.asdf/installs/nodejs/1/bin/node",
-          "script": false
+          "script": false,
+          "mayExecute": true
         }
       },
       "expect": "/home/u/.asdf/installs/nodejs/1/bin/node"
@@ -2036,7 +2119,8 @@
       "programs": {
         "/usr/bin/bash": {
           "resolved": "/usr/bin/bash",
-          "script": false
+          "script": false,
+          "mayExecute": true
         }
       },
       "expect": "refused"
@@ -2056,7 +2140,8 @@
       "programs": {
         "/home/u/.volta/bin/devcontainer": {
           "resolved": "/home/u/.volta/bin/volta-shim",
-          "script": false
+          "script": false,
+          "mayExecute": true
         }
       },
       "expect": "refused"
@@ -2076,7 +2161,8 @@
       "programs": {
         "/home/u/aibox-tools/node": {
           "resolved": "/home/u/.volta/tools/image/node/1/bin/node",
-          "script": false
+          "script": false,
+          "mayExecute": true
         }
       },
       "expect": "/home/u/.volta/tools/image/node/1/bin/node"
@@ -2111,7 +2197,8 @@
       "programs": {
         "/home/u/tools/node": {
           "resolved": "/home/u/tools/node",
-          "script": true
+          "script": true,
+          "mayExecute": true
         }
       },
       "expect": "refused"
@@ -2131,7 +2218,8 @@
       "programs": {
         "/usr/local/bin/node": {
           "resolved": "/usr/local/bin/node",
-          "script": false
+          "script": false,
+          "mayExecute": true
         }
       },
       "expect": "refused"
@@ -2151,7 +2239,8 @@
       "programs": {
         "/nix/store/b/bin/bash": {
           "resolved": "/nix/store/b/bin/bash",
-          "script": false
+          "script": false,
+          "mayExecute": true
         }
       },
       "expect": "/nix/store/b/bin/bash"
@@ -2186,14 +2275,170 @@
       "programs": {
         "/home/u/tools/node": {
           "resolved": "/home/u/tools/node",
-          "script": false
+          "script": false,
+          "mayExecute": true
         },
         "/usr/local/bin/node": {
           "resolved": "/usr/local/bin/node",
-          "script": false
+          "script": false,
+          "mayExecute": true
         }
       },
       "expect": "/home/u/tools/node"
+    },
+    {
+      "id": "env-at-another-path",
+      "role": "launcher",
+      "home": "/home/u",
+      "configuredPath": "/home/u/tools/devcontainer",
+      "line": "#!/bin/env node",
+      "searchPath": [
+        "/usr/bin",
+        "/usr/local/bin",
+        "/bin"
+      ],
+      "programs": {
+        "/bin/env": {
+          "resolved": "/usr/bin/env",
+          "script": false,
+          "mayExecute": true
+        },
+        "/usr/local/bin/node": {
+          "resolved": "/usr/local/bin/node",
+          "script": false,
+          "mayExecute": true
+        }
+      },
+      "expect": "refused"
+    },
+    {
+      "id": "link-to-env",
+      "role": "launcher",
+      "home": "/home/u",
+      "configuredPath": "/home/u/tools/devcontainer",
+      "line": "#!/home/u/tools/run node",
+      "searchPath": [
+        "/usr/bin",
+        "/usr/local/bin",
+        "/bin"
+      ],
+      "programs": {
+        "/home/u/tools/run": {
+          "resolved": "/usr/bin/env",
+          "script": false,
+          "mayExecute": true
+        },
+        "/usr/local/bin/node": {
+          "resolved": "/usr/local/bin/node",
+          "script": false,
+          "mayExecute": true
+        }
+      },
+      "expect": "refused"
+    },
+    {
+      "id": "not-executable-for-this-user-is-skipped",
+      "role": "runtime",
+      "home": "/home/u",
+      "configuredPath": "/home/u/tools/docker",
+      "line": "#!/usr/bin/env node",
+      "searchPath": [
+        "/usr/bin",
+        "/usr/local/bin",
+        "/bin"
+      ],
+      "programs": {
+        "/usr/bin/node": {
+          "resolved": "/usr/bin/node",
+          "script": false,
+          "mayExecute": false
+        },
+        "/usr/local/bin/node": {
+          "resolved": "/usr/local/bin/node",
+          "script": false,
+          "mayExecute": true
+        }
+      },
+      "expect": "/usr/local/bin/node"
+    },
+    {
+      "id": "line-with-two-words",
+      "role": "launcher",
+      "home": "/home/u",
+      "configuredPath": "/home/u/tools/devcontainer",
+      "line": "#!/bin/bash -e -u",
+      "searchPath": [
+        "/usr/bin",
+        "/usr/local/bin",
+        "/bin"
+      ],
+      "programs": {
+        "/bin/bash": {
+          "resolved": "/bin/bash",
+          "script": false,
+          "mayExecute": true
+        }
+      },
+      "expect": "refused"
+    },
+    {
+      "id": "nodenv-shim",
+      "role": "launcher",
+      "home": "/home/u",
+      "configuredPath": "/home/u/.nodenv/shims/devcontainer",
+      "line": "#!/usr/bin/env bash",
+      "searchPath": [
+        "/usr/bin",
+        "/usr/local/bin",
+        "/bin"
+      ],
+      "programs": {
+        "/usr/bin/bash": {
+          "resolved": "/usr/bin/bash",
+          "script": false,
+          "mayExecute": true
+        }
+      },
+      "expect": "refused"
+    },
+    {
+      "id": "asdf-shim-in-another-data-folder",
+      "role": "launcher",
+      "home": "/home/u",
+      "configuredPath": "/home/u/.local/share/asdf/shims/devcontainer",
+      "line": "#!/usr/bin/env bash",
+      "searchPath": [
+        "/usr/bin",
+        "/usr/local/bin",
+        "/bin"
+      ],
+      "programs": {
+        "/usr/bin/bash": {
+          "resolved": "/usr/bin/bash",
+          "script": false,
+          "mayExecute": true
+        }
+      },
+      "expect": "refused"
+    },
+    {
+      "id": "absent-search-folder",
+      "role": "runtime",
+      "home": "/home/u",
+      "configuredPath": "/home/u/tools/docker",
+      "line": "#!/usr/bin/env node",
+      "searchPath": [
+        "/opt/absent",
+        "/usr/local/bin"
+      ],
+      "programs": {
+        "/usr/local/bin/node": {
+          "resolved": "/usr/local/bin/node",
+          "script": false,
+          "mayExecute": true
+        }
+      },
+      "expect": "/usr/local/bin/node"
     }
   ]
 }

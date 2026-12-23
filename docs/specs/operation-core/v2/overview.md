@@ -30,11 +30,11 @@ of another existing account, and a folder of a link that its group may write
 (`~/bin` with umask 002, `root:staff` 2775 of older Debian systems, not checked).
 
 The interpreter of a script is determined by aibox, examined and, for the Dev
-Container CLI, started by its path (OPC-090, OPC-091): a Mac with Homebrew has
+Container CLI, started by its path (OPC-097, OPC-098): a Mac with Homebrew has
 `node` in `/opt/homebrew/bin`, which the child `PATH` does not hold. It is taken
 from the folder of the configured launcher first, where npm, nvm and asdf put
 it. Volta has no such folder: the operator makes one with links to `devcontainer`
-and `node`. Shims are refused (OPC-092). The pinned CLI is 0.89.0; the Homebrew
+and `node`. Shims are refused (OPC-099). The pinned CLI is 0.89.0; the Homebrew
 formula ships another version, so it is installed with npm.
 
 ## Goal

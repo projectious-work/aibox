@@ -1,5 +1,5 @@
 # Draft. Version 1 plus the resolver changes: the macOS group `admin` on the path of an operator executable, and the
-# directories and links on the way to it (OPC-082, OPC-083, OPC-085 to OPC-092); see CHANGES.md. Version 1 stays frozen and unchanged.
+# directories and links on the way to it (OPC-082, OPC-083, OPC-085 to OPC-089, OPC-097 to OPC-099); see CHANGES.md. Version 1 stays frozen and unchanged.
 slug = "operation-core"
 kind = "feature"
 version = 2
