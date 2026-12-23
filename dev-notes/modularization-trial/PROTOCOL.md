@@ -149,3 +149,21 @@ from the agent's log with the script of the guide. Time is not compared.
 - Tokens are the mean of the total per run over all 12 runs of a condition.
 - With 3 repeats a difference can be chance. The report shows every raw value and
   says so where the repeats overlap.
+
+## Start of the measured runs (2026-12-23, before the first run)
+
+- *before* is `50c8df871`, *after* is `78399b973` on `chore/v0-modularization-cut`:
+  87 modules, the same 1347 test names, and a boundary check that fails on a forbidden use.
+- *after* also has three lines in `AGENTS.md` that name the module map (`ARC-078`); in a
+  repository with the standards their agent instructions do this, and v0 does not have them.
+- **Limit of the cut:** calls between the four trees and the rest of the code still form
+  cycles that existed before. `standards.py check` cannot run on this line.
+- **Existing tests on clean copies:** *before* passed completely. In *after*, three tests
+  that depend on time failed on a loaded machine: two passed when repeated alone; the third,
+  `visual_themes_produce_tmux_signature_colors`, failed under load on both copies.
+- **Deviation:** the owner wants the trial finished in parallel with other work, so the
+  machine is not quiet during the runs. A test counts as broken only if it also fails
+  when it is repeated on a quiet machine, and passes there on the unchanged copy.
+- The helper that hides the container engine now leaves the fake engines of tests visible.
+  In the pilots it hid them, which made four existing tests fail.
+- Order: the condition that comes first changes from task to task and from repeat to repeat.
