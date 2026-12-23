@@ -343,3 +343,25 @@ func TestMemberWithAVolumeThatBindsTheRootIsAWriter(t *testing.T) {
 		t.Fatal("not paused:", f.calls())
 	}
 }
+
+// LC-368 (review finding 10): a proven sidecar without a primary is an
+// environment that exists.
+func TestLooseMemberIsAnExistingEnvironment(t *testing.T) {
+	for _, sidecar := range []bool{true, false} {
+		f := newSvc(t, "compose")
+		f.define(ConfigRelPath, `{"dockerComposeFile":"compose.yaml","service":"app","workspaceFolder":"/w"}`)
+		f.define(".devcontainer/compose.yaml", "services:\n  app:\n    image: x\n  db:\n    image: x\n")
+		if sidecar {
+			labels := f.composeContainer(cid("c2"), "db", "exited", false, f.project()).Labels
+			labels["com.docker.compose.project.config_files"] = f.root + "/.devcontainer/compose.yaml"
+			// a record of an older aibox holds it: no delegatedCall (LC-378)
+			staleRecordAt(f.t, f.store, f.root, f.config, "old", contract.StartEnvironment, "executing",
+				nil, []contract.Effect{effect("container:"+cid("c2"), "stop", "confirmed")}, nil)
+		}
+		f.box.reset()
+		res := f.run(contract.StartEnvironment, func(r *Request) { r.NoInput = true })
+		if asked := res.Error != nil && res.Error.Code == CodeNotAuthorized; asked != sidecar || sidecar && f.called("devcontainer up") {
+			t.Errorf("sidecar %v: %s", sidecar, mustJSON(res))
+		}
+	}
+}

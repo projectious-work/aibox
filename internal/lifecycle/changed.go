@@ -87,7 +87,7 @@ func (f *flow) inputChange() (bool, []string) {
 	}
 	record, found := newestDelegated(f.records, contract.BuildEnvironment, contract.StartEnvironment, contract.RebuildEnvironment)
 	if !found {
-		if len(f.disc.Candidates) == 0 && len(f.disc.Members) == 0 {
+		if len(f.disc.Candidates) == 0 && len(f.disc.Members) == 0 && len(f.loose) == 0 {
 			return false, nil
 		}
 		return true, []string{"no earlier run is recorded"}
