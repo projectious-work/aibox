@@ -668,6 +668,11 @@ def generate_files(f, sub, opts):
             return
         with open(os.path.join(context, build.get("dockerfile", "Dockerfile")), encoding="utf-8", newline="") as fh:
             text = fh.read()
+        labels = build.get("labels")
+        last = str(labels[max(labels)]) if isinstance(labels, dict) and labels else ""
+        if "\n" in last and last.endswith(("\u2028", "\u2029")):
+            # the CLI does not see the line that follows in the output of `config` (recorded/generated.json, line-end-*)
+            build = {k: v for k, v in build.items() if k != "target"}
         args = build.get("args") or {}
         if isinstance(args, list):
             args = dict(a.split("=", 1) for a in args if "=" in a)

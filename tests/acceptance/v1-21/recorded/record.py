@@ -4,6 +4,7 @@
   record.py cli --cli-archive tools/vendor/devcontainer-cli-0.89.0.tgz   -> recorded/cli.json
   record.py compose --compose-go-binary CG                               -> recorded/compose.json
   record.py generated --cli-archive tools/vendor/devcontainer-cli-0.89.0.tgz -> recorded/generated.json
+                              (with --compose-go-binary CG for the cases whose `config` answer is compose-go's)
 
 `cli`: the pinned @devcontainers/cli run with node and a false `docker` written here; no engine, no network.
 `compose`: a program that loads the files with compose-go (main.go.txt beside this file) and prints the model.
@@ -184,7 +185,7 @@ def record_compose(a, tmp):
 
 
 FAKE_ENGINE = r"""#!/usr/bin/env python3
-import json, os, shutil, sys
+import json, os, shutil, subprocess, sys
 a = sys.argv[1:]
 here = os.path.dirname(os.path.abspath(__file__))
 def say(text=""):
@@ -194,6 +195,13 @@ if "compose" in a[:1] and "version" in a:
     say("2.40.0")
 if a[:1] == ["compose"]:
     files = [a[i + 1] for i, x in enumerate(a) if x == "-f"]
+    if "config" in a and os.path.exists(os.path.join(here, "compose-go")):
+        # the model as compose-go writes it, without the first line that main.go.txt adds
+        cg = open(os.path.join(here, "compose-go")).read()
+        model = subprocess.run([cg, files[0]], capture_output=True, check=True).stdout.split(b"\n", 1)[1]
+        open(os.path.join(here, "gen", "config"), "wb").write(model)
+        sys.stdout.buffer.write(model)
+        raise SystemExit(0)
     if "config" in a:
         doc = json.load(open(files[0]))
         folder = os.path.dirname(files[0])
@@ -261,6 +269,25 @@ GENERATED_CASES = {
 }
 
 
+def stages(value, **members):
+    """A build with a target that is not the last stage, and a value of several lines before the `target:` line."""
+    service = {"build": {"context": ".", "target": "dev", "labels": {"a": value}}}
+    service.update(members.pop("service", {}))
+    return composed(service, {".devcontainer/Dockerfile": "FROM registry.example/base AS dev\nUSER one\n"
+                                                          "FROM registry.example/base AS other\nUSER two\n",
+                              **members.pop("files", {})}, **members)
+
+
+# a value of several lines that ends in U+2028 or U+2029: compose-go writes no line feed after it, and the CLI, which
+# ends a line at LF or CR only, takes the next line for a part of the value. The twin ends in LF.
+CONFIG_CASES = {
+    "line-end-lf": stages("x\ny\n"),
+    "line-end-u2028": stages("x\ny\u2028"),
+    "line-end-u2029": stages("x\ny\u2029"),
+    "line-end-u2028-feature": stages("x\ny\u2028", files=dict(LOCAL_FEATURE), features={"./x": {}}),
+}
+
+
 def record_generated(a, tmp):
     with tarfile.open(a.cli_archive) as tar:
         tar.extractall(os.path.join(tmp, "cli"), filter="data")
@@ -268,7 +295,8 @@ def record_generated(a, tmp):
     home = os.path.join(tmp, "home")
     os.mkdir(home)
     cases = {}
-    for name, files in GENERATED_CASES.items():
+    wanted = dict(GENERATED_CASES, **(CONFIG_CASES if a.compose_go_binary else {}))
+    for name, files in wanted.items():
         root = project(tmp, name, files)
         engine = os.path.join(tmp, name, "engine")
         os.makedirs(os.path.join(engine, "gen"))
@@ -276,6 +304,9 @@ def record_generated(a, tmp):
         with open(docker, "w") as fh:
             fh.write(FAKE_ENGINE)
         os.chmod(docker, 0o755)
+        if name in CONFIG_CASES:
+            with open(os.path.join(engine, "compose-go"), "w") as fh:
+                fh.write(os.path.abspath(a.compose_go_binary))
         entry = {"files": files, "exit": {}, "generated": {}}
         for verb in ("build", "up"):
             argv = ["node", cli, verb, "--workspace-folder", root, "--config", os.path.join(root, DC),
@@ -289,9 +320,13 @@ def record_generated(a, tmp):
                 if made.startswith(verb + "-"):
                     with open(os.path.join(engine, "gen", made), encoding="utf-8", newline="") as fh:
                         entry["generated"][made] = normal(fh.read(), root, home).replace(engine, "<tmp>")
+        if name in CONFIG_CASES:
+            with open(os.path.join(engine, "gen", "config"), encoding="utf-8", newline="") as fh:
+                entry["composeConfig"] = normal(fh.read(), root, home)
         cases[name] = entry
     version = subprocess.run(["node", cli, "--version"], capture_output=True, text=True, check=True).stdout.strip()
     return {"tool": "@devcontainers/cli", "version": version, "archiveSha256": sha(a.cli_archive),
+            "composeGo": "v2.17.0" if a.compose_go_binary else None,
             "docker": "false docker (FAKE_ENGINE of record.py)", "cases": cases}
 
 

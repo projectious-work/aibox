@@ -49,6 +49,8 @@ CONTROLS = [
     ("imageuser", "accept", "imageuser-heredoc-user", "refused with unsupported_definition"),
     ("imageuser", "accept", "imageuser-heredoc-user", "file has added keys"),
     ("imageuser", "refuse", "imageuser-plain", "succeeds"),
+    ("lineend", "accept", "lineend-build-label", "refused with unsupported_definition"),
+    ("lineend", "refuse", "lineend-build-label", "succeeds"),
     ("parity", "refuse", "oi-p52-rebuild-over-mcp", "MCP rebuild"),
     ("docs", "accept", "j-tr-11-authority-guide", "in the tool descriptions"),
     ("journeys-feature", "accept", "j-lc-43-swap-after-read", "control: the change took place"),
