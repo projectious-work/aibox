@@ -159,6 +159,7 @@ func humanSummary(result contract.Result, encoded []byte, color bool) string {
 	}
 	writeLifecycle(&b, result, encoded)
 	writeMigration(&b, result, encoded)
+	writeLocal(&b, result, encoded)
 	if len(result.Warnings) > 0 {
 		b.WriteString("  warnings:\n")
 		for _, warning := range result.Warnings {
