@@ -20,12 +20,13 @@ DIGEST = "sha256:" + "a" * 64
 
 # the recordings without `expect` whose user LC-390 lets aibox take: by writtenValues.imageUser both readings are the same.
 # Not here: comment-in-continuation (Docker drops the comment line and continues the RUN into the USER line, the CLI
-# reads that line). global-arg-over-image-env follows dockerfileVariables; user-on-next-line: a USER without operand
-# is root, as an empty value is (READINGS.md)
+# reads that line). Nor global-arg-over-image-env and env-over-arg: a variable has a value only where every place that
+# defines it gives the same one, and a stage sees an ARG before the first FROM only where it declares it (READINGS.md).
+# user-on-next-line: a USER without operand is root, as an empty value is
 ACCEPTED = {"lower-case", "indented", "numbers", "no-user", "platform", "comment",
-            "global-arg-over-image-env", "user-on-next-line",
+            "user-on-next-line",
             "python-heredoc-earlier-stage", "image-env", "parent-stage-env", "parent-stage-user", "two-stages",
-            "arg-as-image", "arg-default", "env-over-arg", "env-space-form", "env-quoted", "default-operator",
+            "arg-as-image", "arg-default", "env-space-form", "env-quoted", "default-operator",
             "default-operator-set", "alternate-operator", "syntax"}
 
 # refused by cliReading for a character or for a line that only the CLI takes: the message gives the line's number
