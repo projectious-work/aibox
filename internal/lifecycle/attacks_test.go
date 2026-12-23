@@ -1,6 +1,6 @@
 package lifecycle
 
-// The attack cases and harmless twins of environment-lifecycle@v3, run
+// The attack cases and harmless twins of environment-lifecycle@v4, run
 // against the fake CLI and the fake engine that the fixtures describe. There is
 // no real container engine here: what an engine does with a definition is not
 // shown by these tests.
@@ -20,7 +20,7 @@ import (
 	"github.com/projectious-work/aibox/internal/jsonc"
 )
 
-const trustFixtures = "../../docs/specs/environment-lifecycle/v3/fixtures/"
+const trustFixtures = "../../docs/specs/environment-lifecycle/v4/fixtures/"
 
 type attackSide struct {
 	Files    map[string]json.RawMessage `json:"files"`

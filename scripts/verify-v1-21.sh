@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Verify V1-21's offline gate (trust-boundary@v1, environment-lifecycle@v3, credential-transfer@v3 and
+# Verify V1-21's offline gate (trust-boundary@v1, environment-lifecycle@v4, credential-transfer@v3 and
 # operator-interface@v6): the frozen contracts are unchanged, Go format/vet/tests (also -race and with the tags trtest,
 # mgtest and harnesstest), the reproducible static builds of aibox and aibox-harness and the seam builds, the refusal of the
 # trust seam variables by the release build, the specification, fixture and architecture checks, the embedded knowledge
@@ -39,7 +39,7 @@ tmp="$(mktemp -d "${TMPDIR:-/tmp}/aibox-v1-21.XXXXXX")"
 trap 'rm -rf "$tmp"' EXIT
 
 # The frozen contracts are unchanged: their checksum lists and their freeze tags.
-for contract in trust-boundary/v1 environment-lifecycle/v3 credential-transfer/v3 operator-interface/v6; do
+for contract in trust-boundary/v1 environment-lifecycle/v3 environment-lifecycle/v4 credential-transfer/v3 operator-interface/v6; do
   (cd "docs/specs/$contract" && sha256sum --quiet -c FREEZE.sha256)
   tag="spec/${contract%/*}/${contract#*/}"
   tag_commit="$(git rev-parse -q --verify "$tag^{commit}")" || { printf 'The freeze tag %s is missing in this checkout.\n' "$tag" >&2; exit 1; }
@@ -49,7 +49,7 @@ done
 
 python3 .standards/standards.py check
 specs_out="$(python3 .standards/standards.py check-specs --base origin/main 2>&1 || true)"
-if grep -E '^error: docs/specs/(trust-boundary|environment-lifecycle/v3|credential-transfer/v3|operator-interface/v6)/' <<<"$specs_out"; then
+if grep -E '^error: docs/specs/(trust-boundary|environment-lifecycle/v[34]|credential-transfer/v3|operator-interface/v6)/' <<<"$specs_out"; then
   printf 'check-specs reports errors under the specs of V1-21.\n' >&2; exit 1
 fi
 known="$(grep -cE '^error: ' <<<"$specs_out" || true)"
@@ -164,7 +164,7 @@ const text = name => readFileSync(join(directory, name), 'utf8');
 const pages = Number((text('hugo-build.txt').match(/Pages\s*\│?\s*(\d+)/) || [])[1]);
 const evidence = {
   phase: 'V1-21', verification: 'offline',
-  specs: ['trust-boundary@v1', 'environment-lifecycle@v3', 'credential-transfer@v3', 'operator-interface@v6'], contractCommit,
+  specs: ['trust-boundary@v1', 'environment-lifecycle@v4', 'credential-transfer@v3', 'operator-interface@v6'], contractCommit,
   sourceCommit, startedAt, finishedAt, actor: process.env.AIBOX_VERIFY_ACTOR || 'local-verifier',
   host: {platform: process.platform, arch: process.arch, kernel: os.release()},
   executables: {aibox: {reproducible: true, builds: 2, digest: digest('aibox')},

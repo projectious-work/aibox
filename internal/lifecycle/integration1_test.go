@@ -646,7 +646,7 @@ func TestPolicyRefusesLoneSurrogatesAndInexactNames(t *testing.T) { // R2-B2, P-
 	}
 }
 
-const specPolicy = "../../docs/specs/environment-lifecycle/v3/fixtures/policy"
+const specPolicy = "../../docs/specs/environment-lifecycle/v4/fixtures/policy"
 
 // The vector of the spec: the binding digest of a policy with U+2028, U+0001
 // and a tab in a path (EL-1).
