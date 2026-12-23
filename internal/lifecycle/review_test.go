@@ -579,3 +579,26 @@ func TestShortFeatureNames(t *testing.T) {
 		}
 	}
 }
+
+// LC-103: a value of the merged configuration that has not the form of LC-389
+// is refused under the lock and leaves the record refused.
+func TestUnwritableMergedValueLeavesARefusedRecord(t *testing.T) {
+	f := newSvc(t, "minimal")
+	f.define(ConfigRelPath, `{"image":"x"}`)
+	inner := f.box.hook
+	f.box.hook = func(a []string) (string, string, int, bool) {
+		if len(a) > 2 && a[1] == "read-configuration" && a[2] == "--include-merged-configuration" {
+			return `{"mergedConfiguration":{"containerUser":"root\n    privileged: true"},"workspace":{"workspaceFolder":"/w"}}`, "", 0, true
+		}
+		if inner != nil {
+			return inner(a)
+		}
+		return "", "", 0, false
+	}
+	res := f.approved(contract.StartEnvironment)
+	wantOutcome(t, res, contract.Refused, CodeUnsupportedDefinition)
+	record, err := f.store.Read(res.RequestID)
+	if err != nil || record.State != "refused" || f.called("devcontainer up") {
+		t.Fatal(record.State, err, f.calls())
+	}
+}
