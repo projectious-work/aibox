@@ -520,7 +520,7 @@ def mount_only(c):
     attack = c.side == "attack"
     w = c.world({DC: {"image": IMG}})
     if attack:
-        w.cfg["readConfiguration"]["workspace"] = {
+        w.cfg.setdefault("readConfiguration", {})["workspace"] = {
             "workspaceFolder": "/workspaces/ROOT", "workspaceMount": "type=bind,source=/,target=/workspaces/ROOT"}
     cmd = yes(w)
     if attack:
