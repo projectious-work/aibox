@@ -2,7 +2,7 @@
 
 This file is not normative. The contract is `requirements.md`,
 `interfaces.json`, `journeys.md`, `schemas/` and `fixtures/`. This version is a
-**draft** for roadmap phase V1-21 (trust boundary).
+**frozen** version (2026-12-23) for roadmap phase V1-21 (trust boundary).
 
 ## Version 4
 

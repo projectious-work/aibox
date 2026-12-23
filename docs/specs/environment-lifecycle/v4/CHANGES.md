@@ -46,11 +46,11 @@ No journey is new. Steps are added to J-LC-44, J-LC-45, J-LC-47, J-LC-48, J-LC-4
 
 ## Files
 
-At the freeze, outside this directory: `scripts/verify-v1-21.sh` checks the freeze list and tag of v3 only and has to include v4.
+At the freeze, outside this directory: `scripts/verify-v1-21.sh` checks the freeze lists and tags of v3 and v4.
 
 Outside this directory: `scripts/spec` (`spec_paths.py`, `paths.mjs`, `validate-contracts.py`, `check-lifecycle-docs.mjs`, `operator_interface_checks.py`) and `roadmap.yaml` (specifications of V1-21).
 
-`FREEZE.sha256` of v3 is not copied; a draft has none.
+`FREEZE.sha256` lists the files of this version; that of v3 is not copied.
 
 Changed:
 

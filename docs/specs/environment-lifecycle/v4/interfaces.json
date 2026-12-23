@@ -1,6 +1,6 @@
 {
   "catalogVersion": "environment-lifecycle@v4",
-  "status": "draft",
+  "status": "frozen",
   "precedence": "The schemas under schemas/ prevail over this file; this file prevails over requirements.md, journeys.md and fixtures; overview.md is not normative; the chapters and TR- identifiers cited in requirements.md are provenance only. A divergence is a defect fixed in a new version of this specification.",
   "baseline": {
     "frozen": [
