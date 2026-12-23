@@ -6,7 +6,8 @@ This guide applies to aibox 1.x. Operator authority is off by default. It is gra
 
 ## prerequisites
 
-- A `linux/amd64` host with Docker that you may change, or a disposable copy of one. Other targets are untested.
+- A host with Docker that you may change, or a disposable copy of one. aibox 1.0 supports Linux on amd64 and macOS on Apple silicon, with Docker. No run on macOS is recorded yet.
+- On macOS, aibox refuses a program that lies below a folder that its group can write. `/Applications` is such a folder, so the programs inside an application bundle there, as OrbStack and Docker Desktop install them, are refused.
 - The pinned Dev Container CLI and the container runtime, named in the policy by absolute path.
 - A text editor, an absolute path outside every project for the policy file, and the policy rules of [Approval](../lifecycle/approval.md): a regular file that you own, with no group or other write bit.
 

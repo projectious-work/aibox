@@ -18,7 +18,7 @@ The pages of this section:
 
 ## Try it on a disposable host
 
-Qualification is `linux/amd64` with Docker only. Every other target (Docker Desktop on macOS, `linux/arm64`, Podman, a remote daemon) is untested until V1-22. Run the first lifecycle on a disposable machine, in a copy of an example outside your home, with a policy file that names only that machine's engine. Remove the copy and its resources afterwards with the native tools: aibox never removes an image, and it removes a volume only in the one case that [Retention](retention.md#purging-the-home-volume) describes.
+aibox 1.0 supports Linux on amd64 and macOS on Apple silicon. Qualification is `linux/amd64` with Docker only: no run on macOS is recorded yet, and `linux/arm64` hosts, Podman and a remote daemon are untested. Run the first lifecycle on a disposable machine, in a copy of an example outside your home, with a policy file that names only that machine's engine. Remove the copy and its resources afterwards with the native tools: aibox never removes an image, and it removes a volume only in the one case that [Retention](retention.md#purging-the-home-volume) describes.
 
 ```sh
 aibox build --project examples/minimal --format json

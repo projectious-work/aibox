@@ -8,7 +8,7 @@ weight: 40
 
 ## applies-to
 
-This guide applies to aibox 1.x on a `linux/amd64` Docker host. It uses the operator context with a policy; read [Grant operator authority](authority.md) first. The commands and their flags are described in [Lifecycle commands](../lifecycle/commands.md).
+This guide applies to aibox 1.x on a Docker host. aibox 1.0 supports Linux on amd64 and macOS on Apple silicon, with Docker. No run on macOS is recorded yet. It uses the operator context with a policy; read [Grant operator authority](authority.md) first. The commands and their flags are described in [Lifecycle commands](../lifecycle/commands.md).
 
 ## prerequisites
 

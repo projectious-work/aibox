@@ -8,7 +8,7 @@ weight: 40
 
 A v1 Dev Container can give a person who attaches a terminal workspace: four tmux layouts, a navigation keymap, a two-row header with status segments, attention signals from agent harnesses, terminal titles that work in Ghostty and other xterm-compatible terminals, and a refresh that changes all of this while the session runs. It is optional: it exists only where the Feature `workspace/terminal` is selected, and an aibox workspace without it has no tmux configuration from aibox.
 
-Supported hosts: linux/amd64 with Docker; other targets are untested until V1-22. Docker Desktop on macOS, `linux/arm64`, Podman, a remote daemon and Windows are untested.
+Supported hosts: Linux on amd64 and macOS on Apple silicon, with Docker. Qualification is on `linux/amd64` only: no run on macOS is recorded yet. `linux/arm64` hosts, Podman, a remote daemon and Windows are untested.
 
 The pages of this section: [layouts and keys](layouts.md), [header and status](status.md), [attention signals](attention.md), [titles and notifications](titles.md) and [refresh](refresh.md); with the Feature `workspace/theme`: [themes](themes.md), the [theme gallery](theme-gallery.md), [prompts](prompts.md), [native overrides](native-overrides.md) and [live versus rebuild](live-versus-rebuild.md); with the Feature `workspace/sidebar`: the optional [harness sidebar](sidebar/_index.md) with its [controls](sidebar/controls.md), [metrics](sidebar/metrics.md) and [sources](sidebar/sources.md). The example project is [`examples/customized`](https://github.com/projectious-work/aibox/tree/main/examples/customized).
 

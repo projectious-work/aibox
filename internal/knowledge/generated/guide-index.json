@@ -44,8 +44,8 @@
       "uri": "aibox://guides/v1/authority",
       "appliesTo": ">=1.0.0-0 <2.0.0",
       "sourcePath": "docs-site/content/docs/guides/authority.md",
-      "sourceDigest": "sha256:31e1ba5adb3aa8f90e4819a0f80b8c8bc8e7969353aa6bca8e798f0daff13197",
-      "bytes": 3540,
+      "sourceDigest": "sha256:13e1f0d530ca55b79e8499af7e4f4830423269fc2c8911d83b38060f6c624f7b",
+      "bytes": 3837,
       "publicPath": "/docs/guides/authority/",
       "related": [
         "lifecycle",
@@ -108,8 +108,8 @@
       "uri": "aibox://guides/v1/lifecycle",
       "appliesTo": ">=1.0.0-0 <2.0.0",
       "sourcePath": "docs-site/content/docs/guides/lifecycle.md",
-      "sourceDigest": "sha256:384b042d2762c9a065a87511816adbeade8a2a0db23ef41d7c336f5a825c7f46",
-      "bytes": 3506,
+      "sourceDigest": "sha256:055cb3a7cdef0e620fbc5ebc465b46b64895ba879c8bf6080cd27681359b2d19",
+      "bytes": 3600,
       "publicPath": "/docs/guides/lifecycle/",
       "related": [
         "authority",
@@ -123,8 +123,8 @@
       "uri": "aibox://guides/v1/migration",
       "appliesTo": ">=1.0.0-0 <2.0.0",
       "sourcePath": "docs-site/content/docs/guides/migration.md",
-      "sourceDigest": "sha256:d3f23edf3a084d1092bc8342295f8b99eba0f929247e6aca83c52080693bf109",
-      "bytes": 7837,
+      "sourceDigest": "sha256:a4f5160344c378297ae1da079fca300d6fdcc984930d3baf032929922fbf68f1",
+      "bytes": 7903,
       "publicPath": "/docs/guides/migration/",
       "related": [
         "authority",
