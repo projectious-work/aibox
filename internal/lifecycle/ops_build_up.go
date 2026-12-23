@@ -204,6 +204,7 @@ type startedState struct {
 	disc    *Discovery
 	members []*Container
 	problem string
+	detail  string // what the engine reports and what was expected
 }
 
 // lookAfterUp lists the environment again and inspects every member; a
@@ -253,6 +254,7 @@ func (f *flow) lookAfterUp(ctx context.Context) (startedState, error) {
 			state.problem = "a container holds a mount at " + target + " that the definition does not allow"
 		}
 		if state.problem != "" {
+			state.detail = violationDetail(f.s.cfg.Redactor, c, want, property, target)
 			break
 		}
 	}
@@ -321,7 +323,7 @@ func (f *flow) checkStarted(resource string, runErr error) (*Discovery, *contrac
 	if failed != nil {
 		return nil, failed
 	}
-	return nil, f.partial(CodePostcondition, "After up"+ended+" "+state.problem+". The containers are stopped and kept.")
+	return nil, f.partial(CodePostcondition, "After up"+ended+" "+state.problem+". The containers are stopped and kept."+after(state.detail))
 }
 
 // startResult builds the result of up from the discovery that proved it.
