@@ -110,6 +110,26 @@ func TestTheStartOfAnExistingContainerIsCompared(t *testing.T) {
 	}
 }
 
+// Where the workspace mount alone differs, the refusal names it (LC-382).
+func TestOnlyTheWorkspaceMountDiffers(t *testing.T) {
+	f := newSvc(t, "minimal")
+	f.define(ConfigRelPath, `{"image":"x"}`)
+	f.addContainer(cid("c1"), "exited")
+	inner := f.box.hook
+	f.box.hook = func(a []string) (string, string, int, bool) {
+		if len(a) > 1 && a[1] == "read-configuration" {
+			return `{"configuration":{"image":"x"},"workspace":{"workspaceFolder":"/workspaces/` +
+				filepathBase(f.root) + `","workspaceMount":"type=bind,source=/,target=/w"}}`, "", 0, true
+		}
+		return inner(a)
+	}
+	res := f.approved(contract.StartEnvironment)
+	wantOutcome(t, res, contract.Refused, CodeSensitiveRefused)
+	if !strings.Contains(res.Error.Message, "workspace.workspaceMount") || f.called("devcontainer up") {
+		t.Fatal(mustJSON(res), f.calls())
+	}
+}
+
 // The whole configuration and the workspace are compared (LC-382): what the
 // CLI returns is taken as returned, only the document is converted and
 // substituted.

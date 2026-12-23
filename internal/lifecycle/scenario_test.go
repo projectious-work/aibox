@@ -171,7 +171,9 @@ func (w *scenarioWorld) run(a []string) (string, string, int, bool) {
 			if w.file.BuildResultImage != nil {
 				w.file.Images = append(w.file.Images, *w.file.BuildResultImage)
 			}
-			return ok(reply("build"))
+			var build struct{ Exit int }
+			_ = json.Unmarshal(w.file.Devcontainer["build"], &build)
+			return reply("build"), "", build.Exit, true
 		case "up":
 			if len(w.containers) == 0 {
 				w.containers = append(w.containers, w.created())
@@ -383,7 +385,7 @@ func (w *scenarioWorld) wantCalls(want [][]string) {
 }
 
 func TestFrozenScenarios(t *testing.T) {
-	for _, name := range []string{"s03", "s11", "s19", "s21", "s23", "s24", "s25", "s26", "s27", "s28", "s29", "s30"} {
+	for _, name := range []string{"s03", "s10", "s11", "s19", "s21", "s23", "s24", "s25", "s26", "s27", "s28", "s29", "s30"} {
 		t.Run(name, func(t *testing.T) {
 			w := newScenarioWorld(t, name)
 			for _, step := range w.file.Steps {
