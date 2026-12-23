@@ -945,7 +945,7 @@
     },
     "read": "the classification and inputDigest of one computation come from the same bytes; each input file is read once",
     "perFileDigests": "the SHA-256 of each input file is kept for record.newMembers.inputFiles",
-    "linksBelowRoot": "a bind source of any origin, the Dockerfile, every build context and additional context and every buildSources member that lies under the root in its written form, or below a folder that is the same file (device and inode, links followed) as the root, from which folder the components are then counted: refused invalid_input where absent, where a component below the root is a symbolic link, or where it resolves outside the root; resolved on the file system before classification. A source with an unresolved ${...}, or empty after substitution, is not resolved and is never ordinary."
+    "linksBelowRoot": "a bind source of any origin, the Dockerfile, every build context and additional context and every buildSources member that lies under the root in its written form, or below a folder that is the same file (device and inode, links followed) as the root; the components are then counted from the first such folder from the start of the path, while a source under the root in its written form is always counted from the root itself: refused invalid_input where absent, where a component below the root is a symbolic link, or where it resolves outside the root; resolved on the file system before classification. A source with an unresolved ${...}, or empty after substitution, is not resolved and is never ordinary."
   },
   "policy": {
     "schema": "operation-core@v1 schemas/operator-policy.schema.json",
