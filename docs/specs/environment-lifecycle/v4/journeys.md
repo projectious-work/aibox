@@ -943,7 +943,7 @@ kinds:
 15. **Do:** Run `legacy-feature-name` and `legacy-feature-merged`.  
    **Expect:** `git` with its lockfile entry under `git` passes LC-385; `gradle` is `unsupported_definition` with a message that names `ghcr.io/devcontainers/features/java`.
 16. **Do:** Run `image-user-line-break`, `image-user-pulled`, `image-user-from-argument`, `image-user-literal`, `image-user-heredoc` and `image-user-continued`, and give each Dockerfile of `fixtures/cli-generated/image-user.json` to LC-390.  
-   **Expect:** `unsupported_definition` naming the primary service, never the user, with no `build` and no `up`; the twins run. `image-user-pulled` has one `pull`, and the twin of `image-user-literal` has no image call before `up`. Each recorded Dockerfile is accepted or refused as its `expect` states.
+   **Expect:** `unsupported_definition` naming the primary service, never the user, with no `build` and no `up`; the twins run. `image-user-pulled` has one `pull`, and the twin of `image-user-literal` has no image call before `up`. Each recorded Dockerfile is accepted or refused as its `expect` states, with the arguments, the target and the images of its case; a refusal names the line where `writtenValues.imageUser.undetermined` says so.
 
 **Evidence:** Booleans per case and mode check; no output of `read-configuration` in any sink (canary).
 
