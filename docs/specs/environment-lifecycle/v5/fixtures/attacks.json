@@ -8727,6 +8727,370 @@
         }
       },
       "note": "a character outside the permitted ones"
+    },
+    {
+      "id": "line-end-separator-in-value",
+      "journey": "J-LC-50",
+      "requirement": "LC-389",
+      "attack": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "dockerComposeFile": "compose.yaml",
+            "service": "app",
+            "workspaceFolder": "/w"
+          },
+          ".devcontainer/compose.yaml": {
+            "services": {
+              "app": {
+                "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+                "volumes": [
+                  "..:/w:ro"
+                ],
+                "environment": {
+                  "E": "a\nb "
+                }
+              }
+            }
+          }
+        }
+      },
+      "code": "unsupported_definition",
+      "twin": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "dockerComposeFile": "compose.yaml",
+            "service": "app",
+            "workspaceFolder": "/w"
+          },
+          ".devcontainer/compose.yaml": {
+            "services": {
+              "app": {
+                "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+                "volumes": [
+                  "..:/w:ro"
+                ],
+                "environment": {
+                  "E": "a\n  image: other\n"
+                }
+              }
+            }
+          }
+        }
+      },
+      "note": "U+2028 at the end of a value of several lines hides the next line from the CLI"
+    },
+    {
+      "id": "line-end-paragraph-separator-in-command",
+      "journey": "J-LC-50",
+      "requirement": "LC-389",
+      "attack": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "dockerComposeFile": "compose.yaml",
+            "service": "app",
+            "workspaceFolder": "/w"
+          },
+          ".devcontainer/compose.yaml": {
+            "services": {
+              "app": {
+                "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+                "volumes": [
+                  "..:/w:ro"
+                ],
+                "command": [
+                  "x\ny "
+                ]
+              }
+            }
+          }
+        }
+      },
+      "code": "unsupported_definition",
+      "twin": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "dockerComposeFile": "compose.yaml",
+            "service": "app",
+            "workspaceFolder": "/w"
+          },
+          ".devcontainer/compose.yaml": {
+            "services": {
+              "app": {
+                "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+                "volumes": [
+                  "..:/w:ro"
+                ],
+                "command": [
+                  "x\ny\n\n",
+                  "  z \\\n"
+                ]
+              }
+            }
+          }
+        }
+      },
+      "note": "the same with U+2029"
+    },
+    {
+      "id": "line-end-in-extension-key",
+      "journey": "J-LC-50",
+      "requirement": "LC-389",
+      "attack": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "dockerComposeFile": "compose.yaml",
+            "service": "app",
+            "workspaceFolder": "/w"
+          },
+          ".devcontainer/compose.yaml": {
+            "services": {
+              "app": {
+                "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+                "volumes": [
+                  "..:/w:ro"
+                ]
+              }
+            },
+            "x-a": {
+              "k": "v"
+            }
+          }
+        }
+      },
+      "code": "unsupported_definition",
+      "twin": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "dockerComposeFile": "compose.yaml",
+            "service": "app",
+            "workspaceFolder": "/w"
+          },
+          ".devcontainer/compose.yaml": {
+            "services": {
+              "app": {
+                "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+                "volumes": [
+                  "..:/w:ro"
+                ]
+              }
+            },
+            "x-a": {
+              "k\n": "v"
+            }
+          }
+        }
+      },
+      "note": "keys and x- members count"
+    },
+    {
+      "id": "line-end-carriage-return",
+      "journey": "J-LC-50",
+      "requirement": "LC-389",
+      "attack": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "dockerComposeFile": "compose.yaml",
+            "service": "app",
+            "workspaceFolder": "/w"
+          },
+          ".devcontainer/compose.yaml": {
+            "services": {
+              "app": {
+                "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+                "volumes": [
+                  "..:/w:ro"
+                ],
+                "labels": {
+                  "l": "a\rb"
+                }
+              }
+            }
+          }
+        }
+      },
+      "code": "unsupported_definition",
+      "twin": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "dockerComposeFile": "compose.yaml",
+            "service": "app",
+            "workspaceFolder": "/w"
+          },
+          ".devcontainer/compose.yaml": {
+            "services": {
+              "app": {
+                "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+                "volumes": [
+                  "..:/w:ro"
+                ],
+                "labels": {
+                  "l": "a\n\tb"
+                }
+              }
+            }
+          }
+        }
+      },
+      "note": "CR in a value"
+    },
+    {
+      "id": "line-end-from-env-file",
+      "journey": "J-LC-50",
+      "requirement": "LC-389",
+      "attack": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "dockerComposeFile": "compose.yaml",
+            "service": "app",
+            "workspaceFolder": "/w"
+          },
+          ".devcontainer/compose.yaml": {
+            "services": {
+              "app": {
+                "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+                "volumes": [
+                  "..:/w:ro"
+                ],
+                "env_file": [
+                  "app.env"
+                ]
+              }
+            }
+          },
+          ".devcontainer/app.env": "E=a \n"
+        }
+      },
+      "code": "unsupported_definition",
+      "twin": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "dockerComposeFile": "compose.yaml",
+            "service": "app",
+            "workspaceFolder": "/w"
+          },
+          ".devcontainer/compose.yaml": {
+            "services": {
+              "app": {
+                "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+                "volumes": [
+                  "..:/w:ro"
+                ],
+                "env_file": [
+                  "app.env"
+                ]
+              }
+            }
+          },
+          ".devcontainer/app.env": "﻿E=a\r\nF=\"b\\n\"\r\n"
+        }
+      },
+      "note": "env_file values reach the output"
+    },
+    {
+      "id": "line-end-from-env-escape",
+      "journey": "J-LC-50",
+      "requirement": "LC-389",
+      "attack": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "dockerComposeFile": "compose.yaml",
+            "service": "app",
+            "workspaceFolder": "/w"
+          },
+          ".devcontainer/compose.yaml": {
+            "services": {
+              "app": {
+                "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+                "volumes": [
+                  "..:/w:ro"
+                ],
+                "env_file": [
+                  "app.env"
+                ]
+              }
+            }
+          },
+          ".devcontainer/app.env": "E=\"a\\nb\\0342\\0200\\0250\"\n"
+        }
+      },
+      "code": "unsupported_definition",
+      "twin": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "dockerComposeFile": "compose.yaml",
+            "service": "app",
+            "workspaceFolder": "/w"
+          },
+          ".devcontainer/compose.yaml": {
+            "services": {
+              "app": {
+                "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+                "volumes": [
+                  "..:/w:ro"
+                ],
+                "env_file": [
+                  "app.env"
+                ]
+              }
+            }
+          },
+          ".devcontainer/app.env": "E=\"a\\nb\"\n"
+        }
+      },
+      "note": "compose-go expands octal escapes to U+2028"
+    },
+    {
+      "id": "line-end-from-dot-env",
+      "journey": "J-LC-50",
+      "requirement": "LC-389",
+      "attack": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "dockerComposeFile": "compose.yaml",
+            "service": "app",
+            "workspaceFolder": "/w"
+          },
+          ".devcontainer/compose.yaml": {
+            "services": {
+              "app": {
+                "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+                "volumes": [
+                  "..:/w:ro"
+                ],
+                "labels": {
+                  "l": "${V}"
+                }
+              }
+            }
+          },
+          ".devcontainer/.env": "V=a \n"
+        }
+      },
+      "code": "unsupported_definition",
+      "twin": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "dockerComposeFile": "compose.yaml",
+            "service": "app",
+            "workspaceFolder": "/w"
+          },
+          ".devcontainer/compose.yaml": {
+            "services": {
+              "app": {
+                "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+                "volumes": [
+                  "..:/w:ro"
+                ],
+                "labels": {
+                  "l": "${V}"
+                }
+              }
+            }
+          },
+          ".devcontainer/.env": "V=a\n"
+        }
+      },
+      "note": ".env values reach the output"
     }
   ]
 }
