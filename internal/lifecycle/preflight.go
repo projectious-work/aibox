@@ -34,7 +34,7 @@ func (f *flow) revalidate() *contract.Result {
 	case err != nil:
 		return f.stepError(err)
 	}
-	return f.failedOrPartial(CodeInputChanged, "The declared input changed since the request was approved.")
+	return f.refusedOrPartial(CodeInputChanged, "The declared input changed since the request was approved.")
 }
 
 // unchangedAfterStop is the second sentence of LC-375: a rebuild removes
@@ -277,7 +277,7 @@ func (f *flow) readConfiguration() *contract.Result {
 			continue
 		}
 		if !ok || entry.Integrity != set.ComputedDigest {
-			return f.failedOrPartial(CodeUnsupportedDefinition, "The Feature "+visible(name)+
+			return f.refusedOrPartial(CodeUnsupportedDefinition, "The Feature "+visible(name)+
 				" differs from the lockfile; update the lockfile with `devcontainer upgrade`.")
 		}
 	}

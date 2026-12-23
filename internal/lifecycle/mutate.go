@@ -320,7 +320,7 @@ func (f *flow) finish(res *contract.Result) *contract.Result {
 	}
 	completed, unknown := f.m.Journal.Effects()
 	if len(completed) == 0 && len(unknown) == 0 {
-		out := f.fail(CodeRecordUnavailable, contract.Failed, "The operation record cannot be saved.")
+		out := f.fail(CodeRecordUnavailable, contract.Refused, "The operation record cannot be saved.")
 		out.Evidence = append([]string{}, f.evidence...)
 		return out
 	}

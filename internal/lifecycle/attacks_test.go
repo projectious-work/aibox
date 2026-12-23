@@ -6,6 +6,7 @@ package lifecycle
 // shown by these tests.
 
 import (
+	"slices"
 	"context"
 	"encoding/json"
 	"fmt"
@@ -588,6 +589,7 @@ func TestTrustBoundaryAttacksAndTwins(t *testing.T) {
 			if got != want {
 				t.Errorf("code %q, want %q: %s", got, want, mustJSON(result))
 			}
+			checkErrorTable(t, w.svcFixture, result)
 		})
 		t.Run(c.ID+"/twin", func(t *testing.T) {
 			w := newAttackWorld(t, c.Twin, states.States[c.Twin.Engine])
@@ -598,5 +600,51 @@ func TestTrustBoundaryAttacksAndTwins(t *testing.T) {
 				t.Errorf("twin: %s", mustJSON(result))
 			}
 		})
+	}
+}
+
+// checkErrorTable holds a result and its saved record against errors.codes of
+// the contract: the outcomes of the code, its exit status, and the record state
+// of that outcome (LC-103).
+func checkErrorTable(t *testing.T, f *svcFixture, result *contract.Result) {
+	t.Helper()
+	if result.Error == nil {
+		return
+	}
+	data, err := os.ReadFile(trustFixtures + "../interfaces.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var interfaces struct {
+		Errors struct {
+			Codes map[string]struct {
+				Outcomes []contract.Outcome
+				Exit     int
+			}
+		}
+	}
+	if err := json.Unmarshal(data, &interfaces); err != nil {
+		t.Fatal(err)
+	}
+	row, ok := interfaces.Errors.Codes[result.Error.Code]
+	if !ok {
+		t.Fatalf("code %q is not in the contract", result.Error.Code)
+	}
+	if !slices.Contains(row.Outcomes, result.Outcome) || result.ExitCode() != row.Exit {
+		t.Errorf("%s: outcome %s exit %d, the contract says %v and %d", result.Error.Code, result.Outcome, result.ExitCode(), row.Outcomes, row.Exit)
+	}
+	if !slices.Contains(result.Evidence, "operation-record:"+result.RequestID) {
+		return
+	}
+	records, err := f.store.List()
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, record := range records {
+		// LC-372: a container that cannot be unpaused keeps the record open
+		open := !IsTerminal(record.State) && strings.Contains(result.Error.Message, "cannot be unpaused")
+		if record.OperationID == result.RequestID && !open && record.State != TerminalState(result.Outcome) {
+			t.Errorf("record state %s for outcome %s", record.State, result.Outcome)
+		}
 	}
 }

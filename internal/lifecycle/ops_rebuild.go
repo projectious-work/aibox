@@ -35,11 +35,12 @@ func (f *flow) doRebuild() *contract.Result {
 		return f.stepError(err)
 	}
 	f.imagesBefore = before
-	if err := j.WriteAhead("image:unresolved", "build"); err != nil {
-		return f.stepError(err)
-	}
+	// LC-375 before the write-ahead: a refusal leaves no unknown effect
 	if res := f.revalidate(); res != nil {
 		return res
+	}
+	if err := j.WriteAhead("image:unresolved", "build"); err != nil {
+		return f.stepError(err)
 	}
 	if err := j.Delegating(); err != nil {
 		return f.stepError(err)

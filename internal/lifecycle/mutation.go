@@ -216,7 +216,7 @@ func RefusalFor(err error) (code string, outcome contract.Outcome, message strin
 	}
 	var s *SaveError
 	if errors.As(err, &s) {
-		return CodeRecordUnavailable, contract.Failed, "the operation record cannot be saved", nil, true
+		return CodeRecordUnavailable, contract.Refused, "the operation record cannot be saved", nil, true
 	}
 	return "", "", "", nil, false
 }
