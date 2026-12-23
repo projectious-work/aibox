@@ -1,5 +1,5 @@
 {
-  "note": "Applied on top of the scenario of a case. A member carries the labels of the environment and, unless extraMounts adds one, the mounts of the definition with a writable bind of the root. `others` are running containers that are not members. `onCommand` limits a fault to that command of the case (counted from 1); without it the fault holds for every command. <parentOfRoot> and <hostDir> are replaced by the harness. rootBind false: the member has no writable bind of the root; volumes are what volume inspect reports for it. composeProject: an other container that carries the Compose project label of this environment and is not proven to belong to it. exit_primary: the primary becomes exited after the first inspect of it. exit_sidecar: the sidecar becomes exited after the first inspect of it. baseImage is the image of the primary service; without it the engine holds the image and it has no user and no variable. write_lockfile: the build call appends a line feed to the lockfile. cancel_up_after_create and fail_up_after_create: up creates the container and then hangs until the harness cancels, or exits 1. devcontainerLabels true: the member also carries the labels of LC-041 (devcontainer.local_folder of the root, devcontainer.config_file of the definition), which proves it for LC-350 without a record.",
+  "note": "Applied on top of the scenario of a case. A member carries the labels of the environment and, unless extraMounts adds one, the mounts of the definition with a writable bind of the root. `others` are running containers that are not members. `onCommand` limits a fault to that command of the case (counted from 1); without it the fault holds for every command. <parentOfRoot> and <hostDir> are replaced by the harness. rootBind false: the member has no writable bind of the root; volumes are what volume inspect reports for it. composeProject: an other container that carries the Compose project label of this environment and is not proven to belong to it. exit_primary: the primary becomes exited after the first inspect of it. exit_sidecar: the sidecar becomes exited after the first inspect of it. baseImage is the image of the primary service; without it the engine holds the image and it has no user and no variable. write_lockfile: the build call appends a line feed to the lockfile. cancel_up_after_create and fail_up_after_create: up creates the container and then hangs until the harness cancels, or exits 1. recorded true: before the command the state directory holds a record of this environment as an older aibox wrote it, a succeeded start_environment with none of record.newMembers (no delegatedCall, LC-378), whose resources list this member with its full ID and role and a primary container that no longer exists; it proves the member for LC-350.",
   "states": {
     "build-cancelled": {
       "description": "member running; build cancelled",
@@ -428,12 +428,12 @@
       ]
     },
     "loose-sidecar": {
-      "description": "compose: no primary, one exited sidecar that carries the labels of LC-041 for this root, no record",
+      "description": "compose: no primary, one exited sidecar that an older record of this environment names",
       "members": [
         {
           "role": "sidecar",
           "status": "exited",
-          "devcontainerLabels": true
+          "recorded": true
         }
       ]
     },

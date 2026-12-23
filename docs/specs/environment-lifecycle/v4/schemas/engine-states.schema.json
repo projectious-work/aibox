@@ -69,7 +69,7 @@
                     "type": "object"
                   }
                 },
-                "devcontainerLabels": {
+                "recorded": {
                   "type": "boolean"
                 }
               }
