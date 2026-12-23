@@ -532,13 +532,14 @@
       "not owner root or effective user"
     ],
     "writableParent": {
-      "examined": "every directory of the resolved path, up to and including /",
-      "refused": "writable by group or others",
+      "examined": "every directory in which a component of the configured path or of a link on the way is looked up, up to and including /",
+      "refused": "owner neither root nor the effective user, or writable by group or others",
       "accepted": [
-        "sticky and owned by root",
-        "macOS only: writable by group and not by others, owner root or the effective user, group ID 80 (admin)"
+        "sticky and owned by root: the write rules do not apply",
+        "macOS only: writable by group and not by others with group ID 80 (admin): the write rules do not apply"
       ],
-      "file": "no exception (OPC-082)"
+      "file": "no exception (OPC-082)",
+      "links": "a followed link is owned by root or the effective user, lies outside the project, and is protected against mounts like the executable (OPC-086, OPC-087)"
     }
   },
   "inputManifest": {
