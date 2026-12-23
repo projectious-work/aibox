@@ -185,13 +185,34 @@ func TestImageUserNeedsOneValueOfAVariable(t *testing.T) {
 		{"ARG USERNAME=vscode\nFROM x\nARG USERNAME\nUSER $USERNAME\n", arg("dev"), "dev"},
 		{"FROM x\nARG USERNAME=vscode\nUSER $USERNAME\n", nil, "vscode"},
 		{"FROM x\nARG USERNAME=vscode\nUSER $USERNAME\n", arg("dev"), "dev"},
-		{"ARG USERNAME=vscode\nFROM x AS a\nARG USERNAME\nFROM a\nUSER ${USERNAME}\n", nil, "vscode"},
-		{"FROM x\nENV USERNAME=a\nUSER $USERNAME\n", arg("dev"), ""},
+		{"ARG USERNAME=vscode\nFROM x AS a\nARG USERNAME\nFROM a\nUSER ${USERNAME}\n", nil, ""},
+		{"FROM x\nENV USERNAME=a\nUSER $USERNAME\n", arg("dev"), "a"},
+		{"FROM x AS a\nARG U=one\nFROM a\nUSER $U\n", nil, ""},
+		{"FROM x AS a\nENV U=one\nFROM a\nUSER $U\n", nil, "one"},
+		{"FROM x\nENV U=a U=b\nUSER $U\n", nil, ""},
+		{"FROM x\nUSER ${N:-word}\n", nil, "word"},
+		{"FROM x\nUSER u${N:+word}\n", nil, ""},
+		{"FROM x\nUSER ${TARGETARCH:-app}\n", nil, ""},
+		{"FROM x AS a\nONBUILD USER root\nFROM a\nUSER u\n", nil, ""},
+		{"FROM x\nONBUILD USER root\nUSER u\n", nil, "u"},
 	} {
 		p := primaryService{build: true, file: []byte(c.file), args: c.args}
 		got, err := p.imageUser(composeValues{}, func(string) (imageConfig, error) { return image, nil })
 		if (err != nil) != (c.want == "") || got != c.want {
 			t.Errorf("%q: %q %v", c.file, got, err)
+		}
+	}
+}
+
+// A base image whose triggers set ENV or USER gives no certain user.
+func TestImageUserOfAnImageWithTriggers(t *testing.T) {
+	for trigger, ok := range map[string]bool{"RUN true": true, "user root": false, "ENV U=x": false, "ARG U": false} {
+		p := primaryService{build: true, file: []byte("FROM x\nRUN true\n")}
+		_, err := p.imageUser(composeValues{}, func(string) (imageConfig, error) {
+			return imageConfig{user: "u", onBuild: []string{trigger}}, nil
+		})
+		if (err == nil) != ok {
+			t.Error(trigger, err)
 		}
 	}
 }

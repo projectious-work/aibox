@@ -4,6 +4,7 @@ import (
 	"errors"
 	"fmt"
 	"regexp"
+	"slices"
 	"strings"
 
 	"github.com/projectious-work/aibox/internal/contract"
@@ -171,6 +172,7 @@ const (
 	whyEnvBroken   = "a .env file holds an open quote or a line that is no assignment"
 	whyDockerfile  = "the Dockerfile cannot be read into stages"
 	whyTarget      = "the Dockerfile has no stage of the build target"
+	whyOnBuild     = "an ONBUILD trigger sets ARG, ENV or USER in a stage that is built from it"
 	whyDate        = "a build argument begins like a date, which the Dev Container CLI reads as another value"
 	whyNoImage     = "the service names neither an image nor a readable Dockerfile"
 	whyNoReference = "the image reference has not the permitted form"
@@ -293,12 +295,32 @@ func (v composeValues) written(text string) (expanded, why string) {
 	})
 }
 
-// engineNames are the variables that a builder or its client can set without
-// an instruction of the Dockerfile.
-var engineNames = map[string]bool{
-	"BUILDPLATFORM": true, "BUILDOS": true, "BUILDARCH": true, "BUILDVARIANT": true,
-	"TARGETPLATFORM": true, "TARGETOS": true, "TARGETARCH": true, "TARGETVARIANT": true, "TARGETSTAGE": true,
-	"HTTP_PROXY": true, "HTTPS_PROXY": true, "FTP_PROXY": true, "NO_PROXY": true, "ALL_PROXY": true, "PATH": true,
+// engineName says that a builder or its client can set a variable without an
+// instruction of the Dockerfile.
+func engineName(name string) bool {
+	switch name {
+	case "PATH", "TARGETSTAGE", "BUILDPLATFORM", "BUILDOS", "BUILDARCH", "BUILDVARIANT",
+		"TARGETPLATFORM", "TARGETOS", "TARGETARCH", "TARGETVARIANT":
+		return true
+	}
+	switch strings.ToUpper(name) {
+	case "HTTP_PROXY", "HTTPS_PROXY", "FTP_PROXY", "NO_PROXY", "ALL_PROXY":
+		return name == strings.ToUpper(name) || name == strings.ToLower(name)
+	}
+	return false
+}
+
+// changesVariables says that an ONBUILD trigger is an ARG, ENV or USER.
+func changesVariables(trigger string) bool {
+	words := strings.Fields(trigger)
+	if len(words) == 0 {
+		return false
+	}
+	switch strings.ToUpper(words[0]) {
+	case "ARG", "ENV", "USER":
+		return true
+	}
+	return false
 }
 
 // instruction is one instruction of a Dockerfile.
@@ -453,6 +475,9 @@ func declaration(one instruction, name string) (value string, found, valued, lit
 		if strings.Trim(key, `"'`) != name {
 			continue
 		}
+		if found && (has != valued || text != value) {
+			return "", true, false, false, whyExpression
+		}
 		found, valued, value = true, has, text
 	}
 	if !found {
@@ -474,10 +499,11 @@ func declaration(one instruction, name string) (value string, found, valued, lit
 	return value, true, valued, literal, ""
 }
 
-// imageConfig is Config.User and Config.Env of an image.
+// imageConfig is Config.User, Config.Env and Config.OnBuild of an image.
 type imageConfig struct {
-	user string
-	env  []string
+	user    string
+	env     []string
+	onBuild []string
 }
 
 // imageUser is the user that the CLI writes; inspect gives the configuration
@@ -492,6 +518,9 @@ func (p *primaryService) imageUser(values composeValues, inspect func(reference 
 			return config, nil
 		}
 		config, err := inspect(reference)
+		if err == nil && slices.ContainsFunc(config.onBuild, changesVariables) {
+			return imageConfig{}, undetermined(whyOnBuild)
+		}
 		if err == nil {
 			inspected[reference] = config
 		}
@@ -573,7 +602,7 @@ func (p *primaryService) imageUser(values composeValues, inspect func(reference 
 				return "", why
 			case operator == ":-" && value == "":
 				return word, ""
-			case operator == ":+":
+			case operator == ":+" && known:
 				if value == "" {
 					return "", ""
 				}
@@ -598,6 +627,9 @@ func (p *primaryService) imageUser(values composeValues, inspect func(reference 
 	}
 	seen := map[string]lookedUp{}
 	define := func(scopes [][]instruction, name string) (string, bool, string) {
+		if engineName(name) {
+			return "", false, "the builder or its client can set " + name + " itself"
+		}
 		inStage := len(scopes) > 1
 		var all []string
 		add := func(value, why string) string {
@@ -608,23 +640,18 @@ func (p *primaryService) imageUser(values composeValues, inspect func(reference 
 			return why
 		}
 		arg, isArg := p.args[name]
-		var passed string
-		if isArg {
-			value, why := "", ""
-			if arg == nil {
-				var known bool
-				if value, known, why = values.lookup(name); why == "" && !known {
-					why = whyUnknownName
-				}
-			} else {
-				value, why = values.evaluate(*arg)
+		// passed is the value of build.args for name
+		passed := func() (value, why string) {
+			if arg != nil {
+				return values.evaluate(*arg)
 			}
-			if why = add(value, why); why != "" {
-				return "", false, why
+			value, known, why := values.lookup(name)
+			if why == "" && !known {
+				why = whyUnknownName
 			}
-			passed = value
+			return value, why
 		}
-		declared := false
+		visible := false
 		for s := range scopes {
 			for i, one := range scopes[s] {
 				if one.word != "ARG" && one.word != "ENV" {
@@ -637,11 +664,12 @@ func (p *primaryService) imageUser(values composeValues, inspect func(reference 
 				if !has {
 					continue
 				}
-				declared = declared || s > 0
+				// an ENV of the stages, or an ARG of this one
+				visible = visible || s > 0 && (one.word == "ENV" || s == len(scopes)-1)
 				switch {
 				case one.word == "ARG" && isArg:
 					// the build argument takes the place of the default
-					value = passed
+					value, why = passed()
 				case !valued:
 					continue
 				case !literal:
@@ -653,10 +681,6 @@ func (p *primaryService) imageUser(values composeValues, inspect func(reference 
 					return "", false, why
 				}
 			}
-		}
-		// a FROM sees them without a declaration, and PATH is always set
-		if engineNames[strings.ToUpper(name)] && (!inStage || declared || name == "PATH") {
-			return "", false, "the builder or its client can set " + name + " itself"
 		}
 		image := false
 		if inStage {
@@ -680,8 +704,8 @@ func (p *primaryService) imageUser(values composeValues, inspect func(reference 
 				return "", false, "the places that define " + name + " give it different values"
 			}
 		}
-		if inStage && !declared && !image {
-			return "", false, "the stage does not declare " + name + ", so that the build does not see its value"
+		if inStage && !visible && !image {
+			return "", false, "the stage has no ARG " + name + " of its own, so that the build may not see its value"
 		}
 		return all[0], true, ""
 	}
@@ -718,7 +742,15 @@ func (p *primaryService) imageUser(values composeValues, inspect func(reference 
 		}
 		at = parent
 	}
-	// chain runs from the start stage down to the one that names the image
+	// chain runs from the start stage down to the one that names the image; a
+	// stage that is built from another one runs its triggers
+	for _, at := range chain[1:] {
+		for _, one := range stages[at].body {
+			if one.word == "ONBUILD" && changesVariables(one.rest) {
+				return "", undetermined(whyOnBuild)
+			}
+		}
+	}
 	for n, at := range chain {
 		body := stages[at].body
 		for i := len(body) - 1; i >= 0; i-- {
@@ -869,7 +901,7 @@ func (f *flow) checkImageUser() *contract.Result {
 			childFailed = true
 			return imageConfig{}, err
 		}
-		return imageConfig{user: image.User, env: image.Env}, nil
+		return imageConfig{user: image.User, env: image.Env, onBuild: image.OnBuild}, nil
 	})
 	const way = "; write `USER <name>` with a literal name in the last stage of the Dockerfile, or a literal image."
 	var unknown undetermined

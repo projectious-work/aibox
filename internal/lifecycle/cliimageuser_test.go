@@ -186,7 +186,6 @@ func TestImageUserRefusalNamesTheLine(t *testing.T) {
 		"FROM base\nUSER app\n# x\rUSER $X\n":                  "(line 3)",
 		"FROM base\nUSER app\nRUN <<EOF\nUSER $X\nEOF\n":       "(line 4)",
 		"FROM base\nENV node=a\nUSER node\nUSER $node\n":       "(line 4)",
-		"FROM base\n\nUSER ${TARGETARCH:-app}\n":               "(line 3)",
 		"FROM base\n\nARG toString=app\nUSER $toString\n":      "(line 4)",
 		"FROM base\nUSER app\n\nRUN <<EOF\nFROM other\nEOF\n":  "(line 5)",
 		"FROM base AS a\nUSER app\nFROM base AS __proto__\n\n": "(line 3)",
