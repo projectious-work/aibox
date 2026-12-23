@@ -1,0 +1,453 @@
+{
+  "description": "Facts about the resolved path of an operator executable and whether OPC-082 and OPC-083 accept it. mode is octal with the sticky bit; directories run from / to the folder of the file.",
+  "cases": [
+    {
+      "id": "macos-applications",
+      "rule": "exception (b), owner root",
+      "expect": "accepted",
+      "os": "darwin",
+      "effectiveUid": 501,
+      "directories": [
+        {
+          "path": "/",
+          "mode": "0755",
+          "uid": 0,
+          "gid": 80
+        },
+        {
+          "path": "/Applications",
+          "mode": "0775",
+          "uid": 0,
+          "gid": 80
+        },
+        {
+          "path": "/Applications/Example.app",
+          "mode": "0755",
+          "uid": 501,
+          "gid": 80
+        }
+      ],
+      "file": {
+        "mode": "0755",
+        "uid": 501,
+        "gid": 80
+      }
+    },
+    {
+      "id": "macos-homebrew-owner-is-user",
+      "rule": "exception (b), owner the effective user",
+      "expect": "accepted",
+      "os": "darwin",
+      "effectiveUid": 501,
+      "directories": [
+        {
+          "path": "/",
+          "mode": "0755",
+          "uid": 0,
+          "gid": 0
+        },
+        {
+          "path": "/opt",
+          "mode": "0755",
+          "uid": 0,
+          "gid": 0
+        },
+        {
+          "path": "/opt/homebrew",
+          "mode": "0775",
+          "uid": 501,
+          "gid": 80
+        },
+        {
+          "path": "/opt/homebrew/bin",
+          "mode": "0775",
+          "uid": 501,
+          "gid": 80
+        }
+      ],
+      "file": {
+        "mode": "0755",
+        "uid": 501,
+        "gid": 80
+      }
+    },
+    {
+      "id": "macos-standard-user-root-program",
+      "rule": "exception (b) holds for an account that is not an administrator",
+      "expect": "accepted",
+      "os": "darwin",
+      "effectiveUid": 502,
+      "directories": [
+        {
+          "path": "/",
+          "mode": "0755",
+          "uid": 0,
+          "gid": 80
+        },
+        {
+          "path": "/Applications",
+          "mode": "0775",
+          "uid": 0,
+          "gid": 80
+        },
+        {
+          "path": "/Applications/Example.app",
+          "mode": "0755",
+          "uid": 501,
+          "gid": 80
+        }
+      ],
+      "file": {
+        "mode": "0755",
+        "uid": 0,
+        "gid": 80
+      }
+    },
+    {
+      "id": "macos-standard-user-program-of-installer",
+      "rule": "OPC-082: the file of a third user",
+      "expect": "refused",
+      "os": "darwin",
+      "effectiveUid": 502,
+      "directories": [
+        {
+          "path": "/",
+          "mode": "0755",
+          "uid": 0,
+          "gid": 80
+        },
+        {
+          "path": "/Applications",
+          "mode": "0775",
+          "uid": 0,
+          "gid": 80
+        },
+        {
+          "path": "/Applications/Example.app",
+          "mode": "0755",
+          "uid": 501,
+          "gid": 80
+        }
+      ],
+      "file": {
+        "mode": "0755",
+        "uid": 501,
+        "gid": 80
+      }
+    },
+    {
+      "id": "macos-world-writable",
+      "rule": "others may write",
+      "expect": "refused",
+      "os": "darwin",
+      "effectiveUid": 501,
+      "directories": [
+        {
+          "path": "/",
+          "mode": "0755",
+          "uid": 0,
+          "gid": 80
+        },
+        {
+          "path": "/Applications",
+          "mode": "0775",
+          "uid": 0,
+          "gid": 80
+        },
+        {
+          "path": "/Applications/Example.app",
+          "mode": "0777",
+          "uid": 0,
+          "gid": 80
+        }
+      ],
+      "file": {
+        "mode": "0755",
+        "uid": 501,
+        "gid": 80
+      }
+    },
+    {
+      "id": "macos-others-only-writable",
+      "rule": "others may write, the group not",
+      "expect": "refused",
+      "os": "darwin",
+      "effectiveUid": 501,
+      "directories": [
+        {
+          "path": "/",
+          "mode": "0755",
+          "uid": 0,
+          "gid": 80
+        },
+        {
+          "path": "/Applications",
+          "mode": "0775",
+          "uid": 0,
+          "gid": 80
+        },
+        {
+          "path": "/Applications/Example.app",
+          "mode": "0757",
+          "uid": 0,
+          "gid": 80
+        }
+      ],
+      "file": {
+        "mode": "0755",
+        "uid": 501,
+        "gid": 80
+      }
+    },
+    {
+      "id": "macos-other-group",
+      "rule": "group is not 80",
+      "expect": "refused",
+      "os": "darwin",
+      "effectiveUid": 501,
+      "directories": [
+        {
+          "path": "/",
+          "mode": "0755",
+          "uid": 0,
+          "gid": 80
+        },
+        {
+          "path": "/Applications",
+          "mode": "0775",
+          "uid": 0,
+          "gid": 80
+        },
+        {
+          "path": "/Applications/Example.app",
+          "mode": "0775",
+          "uid": 0,
+          "gid": 20
+        }
+      ],
+      "file": {
+        "mode": "0755",
+        "uid": 501,
+        "gid": 80
+      }
+    },
+    {
+      "id": "macos-other-owner",
+      "rule": "owner neither root nor the effective user",
+      "expect": "refused",
+      "os": "darwin",
+      "effectiveUid": 501,
+      "directories": [
+        {
+          "path": "/",
+          "mode": "0755",
+          "uid": 0,
+          "gid": 80
+        },
+        {
+          "path": "/Applications",
+          "mode": "0775",
+          "uid": 0,
+          "gid": 80
+        },
+        {
+          "path": "/Applications/Example.app",
+          "mode": "0775",
+          "uid": 502,
+          "gid": 80
+        }
+      ],
+      "file": {
+        "mode": "0755",
+        "uid": 501,
+        "gid": 80
+      }
+    },
+    {
+      "id": "macos-other-group-further-up",
+      "rule": "every directory is examined",
+      "expect": "refused",
+      "os": "darwin",
+      "effectiveUid": 501,
+      "directories": [
+        {
+          "path": "/",
+          "mode": "0755",
+          "uid": 0,
+          "gid": 0
+        },
+        {
+          "path": "/srv",
+          "mode": "0775",
+          "uid": 0,
+          "gid": 20
+        },
+        {
+          "path": "/srv/tools",
+          "mode": "0755",
+          "uid": 0,
+          "gid": 0
+        }
+      ],
+      "file": {
+        "mode": "0755",
+        "uid": 501,
+        "gid": 80
+      }
+    },
+    {
+      "id": "macos-sticky-not-root",
+      "rule": "sticky alone is no exception",
+      "expect": "refused",
+      "os": "darwin",
+      "effectiveUid": 501,
+      "directories": [
+        {
+          "path": "/",
+          "mode": "0755",
+          "uid": 0,
+          "gid": 80
+        },
+        {
+          "path": "/Applications",
+          "mode": "0775",
+          "uid": 0,
+          "gid": 80
+        },
+        {
+          "path": "/Applications/Example.app",
+          "mode": "1777",
+          "uid": 501,
+          "gid": 80
+        }
+      ],
+      "file": {
+        "mode": "0755",
+        "uid": 501,
+        "gid": 80
+      }
+    },
+    {
+      "id": "macos-admin-writable-file",
+      "rule": "OPC-082: no exception for the file",
+      "expect": "refused",
+      "os": "darwin",
+      "effectiveUid": 501,
+      "directories": [
+        {
+          "path": "/",
+          "mode": "0755",
+          "uid": 0,
+          "gid": 80
+        },
+        {
+          "path": "/Applications",
+          "mode": "0775",
+          "uid": 0,
+          "gid": 80
+        },
+        {
+          "path": "/Applications/Example.app",
+          "mode": "0755",
+          "uid": 501,
+          "gid": 80
+        }
+      ],
+      "file": {
+        "mode": "0775",
+        "uid": 0,
+        "gid": 80
+      }
+    },
+    {
+      "id": "linux-plain",
+      "rule": "no group or other write",
+      "expect": "accepted",
+      "os": "linux",
+      "effectiveUid": 1000,
+      "directories": [
+        {
+          "path": "/",
+          "mode": "0755",
+          "uid": 0,
+          "gid": 0
+        },
+        {
+          "path": "/usr",
+          "mode": "0755",
+          "uid": 0,
+          "gid": 0
+        },
+        {
+          "path": "/usr/bin",
+          "mode": "0755",
+          "uid": 0,
+          "gid": 0
+        }
+      ],
+      "file": {
+        "mode": "0755",
+        "uid": 0,
+        "gid": 0
+      }
+    },
+    {
+      "id": "linux-sticky-root",
+      "rule": "exception (a)",
+      "expect": "accepted",
+      "os": "linux",
+      "effectiveUid": 1000,
+      "directories": [
+        {
+          "path": "/",
+          "mode": "0755",
+          "uid": 0,
+          "gid": 0
+        },
+        {
+          "path": "/tmp",
+          "mode": "1777",
+          "uid": 0,
+          "gid": 0
+        },
+        {
+          "path": "/tmp/tools",
+          "mode": "0755",
+          "uid": 1000,
+          "gid": 1000
+        }
+      ],
+      "file": {
+        "mode": "0755",
+        "uid": 0,
+        "gid": 0
+      }
+    },
+    {
+      "id": "linux-group-80",
+      "rule": "exception (b) is for macOS only",
+      "expect": "refused",
+      "os": "linux",
+      "effectiveUid": 1000,
+      "directories": [
+        {
+          "path": "/",
+          "mode": "0755",
+          "uid": 0,
+          "gid": 0
+        },
+        {
+          "path": "/srv",
+          "mode": "0775",
+          "uid": 0,
+          "gid": 80
+        }
+      ],
+      "file": {
+        "mode": "0755",
+        "uid": 0,
+        "gid": 0
+      }
+    }
+  ]
+}

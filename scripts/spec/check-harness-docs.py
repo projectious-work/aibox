@@ -54,7 +54,14 @@ for name, page in docs["pages"].items():
             problems.append(f"{name}: no level-2 heading with the anchor {anchor}")
 
 everything = words(" ".join(sources.values()))
-for statement in docs["requiredStatements"]:
+# harness-state@v2 is frozen and names one host. The owner added macOS on Apple silicon as the second platform of
+# v1.0 (2026-12-23); the corrected sentence is required in its place. The next version of harness-state takes it over.
+corrected = {
+    "Supported hosts: linux/amd64 with Docker; other targets are untested until V1-22.":
+        "Supported hosts: Linux amd64 and macOS on Apple silicon; the harnesses are qualified on `linux/amd64` with Docker only, and other targets are untested until V1-22.",
+}
+assert set(corrected) <= set(docs["requiredStatements"]), "a corrected statement that the contract no longer holds"
+for statement in [corrected.get(s, s) for s in docs["requiredStatements"]]:
     if words(statement) not in everything:
         problems.append(f"missing statement: {statement[:70]}")
 

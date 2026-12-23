@@ -8,7 +8,7 @@ weight: 35
 
 A harness is an agent command-line tool (Claude Code, Codex, pi and others) that you run inside the Dev Container. aibox v1 installs a harness as a pinned Feature, starts the harnesses you ask for in ordered panes, merges project-scope MCP and hook entries on request, and keeps every login and private file in the persistent home that the starter template mounts. It never copies a credential to a harness and never deletes state.
 
-Supported hosts: linux/amd64 with Docker; other targets are untested until V1-22. Docker Desktop on macOS, `linux/arm64`, Podman and a remote daemon are untested.
+Supported hosts: Linux amd64 and macOS on Apple silicon; the harnesses are qualified on `linux/amd64` with Docker only, and other targets are untested until V1-22. macOS (OrbStack and Docker Desktop), `linux/arm64`, Podman and a remote daemon are untested.
 
 The pages of this section: [selecting and launching](selection-and-launch.md), [login and private state](login-and-state.md), [MCP files and hooks](mcp-and-hooks.md) and [what a local agent can and cannot do](local-agent-limits.md). The example project is [`examples/harnesses`](https://github.com/projectious-work/aibox/tree/main/examples/harnesses).
 

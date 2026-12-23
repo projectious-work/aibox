@@ -7,7 +7,7 @@ import copy
 import json
 from jsonschema import Draft202012Validator, FormatChecker
 from referencing import Registry, Resource
-from spec_paths import frozen_path, CREDENTIAL_TRANSFER, CREDENTIAL_TRANSFER_V2, CREDENTIAL_TRANSFER_V3, ENVIRONMENT_LIFECYCLE, ENVIRONMENT_LIFECYCLE_V3, ENVIRONMENT_LIFECYCLE_V4, OPERATION_CORE, SETTINGS_AND_LOGGING, EXAMPLES, NATIVE_STARTERS, ROADMAP, ROADMAP_SCHEMA, TEMPLATES, TOOL_CATALOG, WORKSPACE_CUSTOMIZATION
+from spec_paths import frozen_path, CREDENTIAL_TRANSFER, CREDENTIAL_TRANSFER_V2, CREDENTIAL_TRANSFER_V3, ENVIRONMENT_LIFECYCLE, ENVIRONMENT_LIFECYCLE_V3, ENVIRONMENT_LIFECYCLE_V4, OPERATION_CORE, OPERATION_CORE_V2, SETTINGS_AND_LOGGING, EXAMPLES, NATIVE_STARTERS, ROADMAP, ROADMAP_SCHEMA, TEMPLATES, TOOL_CATALOG, WORKSPACE_CUSTOMIZATION
 
 schemas = {p.name: json.loads(p.read_text()) for p in [*OPERATION_CORE.glob("schemas/*.schema.json"), SETTINGS_AND_LOGGING / "schemas/log-event.schema.json", SETTINGS_AND_LOGGING / "schemas/process-settings.schema.json", *TOOL_CATALOG.glob("schemas/*.schema.json"), *WORKSPACE_CUSTOMIZATION.glob("schemas/*.schema.json"), ROADMAP_SCHEMA]}
 CT_VERSIONS = {"v1": CREDENTIAL_TRANSFER, "v2": CREDENTIAL_TRANSFER_V2, "v3": CREDENTIAL_TRANSFER_V3}
@@ -192,6 +192,29 @@ for name, entry in core["schemas"].items():
         assert indexed["$id"].endswith("/spec/operation-core/v1/" + entry["path"]), name
         version = indexed["oneOf"][0]["properties"] if "oneOf" in indexed else indexed["properties"]
         assert version["schemaVersion"] == {"const": entry["schemaVersion"]}, name
+
+# operation-core@v2: the schemas of version 1 under new IDs, and the cases of OPC-082 and OPC-083.
+for path_ in sorted(OPERATION_CORE.glob("schemas/*.json")):
+    newer_ = (OPERATION_CORE_V2 / "schemas" / path_.name).read_text()
+    assert newer_ == path_.read_text().replace("spec/operation-core/v1/", "spec/operation-core/v2/"), path_.name
+def executable_accepted(case):
+    """OPC-082 (mode and owner of the file) and OPC-083 (every directory), from the stated facts."""
+    owners = (0, case["effectiveUid"])
+    file_ = case["file"]
+    if int(file_["mode"], 8) & 0o022 or not int(file_["mode"], 8) & 0o111 or file_["uid"] not in owners:
+        return False
+    for directory in case["directories"]:
+        mode = int(directory["mode"], 8)
+        if not mode & 0o022 or (mode & 0o1000 and directory["uid"] == 0):
+            continue
+        if not (case["os"] == "darwin" and not mode & 0o002 and directory["uid"] in owners and directory["gid"] == 80):
+            return False
+    return True
+ancestors = json.loads((OPERATION_CORE_V2 / "fixtures/executable-ancestors.json").read_text())["cases"]
+for case_ in ancestors:
+    assert executable_accepted(case_) == (case_["expect"] == "accepted"), case_["id"]
+assert len({c["id"] for c in ancestors}) == len(ancestors)
+print(f"Operation-core@v2 executable cases passed: {len(ancestors)}.")
 
 # V1-04 Template metadata and rendered native configuration contracts.
 template_root = TEMPLATES

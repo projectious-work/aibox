@@ -1,0 +1,11 @@
+# Draft. Version 1 plus one change: a directory that the macOS group `admin` may write is accepted on the path of
+# an operator executable (OPC-083); see CHANGES.md. Version 1 stays frozen and unchanged.
+slug = "operation-core"
+kind = "feature"
+version = 2
+supersedes = "operation-core@v1"
+basis = ["architecture@v1"]
+status = "draft"
+roadmap = ["V1-22"]
+issues = []
+decisions = []
