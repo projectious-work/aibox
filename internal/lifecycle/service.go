@@ -243,6 +243,8 @@ type flow struct {
 	explicitID, explicitDigest bool
 	fingerprint                string
 	imagesBefore               []string
+	// shown identifies the summary that was shown.
+	shown string
 	// asked are the states of the containers when the approval was decided.
 	asked map[string]string
 	// recomputed receives the definition of a recomputation, where wanted.

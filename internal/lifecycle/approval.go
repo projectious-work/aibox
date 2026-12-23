@@ -1,6 +1,9 @@
 package lifecycle
 
 import (
+	"crypto/sha256"
+	"encoding/hex"
+	"encoding/json"
 	"sort"
 	"strings"
 
@@ -120,21 +123,28 @@ func (f *flow) reauthorize() *contract.Result {
 		return deny("This call would now run the host hook (initializeCommand) and the grant lacks allowHostHooks.")
 	}
 	idBound := f.op == contract.RebuildEnvironment
-	// a confirmation, or --yes with what it has to name, is what was given,
-	// also where the decision before the lock did not need it
 	given := f.req.Yes && f.explicitDigest && (!idBound || f.explicitID)
-	if f.approval == pathConfirmation {
-		return nil
-	}
+	typed := f.approval == pathConfirmation && !f.req.Yes
 	changed, files := f.inputChange()
 	if changed {
 		f.changed = files
 	}
-	if !f.needsConfirmation() {
+	switch {
+	case given:
+		// --yes with what it has to name is given also where the decision
+		// before the lock did not need it; what is approved is shown before the
+		// first call, again where it is no longer what was shown
+		_, summary, ok := f.confirmation()
+		if ok && f.needsConfirmation() && summaryDigest(summary) != f.shown &&
+			(f.shown != "" || f.changed != nil || f.hookApprovalRequired()) {
+			f.showSummary()
+		}
 		return nil
-	}
-	if given {
-		f.showSummary() // what is approved is shown before the first call
+	case typed:
+		if _, summary, ok := f.confirmation(); ok && summaryDigest(summary) == f.shown {
+			return nil
+		}
+	case !f.needsConfirmation():
 		return nil
 	}
 	var what []string
@@ -157,8 +167,17 @@ func (f *flow) reauthorize() *contract.Result {
 
 func (f *flow) showSummary() {
 	if _, summary, ok := f.confirmation(); ok && f.req.Show != nil {
+		f.shown = summaryDigest(summary)
 		f.req.Show(summary)
 	}
+}
+
+// summaryDigest identifies the content of a summary: a confirmation counts
+// for what was shown and for nothing else.
+func summaryDigest(summary Summary) string {
+	data, _ := json.Marshal(summary)
+	sum := sha256.Sum256(data)
+	return hex.EncodeToString(sum[:])
 }
 
 // authorize is the approval step of approval.order: the CLI invocation, the
@@ -205,6 +224,7 @@ func (f *flow) authorize() *contract.Result {
 		}
 	case !f.req.NoInput && f.req.Confirm != nil:
 		want, summary, ok := f.confirmation()
+		f.shown = summaryDigest(summary)
 		if !ok || !f.req.Confirm.Confirm(summary, want) {
 			return denied()
 		}

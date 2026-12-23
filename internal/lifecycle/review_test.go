@@ -501,3 +501,31 @@ func TestRefusalUnderTheLockNamesTheChangeAndTheCommand(t *testing.T) {
 		}
 	}
 }
+
+// v4 review M3: a typed confirmation counts for the summary that was shown.
+func TestTypedConfirmationCountsForWhatWasShown(t *testing.T) {
+	f := newSvc(t, "minimal")
+	f.define(ConfigRelPath, `{"image":"x","initializeCommand":"touch HOOK-RAN","mounts":["type=bind,source=/srv,target=/srv"]}`)
+	container := f.addContainer(cid("c1"), "running")
+	f.exitsBeforeTheLock(container)
+	confirm := &echo{}
+	res := f.run(contract.StartEnvironment, func(r *Request) { r.Confirm = confirm })
+	if confirm.asked != 1 || strings.Contains(mustJSON(confirm.summary), "HOOK-RAN") {
+		t.Fatal("asked", confirm.asked, mustJSON(confirm.summary))
+	}
+	wantOutcome(t, res, contract.Refused, CodeNotAuthorized)
+	if f.called("devcontainer up") {
+		t.Fatal("up ran")
+	}
+}
+
+// echo types what is asked for.
+type echo struct {
+	asked   int
+	summary Summary
+}
+
+func (e *echo) Confirm(summary Summary, want string) bool {
+	e.asked, e.summary = e.asked+1, summary
+	return true
+}
