@@ -76,6 +76,41 @@ func outcome(root string, environ []string) (def *Definition, code string) {
 	return def, ""
 }
 
+// The refusal of a value names the variables that are not passed on, and no
+// value (LC-389).
+func TestRefusalNamesTheVariableThatIsNotPassedOn(t *testing.T) {
+	environ := ChildEnvironment("/usr/bin/docker", "/h", []string{"SECRET_FILE=/srv/secret-value"}, false)
+	for name, c := range map[string]struct{ members, want string }{
+		"mounts":           {`"mounts":["type=bind,source=${localEnv:SECRET_FILE},target=/x"]`, "the variable SECRET_FILE, which is not passed on"},
+		"runArgs":          {`"runArgs":["--mount","type=bind,source=${env:SECRET_FILE},target=/x"]`, "the variable SECRET_FILE, which is"},
+		"two":              {`"mounts":["type=bind,source=${localEnv:B}${localEnv:A},target=/x"]`, "the variables A, B, which are"},
+		"with a default":   {`"containerUser":"${localEnv:WHO:a b}"`, "the variable WHO, which is"},
+		"a passed one":     {`"mounts":["type=bind,source=${localEnv:HOME}/a b:c,target=/x"]`, ""},
+		"not in the value": {`"remoteUser":"a b","remoteEnv":{"A":"${localEnv:OTHER}"}`, ""},
+	} {
+		root := t.TempDir()
+		if err := os.MkdirAll(filepath.Join(root, ".devcontainer"), 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(filepath.Join(root, ConfigRelPath), []byte(`{"image":"x",`+c.members+`}`), 0o644); err != nil {
+			t.Fatal(err)
+		}
+		def, err := LoadDefinitionEnv(root, nil, environ)
+		if err != nil {
+			t.Fatal(name, err)
+		}
+		refused := def.permitted()
+		if refused == nil {
+			t.Fatal(name, "not refused")
+		}
+		message := refused.message
+		if strings.Contains(message, "secret-value") || c.want != "" && !strings.Contains(message, c.want) ||
+			c.want == "" && strings.Contains(message, "variable") {
+			t.Errorf("%s: %s", name, message)
+		}
+	}
+}
+
 func TestDefinitionFixtures(t *testing.T) {
 	raw, err := os.ReadFile(filepath.Join(specFixtures, "expected.json"))
 	if err != nil {
@@ -96,10 +131,16 @@ func TestDefinitionFixtures(t *testing.T) {
 			if err := os.WriteFile(filepath.Join(hostDir, "credential"), []byte("synthetic\n"), 0o600); err != nil {
 				t.Fatal(err)
 			}
-			var environ []string
+			// the child environment, as the product builds it (LC-018)
+			home, environ := "/h", []string{}
 			for name, value := range c.Environment {
-				environ = append(environ, name+"="+strings.ReplaceAll(value, "<hostDir>", hostDir))
+				value = strings.ReplaceAll(value, "<hostDir>", hostDir)
+				if name == "HOME" {
+					home = value
+				}
+				environ = append(environ, name+"="+value)
 			}
+			environ = ChildEnvironment("/usr/bin/docker", home, environ, false)
 			def, code := outcome(root, environ)
 			wantCode, wantClass, wantHooks := "", c.Status.Classification, c.Status.HostHooks
 			if c.Build.Code != nil {

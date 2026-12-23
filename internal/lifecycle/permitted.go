@@ -211,15 +211,93 @@ func (d *Definition) permitted() *refusal {
 	if compose && d.Compose.unwritable != nil {
 		return d.Compose.unwritable
 	}
-	if refusal := permittedForms(asMap(sub.value(d.native)), compose); refusal != nil {
-		return refusal
-	}
+	written := []map[string]any{d.native}
 	for _, feature := range d.features {
-		if refusal := permittedForms(asMap(sub.value(feature.written)), compose); refusal != nil {
-			return refusal
+		written = append(written, feature.written)
+	}
+	for _, members := range written {
+		if refusal := permittedForms(asMap(sub.value(members)), compose); refusal != nil {
+			return namingVariables(refusal, members, sub, compose)
 		}
 	}
 	return nil
+}
+
+// namingVariables adds to the refusal of a value the variables that it reads
+// and that environment.child does not hold, by name and never by value
+// (LC-389).
+func namingVariables(refused *refusal, members map[string]any, sub substitution, compose bool) *refusal {
+	var names []string
+	for member, value := range members {
+		var values []any
+		switch typed := value.(type) {
+		case []any:
+			for i := 0; i < len(typed); i++ {
+				// the flag and its mount are one value
+				if member == "runArgs" && typed[i] == "--mount" && i+1 < len(typed) {
+					values = append(values, []any{typed[i], typed[i+1]})
+					i++
+					continue
+				}
+				values = append(values, []any{typed[i]})
+			}
+		case map[string]any:
+			if member == "containerEnv" {
+				for name, entry := range typed {
+					values = append(values, map[string]any{name: entry})
+				}
+			} else {
+				values = append(values, typed)
+			}
+		default:
+			values = append(values, typed)
+		}
+		for _, one := range values {
+			if permittedForms(map[string]any{member: sub.value(one)}, compose) != nil {
+				names = append(names, unpassedNames(one, sub.env)...)
+			}
+		}
+	}
+	if names = sortedUnique(names); len(names) == 0 {
+		return refused
+	}
+	what := "the variable " + visible(names[0]) + ", which is"
+	if len(names) > 1 {
+		shown := make([]string, len(names))
+		for i, name := range names {
+			shown[i] = visible(name)
+		}
+		what = "the variables " + strings.Join(shown, ", ") + ", which are"
+	}
+	return refuse(refused.code, refused.message+"; the value reads "+what+
+		" not passed on to the Dev Container CLI: the page approval.md of the lifecycle documentation lists the variables that are passed on")
+}
+
+// unpassedNames are the NAME of every ${localEnv:NAME} and ${env:NAME} in the
+// strings of value that env does not hold.
+func unpassedNames(value any, env map[string]string) []string {
+	var names []string
+	switch typed := value.(type) {
+	case string:
+		for _, found := range variablePattern.FindAllString(typed, -1) {
+			parts := strings.Split(found[2:len(found)-1], ":")
+			if len(parts) < 2 || parts[0] != "env" && parts[0] != "localEnv" {
+				continue
+			}
+			if _, passed := env[parts[1]]; !passed {
+				names = append(names, parts[1])
+			}
+		}
+	case []any:
+		for _, item := range typed {
+			names = append(names, unpassedNames(item, env)...)
+		}
+	case map[string]any:
+		for _, item := range typed {
+			names = append(names, unpassedNames(item, env)...)
+		}
+	}
+	return names
 }
 
 // workspaceFolder is the folder that the pinned CLI reports for the
