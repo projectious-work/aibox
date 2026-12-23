@@ -116,13 +116,6 @@ func DefaultPolicyPath(environ []string) string {
 	return filepath.Join(filepath.Clean(config), "aibox", "operator-policy.json")
 }
 
-// EffectiveUserName is the login name of the effective user. The binary is
-// static and imports no os/user (CFG-024), so the name is the first entry of
-// /etc/passwd for the effective user ID; "" where there is none.
-func EffectiveUserName() string {
-	return userNameFromPasswd("/etc/passwd", os.Geteuid())
-}
-
 // userNameFromPasswd returns the name of the first entry of a passwd file with
 // the given numeric user ID.
 func userNameFromPasswd(path string, uid int) string {
