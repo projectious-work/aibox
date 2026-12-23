@@ -15,7 +15,7 @@ GROUPS = {"authority": ("authority", "refused", "delete", "mcp", "grant"),
           "runtime": ("runtime", "mount", "stopped", "link", "up", "project"),
           "protected": ("protected",),
           "build": ("build", "runargs", "variable", "runservices", "image", "written", "base"),
-          "compose": ("compose",),
+          "compose": ("compose", "line"),
           "hook": ("hook", "summary"),
           "pause": ("pause",),
           "changed": ("changed", "gitroot", "rebuild", "confirmed")}

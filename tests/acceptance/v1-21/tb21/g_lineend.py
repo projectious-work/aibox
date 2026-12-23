@@ -50,6 +50,7 @@ def case(end, build=None, app=None, sibling=None, files=None, feature=False, raw
             if c.side == "attack":
                 refused(c, cmd, ("unsupported_definition",))
                 c.ck.check(not cmd.dc("build") and not cmd.dc("up"), verb + ": nothing delegated", cmd.sequence())
+                c.ck.check("U+%04X" % ord(end) in cmd.message, verb + ": the message names the code point", cmd.message)
                 c.ck.check(LS not in cmd.message and PS not in cmd.message,
                            verb + ": the message does not hold the value", cmd.message)
             else:
