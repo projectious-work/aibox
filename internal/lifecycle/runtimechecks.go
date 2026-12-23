@@ -184,7 +184,17 @@ func (f *flow) checkStopped() error {
 func (f *flow) runningWriter() error {
 	var writers []*Container
 	for _, c := range f.members() {
-		if c.Running && !c.Paused && f.memberWrites(c) {
+		if !c.Running || c.Paused {
+			continue
+		}
+		writes, err := f.memberWrites(f.ctx, c)
+		if f.ctx.Err() != nil {
+			return f.ctx.Err()
+		}
+		if err != nil {
+			return refuse(CodeUnsupportedState, "a volume of a running container cannot be inspected: "+c.ID)
+		}
+		if writes {
 			writers = append(writers, c)
 		}
 	}

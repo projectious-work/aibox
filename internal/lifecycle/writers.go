@@ -21,24 +21,38 @@ func overlaps(root, path string) bool {
 }
 
 // memberWrites reports whether a member holds a writable mount of the root, of
-// a parent of it or of a path inside it.
-func (f *flow) memberWrites(c *Container) bool {
+// a parent of it or of a path inside it, as the engine reports it (LC-370): a
+// bind mount, or else a volume whose driver options bind such a path, also
+// where the definition names the volume without options.
+func (f *flow) memberWrites(ctx context.Context, c *Container) (bool, error) {
+	var volumes []string
 	for _, m := range c.Mounts {
-		if !m.ReadWrite {
-			continue
-		}
-		switch m.Type {
-		case "bind":
-			if overlaps(f.root, m.Source) {
-				return true
-			}
-		case "volume":
-			if device := f.def.volumeNames()[m.Name]; device != "" && overlaps(f.root, device) {
-				return true
-			}
+		switch {
+		case !m.ReadWrite:
+		case m.Type == "bind" && overlaps(f.root, m.Source):
+			return true, nil
+		case m.Type == "volume":
+			volumes = append(volumes, m.Name)
 		}
 	}
-	return false
+	for _, name := range volumes {
+		if device := f.def.volumeNames()[name]; device != "" && overlaps(f.root, device) {
+			return true, nil
+		}
+	}
+	for _, name := range volumes {
+		_, options, err := f.rt.VolumeOptions(ctx, name)
+		if errors.Is(err, ErrNotFound) {
+			continue // a volume that does not exist binds nothing
+		}
+		if err != nil {
+			return false, err
+		}
+		if device := options["device"]; filepath.IsAbs(device) && overlaps(f.root, device) {
+			return true, nil
+		}
+	}
+	return false, nil
 }
 
 // foreignWriter is LC-374 for a running container that is not a member.
@@ -117,7 +131,17 @@ func (f *flow) freeze(pause bool) error {
 	}
 	var chosen []*Container
 	for _, c := range members {
-		if c.Running && !c.Paused && f.memberWrites(c) {
+		if !c.Running || c.Paused {
+			continue
+		}
+		writes, err := f.memberWrites(f.ctx, c)
+		if f.ctx.Err() != nil {
+			return f.ctx.Err()
+		}
+		if err != nil {
+			return refuse(CodeUnsupportedState, "a volume of a running container cannot be inspected: "+c.ID)
+		}
+		if writes {
 			chosen = append(chosen, c)
 		}
 	}

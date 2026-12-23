@@ -124,6 +124,10 @@ func TestHomeVolumeIsNotInspectedByUpAndRebuild(t *testing.T) {
 	res := f.run(contract.StartEnvironment, nil) // creates
 	wantOutcome(t, res, contract.Succeeded, "")
 	noVolumeInspect()
+	// an engine reports the workspace bind, by which the member is a writer
+	// without a look at its volumes (LC-370)
+	created := f.box.containers[f.upID]
+	created.Mounts = append(created.Mounts, Mount{Type: "bind", Source: f.root, Destination: "/workspaces/project"})
 	f.box.containers[f.upID].Status = "exited"
 	res = f.run(contract.StartEnvironment, nil) // starts
 	wantOutcome(t, res, contract.Succeeded, "")

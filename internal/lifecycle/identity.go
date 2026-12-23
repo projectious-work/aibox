@@ -334,6 +334,10 @@ func (rt *Runtime) VolumeOptions(ctx context.Context, name string) (driver strin
 	}
 	out, err := rt.runtime(ctx, "volume", "inspect", name)
 	if err != nil {
+		var exit *ExitError
+		if errors.As(err, &exit) && strings.Contains(strings.ToLower(exit.Stderr), "no such volume") {
+			return "", nil, ErrNotFound
+		}
 		return "", nil, err
 	}
 	var parsed []struct {

@@ -324,3 +324,22 @@ func TestUnfrozenLockfileIsRefusedOverMCP(t *testing.T) {
 func (f *svcFixture) load() (*Definition, error) {
 	return LoadDefinition(f.root, nil)
 }
+
+// LC-370 (review finding 8): a member writes the root through a volume whose
+// driver options bind it, also where the definition names no option.
+func TestMemberWithAVolumeThatBindsTheRootIsAWriter(t *testing.T) {
+	f := newSvc(t, "minimal")
+	c := f.addContainer(cid("c1"), "running")
+	c.Mounts = []Mount{{Type: "volume", Name: "v", Destination: "/v", ReadWrite: true}}
+	inner := f.box.hook
+	f.box.hook = func(a []string) (string, string, int, bool) {
+		if strings.Join(a, " ") == "docker volume inspect v" {
+			return `[{"Name":"v","Driver":"local","Options":{"o":"bind","type":"none","device":"` + f.root + `"}}]`, "", 0, true
+		}
+		return inner(a)
+	}
+	f.approved(contract.BuildEnvironment)
+	if !f.called("docker pause") {
+		t.Fatal("not paused:", f.calls())
+	}
+}
