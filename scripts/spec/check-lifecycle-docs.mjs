@@ -1,4 +1,4 @@
-// Offline check of the lifecycle documentation of environment-lifecycle@v3
+// Offline check of the lifecycle documentation of environment-lifecycle@v4
 // (LC-282, LC-300, LC-301, J-LC-26). Usage: check-lifecycle-docs.mjs [<built-site-dir>]
 //
 // * every page of interfaces.json docs.pages exists, with exactly the level-2
@@ -13,7 +13,7 @@ import {readFileSync, existsSync} from 'node:fs';
 import path from 'node:path';
 import * as at from './paths.mjs';
 
-const spec = JSON.parse(readFileSync(path.join(at.environmentLifecycleV3, 'interfaces.json'), 'utf8'));
+const spec = JSON.parse(readFileSync(path.join(at.environmentLifecycleV4, 'interfaces.json'), 'utf8'));
 const docs = spec.docs;
 const site = process.argv[2];
 const problems = [];

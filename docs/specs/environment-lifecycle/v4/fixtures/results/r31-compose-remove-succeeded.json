@@ -1,0 +1,95 @@
+{
+  "schemaVersion": "aibox.operation-result/v1",
+  "operation": "remove_environment",
+  "requestId": "lc-s17-3",
+  "actors": {
+    "initiator": "cli",
+    "executor": "aibox"
+  },
+  "outcome": "succeeded",
+  "changedResources": [
+    "container:c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1",
+    "container:c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2"
+  ],
+  "warnings": [],
+  "evidence": [
+    "operation-record:lc-s17-3"
+  ],
+  "target": {
+    "scope": "operator",
+    "workspaceRoot": "/ROOT",
+    "runtimeContext": "fake",
+    "resourceId": "c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1"
+  },
+  "inputDigest": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+  "data": {
+    "resources": [
+      {
+        "kind": "container",
+        "id": "c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1",
+        "role": "primary",
+        "state": "absent",
+        "owned": true,
+        "imageId": "sha256:e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1",
+        "names": [
+          "/lcproj-app-1"
+        ],
+        "service": "app"
+      },
+      {
+        "kind": "container",
+        "id": "c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2",
+        "role": "sidecar",
+        "state": "absent",
+        "owned": true,
+        "imageId": "sha256:e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1",
+        "names": [
+          "/lcproj-db-1"
+        ],
+        "service": "db"
+      },
+      {
+        "kind": "container",
+        "id": "d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1",
+        "role": "sidecar",
+        "state": "running",
+        "owned": false,
+        "imageId": "sha256:e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1",
+        "names": [
+          "/lcproj-old-1"
+        ],
+        "service": "old"
+      }
+    ],
+    "retainedData": [
+      "image:sha256:e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1",
+      "network:lcproj_default",
+      "volume:lcproj_aibox-home-lc",
+      "volume:lcproj_dbdata"
+    ],
+    "previousState": "stopped",
+    "purged": [],
+    "compose": {
+      "project": "lcproj",
+      "service": "app",
+      "files": [
+        ".devcontainer/compose.yaml",
+        ".devcontainer/compose.local.yaml"
+      ],
+      "members": [
+        {
+          "service": "app",
+          "id": "c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1",
+          "state": "absent",
+          "role": "primary"
+        },
+        {
+          "service": "db",
+          "id": "c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2",
+          "state": "absent",
+          "role": "sidecar"
+        }
+      ]
+    }
+  }
+}

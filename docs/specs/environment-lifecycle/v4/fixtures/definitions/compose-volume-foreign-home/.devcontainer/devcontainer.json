@@ -1,0 +1,8 @@
+// Compose: the service mounts a volume with the shape of the home volume of another environment: named_volume_mount sensitive (EL-8).
+// Synthetic fixture of environment-lifecycle@v2. Never open it with a container tool.
+{
+  "name": "lc-compose-volume-foreign-home",
+  "dockerComposeFile": "compose.yaml",
+  "service": "app",
+  "workspaceFolder": "/workspaces/compose-volume-foreign-home"
+}
