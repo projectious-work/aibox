@@ -4,7 +4,7 @@ Version 5 is a small version for the macOS pull request before alpha.2. It goes
 with `operation-core@v2` and is a complete copy of the frozen
 `environment-lifecycle@v4` with what that version and macOS need. No wire format,
 error code or policy member is new. V1-21 is published with version 4, whose last
-corrections (at af8d4816f) this version holds.
+corrections (at 1e8bca94f) this version holds.
 
 ## Changes
 
