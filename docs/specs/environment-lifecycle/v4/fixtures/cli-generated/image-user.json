@@ -1494,6 +1494,29 @@
       "userByDocker": "app",
       "lastFromAsByDocker": false,
       "expect": "refused"
+    },
+    {
+      "id": "empty-argument-over-env",
+      "dockerfile": "FROM base\nENV U=env\nARG U\nUSER $U\n",
+      "images": {
+        "base": {
+          "user": "imguser",
+          "env": [
+            "FROMIMG=envuser",
+            "SHARED=fromimage"
+          ]
+        },
+        "other": {
+          "user": "otheruser"
+        }
+      },
+      "args": {
+        "U": ""
+      },
+      "writtenUser": "imguser",
+      "writtenBase": "dev_container_auto_added_stage_label",
+      "userByDocker": "env",
+      "expect": "refused"
     }
   ]
 }

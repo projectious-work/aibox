@@ -463,10 +463,11 @@ def lc_cli_user(text, images, args=None, target=None):
                     if word == "ENV":
                         result = expand(rest, scope, i, env)
                         break
-                    if arguments and (args.get(name) or rest):
-                        if "$" in args.get(name, ""):
+                    given = args.get(name)  # an empty value is a value
+                    if arguments and (given is not None or rest):
+                        if "$" in (given or ""):
                             raise Undetermined
-                        result = expand(args.get(name, rest), scope, i, env)
+                        result = expand(rest if given is None else given, scope, i, env)
                         break
                 else:
                     if scope["preamble"]:
