@@ -2990,7 +2990,7 @@ fn drop_unusable_model_provider_settings(document: &mut toml::Table) -> Vec<Stri
 
     table.retain(|key, value| {
         let usable = key == "providers"
-            || MODEL_PROVIDER_SECTION_KEYS.iter().any(|k| *k == key)
+            || MODEL_PROVIDER_SECTION_KEYS.contains(&key)
                 && loads_as::<TmuxStatusModelProviderStatusSection>(&[(key, value)]);
         if !usable {
             ignored.push(key.to_string());
@@ -3021,7 +3021,7 @@ fn drop_unusable_model_provider_settings(document: &mut toml::Table) -> Vec<Stri
             // The two required settings decide about the entry, not the field.
             let usable = key == "provider"
                 || key == "label"
-                || MODEL_PROVIDER_ENTRY_KEYS.iter().any(|k| *k == key)
+                || MODEL_PROVIDER_ENTRY_KEYS.contains(&key)
                     && loads_as::<TmuxStatusModelProviderStatusProvider>(&[
                         ("provider", &text("openai")),
                         ("label", &text("x")),
