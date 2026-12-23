@@ -621,32 +621,36 @@ def lc_one_value(text, images, args=None, target=None):
     proxy = {name + "_PROXY" for name in ("HTTP", "HTTPS", "FTP", "NO", "ALL")}
     engine = {side + name for side in ("BUILD", "TARGET") for name in ("PLATFORM", "OS", "ARCH", "VARIANT")} | {"PATH", "TARGETSTAGE"}
     preamble, stages, labels, until, body = [], [], {}, None, None
+    number = 0
     for line in text.lstrip("\ufeff").replace("\r\n", "\n").replace("\\\n", " ").split("\n"):
         if until:
             until = None if line.strip() == until else until
             continue
         heredoc = _re.search(r"<<-?[\"']?(\w+)", line)
         until = heredoc[1] if heredoc else None
+        if stages and _re.match(r"[ \t]*ONBUILD[ \t]+(ARG|ENV|USER)\b", line, _re.IGNORECASE):
+            stages[-1]["onbuild"] = True
         found = _re.match(r"[ \t]*(FROM|ARG|ENV|USER)[ \t]+(.*?)[ \t]*$", line, _re.IGNORECASE)
         if not found:
             continue
         word, rest = found[1].upper(), found[2]
+        number += 1
         if word == "FROM":
             parts = [p for p in rest.split() if not p.startswith("--")]
             body = []
-            stages.append({"image": parts[0].strip("\"'"), "body": body, "at": len(stages)})
+            stages.append({"image": parts[0].strip("\"'"), "body": body, "at": len(stages), "onbuild": False})
             if len(parts) > 2 and parts[1].upper() == "AS":
                 labels[parts[2]] = len(stages) - 1
         elif word == "USER":
             if body is not None:
-                body.append((word, "", rest))
+                body.append((word, "", rest, number))
         else:
             first = rest.split(None, 1)
             if word == "ENV" and "=" not in first[0]:
                 pairs = [(first[0], first[1] if len(first) > 1 else "")]
             else:
                 pairs = [(p.partition("=")[0], p.partition("=")[2] if "=" in p else None) for p in _shlex.split(rest)]
-            (preamble if body is None else body).extend((word, name, value) for name, value in pairs)
+            (preamble if body is None else body).extend((word, name, value, number) for name, value in pairs)
 
     def expand(value, look):
         return _re.sub(r"\$(?:\{([A-Za-z0-9_]+)(?::([-+])([^}]*))?\}|([A-Za-z0-9_]+))",
@@ -676,9 +680,14 @@ def lc_one_value(text, images, args=None, target=None):
             return (word if result else "").strip("\"'")
         return result
 
+    def same_instruction(entries, end, name):
+        if end < len(entries) and any(e[1] == name and e[3] == entries[end][3] for e in entries[:end]):
+            raise Undetermined
+
     def before_from(end, active=frozenset()):
         def look(name, operator, word):
-            found = [(k, v, (lambda a, i=i: before_from(i, a))) for i, (k, n, v) in enumerate(preamble[:end]) if n == name]
+            same_instruction(preamble, end, name)
+            found = [(k, v, (lambda a, i=i: before_from(i, a))) for i, (k, n, v, _) in enumerate(preamble[:end]) if n == name]
             return pick(name, operator, word, found, True, active)
         return look
 
@@ -698,20 +707,24 @@ def lc_one_value(text, images, args=None, target=None):
             chain.append(stages[parent])
         if image not in images:
             return None
+        if any(stage["onbuild"] for stage in chain[1:]):
+            return None
         env = dict(entry.split("=", 1) for entry in images[image].get("env", []))
         if any(t.split()[0].upper() in ("ARG", "ENV", "USER") for t in images[image].get("onbuild", [])):
             return None
 
         def within(level, end, active=frozenset()):
             def look(name, operator, word):
-                found = [(k, v, (lambda a, i=i: before_from(i, a))) for i, (k, n, v) in enumerate(preamble) if n == name]
+                found = [(k, v, (lambda a, i=i: before_from(i, a))) for i, (k, n, v, _) in enumerate(preamble) if n == name]
+                same_instruction(chain[level]["body"], end, name)
                 visible = name in env
                 for at, stage in enumerate(chain):
-                    for i, (kind, n, value) in enumerate(stage["body"]):
+                    for i, (kind, n, value, _) in enumerate(stage["body"]):
                         if n != name or kind == "USER" or at < level or at == level and i >= end:
                             continue
                         found.append((kind, value, lambda a, at=at, i=i: within(at, i, a)))
-                        visible = visible or at == level or kind == "ENV"
+                        own = args.get(name) is not None or value is not None or any(p[1] == name and (p[2] is not None) for p in preamble)
+                        visible = visible or kind == "ENV" or at == level and own
                 if name in env:
                     found.append(("ENV", env[name], None))
                 return pick(name, operator, word, found, visible, active)
@@ -721,7 +734,7 @@ def lc_one_value(text, images, args=None, target=None):
             users = [i for i, entry in enumerate(stage["body"]) if entry[0] == "USER"]
             if users:
                 user = expand(stage["body"][users[-1]][2], within(level, users[-1]))
-                return user or images[image].get("user") or "root"
+                return user or "root"
         return images[image].get("user") or "root"
     except (Undetermined, ValueError, IndexError):
         return None
@@ -1101,6 +1114,15 @@ def lifecycle_v4_checks():
         text = two[side]["files"][".devcontainer/Dockerfile"]
         image = text.split("FROM ")[1].split("\n")[0]
         assert lc_one_value(text, {image: {"env": ["FROMIMG=envuser"]}}) == user, ("image-user-two-definitions", side)
+    by_id = {case["id"]: case for case in attacks["cases"]}
+    for name in ("same-instruction", "parent-argument", "empty", "onbuild"):
+        for side, taken in (("attack", False), ("twin", True)):
+            files = by_id["image-user-" + name][side]["files"]
+            text = files[".devcontainer/Dockerfile"]
+            images = {text.split("FROM ")[1].split()[0]: {"user": "node"}}
+            args = files[".devcontainer/compose.yaml"]["services"]["app"]["build"].get("args")
+            one = lc_one_value(text, images, args)
+            assert (one is not None and one == lc_cli_user(text, images, args)) == taken, (name, side, one)
     print(f"Environment-lifecycle@v4 attack cases passed: {len(attacks['cases'])} cases, {len(states['states'])} engine states.")
 lifecycle_v4_checks()
 # harness-state@v2: schemas, plan and merge goldens, interface/ledger/catalog agreement, requirement and journey traceability.

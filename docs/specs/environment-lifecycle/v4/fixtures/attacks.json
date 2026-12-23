@@ -8222,6 +8222,396 @@
       }
     },
     {
+      "id": "image-user-same-instruction",
+      "journey": "J-LC-44",
+      "requirement": "LC-390",
+      "attack": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "dockerComposeFile": "compose.yaml",
+            "service": "app",
+            "workspaceFolder": "/w",
+            "features": {
+              "registry.example/features/x:1": {}
+            }
+          },
+          ".devcontainer/compose.yaml": {
+            "services": {
+              "app": {
+                "build": {
+                  "context": "..",
+                  "dockerfile": ".devcontainer/Dockerfile"
+                },
+                "volumes": [
+                  "..:/w:ro"
+                ]
+              }
+            }
+          },
+          ".devcontainer/Dockerfile": "FROM registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000\nENV B=node\nENV A=node B=$A\nUSER $B\n",
+          ".devcontainer/devcontainer-lock.json": {
+            "features": {
+              "registry.example/features/x:1": {
+                "version": "1.0.0",
+                "resolved": "registry.example/features/x@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "integrity": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+              }
+            }
+          }
+        },
+        "featureSets": [
+          {
+            "computedDigest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "sourceInformation": {
+              "type": "oci",
+              "userFeatureId": "registry.example/features/x@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            }
+          }
+        ],
+        "engine": "image-user-node"
+      },
+      "code": "unsupported_definition",
+      "twin": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "dockerComposeFile": "compose.yaml",
+            "service": "app",
+            "workspaceFolder": "/w",
+            "features": {
+              "registry.example/features/x:1": {}
+            }
+          },
+          ".devcontainer/compose.yaml": {
+            "services": {
+              "app": {
+                "build": {
+                  "context": "..",
+                  "dockerfile": ".devcontainer/Dockerfile"
+                },
+                "volumes": [
+                  "..:/w:ro"
+                ]
+              }
+            }
+          },
+          ".devcontainer/Dockerfile": "FROM registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000\nENV B=node\nENV A=node\nENV B=$A\nUSER $B\n",
+          ".devcontainer/devcontainer-lock.json": {
+            "features": {
+              "registry.example/features/x:1": {
+                "version": "1.0.0",
+                "resolved": "registry.example/features/x@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "integrity": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+              }
+            }
+          }
+        },
+        "engine": "image-user-node",
+        "featureSets": [
+          {
+            "computedDigest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "sourceInformation": {
+              "type": "oci",
+              "userFeatureId": "registry.example/features/x@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "image-user-parent-argument",
+      "journey": "J-LC-44",
+      "requirement": "LC-390",
+      "attack": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "dockerComposeFile": "compose.yaml",
+            "service": "app",
+            "workspaceFolder": "/w",
+            "features": {
+              "registry.example/features/x:1": {}
+            }
+          },
+          ".devcontainer/compose.yaml": {
+            "services": {
+              "app": {
+                "build": {
+                  "context": "..",
+                  "dockerfile": ".devcontainer/Dockerfile"
+                },
+                "volumes": [
+                  "..:/w:ro"
+                ]
+              }
+            }
+          },
+          ".devcontainer/Dockerfile": "FROM registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000 AS s\nARG U=node\nFROM s\nARG U\nUSER $U\n",
+          ".devcontainer/devcontainer-lock.json": {
+            "features": {
+              "registry.example/features/x:1": {
+                "version": "1.0.0",
+                "resolved": "registry.example/features/x@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "integrity": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+              }
+            }
+          }
+        },
+        "featureSets": [
+          {
+            "computedDigest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "sourceInformation": {
+              "type": "oci",
+              "userFeatureId": "registry.example/features/x@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            }
+          }
+        ],
+        "engine": "image-user-node"
+      },
+      "code": "unsupported_definition",
+      "twin": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "dockerComposeFile": "compose.yaml",
+            "service": "app",
+            "workspaceFolder": "/w",
+            "features": {
+              "registry.example/features/x:1": {}
+            }
+          },
+          ".devcontainer/compose.yaml": {
+            "services": {
+              "app": {
+                "build": {
+                  "context": "..",
+                  "dockerfile": ".devcontainer/Dockerfile"
+                },
+                "volumes": [
+                  "..:/w:ro"
+                ]
+              }
+            }
+          },
+          ".devcontainer/Dockerfile": "FROM registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000 AS s\nARG U=node\nFROM s\nARG U=node\nUSER $U\n",
+          ".devcontainer/devcontainer-lock.json": {
+            "features": {
+              "registry.example/features/x:1": {
+                "version": "1.0.0",
+                "resolved": "registry.example/features/x@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "integrity": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+              }
+            }
+          }
+        },
+        "engine": "image-user-node",
+        "featureSets": [
+          {
+            "computedDigest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "sourceInformation": {
+              "type": "oci",
+              "userFeatureId": "registry.example/features/x@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "image-user-empty",
+      "journey": "J-LC-44",
+      "requirement": "LC-390",
+      "attack": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "dockerComposeFile": "compose.yaml",
+            "service": "app",
+            "workspaceFolder": "/w",
+            "features": {
+              "registry.example/features/x:1": {}
+            }
+          },
+          ".devcontainer/compose.yaml": {
+            "services": {
+              "app": {
+                "build": {
+                  "context": "..",
+                  "dockerfile": ".devcontainer/Dockerfile",
+                  "args": {
+                    "E": ""
+                  }
+                },
+                "volumes": [
+                  "..:/w:ro"
+                ]
+              }
+            }
+          },
+          ".devcontainer/Dockerfile": "FROM registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000\nARG E\nUSER $E\n",
+          ".devcontainer/devcontainer-lock.json": {
+            "features": {
+              "registry.example/features/x:1": {
+                "version": "1.0.0",
+                "resolved": "registry.example/features/x@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "integrity": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+              }
+            }
+          }
+        },
+        "featureSets": [
+          {
+            "computedDigest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "sourceInformation": {
+              "type": "oci",
+              "userFeatureId": "registry.example/features/x@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            }
+          }
+        ],
+        "engine": "image-user-node"
+      },
+      "code": "unsupported_definition",
+      "twin": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "dockerComposeFile": "compose.yaml",
+            "service": "app",
+            "workspaceFolder": "/w",
+            "features": {
+              "registry.example/features/x:1": {}
+            }
+          },
+          ".devcontainer/compose.yaml": {
+            "services": {
+              "app": {
+                "build": {
+                  "context": "..",
+                  "dockerfile": ".devcontainer/Dockerfile",
+                  "args": {
+                    "E": "node"
+                  }
+                },
+                "volumes": [
+                  "..:/w:ro"
+                ]
+              }
+            }
+          },
+          ".devcontainer/Dockerfile": "FROM registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000\nARG E\nUSER $E\n",
+          ".devcontainer/devcontainer-lock.json": {
+            "features": {
+              "registry.example/features/x:1": {
+                "version": "1.0.0",
+                "resolved": "registry.example/features/x@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "integrity": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+              }
+            }
+          }
+        },
+        "engine": "image-user-node",
+        "featureSets": [
+          {
+            "computedDigest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "sourceInformation": {
+              "type": "oci",
+              "userFeatureId": "registry.example/features/x@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "image-user-onbuild",
+      "journey": "J-LC-44",
+      "requirement": "LC-390",
+      "attack": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "dockerComposeFile": "compose.yaml",
+            "service": "app",
+            "workspaceFolder": "/w",
+            "features": {
+              "registry.example/features/x:1": {}
+            }
+          },
+          ".devcontainer/compose.yaml": {
+            "services": {
+              "app": {
+                "build": {
+                  "context": "..",
+                  "dockerfile": ".devcontainer/Dockerfile"
+                },
+                "volumes": [
+                  "..:/w:ro"
+                ]
+              }
+            }
+          },
+          ".devcontainer/Dockerfile": "FROM registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000 AS s0\nUSER node\nONBUILD USER a\nFROM s0\n",
+          ".devcontainer/devcontainer-lock.json": {
+            "features": {
+              "registry.example/features/x:1": {
+                "version": "1.0.0",
+                "resolved": "registry.example/features/x@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "integrity": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+              }
+            }
+          }
+        },
+        "featureSets": [
+          {
+            "computedDigest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "sourceInformation": {
+              "type": "oci",
+              "userFeatureId": "registry.example/features/x@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            }
+          }
+        ],
+        "engine": "image-user-node"
+      },
+      "code": "unsupported_definition",
+      "twin": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "dockerComposeFile": "compose.yaml",
+            "service": "app",
+            "workspaceFolder": "/w",
+            "features": {
+              "registry.example/features/x:1": {}
+            }
+          },
+          ".devcontainer/compose.yaml": {
+            "services": {
+              "app": {
+                "build": {
+                  "context": "..",
+                  "dockerfile": ".devcontainer/Dockerfile"
+                },
+                "volumes": [
+                  "..:/w:ro"
+                ]
+              }
+            }
+          },
+          ".devcontainer/Dockerfile": "FROM registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000 AS s0\nUSER node\nFROM s0\n",
+          ".devcontainer/devcontainer-lock.json": {
+            "features": {
+              "registry.example/features/x:1": {
+                "version": "1.0.0",
+                "resolved": "registry.example/features/x@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "integrity": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+              }
+            }
+          }
+        },
+        "engine": "image-user-node",
+        "featureSets": [
+          {
+            "computedDigest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "sourceInformation": {
+              "type": "oci",
+              "userFeatureId": "registry.example/features/x@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            }
+          }
+        ]
+      }
+    },
+    {
       "id": "written-target-variable",
       "journey": "J-LC-50",
       "requirement": "LC-389",
