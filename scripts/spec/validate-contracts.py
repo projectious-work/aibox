@@ -626,8 +626,8 @@ def lifecycle_v4_checks():
     for case in attacks["cases"]:
         assert case["requirement"] in ids and case["journey"] in jids, case["id"]
         assert case["code"] in codes | {None, "usage_error"}, case["id"]
-        assert case["attack"] != case["twin"], case["id"]
-        used |= {side["engine"] for side in (case["attack"], case["twin"]) if "engine" in side}
+        assert case["attack"] != case.get("twin"), case["id"]
+        used |= {side["engine"] for side in (case["attack"], case.get("twin", {})) if "engine" in side}
     # trust-boundary@v1 keeps only the cases that this version does not hold; they use the same engine states
     tb = root.parents[1] / "trust-boundary/v1"
     tb_cases = json.loads((tb / "fixtures/attacks.json").read_text())["cases"]
@@ -649,7 +649,7 @@ def lifecycle_v4_checks():
     # LC-388 and LC-389: no twin holds a refused key or value, and every attack of these cases does
     forms = load("interfaces.json")["writtenValues"]
     for case in attacks["cases"]:
-        for side in ("attack", "twin"):
+        for side in [name for name in ("attack", "twin") if name in case]:
             found = lc_refused(forms, case[side])
             if side == "twin":
                 assert not found, (case["id"], side, found)

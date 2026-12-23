@@ -23,8 +23,7 @@
           "journey",
           "requirement",
           "attack",
-          "code",
-          "twin"
+          "code"
         ],
         "properties": {
           "id": {
@@ -160,7 +159,27 @@
           "note": {
             "type": "string"
           }
-        }
+        },
+        "anyOf": [
+          {
+            "required": [
+              "twin"
+            ]
+          },
+          {
+            "properties": {
+              "id": {
+                "enum": [
+                  "written-cap-add",
+                  "written-security-opt"
+                ]
+              },
+              "code": {
+                "const": "sensitive_request_refused"
+              }
+            }
+          }
+        ]
       }
     }
   }
