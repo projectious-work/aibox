@@ -47,7 +47,7 @@ CONTROLS = [
     ("regressions", "refuse", "f06-local-resolved-frozen", "twin: succeeds"),
     ("regressions", "nomount", "lc-382-mount-only", "refused with sensitive_request_refused"),
     ("imageuser", "accept", "imageuser-heredoc-user", "refused with unsupported_definition"),
-    ("imageuser", "accept", "imageuser-heredoc-user", "the build file that the CLI generated has added keys"),
+    ("imageuser", "accept", "imageuser-heredoc-user", "file has added keys"),
     ("imageuser", "refuse", "imageuser-plain", "succeeds"),
     ("parity", "refuse", "oi-p52-rebuild-over-mcp", "MCP rebuild"),
     ("docs", "accept", "j-tr-11-authority-guide", "in the tool descriptions"),

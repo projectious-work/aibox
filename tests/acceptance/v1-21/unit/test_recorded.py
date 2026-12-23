@@ -49,9 +49,10 @@ class Recorded(unittest.TestCase):
                     got = (None, None)
                 self.assertEqual(got, (case["user"], case["base"]))
 
-    def test_an_injected_line_makes_the_generated_file_unclean(self):
-        self.assertTrue(clibuild.build_file_is_clean(clibuild.build_file("app", "stage")))
-        self.assertFalse(clibuild.build_file_is_clean(clibuild.build_file("root\n    privileged: true", "stage")))
+    def test_a_value_that_brings_lines_or_keys_is_unexplained(self):
+        for bad in ("root\n    privileged: true", "a\x85privileged:", "a\u2028b", "a\u2029b", "x: y", "[a]", "a #"):
+            self.assertEqual(clibuild.unexplained([bad]), [bad])
+        self.assertEqual(clibuild.unexplained(["app", "1000:1000", "/a:/b", "seccomp=unconfined", "stage-1"]), [])
 
     def test_the_fake_parses_a_definition_as_the_cli_did(self):
         seen = 0

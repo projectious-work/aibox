@@ -65,7 +65,7 @@ def project(c, rec, text, args, target):
 
 
 def generated(w, cmd):
-    return [e for e in w.log("generated.log") if e["command"] == cmd.number]
+    return [e for e in w.log("generated.log") if e["command"] == cmd.number and e["kind"] == "build"]
 
 
 def runs(c, w, user, base, label):
@@ -104,14 +104,54 @@ def body(name, rec, accepted):
     return fn
 
 
+# Without Features the CLI still writes the label of the base stage unquoted into its Compose build file.
+ADDED = "dev_container_auto_added_stage_label"
+LABELS = {  # name: (Dockerfile of the attack, of the twin, the stage that the twin's build file names)
+    "nel": ("FROM base AS a\x85privileged:\nUSER app\n", "FROM base AS a-1\nUSER app\n", "a-1"),
+    "line-separator": ("FROM base AS a\u2028privileged:\nUSER app\n", "FROM base AS a_2\nUSER app\n", "a_2"),
+    "paragraph-separator": ("FROM base AS a\u2029privileged:\nUSER app\n", "FROM base AS a.3\nUSER app\n", "a.3"),
+    "heredoc-from": ("FROM base\nUSER app\nRUN <<EOF\nFROM base AS ghost\nEOF\n",
+                     "FROM base\nUSER app\nRUN <<EOF\nhello\nEOF\n", ADDED),
+}
+
+
+def label_body(attack_text, twin_text, stage):
+    def fn(c):
+        w = c.world({DC: {"dockerComposeFile": "compose.yaml", "service": "app", "workspaceFolder": "/w"},
+                     ".devcontainer/compose.yaml": {"services": {"app": {
+                         "build": {"context": "..", "dockerfile": ".devcontainer/Dockerfile"},
+                         "volumes": ["..:/w:ro"]}}},
+                     ".devcontainer/Dockerfile": attack_text if c.side == "attack" else twin_text},
+                    baseImages={"base": {"user": "imguser", "env": []}})
+        for verb in ("build", "up"):
+            cmd = yes(w, verb)
+            if c.side == "attack":
+                refused(c, cmd, ("unsupported_definition",))
+                c.ck.check(not cmd.dc("build") and not cmd.dc("up") and not generated(w, cmd),
+                           verb + ": nothing delegated", cmd.sequence())
+            else:
+                succeeded(c, cmd, verb)
+                c.ck.check([e["base"] for e in generated(w, cmd)] == [stage],
+                           verb + ": the build file names the stage", (generated(w, cmd), cmd.brief()))
+
+    return fn
+
+
+def all_bodies():
+    for name, rec, accepted in recordings():
+        yield name, body(name, rec, accepted), ("attack",) if accepted else ("attack", "twin")
+    for name, texts in LABELS.items():
+        yield "label-" + name, label_body(*texts), ("attack", "twin")
+
+
 def cases(env):
     """Yield (case id, group, function(checks))."""
-    for name, rec, accepted in recordings():
-        def fn(ck, name=name, rec=rec, accepted=accepted):
-            for side in ("attack",) if accepted else ("attack", "twin"):
+    for name, run, sides in all_bodies():
+        def fn(ck, name=name, run=run, sides=sides):
+            for side in sides:
                 c = Ctx(env, ck, "iu-" + name, side)
                 try:
-                    body(name, rec, accepted)(c)
+                    run(c)
                     for w in c.worlds:
                         check_invariants(ck, w)
                 finally:

@@ -540,42 +540,65 @@ class Images(dict):
         return name is not None and (self.other is not None or super().__contains__(name))
 
 
-def generate_build_file(f, sub, opts):
-    """What the pinned CLI generates for a Compose definition with a Feature: the user and the base stage that it reads
-    with its own line patterns (clibuild), unquoted. Nothing where the CLI would fail or has nothing to generate."""
+def generate_files(f, sub, opts):
+    """The Compose files that the pinned CLI generates, as far as values of the definition or of the Dockerfile go
+    into them unquoted: the build file (with Features the user and the base stage, without them the base stage, both
+    read with the CLI's own line patterns) and, for `up`, the override. Each is logged with the values it holds."""
     conf_path = opts.get("--config", f.cfg["config"])
     conf = load_json(conf_path)
     files = conf.get("dockerComposeFile")
-    if not files or not conf.get("features"):
+    if not files:
         return
     files = files if isinstance(files, list) else [files]
     paths = [os.path.normpath(os.path.join(os.path.dirname(conf_path), p)) for p in files]
-    service = {}
+    service, name = {}, conf.get("service")
     for path in paths:
-        service.update((load_json(path).get("services") or {}).get(conf.get("service")) or {})
-    build = service.get("build")
+        service.update((load_json(path).get("services") or {}).get(name) or {})
+
+    def log(kind, text, **values):
+        f.log("generated.log", dict(values, command=f.command_number(), sub=sub, kind=kind, text=text))
+
+    if sub == "up":
+        merged = (f.cfg.get("readConfiguration") or {}).get("mergedConfiguration") or conf
+        with open(paths[0], encoding="utf-8", errors="replace", newline="") as fh:
+            version = re.search(r"(?m)^\s*version:[^\n]*", fh.read())
+        version = version.group(0).strip() if version else ""
+        user = merged.get("containerUser") or ""
+        cap_add, security_opt = merged.get("capAdd") or [], merged.get("securityOpt") or []
+        volumes = []
+        for m in merged.get("mounts") or []:
+            kv = m if isinstance(m, dict) else dict(p.split("=", 1) for p in m.split(",") if "=" in p)
+            volumes.append("%s:%s" % (kv.get("source", kv.get("src", "")),
+                                      kv.get("target", kv.get("dst", kv.get("destination", "")))))
+        values = [user, *cap_add, *security_opt, *volumes]
+        values += [version.split(":", 1)[1].strip().strip("'\"")] if version else []
+        log("override", clibuild.override_file(version, name, user, cap_add, security_opt, volumes), values=values)
+    build, features = service.get("build"), conf.get("features")
     images = Images(f.cfg)
     try:
         if build is None:
-            name = service.get("image")
-            if name not in images:
-                return
-            user, base = images[name].get("user") or "root", clibuild.ADDED_LABEL
-        else:
-            build = {"context": build} if isinstance(build, str) else build
-            context = os.path.join(os.path.dirname(paths[0]), build.get("context", "."))
-            if "dockerfile_inline" in build:
-                return
-            with open(os.path.join(context, build.get("dockerfile", "Dockerfile")), encoding="utf-8", newline="") as fh:
-                text = fh.read()
-            args = build.get("args") or {}
-            if isinstance(args, list):
-                args = dict(a.split("=", 1) for a in args if "=" in a)
+            if features and service.get("image") in images:
+                user = images[service["image"]].get("user") or "root"
+                log("build", clibuild.build_file(user, clibuild.ADDED_LABEL), values=[user], user=user,
+                    base=clibuild.ADDED_LABEL)
+            return
+        build = {"context": build} if isinstance(build, str) else build
+        context = os.path.join(os.path.dirname(paths[0]), build.get("context", "."))
+        if "dockerfile_inline" in build:
+            return
+        with open(os.path.join(context, build.get("dockerfile", "Dockerfile")), encoding="utf-8", newline="") as fh:
+            text = fh.read()
+        args = build.get("args") or {}
+        if isinstance(args, list):
+            args = dict(a.split("=", 1) for a in args if "=" in a)
+        if features:
             user, base = clibuild.written(text, images, args, build.get("target"))
+            log("build", clibuild.build_file(user, base), values=[user, base], user=user, base=base)
+        else:
+            base = build.get("target") or clibuild.base_label(text)
+            log("build", clibuild.target_file(base), values=[base], user=None, base=base)
     except (clibuild.NoImage, OSError, UnicodeError):
         return
-    f.log("generated.log", {"command": f.command_number(), "sub": sub, "user": user, "base": base,
-                            "text": clibuild.build_file(user, base)})
 
 
 def run_hook(f, hook, cwd):
@@ -799,7 +822,7 @@ def run_child(sdir, args, sub):
     with f:
         if sub == "build" and b["effect"] == "build_image" or \
                 sub == "up" and b["effect"] == "create_container" and not f.st["containers"]:
-            generate_build_file(f, sub, opts)
+            generate_files(f, sub, opts)
         if b["effect"] == "build_image":
             im = f.cfg["buildResultImage"]
             if all(i["id"] != im["id"] for i in f.st["images"]):

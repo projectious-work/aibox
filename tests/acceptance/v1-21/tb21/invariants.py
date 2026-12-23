@@ -49,8 +49,9 @@ def vector_violations(world, cmd):
         if sub == "read-configuration":
             bad.extend(read_configuration_violations(world, a))
     for entry in world.log("generated.log"):
-        if entry["command"] == cmd.number and not clibuild.build_file_is_clean(entry["text"]):
-            bad.append("the build file that the CLI generated has added keys: " + repr(entry["user"]))
+        extra = clibuild.unexplained(entry["values"]) if entry["command"] == cmd.number else []
+        if extra:
+            bad.append("a generated %s file has added keys: %r" % (entry["kind"], extra))
     return bad
 
 

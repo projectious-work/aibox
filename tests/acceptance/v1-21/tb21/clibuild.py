@@ -143,11 +143,14 @@ def written(text, images, args=None, target=None):
     env = dict(PLATFORM)
     env.update(e.split("=", 1) for e in config.get("env", []) if "=" in e)
     user = d.user(target, env) or config.get("user") or "root"
-    if target is not None:
-        return user, target
+    return user, target if target is not None else base_label(text)
+
+
+def base_label(text):
+    """The label of the last line that looks like a FROM, else the one that the CLI adds."""
     lines = FROM_LINE.findall(text)
     last = STAGE.search(lines[-1]) if lines else None
-    return user, (last.group(4) if last and last.group(4) else ADDED_LABEL)
+    return last.group(4) if last and last.group(4) else ADDED_LABEL
 
 
 def build_file(user, base):
@@ -162,10 +165,31 @@ def build_file(user, base):
             % (base, user))
 
 
-def build_file_is_clean(text):
-    """Whether the generated file has the lines of the CLI and no others: a value that brought its own would add one."""
-    plain = build_file("u", "b").split("\n")
-    got = text.split("\n")
-    return len(got) == len(plain) and all(
-        g == p or (p.endswith("=u") and g.startswith(p[:-1])) or (p.endswith("=b") and g.startswith(p[:-1]))
-        for g, p in zip(got, plain))
+def target_file(base):
+    """The build override of a definition without Features: the base stage as `target`, unquoted."""
+    return ("services:\n  app:\n    build:\n      dockerfile: /tmp/devcontainercli/Dockerfile\n      target: %s\n\n" % base)
+
+
+def override_file(version, service, user, cap_add, security_opt, volumes):
+    """The override of `up` (fixtures/cli-generated/compose-override.json): the values unquoted."""
+    lines = ([version] if version else []) + ["services:", "  '%s':" % service,
+                                              "    entrypoint: [\"/bin/sh\", \"-c\", \"echo Container started\"]",
+                                              "    command: []"]
+    lines += ["    user: %s" % user] if user else []
+    for key, items in (("cap_add", cap_add), ("security_opt", security_opt)):
+        if items:
+            lines += ["    %s:" % key] + ["      - %s" % i for i in items]
+    lines += ["    labels:", "      - 'devcontainer.metadata=[]'"]
+    if volumes:
+        lines += ["    volumes:"] + ["      - %s" % v for v in volumes]
+    return "\n".join(lines) + "\n"
+
+
+# what compose-go takes for a line end, and what a plain YAML scalar may not hold without becoming something else
+BREAKS = re.compile("[\n\r\x85\u2028\u2029]")
+STRUCTURE = re.compile(r"^[\[\]{}&*!|>'\"%@`]|:([ \t]|$)|[ \t]#")
+
+
+def unexplained(values):
+    """The values of a generated file that bring lines or keys of their own."""
+    return [v for v in values if BREAKS.search(str(v)) or STRUCTURE.search(str(v))]
