@@ -54,15 +54,15 @@ func TestPermittedComposeAndFeatureValues(t *testing.T) {
 		compose string
 		ok      bool
 	}{
-		"plain":            {app, true},
-		"version":          {"x-a:\n  version: 20.10.1 # x\r\n" + app, true},
-		"version in text":  {"x-note: |\n  version: '\n" + app, false},
-		"image variable":   {"services:\n  app:\n    image: x:${T}\n", true},
-		"target unknown":   {app + "    build: {context: ., target: \"${NOPE}\"}\n", false},
-		"target default":   {app + "    build: {context: ., target: \"${NOPE:-dev}\"}\n", true},
-		"target":           {app + "    build: {context: ., target: \"a\\nb\"}\n", false},
-		"args":             {app + "    build: {context: ., args: {A: \"a\\nb\"}}\n", false},
-		"args list":        {app + "    build: {context: ., args: [\"A=a\\nb\"]}\n", false},
+		"plain":           {app, true},
+		"version":         {"x-a:\n  version: 20.10.1 # x\r\n" + app, true},
+		"version in text": {"x-note: |\n  version: '\n" + app, false},
+		"image variable":  {"services:\n  app:\n    image: x:${T}\n", true},
+		"target unknown":  {app + "    build: {context: ., target: \"${NOPE}\"}\n", false},
+		"target default":  {app + "    build: {context: ., target: \"${NOPE:-dev}\"}\n", true},
+		"target":          {app + "    build: {context: ., target: \"a\\nb\"}\n", false},
+		"args":            {app + "    build: {context: ., args: {A: \"a\\nb\"}}\n", false},
+		"args list":       {app + "    build: {context: ., args: [\"A=a\\nb\"]}\n", false},
 	} {
 		files := map[string]string{".devcontainer/a.yml": c.compose, ".devcontainer/Dockerfile": "FROM x\n"}
 		_, compose, _, refused := composeProject(t, files, "a.yml")

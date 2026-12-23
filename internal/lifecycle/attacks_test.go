@@ -72,7 +72,12 @@ type engineState struct {
 		Call, Effect    string
 		Exit, OnCommand int
 	}
-	Changes []struct{ AfterCall, Change string }
+	Changes   []struct{ AfterCall, Change string }
+	BaseImage *struct {
+		User    string
+		Env     []string
+		Present bool
+	}
 }
 
 // attackWorld is one fresh copy of a case.
@@ -345,6 +350,12 @@ func (w *attackWorld) change(call string) {
 					c.Status, w.exited = "exited", true
 				}
 			}
+		case "exit_sidecar":
+			for _, c := range w.box.containers {
+				if c.ID == cid("c2") {
+					c.Status = "exited"
+				}
+			}
 		case "write_lockfile":
 			w.append(".devcontainer/devcontainer-lock.json", "\n")
 		default:
@@ -437,6 +448,21 @@ func (w *attackWorld) hook(a []string) (string, string, int, bool) {
 			return `{"outcome":"error"}`, "up failed", 1, true
 		}
 		return stdout, stderr, code, ok
+	case len(a) == 3 && a[0] == "docker" && a[1] == "pull":
+		if w.state.BaseImage != nil {
+			w.state.BaseImage.Present = true
+		}
+		return "", "", 0, true
+	case len(a) == 4 && a[1] == "image" && a[2] == "inspect" && strings.HasPrefix(a[3], "registry.example/base"):
+		config := map[string]any{}
+		if image := w.state.BaseImage; image != nil {
+			if !image.Present {
+				return "[]", "Error: No such image", 1, true
+			}
+			config = map[string]any{"User": image.User, "Env": image.Env}
+		}
+		out, _ := json.Marshal([]any{map[string]any{"Id": "sha256:" + strings.Repeat("a", 64), "Config": config}})
+		return string(out), "", 0, true
 	case a[0] == "docker" && a[1] == "inspect":
 		if c, ok := w.box.containers[a[len(a)-1]]; ok {
 			stdout := c.inspectJSON() // the state before the change
