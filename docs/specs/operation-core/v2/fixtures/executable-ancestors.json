@@ -1167,6 +1167,94 @@
         "uid": 0,
         "gid": 0
       }
+    },
+    {
+      "id": "linux-directory-inside-project",
+      "rule": "a directory of the project is looked up although the program lies outside",
+      "expect": "refused",
+      "os": "linux",
+      "effectiveUid": 1000,
+      "configuredPath": "/home/u/project/../tools/docker",
+      "projectRoot": "/home/u/project",
+      "links": [],
+      "directories": [
+        {
+          "path": "/",
+          "mode": "0755",
+          "uid": 0,
+          "gid": 0
+        },
+        {
+          "path": "/home",
+          "mode": "0755",
+          "uid": 0,
+          "gid": 0
+        },
+        {
+          "path": "/home/u",
+          "mode": "0750",
+          "uid": 1000,
+          "gid": 1000
+        },
+        {
+          "path": "/home/u/project",
+          "mode": "0755",
+          "uid": 1000,
+          "gid": 1000
+        },
+        {
+          "path": "/home/u/tools",
+          "mode": "0755",
+          "uid": 1000,
+          "gid": 1000
+        }
+      ],
+      "file": {
+        "mode": "0755",
+        "uid": 1000,
+        "gid": 1000
+      }
+    },
+    {
+      "id": "linux-root-program-in-third-owner-bin",
+      "rule": "a release archive unpacked as root left the folder to another user",
+      "expect": "refused",
+      "os": "linux",
+      "effectiveUid": 1000,
+      "configuredPath": "/usr/local/bin/docker",
+      "projectRoot": "/home/u/project",
+      "links": [],
+      "directories": [
+        {
+          "path": "/",
+          "mode": "0755",
+          "uid": 0,
+          "gid": 0
+        },
+        {
+          "path": "/usr",
+          "mode": "0755",
+          "uid": 0,
+          "gid": 0
+        },
+        {
+          "path": "/usr/local",
+          "mode": "0755",
+          "uid": 0,
+          "gid": 0
+        },
+        {
+          "path": "/usr/local/bin",
+          "mode": "0755",
+          "uid": 1001,
+          "gid": 1001
+        }
+      ],
+      "file": {
+        "mode": "0755",
+        "uid": 0,
+        "gid": 0
+      }
     }
   ],
   "mounts": [
@@ -1209,6 +1297,32 @@
       ],
       "source": "/usr/local/share",
       "expect": "accepted"
+    },
+    {
+      "id": "mount-interpreter-link-folder",
+      "links": [
+        "/usr/local/bin/node"
+      ],
+      "source": "/usr/local/bin",
+      "expect": "refused"
+    },
+    {
+      "id": "mount-link-behind-link-folder",
+      "links": [
+        "/usr/local/tools",
+        "/opt/tools/bin/docker"
+      ],
+      "source": "/opt/tools/bin",
+      "expect": "refused"
+    },
+    {
+      "id": "mount-folder-of-the-outer-link",
+      "links": [
+        "/usr/local/tools",
+        "/opt/tools/bin/docker"
+      ],
+      "source": "/usr/local",
+      "expect": "refused"
     }
   ]
 }

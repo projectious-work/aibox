@@ -22,10 +22,18 @@ runs. So its folder is examined and the link is protected against mounts. Not
 covered, as in version 1: access control lists, which the mode bits do not
 show.
 
-The owner rule costs ordinary installations nothing: `/usr/local/bin`,
-`/opt/homebrew`, `~/.orbstack/bin`, version managers below the home and the Nix
-store belong to root or to the user (fixtures). It refuses an installation of
-another user, whose files OPC-082 refuses already.
+`/usr/local/bin`, `/opt/homebrew`, `~/.orbstack/bin`, version managers below
+the home and the Nix store usually belong to root or to the user (fixtures). Some
+ordinary installations are refused now, and the refusal names the directory and
+the reason (OPC-088):
+
+- a folder of a third user, also for a program of root: a release archive that
+  was unpacked as root can leave `/usr/local/bin` to the user of its builder;
+- a folder of a link that its group may write: `~/bin` with mode 0775 (umask
+  002), or `/usr/local/bin` as `root:staff` 2775 of older Debian systems (not
+  checked here).
+
+The remedy is one `chown` or `chmod` of the named folder.
 
 ## Goal
 

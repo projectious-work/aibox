@@ -8,17 +8,17 @@ Three changes, the first for macOS only, the others on Linux too:
 
 ## Requirements
 
-Changed: OPC-083, OPC-085. New: OPC-086, OPC-087.
+Changed: OPC-083, OPC-085. New: OPC-086, OPC-087, OPC-088 (a refusal names what is wrong).
 
 ## Who has to follow
 
-The wire schemas are those of version 1 apart from `$id`, so aibox keeps embedding the copy of version 1 and `contracts.mjs` keeps generating version 1. No frozen file names version 2: the specifications and the architecture that cite `operation-core@v1` keep doing so for what did not change. The product implements OPC-083 and OPC-086 in `internal/process` and OPC-087 in the protected paths of `internal/lifecycle`. The protected paths of `environment-lifecycle` should name the links in its next version.
+The wire schemas are those of version 1 apart from `$id`, so aibox keeps embedding the copy of version 1 and `contracts.mjs` keeps generating version 1. No frozen file names version 2: the specifications and the architecture that cite `operation-core@v1` keep doing so for what did not change. The product implements OPC-083, OPC-086 and OPC-088 (`resolveTools` says only "cannot be used") in `internal/process` and OPC-087 in the protected paths of `internal/lifecycle`. The protected paths of `environment-lifecycle` should name the links in its next version.
 
 ## Files
 
 | File | Change |
 |---|---|
-| `requirements.md` | OPC-083, OPC-085, OPC-086, OPC-087; precedence names `@v3`; new section Security and data |
+| `requirements.md` | OPC-083, OPC-085, OPC-086, OPC-087, OPC-088; precedence names `@v3`; new section Security and data |
 | `interfaces.json` | `catalogVersion`, precedence, `executable.writableParent` |
 | `journeys.md` | J-OC-07 |
 | `overview.md` | version 2, links |

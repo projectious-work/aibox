@@ -133,6 +133,7 @@ IDs are never reused.
 | OPC-085 | aibox shall run an executable that the operator policy names only by the path that `ResolveExecutable` returns for it. | Not separately verified |
 | OPC-086 | `ResolveExecutable` shall refuse an executable where a symbolic link that it follows is owned by neither root nor the effective user, or where such a link, or a directory that it examines, lies inside the canonical project root. | J-OC-07 |
 | OPC-087 | aibox shall protect every symbolic link that is followed on the way to an executable that the operator policy names, or to the interpreter of such a script, against a mount into a container as it protects the executable: a mount source that is the link or a directory that contains it shall be refused. A link is compared by the resolved path of its directory and its own name, never by its target. | J-OC-07 |
+| OPC-088 | Where aibox refuses an executable of the operator policy for OPC-082, OPC-083 or OPC-086, the message of the refusal shall name the directory, link or file and the reason: its owner, its write bits or that it lies in the project. | J-OC-07 |
 
 ## Project paths and input manifest
 

@@ -208,6 +208,7 @@ def executable_accepted(case):
     while rest:
         name = rest.pop(0)
         if name in (".", ".."):
+            looked.add(here)
             here = posixpath.dirname(here) if name == ".." else here
             continue
         looked.add(here)
