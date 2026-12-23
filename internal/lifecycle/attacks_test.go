@@ -18,6 +18,7 @@ import (
 
 	"github.com/projectious-work/aibox/internal/contract"
 	"github.com/projectious-work/aibox/internal/jsonc"
+	"github.com/projectious-work/aibox/internal/operation"
 )
 
 const trustFixtures = "../../docs/specs/environment-lifecycle/v4/fixtures/"
@@ -50,7 +51,7 @@ type attackCase struct {
 
 type engineMember struct {
 	Role, Status, Name string
-	DevcontainerLabels bool
+	Recorded           bool // an older record names it
 	RootBind           *bool
 	ExtraMounts        []map[string]any
 	Volumes            []engineVolume
@@ -201,6 +202,9 @@ func newAttackWorld(t *testing.T, side attackSide, state engineState) *attackWor
 	f.svc = New(f.cfg)
 	for index, member := range state.Members {
 		w.addMember(index, member)
+		if member.Recorded {
+			w.record(cid(fmt.Sprintf("c%d", index+1)), member.Role)
+		}
 	}
 	for index, other := range state.Others {
 		c := &fakeContainer{ID: cid(fmt.Sprintf("d%d", index+1)), Status: "running", Labels: map[string]string{}}
@@ -264,6 +268,30 @@ func (w *attackWorld) addMount(c *fakeContainer, m map[string]any) {
 	}
 }
 
+// record writes an older start_environment record without a delegated call
+// that names the member and a primary that no longer exists.
+func (w *attackWorld) record(id, role string) {
+	w.t.Helper()
+	h := header("lc-older", contract.StartEnvironment)
+	h.ProjectRoot, h.ConfigPath = w.root, w.config
+	j, err := OpenJournal(w.store, h, newClock().now)
+	if err != nil {
+		w.t.Fatal(err)
+	}
+	if err := j.Authorize(); err != nil {
+		w.t.Fatal(err)
+	}
+	j.SetResources([]operation.Resource{
+		{Kind: "container", ID: cid("e1"), Role: "primary", State: "stopped", Owned: true},
+		{Kind: "container", ID: id, Role: role, State: "stopped", Owned: true},
+	})
+	result := resultFor(h.OperationID, h.Operation, contract.NoChange)
+	result.Target.WorkspaceRoot, result.InputDigest = w.root, h.InputDigest
+	if err := j.Finish(result); err != nil {
+		w.t.Fatal(err)
+	}
+}
+
 func (w *attackWorld) addMember(index int, member engineMember) {
 	id := cid(fmt.Sprintf("c%d", index+1))
 	labels := w.labels()
@@ -274,7 +302,7 @@ func (w *attackWorld) addMember(index int, member engineMember) {
 			service = "db"
 		}
 		labels = composeLabels(definition, service, nil)
-		if member.Role != "sidecar" || member.DevcontainerLabels {
+		if member.Role != "sidecar" {
 			labels[LabelLocalFolder], labels[LabelConfigFile] = w.root, w.config
 		}
 	} else if member.Role == "sidecar" {
