@@ -98,6 +98,10 @@ Done:
 | Dated entry headings of the development notes (`RMP-038`) | `scripts/migrations/standards-v3-dev-note-dates.py` prefixed 100 undated headings with a date (written in the heading, else the date of its commit); no other text changed. |
 | Path updates after the move | `scripts/migrations/standards-v3-paths.py` (idempotent, `--check`). |
 
+Decided on 2026-12-23: `docs-matrix@v1` is the specification of `V1-02`
+(`RMP-017`), accepted by the integration owner under the owner's delegated
+approval of 2026-12-04. The owner may veto.
+
 Open, tracked in #511 (stated as open points, not as exceptions):
 
 | Point | Rule | State |
@@ -107,7 +111,6 @@ Open, tracked in #511 (stated as open points, not as exceptions):
 | Check of the local MCP server against the MCP rules (list fixtures, conformance test, agent evaluation) | `ANI-053` to `ANI-070` | Not done. |
 | Concept or architecture specification before the next specification version freezes | `SPL-005` | Not drafted; the next freeze needs it. |
 | `DESIGN.md` | `UID-010` to `UID-014` | Only if aibox has a `ui` profile or a documentation site that departs from the company theme; not decided. |
-| Specification `V1-02` | `RMP-017` | `V1-02` is `in_progress`; `specs` lists `docs-matrix@v1`, the nearest frozen specification (its requirements restate the V1-02 deploy script). The owner decides whether that is right or `V1-02` needs a specification of its own. |
 | Frozen `CHANGES.md` of `environment-lifecycle@v2` and `harness-state@v2` | `SPL-031` | 91 errors known before the migration ([ADR 0004](../adrs/0004-incomplete-changes-of-two-frozen-v2-specs.md)); frozen text cannot change. |
 
 ## Stronger project requirements

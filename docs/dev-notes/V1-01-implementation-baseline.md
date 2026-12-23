@@ -37,3 +37,22 @@ ledgers, examples and baseline evidence serve maintainers and reviewers; no
 user-facing v1 operation is documented as usable. V1-01 needs independent
 conformance review and release acceptance before `shipped` can be claimed.
 Follow-up runtime parity proof is owned by V1-04 through V1-22 in the roadmap.
+
+## 2026-12-23 Acceptance
+
+An independent item-level
+[conformance review](../../evidence/v1/V1-01-V1-02-conformance-review.md) of
+`main` at `a3797162a` found no open item. The roadmap status is `done` with
+implementation commit `1904e9574cd44a87c9a85535690eff8b82897c7b` (PR
+[#464](https://github.com/projectious-work/aibox/pull/464)).
+
+- G08 is closed: the source-to-ledger comparison is V1-01, and V1-20 checks the
+  effective values. The September evidence sentence that G08 remains open is
+  superseded and not rewritten.
+- The September remark about "release acceptance before `shipped`" is
+  superseded by the `done` rule of
+  [chapter 14](../product/v1/14-verification-and-release.md).
+- `scripts/verify-v1-06.sh`, which the later gates chain, now runs
+  `node scripts/spec/baseline.mjs`, the only check of the baseline fixture.
+- Still open and owned by V1-23: the ledger describes v0.35.0; v0 is at
+  v0.35.9.
