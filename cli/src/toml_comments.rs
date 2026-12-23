@@ -1086,21 +1086,32 @@ impl Place {
         // A block of aibox can move away from the setting it stood before. A
         // comment at its heading goes with it: elsewhere more of the comment
         // lines around it are the same.
-        let words = |at: usize| {
-            let (above, below) = around(at);
-            [&kept.above[..above], &kept.below[..below]]
-                .concat()
-                .iter()
-                .filter(|line| *line != BLANK && *line != ITEM)
-                .count()
-        };
-        let far = (0..=lines.len())
-            .filter(|&at| words(at) >= WORDS_OF_A_HEADING)
-            .max_by_key(|&at| score(at));
-        match far {
-            Some(far) if score(far) > score(near) => far,
-            _ => near,
+        let wording = |line: &&String| *line != BLANK && *line != ITEM;
+        let near_score = score(near);
+        // Every line of the file is looked at only where that can change
+        // anything, so that thousands of comments stay quick.
+        if kept.above.iter().chain(&kept.below).filter(wording).count() < WORDS_OF_A_HEADING
+            || near_score == kept.above.len() + kept.below.len()
+        {
+            return near;
         }
+        let mut far = (near_score, near);
+        for at in 0..=lines.len() {
+            let (above, below) = around(at);
+            let found = above + below;
+            if found > near_score
+                && found >= far.0
+                && kept.above[..above]
+                    .iter()
+                    .chain(&kept.below[..below])
+                    .filter(wording)
+                    .count()
+                    >= WORDS_OF_A_HEADING
+            {
+                far = (found, at);
+            }
+        }
+        far.1
     }
 }
 
