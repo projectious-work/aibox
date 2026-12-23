@@ -220,6 +220,8 @@ func (f *flow) stuckResult(res *contract.Result) *contract.Result {
 	completed, unknown := f.m.Journal.Effects()
 	out := f.fail(CodePostcondition, contract.Partial, message)
 	out.CompletedEffects, out.UnknownEffects = &completed, &unknown
+	// what the operation itself changed stays a change (golden r45)
+	out.ChangedResources = res.ChangedResources
 	return out
 }
 

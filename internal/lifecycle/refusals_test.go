@@ -136,3 +136,14 @@ func TestHomeVolumeIsNotInspectedByUpAndRebuild(t *testing.T) {
 	wantOutcome(t, res, contract.Succeeded, "")
 	noVolumeInspect()
 }
+
+// r45: where only the unpause failed, the built image is still a change.
+func TestFailedUnpauseKeepsTheBuiltImageInChangedResources(t *testing.T) {
+	f := newSvc(t, "minimal")
+	f.addContainer(cid("c1"), "running", Mount{Type: "bind", Source: f.root, Destination: "/w"})
+	f.box.fail["docker unpause"] = 1
+	digest := f.digest()
+	res := f.run(contract.BuildEnvironment, func(r *Request) { r.Yes, r.ExpectedInputDigest = true, digest })
+	wantOutcome(t, res, contract.Partial, CodePostcondition)
+	mustEqual(t, res.ChangedResources, []string{"image:" + imgNew})
+}
