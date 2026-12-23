@@ -15,6 +15,7 @@ Version 4 is a small correcting version for roadmap phase V1-21. It is a complet
 | The user of the base image, which the pinned CLI writes into the generated build file of a Compose definition with a Feature, is determined and checked before `build` and `up`; aibox may `pull` the image for it | new LC-390; LC-103 | TR-012, TR-013 |
 | The refusal of a value names a variable that is not passed on, and the documentation lists those that are; the example of an approved credential file uses `HOME` | LC-389, LC-301 | TR-012, TR-013 |
 | A top-level `version` of a Compose file is an ordinary key; version 3 refused it as unknown, and many files hold it | LC-333 | TR-012 |
+| Correction before publication (2026-12-23): the pinned CLI reads the Dockerfile line by line, so a line of a heredoc or of a continued instruction could be the user that it writes; where its reading and that of Docker differ, or cannot certainly be told to be the same, aibox refuses and names the line. Review of the first correction: characters that only one side reads as a space or line end, names of Object.prototype and of the platform arguments, USER lines that the CLI counts as definitions, the last FROM line, and where an ARG counts | LC-390 | TR-012, TR-013 |
 | A `device` that Compose does not resolve is refused where it is relative | LC-379 | TR-015 |
 | Short Feature names that the pinned CLI maps to a registry name are read with the same mapping in the lockfile rules | LC-362, LC-385 | TR-013 |
 | The need for a confirmation or for `allowHostHooks` is decided again under the lock; a confirmation counts only for the summary that was written; the refusal names what changed and the command to go on | new LC-383; LC-103 | TR-004, TR-019, TR-030 |
@@ -46,11 +47,11 @@ No journey is new. Steps are added to J-LC-44, J-LC-45, J-LC-47, J-LC-48, J-LC-4
 
 ## Files
 
-At the freeze, outside this directory: `scripts/verify-v1-21.sh` checks the freeze list and tag of v3 only and has to include v4.
+At the freeze, outside this directory: `scripts/verify-v1-21.sh` checks the freeze lists and tags of v3 and v4.
 
 Outside this directory: `scripts/spec` (`spec_paths.py`, `paths.mjs`, `validate-contracts.py`, `check-lifecycle-docs.mjs`, `operator_interface_checks.py`) and `roadmap.yaml` (specifications of V1-21).
 
-`FREEZE.sha256` of v3 is not copied; a draft has none.
+`FREEZE.sha256` lists the files of this version; that of v3 is not copied.
 
 Changed:
 
@@ -67,6 +68,7 @@ Changed:
 | `fixtures/cli-answers/legacy-members.json` | new: recorded input and answer |
 | `fixtures/cli-answers/proto-key.json` | new: recorded input and answer |
 | `fixtures/cli-generated/compose-override.json` | new: Compose override and build files that `up` of the pinned CLI generated, the build file with the user of an image among them |
+| `fixtures/cli-generated/image-user.json` | new: users that the pinned CLI wrote for Dockerfiles, with build arguments, targets and images |
 | `fixtures/cli-answers/native-existing.json` | new: recorded input and answer |
 | `fixtures/cli-answers/native.json` | new: recorded input and answer |
 | `fixtures/scenarios/s03-up-create.json` | the call of `readConfigurationOfExisting` before the full one |
