@@ -6667,7 +6667,7 @@
           }
         }
       },
-      "note": "the message names workspace.workspaceMount"
+      "note": "both members differ; the message names the first, workspace.workspaceFolder"
     },
     {
       "id": "configuration-extra-member",
