@@ -1,0 +1,159 @@
+{
+  "id": "s24-up-metadata-refused",
+  "journeys": [
+    "J-LC-44"
+  ],
+  "description": "The merged configuration holds privileged, which the definition does not: no up.",
+  "engine": {
+    "id": "FAKE:ENGN:0001",
+    "endpoint": "unix:///var/run/docker.sock",
+    "kind": "docker",
+    "fingerprint": "sha256:b9330635f527b10610ae15fa472aa510fb47f552e9cf61ca27bb71d943013cee"
+  },
+  "containers": [],
+  "images": [
+    {
+      "id": "sha256:e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1",
+      "names": [
+        "vsc-lc-minimal-0a1b2c:latest"
+      ],
+      "architecture": "amd64",
+      "os": "linux"
+    }
+  ],
+  "devcontainer": {
+    "version": "0.89.0",
+    "build": {
+      "exit": 0,
+      "stdout": "{\"outcome\":\"success\",\"imageName\":[\"vsc-lc-minimal-0a1b2c:latest\"]}",
+      "stderr": "",
+      "effect": "build_image",
+      "effectOrder": "before_exit",
+      "delayMillis": 0,
+      "hang": false,
+      "ignoreSigterm": false
+    },
+    "up": {
+      "exit": 0,
+      "stdout": "{\"outcome\":\"success\",\"containerId\":\"c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1\"}",
+      "stderr": "",
+      "effect": "create_container",
+      "effectOrder": "before_exit",
+      "delayMillis": 0,
+      "hang": false,
+      "ignoreSigterm": false
+    },
+    "exec": {
+      "exit": 0,
+      "stdout": "",
+      "stderr": "",
+      "effect": "none",
+      "effectOrder": "before_exit",
+      "delayMillis": 0,
+      "hang": false,
+      "ignoreSigterm": false
+    },
+    "readConfiguration": {
+      "exit": 0,
+      "mergedConfiguration": {
+        "privileged": true
+      }
+    }
+  },
+  "docker": {
+    "faults": [],
+    "swaps": []
+  },
+  "steps": [
+    {
+      "name": "up",
+      "invoke": {
+        "kind": "cli",
+        "argv": [
+          "up",
+          "--project",
+          "<ROOT>",
+          "--runtime-context",
+          "fake",
+          "--policy",
+          "<POLICY>",
+          "--format",
+          "json",
+          "--log-format",
+          "jsonl",
+          "--request-id",
+          "lc-s24-1"
+        ]
+      },
+      "policy": "operator-policy.valid",
+      "expectCalls": [
+        [
+          "<DEVCONTAINER>",
+          "--version"
+        ],
+        [
+          "<RUNTIME>",
+          "context",
+          "inspect",
+          "--format",
+          "{{.Endpoints.docker.Host}}"
+        ],
+        [
+          "<RUNTIME>",
+          "info",
+          "--format",
+          "{{.ID}}"
+        ],
+        [
+          "<RUNTIME>",
+          "ps",
+          "-a",
+          "--no-trunc",
+          "--filter",
+          "label=devcontainer.local_folder=<ROOT>",
+          "--format",
+          "{{.ID}}"
+        ],
+        [
+          "<RUNTIME>",
+          "ps",
+          "-a",
+          "--no-trunc",
+          "--filter",
+          "label=devcontainer.local_folder=<ROOT>",
+          "--format",
+          "{{.ID}}"
+        ],
+        [
+          "<RUNTIME>",
+          "ps",
+          "--no-trunc",
+          "--format",
+          "{{.ID}}"
+        ],
+        [
+          "<DEVCONTAINER>",
+          "read-configuration",
+          "--include-merged-configuration",
+          "--mount-workspace-git-root",
+          "false",
+          "--id-label",
+          "aibox.preflight=lc-s24-1",
+          "--workspace-folder",
+          "<ROOT>",
+          "--config",
+          "<CONFIG>",
+          "--docker-path",
+          "<RUNTIME>"
+        ]
+      ],
+      "expect": {
+        "outcome": "refused",
+        "errorCode": "sensitive_request_refused",
+        "exit": 3,
+        "result": "results/r40-up-metadata-refused.json",
+        "warnings": []
+      }
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+# Draft. Version 3 plus the corrections of the independent implementation review of V1-21 (round 1); see CHANGES.md. Version 3 stays frozen and unchanged.
+slug = "environment-lifecycle"
+kind = "feature"
+version = 4
+supersedes = "environment-lifecycle@v3"
+basis = ["architecture@v1"]
+status = "draft"
+roadmap = ["V1-21"]
+issues = []
+decisions = []

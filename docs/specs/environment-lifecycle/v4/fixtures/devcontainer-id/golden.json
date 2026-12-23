@@ -1,0 +1,27 @@
+{
+  "source": "pinned CLI 0.89.0 dist/spec-node/devContainersSpecCLI.js function Q_",
+  "algorithm": "SHA-256 of JSON.stringify of the id labels with sorted keys, as a big-endian integer in base 32 (0-9a-v), left-padded with 0 to 52",
+  "cases": [
+    {
+      "root": "/ROOT",
+      "configPath": "/ROOT/.devcontainer/devcontainer.json",
+      "idLabelsJson": "{\"devcontainer.config_file\":\"/ROOT/.devcontainer/devcontainer.json\",\"devcontainer.local_folder\":\"/ROOT\"}",
+      "devcontainerId": "0gm6pq1tird67vtq57l6jfb34cov3106bjmsvfrjkm5m3os5j5vr",
+      "homeVolume": "aibox-home-0gm6pq1tird67vtq57l6jfb34cov3106bjmsvfrjkm5m3os5j5vr"
+    },
+    {
+      "root": "/workspaces/lc-example",
+      "configPath": "/workspaces/lc-example/.devcontainer/devcontainer.json",
+      "idLabelsJson": "{\"devcontainer.config_file\":\"/workspaces/lc-example/.devcontainer/devcontainer.json\",\"devcontainer.local_folder\":\"/workspaces/lc-example\"}",
+      "devcontainerId": "1hl9p5ij6imikmqlojkkre5vl112ok9uv4mb5v56c9c6d57ap448",
+      "homeVolume": "aibox-home-1hl9p5ij6imikmqlojkkre5vl112ok9uv4mb5v56c9c6d57ap448"
+    },
+    {
+      "root": "/OTHER/ROOT",
+      "configPath": "/OTHER/ROOT/.devcontainer/devcontainer.json",
+      "idLabelsJson": "{\"devcontainer.config_file\":\"/OTHER/ROOT/.devcontainer/devcontainer.json\",\"devcontainer.local_folder\":\"/OTHER/ROOT\"}",
+      "devcontainerId": "0v9dijklprkpfhi20pmlg8vjmfpher1ds20c847ucddcm6u658v5",
+      "homeVolume": "aibox-home-0v9dijklprkpfhi20pmlg8vjmfpher1ds20c847ucddcm6u658v5"
+    }
+  ]
+}

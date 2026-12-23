@@ -1,0 +1,10 @@
+// Host journey J-LC-35: postCreateCommand sleeps (copy examples/minimal and add it).
+// Synthetic fixture of environment-lifecycle@v2. Never open it with a container tool.
+{
+  "name": "lc-slow-post-create",
+  "build": {
+    "dockerfile": "Dockerfile",
+    "context": "."
+  },
+  "postCreateCommand": "sleep 30"
+}
