@@ -26,7 +26,7 @@ done
 evidence_dir="$(mktemp -d "${TMPDIR:-/tmp}/aibox-v1-19-offline.XXXXXX")"
 candidate_sha="$(git rev-parse HEAD)"
 contract_tag=spec/docs-matrix/v1
-v0_base=7d5b9310d4448785498742d53f30759afda61573    # the lts/v0 commit the port patch was made against
+v0_base=a46343b13a25a26d7480547c018ffe4b2dc43197    # the lts/v0 commit the port patch was made against (v0.35.9)
 step() { printf '\n== %s\n' "$*"; }
 
 step "frozen contract"

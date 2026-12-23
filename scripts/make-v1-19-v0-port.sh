@@ -59,27 +59,16 @@ write("docs-site/layouts/shortcodes/asciinema.html", r"""{{- /* The theme shortc
 {{- if eq site.Params.docsmatrix.role "archive" -}}
 <p class="cast-note"><em>Terminal recording{{ with .Get "title" }}: {{ . }}{{ end }} (not part of an archived page).</em></p>
 {{- else -}}
-{{- $src := .Get "src" | default (.Get 0) -}}
-{{- with .Page.Resources.GetMatch $src }}{{ $src = .RelPermalink }}{{ else }}{{ $src = partial "url.html" $src }}{{ end -}}
-{{- if not (.Page.Store.Get "castLoaded") }}{{ .Page.Store.Set "castLoaded" true -}}
-<link rel="stylesheet" href="{{ partial "cdn-url.html" (dict "pkg" "asciinema" "file" "css") }}"{{ if not site.Params.selfHostAssets }} crossorigin="anonymous"{{ end }}>
-<script src="{{ partial "cdn-url.html" (dict "pkg" "asciinema" "file" "js") }}"{{ if not site.Params.selfHostAssets }} crossorigin="anonymous"{{ end }}></script>
-{{ partial "script.html" (dict "src" "asciinema.js" "defer" true) }}
-{{ end -}}
-{{- $opts := dict
-  "src" $src
+{{- partial "asciinema.html" (dict
+  "page" .Page "src" (.Get "src" | default (.Get 0)) "id" (printf "cast-%d" .Ordinal)
   "cols" (int (.Get "cols" | default 100))
   "rows" (int (.Get "rows" | default 22))
   "idleTimeLimit" (float (.Get "idleTimeLimit" | default 2))
   "speed" (float (.Get "speed" | default 1))
-  "autoPlay" (eq (.Get "autoplay") "true")
-  "loop" (eq (.Get "loop") "true")
-  "poster" (.Get "poster" | default "npt:0:01")
-  "title" (.Get "title" | default "")
-  "terminalFontFamily" "'IBM Plex Mono', ui-monospace, monospace" -}}
-<div class="cast" data-cast id="cast-{{ .Ordinal }}"{{ with .Get "title" }} aria-label="{{ . }}"{{ end }}>
-  <script type="application/json" data-cast-options>{{ $opts | jsonify | safeJS }}</script>
-</div>
+  "autoplay" (eq (.Get "autoplay") "true") "loop" (eq (.Get "loop") "true")
+  "poster" (.Get "poster" | default "npt:0:01") "title" (.Get "title" | default "")
+  "controls" (.Get "controls" | default "auto") "fit" (.Get "fit" | default "width")
+  "theme" (.Get "theme" | default "auto")) -}}
 {{- end -}}""")
 
 # The v0 current site keeps its /blog/ redirect (archives have no aliases); its redirect page carries the Releases dropdown like every page (DM-040).
@@ -132,34 +121,6 @@ write("docs-site/layouts/partials/docs-matrix-md.html", r"""{{- /* dict "text" T
 write("docs-site/layouts/_default/single.md", '# {{ .Title }}\n{{ with .Description }}\n> {{ . }}\n{{ end }}\n{{ partial "docs-matrix-md.html" (dict "text" .RawContent "raw" .RawContent) }}\n\n---\n{{ i18n "source" }}: {{ .Permalink }}\n')
 write("docs-site/layouts/_default/list.md", '# {{ .Title }}\n{{ with .Description }}\n> {{ . }}\n{{ end }}\n{{ partial "docs-matrix-md.html" (dict "text" .RawContent "raw" .RawContent) }}\n'
       '{{ range .Pages.ByWeight }}\n- [{{ .LinkTitle }}]({{ .Permalink }}){{ with .Description }} \u2014 {{ . }}{{ end }}\n{{- end }}\n')
-# an image destination that starts with a slash resolves against the base path (the theme emits it verbatim, DM-026); this also repairs four images of the current site
-write("docs-site/layouts/_default/_markup/render-image.html", r"""{{- /* The theme hook with one change: a destination that is no page resource resolves through url.html (DM-026; the current site had four root-relative images that missed the base path). */ -}}
-{{- $src := .Destination -}}
-{{- $url := $src -}}
-{{- $dark := "" }}{{ $w := 0 }}{{ $h := 0 -}}
-{{- if not (urls.Parse $src).IsAbs -}}
-  {{- $url = partial "url.html" (dict "url" $src "page" .Page) -}}
-  {{- $res := or (.Page.Resources.GetMatch $src) (resources.Get $src) -}}
-  {{- with $res -}}
-    {{- $url = .RelPermalink -}}
-    {{- if reflect.IsImageResourceWithMeta . }}{{ $w = .Width }}{{ $h = .Height }}{{ end -}}
-  {{- end -}}
-  {{- $ext := path.Ext $src -}}
-  {{- $darkPath := printf "%s-dark%s" (strings.TrimSuffix $ext $src) $ext -}}
-  {{- $dark = or (.Page.Resources.GetMatch $darkPath) (resources.Get $darkPath) -}}
-{{- end -}}
-<figure class="figure">
-  {{- if $dark -}}
-  <span class="imgswap">
-    <img class="imgswap__light" src="{{ $url }}" alt="{{ .Text }}"{{ with .Title }} title="{{ . }}"{{ end }}{{ if $w }} width="{{ $w }}" height="{{ $h }}"{{ end }} loading="lazy" decoding="async">
-    <img class="imgswap__dark" src="{{ $dark.RelPermalink }}" alt="{{ .Text }}"{{ if $w }} width="{{ $w }}" height="{{ $h }}"{{ end }} loading="lazy" decoding="async">
-  </span>
-  {{- else -}}
-  <img src="{{ $url }}" alt="{{ .Text }}"{{ with .Title }} title="{{ . }}"{{ end }}{{ if $w }} width="{{ $w }}" height="{{ $h }}"{{ end }} loading="lazy" decoding="async">
-  {{- end -}}
-  {{ with .Title }}<figcaption>{{ . }}</figcaption>{{ end }}
-</figure>
-""")
 write("docs-site/layouts/index.searchindex.json", r"""{{- /* The theme search index with one change (DM-025): the page text goes through docs-matrix-md.html (archives only). */ -}}
 {{- $out := slice -}}
 {{- $pages := where site.RegularPages "Params.private" "!=" true -}}

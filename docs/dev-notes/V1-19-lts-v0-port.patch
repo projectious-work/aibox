@@ -104,38 +104,6 @@ index ba95885..31e1a1e 100644
    version: "v0.35.1"
    versionMenuLabel: "Releases"
    codeTheme: adaptive
-diff --git a/docs-site/layouts/_default/_markup/render-image.html b/docs-site/layouts/_default/_markup/render-image.html
-new file mode 100644
-index 0000000..6c87de2
---- /dev/null
-+++ b/docs-site/layouts/_default/_markup/render-image.html
-@@ -0,0 +1,26 @@
-+{{- /* The theme hook with one change: a destination that is no page resource resolves through url.html (DM-026; the current site had four root-relative images that missed the base path). */ -}}
-+{{- $src := .Destination -}}
-+{{- $url := $src -}}
-+{{- $dark := "" }}{{ $w := 0 }}{{ $h := 0 -}}
-+{{- if not (urls.Parse $src).IsAbs -}}
-+  {{- $url = partial "url.html" (dict "url" $src "page" .Page) -}}
-+  {{- $res := or (.Page.Resources.GetMatch $src) (resources.Get $src) -}}
-+  {{- with $res -}}
-+    {{- $url = .RelPermalink -}}
-+    {{- if reflect.IsImageResourceWithMeta . }}{{ $w = .Width }}{{ $h = .Height }}{{ end -}}
-+  {{- end -}}
-+  {{- $ext := path.Ext $src -}}
-+  {{- $darkPath := printf "%s-dark%s" (strings.TrimSuffix $ext $src) $ext -}}
-+  {{- $dark = or (.Page.Resources.GetMatch $darkPath) (resources.Get $darkPath) -}}
-+{{- end -}}
-+<figure class="figure">
-+  {{- if $dark -}}
-+  <span class="imgswap">
-+    <img class="imgswap__light" src="{{ $url }}" alt="{{ .Text }}"{{ with .Title }} title="{{ . }}"{{ end }}{{ if $w }} width="{{ $w }}" height="{{ $h }}"{{ end }} loading="lazy" decoding="async">
-+    <img class="imgswap__dark" src="{{ $dark.RelPermalink }}" alt="{{ .Text }}"{{ if $w }} width="{{ $w }}" height="{{ $h }}"{{ end }} loading="lazy" decoding="async">
-+  </span>
-+  {{- else -}}
-+  <img src="{{ $url }}" alt="{{ .Text }}"{{ with .Title }} title="{{ . }}"{{ end }}{{ if $w }} width="{{ $w }}" height="{{ $h }}"{{ end }} loading="lazy" decoding="async">
-+  {{- end -}}
-+  {{ with .Title }}<figcaption>{{ . }}</figcaption>{{ end }}
-+</figure>
 diff --git a/docs-site/layouts/_default/_markup/render-link.html b/docs-site/layouts/_default/_markup/render-link.html
 new file mode 100644
 index 0000000..bf67b0a
@@ -332,11 +300,11 @@ index 0000000..bb0b06f
 \ No newline at end of file
 diff --git a/docs-site/layouts/partials/edit-link.html b/docs-site/layouts/partials/edit-link.html
 new file mode 100644
-index 0000000..aab6f13
+index 0000000..486f75e
 --- /dev/null
 +++ b/docs-site/layouts/partials/edit-link.html
 @@ -0,0 +1,17 @@
-+{{- /* The theme's edit link (brand-theme-hugo-vanilla v0.3.4) with the class docs-matrix checks: in an archive or preview
++{{- /* The theme's edit link (brand-theme-hugo-vanilla v0.4.0) with the class docs-matrix checks: in an archive or preview
 +       root the link points to the tag of the version, never to a branch or a commit (DM-025). */ -}}
 +{{- $base := "" -}}
 +{{- with site.Params.editURL -}}
@@ -467,35 +435,24 @@ index 854519a..6931b4d 100644
  </details>
 diff --git a/docs-site/layouts/shortcodes/asciinema.html b/docs-site/layouts/shortcodes/asciinema.html
 new file mode 100644
-index 0000000..4d6f89c
+index 0000000..3ae6f12
 --- /dev/null
 +++ b/docs-site/layouts/shortcodes/asciinema.html
-@@ -0,0 +1,26 @@
+@@ -0,0 +1,15 @@
 +{{- /* The theme shortcode; an ARCHIVE loads nothing from another host (the player comes from a CDN), so it keeps the caption only. */ -}}
 +{{- if eq site.Params.docsmatrix.role "archive" -}}
 +<p class="cast-note"><em>Terminal recording{{ with .Get "title" }}: {{ . }}{{ end }} (not part of an archived page).</em></p>
 +{{- else -}}
-+{{- $src := .Get "src" | default (.Get 0) -}}
-+{{- with .Page.Resources.GetMatch $src }}{{ $src = .RelPermalink }}{{ else }}{{ $src = partial "url.html" $src }}{{ end -}}
-+{{- if not (.Page.Store.Get "castLoaded") }}{{ .Page.Store.Set "castLoaded" true -}}
-+<link rel="stylesheet" href="{{ partial "cdn-url.html" (dict "pkg" "asciinema" "file" "css") }}"{{ if not site.Params.selfHostAssets }} crossorigin="anonymous"{{ end }}>
-+<script src="{{ partial "cdn-url.html" (dict "pkg" "asciinema" "file" "js") }}"{{ if not site.Params.selfHostAssets }} crossorigin="anonymous"{{ end }}></script>
-+{{ partial "script.html" (dict "src" "asciinema.js" "defer" true) }}
-+{{ end -}}
-+{{- $opts := dict
-+  "src" $src
++{{- partial "asciinema.html" (dict
++  "page" .Page "src" (.Get "src" | default (.Get 0)) "id" (printf "cast-%d" .Ordinal)
 +  "cols" (int (.Get "cols" | default 100))
 +  "rows" (int (.Get "rows" | default 22))
 +  "idleTimeLimit" (float (.Get "idleTimeLimit" | default 2))
 +  "speed" (float (.Get "speed" | default 1))
-+  "autoPlay" (eq (.Get "autoplay") "true")
-+  "loop" (eq (.Get "loop") "true")
-+  "poster" (.Get "poster" | default "npt:0:01")
-+  "title" (.Get "title" | default "")
-+  "terminalFontFamily" "'IBM Plex Mono', ui-monospace, monospace" -}}
-+<div class="cast" data-cast id="cast-{{ .Ordinal }}"{{ with .Get "title" }} aria-label="{{ . }}"{{ end }}>
-+  <script type="application/json" data-cast-options>{{ $opts | jsonify | safeJS }}</script>
-+</div>
++  "autoplay" (eq (.Get "autoplay") "true") "loop" (eq (.Get "loop") "true")
++  "poster" (.Get "poster" | default "npt:0:01") "title" (.Get "title" | default "")
++  "controls" (.Get "controls" | default "auto") "fit" (.Get "fit" | default "width")
++  "theme" (.Get "theme" | default "auto")) -}}
 +{{- end -}}
 \ No newline at end of file
 diff --git a/docs-site/layouts/sitemap.xml b/docs-site/layouts/sitemap.xml
@@ -3685,10 +3642,10 @@ index 0000000..a5bb16b
 +        return Validator(json.load(fh))
 diff --git a/scripts/docs_matrix/matrix_check.py b/scripts/docs_matrix/matrix_check.py
 new file mode 100644
-index 0000000..10e958b
+index 0000000..093eed8
 --- /dev/null
 +++ b/scripts/docs_matrix/matrix_check.py
-@@ -0,0 +1,246 @@
+@@ -0,0 +1,251 @@
 +#!/usr/bin/env python3
 +"""J-DM-11 and J-DM-12: build the documentation matrix and check it (needs Hugo, Go and Node: the gate image).
 +
@@ -3738,6 +3695,11 @@ index 0000000..10e958b
 +
 +def run(cmd, **kw) -> subprocess.CompletedProcess:
 +    return subprocess.run([str(c) for c in cmd], capture_output=True, text=True, **kw)
++
++
++def theme_version(repo: Path) -> str:
++    """The brand theme version that the documentation module of a checkout pins."""
++    return re.search(r"brand-theme-hugo-vanilla (\S+)", (Path(repo) / "docs-site/go.mod").read_text()).group(1)
 +
 +
 +def add_release_files(src: Path, version: str) -> str:
@@ -3807,7 +3769,7 @@ index 0000000..10e958b
 +        post_path = work / f"manifest-{v}.json"
 +        testkit.write_manifest(post_path, manifest)
 +        trees[f"archive {v}"] = (dest, "archive", "v1.x", v, base, post_path)
-+        check(stamp["builtWith"]["theme"]["version"] == "v0.3.4" and stamp["role"] == "archive", f"stamp of {v} names role and theme")
++        check(stamp["builtWith"]["theme"]["version"] == theme_version(src) and stamp["role"] == "archive", f"stamp of {v} names role and theme")
 +        # DM-032: a second build of the same candidate has the same digest
 +        if v == "v1.1.0-alpha.1":
 +            again = work / "archive-again"
