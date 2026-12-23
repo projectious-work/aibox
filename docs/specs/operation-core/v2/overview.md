@@ -4,7 +4,7 @@ This file is not normative. The contract is `requirements.md`,
 `interfaces.json`, `journeys.md` and the four files under `schemas/`;
 `requirements.md` states their precedence. This version is a draft.
 
-Version 2 changes OPC-083 only (`CHANGES.md`). The text below that describes the
+Version 2 changes the resolver rules about directories and links (`CHANGES.md`). The text below that describes the
 origin and the limits of version 1 is kept as it was.
 
 ## Why `admin` is accepted on macOS
@@ -17,8 +17,15 @@ account. A process of an account that is not an administrator cannot write these
 directories. Such an account still cannot use a program that another user
 installed and owns (OPC-082).
 
-Not covered, as in version 1: access control lists, which the mode bits do not
-show, and the directories of symbolic links that lead to the resolved path.
+A link on the way is part of the program: whoever can replace it chooses what
+runs. So its folder is examined and the link is protected against mounts. Not
+covered, as in version 1: access control lists, which the mode bits do not
+show.
+
+The owner rule costs ordinary installations nothing: `/usr/local/bin`,
+`/opt/homebrew`, `~/.orbstack/bin`, version managers below the home and the Nix
+store belong to root or to the user (fixtures). It refuses an installation of
+another user, whose files OPC-082 refuses already.
 
 ## Goal
 

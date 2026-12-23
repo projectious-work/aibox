@@ -7,6 +7,7 @@ import copy
 import json
 from jsonschema import Draft202012Validator, FormatChecker
 from referencing import Registry, Resource
+import posixpath
 from spec_paths import frozen_path, CREDENTIAL_TRANSFER, CREDENTIAL_TRANSFER_V2, CREDENTIAL_TRANSFER_V3, ENVIRONMENT_LIFECYCLE, ENVIRONMENT_LIFECYCLE_V3, ENVIRONMENT_LIFECYCLE_V4, OPERATION_CORE, OPERATION_CORE_V2, SETTINGS_AND_LOGGING, EXAMPLES, NATIVE_STARTERS, ROADMAP, ROADMAP_SCHEMA, TEMPLATES, TOOL_CATALOG, WORKSPACE_CUSTOMIZATION
 
 schemas = {p.name: json.loads(p.read_text()) for p in [*OPERATION_CORE.glob("schemas/*.schema.json"), SETTINGS_AND_LOGGING / "schemas/log-event.schema.json", SETTINGS_AND_LOGGING / "schemas/process-settings.schema.json", *TOOL_CATALOG.glob("schemas/*.schema.json"), *WORKSPACE_CUSTOMIZATION.glob("schemas/*.schema.json"), ROADMAP_SCHEMA]}
@@ -198,21 +199,48 @@ for path_ in sorted(OPERATION_CORE.glob("schemas/*.json")):
     newer_ = (OPERATION_CORE_V2 / "schemas" / path_.name).read_text()
     assert newer_ == path_.read_text().replace("spec/operation-core/v1/", "spec/operation-core/v2/"), path_.name
 def executable_accepted(case):
-    """OPC-082 (mode and owner of the file) and OPC-083 (every directory), from the stated facts."""
+    """OPC-081 to OPC-083 and OPC-086, from the stated facts."""
     owners = (0, case["effectiveUid"])
     file_ = case["file"]
-    if int(file_["mode"], 8) & 0o022 or not int(file_["mode"], 8) & 0o111 or file_["uid"] not in owners:
-        return False
-    for directory in case["directories"]:
-        mode = int(directory["mode"], 8)
-        if not mode & 0o022 or (mode & 0o1000 and directory["uid"] == 0):
+    links = {link["path"]: link for link in case["links"]}
+    inside = lambda path: path == case["projectRoot"] or path.startswith(case["projectRoot"] + "/")
+    looked, rest, here, followed, good = {"/"}, case["configuredPath"].strip("/").split("/"), "/", 0, True
+    while rest:
+        name = rest.pop(0)
+        if name in (".", ".."):
+            here = posixpath.dirname(here) if name == ".." else here
             continue
-        if not (case["os"] == "darwin" and not mode & 0o002 and directory["uid"] in owners and directory["gid"] == 80):
-            return False
-    return True
-ancestors = json.loads((OPERATION_CORE_V2 / "fixtures/executable-ancestors.json").read_text())["cases"]
-for case_ in ancestors:
+        looked.add(here)
+        path = posixpath.join(here, name)
+        if path in links:
+            followed += 1
+            assert followed <= 40, case["id"]
+            good = good and links[path]["uid"] in owners and not inside(path)
+            target = links[path]["target"]
+            here = "/" if target.startswith("/") else here
+            rest = target.strip("/").split("/") + rest
+        else:
+            here = path
+    for path in list(looked):
+        while path != "/":
+            path = posixpath.dirname(path)
+            looked.add(path)
+    facts = {directory["path"]: directory for directory in case["directories"]}
+    assert looked == set(facts), (case["id"], sorted(looked ^ set(facts)))
+    for path, directory in facts.items():
+        mode = int(directory["mode"], 8)
+        good = good and directory["uid"] in owners and not inside(path)
+        if mode & 0o022 and not (mode & 0o1000 and directory["uid"] == 0):
+            good = good and case["os"] == "darwin" and not mode & 0o002 and directory["gid"] == 80
+    mode = int(file_["mode"], 8)
+    return bool(good and not inside(here) and not mode & 0o022 and mode & 0o111 and file_["uid"] in owners)
+ancestors = json.loads((OPERATION_CORE_V2 / "fixtures/executable-ancestors.json").read_text())
+for case_ in ancestors["cases"]:
     assert executable_accepted(case_) == (case_["expect"] == "accepted"), case_["id"]
+for case_ in ancestors["mounts"]:  # OPC-087
+    hit = any(link == case_["source"] or link.startswith(case_["source"].rstrip("/") + "/") for link in case_["links"])
+    assert hit == (case_["expect"] == "refused"), case_["id"]
+ancestors = ancestors["cases"]
 assert len({c["id"] for c in ancestors}) == len(ancestors)
 print(f"Operation-core@v2 executable cases passed: {len(ancestors)}.")
 

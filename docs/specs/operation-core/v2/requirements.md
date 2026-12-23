@@ -128,9 +128,11 @@ IDs are never reused.
 | OPC-080 | `ResolveExecutable` shall accept only an absolute configured path, resolve its symbolic links, and return the resolved path and the `sha256:` digest of its bytes. | C: `TestResolveExecutableBindsOperatorFile` |
 | OPC-081 | `ResolveExecutable` shall refuse a resolved path inside the canonical project root. | C: `TestResolveExecutableRejectsProjectAndWritablePaths` |
 | OPC-082 | `ResolveExecutable` shall refuse a file that is not a regular, executable file, that is writable by group or others, or that is owned by neither root nor the effective user, and a file over 128 MiB. | C: `TestResolveExecutableRejectsProjectAndWritablePaths` |
-| OPC-083 | `ResolveExecutable` shall examine every directory on the resolved path of the executable, from the directory that holds the file up to and including the root directory, and shall refuse the executable where one of them is writable by others, or is writable by its group, except (a) a sticky directory owned by root and (b), where aibox runs on macOS, a directory that is writable by its group and not by others, whose owner is root or the effective user and whose group ID is 80 (`admin`). Exception (b) applies to directories only: the file itself stays under OPC-082. | J-OC-07; C: `TestResolveExecutableRejectsProjectAndWritablePaths` |
+| OPC-083 | `ResolveExecutable` shall examine every directory in which it looks up a component while it resolves the configured path, that is the directories of the resolved path and of every symbolic link on the way, each up to and including the root directory, and shall refuse the executable where one of them is owned by neither root nor the effective user, or is writable by others, or is writable by its group, except that the two write rules do not apply to (a) a sticky directory owned by root and (b), where aibox runs on macOS, a directory that is writable by its group and not by others and whose group ID is 80 (`admin`). The owner rule has no exception, and exception (b) applies to directories only: the file itself stays under OPC-082. | J-OC-07; C: `TestResolveExecutableRejectsProjectAndWritablePaths` |
 | OPC-084 | `ResolveExecutable` shall refuse a file that changes while it is resolved. | Not separately verified |
-| OPC-085 | aibox shall not yet wire `ResolveExecutable` to an operator policy or run a mutating lifecycle operation with it. | Not separately verified |
+| OPC-085 | aibox shall run an executable that the operator policy names only by the path that `ResolveExecutable` returns for it. | Not separately verified |
+| OPC-086 | `ResolveExecutable` shall refuse an executable where a symbolic link that it follows is owned by neither root nor the effective user, or where such a link, or a directory that it examines, lies inside the canonical project root. | J-OC-07 |
+| OPC-087 | aibox shall protect every symbolic link that is followed on the way to an executable that the operator policy names, or to the interpreter of such a script, against a mount into a container as it protects the executable: a mount source that is the link or a directory that contains it shall be refused. A link is compared by the resolved path of its directory and its own name, never by its target. | J-OC-07 |
 
 ## Project paths and input manifest
 
@@ -199,9 +201,12 @@ The resolver is part of the two-actor boundary: the program that aibox runs for 
 
 | Threat | Actor | Requirement |
 |---|---|---|
-| Another account replaces the program, or a directory that leads to it | a local account without administrator rights | OPC-081 to OPC-083 |
+| Another account replaces the program, a directory that leads to it or a link on the way | a local account without administrator rights | OPC-081 to OPC-083, OPC-086 |
+| A container redirects a link on the way to a file of its own, which aibox then starts on the host | a container with an approved mount of the folder of the link | OPC-086, OPC-087 |
 | An account of the macOS group `admin` changes what stands at an accepted path | another administrator, or a process of an administrator account that has not used `sudo` | accepted, see below |
 
 Residual risk of exception (b): on macOS a process of any administrator account can, without a password, change which file stands at an accepted path in a directory that `admin` may write, but only to a file that OPC-082 accepts, that is one owned by root or by the effective user and writable by neither group nor others.
+
+Residual risk of access control lists: the rules read owner, group and mode bits only; a list that grants another account write access to a directory, a link or the program is not seen.
 
 No data is collected, stored or sent by this change.

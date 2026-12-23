@@ -1,23 +1,27 @@
 # operation-core@v2: changes from v1
 
-One change: OPC-083 accepts, on macOS only, a directory that the group `admin` (gid 80) may write, where others may not and its owner is root or the effective user. It also states what version 1 left to reading: every directory of the resolved path is examined, and the file itself has no exception. Nothing changes on Linux. No requirement is new or retired.
+Three changes, the first for macOS only, the others on Linux too:
+
+1. OPC-083 accepts, on macOS, a directory that the group `admin` (gid 80) may write, where others may not.
+2. The directories and links on the way to a program count like the resolved path: they are examined (OPC-083), every directory now has to belong to root or the effective user, a followed link too and none may lie in the project (new OPC-086), and the links are protected against mounts (new OPC-087). Version 1 examined the resolved path only, so a container with a mount of the folder of a link could choose what aibox starts on the host.
+3. OPC-085 said that the resolver was not wired to a policy. It is.
 
 ## Requirements
 
-Changed: OPC-083.
+Changed: OPC-083, OPC-085. New: OPC-086, OPC-087.
 
 ## Who has to follow
 
-The wire schemas are those of version 1 apart from `$id`, so aibox keeps embedding the copy of version 1 and `contracts.mjs` keeps generating version 1. No frozen file names version 2: the specifications and the architecture that cite `operation-core@v1` keep doing so for what did not change. The product implements OPC-083 of this version in `internal/process`.
+The wire schemas are those of version 1 apart from `$id`, so aibox keeps embedding the copy of version 1 and `contracts.mjs` keeps generating version 1. No frozen file names version 2: the specifications and the architecture that cite `operation-core@v1` keep doing so for what did not change. The product implements OPC-083 and OPC-086 in `internal/process` and OPC-087 in the protected paths of `internal/lifecycle`. The protected paths of `environment-lifecycle` should name the links in its next version.
 
 ## Files
 
 | File | Change |
 |---|---|
-| `requirements.md` | OPC-083; precedence names `@v3`; new section Security and data |
+| `requirements.md` | OPC-083, OPC-085, OPC-086, OPC-087; precedence names `@v3`; new section Security and data |
 | `interfaces.json` | `catalogVersion`, precedence, `executable.writableParent` |
 | `journeys.md` | J-OC-07 |
-| `overview.md` | version 2 |
+| `overview.md` | version 2, links |
 | `fixtures/executable-ancestors.json` | new: accepted and refused cases |
 | `schemas/operation-request.schema.json` | `$id` |
 | `schemas/operation-result.schema.json` | `$id` |

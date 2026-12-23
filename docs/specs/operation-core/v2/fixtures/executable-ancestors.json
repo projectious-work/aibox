@@ -1,5 +1,5 @@
 {
-  "description": "Facts about the resolved path of an operator executable and whether OPC-082 and OPC-083 accept it. mode is octal with the sticky bit; directories run from / to the folder of the file.",
+  "description": "Facts about the way to an operator executable and whether OPC-081 to OPC-083 and OPC-086 accept it; `mounts` states which mount sources OPC-087 refuses. mode is octal with the sticky bit; directories are every one in which a component is looked up; a link has its owner and target.",
   "cases": [
     {
       "id": "macos-applications",
@@ -31,7 +31,10 @@
         "mode": "0755",
         "uid": 501,
         "gid": 80
-      }
+      },
+      "configuredPath": "/Applications/Example.app/program",
+      "projectRoot": "/home/u/project",
+      "links": []
     },
     {
       "id": "macos-homebrew-owner-is-user",
@@ -69,7 +72,10 @@
         "mode": "0755",
         "uid": 501,
         "gid": 80
-      }
+      },
+      "configuredPath": "/opt/homebrew/bin/program",
+      "projectRoot": "/home/u/project",
+      "links": []
     },
     {
       "id": "macos-standard-user-root-program",
@@ -93,7 +99,7 @@
         {
           "path": "/Applications/Example.app",
           "mode": "0755",
-          "uid": 501,
+          "uid": 0,
           "gid": 80
         }
       ],
@@ -101,7 +107,10 @@
         "mode": "0755",
         "uid": 0,
         "gid": 80
-      }
+      },
+      "configuredPath": "/Applications/Example.app/program",
+      "projectRoot": "/home/u/project",
+      "links": []
     },
     {
       "id": "macos-standard-user-program-of-installer",
@@ -133,7 +142,10 @@
         "mode": "0755",
         "uid": 501,
         "gid": 80
-      }
+      },
+      "configuredPath": "/Applications/Example.app/program",
+      "projectRoot": "/home/u/project",
+      "links": []
     },
     {
       "id": "macos-world-writable",
@@ -165,7 +177,10 @@
         "mode": "0755",
         "uid": 501,
         "gid": 80
-      }
+      },
+      "configuredPath": "/Applications/Example.app/program",
+      "projectRoot": "/home/u/project",
+      "links": []
     },
     {
       "id": "macos-others-only-writable",
@@ -197,7 +212,10 @@
         "mode": "0755",
         "uid": 501,
         "gid": 80
-      }
+      },
+      "configuredPath": "/Applications/Example.app/program",
+      "projectRoot": "/home/u/project",
+      "links": []
     },
     {
       "id": "macos-other-group",
@@ -229,7 +247,10 @@
         "mode": "0755",
         "uid": 501,
         "gid": 80
-      }
+      },
+      "configuredPath": "/Applications/Example.app/program",
+      "projectRoot": "/home/u/project",
+      "links": []
     },
     {
       "id": "macos-other-owner",
@@ -261,7 +282,10 @@
         "mode": "0755",
         "uid": 501,
         "gid": 80
-      }
+      },
+      "configuredPath": "/Applications/Example.app/program",
+      "projectRoot": "/home/u/project",
+      "links": []
     },
     {
       "id": "macos-other-group-further-up",
@@ -293,7 +317,10 @@
         "mode": "0755",
         "uid": 501,
         "gid": 80
-      }
+      },
+      "configuredPath": "/srv/tools/program",
+      "projectRoot": "/home/u/project",
+      "links": []
     },
     {
       "id": "macos-sticky-not-root",
@@ -325,7 +352,10 @@
         "mode": "0755",
         "uid": 501,
         "gid": 80
-      }
+      },
+      "configuredPath": "/Applications/Example.app/program",
+      "projectRoot": "/home/u/project",
+      "links": []
     },
     {
       "id": "macos-admin-writable-file",
@@ -357,7 +387,10 @@
         "mode": "0775",
         "uid": 0,
         "gid": 80
-      }
+      },
+      "configuredPath": "/Applications/Example.app/program",
+      "projectRoot": "/home/u/project",
+      "links": []
     },
     {
       "id": "linux-plain",
@@ -389,7 +422,10 @@
         "mode": "0755",
         "uid": 0,
         "gid": 0
-      }
+      },
+      "configuredPath": "/usr/bin/program",
+      "projectRoot": "/home/u/project",
+      "links": []
     },
     {
       "id": "linux-sticky-root",
@@ -421,7 +457,10 @@
         "mode": "0755",
         "uid": 0,
         "gid": 0
-      }
+      },
+      "configuredPath": "/tmp/tools/program",
+      "projectRoot": "/home/u/project",
+      "links": []
     },
     {
       "id": "linux-group-80",
@@ -447,7 +486,729 @@
         "mode": "0755",
         "uid": 0,
         "gid": 0
+      },
+      "configuredPath": "/srv/program",
+      "projectRoot": "/home/u/project",
+      "links": []
+    },
+    {
+      "id": "macos-link-usr-local-bin",
+      "rule": "a link of /usr/local/bin into an application",
+      "expect": "accepted",
+      "os": "darwin",
+      "effectiveUid": 501,
+      "configuredPath": "/usr/local/bin/docker",
+      "projectRoot": "/home/u/project",
+      "links": [
+        {
+          "path": "/usr/local/bin/docker",
+          "uid": 0,
+          "target": "/Applications/Example.app/docker"
+        }
+      ],
+      "directories": [
+        {
+          "path": "/",
+          "mode": "0755",
+          "uid": 0,
+          "gid": 80
+        },
+        {
+          "path": "/Applications",
+          "mode": "0775",
+          "uid": 0,
+          "gid": 80
+        },
+        {
+          "path": "/usr",
+          "mode": "0755",
+          "uid": 0,
+          "gid": 0
+        },
+        {
+          "path": "/Applications/Example.app",
+          "mode": "0755",
+          "uid": 501,
+          "gid": 80
+        },
+        {
+          "path": "/usr/local",
+          "mode": "0755",
+          "uid": 0,
+          "gid": 0
+        },
+        {
+          "path": "/usr/local/bin",
+          "mode": "0755",
+          "uid": 0,
+          "gid": 0
+        }
+      ],
+      "file": {
+        "mode": "0755",
+        "uid": 501,
+        "gid": 0
       }
+    },
+    {
+      "id": "macos-link-home-bin",
+      "rule": "a link below the home, as ~/.orbstack/bin",
+      "expect": "accepted",
+      "os": "darwin",
+      "effectiveUid": 501,
+      "configuredPath": "/Users/u/.orbstack/bin/docker",
+      "projectRoot": "/Users/u/project",
+      "links": [
+        {
+          "path": "/Users/u/.orbstack/bin/docker",
+          "uid": 501,
+          "target": "/Applications/Example.app/docker"
+        }
+      ],
+      "directories": [
+        {
+          "path": "/",
+          "mode": "0755",
+          "uid": 0,
+          "gid": 0
+        },
+        {
+          "path": "/Applications",
+          "mode": "0775",
+          "uid": 0,
+          "gid": 80
+        },
+        {
+          "path": "/Users",
+          "mode": "0755",
+          "uid": 0,
+          "gid": 0
+        },
+        {
+          "path": "/Applications/Example.app",
+          "mode": "0755",
+          "uid": 501,
+          "gid": 80
+        },
+        {
+          "path": "/Users/u",
+          "mode": "0750",
+          "uid": 501,
+          "gid": 20
+        },
+        {
+          "path": "/Users/u/.orbstack",
+          "mode": "0755",
+          "uid": 501,
+          "gid": 20
+        },
+        {
+          "path": "/Users/u/.orbstack/bin",
+          "mode": "0755",
+          "uid": 501,
+          "gid": 20
+        }
+      ],
+      "file": {
+        "mode": "0755",
+        "uid": 501,
+        "gid": 0
+      }
+    },
+    {
+      "id": "macos-link-homebrew",
+      "rule": "a relative link of /opt/homebrew/bin",
+      "expect": "accepted",
+      "os": "darwin",
+      "effectiveUid": 501,
+      "configuredPath": "/opt/homebrew/bin/docker",
+      "projectRoot": "/Users/u/project",
+      "links": [
+        {
+          "path": "/opt/homebrew/bin/docker",
+          "uid": 501,
+          "target": "../Cellar/docker/docker"
+        }
+      ],
+      "directories": [
+        {
+          "path": "/",
+          "mode": "0755",
+          "uid": 0,
+          "gid": 0
+        },
+        {
+          "path": "/opt",
+          "mode": "0755",
+          "uid": 0,
+          "gid": 0
+        },
+        {
+          "path": "/opt/homebrew",
+          "mode": "0755",
+          "uid": 501,
+          "gid": 80
+        },
+        {
+          "path": "/opt/homebrew/Cellar",
+          "mode": "0775",
+          "uid": 501,
+          "gid": 80
+        },
+        {
+          "path": "/opt/homebrew/bin",
+          "mode": "0775",
+          "uid": 501,
+          "gid": 80
+        },
+        {
+          "path": "/opt/homebrew/Cellar/docker",
+          "mode": "0755",
+          "uid": 501,
+          "gid": 80
+        }
+      ],
+      "file": {
+        "mode": "0755",
+        "uid": 501,
+        "gid": 0
+      }
+    },
+    {
+      "id": "linux-link-nix",
+      "rule": "the sticky store of Nix, owned by root",
+      "expect": "accepted",
+      "os": "linux",
+      "effectiveUid": 1000,
+      "configuredPath": "/nix/var/nix/profiles/default/docker",
+      "projectRoot": "/home/u/project",
+      "links": [
+        {
+          "path": "/nix/var/nix/profiles/default",
+          "uid": 0,
+          "target": "default-1-link"
+        },
+        {
+          "path": "/nix/var/nix/profiles/default-1-link/docker",
+          "uid": 0,
+          "target": "/nix/store/abc-docker/bin/docker"
+        }
+      ],
+      "directories": [
+        {
+          "path": "/",
+          "mode": "0755",
+          "uid": 0,
+          "gid": 0
+        },
+        {
+          "path": "/nix",
+          "mode": "0755",
+          "uid": 0,
+          "gid": 0
+        },
+        {
+          "path": "/nix/store",
+          "mode": "1775",
+          "uid": 0,
+          "gid": 30000
+        },
+        {
+          "path": "/nix/var",
+          "mode": "0755",
+          "uid": 0,
+          "gid": 0
+        },
+        {
+          "path": "/nix/store/abc-docker",
+          "mode": "0755",
+          "uid": 0,
+          "gid": 0
+        },
+        {
+          "path": "/nix/var/nix",
+          "mode": "0755",
+          "uid": 0,
+          "gid": 0
+        },
+        {
+          "path": "/nix/store/abc-docker/bin",
+          "mode": "0755",
+          "uid": 0,
+          "gid": 0
+        },
+        {
+          "path": "/nix/var/nix/profiles",
+          "mode": "0755",
+          "uid": 0,
+          "gid": 0
+        },
+        {
+          "path": "/nix/var/nix/profiles/default-1-link",
+          "mode": "0755",
+          "uid": 0,
+          "gid": 0
+        }
+      ],
+      "file": {
+        "mode": "0755",
+        "uid": 0,
+        "gid": 0
+      }
+    },
+    {
+      "id": "linux-link-home-tool",
+      "rule": "a tool that a version manager installed below the home, as nvm or asdf",
+      "expect": "accepted",
+      "os": "linux",
+      "effectiveUid": 1000,
+      "configuredPath": "/home/u/.nvm/bin/devcontainer",
+      "projectRoot": "/home/u/project",
+      "links": [
+        {
+          "path": "/home/u/.nvm/bin/devcontainer",
+          "uid": 1000,
+          "target": "../lib/devcontainer.js"
+        }
+      ],
+      "directories": [
+        {
+          "path": "/",
+          "mode": "0755",
+          "uid": 0,
+          "gid": 0
+        },
+        {
+          "path": "/home",
+          "mode": "0755",
+          "uid": 0,
+          "gid": 0
+        },
+        {
+          "path": "/home/u",
+          "mode": "0750",
+          "uid": 1000,
+          "gid": 1000
+        },
+        {
+          "path": "/home/u/.nvm",
+          "mode": "0755",
+          "uid": 1000,
+          "gid": 1000
+        },
+        {
+          "path": "/home/u/.nvm/bin",
+          "mode": "0755",
+          "uid": 1000,
+          "gid": 1000
+        },
+        {
+          "path": "/home/u/.nvm/lib",
+          "mode": "0755",
+          "uid": 1000,
+          "gid": 1000
+        }
+      ],
+      "file": {
+        "mode": "0755",
+        "uid": 1000,
+        "gid": 1000
+      }
+    },
+    {
+      "id": "linux-link-folder-world-writable",
+      "rule": "others may write the folder of the link",
+      "expect": "refused",
+      "os": "linux",
+      "effectiveUid": 1000,
+      "configuredPath": "/srv/links/docker",
+      "projectRoot": "/home/u/project",
+      "links": [
+        {
+          "path": "/srv/links/docker",
+          "uid": 1000,
+          "target": "/usr/bin/docker"
+        }
+      ],
+      "directories": [
+        {
+          "path": "/",
+          "mode": "0755",
+          "uid": 0,
+          "gid": 0
+        },
+        {
+          "path": "/srv",
+          "mode": "0755",
+          "uid": 0,
+          "gid": 0
+        },
+        {
+          "path": "/usr",
+          "mode": "0755",
+          "uid": 0,
+          "gid": 0
+        },
+        {
+          "path": "/srv/links",
+          "mode": "0777",
+          "uid": 0,
+          "gid": 0
+        },
+        {
+          "path": "/usr/bin",
+          "mode": "0755",
+          "uid": 0,
+          "gid": 0
+        }
+      ],
+      "file": {
+        "mode": "0755",
+        "uid": 0,
+        "gid": 0
+      }
+    },
+    {
+      "id": "linux-link-folder-group-writable",
+      "rule": "the group may write the folder of the link",
+      "expect": "refused",
+      "os": "linux",
+      "effectiveUid": 1000,
+      "configuredPath": "/srv/links/docker",
+      "projectRoot": "/home/u/project",
+      "links": [
+        {
+          "path": "/srv/links/docker",
+          "uid": 1000,
+          "target": "/usr/bin/docker"
+        }
+      ],
+      "directories": [
+        {
+          "path": "/",
+          "mode": "0755",
+          "uid": 0,
+          "gid": 0
+        },
+        {
+          "path": "/srv",
+          "mode": "0755",
+          "uid": 0,
+          "gid": 0
+        },
+        {
+          "path": "/usr",
+          "mode": "0755",
+          "uid": 0,
+          "gid": 0
+        },
+        {
+          "path": "/srv/links",
+          "mode": "0775",
+          "uid": 0,
+          "gid": 50
+        },
+        {
+          "path": "/usr/bin",
+          "mode": "0755",
+          "uid": 0,
+          "gid": 0
+        }
+      ],
+      "file": {
+        "mode": "0755",
+        "uid": 0,
+        "gid": 0
+      }
+    },
+    {
+      "id": "linux-link-folder-third-owner",
+      "rule": "the folder of the link belongs to a third user",
+      "expect": "refused",
+      "os": "linux",
+      "effectiveUid": 1000,
+      "configuredPath": "/srv/links/docker",
+      "projectRoot": "/home/u/project",
+      "links": [
+        {
+          "path": "/srv/links/docker",
+          "uid": 1000,
+          "target": "/usr/bin/docker"
+        }
+      ],
+      "directories": [
+        {
+          "path": "/",
+          "mode": "0755",
+          "uid": 0,
+          "gid": 0
+        },
+        {
+          "path": "/srv",
+          "mode": "0755",
+          "uid": 0,
+          "gid": 0
+        },
+        {
+          "path": "/usr",
+          "mode": "0755",
+          "uid": 0,
+          "gid": 0
+        },
+        {
+          "path": "/srv/links",
+          "mode": "0755",
+          "uid": 1001,
+          "gid": 1001
+        },
+        {
+          "path": "/usr/bin",
+          "mode": "0755",
+          "uid": 0,
+          "gid": 0
+        }
+      ],
+      "file": {
+        "mode": "0755",
+        "uid": 0,
+        "gid": 0
+      }
+    },
+    {
+      "id": "linux-link-folder-admin-group",
+      "rule": "exception (b) is for macOS only, for the folder of a link too",
+      "expect": "refused",
+      "os": "linux",
+      "effectiveUid": 1000,
+      "configuredPath": "/srv/links/docker",
+      "projectRoot": "/home/u/project",
+      "links": [
+        {
+          "path": "/srv/links/docker",
+          "uid": 1000,
+          "target": "/usr/bin/docker"
+        }
+      ],
+      "directories": [
+        {
+          "path": "/",
+          "mode": "0755",
+          "uid": 0,
+          "gid": 0
+        },
+        {
+          "path": "/srv",
+          "mode": "0755",
+          "uid": 0,
+          "gid": 0
+        },
+        {
+          "path": "/usr",
+          "mode": "0755",
+          "uid": 0,
+          "gid": 0
+        },
+        {
+          "path": "/srv/links",
+          "mode": "0775",
+          "uid": 0,
+          "gid": 80
+        },
+        {
+          "path": "/usr/bin",
+          "mode": "0755",
+          "uid": 0,
+          "gid": 0
+        }
+      ],
+      "file": {
+        "mode": "0755",
+        "uid": 0,
+        "gid": 0
+      }
+    },
+    {
+      "id": "linux-link-of-third-user-in-sticky",
+      "rule": "the link itself belongs to a third user",
+      "expect": "refused",
+      "os": "linux",
+      "effectiveUid": 1000,
+      "configuredPath": "/tmp/docker",
+      "projectRoot": "/home/u/project",
+      "links": [
+        {
+          "path": "/tmp/docker",
+          "uid": 1001,
+          "target": "/usr/bin/docker"
+        }
+      ],
+      "directories": [
+        {
+          "path": "/",
+          "mode": "0755",
+          "uid": 0,
+          "gid": 0
+        },
+        {
+          "path": "/tmp",
+          "mode": "1777",
+          "uid": 0,
+          "gid": 0
+        },
+        {
+          "path": "/usr",
+          "mode": "0755",
+          "uid": 0,
+          "gid": 0
+        },
+        {
+          "path": "/usr/bin",
+          "mode": "0755",
+          "uid": 0,
+          "gid": 0
+        }
+      ],
+      "file": {
+        "mode": "0755",
+        "uid": 0,
+        "gid": 0
+      }
+    },
+    {
+      "id": "linux-link-inside-project",
+      "rule": "a repository could replace the link",
+      "expect": "refused",
+      "os": "linux",
+      "effectiveUid": 1000,
+      "configuredPath": "/home/u/project/docker",
+      "projectRoot": "/home/u/project",
+      "links": [
+        {
+          "path": "/home/u/project/docker",
+          "uid": 1000,
+          "target": "/usr/bin/docker"
+        }
+      ],
+      "directories": [
+        {
+          "path": "/",
+          "mode": "0755",
+          "uid": 0,
+          "gid": 0
+        },
+        {
+          "path": "/home",
+          "mode": "0755",
+          "uid": 0,
+          "gid": 0
+        },
+        {
+          "path": "/usr",
+          "mode": "0755",
+          "uid": 0,
+          "gid": 0
+        },
+        {
+          "path": "/home/u",
+          "mode": "0750",
+          "uid": 1000,
+          "gid": 1000
+        },
+        {
+          "path": "/usr/bin",
+          "mode": "0755",
+          "uid": 0,
+          "gid": 0
+        },
+        {
+          "path": "/home/u/project",
+          "mode": "0755",
+          "uid": 1000,
+          "gid": 1000
+        }
+      ],
+      "file": {
+        "mode": "0755",
+        "uid": 0,
+        "gid": 0
+      }
+    },
+    {
+      "id": "linux-folder-third-owner",
+      "rule": "the owner rule holds without write bits",
+      "expect": "refused",
+      "os": "linux",
+      "effectiveUid": 1000,
+      "configuredPath": "/srv/tool/docker",
+      "projectRoot": "/home/u/project",
+      "links": [],
+      "directories": [
+        {
+          "path": "/",
+          "mode": "0755",
+          "uid": 0,
+          "gid": 0
+        },
+        {
+          "path": "/srv",
+          "mode": "0755",
+          "uid": 0,
+          "gid": 0
+        },
+        {
+          "path": "/srv/tool",
+          "mode": "0755",
+          "uid": 1001,
+          "gid": 1001
+        }
+      ],
+      "file": {
+        "mode": "0755",
+        "uid": 0,
+        "gid": 0
+      }
+    }
+  ],
+  "mounts": [
+    {
+      "id": "mount-link-folder",
+      "links": [
+        "/usr/local/bin/docker"
+      ],
+      "source": "/usr/local/bin",
+      "expect": "refused"
+    },
+    {
+      "id": "mount-link-itself",
+      "links": [
+        "/usr/local/bin/docker"
+      ],
+      "source": "/usr/local/bin/docker",
+      "expect": "refused"
+    },
+    {
+      "id": "mount-link-parent",
+      "links": [
+        "/usr/local/bin/docker"
+      ],
+      "source": "/usr/local",
+      "expect": "refused"
+    },
+    {
+      "id": "mount-link-neighbour",
+      "links": [
+        "/usr/local/bin/docker"
+      ],
+      "source": "/usr/local/bin/other",
+      "expect": "accepted"
+    },
+    {
+      "id": "mount-elsewhere",
+      "links": [
+        "/usr/local/bin/docker"
+      ],
+      "source": "/usr/local/share",
+      "expect": "accepted"
     }
   ]
 }
