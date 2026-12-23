@@ -668,6 +668,12 @@ def lc_refused(forms, side):
     form, mount = forms["forms"], forms["mount"]
     files = side.get("files", {})
     found += line_ends(files)
+    for name, content in files.items():  # writtenValues.dateLike
+        if name.endswith("compose.yaml") and isinstance(content, dict):
+            for service in content.get("services", {}).values():
+                build = service.get("build")
+                values = [service.get("image"), service.get("user"), build.get("target") if isinstance(build, dict) else None]
+                found += [name for value in values if isinstance(value, str) and _re.match(r"[0-9]{4}-[0-9]{1,2}-[0-9]{1,2}", value)]
 
     def fill(value):
         value = value.replace("${devcontainerId}", "x" * 52).replace("${localWorkspaceFolder}", "/ROOT").replace("${localWorkspaceFolderBasename}", "ROOT")
