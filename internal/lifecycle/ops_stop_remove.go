@@ -34,8 +34,13 @@ func (f *flow) resolve() (*target, *contract.Result) {
 	}
 	t := &target{primaryAbsent: true}
 	if f.def.Compose != nil {
+		// LC-355: only the recorded primary names the sidecars
+		recorded := recordedPrimary(f.records)
+		if recorded != "" && recorded != f.req.ResourceID {
+			return nil, f.fail(CodeIdentityChanged, contract.Refused, "The container named by the request is not the recorded primary of this environment; nothing was changed.")
+		}
 		for _, member := range LatestMembers(f.records) {
-			if member.ID == f.req.ResourceID || member.Role != "sidecar" {
+			if recorded == "" || member.Role != "sidecar" {
 				continue
 			}
 			c, err := f.rt.Recheck(f.ctx, f.envSpec, member.ID, false)
