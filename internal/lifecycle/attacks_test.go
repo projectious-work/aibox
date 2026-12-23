@@ -34,6 +34,7 @@ type attackSide struct {
 	Output   *string                    `json:"readConfigurationOutput"`
 	Inspect  map[string]any             `json:"containerInspect"`
 	Read     map[string]any             `json:"configuration"`
+	Workfold map[string]any             `json:"workspace"`
 	ToolArgs struct {
 		FrozenLockfile *bool `json:"frozenLockfile"`
 	} `json:"toolArguments"`
@@ -368,9 +369,22 @@ func (w *attackWorld) hook(a []string) (string, string, int, bool) {
 		if exit, _, ok := w.fault("read-configuration"); ok {
 			return "", "failed", exit, true
 		}
-		if w.side.Read != nil {
-			data, _ := json.Marshal(map[string]any{"configuration": w.side.Read, "mergedConfiguration": map[string]any{},
-				"featuresConfiguration": map[string]any{"featureSets": []any{}}, "workspace": map[string]any{"workspaceFolder": "/workspaces/project"}})
+		if w.side.Read != nil || w.side.Workfold != nil {
+			answer := map[string]any{"mergedConfiguration": w.side.Merged,
+				"featuresConfiguration": map[string]any{"featureSets": w.side.Features}}
+			if w.side.Merged == nil {
+				answer["mergedConfiguration"] = map[string]any{}
+			}
+			if w.side.Features == nil {
+				answer["featuresConfiguration"] = map[string]any{"featureSets": []any{}}
+			}
+			if w.side.Read != nil {
+				answer["configuration"] = w.side.Read
+			}
+			if w.side.Workfold != nil {
+				answer["workspace"] = w.side.Workfold
+			}
+			data, _ := json.Marshal(answer)
 			return w.expand(string(data)), "", 0, true
 		}
 		if w.side.Output != nil {

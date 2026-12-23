@@ -30,7 +30,13 @@ func (f *flow) doRebuild() *contract.Result {
 	if res := f.revalidate(); res != nil {
 		return res
 	}
+	if res := f.compareRead(); res != nil {
+		return res
+	}
 	if res := f.readConfiguration(); res != nil {
+		return res
+	}
+	if res := f.checkImageUser(); res != nil {
 		return res
 	}
 	before, err := f.rt.ImageIDs(f.ctx)

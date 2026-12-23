@@ -85,6 +85,12 @@ type Compose struct {
 	DeviceServices []string
 
 	absFiles []string
+	// unwritable is the first value of the files that has not the form of
+	// writtenValues (LC-389).
+	unwritable *refusal
+	// primary and values serve LC-390.
+	primary primaryService
+	values  composeValues
 }
 
 // composeDoc is one parsed Compose file.
@@ -99,6 +105,9 @@ type composeDoc struct {
 	secrets  *cnode
 	configs  *cnode
 	networks *cnode
+	// version is the first line that matches ^\s*version:, which the CLI
+	// copies to the head of the files that it generates.
+	version string
 }
 
 type serviceFiles struct {
@@ -128,6 +137,15 @@ type composeLoader struct {
 	deviceServices map[string]bool
 	binds          []composeBind
 	named          []namedVolume
+	unwritable     *refusal
+	image          primaryService
+}
+
+// written records the first value of the files that has not its form.
+func (l *composeLoader) written(member string, ok bool) {
+	if !ok && l.unwritable == nil {
+		l.unwritable = unwritable(member)
+	}
 }
 
 // namedVolume is a named volume that a service mounts.
@@ -207,6 +225,13 @@ func (l *composeLoader) loadDoc(abs string, extendsFile bool) (*composeDoc, *ref
 		return nil, unsupported(rel, "", "", reason)
 	}
 	doc := &composeDoc{abs: abs, rel: filepath.ToSlash(rel), dir: filepath.Dir(abs), root: tree, services: map[string]*cnode{}}
+	// a line ends at LF, CR, U+2028 or U+2029
+	for _, line := range strings.FieldsFunc(string(data), func(r rune) bool { return r == '\n' || r == '\r' || r == 0x2028 || r == 0x2029 }) {
+		if versionLine.MatchString(line) {
+			doc.version = line
+			break
+		}
+	}
 	for i, key := range tree.keys {
 		value := tree.vals[i]
 		switch {
@@ -320,6 +345,13 @@ func loadCompose(root, configDir string, files []string, service string, runServ
 		return nil, refusal
 	}
 	c.ProjectName = name
+	if version := docs[0].version; version != "" && !formVersionLine.MatchString(version) {
+		l.written("the version line of the first Compose file", false)
+	}
+	if refusal := l.readPrimary(c, docs[0].dir); refusal != nil {
+		return nil, refusal
+	}
+	c.unwritable = l.unwritable
 	for _, volume := range l.named {
 		real := volume.name
 		switch {
@@ -338,6 +370,38 @@ func loadCompose(root, configDir string, files []string, service string, runServ
 	}
 	c.InputFiles = input
 	return c, nil
+}
+
+// readPrimary keeps what LC-389 and LC-390 need of the primary service: its
+// declarations, the Dockerfile and the values of the variables.
+func (l *composeLoader) readPrimary(c *Compose, dir string) *refusal {
+	c.values = composeValues{env: l.sources.env}
+	// inputFiles has refused a .env outside the root
+	for _, folder := range []string{dir, l.root} {
+		env := filepath.Join(folder, ".env")
+		if info, err := os.Stat(env); err == nil && info.Mode().IsRegular() {
+			data, err := l.in.read(env, envFileBytesBound)
+			if err != nil {
+				return invalidFile(".env", "the file is not readable")
+			}
+			c.values.files = append(c.values.files, parseDotEnv(data))
+		}
+	}
+	p := l.image
+	if p.build && !p.inline {
+		file := resolveAgainst(p.context, p.dockerfile)
+		if _, inside := insideRoot(l.root, file); inside {
+			if _, err := project.ConfinedRegularFile(l.canonical, file); err == nil {
+				p.file, _ = l.readBounded(file)
+			}
+		}
+	}
+	if p.target != nil {
+		target, ok := c.values.evaluate(*p.target)
+		l.written("build.target", ok && (target == "" || formTarget.MatchString(target)))
+	}
+	c.primary = p
+	return nil
 }
 
 // inputFiles is compose.inputSet.order (LC-332), without duplicates.

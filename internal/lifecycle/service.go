@@ -109,6 +109,8 @@ type Summary struct {
 	HostHook     []string
 	HookSentence string
 	HookFiles    []string
+	// Sensitive are the sensitive entries of the classification.
+	Sensitive []string
 }
 
 // SummaryMember is one member of a Compose environment in the summary.

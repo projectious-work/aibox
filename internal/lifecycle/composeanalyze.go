@@ -94,7 +94,24 @@ func (l *composeLoader) analyze(doc *composeDoc, name string, svc *cnode, as str
 			return refusal
 		}
 	}
+	// after the loop, so that what is extended is declared first
+	if as == l.primary {
+		l.image.declare(svc, doc.dir, l.sources.home)
+	}
 	return nil
+}
+
+// writtenBuild checks build.args of the primary service,
+// which the CLI writes into the Compose file of its build.
+func (l *composeLoader) writtenBuild(build *cnode) {
+	if args := build.get("args"); args != nil {
+		for i, name := range args.keys {
+			l.written("build.args", formText.MatchString(name) && formText.MatchString(args.vals[i].text))
+		}
+		for _, entry := range args.items {
+			l.written("build.args", formText.MatchString(entry.text))
+		}
+	}
 }
 
 func truthy(n *cnode) (value, ok bool) {
@@ -397,6 +414,26 @@ func composeResolvesDevice(definitions []*cnode) bool {
 	return driver == "local" && options == "bind"
 }
 
+// namesNoHostPath is the exception of relativeBind: the export of an nfs
+// server, or tmpfs, mounted without bind.
+func namesNoHostPath(definitions []*cnode, device string) bool {
+	kind, options := "", ""
+	for _, definition := range definitions {
+		if node := definition.get("driver_opts").get("type"); node != nil {
+			kind = unescape(node.text)
+		}
+		if node := definition.get("driver_opts").get("o"); node != nil {
+			options = unescape(node.text)
+		}
+	}
+	for _, option := range strings.Split(options, ",") {
+		if option == "bind" || option == "rbind" {
+			return false
+		}
+	}
+	return (kind == "nfs" || kind == "nfs4") && strings.HasPrefix(device, ":/") || kind == "tmpfs" && device == "tmpfs"
+}
+
 // composeSplitsAt is compose.shortVolume (LC-380): false where Compose reads
 // the value otherwise than as at most three fields between colons. A single
 // letter before a colon is a Windows drive for it.
@@ -457,7 +494,7 @@ func (l *composeLoader) mount(doc *composeDoc, service, kind, source, target str
 			if options := definition.get("driver_opts"); options != nil {
 				if device := options.get("device"); device != nil {
 					if path := unescape(device.text); path != "" {
-						if !filepath.IsAbs(path) {
+						if !filepath.IsAbs(path) && !namesNoHostPath(defs, path) {
 							if !resolved {
 								return unsupported(doc.rel, service, "volumes", "a volume binds a relative device, which Compose resolves only for driver local with o bind")
 							}
@@ -636,6 +673,9 @@ func (l *composeLoader) build(doc *composeDoc, service string, value *cnode) *re
 		if composeVariableBuildKeys[key] && unescapedDollar(value.vals[i]) {
 			return unsupported(doc.rel, service, "build."+key, "the value holds a variable")
 		}
+	}
+	if service == l.primary {
+		l.writtenBuild(value)
 	}
 	context, dockerfile, inline := ".", "Dockerfile", false
 	for i, key := range value.keys {

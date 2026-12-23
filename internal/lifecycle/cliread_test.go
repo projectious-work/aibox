@@ -3,6 +3,7 @@ package lifecycle
 import (
 	"encoding/json"
 	"os"
+	"runtime"
 	"strings"
 	"testing"
 
@@ -16,9 +17,6 @@ import (
 func withConfiguration(argv []string, stdout string) string {
 	var answer map[string]any
 	if json.Unmarshal([]byte(stdout), &answer) != nil || answer == nil {
-		return stdout
-	}
-	if _, ok := answer["configuration"]; ok {
 		return stdout
 	}
 	flags := map[string]string{}
@@ -39,9 +37,33 @@ func withConfiguration(argv []string, stdout string) string {
 	if jsonc.Unmarshal(data, &configuration) != nil {
 		return stdout
 	}
-	folder, _ := asMap(answer["workspace"])["workspaceFolder"].(string)
-	sub := substitution{env: map[string]string{"HOME": "/h"}, root: flags["--workspace-folder"], container: folder}
-	answer["configuration"] = sub.value(configuration)
+	// workspace as the pinned CLI derives it
+	root := flags["--workspace-folder"]
+	sub := substitution{env: map[string]string{"HOME": "/h"}, root: root}
+	_, compose := configuration["dockerComposeFile"]
+	folder := "/workspaces/" + filepathBase(root)
+	if compose {
+		folder = "/"
+	}
+	if written, ok := configuration["workspaceFolder"].(string); ok {
+		folder = sub.apply(written)
+	}
+	sub.container = folder
+	workspace := map[string]any{"workspaceFolder": folder}
+	if mount, ok := configuration["workspaceMount"]; ok {
+		workspace["workspaceMount"] = sub.value(mount)
+	} else if !compose {
+		workspace["workspaceMount"] = defaultWorkspaceMount(root, runtime.GOOS)
+	}
+	if stated, _ := answer["workspace"].(map[string]any); stated["workspaceMount"] == nil {
+		answer["workspace"] = workspace
+	}
+	if _, stated := answer["configuration"]; !stated {
+		if converted, ok := convertOldMembers(configuration); ok {
+			configuration = converted
+		}
+		answer["configuration"] = sub.value(configuration)
+	}
 	out, _ := json.Marshal(answer)
 	return string(out)
 }
@@ -49,10 +71,12 @@ func withConfiguration(argv []string, stdout string) string {
 // LC-361 and LC-382: every delegated up compares what the CLI reads, also the
 // start of an existing container.
 func TestTheStartOfAnExistingContainerIsCompared(t *testing.T) {
-	for name, answer := range map[string]string{
-		"differs":          `{"configuration":{"image":"x","runArgs":["--privileged"]},"workspace":{"workspaceFolder":"/w"}}`,
-		"no configuration": `{"configuration":null,"workspace":{"workspaceFolder":"/w"}}`,
-		"same":             `{"configuration":{"image":"x","runArgs":[]},"workspace":{"workspaceFolder":"/w"}}`,
+	for name, configuration := range map[string]string{
+		"differs":          `{"image":"x","runArgs":["--privileged"]}`,
+		"extra member":     `{"image":"x","postCreateCommand":"true"}`,
+		"empty list":       `{"image":"x","runArgs":[]}`,
+		"no configuration": `null`,
+		"same":             `{"image":"x","configFilePath":{"path":"/x"}}`,
 	} {
 		f := newSvc(t, "minimal")
 		f.define(ConfigRelPath, `{"image":"x"}`)
@@ -60,7 +84,9 @@ func TestTheStartOfAnExistingContainerIsCompared(t *testing.T) {
 		inner := f.box.hook
 		f.box.hook = func(a []string) (string, string, int, bool) {
 			if len(a) > 1 && a[1] == "read-configuration" {
-				return answer, "", 0, true
+				mount, _ := json.Marshal(defaultWorkspaceMount(f.root, runtime.GOOS))
+				return `{"configuration":` + configuration + `,"workspace":{"workspaceFolder":"/workspaces/` +
+					filepathBase(f.root) + `","workspaceMount":` + string(mount) + `}}`, "", 0, true
 			}
 			return inner(a)
 		}
@@ -71,12 +97,12 @@ func TestTheStartOfAnExistingContainerIsCompared(t *testing.T) {
 			}
 		}
 		switch name {
-		case "differs":
-			wantOutcome(t, res, contract.Refused, CodeSensitiveRefused)
 		case "no configuration":
 			wantOutcome(t, res, contract.Failed, CodeChildFailed)
-		default:
+		case "same":
 			wantOutcome(t, res, contract.Succeeded, "")
+		default:
+			wantOutcome(t, res, contract.Refused, CodeSensitiveRefused)
 		}
 		if f.called("devcontainer up") != (name == "same") || !f.called("devcontainer read-configuration") {
 			t.Error(name, f.calls())
@@ -84,37 +110,52 @@ func TestTheStartOfAnExistingContainerIsCompared(t *testing.T) {
 	}
 }
 
-// The members of metadata.configurationComparison: what the CLI returns is
-// taken as returned, only the document is substituted.
-func TestComparedMembers(t *testing.T) {
-	const image = `"image":"x","containerEnv":{"${localEnv:HOME}":"${localEnv:HOME} ${localEnv:P}"},"remoteUser":"u","overrideCommand":false,"context":".","dockerFile":"D","build":{"target":"t"}`
-	for name, read := range map[string]map[string]any{
-		"":                {},
-		"image":           {"image": "y"},
-		"containerEnv":    {"containerEnv": map[string]any{"${localEnv:HOME}": "/h /h"}},
-		"remoteUser":      {"remoteUser": "root"},
-		"overrideCommand": {"overrideCommand": true},
-		"context":         {"context": ".."},
-		"dockerFile":      {"dockerFile": "E"},
-		"build":           {"build": map[string]any{"target": "u"}},
-		"workspaceFolder": {"workspaceFolder": "/w"},
-	} {
-		f := &flow{def: &Definition{native: map[string]any{}, sub: substitution{env: map[string]string{"HOME": "/h", "P": "${localEnv:HOME}"}, root: "/r"}}}
-		if err := jsonc.Unmarshal([]byte("{"+image+"}"), &f.def.native); err != nil {
+// The whole configuration and the workspace are compared (LC-382): what the
+// CLI returns is taken as returned, only the document is converted and
+// substituted.
+func TestTheWholeConfigurationIsCompared(t *testing.T) {
+	const document = `{"image":"x","containerEnv":{"${localEnv:HOME}":"${localEnv:HOME} ${localEnv:P}"},"a":{"b":[1,"${containerWorkspaceFolderBasename}",{"c":null}]},"devPort":1,"settings":{"s":1},"extensions":["e"]}`
+	read := func() map[string]any {
+		var out map[string]any
+		if err := json.Unmarshal([]byte(`{"image":"x","containerEnv":{"${localEnv:HOME}":"/h ${localEnv:HOME}"},"a":{"b":[1,"r",{"c":null}]},
+			"customizations":{"vscode":{"devPort":1,"settings":{"s":1},"extensions":["e"]}},"configFilePath":{}}`), &out); err != nil {
 			t.Fatal(err)
 		}
-		configuration := map[string]any{"image": "x", "containerEnv": map[string]any{"${localEnv:HOME}": "/h ${localEnv:HOME}"},
-			"remoteUser": "u", "overrideCommand": false, "context": ".", "dockerFile": "D", "build": map[string]any{"target": "t"},
-			"runArgs": []any{}, "features": map[string]any{}, "privileged": true}
-		for key, value := range read {
-			configuration[key] = value
+		return out
+	}
+	folder, mount := "/workspaces/r", "type=bind,source=/p/r,target=/workspaces/r"
+	for name, c := range map[string]struct {
+		change func(map[string]any, *cliAnswer)
+		want   string
+	}{
+		"":                  {func(map[string]any, *cliAnswer) {}, ""},
+		"a member more":     {func(m map[string]any, _ *cliAnswer) { m["runArgs"] = []any{} }, "configuration.runArgs"},
+		"a member less":     {func(m map[string]any, _ *cliAnswer) { delete(m, "image") }, "configuration.image"},
+		"a value deep down": {func(m map[string]any, _ *cliAnswer) { asList(asMap(m["a"])["b"])[2].(map[string]any)["c"] = false }, "configuration.a"},
+		"a key deep down":   {func(m map[string]any, _ *cliAnswer) { asList(asMap(m["a"])["b"])[2].(map[string]any)["d"] = nil }, "configuration.a"},
+		"the folder":        {func(_ map[string]any, a *cliAnswer) { other := "/w"; a.Workspace.Folder = &other }, "workspace.workspaceFolder"},
+		"the mount":         {func(_ map[string]any, a *cliAnswer) { a.Workspace.Mount = "type=bind,source=/,target=/w" }, "workspace.workspaceMount"},
+		"no mount":          {func(_ map[string]any, a *cliAnswer) { a.Workspace.Mount = nil }, "workspace.workspaceMount"},
+	} {
+		f := &flow{def: &Definition{Root: "/p/r", native: map[string]any{}, sub: substitution{env: map[string]string{"HOME": "/h", "P": "${localEnv:HOME}"}, root: "/p/r"}}}
+		if err := jsonc.Unmarshal([]byte(document), &f.def.native); err != nil {
+			t.Fatal(err)
 		}
-		if got := f.readOtherwise(configuration, nil, "/w"); got != name {
-			t.Errorf("want %q, got %q", name, got)
+		answer := cliAnswer{Configuration: read()}
+		at := folder
+		answer.Workspace.Folder, answer.Workspace.Mount = &at, mount
+		c.change(answer.Configuration, &answer)
+		if got := f.readOtherwise(answer, "linux"); got != c.want {
+			t.Errorf("%s: want %q, got %q", name, c.want, got)
 		}
 	}
-	f := &flow{def: &Definition{native: map[string]any{"workspaceFolder": "/a${containerWorkspaceFolder}"}}}
-	if got := f.readOtherwise(map[string]any{"workspaceFolder": "/a/w"}, nil, "/w"); got != "workspaceFolder" {
-		t.Error(got)
+	for want, c := range map[string]struct{ root, host string }{
+		"type=bind,source=/p/r,target=/workspaces/r,consistency=consistent": {"/p/r", "darwin"},
+		`type=bind,"source=/p,q/r",target=/workspaces/r`:                    {"/p,q/r", "linux"},
+		`type=bind,"source=/p/r,s","target=/workspaces/r,s"`:                {"/p/r,s", "linux"},
+	} {
+		if got := defaultWorkspaceMount(c.root, c.host); got != want {
+			t.Error(got, want)
+		}
 	}
 }

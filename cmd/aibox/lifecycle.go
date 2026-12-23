@@ -250,7 +250,7 @@ func summaryText(summary lifecycle.Summary) string {
 			fmt.Fprintf(&b, "  %-16s %s\n", name+":", value)
 		}
 	}
-	fmt.Fprintf(&b, "%s needs your confirmation.\n", summary.Operation)
+	fmt.Fprintf(&b, "%s, to be confirmed:\n", summary.Operation)
 	row("project", summary.Root)
 	row("configuration", summary.Config)
 	row("runtime context", summary.RuntimeContext)
@@ -260,6 +260,9 @@ func summaryText(summary lifecycle.Summary) string {
 	row("image", summary.ImageID)
 	for _, member := range summary.Members {
 		row("member", member.Service+" "+member.ID+" "+member.State)
+	}
+	for _, entry := range summary.Sensitive {
+		row("sensitive", entry)
 	}
 	row("input digest", summary.InputDigest)
 	row("home volume", summary.Volume)

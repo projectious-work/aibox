@@ -4,6 +4,7 @@ import (
 	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
+	"slices"
 	"sort"
 	"strings"
 
@@ -123,28 +124,18 @@ func (f *flow) reauthorize() *contract.Result {
 		return deny("This call would now run the host hook (initializeCommand) and the grant lacks allowHostHooks.")
 	}
 	idBound := f.op == contract.RebuildEnvironment
-	given := f.req.Yes && f.explicitDigest && (!idBound || f.explicitID)
-	typed := f.approval == pathConfirmation && !f.req.Yes
 	changed, files := f.inputChange()
 	if changed {
 		f.changed = files
 	}
-	switch {
-	case given:
-		// --yes with what it has to name is given also where the decision
-		// before the lock did not need it; what is approved is shown before the
-		// first call, again where it is no longer what was shown
-		_, summary, ok := f.confirmation()
-		if ok && f.needsConfirmation() && summaryDigest(summary) != f.shown &&
-			(f.shown != "" || f.changed != nil || f.hookApprovalRequired()) {
-			f.showSummary()
-		}
+	if !f.needsConfirmation() {
 		return nil
-	case typed:
-		if _, summary, ok := f.confirmation(); ok && summaryDigest(summary) == f.shown {
-			return nil
-		}
-	case !f.needsConfirmation():
+	}
+	// a typed confirmation, and --yes with what it has to name, count for the
+	// summary that was written and for no other
+	given := f.approval == pathConfirmation && !f.req.Yes ||
+		f.req.Yes && f.explicitDigest && (!idBound || f.explicitID)
+	if _, summary, ok := f.confirmation(); given && ok && f.summaryDigest(summary) == f.shown {
 		return nil
 	}
 	var what []string
@@ -165,17 +156,47 @@ func (f *flow) reauthorize() *contract.Result {
 		" (at a terminal it asks again; without one or with --no-input add " + again + ")")
 }
 
+// showSummary writes the summary and keeps the digest of its content.
 func (f *flow) showSummary() {
-	if _, summary, ok := f.confirmation(); ok && f.req.Show != nil {
-		f.shown = summaryDigest(summary)
-		f.req.Show(summary)
+	if _, summary, ok := f.confirmation(); ok {
+		f.shown = f.summaryDigest(summary)
+		if f.req.Show != nil {
+			f.req.Show(summary)
+		}
 	}
 }
 
-// summaryDigest identifies the content of a summary: a confirmation counts
-// for what was shown and for nothing else.
-func summaryDigest(summary Summary) string {
-	data, _ := json.Marshal(summary)
+// summaryDigest is approval.summary.digest, of what the summary shows and of
+// the environment that it was written for.
+func (f *flow) summaryDigest(summary Summary) string {
+	content := struct {
+		Operation, InputDigest string
+		Hooks, ChangedFiles    []string
+		Sensitive, Containers  [][3]string
+	}{Operation: summary.Operation, InputDigest: summary.InputDigest, Hooks: summary.HostHook,
+		ChangedFiles: sortedUnique(summary.ChangedFiles)}
+	for _, entry := range f.def.Classification {
+		if entry.Class == classSensitive {
+			content.Sensitive = append(content.Sensitive, [3]string{entry.Kind, entry.Target, entry.Input})
+		}
+	}
+	// only whether the primary runs counts, and no state of a sidecar; a
+	// container that the reconciliation unpaused was paused, which runs too
+	states := f.containerStates()
+	primary := f.disc.Primary()
+	for _, id := range sortedKeys(states) {
+		role, state := "sidecar", ""
+		if primary != nil && primary.ID == id {
+			role, state = "primary", "stopped"
+			switch states[id] {
+			case "running", "paused", "restarting":
+				state = "running"
+			}
+		}
+		content.Containers = append(content.Containers, [3]string{id, role, state})
+	}
+	slices.SortFunc(content.Sensitive, func(a, b [3]string) int { return slices.Compare(a[:], b[:]) })
+	data, _ := json.Marshal(content)
 	sum := sha256.Sum256(data)
 	return hex.EncodeToString(sum[:])
 }
@@ -189,6 +210,14 @@ func (f *flow) authorize() *contract.Result {
 	}
 	if changed, files := f.inputChange(); changed {
 		f.changed = files
+	}
+	// LC-384: with --yes the summary is written before the first call, also
+	// where nothing needs a confirmation yet
+	switch f.op {
+	case contract.BuildEnvironment, contract.StartEnvironment, contract.RebuildEnvironment:
+		if f.req.Yes {
+			f.showSummary()
+		}
 	}
 	if !f.needsConfirmation() {
 		f.approval, f.grantID = pathInvocation, "cli-"+f.req.RequestID
@@ -218,13 +247,13 @@ func (f *flow) authorize() *contract.Result {
 		if f.req.PurgeHome && f.req.HomeVolume == "" {
 			return denied()
 		}
-		// what is approved is shown before the first call
-		if f.changed != nil || f.hookApprovalRequired() || f.op == contract.RebuildEnvironment && len(f.def.HostHooks) > 0 {
+		// a remove that needs it; build, up and rebuild wrote theirs above
+		if f.op == contract.RemoveEnvironment && f.changed != nil {
 			f.showSummary()
 		}
 	case !f.req.NoInput && f.req.Confirm != nil:
 		want, summary, ok := f.confirmation()
-		f.shown = summaryDigest(summary)
+		f.shown = f.summaryDigest(summary)
 		if !ok || !f.req.Confirm.Confirm(summary, want) {
 			return denied()
 		}
@@ -269,7 +298,7 @@ func (s *Summary) escape() {
 		&s.ImageID, &s.Volume, &s.VolumeDriver, &s.Consequence} {
 		*value = escaped(*value)
 	}
-	for _, list := range []*[]string{&s.VolumeContainers, &s.RetainedData, &s.HostHook, &s.HookFiles} {
+	for _, list := range []*[]string{&s.VolumeContainers, &s.RetainedData, &s.HostHook, &s.HookFiles, &s.Sensitive} {
 		var out []string // the lists belong to the definition and the discovery
 		for _, value := range *list {
 			out = append(out, escaped(value))
@@ -287,7 +316,15 @@ func (f *flow) confirmation() (want string, summary Summary, ok bool) {
 	defer func() { summary.escape() }()
 	summary = Summary{Operation: string(f.op), Root: f.root, Config: f.config, RuntimeContext: f.rctx.Name, InputDigest: f.digest,
 		ChangedFiles: f.changed}
-	if len(f.def.HostHooks) > 0 && (f.hookApprovalRequired() || f.op == contract.RebuildEnvironment) {
+	for _, entry := range f.def.Classification {
+		if entry.Class == classSensitive {
+			summary.Sensitive = append(summary.Sensitive, entry.String())
+		}
+	}
+	// with --yes the command is written for every up of a definition with a
+	// hook, also where nothing needs it before the lock (LC-384)
+	if len(f.def.HostHooks) > 0 && (f.hookApprovalRequired() || f.op == contract.RebuildEnvironment ||
+		f.req.Yes && f.op == contract.StartEnvironment) {
 		redactor := f.s.cfg.Redactor
 		for _, line := range f.def.HookLines {
 			if redactor != nil {

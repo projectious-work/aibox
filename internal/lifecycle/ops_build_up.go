@@ -26,6 +26,9 @@ func (f *flow) doBuild() *contract.Result {
 	if err := f.freeze(true); err != nil {
 		return f.stepError(err)
 	}
+	if res := f.checkImageUser(); res != nil { // may pull, so before image ls
+		return res
+	}
 	if res := f.revalidate(); res != nil {
 		return res
 	}
@@ -378,11 +381,16 @@ func (f *flow) doUp() *contract.Result {
 	if res := f.revalidate(); res != nil {
 		return res
 	}
-	read := f.readConfiguration // LC-382: before every delegated up
-	if primary != nil {
-		read = f.compareExisting
+	// LC-382: before every delegated up, and first
+	if res := f.compareRead(); res != nil {
+		return res
 	}
-	if res := read(); res != nil {
+	if primary == nil {
+		if res := f.readConfiguration(); res != nil {
+			return res
+		}
+	}
+	if res := f.checkImageUser(); res != nil {
 		return res
 	}
 	if res := f.revalidate(); res != nil {

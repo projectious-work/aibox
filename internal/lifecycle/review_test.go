@@ -64,9 +64,9 @@ func (f *svcFixture) reads(configuration map[string]any) {
 // Finding 1, the second line: what the CLI reads has to be what was classified.
 func TestConfigurationThatTheCLIReadsOtherwiseIsRefused(t *testing.T) {
 	const image = "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000"
-	declared := `{"image":"` + image + `","mounts":["type=volume,source=c,target=/c"],"initializeCommand":"echo ${localWorkspaceFolderBasename}"}`
+	declared := `{"image":"` + image + `","mounts":["type=volume,source=cache,target=/c"],"initializeCommand":"echo ${localWorkspaceFolderBasename}"}`
 	same := func() map[string]any {
-		return map[string]any{"image": image, "mounts": []any{"type=volume,source=c,target=/c"}, "initializeCommand": "echo project"}
+		return map[string]any{"image": image, "mounts": []any{"type=volume,source=cache,target=/c"}, "initializeCommand": "echo project"}
 	}
 	for name, change := range map[string]any{
 		"initializeCommand": "touch HOOK-RAN", "runArgs": []any{"--privileged"}, "mounts": nil,
@@ -141,8 +141,9 @@ func TestApprovalIsDecidedAgainUnderTheLock(t *testing.T) {
 	}
 }
 
-// --yes with the digest confirms also what only the lock shows (LC-383), and
-// a grant with allowHostHooks allows the hook.
+// --yes counts for the summary that was written: where the primary stops
+// before the lock the run is refused and the next one succeeds (LC-383). A
+// grant with allowHostHooks allows the hook.
 func TestWhatWasGivenHoldsUnderTheLock(t *testing.T) {
 	const hook = `{"image":"x","initializeCommand":"touch HOOK-RAN"}`
 	for _, initiator := range []string{InitiatorCLI, InitiatorMCP} {
@@ -156,17 +157,35 @@ func TestWhatWasGivenHoldsUnderTheLock(t *testing.T) {
 		grant.AllowHostHooks = &allow
 		f.policy.Grants = []Grant{grant}
 		f.box.reset()
-		shown := 0
-		f.run(contract.StartEnvironment, func(r *Request) {
+		var shown []Summary
+		given := func(r *Request) {
 			r.Initiator, r.ExpectedInputDigest, r.Yes = initiator, digest, initiator == InitiatorCLI
-			r.Show = func(Summary) { shown++ }
-		})
+			r.Show = func(s Summary) { shown = append(shown, s) }
+		}
+		res := f.run(contract.StartEnvironment, given)
+		if initiator == InitiatorCLI {
+			wantOutcome(t, res, contract.Refused, CodeNotAuthorized)
+			if f.called("devcontainer up") || len(shown) != 1 || !strings.Contains(mustJSON(shown), "HOOK-RAN") {
+				t.Fatal(f.calls(), mustJSON(shown))
+			}
+			f.run(contract.StartEnvironment, given)
+		}
 		if !f.called("devcontainer up") {
 			t.Errorf("%s: up did not run", initiator)
 		}
-		if initiator == InitiatorCLI && shown != 1 {
-			t.Error("the summary was shown", shown, "times")
-		}
+	}
+}
+
+// The state of a sidecar is no part of what was confirmed, and of the primary
+// only whether it runs.
+func TestSummaryDigest(t *testing.T) {
+	digest := func(primary, sidecar string) string {
+		p := &Container{ID: cid("c1"), State: primary, Labels: map[string]string{}}
+		f := &flow{def: &Definition{}, disc: &Discovery{Candidates: []*Container{p}, Members: []*Container{{ID: cid("c2"), State: sidecar}}}}
+		return f.summaryDigest(Summary{})
+	}
+	if f := digest("running", "running"); f != digest("paused", "exited") || f == digest("exited", "running") {
+		t.Fatal("the digest does not follow approval.summary.digest")
 	}
 }
 
@@ -538,5 +557,25 @@ func TestThePinnedCopyPinsEveryFeaturesMember(t *testing.T) {
 		map[string]lockEntry{key: {Resolved: pinned}})
 	if err != nil || strings.Count(string(copied), pinned) != 2 {
 		t.Fatal(err, string(copied))
+	}
+}
+
+// LC-385: the short names that the CLI maps, and the other names that it reads
+// in another way.
+func TestShortFeatureNames(t *testing.T) {
+	for key, want := range map[string]string{
+		"git": "", "golang": "", "ghcr.io/o/f:1": "", "localhost:5000/f": "", "registry.example/o/r/f": "",
+		"gradle": "ghcr.io/devcontainers/features/java", "maven": "ghcr.io/devcontainers/features/java",
+		"jupyterlab": "ghcr.io/devcontainers/features/python", "owner/repo/f": "ghcr.io/owner/repo/f", "git:1": "<registry>/<namespace>/git:1",
+	} {
+		if got := otherName(key); got != want {
+			t.Error(key, got)
+		}
+	}
+	for key, want := range map[string]string{"golang": "ghcr.io/devcontainers/features/go", "common": "ghcr.io/devcontainers/features/common-utils",
+		"git": "ghcr.io/devcontainers/features/git", "Ghcr.io/O/F:1": "ghcr.io/o/f"} {
+		if got := registryRepository(key); got != want {
+			t.Error(key, got)
+		}
 	}
 }

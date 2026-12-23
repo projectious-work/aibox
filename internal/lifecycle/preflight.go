@@ -9,6 +9,7 @@ import (
 	"path"
 	"path/filepath"
 	"reflect"
+	"runtime"
 	"slices"
 	"strings"
 
@@ -118,9 +119,46 @@ func registryFeature(key string) bool {
 	return !strings.HasPrefix(key, ".") && !strings.HasPrefix(lower, "http://") && !strings.HasPrefix(lower, "https://")
 }
 
+// legacyNames are lockfile.legacyNames: the short names that the pinned CLI
+// maps to a registry name and keeps as userFeatureId.
+var legacyNames = func() map[string]string {
+	const features = "ghcr.io/devcontainers/features/"
+	out := map[string]string{"golang": features + "go", "common": features + "common-utils"}
+	for _, name := range []string{"aws-cli", "azure-cli", "desktop-lite", "docker-in-docker", "docker-from-docker", "dotnet",
+		"git", "git-lfs", "github-cli", "java", "kubectl-helm-minikube", "node", "powershell", "python", "ruby", "rust", "sshd", "terraform"} {
+		out[name] = features + name
+	}
+	return out
+}()
+
+// otherName is the full form to write for a key that the CLI reads in another
+// way than as a registry name: another short name, or owner/repository/feature.
+func otherName(key string) string {
+	if _, legacy := legacyNames[key]; legacy {
+		return ""
+	}
+	first, rest, nested := strings.Cut(key, "/")
+	switch {
+	case !nested:
+		switch first {
+		case "gradle", "maven":
+			return "ghcr.io/devcontainers/features/java"
+		case "jupyterlab":
+			return "ghcr.io/devcontainers/features/python"
+		}
+		return "<registry>/<namespace>/" + visible(key)
+	case !strings.ContainsAny(first, ".:") && first != "localhost" && rest != "":
+		return "ghcr.io/" + visible(key)
+	}
+	return ""
+}
+
 // registryRepository is R of metadata.lockfileRule: the key in lower case
-// without digest and tag.
+// without digest and tag, a legacy name the one that it maps to.
 func registryRepository(key string) string {
+	if mapped, legacy := legacyNames[key]; legacy {
+		return mapped
+	}
 	repository, _, _ := strings.Cut(strings.ToLower(key), "@")
 	last := strings.LastIndexByte(repository, '/') + 1
 	name, _, _ := strings.Cut(repository[last:], ":")
@@ -132,6 +170,12 @@ func registryRepository(key string) string {
 func (f *flow) checkResolved() *contract.Result {
 	lock := f.lockfile()
 	for _, key := range sortedKeys(asMap(f.def.native["features"])) {
+		if registryFeature(key) {
+			if full := otherName(key); full != "" {
+				return f.fail(CodeUnsupportedDefinition, contract.Refused, "The Feature "+visible(key)+
+					" is a name that the Dev Container CLI reads in another way; write "+full+".")
+			}
+		}
 		entry, ok := lock[key]
 		if !ok {
 			continue
@@ -284,7 +328,6 @@ func (f *flow) writePinned(content []byte) (path string, remove func(), err erro
 }
 
 type mergedOutput struct {
-	Configuration       map[string]any `json:"configuration"`
 	MergedConfiguration map[string]any `json:"mergedConfiguration"`
 	Features            struct {
 		Sets []struct {
@@ -337,11 +380,8 @@ func (f *flow) readConfiguration() *contract.Result {
 	}
 	var parsed mergedOutput
 	if runErr != nil || out.Truncated || json.Unmarshal([]byte(strings.TrimSpace(out.Stdout)), &parsed) != nil ||
-		parsed.Configuration == nil || parsed.MergedConfiguration == nil || parsed.Workspace.Folder == nil {
+		parsed.MergedConfiguration == nil || parsed.Workspace.Folder == nil {
 		return f.failedOrPartial(CodeChildFailed, "devcontainer read-configuration did not report the merged configuration.")
-	}
-	if member := f.readOtherwise(parsed.Configuration, renamed, *parsed.Workspace.Folder); member != "" {
-		return f.refusedComparison(member)
 	}
 	if err := f.checkMerged(parsed.MergedConfiguration, *parsed.Workspace.Folder); err != nil {
 		return f.stepError(err)
@@ -383,60 +423,153 @@ func (f *flow) readConfiguration() *contract.Result {
 	return nil
 }
 
-// comparedMembers are metadata.configurationComparison.members.
-var comparedMembers = []string{"initializeCommand", "runArgs", "mounts", "workspaceMount", "workspaceFolder", "service",
-	"runServices", "dockerComposeFile", "image", "build", "dockerFile", "context", "containerEnv", "remoteUser",
-	"overrideCommand", "features"}
+// cliAnswer is the answer of read-configuration that LC-382 compares.
+type cliAnswer struct {
+	Configuration map[string]any `json:"configuration"`
+	Workspace     struct {
+		Folder *string `json:"workspaceFolder"`
+		Mount  any     `json:"workspaceMount"`
+	} `json:"workspace"`
+}
 
 // readOtherwise names the first member that the CLI read otherwise than aibox
-// (LC-382), or "". What the CLI reports is taken as returned; the member of
-// the document is substituted, its Feature keys those of the private copy
-// where one was passed (renamed maps them back).
-func (f *flow) readOtherwise(configuration map[string]any, renamed map[string]string, folder string) string {
-	sub := f.def.sub.withFolder(folder)
-	for _, member := range comparedMembers {
-		written := f.def.native[member]
-		// the pinned CLI substitutes this one again and again
-		if text, ok := written.(string); ok && member == "workspaceFolder" && strings.Contains(text, "${containerWorkspaceFolder") {
-			return member
+// (LC-382), or "". The whole configuration is compared, at every depth and
+// both ways; the exceptions of metadata.configurationComparison are applied to
+// what aibox read, and configFilePath, which the CLI adds, is left out.
+func (f *flow) readOtherwise(answer cliAnswer, host string) string {
+	d := f.def
+	folder := d.workspaceFolder()
+	// the pinned CLI substitutes this one again and again
+	if text, ok := d.native["workspaceFolder"].(string); ok && strings.Contains(text, "${containerWorkspaceFolder") {
+		return "workspaceFolder"
+	}
+	sub := d.sub.withFolder(folder)
+	expected, ok := convertOldMembers(d.native)
+	if !ok {
+		return "configuration.customizations"
+	}
+	expected, _ = sub.value(expected).(map[string]any)
+	names := map[string]bool{}
+	for name := range expected {
+		names[name] = true
+	}
+	for name := range answer.Configuration {
+		if name != "configFilePath" {
+			names[name] = true
 		}
-		if member == "features" {
-			read := map[string]any{}
-			for key, value := range asMap(written) {
-				for pinned, original := range renamed {
-					if original == key {
-						key = pinned
-					}
-				}
-				read[key] = value
-			}
-			if len(read) > 0 {
-				written = read
-			}
+	}
+	for _, name := range sortedKeys(names) {
+		left, written := expected[name]
+		right, read := answer.Configuration[name]
+		if written != read || !reflect.DeepEqual(left, right) {
+			return "configuration." + visible(name)
 		}
-		left, right := sub.value(written), configuration[member]
-		if emptyValue(left) && emptyValue(right) {
-			continue
-		}
-		if !reflect.DeepEqual(left, right) {
-			return member
-		}
+	}
+	if answer.Workspace.Folder == nil || *answer.Workspace.Folder != folder {
+		return "workspace.workspaceFolder"
+	}
+	var mount any
+	if written, has := d.native["workspaceMount"]; has {
+		mount = sub.value(written)
+	} else if d.native["dockerComposeFile"] == nil {
+		mount = defaultWorkspaceMount(d.Root, host)
+	}
+	if !reflect.DeepEqual(mount, answer.Workspace.Mount) {
+		return "workspace.workspaceMount"
 	}
 	return ""
 }
 
-// emptyValue reports whether a member is absent or an empty array or object,
-// which the comparison holds equal.
-func emptyValue(value any) bool {
-	switch typed := value.(type) {
-	case nil:
-		return true
-	case []any:
-		return len(typed) == 0
-	case map[string]any:
-		return len(typed) == 0
+// defaultWorkspaceMount is the mount of the root that the pinned CLI writes
+// where the definition states none.
+func defaultWorkspaceMount(root, host string) string {
+	field := func(text, value string) string {
+		if strings.Contains(value, ",") {
+			return `"` + text + `"`
+		}
+		return text
 	}
-	return false
+	name := baseName(root)
+	mount := "type=bind," + field("source="+root, root) + "," + field("target=/workspaces/"+name, name)
+	if host != "linux" {
+		mount += ",consistency=consistent"
+	}
+	return mount
+}
+
+// deepCopy copies a JSON value.
+func deepCopy(v any) any {
+	switch typed := v.(type) {
+	case []any:
+		out := make([]any, len(typed))
+		for i, item := range typed {
+			out[i] = deepCopy(item)
+		}
+		return out
+	case map[string]any:
+		out := make(map[string]any, len(typed))
+		for key, item := range typed {
+			out[key] = deepCopy(item)
+		}
+		return out
+	}
+	return v
+}
+
+// convertOldMembers is what the pinned CLI makes of extensions, settings and
+// devPort, on a copy; false where a member that is used so has another type.
+func convertOldMembers(native map[string]any) (map[string]any, bool) {
+	copied, _ := deepCopy(native).(map[string]any)
+	truthy := func(value any) bool { return value != nil && value != false && value != float64(0) && value != "" }
+	extensions, settings := truthy(copied["extensions"]), truthy(copied["settings"])
+	port, hasPort := copied["devPort"]
+	if !extensions && !settings && !hasPort {
+		return copied, true
+	}
+	object := func(of map[string]any, key string) (map[string]any, bool) {
+		if !truthy(of[key]) {
+			of[key] = map[string]any{}
+		}
+		out, ok := of[key].(map[string]any)
+		return out, ok
+	}
+	customizations, ok := object(copied, "customizations")
+	if !ok {
+		return nil, false
+	}
+	vscode, ok := object(customizations, "vscode")
+	if !ok {
+		return nil, false
+	}
+	if extensions {
+		added, ok := copied["extensions"].([]any)
+		existing, isList := vscode["extensions"].([]any)
+		if !ok || truthy(vscode["extensions"]) && !isList {
+			return nil, false
+		}
+		vscode["extensions"] = append(append([]any{}, existing...), added...)
+		delete(copied, "extensions")
+	}
+	if settings {
+		added, ok := copied["settings"].(map[string]any)
+		existing, isMap := object(vscode, "settings")
+		if !ok || !isMap {
+			return nil, false
+		}
+		for key, value := range added {
+			if _, there := existing[key]; !there {
+				existing[key] = value
+			}
+		}
+		delete(copied, "settings")
+	}
+	if hasPort {
+		if _, there := vscode["devPort"]; !there {
+			vscode["devPort"] = port
+		}
+		delete(copied, "devPort")
+	}
+	return copied, true
 }
 
 // refusedComparison is the refusal of a member that the CLI read otherwise.
@@ -445,21 +578,21 @@ func (f *flow) refusedComparison(member string) *contract.Result {
 		" of the configuration otherwise than aibox classified it.")
 }
 
-// compareExisting is LC-361 and LC-382 before the start of an existing
-// container: read-configuration without the merged configuration and without
-// an override serves the comparison alone.
-func (f *flow) compareExisting() *contract.Result {
+// compareRead is LC-382, before every delegated up: read-configuration
+// without the merged configuration and without an override, which reads the
+// files that up reads.
+func (f *flow) compareRead() *contract.Result {
 	argv := f.rt.ReadConfigurationOfExistingArgv(f.req.RequestID, f.def.Compose != nil)
 	out, runErr := f.rt.call(f.ctx, f.tools.Devcontainer, argv)
 	if f.ctx.Err() != nil {
 		return f.interrupted(f.ctx.Err())
 	}
-	var parsed mergedOutput
-	if runErr != nil || out.Truncated || json.Unmarshal([]byte(strings.TrimSpace(out.Stdout)), &parsed) != nil ||
-		parsed.Configuration == nil || parsed.Workspace.Folder == nil {
+	var answer cliAnswer
+	if runErr != nil || out.Truncated || json.Unmarshal([]byte(strings.TrimSpace(out.Stdout)), &answer) != nil ||
+		answer.Configuration == nil || answer.Workspace.Folder == nil {
 		return f.failedOrPartial(CodeChildFailed, "devcontainer read-configuration did not report the configuration.")
 	}
-	if member := f.readOtherwise(parsed.Configuration, nil, *parsed.Workspace.Folder); member != "" {
+	if member := f.readOtherwise(answer, runtime.GOOS); member != "" {
 		return f.refusedComparison(member)
 	}
 	return nil
@@ -468,10 +601,17 @@ func (f *flow) compareExisting() *contract.Result {
 // checkMerged applies LC-361 and LC-366 to the merged members.
 func (f *flow) checkMerged(merged map[string]any, folder string) error {
 	f.containerFolder = folder
-	if refusal := permittedForms(merged); refusal != nil {
+	sub := f.def.sub.withFolder(folder)
+	sub.id = DevcontainerID(f.def.Root, f.def.ConfigPath)
+	written := map[string]any{}
+	for _, key := range []string{"containerUser", "remoteUser", "containerEnv", "mounts", "capAdd", "securityOpt", "entrypoints"} {
+		if value, ok := merged[key]; ok {
+			written[key] = sub.value(value)
+		}
+	}
+	if refusal := permittedForms(written, f.def.Compose != nil); refusal != nil {
 		return refusal
 	}
-	sub := f.def.sub.withFolder(folder)
 	members := map[string]any{}
 	for _, key := range membersRead {
 		if value, ok := merged[key]; ok {

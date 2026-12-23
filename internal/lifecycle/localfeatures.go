@@ -22,6 +22,8 @@ const featureFile = "devcontainer-feature.json"
 type localFeature struct {
 	dir     string // relative to the root
 	members map[string]any
+	// written are the members whose values the CLI writes out (LC-389).
+	written map[string]any
 }
 
 // relativeReference reports whether a Feature is named by a path.
@@ -105,7 +107,13 @@ func loadLocalFeatures(in *inputs, root, configDir string, features map[string]a
 				members[key] = value
 			}
 		}
-		out = append(out, localFeature{dir: rel, members: members})
+		written := map[string]any{}
+		for _, key := range []string{"containerUser", "remoteUser", "containerEnv", "mounts", "capAdd", "securityOpt", "entrypoint"} {
+			if value, present := metadata[key]; present {
+				written[key] = value
+			}
+		}
+		out = append(out, localFeature{dir: rel, members: members, written: written})
 		add(asMap(metadata["dependsOn"]))
 	}
 	return out, files, nil

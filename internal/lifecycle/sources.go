@@ -55,6 +55,8 @@ type sources struct {
 	volumes map[string]string
 	// devices are the host paths that volume options bind.
 	devices []string
+	// env is environment.child, for composeVariables.
+	env map[string]string
 }
 
 func (s *sources) refuse(message string) {

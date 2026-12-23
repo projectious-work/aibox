@@ -169,7 +169,7 @@ func LoadDefinitionEnv(root string, redact func(string) string, environ []string
 				runServices = append(runServices, text)
 			}
 		}
-		d.found.home = d.sub.env["HOME"]
+		d.found.home, d.found.env = d.sub.env["HOME"], d.sub.env
 		compose, refusal := loadCompose(canonical, configDir, composeFiles, service, runServices, in, &d.found)
 		if refusal != nil {
 			// The refusal carries the input set that is known without the
@@ -486,9 +486,6 @@ func composeArguments(runServices any, compose *Compose) *refusal {
 // of the authorization (LC-075).
 func (d *Definition) Gate(protected Protected) (Gate, error) {
 	var gate Gate
-	if refusal := permittedForms(d.native); refusal != nil {
-		return gate, refusal
-	}
 	for _, entry := range d.Classification {
 		if refusedAlways[entry.Kind] {
 			return gate, refuse(CodeSensitiveRefused, "the definition requests "+visible(entry.String())+", which no approval can allow")
@@ -505,6 +502,9 @@ func (d *Definition) Gate(protected Protected) (Gate, error) {
 		return gate, d.found.refused
 	}
 	if refusal := d.checkProtected(protected); refusal != nil {
+		return gate, refusal
+	}
+	if refusal := d.permitted(); refusal != nil {
 		return gate, refusal
 	}
 	for _, entry := range d.Classification {

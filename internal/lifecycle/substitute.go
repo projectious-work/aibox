@@ -16,6 +16,8 @@ type substitution struct {
 	// container is the value of the two workspace folder variables; empty
 	// leaves them as written.
 	container string
+	// id is the value of ${devcontainerId}; empty leaves it as written.
+	id string
 }
 
 // placeholderFolder stands for the container workspace folder where no output
@@ -40,6 +42,10 @@ func (s substitution) apply(text string) string {
 				return parts[2]
 			}
 			return ""
+		case "devcontainerId":
+			if s.id != "" {
+				return s.id
+			}
 		case "localWorkspaceFolder":
 			return s.root
 		case "localWorkspaceFolderBasename":
