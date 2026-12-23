@@ -25,13 +25,16 @@ const maxExecutableBytes = 128 * 1024 * 1024
 type ExecutableIdentity struct {
 	Path   string
 	Digest string
+	// Script is set where the program begins with `#!`.
+	Script *Script
 }
 
 // ResolveExecutable accepts only an operator-supplied absolute path outside
 // the project. It resolves links, checks ownership and writable ancestors,
 // verifies executable permission and hashes the opened regular file. The
-// caller, not project configuration, supplies configuredPath.
-func ResolveExecutable(configuredPath, projectRoot string) (ExecutableIdentity, error) {
+// caller, not project configuration, supplies configuredPath. search applies
+// to a program that begins with `#!`, whose interpreter is examined too.
+func ResolveExecutable(configuredPath, projectRoot string, search Search) (ExecutableIdentity, error) {
 	if !filepath.IsAbs(configuredPath) {
 		return ExecutableIdentity{}, errors.New("operator executable path must be absolute")
 	}
@@ -39,7 +42,7 @@ func ResolveExecutable(configuredPath, projectRoot string) (ExecutableIdentity, 
 	if err != nil {
 		return ExecutableIdentity{}, err
 	}
-	operator := account{euid: uint32(os.Geteuid()), macOS: runtime.GOOS == "darwin"}
+	operator := account{euid: uint32(os.Geteuid()), macOS: runtime.GOOS == "darwin", hasAccount: hostHasAccount}
 	found, err := operator.examine(hostFiles, configuredPath, root)
 	if err != nil {
 		return ExecutableIdentity{}, fmt.Errorf("resolve operator executable: %w", err)
@@ -58,7 +61,14 @@ func ResolveExecutable(configuredPath, projectRoot string) (ExecutableIdentity, 
 	}
 	facts, err := factsOf(info)
 	if err != nil || !operator.trustsFile(facts) {
-		return ExecutableIdentity{}, &Refused{Path: resolved, Reason: "is not an executable file that you or root own and only the owner can write"}
+		return ExecutableIdentity{}, &Refused{Path: resolved, Reason: notTrustedFile}
+	}
+	if refused := shim(configuredPath, resolved); refused != nil {
+		return ExecutableIdentity{}, refused
+	}
+	script, err := operator.scriptOf(configuredPath, root, file, search)
+	if err != nil {
+		return ExecutableIdentity{}, err
 	}
 	if info.Size() > maxExecutableBytes {
 		return ExecutableIdentity{}, errors.New("operator executable exceeds identity limit")
@@ -74,11 +84,16 @@ func ResolveExecutable(configuredPath, projectRoot string) (ExecutableIdentity, 
 	if err != nil {
 		return ExecutableIdentity{}, fmt.Errorf("resolve operator executable: %w", err)
 	}
+	scriptAgain, err := operator.scriptOf(configuredPath, root, file, search)
+	if err != nil {
+		return ExecutableIdentity{}, err
+	}
 	current, err := os.Lstat(resolved)
-	if err != nil || !os.SameFile(info, current) || again.resolved != found.resolved || !slices.Equal(again.links, found.links) {
+	if err != nil || !os.SameFile(info, current) || again.resolved != found.resolved || !slices.Equal(again.links, found.links) ||
+		(script == nil) != (scriptAgain == nil) || (script != nil && *script != *scriptAgain) {
 		return ExecutableIdentity{}, errors.New("operator executable changed during resolution")
 	}
-	return ExecutableIdentity{Path: resolved, Digest: "sha256:" + hex.EncodeToString(hash.Sum(nil))}, nil
+	return ExecutableIdentity{Path: resolved, Digest: "sha256:" + hex.EncodeToString(hash.Sum(nil)), Script: script}, nil
 }
 
 func hasParentPrefix(relative string) bool {
@@ -117,9 +132,17 @@ func lstatFacts(path string) (pathFacts, error) {
 type account struct {
 	euid  uint32
 	macOS bool
+	// hasAccount answers OPC-089; without it every other ID has an account.
+	hasAccount func(uint32) bool
 }
 
-func (a account) ownerIsTrusted(uid uint32) bool { return uid == 0 || uid == a.euid }
+const notTrustedFile = "is not an executable file that only its owner can write, or its owner is another account than yours or root"
+
+// ownerIsTrusted is OPC-089: root, the user, or a number without account, as
+// an archive that root unpacked leaves it.
+func (a account) ownerIsTrusted(uid uint32) bool {
+	return uid == 0 || uid == a.euid || a.hasAccount != nil && !a.hasAccount(uid)
+}
 
 // trustsFile is OPC-082. It has no exception for any group.
 func (a account) trustsFile(f pathFacts) bool {

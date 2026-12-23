@@ -546,6 +546,14 @@
   },
   "dependencies": [
     {
+      "module": "golang.org/x/text",
+      "purpose": "Unicode normalization of file names that macOS takes for one (LC-391)",
+      "usedBy": [
+        "internal/project"
+      ],
+      "source": "07 Build and dependency discipline"
+    },
+    {
       "module": "github.com/modelcontextprotocol/go-sdk",
       "purpose": "the sole MCP protocol implementation",
       "usedBy": [
@@ -583,6 +591,7 @@
       "module": "golang.org/x/sys",
       "purpose": "Terminal modes and signals of the sidebar pane process; renameat2 with RENAME_NOREPLACE of the migration",
       "usedBy": [
+        "internal/process",
         "cmd/aibox-sidebar",
         "internal/migrate"
       ],

@@ -6,6 +6,8 @@ import (
 	"runtime"
 	"slices"
 	"strings"
+
+	"golang.org/x/text/unicode/norm"
 )
 
 // FileSystem is what the spelling of a path is read from. The tests replace
@@ -17,6 +19,9 @@ type FileSystem struct {
 	// Stat follows links; Names lists the entries of a directory.
 	Stat  func(string) (os.FileInfo, error)
 	Names func(string) ([]string, error)
+	// SameFile compares the identities of two answers of Stat; nil is
+	// os.SameFile.
+	SameFile func(a, b os.FileInfo) bool
 }
 
 // Host is the file system of this computer.
@@ -106,9 +111,8 @@ func withoutDataVolume(path string) string {
 }
 
 // Holds reports whether path is dir or lies inside it, for absolute paths
-// without links. On macOS a name counts as the same where the system finds the
-// same directory, also where a folder cannot be listed, and names that are
-// absent are compared whatever their case.
+// without links. On macOS the file identity decides too: path is inside dir
+// where one of its parents is the same as dir.
 func Holds(dir, path string) bool {
 	dir, path = ComparablePath(dir), ComparablePath(path)
 	if relative, err := filepath.Rel(dir, path); err == nil && relative != ".." && !strings.HasPrefix(relative, "../") {
@@ -117,26 +121,36 @@ func Holds(dir, path string) bool {
 	if !Host.MacOS {
 		return false
 	}
-	// the deepest existing part of dir, and the absent names below it
-	var absent []string
-	existing, err := Host.Stat(dir)
-	for err != nil && dir != filepath.Dir(dir) {
-		absent = append([]string{filepath.Base(dir)}, absent...)
-		dir = filepath.Dir(dir)
-		existing, err = Host.Stat(dir)
-	}
-	if err != nil {
-		return false
-	}
-	var below []string // the names of path below current
 	for current := path; ; current = filepath.Dir(current) {
-		if found, err := Host.Stat(current); err == nil && os.SameFile(existing, found) &&
-			len(below) >= len(absent) && slices.EqualFunc(below[:len(absent)], absent, strings.EqualFold) {
+		if Same(dir, current) {
 			return true
 		}
 		if current == filepath.Dir(current) {
 			return false
 		}
-		below = append([]string{filepath.Base(current)}, below...)
+	}
+}
+
+// Same reports whether two clean absolute paths name one thing on macOS
+// (LC-391): both exist and have one identity, or they have one identity after
+// as many last names are taken from both as lead to an existing path on each
+// side, and those names are equal without regard to case and Unicode
+// normalization.
+func Same(a, b string) bool {
+	sameFile := Host.SameFile
+	if sameFile == nil {
+		sameFile = os.SameFile
+	}
+	for {
+		first, errA := Host.Stat(a)
+		second, errB := Host.Stat(b)
+		if errA == nil && errB == nil {
+			return sameFile(first, second)
+		}
+		if a == filepath.Dir(a) || b == filepath.Dir(b) ||
+			!strings.EqualFold(norm.NFD.String(filepath.Base(a)), norm.NFD.String(filepath.Base(b))) {
+			return false
+		}
+		a, b = filepath.Dir(a), filepath.Dir(b)
 	}
 }

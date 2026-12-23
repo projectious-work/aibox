@@ -59,6 +59,7 @@ func (fsys fileSystem) walk(configured string) (way, error) {
 		name := pending[0]
 		pending = pending[1:]
 		if name == ".." {
+			note(current) // ".." is looked up in the folder that is left
 			current = filepath.Dir(current)
 			continue
 		}

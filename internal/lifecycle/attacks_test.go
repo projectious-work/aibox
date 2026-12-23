@@ -1,6 +1,6 @@
 package lifecycle
 
-// The attack cases and harmless twins of environment-lifecycle@v4, run
+// The attack cases and harmless twins of environment-lifecycle@v5, run
 // against the fake CLI and the fake engine that the fixtures describe. There is
 // no real container engine here: what an engine does with a definition is not
 // shown by these tests.
@@ -19,9 +19,10 @@ import (
 	"github.com/projectious-work/aibox/internal/contract"
 	"github.com/projectious-work/aibox/internal/jsonc"
 	"github.com/projectious-work/aibox/internal/operation"
+	"github.com/projectious-work/aibox/internal/process"
 )
 
-const trustFixtures = "../../docs/specs/environment-lifecycle/v4/fixtures/"
+const trustFixtures = "../../docs/specs/environment-lifecycle/v5/fixtures/"
 
 type attackSide struct {
 	Files    map[string]json.RawMessage `json:"files"`
@@ -253,7 +254,7 @@ func (w *attackWorld) inputDigest() string {
 }
 
 func (w *attackWorld) launcherDigest() string {
-	identity, _ := w.cfg.Resolve(w.policy.Executables.Devcontainer, w.root)
+	identity, _ := w.cfg.Resolve(w.policy.Executables.Devcontainer, w.root, process.Search{})
 	return identity.Digest
 }
 

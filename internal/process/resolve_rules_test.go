@@ -49,6 +49,8 @@ func TestExecutableAncestorsFixture(t *testing.T) {
 			File         fixtureFacts   `json:"file"`
 			Configured   string         `json:"configuredPath"`
 			ProjectRoot  string         `json:"projectRoot"`
+			Accounts     []uint32       `json:"accounts"`
+			NameService  string         `json:"nameService"`
 			Links        []struct {
 				Path   string `json:"path"`
 				Target string `json:"target"`
@@ -89,7 +91,9 @@ func TestExecutableAncestorsFixture(t *testing.T) {
 				},
 				readlink: func(path string) (string, error) { return targets[path], nil },
 			}
-			operator := account{euid: c.EffectiveUID, macOS: c.OS == "darwin"}
+			operator := account{euid: c.EffectiveUID, macOS: c.OS == "darwin", hasAccount: func(uid uint32) bool {
+				return c.NameService == "unavailable" || slices.Contains(c.Accounts, uid)
+			}}
 			found, err := operator.examine(fsys, c.Configured, c.ProjectRoot)
 			accepted := err == nil && operator.trustsFile(c.File.facts(t, 0))
 			if accepted != (c.Expect == "accepted") {

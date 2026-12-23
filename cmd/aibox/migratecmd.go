@@ -121,7 +121,8 @@ func (h host) engineIdentity(project string, load func() (*lifecycle.Policy, err
 		if err != nil || policy == nil {
 			return "", errors.New("no operator policy names a container runtime")
 		}
-		identity, err := process.ResolveExecutable(policy.Executables.Runtime, project)
+		identity, err := process.ResolveExecutable(policy.Executables.Runtime, project,
+			lifecycle.InterpreterSearch(policy.Executables.Runtime, false))
 		if err != nil {
 			return "", err
 		}

@@ -75,7 +75,7 @@ func operatorFindings(t *testing.T, box *probeBox, bound time.Duration, prepare 
 		seams: func(cfg *lifecycle.Config) {
 			cfg.Runner = box
 			cfg.ProbeTimeout = bound
-			cfg.Resolve = func(path, _ string) (process.ExecutableIdentity, error) {
+			cfg.Resolve = func(path, _ string, _ process.Search) (process.ExecutableIdentity, error) {
 				sum := sha256.Sum256([]byte(path))
 				return process.ExecutableIdentity{Path: path, Digest: "sha256:" + hex.EncodeToString(sum[:])}, nil
 			}

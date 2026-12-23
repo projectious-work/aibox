@@ -1,9 +1,6 @@
 package lifecycle
 
 import (
-	"bufio"
-	"io"
-	"os"
 	"path/filepath"
 	"strings"
 
@@ -48,16 +45,33 @@ func resolvedPath(path string) string {
 func within(dir, path string) bool { return project.Holds(dir, path) }
 
 // refusedMount is the rule that no approval can pass for a resolved source.
-// On macOS these folders hold the user's data under other names.
+// On macOS folders have further names, and some of them hold the user's data.
 func refusedMount(source, target string) (kind string, refused bool) {
-	if project.Host.MacOS {
-		for _, broad := range []string{"/System", "/System/Volumes", "/private", "/Volumes"} {
-			if strings.EqualFold(source, broad) {
-				return "broad_bind_mount", true
-			}
+	if kind, refused = credentialdelivery.RefusedMount(source, target); refused || !project.Host.MacOS || !filepath.IsAbs(source) {
+		return kind, refused
+	}
+	if broadOnMacOS(source) {
+		return "broad_bind_mount", true
+	}
+	return "", false
+}
+
+// broadOnMacOS finds, by file identity, the folders of LC-391 and the broad
+// sources of credential-transfer@v3 under any other spelling.
+func broadOnMacOS(source string) bool {
+	for _, folder := range []string{"/System/Volumes/Data", "/System/Volumes", "/System", "/private", "/Volumes",
+		"/", "/etc", "/var", "/var/run", "/run", "/root", "/home", "/Users", "/proc", "/sys", "/dev"} {
+		if project.Same(source, folder) {
+			return true
 		}
 	}
-	return credentialdelivery.RefusedMount(source, target)
+	source = project.ComparablePath(source)
+	if above := filepath.Dir(source); source != above && (project.Same(above, "/Users") || project.Same(above, "/home")) {
+		return true
+	}
+	// a credential folder in another case
+	_, broad := credentialdelivery.RefusedMount("/below/"+strings.ToLower(filepath.Base(source)), "")
+	return broad
 }
 
 // meets is protectedPathRule for one absolute source.
@@ -85,23 +99,4 @@ func (p Protected) meets(source string) bool {
 		}
 	}
 	return false
-}
-
-// interpreterOf is the script interpreter of an executable, or "".
-func interpreterOf(path string) []string {
-	file, err := os.Open(path)
-	if err != nil {
-		return nil
-	}
-	defer file.Close()
-	line, _ := bufio.NewReader(io.LimitReader(file, 512)).ReadString('\n')
-	rest, ok := strings.CutPrefix(line, "#!")
-	if !ok {
-		return nil
-	}
-	fields := strings.Fields(rest)
-	if len(fields) == 0 || !filepath.IsAbs(fields[0]) {
-		return nil
-	}
-	return fields[:1]
 }

@@ -184,7 +184,7 @@ func (h *harness) runLifecycle(box *miniBox, args ...string) int {
 		now: time.Now, goos: "linux", serveMCP: mcpserver.Serve, stdin: bytes.NewReader(nil),
 		seams: func(cfg *lifecycle.Config) {
 			cfg.Runner = box
-			cfg.Resolve = func(path, _ string) (process.ExecutableIdentity, error) {
+			cfg.Resolve = func(path, _ string, _ process.Search) (process.ExecutableIdentity, error) {
 				sum := sha256.Sum256([]byte(path))
 				return process.ExecutableIdentity{Path: path, Digest: "sha256:" + hex.EncodeToString(sum[:])}, nil
 			}

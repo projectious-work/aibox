@@ -143,7 +143,7 @@ func TestImageUserIsTheOneThatTheCLIWrites(t *testing.T) {
 
 // The fixture of writtenValues.imageUser: what the CLI wrote, and the decision.
 func TestImageUserFixture(t *testing.T) {
-	raw, err := os.ReadFile("../../docs/specs/environment-lifecycle/v4/fixtures/cli-generated/image-user.json")
+	raw, err := os.ReadFile("../../docs/specs/environment-lifecycle/v5/fixtures/cli-generated/image-user.json")
 	if err != nil {
 		t.Fatal(err)
 	}
