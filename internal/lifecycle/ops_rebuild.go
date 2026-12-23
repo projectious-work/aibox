@@ -64,6 +64,7 @@ func (f *flow) doRebuild() *contract.Result {
 	if len(images) == 0 {
 		return f.partial(CodePostcondition, "The preflight build exited 0 but reported no image that can be inspected; the old container was not touched.")
 	}
+	f.builtImages = newIDs(before, imageIDsOf(images))
 	if err := j.Confirm("image:unresolved", "image:"+images[0].ID, "build", StepPreflight); err != nil {
 		return f.stepError(err)
 	}

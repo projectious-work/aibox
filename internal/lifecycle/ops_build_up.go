@@ -49,11 +49,12 @@ func (f *flow) doBuild() *contract.Result {
 	if len(images) == 0 {
 		return f.partial(CodePostcondition, "devcontainer build exited 0 but reported no image that can be inspected.")
 	}
+	f.builtImages = newIDs(before, imageIDsOf(images))
 	if err := j.Confirm("image:unresolved", "image:"+images[0].ID, "build", StepBuild); err != nil {
 		return f.stepError(err)
 	}
 	var changed []string
-	for _, id := range newIDs(before, imageIDsOf(images)) {
+	for _, id := range f.builtImages {
 		changed = append(changed, "image:"+id)
 	}
 	return f.ok(contract.Succeeded, buildData{Images: images}, changed)
@@ -71,7 +72,10 @@ func imageIDsOf(images []ResourceView) []string {
 // partial where one is or the listing cannot be read.
 func (f *flow) buildFailed(tool string, runErr error, before []string) *contract.Result {
 	after, err := f.rt.ImageIDs(f.ctx)
-	if err == nil && len(newIDs(before, after)) == 0 {
+	if err == nil {
+		f.builtImages = newIDs(before, after)
+	}
+	if err == nil && len(f.builtImages) == 0 {
 		if err := f.m.Journal.Drop("image:unresolved", "build"); err != nil {
 			return f.stepError(err)
 		}

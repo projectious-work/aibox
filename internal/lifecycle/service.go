@@ -240,6 +240,10 @@ type flow struct {
 	explicitID, explicitDigest bool
 	fingerprint                string
 	imagesBefore               []string
+	// builtImages are the images that were not present before the build of this
+	// operation; looseErr what the listing before the lock refused (LC-350).
+	builtImages []string
+	looseErr    error
 	// deferred is a refusal that the pre-lock reads already decided: it is
 	// saved as a refused record under the lock (LC-103).
 	deferred error
@@ -657,6 +661,32 @@ func (f *flow) discover() *contract.Result {
 		return f.fromError(err)
 	}
 	f.disc = disc
+	return f.listBeforeLock()
+}
+
+// listBeforeLock finds the members of a Compose environment without a primary
+// before the lock as well as under it (LC-350, LC-376), where a record names
+// containers of this environment; scenario s26. Without a record the listing is
+// made under the lock only (scenarios s19, s21). What it refuses is saved as a
+// refused record under the lock.
+func (f *flow) listBeforeLock() *contract.Result {
+	switch f.op {
+	case contract.BuildEnvironment, contract.StartEnvironment, contract.RebuildEnvironment:
+	default:
+		return nil
+	}
+	if f.def.Compose == nil || f.disc.Primary() != nil || f.disc.Err() != nil || len(f.envSpec.RecordedIDs) == 0 {
+		return nil
+	}
+	loose, err := f.rt.PreUpCheck(f.ctx, f.envSpec)
+	if code, _, _, _, ok := RefusalFor(err); ok && code == CodeAmbiguous {
+		f.looseErr = err
+		return nil
+	}
+	if err != nil {
+		return f.fromError(err)
+	}
+	f.loose = loose
 	return nil
 }
 
