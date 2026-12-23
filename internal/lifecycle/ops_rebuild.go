@@ -16,6 +16,9 @@ func (f *flow) doRebuild() *contract.Result {
 	if t.primaryAbsent {
 		return f.fail(CodeIdentityChanged, contract.Refused, "The container named by the request does not exist; creating an environment from nothing is up.")
 	}
+	if res := f.reauthorize(); res != nil {
+		return res
+	}
 	primary := f.disc.Primary()
 	old := ownedContainers(f.disc)
 	if f.def.Compose == nil {

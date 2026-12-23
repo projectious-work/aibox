@@ -100,3 +100,53 @@ func TestTextAfterACarriageReturnInACommentIsRefused(t *testing.T) {
 		t.Fatal(mustJSON(res))
 	}
 }
+
+// exitsBeforeTheLock makes the container exit after the discovery before the
+// lock.
+func (f *svcFixture) exitsBeforeTheLock(c *fakeContainer) {
+	inner, listings := f.box.hook, 0
+	f.box.hook = func(a []string) (string, string, int, bool) {
+		if line := strings.Join(a, " "); strings.HasPrefix(line, "docker ps -a") && strings.Contains(line, LabelLocalFolder) {
+			if listings++; listings == 2 {
+				c.Status = "exited"
+			}
+		}
+		return inner(a)
+	}
+}
+
+// Finding 4: the approval is decided again under the lock.
+func TestApprovalIsDecidedAgainUnderTheLock(t *testing.T) {
+	const hook = `{"image":"x","initializeCommand":"touch HOOK-RAN"}`
+	for _, initiator := range []string{InitiatorCLI, InitiatorMCP} {
+		f := newSvc(t, "minimal")
+		f.define(ConfigRelPath, hook)
+		container := f.addContainer(cid("c1"), "running")
+		digest := f.digest()
+		f.exitsBeforeTheLock(container)
+		f.policy.Grants = []Grant{grantFor(f, contract.StartEnvironment, digest, "")}
+		f.box.reset()
+		res := f.run(contract.StartEnvironment, func(r *Request) {
+			r.Initiator, r.ExpectedInputDigest, r.Yes = initiator, digest, initiator == InitiatorCLI
+		})
+		wantOutcome(t, res, contract.Refused, CodeNotAuthorized)
+		if f.called("devcontainer up") {
+			t.Errorf("%s: up ran", initiator)
+		}
+		record, err := f.store.Read(res.RequestID)
+		if err != nil || record.State != "refused" {
+			t.Errorf("%s: record %v %v", initiator, record.State, err)
+		}
+	}
+}
+
+// A changed input counts too where the container exits before the lock.
+func TestChangedInputIsDecidedAgainUnderTheLock(t *testing.T) {
+	f := newSvc(t, "minimal")
+	f.exitsBeforeTheLock(f.addContainer(cid("c1"), "running"))
+	res := f.run(contract.StartEnvironment, func(r *Request) { r.NoInput = true })
+	wantOutcome(t, res, contract.Refused, CodeNotAuthorized)
+	if f.called("devcontainer up") {
+		t.Fatal("up ran")
+	}
+}

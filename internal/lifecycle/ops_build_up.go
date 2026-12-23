@@ -17,6 +17,9 @@ func (f *flow) doBuild() *contract.Result {
 	if res := f.listProject(); res != nil {
 		return res
 	}
+	if res := f.reauthorize(); res != nil {
+		return res
+	}
 	if err := f.freeze(true); err != nil {
 		return f.stepError(err)
 	}
@@ -268,6 +271,9 @@ func (f *flow) doUp() *contract.Result {
 		return res
 	}
 	primary := f.disc.Primary()
+	if res := f.reauthorize(); res != nil {
+		return res
+	}
 	if res := f.refuseUnknownState(f.members()); res != nil {
 		return res
 	}

@@ -240,6 +240,8 @@ type flow struct {
 	explicitID, explicitDigest bool
 	fingerprint                string
 	imagesBefore               []string
+	// changeConfirmed and hookConfirmed are what the approval covered.
+	changeConfirmed, hookConfirmed bool
 	// builtImages are the images that were not present before the build of this
 	// operation; looseErr what the listing before the lock refused (LC-350).
 	builtImages []string

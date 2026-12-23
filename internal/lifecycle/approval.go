@@ -41,6 +41,43 @@ func (f *flow) bindDigest() *contract.Result {
 	return nil
 }
 
+// reauthorize decides the approval again from the discovery and the records
+// under the lock: `up` and `build` need not find the discovery equal to the one
+// before it, and a record may have been written since (LC-368, LC-075): where more is needed now than was given, nothing is run.
+func (f *flow) reauthorize() *contract.Result {
+	switch f.op {
+	case contract.BuildEnvironment, contract.StartEnvironment, contract.RebuildEnvironment:
+	default:
+		return nil // the others run no build, up or hook
+	}
+	deny := func(message string) *contract.Result {
+		return f.fail(CodeNotAuthorized, contract.Refused, message+" The environment changed while the request waited; repeat the command.")
+	}
+	if f.req.Initiator == InitiatorMCP {
+		query := f.grantQuery()
+		if !query.HostHook || f.hookConfirmed {
+			return nil
+		}
+		if grant, _ := f.s.cfg.Policy.MatchGrant(query); grant == nil || grant.ID != f.grantID {
+			return deny("The definition runs initializeCommand on this computer and the grant has no allowHostHooks.")
+		}
+		return nil
+	}
+	changed, files := f.inputChange()
+	if changed {
+		f.changed = files
+	}
+	switch {
+	case changed && !f.changeConfirmed:
+		return deny("The declared input changed since the last run: " + strings.Join(files, ", ") + "; that was not confirmed.")
+	case f.hookApprovalRequired() && !f.hookConfirmed:
+		return deny("The definition runs initializeCommand on this computer and that was not confirmed.")
+	case f.needsConfirmation() && f.approval != pathConfirmation:
+		return deny("No confirmation was given.")
+	}
+	return nil
+}
+
 // authorize is the approval step of approval.order: the CLI invocation, the
 // CLI confirmation or the MCP grant. A refusal here leaves no record.
 func (f *flow) authorize() *contract.Result {
@@ -93,6 +130,7 @@ func (f *flow) authorize() *contract.Result {
 		return denied()
 	}
 	f.approval, f.grantID = pathConfirmation, "cli-"+f.req.RequestID
+	f.changeConfirmed, f.hookConfirmed = f.changed != nil, f.hookApprovalRequired()
 	f.announceAuthorized()
 	return nil
 }
@@ -183,8 +221,8 @@ func (f *flow) confirmation() (want string, summary Summary, ok bool) {
 	return want, summary, true
 }
 
-// authorizeGrant is LC-084 and LC-317.
-func (f *flow) authorizeGrant() *contract.Result {
+// grantQuery is what a grant has to match, with the discovery as it is now.
+func (f *flow) grantQuery() GrantQuery {
 	requester := f.req.Requester
 	if requester == "" {
 		requester = f.s.cfg.Policy.Principal
@@ -196,6 +234,12 @@ func (f *flow) authorizeGrant() *contract.Result {
 	}
 	// a host hook needs allowHostHooks for every call that would run up
 	query.HostHook = len(f.def.HostHooks) > 0 && f.op != contract.BuildEnvironment && f.delegates()
+	return query
+}
+
+// authorizeGrant is LC-084 and LC-317.
+func (f *flow) authorizeGrant() *contract.Result {
+	query := f.grantQuery()
 	grant, expiredOnly := f.s.cfg.Policy.MatchGrant(query)
 	if grant == nil {
 		if query.HostHook {
@@ -211,6 +255,7 @@ func (f *flow) authorizeGrant() *contract.Result {
 		return f.fail(CodeNotAuthorized, contract.Refused, "No grant of the operator policy matches this request.")
 	}
 	f.approval, f.grantID = pathGrant, grant.ID
+	f.hookConfirmed = query.HostHook
 	f.announceAuthorized()
 	return nil
 }
