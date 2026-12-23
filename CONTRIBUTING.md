@@ -136,7 +136,7 @@ of `lts/v0`: `./scripts/maintain.sh release X.Y.Z` (in container) then
 `./scripts/maintain.sh release-host X.Y.Z` (on macOS host).
 The container-side command requires tracked release notes and compatibility
 metadata, validates the root README and contributor guidance, and completes a
-production Hugo/Docsy build before it permits tag or GitHub-release
+production Hugo build before it permits tag or GitHub-release
 publication.
 
 The documentation of a release is published from its candidate record. After

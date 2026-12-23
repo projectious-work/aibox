@@ -64,6 +64,7 @@ env -i HOME="$demo_home" PATH="$PATH" "$evidence_dir/aibox" inspect --context lo
   > "$evidence_dir/inspect-customized-effective.json" 2> "$evidence_dir/inspect-customized-effective.stderr"
 rm -rf "$demo_home"
 
+node scripts/spec/baseline.mjs > "$evidence_dir/baseline.txt"
 node scripts/spec/validate.mjs
 node scripts/spec/validate-examples.mjs
 uv run --script scripts/spec/validate-contracts.py
