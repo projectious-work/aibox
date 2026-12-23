@@ -18,15 +18,35 @@ func (f *flow) doRebuild() *contract.Result {
 	}
 	primary := f.disc.Primary()
 	old := ownedContainers(f.disc)
+	if f.def.Compose == nil {
+		old = f.disc.Candidates
+	}
+	if err := f.freeze(true); err != nil {
+		return f.stepError(err)
+	}
+	if res := f.revalidate(); res != nil {
+		return res
+	}
+	if res := f.readConfiguration(); res != nil {
+		return res
+	}
 	before, err := f.rt.ImageIDs(f.ctx)
 	if err != nil {
 		return f.stepError(err)
 	}
 	f.imagesBefore = before
+	// LC-375 before the write-ahead: a refusal leaves no unknown effect
+	if res := f.revalidate(); res != nil {
+		return res
+	}
 	if err := j.WriteAhead("image:unresolved", "build"); err != nil {
 		return f.stepError(err)
 	}
+	if err := j.Delegating(); err != nil {
+		return f.stepError(err)
+	}
 	out, runErr := f.rt.Build(f.ctx, f.buildOptions(f.req.NoCache))
+	f.thaw()
 	if f.ctx.Err() != nil {
 		return f.interrupted(f.ctx.Err())
 	}
@@ -44,12 +64,26 @@ func (f *flow) doRebuild() *contract.Result {
 	if len(images) == 0 {
 		return f.partial(CodePostcondition, "The preflight build exited 0 but reported no image that can be inspected; the old container was not touched.")
 	}
+	f.builtImages = newIDs(before, imageIDsOf(images))
 	if err := j.Confirm("image:unresolved", "image:"+images[0].ID, "build", StepPreflight); err != nil {
 		return f.stepError(err)
 	}
 	retained := f.retainedFor(old, true)
-	removed, res := f.removeAll(old)
+	if res := f.stopRunning(old); res != nil {
+		return res
+	}
+	if res := f.unchangedAfterStop(); res != nil {
+		return res
+	}
+	removed, res := f.removeStopped(old)
 	if res != nil {
+		return res
+	}
+	f.disc, f.loose = &Discovery{}, nil
+	if err := f.freeze(false); err != nil {
+		return f.stepError(err)
+	}
+	if res := f.revalidate(); res != nil {
 		return res
 	}
 	disc, res := f.runUp(nil, f.req.NoCache)

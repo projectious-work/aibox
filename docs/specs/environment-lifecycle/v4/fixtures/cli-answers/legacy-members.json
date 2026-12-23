@@ -1,0 +1,71 @@
+{
+  "description": "The old members extensions, settings and devPort, which the CLI moves to customizations.vscode.",
+  "cli": "@devcontainers/cli 0.89.0",
+  "command": [
+    "read-configuration",
+    "--mount-workspace-git-root",
+    "false",
+    "--id-label",
+    "aibox.preflight=op-1",
+    "--workspace-folder",
+    "/projects/demo",
+    "--config",
+    "/projects/demo/.devcontainer/devcontainer.json",
+    "--docker-path",
+    "<false docker>"
+  ],
+  "environment": {
+    "HOME": "/home/user",
+    "LANG": "C.UTF-8",
+    "AB_EMPTY": "",
+    "AB_SELF": "${localWorkspaceFolder}"
+  },
+  "root": "/projects/demo",
+  "files": {
+    ".devcontainer/devcontainer.json": {
+      "image": "registry.example/base:1",
+      "extensions": [
+        "a.b"
+      ],
+      "settings": {
+        "k": "${localWorkspaceFolderBasename}",
+        "l": 1
+      },
+      "devPort": 1234,
+      "customizations": {
+        "vscode": {
+          "extensions": [
+            "c.d"
+          ],
+          "settings": {
+            "l": 2
+          }
+        }
+      }
+    }
+  },
+  "override": null,
+  "exitCode": 0,
+  "configuration": {
+    "image": "registry.example/base:1",
+    "customizations": {
+      "vscode": {
+        "extensions": [
+          "c.d",
+          "a.b"
+        ],
+        "settings": {
+          "k": "demo",
+          "l": 2
+        },
+        "devPort": 1234
+      }
+    }
+  },
+  "workspace": {
+    "workspaceFolder": "/workspaces/demo",
+    "workspaceMount": "type=bind,source=/projects/demo,target=/workspaces/demo"
+  },
+  "expect": "equal",
+  "differingMembers": []
+}

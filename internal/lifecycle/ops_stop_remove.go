@@ -34,14 +34,22 @@ func (f *flow) resolve() (*target, *contract.Result) {
 	}
 	t := &target{primaryAbsent: true}
 	if f.def.Compose != nil {
+		// LC-355: only the recorded primary names the sidecars
+		recorded := recordedPrimary(f.records)
+		if recorded != "" && recorded != f.req.ResourceID {
+			return nil, f.fail(CodeIdentityChanged, contract.Refused, "The container named by the request is not the recorded primary of this environment; nothing was changed.")
+		}
 		for _, member := range LatestMembers(f.records) {
-			if member.ID == f.req.ResourceID || member.Role != "sidecar" {
+			if recorded == "" || member.Role != "sidecar" {
 				continue
 			}
 			c, err := f.rt.Recheck(f.ctx, f.envSpec, member.ID, false)
 			if err == nil {
 				t.containers = append(t.containers, c)
 			}
+		}
+		if len(t.containers) > 0 {
+			f.targetID = f.req.ResourceID // the recorded primary (r44)
 		}
 	}
 	return t, nil
@@ -102,6 +110,7 @@ func (f *flow) doStop() *contract.Result {
 	}
 	if primary == nil {
 		data.Resources = recordedViews(t.containers, stateOverride(changed))
+		data.Compose = f.sidecarView(t.containers, stateOverride(changed))
 	}
 	outcome := contract.Succeeded
 	if len(ids) == 0 {
@@ -122,13 +131,24 @@ func recordedViews(containers []*Container, stateOf func(*Container) string) []R
 // removeAll stops every running container and removes every container, in the
 // order of LC-342, and returns the IDs of the removed containers.
 func (f *flow) removeAll(containers []*Container) (removed []string, res *contract.Result) {
+	if res := f.stopRunning(containers); res != nil {
+		return nil, res
+	}
+	return f.removeStopped(containers)
+}
+
+func (f *flow) stopRunning(containers []*Container) *contract.Result {
 	for _, c := range containers {
 		if c.Running {
 			if res := f.stopMember(c); res != nil {
-				return removed, res
+				return res
 			}
 		}
 	}
+	return nil
+}
+
+func (f *flow) removeStopped(containers []*Container) (removed []string, res *contract.Result) {
 	for _, c := range containers {
 		if res := f.removeMember(c); res != nil {
 			return removed, res
@@ -225,7 +245,8 @@ func (f *flow) removeAbsent(t *target) *contract.Result {
 	if len(changed) > 0 {
 		outcome = contract.Succeeded
 	}
-	data := removeData{Resources: absentViews(f.records, f.req.ResourceID), RetainedData: retained, PreviousState: StateAbsent, Purged: purged}
+	data := removeData{Resources: absentViews(f.records, f.req.ResourceID), RetainedData: retained, PreviousState: StateAbsent, Purged: purged,
+		Compose: f.sidecarView(t.containers, func(*Container) string { return StateAbsent })}
 	return f.ok(outcome, data, changed)
 }
 

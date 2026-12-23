@@ -10,6 +10,7 @@ import (
 	"os"
 	"os/signal"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"syscall"
 	"time"
@@ -47,6 +48,19 @@ func (h host) lifecycleConfig(resolved *settings.Resolved, logger *logging.Logge
 		LoggingRequired: resolved.Flag(settings.LoggingRequired),
 		LockWait:        time.Duration(resolved.Integer(settings.ExecutionLockWait)) * time.Second,
 		Sink:            logger, Environ: h.environ, Home: resolved.Paths.Home,
+		Notice: func(line string) { fmt.Fprintln(h.stderr, line) },
+	}
+	// protectedPaths that the process knows: itself, the log directory, the
+	// settings directories and the record directory
+	if self, err := os.Executable(); err == nil {
+		cfg.Protected.Files = append(cfg.Protected.Files, self)
+	}
+	cfg.Protected.Dirs = append(cfg.Protected.Dirs, filepath.Dir(settings.SystemFile(runtime.GOOS)), filepath.Dir(resolved.Paths.UserFile()))
+	if file := resolved.Text(settings.LoggingFile); file != "" {
+		cfg.Protected.Dirs = append(cfg.Protected.Dirs, filepath.Dir(file))
+	}
+	if resolved.Paths.StateHome != "" {
+		cfg.Protected.Dirs = append(cfg.Protected.Dirs, resolved.Paths.OperationRecordDirectory())
 	}
 	if policyPath == "" {
 		policyPath = lifecycle.DefaultPolicyPath(h.environ)
@@ -161,6 +175,7 @@ func (h host) runLifecycle(line commandLine, requestID string, loaded *settings.
 	ctx, stop := signal.NotifyContext(context.Background(), syscall.SIGINT, syscall.SIGTERM)
 	ctx, cancel := context.WithTimeout(ctx, time.Duration(resolved.TimeLimitSeconds(limit))*time.Second)
 	var result contract.Result
+	var notes []string
 	if unavailable != nil && op != contract.ReadLogs {
 		result = unavailableResult(op, requestID, lifecycle.InitiatorCLI, unavailable)
 	} else {
@@ -168,7 +183,12 @@ func (h host) runLifecycle(line commandLine, requestID string, loaded *settings.
 		if h.stdinTerminal && h.stderrTerminal && h.stdin != nil {
 			confirm = &terminalConfirmer{in: bufio.NewReader(h.stdin), out: h.stderr, redactor: redactor}
 		}
-		result = *lifecycle.New(cfg).Execute(ctx, h.lifecycleRequest(line, requestID, project, confirm))
+		request := h.lifecycleRequest(line, requestID, project, confirm)
+		request.Show = func(summary lifecycle.Summary) {
+			_, _ = io.WriteString(h.stderr, redactor.All(summaryText(summary)))
+		}
+		request.Note = func(line string) { notes = append(notes, line) }
+		result = *lifecycle.New(cfg).Execute(ctx, request)
 	}
 	cancel()
 	stop()
@@ -182,7 +202,7 @@ func (h host) runLifecycle(line commandLine, requestID string, loaded *settings.
 	}
 	format := resolved.Text(settings.OutputFormat)
 	color := output.ColorEnabled(format, resolved.Text(settings.OutputColor), environValue(h.environ, "NO_COLOR"), h.stdoutTerminal)
-	if err := output.Write(h.stdout, result, output.Options{Format: format, Color: color, Redactor: redactor}); err != nil {
+	if err := output.Write(h.stdout, result, output.Options{Format: format, Color: color, Redactor: redactor, Notes: notes}); err != nil {
 		return 5
 	}
 	return result.ExitCode()
@@ -217,6 +237,13 @@ type terminalConfirmer struct {
 
 // Confirm implements lifecycle.Confirmer.
 func (c *terminalConfirmer) Confirm(summary lifecycle.Summary, want string) bool {
+	_, _ = io.WriteString(c.out, c.redactor.All(summaryText(summary)+"Type "+want+" to continue: "))
+	text, _ := c.in.ReadString('\n')
+	return strings.TrimRight(text, "\r\n") == want
+}
+
+// summaryText is approval.summary as lines.
+func summaryText(summary lifecycle.Summary) string {
 	var b strings.Builder
 	row := func(name, value string) {
 		if value != "" {
@@ -239,10 +266,22 @@ func (c *terminalConfirmer) Confirm(summary lifecycle.Summary, want string) bool
 	row("volume driver", summary.VolumeDriver)
 	row("volume users", strings.Join(summary.VolumeContainers, ", "))
 	row("retained data", strings.Join(summary.RetainedData, "; "))
-	fmt.Fprintf(&b, "%s\nType %s to continue: ", summary.Consequence, want)
-	_, _ = io.WriteString(c.out, c.redactor.All(b.String()))
-	text, _ := c.in.ReadString('\n')
-	return strings.TrimRight(text, "\r\n") == want
+	for _, file := range summary.ChangedFiles {
+		row("changed file", file)
+	}
+	for _, line := range summary.HostHook {
+		row("host command", line)
+	}
+	if summary.HookSentence != "" {
+		row("note", summary.HookSentence)
+		files := strings.Join(summary.HookFiles, ", ")
+		if files == "" {
+			files = "none found"
+		}
+		row("command files", files)
+	}
+	fmt.Fprintf(&b, "%s\n", summary.Consequence)
+	return b.String()
 }
 
 // operatorDependencies prepares the operator context of mcp serve: the

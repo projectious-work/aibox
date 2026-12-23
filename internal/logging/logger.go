@@ -192,7 +192,9 @@ func (l *Logger) redact(event Event) Event {
 	if event.Fields != nil {
 		fields := make(map[string]string, len(event.Fields))
 		for name, value := range event.Fields {
-			fields[r.Secrets(name)] = r.All(value)
+			// redact, remove escape and control characters, redact again
+			// (LC-377)
+			fields[r.Secrets(name)] = r.All(redact.Clean(r.All(r.SecretsSplit(value))))
 		}
 		event.Fields = fields
 	}

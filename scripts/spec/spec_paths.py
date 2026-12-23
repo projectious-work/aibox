@@ -25,6 +25,7 @@ CREDENTIAL_TRANSFER_V3 = REPO / "docs/specs/credential-transfer/v3"
 ENVIRONMENT_LIFECYCLE_V1 = REPO / "docs/specs/environment-lifecycle/v1"
 ENVIRONMENT_LIFECYCLE = REPO / "docs/specs/environment-lifecycle/v2"  # still version 2: the product and operator-interface checks read it
 ENVIRONMENT_LIFECYCLE_V3 = REPO / "docs/specs/environment-lifecycle/v3"
+ENVIRONMENT_LIFECYCLE_V4 = REPO / "docs/specs/environment-lifecycle/v4"  # the current version
 HARNESS_STATE_V1 = REPO / "docs/specs/harness-state/v1"
 HARNESS_STATE = REPO / "docs/specs/harness-state/v2"
 OPERATOR_INTERFACE = REPO / "docs/specs/operator-interface/v1"

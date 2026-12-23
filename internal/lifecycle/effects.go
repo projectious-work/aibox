@@ -43,6 +43,15 @@ func (f *flow) failedOrPartial(code, message string) *contract.Result {
 	return f.fail(code, contract.Failed, message)
 }
 
+// refusedOrPartial is failedOrPartial for a code that refuses under the lock
+// (LC-103): refused, with a record in that state, where no effect is confirmed.
+func (f *flow) refusedOrPartial(code, message string) *contract.Result {
+	if completed, _ := f.m.Journal.Effects(); len(completed) > 0 {
+		return f.partial(code, message)
+	}
+	return f.fail(code, contract.Refused, message)
+}
+
 // childFailure describes a child that did not succeed.
 func childFailure(tool string, err error) string {
 	var exit *ExitError
@@ -57,7 +66,7 @@ func childFailure(tool string, err error) string {
 func (f *flow) saveFailed() *contract.Result {
 	completed, unknown := f.m.Journal.Effects()
 	if len(completed) == 0 && len(unknown) == 0 {
-		return f.fail(CodeRecordUnavailable, contract.Failed, "The operation record cannot be saved.")
+		return f.fail(CodeRecordUnavailable, contract.Refused, "The operation record cannot be saved.")
 	}
 	return f.partial(CodeRecordUnavailable, "The operation record cannot be saved; inspect the runtime by hand.")
 }
@@ -72,7 +81,11 @@ func (f *flow) stepError(err error) *contract.Result {
 	if f.ctx.Err() != nil {
 		return f.interrupted(f.ctx.Err())
 	}
-	if _, _, _, _, ok := RefusalFor(err); ok {
+	if _, _, message, _, ok := RefusalFor(err); ok {
+		// LC-143: what is refused after a confirmed effect is partial
+		if completed, _ := f.m.Journal.Effects(); len(completed) > 0 {
+			return f.partial(CodePostcondition, "After the effects of this operation, "+message+".")
+		}
 		return f.fromError(err)
 	}
 	completed, unknown := f.m.Journal.Effects()
@@ -194,7 +207,8 @@ func (f *flow) observeEffect(ctx context.Context, e contract.Effect) (occurred b
 		if ierr != nil {
 			return false, "", ierr
 		}
-		return len(newIDs(f.imagesBefore, after)) > 0, "", nil
+		f.builtImages = newIDs(f.imagesBefore, after)
+		return len(f.builtImages) > 0, "", nil
 	}
 	return false, "", errors.New("unknown effect")
 }

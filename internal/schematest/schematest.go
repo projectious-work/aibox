@@ -43,10 +43,10 @@ func ContractPath(name string) string {
 }
 
 // CredentialTransferPath returns the path of a file of the frozen
-// credential-transfer@v2 contract.
+// credential-transfer@v3 contract.
 func CredentialTransferPath(name string) string {
 	_, file, _, _ := runtime.Caller(0)
-	return filepath.Join(filepath.Dir(file), "..", "..", "docs", "specs", "credential-transfer", "v2", name)
+	return filepath.Join(filepath.Dir(file), "..", "..", "docs", "specs", "credential-transfer", "v3", name)
 }
 
 // Load reads a schema of the frozen settings-and-logging@v1 contract, for
@@ -63,11 +63,13 @@ func HarnessStatePath(name string) string {
 }
 
 // LoadResult reads the result schema in force for inspect and
-// inspect_workspace: the one of harness-state@v2, which replaces that of
-// credential-transfer@v2 (HS-091, D17), which replaced that of
+// inspect_workspace: the one of operator-interface@v6, the schema of
+// harness-state@v2 with the entries of credential-transfer@v3. That of
+// harness-state@v2 replaced that of credential-transfer@v2 (HS-091, D17), which replaced that of
 // settings-and-logging@v1.
 func LoadResult() (*Schema, error) {
-	return loadFile(HarnessStatePath("schemas/operation-result.schema.json"))
+	_, file, _, _ := runtime.Caller(0)
+	return loadFile(filepath.Join(filepath.Dir(file), "..", "..", "docs", "specs", "operator-interface", "v6", "schemas", "inspect-result.schema.json"))
 }
 
 // LoadCredentialDelivery reads the credentialDelivery schema of
@@ -203,6 +205,24 @@ func (s *Schema) keyword(schema map[string]any, keyword string, value any, at st
 		for _, sub := range rule.([]any) {
 			if err := s.check(sub.(map[string]any), value, at); err != nil {
 				return err
+			}
+		}
+	case "anyOf", "oneOf":
+		matched := 0
+		for _, sub := range rule.([]any) {
+			if s.check(sub.(map[string]any), value, at) == nil {
+				matched++
+			}
+		}
+		if matched == 0 || keyword == "oneOf" && matched > 1 {
+			return fmt.Errorf("%s: matches %d schemas of %s", at, matched, keyword)
+		}
+	case "propertyNames":
+		if object, ok := value.(map[string]any); ok {
+			for name := range object {
+				if err := s.check(rule.(map[string]any), name, at+"."+name); err != nil {
+					return err
+				}
 			}
 		}
 	case "if":

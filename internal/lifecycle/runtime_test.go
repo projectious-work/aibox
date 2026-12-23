@@ -51,10 +51,10 @@ func TestDelegatedArgv(t *testing.T) {
 	}{
 		{"build", BuildOptions{FrozenLockfile: true}, "", append(append([]string{"build"}, base...), "--frozen-lockfile")},
 		{"build", BuildOptions{NoCache: true, FrozenLockfile: true}, "", append(append([]string{"build"}, base...), "--no-cache", "--frozen-lockfile")},
-		{"up", BuildOptions{NoCache: true}, "", append(append([]string{"up"}, base...), "--build-no-cache")},
-		{"up", BuildOptions{}, "", append([]string{"up"}, base...)},
-		{"up", BuildOptions{Compose: true, FrozenLockfile: true}, "", append(append([]string{"up"}, base...), "--docker-compose-path", "/fake/bin/docker-compose", "--frozen-lockfile")},
-		{"exec", BuildOptions{Compose: true}, hexID("a"), append(append([]string{"exec"}, base...), "--docker-compose-path", "/fake/bin/docker-compose", "--container-id", hexID("a"), "bash")},
+		{"up", BuildOptions{NoCache: true}, "", append(append([]string{"up"}, base...), "--mount-workspace-git-root", "false", "--build-no-cache")},
+		{"up", BuildOptions{}, "", append(append([]string{"up"}, base...), "--mount-workspace-git-root", "false")},
+		{"up", BuildOptions{Compose: true, FrozenLockfile: true}, "", append(append([]string{"up"}, base...), "--docker-compose-path", "/fake/bin/docker-compose", "--mount-workspace-git-root", "false", "--frozen-lockfile")},
+		{"exec", BuildOptions{Compose: true}, hexID("a"), append(append([]string{"exec"}, base...), "--docker-compose-path", "/fake/bin/docker-compose", "--mount-workspace-git-root", "false", "--container-id", hexID("a"), "bash")},
 	}
 	for _, c := range cases {
 		got, err := rt.DelegatedArgv(c.command, c.opts, c.id)

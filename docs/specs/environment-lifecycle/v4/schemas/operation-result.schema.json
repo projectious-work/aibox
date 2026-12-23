@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://github.com/projectious-work/aibox/blob/main/spec/environment-lifecycle/v2/schemas/operation-result.schema.json",
-  "title": "aibox lifecycle operation result (environment-lifecycle@v2)",
+  "$id": "https://github.com/projectious-work/aibox/blob/main/docs/specs/environment-lifecycle/v4/schemas/operation-result.schema.json",
+  "title": "aibox lifecycle operation result (environment-lifecycle@v4)",
   "type": "object",
   "additionalProperties": false,
   "properties": {
@@ -2759,5 +2759,5 @@
       ]
     }
   },
-  "description": "Closed result envelope of the lifecycle operations of environment-lifecycle@v2. Same envelope as operation-core@v1; it narrows operation to the lifecycle operations, error.code to errors.codes with the fixed category, retryable and nextAction of each code, and gives each operation a closed data payload."
+  "description": "Closed result envelope of the lifecycle operations of environment-lifecycle@v4. Same envelope as operation-core@v1; it narrows operation to the lifecycle operations, error.code to errors.codes with the fixed category, retryable and nextAction of each code, and gives each operation a closed data payload."
 }

@@ -87,7 +87,7 @@ func (s *Service) Attach(ctx context.Context, req AttachRequest, streams AttachI
 	if res := f.checkAttachPolicy(); res != nil {
 		return fail(res)
 	}
-	def, err := LoadDefinition(f.root, nil)
+	def, err := f.loadDefinition()
 	if err != nil {
 		return fail(f.fromError(err))
 	}

@@ -16,6 +16,9 @@ const (
 )
 
 func (f *flow) needsConfirmation() bool {
+	if f.changed != nil || f.hookApprovalRequired() {
+		return true
+	}
 	switch f.op {
 	case contract.RemoveEnvironment, contract.RebuildEnvironment:
 		return true
@@ -44,13 +47,26 @@ func (f *flow) authorize() *contract.Result {
 	if f.req.Initiator == InitiatorMCP {
 		return f.authorizeGrant()
 	}
+	if changed, files := f.inputChange(); changed {
+		f.changed = files
+	}
 	if !f.needsConfirmation() {
 		f.approval, f.grantID = pathInvocation, "cli-"+f.req.RequestID
 		f.announceAuthorized()
 		return nil
 	}
 	denied := func() *contract.Result {
-		return f.fail(CodeNotAuthorized, contract.Refused, "No confirmation was given for "+f.confirmWord()+"; pass --yes with the resource ID and the expected input digest, or confirm at a terminal.")
+		message := "No confirmation was given for " + f.confirmWord() + "; pass --yes with the resource ID and the expected input digest, or confirm at a terminal."
+		if f.changed != nil {
+			message += " The declared input changed since the last run: " + strings.Join(f.changed, ", ") + "."
+		}
+		if f.hookApprovalRequired() {
+			message += " The definition runs initializeCommand on this computer."
+		}
+		if len(message) > 4096 {
+			message = message[:4093] + "..."
+		}
+		return f.fail(CodeNotAuthorized, contract.Refused, message)
 	}
 	idBound := f.op == contract.RemoveEnvironment || f.op == contract.RebuildEnvironment
 	switch {
@@ -61,6 +77,12 @@ func (f *flow) authorize() *contract.Result {
 		}
 		if f.req.PurgeHome && f.req.HomeVolume == "" {
 			return denied()
+		}
+		// what is approved is shown before the first call
+		if f.changed != nil || f.hookApprovalRequired() || f.op == contract.RebuildEnvironment && len(f.def.HostHooks) > 0 {
+			if _, summary, ok := f.confirmation(); ok && f.req.Show != nil {
+				f.req.Show(summary)
+			}
 		}
 	case !f.req.NoInput && f.req.Confirm != nil:
 		want, summary, ok := f.confirmation()
@@ -76,6 +98,16 @@ func (f *flow) authorize() *contract.Result {
 }
 
 func (f *flow) confirmWord() string {
+	switch f.op {
+	case contract.StartEnvironment:
+		if f.changed != nil || f.hookApprovalRequired() {
+			return "this up"
+		}
+	case contract.BuildEnvironment:
+		if f.changed != nil {
+			return "this build"
+		}
+	}
 	switch f.op {
 	case contract.RemoveEnvironment:
 		return "a remove"
@@ -93,12 +125,31 @@ func (f *flow) announceAuthorized() {
 
 // confirmation is the typed word and the summary of approval.summary.
 func (f *flow) confirmation() (want string, summary Summary, ok bool) {
-	summary = Summary{Operation: string(f.op), Root: f.root, Config: f.config, RuntimeContext: f.rctx.Name, InputDigest: f.digest}
+	summary = Summary{Operation: string(f.op), Root: f.root, Config: f.config, RuntimeContext: f.rctx.Name, InputDigest: f.digest,
+		ChangedFiles: f.changed}
+	if len(f.def.HostHooks) > 0 && (f.hookApprovalRequired() || f.op == contract.RebuildEnvironment) {
+		redactor := f.s.cfg.Redactor
+		for _, line := range f.def.HookLines {
+			if redactor != nil {
+				line = redactor.Secrets(line)
+			}
+			summary.HostHook = append(summary.HostHook, visible(line))
+		}
+		summary.HookSentence = "this command runs on this computer with your rights"
+		summary.HookFiles = f.def.HookFiles
+	}
 	primary := f.disc.Primary()
 	switch f.op {
 	case contract.BuildEnvironment, contract.StartEnvironment:
 		want = strings.TrimPrefix(f.digest, "sha256:")[:12]
-		summary.Consequence = "Builds or starts the environment although its definition holds sensitive entries."
+		switch {
+		case f.gate.NeedsApproval:
+			summary.Consequence = "Builds or starts the environment although its definition holds sensitive entries."
+		case f.op == contract.BuildEnvironment:
+			summary.Consequence = "Builds the image from the declared input as it is now."
+		default:
+			summary.Consequence = "Creates or starts the environment from the declared input as it is now."
+		}
 		if primary != nil {
 			summary.ContainerID, summary.ContainerName, summary.ContainerState, summary.ImageID = primary.ID, primary.Name, primary.State, primary.Image
 		}
@@ -127,7 +178,7 @@ func (f *flow) confirmation() (want string, summary Summary, ok bool) {
 			}
 		}
 	} else {
-		summary.Consequence = "Builds the image first, then stops and removes this container and creates a new one; this is not an atomic swap."
+		summary.Consequence = "Builds the image first, then stops and removes this container and creates a new one; this is not an atomic swap; the workspace is frozen while aibox builds."
 	}
 	return want, summary, true
 }
@@ -143,8 +194,17 @@ func (f *flow) authorizeGrant() *contract.Result {
 		RuntimeContext: f.rctx.Name, InputDigest: f.req.ExpectedInputDigest, ResourceID: f.req.ResourceID,
 		PurgeHome: f.req.PurgeHome, HomeVolume: f.req.HomeVolume, Now: f.now(),
 	}
+	// a host hook needs allowHostHooks for every call that would run up
+	query.HostHook = len(f.def.HostHooks) > 0 && f.op != contract.BuildEnvironment && f.delegates()
 	grant, expiredOnly := f.s.cfg.Policy.MatchGrant(query)
 	if grant == nil {
+		if query.HostHook {
+			without := query
+			without.HostHook = false
+			if other, _ := f.s.cfg.Policy.MatchGrant(without); other != nil {
+				return f.fail(CodeNotAuthorized, contract.Refused, "The definition runs initializeCommand on this computer and the grant has no allowHostHooks.")
+			}
+		}
 		if expiredOnly {
 			return f.fail(CodeApprovalExpired, contract.Refused, "The grant of the operator policy has expired.")
 		}

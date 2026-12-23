@@ -73,6 +73,12 @@ func newSvc(t *testing.T, source string) *svcFixture {
 	if err != nil {
 		t.Fatal(err)
 	}
+	// the project lies apart from the lock and policy directories of the test,
+	// which no source of a definition may hold
+	root = filepath.Join(root, "work", "project")
+	if err := os.MkdirAll(root, 0o755); err != nil {
+		t.Fatal(err)
+	}
 	from := filepath.Join(specFixtures, source)
 	if source == "minimal" {
 		from = "../../examples/minimal"
@@ -144,6 +150,7 @@ func (f *svcFixture) hook(a []string) (string, string, int, bool) {
 			existing = c
 		}
 		if existing == nil && f.upCreates {
+			f.box.volumes[f.homeMount().Name] = true
 			existing = f.addContainer(f.upID, "running", f.homeMount())
 			existing.Created = time.Date(2030, 1, 1, 0, 0, 0, 0, time.UTC)
 		}
@@ -275,7 +282,9 @@ func TestBuildSucceedsAndReports(t *testing.T) {
 	res := f.run(contract.BuildEnvironment, nil)
 	wantOutcome(t, res, contract.Succeeded, "")
 	got := f.calls()
-	want := []string{"docker image ls -N",
+	// the writers are looked for before the build (LC-370, LC-374)
+	listing := "docker ps -a -N --filter LBL=" + f.root
+	want := []string{listing, listing, "docker ps -N", "docker image ls -N",
 		"devcontainer build --workspace-folder " + f.root + " --config " + f.config + " --docker-path " + fakeRuntime + " --frozen-lockfile",
 		"docker image inspect vsc-lc-minimal-0a1b2c:latest"}
 	mustEqual(t, got, want)
@@ -379,8 +388,12 @@ func TestUpWithoutRecordIsUnproven(t *testing.T) {
 
 func TestUpStartsStoppedContainer(t *testing.T) {
 	f := newSvc(t, "minimal")
+	f.box.volumes[f.homeMount().Name] = true
 	f.addContainer(cid("c1"), "exited", f.homeMount())
-	res := f.run(contract.StartEnvironment, nil)
+	// no record says which input the container was made from (LC-368)
+	wantOutcome(t, f.run(contract.StartEnvironment, nil), contract.Refused, CodeNotAuthorized)
+	digest := f.digest()
+	res := f.run(contract.StartEnvironment, func(r *Request) { r.Yes, r.ExpectedInputDigest = true, digest })
 	wantOutcome(t, res, contract.Succeeded, "")
 	rec, _ := f.store.Read(res.RequestID)
 	if len(rec.CompletedEffects) != 1 || rec.CompletedEffects[0].Resource != "container:"+cid("c1") {
@@ -413,6 +426,7 @@ func TestUpChildFailureWithoutEffectIsFailed(t *testing.T) {
 	f2 := newSvc(t, "minimal")
 	f2.box.hook = func(a []string) (string, string, int, bool) {
 		if a[0] == "devcontainer" && len(a) > 1 && a[1] == "up" {
+			f2.box.volumes[f2.homeMount().Name] = true
 			f2.addContainer(cid("c1"), "running", f2.homeMount())
 			return "", "boom", 2, true
 		}
@@ -992,8 +1006,7 @@ func TestMCPGrants(t *testing.T) {
 
 func TestDefinitionRefusalsMakeNoChildCall(t *testing.T) {
 	for source, code := range map[string]string{
-		"runtime-socket": CodeSensitiveRefused, "privileged": CodeSensitiveRefused, "host-hook": CodeUnsupportedDefinition,
-		"compose-host-hook":         CodeUnsupportedDefinition,
+		"runtime-socket": CodeSensitiveRefused, "privileged": CodeSensitiveRefused,
 		"compose-name-interpolated": CodeUnsupportedDefinition, "compose-include": CodeUnsupportedDefinition,
 	} {
 		f := newSvc(t, source)
@@ -1084,8 +1097,9 @@ func TestRecordSinkRequired(t *testing.T) {
 	f.box.reset()
 	res := f.run(contract.BuildEnvironment, nil)
 	wantOutcome(t, res, contract.Refused, CodeRecordUnavailable)
-	if len(f.calls()) != 0 {
-		t.Fatalf("calls before the sink gate: %v", f.calls())
+	// discovery reads only
+	if got := f.calls(); len(got) != 1 || !strings.HasPrefix(got[0], "docker ps -a") {
+		t.Fatalf("calls before the sink gate: %v", got)
 	}
 	// reads need no sink
 	res = f.run(contract.InspectEnvironment, nil)

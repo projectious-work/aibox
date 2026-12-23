@@ -14,7 +14,7 @@ aibox detects a Compose environment from `dockerComposeFile` in the selected def
 
 ## Identity and members
 
-The environment is the primary container of the Compose project and its members: the sidecars of the same project and this environment's files, found by their Compose labels and bound to the primary's ID. Every other container of the same project is an orphan, reported with `owned` false. A member shared with another environment is also not owned. `resourceId` is the full ID of the primary, and the confirmation lists every member's ID and service. If the set of members changes between your check and the effect, the result is `identity_changed`.
+The environment is the primary container of the Compose project and its members: the sidecars of the same project and this environment's files, found by their Compose labels and bound to the primary's ID. Every other container of the same project is an orphan, reported with `owned` false. A member shared with another environment is also not owned. `resourceId` is the full ID of the primary, and the confirmation lists every member's ID and service; `--resource-id` names the primary. If the set of members changes between your check and the effect, the result is `identity_changed`.
 
 ## Stop and remove
 
@@ -26,7 +26,7 @@ The retained data of a Compose operation is the union over the removed members, 
 
 ## Sensitive and uninspectable
 
-Each service is classified like a `devcontainer.json`. A bind mount that reaches a parent of the project, a runtime socket, a privileged service, a host network and a device mapping are refused with `sensitive_request_refused`, even with `--yes`. Host-executed hooks are refused as in [Approval](approval.md#host-hooks). A top-level `include`, a key aibox does not know, an `extends` outside the root and a file that does not parse are uninspectable and refused for every mutating operation. Other sensitive entries need the confirmation or the grant.
+Each service is classified like a `devcontainer.json`. A bind mount that reaches a parent of the project, a runtime socket, a privileged service, a host network and a device mapping are refused with `sensitive_request_refused`, even with `--yes`. Host hooks need the approval of [Approval](approval.md#host-hooks). A `$` that is not part of `$$` in a value that names a file, folder, service, image source or cache is `unsupported_definition`. `up` is refused while a running sidecar can write the project; stop the environment first. A top-level `include`, a key aibox does not know, an `extends` outside the root and a file that does not parse are uninspectable and refused for every mutating operation. Other sensitive entries need the confirmation or the grant.
 
 ## Override files
 

@@ -56,7 +56,7 @@ type Grant struct {
 	RuntimeContext string `json:"runtimeContext"`
 	ResourceID     string `json:"resourceId,omitempty"`
 	ExpiresAt      string `json:"expiresAt"`
-	// AllowHostHooks has no effect in this version (LC-075).
+	// AllowHostHooks approves the host hook of a start over MCP (LC-075).
 	AllowHostHooks *bool  `json:"allowHostHooks,omitempty"`
 	AllowPurgeHome *bool  `json:"allowPurgeHome,omitempty"`
 	HomeVolume     string `json:"homeVolume,omitempty"`
@@ -413,6 +413,8 @@ func (p *Policy) CheckOutsideProject(root string) error {
 
 // GrantQuery is what a grant must match (LC-084, LC-317).
 type GrantQuery struct {
+	// HostHook asks for a grant with allowHostHooks (LC-075).
+	HostHook       bool
 	Requester      string
 	ProjectRoot    string
 	ConfigPath     string
@@ -439,6 +441,9 @@ func (p *Policy) MatchGrant(q GrantQuery) (grant *Grant, expiredOnly bool) {
 		}
 		if g.Requester != q.Requester || g.ProjectRoot != q.ProjectRoot || g.ConfigPath != q.ConfigPath ||
 			g.Operation != string(q.Operation) || g.RuntimeContext != q.RuntimeContext || g.InputDigest != q.InputDigest {
+			continue
+		}
+		if q.HostHook && (g.AllowHostHooks == nil || !*g.AllowHostHooks) {
 			continue
 		}
 		if g.ResourceID != "" && g.ResourceID != q.ResourceID {

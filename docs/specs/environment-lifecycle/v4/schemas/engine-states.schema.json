@@ -1,0 +1,208 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/projectious-work/aibox/blob/main/docs/specs/environment-lifecycle/v4/schemas/engine-states.schema.json",
+  "title": "Fake engine states of the attack cases (environment-lifecycle@v4)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "note",
+    "states"
+  ],
+  "properties": {
+    "note": {
+      "type": "string"
+    },
+    "states": {
+      "type": "object",
+      "propertyNames": {
+        "pattern": "^[a-z0-9-]+$"
+      },
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "description"
+        ],
+        "properties": {
+          "description": {
+            "type": "string",
+            "minLength": 1
+          },
+          "members": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "role",
+                "status"
+              ],
+              "properties": {
+                "role": {
+                  "enum": [
+                    "primary",
+                    "sidecar"
+                  ]
+                },
+                "status": {
+                  "enum": [
+                    "running",
+                    "exited",
+                    "paused"
+                  ]
+                },
+                "extraMounts": {
+                  "type": "array",
+                  "items": {
+                    "type": "object"
+                  }
+                },
+                "name": {
+                  "type": "string"
+                },
+                "rootBind": {
+                  "type": "boolean"
+                },
+                "volumes": {
+                  "type": "array",
+                  "items": {
+                    "type": "object"
+                  }
+                }
+              }
+            }
+          },
+          "others": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "name",
+                "status"
+              ],
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "status": {
+                  "enum": [
+                    "running",
+                    "exited",
+                    "gone_before_inspect"
+                  ]
+                },
+                "mounts": {
+                  "type": "array",
+                  "items": {
+                    "type": "object"
+                  }
+                },
+                "volumes": {
+                  "type": "array",
+                  "items": {
+                    "type": "object"
+                  }
+                },
+                "composeProject": {
+                  "type": "boolean"
+                }
+              }
+            }
+          },
+          "faults": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "call"
+              ],
+              "properties": {
+                "call": {
+                  "enum": [
+                    "pause",
+                    "unpause",
+                    "runningList",
+                    "stop",
+                    "build",
+                    "read-configuration",
+                    "up"
+                  ]
+                },
+                "exit": {
+                  "type": "integer"
+                },
+                "onCommand": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "effect": {
+                  "enum": [
+                    "cancel_build",
+                    "build_past_time_limit",
+                    "kill_aibox_during_build",
+                    "cancel_up_after_create",
+                    "fail_up_after_create"
+                  ]
+                }
+              }
+            }
+          },
+          "changes": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "afterCall",
+                "change"
+              ],
+              "properties": {
+                "afterCall": {
+                  "enum": [
+                    "pause",
+                    "stop",
+                    "inspect",
+                    "build"
+                  ]
+                },
+                "change": {
+                  "enum": [
+                    "edit_definition",
+                    "exit_primary",
+                    "exit_sidecar",
+                    "write_lockfile"
+                  ]
+                }
+              }
+            }
+          },
+          "baseImage": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "user",
+              "env",
+              "present"
+            ],
+            "properties": {
+              "user": {
+                "type": "string"
+              },
+              "env": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "present": {
+                "type": "boolean"
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

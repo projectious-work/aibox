@@ -18,7 +18,7 @@ Each mutating command acts on the definition of the selected `devcontainer.json`
 aibox build --project examples/minimal --format json
 ```
 
-Flags: `--expected-input-digest DIGEST`, `--frozen-lockfile` or `--no-frozen-lockfile` (the default is frozen), `--no-cache` and `--yes`. `--yes` requires `--expected-input-digest`. A build needs approval only where the definition holds a sensitive request ([Approval](approval.md#sensitive-requests)).
+Flags: `--expected-input-digest DIGEST`, `--frozen-lockfile` or `--no-frozen-lockfile` (the default is frozen), `--no-cache` and `--yes`. `--yes` requires `--expected-input-digest`. A build needs approval where the definition holds a sensitive request or its input changed since the last build or start ([Approval](approval.md)).
 
 ## Up
 
@@ -32,7 +32,7 @@ The flags are those of `build` without `--no-cache`. The result lists the retain
 
 ## Status
 
-`status` reads the environment and changes nothing. It reports the state (`absent`, `created`, `running`, `stopped` and others), the full container ID, the input digest and the classification of the definition. It needs no confirmation and takes no lock.
+`status` reads the environment and changes nothing. It reports the state (`absent`, `created`, `running`, `stopped` and others), the full container ID, the input digest and the classification of the definition. It needs no confirmation and takes no lock. Where a container is paused, the human output names it with the native command that unpauses it.
 
 ```sh
 aibox status --project examples/minimal --format json
@@ -74,7 +74,7 @@ aibox operation status <OPERATION_ID> --project examples/minimal --format json
 
 ### The input digest
 
-Every request is bound to an input digest: a SHA-256 over the declared set of files of the definition (the configuration file, the lockfile and the files that the configuration names), bound to the policy and to the Dev Container CLI launcher. The digest detects changes in that declared set only. It does not cover the build context beyond the named files, a script's own dependencies, a base image tag or anything fetched at build time, and aibox does not claim that those are immutable. A changed digest between your check and the effect is `input_changed` and nothing happens. Without `--expected-input-digest`, the CLI binds the request to the digest it computed before taking the lock.
+Every request is bound to an input digest: a SHA-256 over the declared set of files of the definition (the configuration file, the lockfile and the files that the configuration names), bound to the policy and to the Dev Container CLI launcher. The digest detects changes in that declared set only. It does not cover the build context beyond the named files, a script's own dependencies, a base image tag or anything fetched at build time, and aibox does not claim that those are immutable. A local Feature counts with every file of its folder, and a file that a host hook names counts too. A changed digest between your check and the effect is `input_changed` and nothing happens. Without `--expected-input-digest`, the CLI binds the request to the digest it computed before taking the lock.
 
 ## MCP tools
 

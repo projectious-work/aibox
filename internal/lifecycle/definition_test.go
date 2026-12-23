@@ -10,7 +10,7 @@ import (
 	"testing"
 )
 
-const specFixtures = "../../docs/specs/environment-lifecycle/v2/fixtures/definitions"
+const specFixtures = "../../docs/specs/environment-lifecycle/v3/fixtures/definitions"
 
 type expectedCase struct {
 	Name   string `json:"name"`
@@ -59,7 +59,7 @@ func outcome(root string) (def *Definition, code string) {
 		}
 		return nil, "internal_error"
 	}
-	gate, err := def.Gate()
+	gate, err := def.Gate(Protected{})
 	if err != nil {
 		var r *refusal
 		errors.As(err, &r)

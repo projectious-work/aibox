@@ -119,7 +119,7 @@ func TestGuideStalePatternCoversTheSitePattern(t *testing.T) {
 
 // The grammar of the fixtures is the command grammar of the product's operator-interface contract.
 func TestLintGrammarFixtureIsTheContractCLI(t *testing.T) {
-	raw, err := os.ReadFile("../../docs/specs/operator-interface/v5/interfaces.json")
+	raw, err := os.ReadFile("../../docs/specs/operator-interface/v6/interfaces.json")
 	if err != nil {
 		t.Fatal(err)
 	}

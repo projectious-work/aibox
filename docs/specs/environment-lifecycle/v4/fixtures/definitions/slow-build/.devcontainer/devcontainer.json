@@ -1,0 +1,9 @@
+// Host journey J-LC-35: the Dockerfile has a RUN sleep 30 step (copy examples/minimal and add it).
+// Synthetic fixture of environment-lifecycle@v2. Never open it with a container tool.
+{
+  "name": "lc-slow-build",
+  "build": {
+    "dockerfile": "Dockerfile",
+    "context": "."
+  }
+}

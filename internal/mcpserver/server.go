@@ -142,7 +142,7 @@ func instructions(contextName string) string {
 	case ContextKnowledge:
 		what = "the read-only knowledge context: it reads no project, runtime or policy"
 	case ContextLocal:
-		what = "the local context: it inspects one project, reads the aibox and session logs and refreshes the terminal workspace; it is not a security boundary until V1-21"
+		what = "the local context: it inspects one project, reads the aibox and session logs and refreshes the terminal workspace; it is not a security boundary on a host: what counts is where the process runs and what it can reach"
 	default:
 		what = "the operator context: lifecycle and runtime reads under the operator policy"
 	}

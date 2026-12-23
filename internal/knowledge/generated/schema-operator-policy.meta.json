@@ -1,8 +1,8 @@
 {
   "uri": "aibox://schemas/v1/operator-policy",
   "mimeType": "application/schema+json",
-  "bytes": 5935,
-  "sourceDigest": "sha256:954bb34697d957bf1ab340344137f1ce2826ff1668e41741aa1fcea72e50a550",
+  "bytes": 5941,
+  "sourceDigest": "sha256:74fb40a7875930c8c39a598fda33a89457be896512939890fa8c7648bd8e983a",
   "productVersion": "1.0.0",
   "storeVersion": "v1"
 }
