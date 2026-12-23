@@ -83,6 +83,10 @@ impl Setup {
     }
 
     fn run_from(&self, directory: &Path, args: &[&str]) -> Output {
+        self.run_with(directory, args, &[])
+    }
+
+    fn run_with(&self, directory: &Path, args: &[&str], env: &[(&str, &str)]) -> Output {
         Command::new(env!("CARGO_BIN_EXE_aibox"))
             .args(args)
             .current_dir(directory)
@@ -95,6 +99,7 @@ impl Setup {
             .env("MOCK_LOG_FILE", self.mock.log_file_str())
             .env("MOCK_CONTAINERS_DIR", &self.containers)
             .env_remove("COMPOSE_PROJECT_NAME")
+            .envs(env.iter().copied())
             .output()
             .unwrap()
     }
@@ -155,7 +160,7 @@ fn own_containers_are_stopped_and_removed() {
     setup.assert_runs(&setup.project, &["delete", "runtime"]);
     setup
         .mock
-        .assert_invoked(&format!("rm -f {NAME}-diagnostics"));
+        .assert_invoked(&format!("rm -f id-{NAME}-diagnostics"));
 }
 
 #[test]
@@ -165,8 +170,8 @@ fn containers_of_an_old_project_name_of_this_directory_are_removed() {
     setup.composed("old-sidecar", "old-name", &setup.project);
 
     setup.assert_runs(&setup.project, &["delete", "runtime"]);
-    setup.mock.assert_invoked(&format!("rm -f {NAME}"));
-    setup.mock.assert_invoked("rm -f old-sidecar");
+    setup.mock.assert_invoked(&format!("rm -f id-{NAME}"));
+    setup.mock.assert_invoked("rm -f id-old-sidecar");
 }
 
 #[test]
@@ -187,20 +192,126 @@ fn a_foreign_container_with_the_same_name_is_left_alone() {
     );
 }
 
+/// The command succeeds, removes the own container by id and nothing else,
+/// and leaves `compose down` alone.
+fn assert_removes_only_own(setup: &Setup, env: &[(&str, &str)]) {
+    let output = setup.run_with(&setup.project, &["delete", "runtime"], env);
+    assert!(output.status.success(), "{}", text(&output));
+    let mut effects = setup.effects();
+    effects.retain(|line| line.contains(" rm ") || line.contains(" down"));
+    assert_eq!(effects.last(), Some(&format!("docker rm -f id-{NAME}")));
+    assert!(
+        effects
+            .iter()
+            .all(|line| line.ends_with(&format!("id-{NAME}")))
+    );
+}
+
 #[test]
-fn a_foreign_compose_project_with_the_same_name_is_left_alone() {
+fn others_in_a_shared_compose_project_are_skipped() {
+    // Another directory's container in the project of this name, and in the
+    // project "devcontainer" that old containers share.
+    for project in [NAME, "devcontainer"] {
+        let setup = Setup::new();
+        setup.composed("their-service", project, &setup.other);
+        setup.composed(NAME, project, &setup.project);
+        assert_removes_only_own(&setup, &[]);
+
+        setup.assert_runs(&setup.project, &["down"]);
+        setup.mock.assert_not_invoked("stop id-their-service");
+        setup.mock.assert_not_invoked("compose -f");
+        setup.mock.assert_invoked(&format!("stop id-{NAME}"));
+    }
+}
+
+#[test]
+fn without_an_own_container_the_others_of_the_project_are_left_alone() {
     let setup = Setup::new();
     setup.composed("their-service", NAME, &setup.other);
-
-    for args in ACTING {
-        setup.assert_refused(args, "their-service", "other");
+    for args in [["down"].as_slice(), &["delete", "runtime"]] {
+        setup.assert_runs(&setup.project, args);
     }
+    assert_eq!(setup.effects(), Vec::<String>::new());
+}
 
-    // One foreign member of the project is enough, beside an own container.
+#[test]
+fn a_stack_of_the_user_in_the_project_folder_is_not_removed() {
+    // Named by the variable, as `.envrc` files do, or like the container.
+    for (project, env) in [
+        ("myapp", [("COMPOSE_PROJECT_NAME", "myapp")].as_slice()),
+        (NAME, &[]),
+    ] {
+        for directory in ["", "deploy"] {
+            let setup = Setup::new();
+            setup.composed(NAME, NAME, &setup.project);
+            let labels = format!(
+                r#"{{"com.docker.compose.project":"{project}","com.docker.compose.project.working_dir":"{}"}}"#,
+                setup.project.join(directory).display()
+            );
+            fs::create_dir_all(setup.project.join(directory)).unwrap();
+            setup.container("myapp-db-1", project, &labels, "[]");
+            assert_removes_only_own(&setup, env);
+        }
+    }
+}
+
+#[test]
+fn a_container_that_takes_over_the_name_during_compose_down_is_kept() {
+    let setup = Setup::new();
     setup.composed(NAME, NAME, &setup.project);
-    for args in ACTING {
-        setup.assert_refused(args, "their-service", "other");
-    }
+    let labels = setup.containers.join(NAME).join("labels");
+    let script = setup.dir.path().join("on-down.sh");
+    fs::write(
+        &script,
+        format!(
+            "printf '%s' '{{\"com.docker.compose.project.working_dir\":\"{}\"}}' > '{}'\n",
+            setup.other.join(".devcontainer").display(),
+            labels.display()
+        ),
+    )
+    .unwrap();
+
+    let output = setup.run_with(
+        &setup.project,
+        &["delete", "runtime"],
+        &[("MOCK_ON_DOWN", script.to_str().unwrap())],
+    );
+    assert!(output.status.success(), "{}", text(&output));
+    setup.mock.assert_invoked("down");
+    setup.mock.assert_not_invoked("rm -f");
+}
+
+#[test]
+fn no_advice_to_remove_the_container_of_a_project_that_exists() {
+    let setup = Setup::new();
+    setup.composed(NAME, NAME, &setup.other);
+    let output = setup.run(&["delete", "runtime"]);
+    assert!(!text(&output).contains("rm -f"), "{}", text(&output));
+
+    // A moved project leaves a directory that is gone.
+    setup.composed(NAME, NAME, &setup.dir.path().join("moved-away"));
+    let output = setup.run(&["delete", "runtime"]);
+    assert!(text(&output).contains("rm -f"), "{}", text(&output));
+}
+
+#[cfg(unix)]
+#[test]
+fn a_project_reached_through_a_symbolic_link_is_the_same_project() {
+    let setup = Setup::new();
+    let link = setup.dir.path().join("link");
+    std::os::unix::fs::symlink(&setup.project, &link).unwrap();
+
+    setup.composed(NAME, NAME, &link);
+    setup.assert_runs(&setup.project, &["down"]);
+    setup.composed(NAME, NAME, &setup.project);
+    setup.assert_runs(&link, &["delete", "runtime"]);
+
+    let labels = format!(
+        r#"{{"com.docker.compose.project.config_files":"{}/.devcontainer/docker-compose.yml"}}"#,
+        link.display()
+    );
+    setup.container(NAME, NAME, &labels, "[]");
+    setup.assert_runs(&setup.project, &["down"]);
 }
 
 #[test]
@@ -228,24 +339,4 @@ fn without_labels_a_mount_from_this_project_decides() {
     fs::write(nested.join("aibox.toml"), "").unwrap();
     setup.unlabelled(NAME, Some(&nested));
     setup.assert_refused(&["delete", "runtime"], NAME, "nested");
-}
-
-#[cfg(unix)]
-#[test]
-fn a_project_reached_through_a_symbolic_link_is_the_same_project() {
-    let setup = Setup::new();
-    let link = setup.dir.path().join("link");
-    std::os::unix::fs::symlink(&setup.project, &link).unwrap();
-
-    setup.composed(NAME, NAME, &link);
-    setup.assert_runs(&setup.project, &["down"]);
-    setup.composed(NAME, NAME, &setup.project);
-    setup.assert_runs(&link, &["delete", "runtime"]);
-
-    let labels = format!(
-        r#"{{"com.docker.compose.project.config_files":"{}/.devcontainer/docker-compose.yml"}}"#,
-        link.display()
-    );
-    setup.container(NAME, NAME, &labels, "[]");
-    setup.assert_runs(&setup.project, &["down"]);
 }

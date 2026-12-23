@@ -1,8 +1,11 @@
 //! Which project a container belongs to.
 //!
 //! Container names and Compose project names come from `container.name`, so
-//! two project directories can use the same ones. Every command that stops,
-//! recreates or removes containers asks [`ensure_own_containers`] first.
+//! two project directories can use the same ones, and containers made by old
+//! versions share the project `devcontainer`. A container is aibox's own here
+//! when it was made from the Compose files in `.devcontainer` of this
+//! directory. Every command that stops, recreates or removes containers asks
+//! [`ensure_own_containers`] first and acts on nothing else.
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
@@ -15,12 +18,28 @@ use crate::runtime::{ContainerMount, ContainerState, Runtime};
 const PROJECT_LABEL: &str = "com.docker.compose.project";
 const WORKING_DIR_LABEL: &str = "com.docker.compose.project.working_dir";
 const CONFIG_FILES_LABEL: &str = "com.docker.compose.project.config_files";
+const PROJECT_VARIABLE: &str = "COMPOSE_PROJECT_NAME";
 
-/// The containers a command is about to act on, all of this project.
+/// One container of this project, as it was checked.
+#[derive(Debug)]
+pub struct Container {
+    /// What to act on: a container that takes over the name has another one.
+    pub id: String,
+    pub name: String,
+}
+
+/// The containers the configured name can reach.
 #[derive(Debug, Default)]
-pub struct OwnContainers {
-    /// Compose project names these containers use, plus the expected one.
-    pub projects: BTreeSet<String>,
+pub struct Survey {
+    /// Those of this project.
+    pub own: Vec<Container>,
+    /// Compose would act on a container that is not ours: leave `compose stop`
+    /// and `compose down` alone and act on `own` one by one.
+    pub shared: bool,
+    /// Service names of this project that other containers hold.
+    pub taken: BTreeSet<String>,
+    /// Compose projects the containers of this directory use.
+    projects: BTreeSet<String>,
 }
 
 #[derive(Debug, PartialEq, Eq)]
@@ -30,23 +49,79 @@ enum Owner {
     Unknown,
 }
 
-/// Look at every container the configured name can reach, by name or by
-/// Compose project, and fail if one of them is not of the project in the
-/// current directory. Nothing is changed.
-pub fn ensure_own_containers(runtime: &Runtime, config: &AiboxConfig) -> Result<OwnContainers> {
-    // Compose files and mounts are resolved from the current directory.
-    let root = std::env::current_dir().context("Failed to get current directory")?;
+/// Survey the containers, and fail if the one with the configured name is not
+/// of the project in the current directory. Nothing is changed.
+pub fn ensure_own_containers(runtime: &Runtime, config: &AiboxConfig) -> Result<Survey> {
+    let (survey, refused) = survey(runtime, config, BTreeSet::new())?;
+    let Some(owner) = refused else {
+        return Ok(survey);
+    };
     let name = &config.container.name;
+    let engine = runtime.engine();
+    let root = current_directory()?;
+    let (found, advice) = match owner {
+        Owner::Other(directory) => {
+            let gone = !directory.split(',').any(|d| Path::new(d).exists());
+            let advice = if gone {
+                format!(
+                    "\nThat directory no longer exists. If the container is a leftover of this \
+                     project (moved or renamed), remove it yourself: {engine} rm -f {name}"
+                )
+            } else {
+                String::new()
+            };
+            (format!("It was made from the files in {directory}"), advice)
+        }
+        _ => (
+            "Its owner cannot be determined: it has no Compose directory labels and no mount \
+             from this project"
+                .to_string(),
+            format!("\n`{engine} inspect {name}` shows what it is."),
+        ),
+    };
+    bail!(
+        "Container '{name}' is not the container of this project, so nothing was done to any \
+         container.\n\n\
+         {found}\n\
+         This project is {root}\n\n\
+         Choose another container.name in aibox.toml, then run `aibox apply`.{advice}",
+        root = root.display(),
+    )
+}
 
-    let mut own = OwnContainers::default();
-    own.projects
-        .insert(crate::generate::sanitize_compose_project_name(name));
-    // Compose lets this variable replace the project name of the file.
-    if let Ok(project) = std::env::var("COMPOSE_PROJECT_NAME")
-        && !project.trim().is_empty()
-    {
-        own.projects.insert(project.trim().to_string());
+/// The survey once more, for containers that appeared in the meantime.
+pub fn survey_again(runtime: &Runtime, config: &AiboxConfig, before: &Survey) -> Result<Survey> {
+    Ok(survey(runtime, config, before.projects.clone())?.0)
+}
+
+/// Stop the running containers of this project.
+pub fn stop_own_containers(runtime: &Runtime, survey: &Survey) -> Result<()> {
+    if !survey.shared {
+        runtime.compose_stop_all(COMPOSE_FILE)?;
     }
+    for container in &survey.own {
+        if runtime.container_status(&container.id)? == ContainerState::Running {
+            crate::output::info(&format!("Stopping container '{}'...", container.name));
+            runtime.stop_container_by_name(&container.id)?;
+        }
+    }
+    Ok(())
+}
+
+fn current_directory() -> Result<PathBuf> {
+    // Compose files and mounts are resolved from the current directory.
+    std::env::current_dir().context("Failed to get current directory")
+}
+
+/// Also returns the owner of the configured name, if it is not this project.
+fn survey(
+    runtime: &Runtime,
+    config: &AiboxConfig,
+    mut projects: BTreeSet<String>,
+) -> Result<(Survey, Option<Owner>)> {
+    let root = current_directory()?;
+    let name = &config.container.name;
+    projects.insert(crate::generate::sanitize_compose_project_name(name));
 
     let mut names = BTreeSet::from([
         name.clone(),
@@ -55,66 +130,80 @@ pub fn ensure_own_containers(runtime: &Runtime, config: &AiboxConfig) -> Result<
     ]);
     names.extend(override_container_names(&root));
 
-    let mut checked = BTreeSet::new();
-    for container in names {
-        if runtime.container_status(&container)? == ContainerState::Missing {
+    let mut survey = Survey::default();
+    let mut refused = None;
+    let mut seen = BTreeSet::new();
+    for container in &names {
+        if runtime.container_status(container)? == ContainerState::Missing {
             continue;
         }
-        let labels = check(runtime, &root, &container)?;
-        // An old project name of this directory: its containers are concerned too.
-        if let Some(project) = labels.get(PROJECT_LABEL).filter(|p| !p.is_empty()) {
-            own.projects.insert(project.clone());
-        }
-        checked.insert(container);
-    }
-
-    for project in &own.projects {
-        for container in runtime.list_containers_by_compose_project(project)? {
-            if checked.insert(container.clone()) {
-                check(runtime, &root, &container)?;
+        let (id, project, owner) = inspect(runtime, &root, container)?;
+        match (id, owner) {
+            (Some(id), Owner::This) => {
+                // An old project name of this directory.
+                projects.extend(project);
+                seen.insert(id.clone());
+                survey.own.push(Container {
+                    id,
+                    name: container.clone(),
+                });
+            }
+            (_, owner) => {
+                survey.shared = true;
+                survey.taken.insert(container.clone());
+                if container == name {
+                    refused = Some(owner);
+                }
             }
         }
     }
 
-    Ok(own)
+    // Compose replaces the project name of the file with this variable. Its
+    // containers only decide whether compose may act; none is added for that.
+    let mut listed = projects.clone();
+    listed.extend(projects_from_variable(&root));
+    for project in &listed {
+        for container in runtime.list_containers_by_compose_project(project)? {
+            let (Some(id), _, owner) = inspect(runtime, &root, &container)? else {
+                survey.shared = true;
+                continue;
+            };
+            if owner != Owner::This {
+                survey.shared = true;
+            } else if projects.contains(project) && seen.insert(id.clone()) {
+                survey.own.push(Container {
+                    id,
+                    name: container,
+                });
+            }
+        }
+    }
+
+    survey.projects = projects;
+    Ok((survey, refused))
 }
 
-/// Fail unless `container` is of the project at `root`; return its labels.
-fn check(runtime: &Runtime, root: &Path, container: &str) -> Result<BTreeMap<String, String>> {
-    let labels = runtime.get_container_labels(container)?;
-    let owner = match &labels {
-        None => Owner::Unknown,
-        Some(labels) => match owner_by_labels(root, labels) {
-            Some(owner) => owner,
-            None => owner_by_mounts(root, &runtime.get_container_mounts(container)?),
-        },
+/// Id, Compose project and owner of a container.
+fn inspect(
+    runtime: &Runtime,
+    root: &Path,
+    container: &str,
+) -> Result<(Option<String>, Option<String>, Owner)> {
+    let Some((id, labels)) = runtime.get_container_identity(container)? else {
+        return Ok((None, None, Owner::Unknown));
     };
-    let found = match owner {
-        Owner::This => return Ok(labels.unwrap_or_default()),
-        Owner::Other(directory) => format!("It belongs to the directory {directory}"),
-        Owner::Unknown => "Its directory cannot be determined: it has no Compose directory \
-                           labels and no mount from this project"
-            .to_string(),
+    let owner = match owner_by_labels(root, &labels) {
+        Some(owner) => owner,
+        None => owner_by_mounts(root, &runtime.get_container_mounts(&id)?),
     };
-    bail!(
-        "Container '{container}' is not a container of this project, so nothing was done \
-         to any container.\n\n\
-         {found}\n\
-         This project is {root}\n\n\
-         Choose another container.name in aibox.toml, then run `aibox apply`.\n\
-         If it is a leftover of this project (for example from before the directory was \
-         moved or renamed), remove it yourself: {engine} rm -f {container}",
-        root = root.display(),
-        engine = runtime.engine(),
-    )
+    let project = labels.get(PROJECT_LABEL).filter(|p| !p.is_empty()).cloned();
+    Ok((Some(id), project, owner))
 }
 
 /// `None` when the container carries neither directory label.
 fn owner_by_labels(root: &Path, labels: &BTreeMap<String, String>) -> Option<Owner> {
     let devcontainer = root.join(".devcontainer");
-    let is_ours = |directory: &Path| {
-        same_directory(directory, &devcontainer) || same_directory(directory, root)
-    };
+    let is_ours = |directory: &Path| same_directory(directory, &devcontainer);
 
     let working_dir = labels.get(WORKING_DIR_LABEL).filter(|v| !v.is_empty());
     let config_files = labels.get(CONFIG_FILES_LABEL).filter(|v| !v.is_empty());
@@ -200,6 +289,30 @@ fn same_directory(a: &Path, b: &Path) -> bool {
     {
         matches!((a.canonicalize(), b.canonicalize()), (Ok(a), Ok(b)) if a == b)
     }
+}
+
+/// Project names Compose can take from the environment or an `.env` file.
+fn projects_from_variable(root: &Path) -> Vec<String> {
+    let from_files = [root.join(".env"), root.join(".devcontainer/.env")]
+        .into_iter()
+        .filter_map(|file| std::fs::read_to_string(file).ok())
+        .flat_map(|text| {
+            text.lines()
+                .filter_map(|line| {
+                    let line = line.trim().trim_start_matches("export ");
+                    let value = line.strip_prefix(PROJECT_VARIABLE)?.trim_start();
+                    let value = value.strip_prefix('=')?.trim();
+                    Some(value.trim_matches(['"', '\'']).to_string())
+                })
+                .collect::<Vec<_>>()
+        });
+    std::env::var(PROJECT_VARIABLE)
+        .ok()
+        .into_iter()
+        .chain(from_files)
+        .map(|project| project.trim().to_string())
+        .filter(|project| !project.is_empty())
+        .collect()
 }
 
 /// `container_name` values of the user's override file. Some Compose

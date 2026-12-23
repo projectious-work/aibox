@@ -130,16 +130,17 @@ impl Runtime {
         &self.runtime_bin
     }
 
-    /// Read all labels of a container. `None` when it cannot be inspected.
-    pub fn get_container_labels(
+    /// Id and labels of a container, read together. `None` when it cannot be
+    /// inspected.
+    pub fn get_container_identity(
         &self,
         container_name: &str,
-    ) -> Result<Option<std::collections::BTreeMap<String, String>>> {
+    ) -> Result<Option<(String, std::collections::BTreeMap<String, String>)>> {
         let output = Command::new(&self.runtime_bin)
             .args([
                 "inspect",
                 "--format",
-                "{{json .Config.Labels}}",
+                "{{.Id}}\t{{json .Config.Labels}}",
                 container_name,
             ])
             .output()
@@ -150,9 +151,13 @@ impl Runtime {
         }
 
         let body = String::from_utf8_lossy(&output.stdout);
+        let (id, labels) = body
+            .trim()
+            .split_once('\t')
+            .context("Unexpected output of container inspect")?;
         let labels: Option<std::collections::BTreeMap<String, String>> =
-            serde_json::from_str(body.trim()).context("Failed to parse container labels")?;
-        Ok(Some(labels.unwrap_or_default()))
+            serde_json::from_str(labels).context("Failed to parse container labels")?;
+        Ok(Some((id.to_string(), labels.unwrap_or_default())))
     }
 
     /// Read the runtime mount table for a container.

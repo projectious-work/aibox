@@ -9,7 +9,7 @@ use crate::config::{
 use crate::context;
 use crate::generate;
 use crate::output;
-use crate::ownership::ensure_own_containers;
+use crate::ownership::{ensure_own_containers, stop_own_containers, survey_again};
 use crate::runtime::{ContainerState, Runtime};
 use crate::seed;
 
@@ -843,7 +843,7 @@ pub fn cmd_start(
 ) -> Result<()> {
     let mut config = AiboxConfig::from_cli_option(config_path)?;
     let runtime = Runtime::detect()?;
-    ensure_own_containers(&runtime, &config)?;
+    let survey = ensure_own_containers(&runtime, &config)?;
 
     let added_required_addons = complete_missing_required_addons(&mut config);
     if !added_required_addons.is_empty() {
@@ -1000,16 +1000,28 @@ pub fn cmd_start(
         }
     }
 
+    // Compose would recreate another project's container under a sidecar name.
     let diagnostics_service = format!("{name}-diagnostics");
-    if let Err(error) =
-        runtime.compose_up_no_deps(crate::config::COMPOSE_FILE, &diagnostics_service)
+    let preview_service = crate::latex::preview_service_name(&config);
+    for service in [&diagnostics_service, &preview_service] {
+        if survey.taken.contains(service) {
+            output::warn(&format!(
+                "Not starting '{service}': a container of another project has this name."
+            ));
+        }
+    }
+    if !survey.taken.contains(&diagnostics_service)
+        && let Err(error) =
+            runtime.compose_up_no_deps(crate::config::COMPOSE_FILE, &diagnostics_service)
     {
         output::warn(&format!(
             "Diagnostics sidecar could not be started: {error}. Continuing with main container attach."
         ));
     }
 
-    if let Err(error) = crate::latex::start_enabled_preview(config_path, &runtime, &config) {
+    if !survey.taken.contains(&preview_service)
+        && let Err(error) = crate::latex::start_enabled_preview(config_path, &runtime, &config)
+    {
         output::warn(&format!(
             "LaTeX preview sidecar could not be started: {error}. Continuing with container attach."
         ));
@@ -1212,26 +1224,22 @@ pub fn check_container_ownership(config_path: &Option<String>) -> Result<()> {
 pub fn cmd_stop(config_path: &Option<String>) -> Result<()> {
     let config = AiboxConfig::from_cli_option(config_path)?;
     let runtime = Runtime::detect()?;
-    ensure_own_containers(&runtime, &config)?;
+    let survey = ensure_own_containers(&runtime, &config)?;
     let name = &config.container.name;
 
     let state = runtime.container_status(name)?;
-    let preview_state = runtime
-        .container_status(&crate::latex::preview_service_name(&config))
-        .unwrap_or(ContainerState::Missing);
-    if state == ContainerState::Running || preview_state == ContainerState::Running {
+    let mut running = false;
+    for container in &survey.own {
+        running |= runtime.container_status(&container.id)? == ContainerState::Running;
+    }
+    if running {
         output::info("Stopping workspace services...");
-        runtime.compose_stop_all(crate::config::COMPOSE_FILE)?;
-        if runtime.container_status(name)? == ContainerState::Running {
-            output::info("Stopping stale same-name container outside current compose project...");
-            runtime.stop_container_by_name(name)?;
-        }
+        stop_own_containers(&runtime, &survey)?;
         output::ok("Workspace services stopped");
     } else {
         match state {
-            ContainerState::Running => unreachable!(),
-            ContainerState::Stopped => output::info("Container is already stopped"),
             ContainerState::Missing => output::warn("No container found"),
+            _ => output::info("Container is already stopped"),
         }
     }
 
@@ -1239,48 +1247,24 @@ pub fn cmd_stop(config_path: &Option<String>) -> Result<()> {
 }
 
 pub fn cmd_remove(config_path: &Option<String>) -> Result<()> {
-    use std::collections::BTreeSet;
-
     let config = AiboxConfig::from_cli_option(config_path)?;
     let runtime = Runtime::detect()?;
     let name = &config.container.name;
 
-    let compose_projects = ensure_own_containers(&runtime, &config)?.projects;
-    let state = runtime.container_status(name)?;
-
-    let mut initial_project_containers = BTreeSet::new();
-    for project in &compose_projects {
-        for container in runtime.list_containers_by_compose_project(project)? {
-            initial_project_containers.insert(container);
-        }
-    }
-
-    if state == ContainerState::Missing && initial_project_containers.is_empty() {
+    let survey = ensure_own_containers(&runtime, &config)?;
+    if survey.own.is_empty() {
         output::info("No runtime containers found");
         return Ok(());
     }
 
     output::info("Stopping and removing runtime containers...");
-    runtime.compose_down(crate::config::COMPOSE_FILE)?;
-
-    let mut removed = BTreeSet::new();
-    for project in &compose_projects {
-        let containers = runtime.list_containers_by_compose_project(project)?;
-        if !containers.is_empty() {
-            output::info(&format!(
-                "Removing remaining containers in compose project '{}'...",
-                project
-            ));
-        }
-        for container in containers {
-            runtime.remove_container_by_name(&container)?;
-            removed.insert(container);
-        }
+    if !survey.shared {
+        runtime.compose_down(crate::config::COMPOSE_FILE)?;
     }
-
-    if runtime.container_status(name)? != ContainerState::Missing && !removed.contains(name) {
-        output::info("Removing stale same-name container outside current compose project...");
-        runtime.remove_container_by_name(name)?;
+    // Only what is there now and passes the check, by the id that passed it.
+    for container in survey_again(&runtime, &config, &survey)?.own {
+        output::info(&format!("Removing container '{}'...", container.name));
+        runtime.remove_container_by_name(&container.id)?;
     }
     output::ok(&format!("Runtime containers for '{}' removed", name));
 

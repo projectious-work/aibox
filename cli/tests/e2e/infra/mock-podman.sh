@@ -14,7 +14,9 @@
 #   MOCK_PROJECT_CONTAINERS — Newline-delimited container names returned by ps
 #   MOCK_CONTAINERS_DIR    — If set, only the containers described there exist:
 #                            one directory each with the files labels (JSON),
-#                            mounts (JSON) and project
+#                            mounts (JSON) and project; a container's id is
+#                            "id-" and its name
+#   MOCK_ON_DOWN           — With the above: script to run on `compose down`
 # =============================================================================
 
 set -euo pipefail
@@ -39,16 +41,23 @@ fi
 if [[ -n "${MOCK_CONTAINERS_DIR:-}" ]]; then
     case "${1:-}" in
         inspect)
-            target="$MOCK_CONTAINERS_DIR/${!#}"
-            [[ -d "$target" ]] || { echo "Error: No such object: ${!#}" >&2; exit 1; }
+            wanted="${!#}"
+            wanted="${wanted#id-}"
+            target="$MOCK_CONTAINERS_DIR/$wanted"
+            [[ -d "$target" ]] || { echo "Error: No such object: $wanted" >&2; exit 1; }
             case "$3" in
-                *"json .Config.Labels"*) cat "$target/labels" ;;
+                *"json .Config.Labels"*) printf 'id-%s\t' "$wanted"; cat "$target/labels"; echo ;;
                 *".Mounts"*) cat "$target/mounts" ;;
                 *"com.docker.compose.project"*) cat "$target/project" ;;
                 *"Labels"*) echo "" ;;
                 *) echo "$STATE" ;;
             esac
             exit 0
+            ;;
+        compose)
+            if [[ -n "${MOCK_ON_DOWN:-}" && "$* " == *" down "* ]]; then
+                bash "$MOCK_ON_DOWN"
+            fi
             ;;
         ps)
             for target in "$MOCK_CONTAINERS_DIR"/*/; do
@@ -69,6 +78,7 @@ case "${1:-}" in
         ;;
     inspect)
         shift
+        TARGET="${!#}"
         # Parse --format <value> properly so we can route by format string.
         FORMAT=""
         while [[ $# -gt 0 ]]; do
@@ -96,8 +106,8 @@ case "${1:-}" in
         # state queries return MOCK_CONTAINER_STATE.
         if [[ "$FORMAT" == *"json .Config.Labels"* ]]; then
             # A container of the project in the current directory.
-            printf '{"com.docker.compose.project":"%s","com.docker.compose.project.working_dir":"%s/.devcontainer"}\n' \
-                "${MOCK_CONTAINER_PROJECT:-}" "$PWD"
+            printf '%s\t{"com.docker.compose.project":"%s","com.docker.compose.project.working_dir":"%s/.devcontainer"}\n' \
+                "$TARGET" "${MOCK_CONTAINER_PROJECT:-}" "$PWD"
         elif [[ "$FORMAT" == *"com.docker.compose.project"* ]]; then
             echo "${MOCK_CONTAINER_PROJECT:-}"
         elif [[ "$FORMAT" == *"aibox.version"* ]]; then
