@@ -1,11 +1,11 @@
-# Draft. Version 4 plus what operation-core@v2 and macOS need: the interpreter that aibox determines, the protected
-# links and the macOS mounts that are always refused; see CHANGES.md. Version 4 stays frozen and unchanged.
+# Frozen 2026-12-23 by the integration owner under the owner's delegated approval of 2026-12-04; the owner may veto.
+# Version 4 plus what operation-core@v2 and macOS need; see CHANGES.md. The independent reviewer agreed at 8a76ab4e0. Version 4 stays frozen and unchanged.
 slug = "environment-lifecycle"
 kind = "feature"
 version = 5
 supersedes = "environment-lifecycle@v4"
 basis = ["architecture@v1"]
-status = "draft"
+status = "frozen"
 roadmap = ["V1-22"]
 issues = []
 decisions = []
