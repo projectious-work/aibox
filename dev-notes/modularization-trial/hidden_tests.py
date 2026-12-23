@@ -255,10 +255,10 @@ def t4():
     check("T4", "the other harnesses keep a server when one harness is switched off", r.returncode == 0 and had and where(p, "db") >= EVERY - {"cursor"}, guard=True, info=where(p, "db"))
     p = Project(("claude",)); p.append(entry("db", 'harnesses = ["codex"]\n')); r = p.apply()
     check("T4", "a harness that is not enabled is allowed and gets no file", r.returncode == 0 and not where(p, "db") and not (p.dir / ".codex/config.toml").exists(), info=r.all[-200:])
-    for label, extra, word in (("an unknown harness", 'harnesses = ["claude", "cobol"]\n', "cobol"), ("a duplicate harness", 'harnesses = ["claude", "claude"]\n', "duplicate"), ("an empty list", "harnesses = []\n", "empty")):
+    for label, extra, words in (("an unknown harness", 'harnesses = ["claude", "cobol"]\n', ("cobol",)), ("a duplicate harness", 'harnesses = ["claude", "claude"]\n', ("duplicate", "twice", "more than once", "repeat")), ("an empty list", "harnesses = []\n", ("empty", "at least one", "no harness"))):
         for name, table in (("aibox.toml", "ai.mcp.servers"), (".aibox-local.toml", "mcp.servers")):
             p = Project(("claude",)); p.append(entry("db", extra, table), name); r = p.apply()
-            check("T4", f"{label} is refused in {name}", r.returncode != 0 and any("db" in l and "harnesses" in l and word in l for l in r.all.splitlines()), info=r.all[-200:])
+            check("T4", f"{label} is refused in {name}", r.returncode != 0 and any("db" in l and "harnesses" in l and any(w in l for w in words) for l in r.all.splitlines()), info=r.all[-200:])
 
 
 if __name__ == "__main__":

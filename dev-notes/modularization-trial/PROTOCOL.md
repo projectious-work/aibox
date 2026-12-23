@@ -174,4 +174,7 @@ from the agent's log with the script of the guide. Time is not compared.
   scoring runs the complete suite. Runs 1 to 4 are two complete pairs (T1 and T2, one run for
   each condition), so every pair was made with one and the same prompt. Times and turns of runs
   1 to 4 are not comparable with those of later runs.
+- **Correction of a hidden test (2026-12-23, after run 7):** T4 demanded the words "duplicate" and
+  "empty" in the refusals, which the task text does not ask for. The test now also accepts "twice",
+  "more than once", "repeat", "at least one" and "no harness". It applies to every run.
 - Order: the condition that comes first changes from task to task and from repeat to repeat.
