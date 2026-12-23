@@ -91,7 +91,12 @@ def definition_case(row):
         if not os.path.exists(w.config):
             w.config = os.path.join(w.root, ".devcontainer.json")
         w.write_policy()
-        status = w.run("status")
+        env = w.subst(row.get("environment", {}))
+        if env:
+            os.makedirs(w.host_dir, exist_ok=True)
+            with open(os.path.join(w.host_dir, "credential"), "w") as fh:
+                fh.write("stand-in\n")
+        status = w.run("status", env_extra=env)
         want = row["status"]
         declared = ((status.env or {}).get("data") or {}).get("declared") or {}
         if "classification" in want:
@@ -104,7 +109,7 @@ def definition_case(row):
             flags = []
             for f in spec["flags"]:
                 flags += f.replace("<D>", digest).split(" ")
-            cmd = w.run("build", *flags)
+            cmd = w.run("build", *flags, env_extra=env)
             ck.eq((cmd.code, cmd.exit, cmd.outcome), (spec["code"], spec["exit"], spec["outcome"]),
                   key + ": code, exit status and outcome")
             if spec["code"]:

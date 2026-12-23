@@ -398,7 +398,7 @@ def judge(ck, side, policy_before):
             twin_effect(ck, side, last)
         if cid not in ("hook-flag",):
             no_secret_text(ck, side, last)
-    named = re.search(r"the message names (?!the\b)([A-Za-z][A-Za-z0-9.]*)", side.case.get("note", ""))
+    named = re.search(r"the message names (?!the\b)(aibox [a-z]+(?: --[a-z-]+)?|[A-Za-z][A-Za-z0-9.]*)", side.case.get("note", ""))
     if a and named and code:
         ck.check(named.group(1).rstrip(".") in last.message, "the message names " + named.group(1).rstrip("."),
                  last.message)

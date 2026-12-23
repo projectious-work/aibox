@@ -85,7 +85,8 @@ def cases(env, ck_factory=None):
     """Yield (case id, group, function(checks)) for every attack case."""
     for cid, case in S.attack_cases().items():
         def fn(ck, case=case):
-            for which in ("attack", "twin"):
+            # the schema lets two cases stand without a twin (written-cap-add, written-security-opt)
+            for which in [s for s in ("attack", "twin") if s in case]:
                 before = len(ck.items)
                 run_side(env, ck, case, which)
                 for item in ck.items[before:]:

@@ -1,5 +1,6 @@
 """Run the attack cases of the two attacks.json files, both sides of each."""
 
+import hashlib
 import json
 import os
 import shutil
@@ -7,6 +8,7 @@ import shutil
 from . import fake
 from . import spec as S
 from .check import Checks
+from .g_scenarios import compose_result
 from .invariants import check_invariants
 from .world import World
 
@@ -68,6 +70,36 @@ class Side:
             w.policy_mode = int(self.data["policyMode"], 8)
         self.apply_engine()
         w.write_policy()
+        recorded = [m for m in self.state_def.get("members", []) if m.get("recorded")]
+        if recorded:
+            self.older_record(recorded)
+
+    def older_record(self, members):
+        """`recorded` of engine-states.json: a succeeded start_environment as an older aibox wrote it (none of
+        record.newMembers), which lists these members and a primary that no longer exists."""
+        w = self.w
+        gone = {"id": "c0" * 32, "role": "primary"}
+        named = [gone] + [{"id": {"primary": MEMBER, "sidecar": SIDECAR}[m["role"]], "role": m["role"]}
+                          for m in members]
+        service = w.definition().get("service")
+        digest, rid = w.digest(), "older-1"
+        envelope = S.load(S.FIX / "results" / "r03-up-succeeded.json")
+        envelope.update(requestId=rid, evidence=["operation-record:" + rid], inputDigest=digest)
+        envelope["target"].update(workspaceRoot=w.root, runtimeContext="fake")
+        resources = [dict(n, kind="container", state="running", owned=True) for n in named]
+        record = {"schemaVersion": "aibox.operation-record/v1", "operationId": rid,
+                  "requestFingerprint": "sha256:" + hashlib.sha256(rid.encode()).hexdigest(),
+                  "operation": "start_environment", "projectRoot": w.root, "configPath": w.config,
+                  "inputDigest": digest,
+                  "policyDigest": "sha256:" + hashlib.sha256(w.policy_bytes()).hexdigest(), "grantId": "cli-" + rid,
+                  "createdAt": "2026-01-01T00:00:00Z", "updatedAt": "2026-01-01T00:00:00Z", "executor": "aibox",
+                  "state": "succeeded", "lastConfirmedStep": "inspected", "resources": resources,
+                  "completedEffects": [{"resource": "container:" + n["id"], "action": "up", "status": "confirmed"}
+                                       for n in named], "unknownEffects": [], "result": envelope}
+        compose_result(record, [dict(n, service=service if n["role"] == "primary" else "db") for n in named], w)
+        record["result"]["data"]["compose"].update(project=w.compose_project(),
+                                                   files=[".devcontainer/compose.yaml"])
+        w.seed_record(record)
 
     def labels(self, service=None):
         w = self.w

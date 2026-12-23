@@ -19,9 +19,9 @@ binary that is not given is `skipped`, never passed. Options: `--group NAME` (re
 
 ## Groups
 
-482 cases: `attacks-*` 214 (authority 16, build 54, changed 12, compose 22, feature 5, hook 19, metadata 25, pause 22,
+483 cases: `attacks-*` 214 (authority 16, build 54, changed 12, compose 22, feature 5, hook 19, metadata 25, pause 22,
 protected 18, runtime 21), `scenarios-new` 9, `scenarios-prior` 22, `journeys-*` 87, `classification` 75,
-`definitions` 44, `docs` 5, `parity` 1, `regressions` 25.
+`definitions` 45, `docs` 5, `parity` 1, `regressions` 25.
 
 | Group | Content | Journeys |
 |---|---|---|
