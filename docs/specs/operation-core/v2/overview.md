@@ -22,18 +22,20 @@ runs. So its folder is examined and the link is protected against mounts. Not
 covered, as in version 1: access control lists, which the mode bits do not
 show.
 
-`/usr/local/bin`, `/opt/homebrew`, `~/.orbstack/bin`, version managers below
-the home and the Nix store usually belong to root or to the user (fixtures). Some
-ordinary installations are refused now, and the refusal names the directory and
-the reason (OPC-088):
+An owner is root, the effective user or a number without an account (OPC-089),
+so `/usr/local/bin`, `/opt/homebrew`, version managers below the home, the Nix
+store and Node unpacked as root from the official archive are accepted
+(fixtures). Still refused, with directory and reason (OPC-088): a folder or file
+of another existing account, and a folder of a link that its group may write
+(`~/bin` with umask 002, `root:staff` 2775 of older Debian systems, not checked).
 
-- a folder of a third user, also for a program of root: a release archive that
-  was unpacked as root can leave `/usr/local/bin` to the user of its builder;
-- a folder of a link that its group may write: `~/bin` with mode 0775 (umask
-  002), or `/usr/local/bin` as `root:staff` 2775 of older Debian systems (not
-  checked here).
-
-The remedy is one `chown` or `chmod` of the named folder.
+The interpreter of a script is determined by aibox, examined and, for the Dev
+Container CLI, started by its path (OPC-090, OPC-091): a Mac with Homebrew has
+`node` in `/opt/homebrew/bin`, which the child `PATH` does not hold. It is taken
+from the folder of the configured launcher first, where npm, nvm and asdf put
+it. Volta has no such folder: the operator makes one with links to `devcontainer`
+and `node`. Shims are refused (OPC-092). The pinned CLI is 0.89.0; the Homebrew
+formula ships another version, so it is installed with npm.
 
 ## Goal
 

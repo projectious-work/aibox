@@ -529,17 +529,50 @@
       "project path",
       "writable file",
       "writable parent",
-      "not owner root or effective user"
+      "owner not trusted",
+      "interpreter not determined or not accepted",
+      "version manager shim"
     ],
     "writableParent": {
       "examined": "every directory in which a component of the configured path or of a link on the way is looked up, up to and including /",
-      "refused": "owner neither root nor the effective user, or writable by group or others",
+      "refused": "owner not trusted, or writable by group or others",
       "accepted": [
         "sticky and owned by root: the write rules do not apply",
         "macOS only: writable by group and not by others with group ID 80 (admin): the write rules do not apply"
       ],
       "file": "no exception (OPC-082)",
-      "links": "a followed link is owned by root or the effective user, lies outside the project, and is protected against mounts like the executable (OPC-086, OPC-087)"
+      "links": "a followed link has a trusted owner, lies outside the project, and is protected against mounts like the executable (OPC-086, OPC-087)"
+    },
+    "trustedOwner": {
+      "ids": "root, the effective user, or a user ID without an account",
+      "linux": [
+        "/etc/passwd has the ID: account exists",
+        "else no nsswitch.conf or passwd: files only: none",
+        "else /usr/bin/getent passwd ID: exit 2: none",
+        "every other outcome: account exists"
+      ],
+      "macos": "directory service: only unknown user means none"
+    },
+    "interpreter": {
+      "of": "an executable that begins with #!",
+      "env": "/usr/bin/env NAME with exactly one plain name",
+      "searchLauncher": [
+        "folder of the configured path",
+        "folders of PATH of environment.child"
+      ],
+      "searchRuntimeAndCompose": [
+        "folders of PATH of environment.child"
+      ],
+      "start": "launcher only: [interpreter, argument of a non-env line if any, launcher, arguments...]",
+      "refused": [
+        "relative path",
+        "other env line",
+        "not found",
+        "interpreter is a script",
+        "volta-shim",
+        "mise",
+        "~/.asdf/shims"
+      ]
     }
   },
   "inputManifest": {

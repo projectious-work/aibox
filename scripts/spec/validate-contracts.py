@@ -199,8 +199,11 @@ for path_ in sorted(OPERATION_CORE.glob("schemas/*.json")):
     newer_ = (OPERATION_CORE_V2 / "schemas" / path_.name).read_text()
     assert newer_ == path_.read_text().replace("spec/operation-core/v1/", "spec/operation-core/v2/"), path_.name
 def executable_accepted(case):
-    """OPC-081 to OPC-083 and OPC-086, from the stated facts."""
-    owners = (0, case["effectiveUid"])
+    """OPC-081 to OPC-083, OPC-086 and OPC-089, from the stated facts."""
+    class Owners:
+        def __contains__(self, uid):
+            return uid in (0, case["effectiveUid"]) or (case["nameService"] != "unavailable" and uid not in case["accounts"])
+    owners = Owners()
     file_ = case["file"]
     links = {link["path"]: link for link in case["links"]}
     inside = lambda path: path == case["projectRoot"] or path.startswith(case["projectRoot"] + "/")
@@ -241,6 +244,35 @@ for case_ in ancestors["cases"]:
 for case_ in ancestors["mounts"]:  # OPC-087
     hit = any(link == case_["source"] or link.startswith(case_["source"].rstrip("/") + "/") for link in case_["links"])
     assert hit == (case_["expect"] == "refused"), case_["id"]
+def account_exists(answer):  # OPC-089, Linux
+    if answer["inPasswd"]:
+        return True
+    if answer["passwdSources"] in (None, "files"):
+        return False
+    return answer["getent"] != 2
+def interpreter_of(case):  # OPC-090 and OPC-092
+    shim = lambda path: posixpath.basename(path) in ("volta-shim", "mise") or path.startswith(case["home"] + "/.asdf/shims/")
+    programs, path, line = case["programs"], case["configuredPath"], case["line"]
+    if shim(path) or (path in programs and shim(programs[path]["resolved"])):
+        return "refused"
+    words = line[2:].split(None, 1)
+    if not words[0].startswith("/"):
+        return "refused"
+    if words[0] == "/usr/bin/env":
+        name = words[1] if len(words) == 2 else ""
+        if not name or any(c in name for c in " \t/=") or name.startswith("-"):
+            return "refused"
+        folders = ([posixpath.dirname(path)] if case["role"] == "launcher" else []) + case["searchPath"]
+        found = next((programs[f + "/" + name] for f in folders if f + "/" + name in programs), None)
+    else:
+        found = programs.get(words[0])
+    if found is None or found["script"] or shim(found["resolved"]):
+        return "refused"
+    return found["resolved"]
+for case_ in ancestors["accountAnswers"]:
+    assert account_exists(case_) == case_["accountExists"], case_["id"]
+for case_ in ancestors["interpreters"]:
+    assert interpreter_of(case_) == case_["expect"], (case_["id"], interpreter_of(case_))
 ancestors = ancestors["cases"]
 assert len({c["id"] for c in ancestors}) == len(ancestors)
 print(f"Operation-core@v2 executable cases passed: {len(ancestors)}.")
