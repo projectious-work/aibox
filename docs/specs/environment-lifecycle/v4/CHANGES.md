@@ -12,6 +12,7 @@ Version 4 is a small correcting version for roadmap phase V1-21. It is a complet
 | Before every delegated `up` the whole `configuration` of a `read-configuration` without override, and the workspace folder and mount, must equal what aibox reads from the files | new LC-382; LC-010, LC-330, LC-361, LC-362 | TR-013, TR-017, TR-030 |
 | The object keys `__proto__`, `constructor` and `prototype` are refused | new LC-388 | TR-010, TR-020 |
 | Values that the pinned CLI writes into generated Compose files and arguments have a closed permitted form | new LC-389 | TR-012, TR-013, TR-017 |
+| The user of the base image, which the pinned CLI writes into the generated build file of a Compose definition with a Feature, is determined and checked before `build` and `up`; aibox may `pull` the image for it | new LC-390; LC-103 | TR-012, TR-013 |
 | A `device` that Compose does not resolve is refused where it is relative | LC-379 | TR-015 |
 | Short Feature names that the pinned CLI maps to a registry name are read with the same mapping in the lockfile rules | LC-362, LC-385 | TR-013 |
 | The need for a confirmation or for `allowHostHooks` is decided again under the lock; a confirmation counts only for the summary that was written; the refusal names what changed and the command to go on | new LC-383; LC-103 | TR-004, TR-019, TR-030 |
@@ -27,7 +28,11 @@ Version 4 is a small correcting version for roadmap phase V1-21. It is a complet
 
 ## Requirements
 
-New: LC-379, LC-380, LC-381, LC-382, LC-383, LC-384, LC-385, LC-386, LC-387, LC-388, LC-389. Changed: LC-010, LC-103, LC-330, LC-332, LC-361, LC-362, LC-364, LC-368, LC-370, LC-375, LC-376. Retired: none.
+New: LC-379, LC-380, LC-381, LC-382, LC-383, LC-384, LC-385, LC-386, LC-387, LC-388, LC-389, LC-390. Changed: LC-010, LC-103, LC-330, LC-332, LC-361, LC-362, LC-364, LC-368, LC-370, LC-375, LC-376. Retired: none.
+
+## Deviation from credential-transfer@v3
+
+`modes.file-bind.syntax` of `credential-transfer@v3` lists the mount object with `readOnly: true` "where the pinned CLI accepts it", and its `access` rule reports such a mount as `read_only`. The pinned CLI 0.89.0 drops the member and the mount is writable. LC-389 refuses the form for `build`, `up` and `rebuild`. The string form with `readonly`, and for Compose `volumes` with `:ro` or `secrets` in the Compose file, stay valid. No requirement of `credential-transfer@v3` changes; its next version corrects the two statements.
 
 ## Parity with operator-interface@v6
 
@@ -59,7 +64,7 @@ Changed:
 | `fixtures/cli-answers/legacy-build.json` | new: recorded input and answer |
 | `fixtures/cli-answers/legacy-members.json` | new: recorded input and answer |
 | `fixtures/cli-answers/proto-key.json` | new: recorded input and answer |
-| `fixtures/cli-generated/compose-override.json` | new: Compose override files that `up` of the pinned CLI generated |
+| `fixtures/cli-generated/compose-override.json` | new: Compose override and build files that `up` of the pinned CLI generated, the build file with the user of an image among them |
 | `fixtures/cli-answers/native-existing.json` | new: recorded input and answer |
 | `fixtures/cli-answers/native.json` | new: recorded input and answer |
 | `fixtures/scenarios/s03-up-create.json` | the call of `readConfigurationOfExisting` before the full one |
@@ -74,10 +79,10 @@ Changed:
 | `fixtures/scenarios/s31-up-start-stopped.json` | new: the start of a stopped container |
 | `fixtures/results/r50-up-start-stopped.json` | new: its result |
 | `journeys.md` | steps listed above |
-| `interfaces.json` | `relativeBind`, `shortVolume`, `buildSources`, `textParsing`, `argumentValues`, `metadata`, `readConfigurationOutput`, `approval`, `hostHook`, `textRules`, `failures`, `sequences`, `record`, `mcp`, `messageValues`, `delegation` (the vector `readConfigurationOfExisting`), `compose`, fakes |
+| `interfaces.json` | `relativeBind`, `shortVolume`, `buildSources`, `textParsing`, `argumentValues`, `metadata`, `readConfigurationOutput`, `approval`, `hostHook`, `textRules`, `failures`, `sequences`, `record`, `mcp`, `messageValues`, `delegation` (the vector `readConfigurationOfExisting`), `compose`, `lockfile`, `writtenValues` (with `imageUser`), `logging` (`pull`), fakes |
 | `overview.md` | version 4 |
 | `schemas/attack-cases.schema.json` | `$id`, title; members `configuration`, `workspace` and `toolArguments` |
-| `schemas/engine-states.schema.json` | `$id`, title; member names, `rootBind`, volumes, `composeProject`; faults and changes of `up`, `inspect` and `build` |
+| `schemas/engine-states.schema.json` | `$id`, title; member names, `rootBind`, volumes, `composeProject`; faults and changes of `up`, `inspect` and `build`; `exit_sidecar`; `baseImage` |
 | `schemas/fake-scenario.schema.json` | `$id`; `readConfiguration.configuration` |
 | `schemas/host-evidence.schema.json` | `$id`, title, version constant |
 | `schemas/operation-record.schema.json` | `$id`, title, `$ref` of the result |

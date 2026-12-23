@@ -689,6 +689,11 @@
           "--no-trunc",
           "--format",
           "{{.ID}}"
+        ],
+        "pull": [
+          "<runtime>",
+          "pull",
+          "<reference>"
         ]
       },
       "inspectMembers": {
@@ -710,7 +715,9 @@
           "Id",
           "RepoTags",
           "Architecture",
-          "Os"
+          "Os",
+          "Config.User",
+          "Config.Env"
         ],
         "volume": [
           "Name",
@@ -781,7 +788,9 @@
         ],
         "runningNonMembers": "for a running container that is not a member: Mounts[].Type, Name, Source, RW; then, for each of its volume mounts, `volumeInspect` of the name, of which Options is read",
         "memberVolumes": "for a volume mount of a member whose name no named_volume_mount entry of the accepted classification holds: `volumeInspect` of the name, of which Driver and Options are read (expectedMounts)"
-      }
+      },
+      "pullNote": "only for LC-390; the reference has the form of `writtenValues.imageUser.form`",
+      "inspectMembersNeverKept": "image Config.User and Config.Env are never saved, logged or shown"
     },
     "gapProof": {
       "cli": "@devcontainers/cli 0.89.0",
@@ -1002,7 +1011,7 @@
       ],
       "rebuildSentence": "the workspace is frozen while aibox builds",
       "valuesFromOutside": "every value that comes from outside the program is written with textRules.names",
-      "digest": "SHA-256 of the canonical JSON of {operation, inputDigest, hooks: the displayed commands, sensitive: the [kind, target, input] triples in sorted order, containers: the [full ID, role, state] triples of the members in sorted order, changedFiles: the sorted paths}. It is compared between the summary that was written and the one that aibox would write from what it found under the lock. It is neither shown nor saved."
+      "digest": "SHA-256 of the canonical JSON of {operation, inputDigest, hooks: the displayed commands, sensitive: the [kind, target, input] triples in sorted order, containers: for each member in sorted order [full ID, role, and for the primary container `running` (states running, paused and restarting) or `stopped` (every other state)]; a sidecar has no state here. The state of a container that the reconciliation of this operation unpaused is the one that it had before the lock (trust-boundary TR-025), changedFiles: the sorted paths}. It is compared between the summary that was written and the one that aibox would write from what it found under the lock. It is neither shown nor saved."
     },
     "mcp": {
       "grantMatch": [
@@ -1747,7 +1756,8 @@
     "childSubcommandsAdded": [
       "read-configuration",
       "pause",
-      "unpause"
+      "unpause",
+      "pull"
     ],
     "stderrTailOrder": [
       "redact",
@@ -1909,7 +1919,8 @@
         "unpause <id>",
         "volume inspect <name>",
         "ps -a --no-trunc --filter volume=<name> --format {{.ID}}",
-        "volume rm <name>"
+        "volume rm <name>",
+        "pull <reference>"
       ],
       "outputs": {
         "info": "the engine ID and LF",
@@ -1917,11 +1928,12 @@
         "ps": "one 64-hex ID per line in ascending order, empty for none; without -a, the containers whose status is running or paused",
         "inspect": "a JSON array of one object with the members of delegation.runtime.inspectMembers.container and of inspectMembersAdded.container; a member that the scenario does not state is false, empty or absent, and Mounts[].RW is true",
         "image ls": "one image ID per line",
-        "image inspect": "a JSON array of one object",
+        "image inspect": "a JSON array of one object; for the image of the primary service of a Compose definition Config.User and Config.Env are `baseImage` of the engine state, and the call exits 1 where `present` is false and no `pull` ran",
         "stop": "the ID and LF; the container becomes exited",
         "rm": "the ID and LF; the container disappears; a running container is refused with exit 1",
         "pause": "the ID and LF; the container becomes paused, keeping its processes",
-        "unpause": "the ID and LF; a paused container becomes running; a container that is not paused is refused with exit 1"
+        "unpause": "the ID and LF; a paused container becomes running; a container that is not paused is refused with exit 1",
+        "pull": "nothing; exit 0, and from then on `image inspect` of the reference answers"
       },
       "anythingElse": "exit 125, one line `unexpected argv` on standard error, and the argv is appended to unexpected.log of the private state directory; a journey fails where unexpected.log is not empty",
       "log": "every argv, one JSON array per line, to calls.log of the private state directory",
@@ -2787,7 +2799,7 @@
       "exit": 2
     },
     {
-      "when": "read-configuration, in either vector, fails or its output cannot be parsed",
+      "when": "read-configuration, in either vector, fails or its output cannot be parsed; the pull or inspection of LC-390 fails",
       "code": "child_failed",
       "outcome": "failed",
       "exit": 5
@@ -2811,7 +2823,7 @@
       "exit": 6
     },
     {
-      "when": "a short volume entry of compose.shortVolume; a construct of textParsing.differences; a hook command over hostHook.commandLimitBytes; a lockfile resolved or a registry Feature of LC-385; a value of LC-387; a key of LC-388; a value of LC-389; a device of LC-379",
+      "when": "a short volume entry of compose.shortVolume; a construct of textParsing.differences; a hook command over hostHook.commandLimitBytes; a lockfile resolved or a registry Feature of LC-385; a value of LC-387; a key of LC-388; a value of LC-389; a user of LC-390 that has not the form or cannot be determined; a device of LC-379",
       "code": "unsupported_definition",
       "outcome": "refused",
       "exit": 4
@@ -3008,7 +3020,8 @@
       "LC-365 (start)",
       "LC-374",
       "LC-375",
-      "LC-382, then LC-361, LC-363, LC-385 and LC-389 (start, rebuild; at the start of an existing container LC-382 alone)"
+      "LC-382, then LC-361, LC-363, LC-385 and LC-389 (start, rebuild; at the start of an existing container LC-382 alone)",
+      "LC-390"
     ],
     "build": [
       "revalidated",
@@ -3017,6 +3030,7 @@
       "LC-374",
       "save pausedContainers, pause, inspect",
       "LC-375",
+      "LC-390 (Compose with a Feature)",
       "image ls",
       "build",
       "unpause, inspect",
@@ -3035,6 +3049,7 @@
       "LC-382: readConfigurationOfExisting and the comparison, where a delegated up follows",
       "LC-375",
       "readConfiguration with LC-361, LC-363, LC-385 and LC-389, only where no primary container exists",
+      "LC-390 (Compose with a Feature), where a delegated up follows, also where a primary container exists",
       "LC-375",
       "up",
       "discover (Compose: project listing), inspect every member, however up ended; LC-364 and LC-367; where one fails, stop every running member",
@@ -3051,6 +3066,8 @@
       "LC-382: readConfigurationOfExisting and the comparison",
       "LC-375",
       "readConfiguration with LC-361, LC-363, LC-385 and LC-389",
+      "LC-390 (Compose with a Feature)",
+      "LC-375",
       "image ls",
       "build",
       "unpause, inspect",
@@ -3140,12 +3157,12 @@
     }
   },
   "writtenValues": {
-    "rule": "LC-389. The forms are regular expressions that the whole value matches. They apply to every definition, to the configuration, local Feature metadata and the Compose files before any child process (variables substituted as metadata.configurationComparison.substitution says, and ${devcontainerId} replaced by the identifier of LC-312 (f)), and to the members containerUser, remoteUser, containerEnv, mounts, capAdd, securityOpt and entrypoints of mergedConfiguration. An absent member, and an empty containerUser or remoteUser, is no value. A value of another JSON type than stated is refused.",
+    "rule": "LC-389. The forms are regular expressions that the whole value matches. They apply to every definition, to the configuration, local Feature metadata and the Compose files before any child process (variables substituted as metadata.configurationComparison.substitution says, and ${devcontainerId} replaced by the identifier of LC-312 (f)), and to the members containerUser, remoteUser, containerEnv, mounts, capAdd, securityOpt and entrypoints of mergedConfiguration. An absent member, and an empty containerUser or remoteUser, is no value. A value of another JSON type than stated is refused. For the version line a line ends at LF, CR, U+2028 or U+2029, and the line end is not part of it. A build.target that cannot be evaluated is refused.",
     "code": "unsupported_definition",
     "forms": {
       "containerUser, remoteUser": "^([A-Za-z0-9_][A-Za-z0-9_.-]*(:[A-Za-z0-9_][A-Za-z0-9_.-]*)?)?$",
       "name in containerEnv": "^[A-Za-z_][A-Za-z0-9_.-]*$",
-      "value in containerEnv": "^[^\\u0000-\\u001f\\u007f-\\u009f\\u2028\\u2029]*$",
+      "value in containerEnv": "^[^\\u0000-\\u0008\\u000b-\\u001f\\u007f-\\u009f\\u2028\\u2029]*$",
       "element of capAdd": "^[A-Za-z0-9_]+$",
       "element of securityOpt": "^[A-Za-z][A-Za-z0-9_-]*([=:][A-Za-z0-9_./-]+){0,2}$",
       "element of runArgs, string in appPort": "^[^\\u0000-\\u001f\\u007f-\\u009f\\u2028\\u2029]*$",
@@ -3153,10 +3170,9 @@
       "workspaceFolder": "^/[^\\u0000-\\u001f\\u007f-\\u009f\\u2028\\u2029]*$",
       "canonical project root, not a Compose definition": "^[^\"\\u0000-\\u001f\\u007f-\\u009f\\u2028\\u2029]*$",
       "service, element of runServices": "^[A-Za-z0-9._-]+$",
-      "image of the primary service": "^[A-Za-z0-9][A-Za-z0-9._/:@-]*$",
-      "build.target of the primary service": "^[A-Za-z0-9_.-]+$",
+      "build.target of the primary service, evaluated as imageUser.composeVariables says": "^[A-Za-z0-9_.-]+$",
       "name or value of build.args of the primary service": "^[^\\u0000-\\u001f\\u007f-\\u009f\\u2028\\u2029]*$",
-      "first line of the first Compose file that matches ^\\s*version:": "^\\s*version:[ \\t]*(\"[0-9]+(\\.[0-9]+)?\"|'[0-9]+(\\.[0-9]+)?'|[0-9]+(\\.[0-9]+)?)[ \\t]*(#.*)?$",
+      "first line of the first Compose file that matches ^\\s*version:": "^\\s*version:[ \\t]*(\"[A-Za-z0-9._-]*\"|'[A-Za-z0-9._-]*'|[A-Za-z0-9._-]*)[ \\t]*(#.*)?$",
       "volume source of a mount": "^[A-Za-z0-9][A-Za-z0-9_.-]+$",
       "bind source and target of a mount": "^/([^:$#,=\"\\\\\\u0000-\\u001f\\u007f-\\u009f\\u2028\\u2029]*[^:$#,=\"\\\\\\s\\u0000-\\u001f\\u007f-\\u009f\\u2028\\u2029])?$"
     },
@@ -3188,13 +3204,13 @@
     "writtenWhere": {
       "generated Compose file, unquoted": [
         "version line: copied from the first Compose file to the head of both generated files",
-        "image: <image> of the primary service",
+        "image: a name that the CLI makes itself (vsc-...)",
         "user: <containerUser>",
         "cap_add items: <capAdd>",
         "security_opt items: <securityOpt>",
         "volumes items: <source>:<target> of each mount",
         "top-level volumes keys: <source> of each volume mount, with external: true",
-        "build.args items of the build file: _DEV_CONTAINERS_BASE_IMAGE=<image or stage name>, _DEV_CONTAINERS_IMAGE_USER=<user of the image>",
+        "build.args items of the build file: _DEV_CONTAINERS_BASE_IMAGE=<stage label or build.target>, _DEV_CONTAINERS_IMAGE_USER=<user of the image>",
         "build file: the service name as a key; dockerfile, context and additional_contexts with paths of the CLI's own cache folder; cache_from items of --cache-from, which aibox never passes"
       ],
       "generated Compose file, quoted without complete escaping": [
@@ -3216,6 +3232,16 @@
         "the user names in the environment file of the Features and in a getent command",
         "the option values of Features"
       ]
+    },
+    "imageUser": {
+      "when": "a definition with dockerComposeFile and a non-empty features; before every delegated build and up",
+      "image": "Primary service without build: the image is its `image`, evaluated as composeVariables says; the user is Config.User of that image.",
+      "build": "Primary service with build: start at the stage that build.target names, else at the last stage of the Dockerfile. In a stage the last USER instruction decides: its operand, evaluated, is the user. Without one, the operand of FROM, evaluated with the ARG instructions before the first FROM, is a stage label, and the search goes on there, or an image, and the user is its Config.User. `scratch` has the user root.",
+      "dockerfileVariables": "$NAME, ${NAME}, ${NAME:-word} and ${NAME:+word}. The value is that of the nearest earlier ARG or ENV of the stage, then of the stages that it is built from, then of the ARG instructions before the first FROM, then of Config.Env of the base image. For an ARG a value of build.args goes before its default; that value is evaluated as composeVariables says, and an argument without a value is the variable of its name.",
+      "composeVariables": "$NAME, ${NAME}, ${NAME:-word} and ${NAME-word}, with $$ read as $. The value is that of environment.child, else that of the `.env` files of compose.inputSet. A line of `.env` counts only as NAME=value, the value plain or in one pair of quotes and made of the characters A-Z a-z 0-9 . _ / : @ + - only.",
+      "undetermined": "Any other expression, an unknown name without a default, a `.env` value of another form, a name for which the two `.env` files differ, a stage loop, or an ONBUILD, heredoc or line continuation inside a FROM, USER, ARG or ENV instruction that the search uses: refused with a message that says to write `USER <name>` with a literal name in the last stage of the Dockerfile, or a literal image.",
+      "form": "an empty value is root; else the form of containerUser. An image reference has the form `^[A-Za-z0-9][A-Za-z0-9._/:@-]*$`.",
+      "calls": "imageInspect of the image; where it exits non-zero: pull, then imageInspect. Of the answer aibox reads Config.User and Config.Env. No call where the Dockerfile decides alone."
     }
   }
 }

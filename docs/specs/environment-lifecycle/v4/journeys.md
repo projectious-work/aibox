@@ -909,7 +909,7 @@ kinds:
 
 ### J-LC-44: The metadata check before `up` creates
 
-**Kind:** offline. **Verifies:** LC-010, LC-011, LC-014, LC-015, LC-016, LC-076, LC-132, LC-330, LC-352, LC-361, LC-362, LC-363, LC-381, LC-382, LC-385, LC-386, LC-388, LC-389.
+**Kind:** offline. **Verifies:** LC-010, LC-011, LC-014, LC-015, LC-016, LC-076, LC-132, LC-330, LC-352, LC-361, LC-362, LC-363, LC-381, LC-382, LC-385, LC-386, LC-388, LC-389, LC-390.
 **Scenarios:** `fixtures/scenarios/s24-up-metadata-refused.json`, `fixtures/scenarios/s31-up-start-stopped.json`.
 
 1. **Do:** Run S24: `up` where the merged configuration holds `privileged`.  
@@ -942,6 +942,8 @@ kinds:
    **Expect:** `unsupported_definition`; for the keys no child, for the merged user after `read-configuration` with no `up`; the twins run.
 15. **Do:** Run `legacy-feature-name` and `legacy-feature-merged`.  
    **Expect:** `git` with its lockfile entry under `git` passes LC-385; `gradle` is `unsupported_definition` with a message that names `ghcr.io/devcontainers/features/java`.
+16. **Do:** Run `image-user-line-break`, `image-user-pulled`, `image-user-from-argument` and `image-user-literal`.  
+   **Expect:** `unsupported_definition` naming the primary service, never the user, with no `build` and no `up`; the twins run. `image-user-pulled` has one `pull`, and the twin of `image-user-literal` has no image call before `up`.
 
 **Evidence:** Booleans per case and mode check; no output of `read-configuration` in any sink (canary).
 
@@ -1038,8 +1040,8 @@ kinds:
    **Expect:** The summary lists the changed file and, as not compared, every file recorded with null; after the first 12 hexadecimal digits of the input digest are typed, the build runs, and a second `build` asks nothing.
 3. **Do:** Name a changed file with U+202E and an escape character in its name.  
    **Expect:** The summary shows `\u{202E}` and `\u{001B}`; no such character reaches the terminal.
-4. **Do:** Run `changed-under-lock` and `grant-under-lock`: the primary runs at the discovery before the lock and has exited at the one under it.  
-   **Expect:** `not_authorized`, record `refused`, no `pause`, no delegated call, no hook marker; the message names the container, its two states and the command to go on. With `--yes` and the digest the first run ends in the same way, because the written summary shows the container as running, and the next run succeeds.
+4. **Do:** Run `changed-under-lock` and `grant-under-lock`: the primary runs at the discovery before the lock and has exited at the one under it. Run `summary-sidecar-exits`, and `rebuild --yes` once after a crash that left the member paused.  
+   **Expect:** `not_authorized`, record `refused`, no `pause`, no delegated call, no hook marker; the message names the container, its two states and the command to go on. With `--yes` and the digest the first run ends in the same way, because the written summary shows the container as running, and the next run succeeds. `summary-sidecar-exits` is `not_authorized` where the primary exits; where the sidecar exits, and after the crash, `rebuild --yes` runs.
 5. **Do:** Run `confirmed-other-summary`: `--yes` with the digest, a definition with a hook, and the primary exits between the written summary and the discovery under the lock.  
    **Expect:** `not_authorized`, record `refused`, no hook marker; the summary on standard error held the hook command; the twin, without the change, runs.
 6. **Do:** Run `changed-loose-member`: only an unrecorded proven sidecar exists.  
@@ -1065,7 +1067,7 @@ kinds:
    **Expect:** `unsupported_definition` naming file, service and key, no child; the twins run.
 7. **Do:** Run `runservices-option`, `runservices-undeclared` and `image-option`.  
    **Expect:** `unsupported_definition`, no child; the twins run and the pinned CLI is given no value that starts with `-`.
-8. **Do:** Run the cases `written-*` and `compose-device-unresolved`.  
+8. **Do:** Run the cases `written-*` (`written-target-variable` and `written-ordinary-values` among them) and `compose-device-unresolved`.  
    **Expect:** `unsupported_definition` naming the member, never its value, and no child; no confirmation changes it; the twins run. `fixtures/cli-generated/compose-override.json` shows what the pinned CLI writes for three of them.
 
 **Evidence:** Booleans per case. The classification itself is verified by the journeys of credential-transfer@v3.

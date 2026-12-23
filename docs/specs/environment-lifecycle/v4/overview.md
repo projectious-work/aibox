@@ -41,12 +41,10 @@ Not verified:
 
 Limits that remain:
 
-- `_DEV_CONTAINERS_IMAGE_USER` of the generated build file, which `up` uses too,
-  is the user of the image. A user that comes from the configuration of a base
-  image, or from a variable of it in the `USER` line of a Dockerfile, is not
-  checked before `up`: an image that was built to hold a line break there can
-  add keys to the service. LC-364 finds a forbidden property after the start and
-  stops the container.
+- LC-390 determines the user of the base image before `up`. A tag that moves in
+  the registry between this check and the call matters only where the image is
+  removed from the engine in between. That a real engine accepts a line break in
+  the user of an image was not checked.
 - The values of the metadata of an existing container are not checked again at
   its start; they were at its creation by aibox.
 - `build_environment` runs no `read-configuration`; there LC-382 does not apply

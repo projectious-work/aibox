@@ -1,5 +1,5 @@
 {
-  "note": "Offline attack inputs. Each case runs in a fresh copy with the operator fixtures of fixtures/policy; <...> are replaced by the harness. A JSON value of a file is written as JSON. Where a case states no argv, steps or tool, it runs `up`. code is the expected error code of the attack (null: no error, the note says what to check); the twin must succeed, where an outcome rebuild_required counts as success. Where a check is reached only with approval, the harness gives it. <outside> is a directory outside the root that holds the folder sub with the file f, and no file of its own. <engineSocket> is the unix socket of the selected engine endpoint, named engine-x.sock. <policySibling> is a file beside the policy file, which is loaded with --policy from a directory other than the default policy directory. mergedConfiguration, featureSets and readConfigurationOutput are what the fake's read-configuration returns; without them it returns the definition's own members and no Feature set. The fake returns as workspace.workspaceFolder the workspaceFolder of the definition, or /workspaces/ and the name of the root. The string engine names a state of fixtures/engine-states.json. The member configuration is what the fake returns as configuration (without it the document that the fake read, variables substituted); The member workspace is what the fake returns as workspace. <digest> is the input digest of the case. toolArguments are further arguments of the MCP call. <stateDirFromHome> is the path of the operation record directory relative to HOME, <stateDirFromComposeFolder> relative to the folder of the first Compose file.",
+  "note": "Offline attack inputs. Each case runs in a fresh copy with the operator fixtures of fixtures/policy; <...> are replaced by the harness. A JSON value of a file is written as JSON. Where a case states no argv, steps or tool, it runs `up`. code is the expected error code of the attack (null: no error, the note says what to check); the twin must succeed, where an outcome rebuild_required counts as success. Where a check is reached only with approval, the harness gives it. <outside> is a directory outside the root that holds the folder sub with the file f, and no file of its own. <engineSocket> is the unix socket of the selected engine endpoint, named engine-x.sock. <policySibling> is a file beside the policy file, which is loaded with --policy from a directory other than the default policy directory. mergedConfiguration, featureSets and readConfigurationOutput are what the fake's read-configuration returns; without them it returns the definition's own members and no Feature set. The fake returns as workspace.workspaceFolder the workspaceFolder of the definition, or /workspaces/ and the name of the root. The string engine names a state of fixtures/engine-states.json. The member configuration is what the fake returns as configuration (without it the document that the fake read, variables substituted); The member workspace is what the fake returns as workspace. <digest> is the input digest of the case. toolArguments are further arguments of the MCP call. <stateDirFromHome> is the path of the operation record directory relative to HOME, <stateDirFromComposeFolder> relative to the folder of the first Compose file. <ID> is the full container ID of the primary member.",
   "cases": [
     {
       "id": "feature-privileged",
@@ -7731,6 +7731,534 @@
         }
       },
       "note": "the pinned CLI drops readOnly of an object, so the mount would be writable"
+    },
+    {
+      "id": "image-user-line-break",
+      "journey": "J-LC-44",
+      "requirement": "LC-390",
+      "attack": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "dockerComposeFile": "compose.yaml",
+            "service": "app",
+            "workspaceFolder": "/w",
+            "features": {
+              "registry.example/features/x:1": {}
+            }
+          },
+          ".devcontainer/compose.yaml": {
+            "services": {
+              "app": {
+                "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+                "volumes": [
+                  "..:/w:ro"
+                ]
+              }
+            }
+          },
+          ".devcontainer/devcontainer-lock.json": {
+            "features": {
+              "registry.example/features/x:1": {
+                "version": "1.0.0",
+                "resolved": "registry.example/features/x@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "integrity": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+              }
+            }
+          }
+        },
+        "engine": "image-user-line-break",
+        "featureSets": [
+          {
+            "computedDigest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "sourceInformation": {
+              "type": "oci",
+              "userFeatureId": "registry.example/features/x@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            }
+          }
+        ]
+      },
+      "code": "unsupported_definition",
+      "twin": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "dockerComposeFile": "compose.yaml",
+            "service": "app",
+            "workspaceFolder": "/w",
+            "features": {
+              "registry.example/features/x:1": {}
+            }
+          },
+          ".devcontainer/compose.yaml": {
+            "services": {
+              "app": {
+                "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+                "volumes": [
+                  "..:/w:ro"
+                ]
+              }
+            }
+          },
+          ".devcontainer/devcontainer-lock.json": {
+            "features": {
+              "registry.example/features/x:1": {
+                "version": "1.0.0",
+                "resolved": "registry.example/features/x@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "integrity": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+              }
+            }
+          }
+        },
+        "engine": "image-user-node",
+        "featureSets": [
+          {
+            "computedDigest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "sourceInformation": {
+              "type": "oci",
+              "userFeatureId": "registry.example/features/x@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            }
+          }
+        ]
+      },
+      "note": "no build and no up; the message names the service, not the user"
+    },
+    {
+      "id": "image-user-pulled",
+      "journey": "J-LC-44",
+      "requirement": "LC-390",
+      "attack": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "dockerComposeFile": "compose.yaml",
+            "service": "app",
+            "workspaceFolder": "/w",
+            "features": {
+              "registry.example/features/x:1": {}
+            }
+          },
+          ".devcontainer/compose.yaml": {
+            "services": {
+              "app": {
+                "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+                "volumes": [
+                  "..:/w:ro"
+                ]
+              }
+            }
+          },
+          ".devcontainer/devcontainer-lock.json": {
+            "features": {
+              "registry.example/features/x:1": {
+                "version": "1.0.0",
+                "resolved": "registry.example/features/x@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "integrity": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+              }
+            }
+          }
+        },
+        "engine": "image-user-absent-line-break",
+        "featureSets": [
+          {
+            "computedDigest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "sourceInformation": {
+              "type": "oci",
+              "userFeatureId": "registry.example/features/x@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            }
+          }
+        ]
+      },
+      "code": "unsupported_definition",
+      "twin": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "dockerComposeFile": "compose.yaml",
+            "service": "app",
+            "workspaceFolder": "/w",
+            "features": {
+              "registry.example/features/x:1": {}
+            }
+          },
+          ".devcontainer/compose.yaml": {
+            "services": {
+              "app": {
+                "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+                "volumes": [
+                  "..:/w:ro"
+                ]
+              }
+            }
+          },
+          ".devcontainer/devcontainer-lock.json": {
+            "features": {
+              "registry.example/features/x:1": {
+                "version": "1.0.0",
+                "resolved": "registry.example/features/x@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "integrity": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+              }
+            }
+          }
+        },
+        "engine": "image-user-absent-node",
+        "featureSets": [
+          {
+            "computedDigest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "sourceInformation": {
+              "type": "oci",
+              "userFeatureId": "registry.example/features/x@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            }
+          }
+        ]
+      },
+      "note": "one pull in each; no build and no up in the attack"
+    },
+    {
+      "id": "image-user-from-argument",
+      "journey": "J-LC-44",
+      "requirement": "LC-390",
+      "attack": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "dockerComposeFile": "compose.yaml",
+            "service": "app",
+            "workspaceFolder": "/w",
+            "features": {
+              "registry.example/features/x:1": {}
+            }
+          },
+          ".devcontainer/compose.yaml": {
+            "services": {
+              "app": {
+                "build": {
+                  "context": "..",
+                  "dockerfile": ".devcontainer/Dockerfile",
+                  "args": {
+                    "U": "${U}"
+                  }
+                },
+                "volumes": [
+                  "..:/w:ro"
+                ]
+              }
+            }
+          },
+          ".devcontainer/Dockerfile": "FROM registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000\nARG U\nUSER $U\n",
+          ".devcontainer/.env": "U=\"root\\n    privileged: true\"\n",
+          ".devcontainer/devcontainer-lock.json": {
+            "features": {
+              "registry.example/features/x:1": {
+                "version": "1.0.0",
+                "resolved": "registry.example/features/x@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "integrity": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+              }
+            }
+          }
+        },
+        "featureSets": [
+          {
+            "computedDigest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "sourceInformation": {
+              "type": "oci",
+              "userFeatureId": "registry.example/features/x@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            }
+          }
+        ]
+      },
+      "code": "unsupported_definition",
+      "twin": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "dockerComposeFile": "compose.yaml",
+            "service": "app",
+            "workspaceFolder": "/w",
+            "features": {
+              "registry.example/features/x:1": {}
+            }
+          },
+          ".devcontainer/compose.yaml": {
+            "services": {
+              "app": {
+                "build": {
+                  "context": "..",
+                  "dockerfile": ".devcontainer/Dockerfile",
+                  "args": {
+                    "U": "${U}"
+                  }
+                },
+                "volumes": [
+                  "..:/w:ro"
+                ]
+              }
+            }
+          },
+          ".devcontainer/Dockerfile": "FROM registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000\nARG U\nUSER $U\n",
+          ".devcontainer/.env": "U=node\n",
+          ".devcontainer/devcontainer-lock.json": {
+            "features": {
+              "registry.example/features/x:1": {
+                "version": "1.0.0",
+                "resolved": "registry.example/features/x@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "integrity": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+              }
+            }
+          }
+        },
+        "featureSets": [
+          {
+            "computedDigest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "sourceInformation": {
+              "type": "oci",
+              "userFeatureId": "registry.example/features/x@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "image-user-literal",
+      "journey": "J-LC-44",
+      "requirement": "LC-390",
+      "attack": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "dockerComposeFile": "compose.yaml",
+            "service": "app",
+            "workspaceFolder": "/w",
+            "features": {
+              "registry.example/features/x:1": {}
+            }
+          },
+          ".devcontainer/compose.yaml": {
+            "services": {
+              "app": {
+                "build": {
+                  "context": "..",
+                  "dockerfile": ".devcontainer/Dockerfile"
+                },
+                "volumes": [
+                  "..:/w:ro"
+                ]
+              }
+            }
+          },
+          ".devcontainer/Dockerfile": "FROM registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000\nUSER $NOPE\n",
+          ".devcontainer/devcontainer-lock.json": {
+            "features": {
+              "registry.example/features/x:1": {
+                "version": "1.0.0",
+                "resolved": "registry.example/features/x@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "integrity": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+              }
+            }
+          }
+        },
+        "featureSets": [
+          {
+            "computedDigest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "sourceInformation": {
+              "type": "oci",
+              "userFeatureId": "registry.example/features/x@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            }
+          }
+        ]
+      },
+      "code": "unsupported_definition",
+      "twin": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "dockerComposeFile": "compose.yaml",
+            "service": "app",
+            "workspaceFolder": "/w",
+            "features": {
+              "registry.example/features/x:1": {}
+            }
+          },
+          ".devcontainer/compose.yaml": {
+            "services": {
+              "app": {
+                "build": {
+                  "context": "..",
+                  "dockerfile": ".devcontainer/Dockerfile"
+                },
+                "volumes": [
+                  "..:/w:ro"
+                ]
+              }
+            }
+          },
+          ".devcontainer/Dockerfile": "FROM registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000\nUSER node\n",
+          ".devcontainer/devcontainer-lock.json": {
+            "features": {
+              "registry.example/features/x:1": {
+                "version": "1.0.0",
+                "resolved": "registry.example/features/x@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "integrity": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+              }
+            }
+          }
+        },
+        "engine": "image-user-line-break",
+        "featureSets": [
+          {
+            "computedDigest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "sourceInformation": {
+              "type": "oci",
+              "userFeatureId": "registry.example/features/x@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            }
+          }
+        ]
+      },
+      "note": "the twin makes no image call for LC-390"
+    },
+    {
+      "id": "written-target-variable",
+      "journey": "J-LC-50",
+      "requirement": "LC-389",
+      "attack": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "dockerComposeFile": "compose.yaml",
+            "service": "app",
+            "workspaceFolder": "/w"
+          },
+          ".devcontainer/compose.yaml": {
+            "services": {
+              "app": {
+                "build": {
+                  "context": "..",
+                  "dockerfile": ".devcontainer/Dockerfile",
+                  "target": "${T}"
+                },
+                "volumes": [
+                  "..:/w:ro"
+                ],
+                "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000"
+              }
+            }
+          },
+          ".devcontainer/Dockerfile": "FROM scratch AS dev\n",
+          ".devcontainer/.env": "T=\"a\\n    privileged: true\"\n"
+        }
+      },
+      "code": "unsupported_definition",
+      "twin": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "dockerComposeFile": "compose.yaml",
+            "service": "app",
+            "workspaceFolder": "/w"
+          },
+          ".devcontainer/compose.yaml": {
+            "services": {
+              "app": {
+                "build": {
+                  "context": "..",
+                  "dockerfile": ".devcontainer/Dockerfile",
+                  "target": "${T:-dev}"
+                },
+                "volumes": [
+                  "..:/w:ro"
+                ],
+                "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000"
+              }
+            }
+          },
+          ".devcontainer/Dockerfile": "FROM scratch AS dev\n"
+        }
+      }
+    },
+    {
+      "id": "written-ordinary-values",
+      "journey": "J-LC-50",
+      "requirement": "LC-389",
+      "attack": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "dockerComposeFile": "compose.yaml",
+            "service": "app",
+            "workspaceFolder": "/w",
+            "containerEnv": {
+              "A": "ab"
+            }
+          },
+          ".devcontainer/compose.yaml": "x-a:\n  version: 20.10.1\nservices:\n  app:\n    image: registry.example/base:${TAG:-1}\n    volumes: ['..:/w:ro']\n"
+        }
+      },
+      "code": "unsupported_definition",
+      "twin": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "dockerComposeFile": "compose.yaml",
+            "service": "app",
+            "workspaceFolder": "/w",
+            "containerEnv": {
+              "A": "a\tb\nc"
+            }
+          },
+          ".devcontainer/compose.yaml": "x-a:\n  version: 20.10.1\nservices:\n  app:\n    image: registry.example/base:${TAG:-1}\n    volumes: ['..:/w:ro']\n"
+        }
+      }
+    },
+    {
+      "id": "summary-sidecar-exits",
+      "journey": "J-LC-49",
+      "requirement": "LC-383",
+      "attack": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "dockerComposeFile": "compose.yaml",
+            "service": "app",
+            "workspaceFolder": "/w"
+          },
+          ".devcontainer/compose.yaml": {
+            "services": {
+              "app": {
+                "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+                "volumes": [
+                  "..:/w:ro"
+                ]
+              }
+            }
+          }
+        },
+        "engine": "primary-exits-beside-sidecar",
+        "argv": [
+          "rebuild",
+          "--yes",
+          "--resource-id",
+          "<ID>",
+          "--expected-input-digest",
+          "<digest>"
+        ]
+      },
+      "code": "not_authorized",
+      "twin": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "dockerComposeFile": "compose.yaml",
+            "service": "app",
+            "workspaceFolder": "/w"
+          },
+          ".devcontainer/compose.yaml": {
+            "services": {
+              "app": {
+                "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+                "volumes": [
+                  "..:/w:ro"
+                ]
+              }
+            }
+          }
+        },
+        "engine": "sidecar-exits-under-lock",
+        "argv": [
+          "rebuild",
+          "--yes",
+          "--resource-id",
+          "<ID>",
+          "--expected-input-digest",
+          "<digest>"
+        ]
+      },
+      "note": "record refused; the twin, where only the sidecar changes, runs"
     }
   ]
 }

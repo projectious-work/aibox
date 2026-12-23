@@ -1,5 +1,5 @@
 {
-  "description": "Override files that `up` of @devcontainers/cli 0.89.0 generated for Compose definitions, with a docker that creates nothing: where values go unquoted, or are cut or dropped (LC-389).",
+  "description": "Override files that `up` of @devcontainers/cli 0.89.0 generated for Compose definitions, with a docker that creates nothing: where values go unquoted, or are cut or dropped (LC-389). The case image-user-line-break holds the generated build file, where `imageUser` is the user that the image reports (LC-390).",
   "cli": "@devcontainers/cli 0.89.0",
   "cases": [
     {
@@ -38,6 +38,23 @@
         ".devcontainer/c.yml": "services:\n  app:\n    image: alpine\n"
       },
       "override": "services:\n  'app':\n    entrypoint: [\"/bin/sh\", \"-c\", \"echo Container started\\n\ntrap \\\"exit 0\\\" 15\\n\n\\n\nexec \\\"$$@\\\"\\n\nwhile sleep 1 & wait $$!; do :; done\", \"-\"]\n    command: []\n    labels:\n      - 'devcontainer.local_folder=/projects/demo'\n      - 'devcontainer.config_file=/projects/demo/.devcontainer/devcontainer.json'\n      - 'devcontainer.metadata=[{\"mounts\":[\"type=bind,source=/p=y,target=/x,readonly\"]}]'\n    volumes:\n      - /p:/x\n"
+    },
+    {
+      "id": "image-user-line-break",
+      "configuration": {
+        "dockerComposeFile": "c.yml",
+        "service": "app",
+        "features": {
+          "./x": {}
+        }
+      },
+      "files": {
+        ".devcontainer/c.yml": "services:\n  app:\n    image: alpine\n",
+        ".devcontainer/x/devcontainer-feature.json": "{\"id\":\"x\",\"version\":\"1.0.0\",\"name\":\"x\"}",
+        ".devcontainer/x/install.sh": "true\n"
+      },
+      "imageUser": "root\n    privileged: true\n    volumes: ['/:/h']\n    x-a:\n      b:",
+      "override": "services:\n  app:\n    image: vsc-demo-0000\n    build:\n      dockerfile: /tmp/devcontainercli/container-features/0.89.0-0/Dockerfile-with-features\n      context: /tmp/devcontainercli/empty-folder\n      args:\n        - BUILDKIT_INLINE_CACHE=1\n        - _DEV_CONTAINERS_BASE_IMAGE=dev_container_auto_added_stage_label\n        - _DEV_CONTAINERS_IMAGE_USER=root\n    privileged: true\n    volumes: ['/:/h']\n    x-a:\n      b:\n        - _DEV_CONTAINERS_FEATURE_CONTENT_SOURCE=dev_container_feature_content_temp\n      additional_contexts:\n        - dev_containers_feature_content_source=/tmp/devcontainercli/container-features/0.89.0-0\n\n"
     }
   ]
 }

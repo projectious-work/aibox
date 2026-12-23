@@ -171,9 +171,33 @@
                   "enum": [
                     "edit_definition",
                     "exit_primary",
+                    "exit_sidecar",
                     "write_lockfile"
                   ]
                 }
+              }
+            }
+          },
+          "baseImage": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "user",
+              "env",
+              "present"
+            ],
+            "properties": {
+              "user": {
+                "type": "string"
+              },
+              "env": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "present": {
+                "type": "boolean"
               }
             }
           }

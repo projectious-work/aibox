@@ -460,6 +460,37 @@ def lc_refused(forms, side):
         if "source" in fields:
             check("bind source and target of a mount" if kind == "bind" else "volume source of a mount", fields["source"], label)
 
+    def evaluated(value):
+        # writtenValues.imageUser.composeVariables; None where the value cannot be determined
+        env = {}
+        for name in (".devcontainer/.env", ".env"):
+            here = {}
+            for line in files.get(name, "").splitlines():
+                m = _re.fullmatch(r'([A-Za-z_]\w*)=("[A-Za-z0-9._/:@+-]*"|\'[A-Za-z0-9._/:@+-]*\'|[A-Za-z0-9._/:@+-]*)', line)
+                if m:
+                    here[m[1]] = m[2].strip("\"'")
+                elif _re.match(r"[A-Za-z_]\w*=", line):
+                    here[line.split("=")[0]] = None
+            for key, item in here.items():
+                env[key] = None if key in env and env[key] != item else item
+        unknown = []
+
+        def replace(m):
+            if m[0] == "$$":
+                return "$"
+            name, operator, word = m[1] or m[4], m[2], m[3]
+            if name is None or (name in env and env[name] is None):
+                unknown.append(m[0])
+                return ""
+            if name in env and (env[name] or operator != ":-"):
+                return env[name]
+            if operator is None:
+                unknown.append(m[0])
+            return word or ""
+
+        result = _re.sub(r"\$\$|\$(?:\{([A-Za-z_]\w*)(?:(:-|-)([^${}]*))?\}|([A-Za-z_]\w*))|\$", replace, value)
+        return None if unknown else result
+
     documents = []
     for name, content in files.items():
         if name.endswith(".json") and isinstance(content, str):
@@ -504,7 +535,8 @@ def lc_refused(forms, side):
         elif isinstance(text, dict):
             build = text.get("services", {}).get(main.get("service"), {}).get("build")
             if isinstance(build, dict) and "target" in build:
-                check("build.target of the primary service", build["target"], "build.target")
+                value = build["target"]
+                check("build.target of the primary service, evaluated as imageUser.composeVariables says", evaluated(value) if isinstance(value, str) else value, "build.target")
     return found
 
 # environment-lifecycle@v2 to @v4: schemas, fixtures, interface/schema agreement.
