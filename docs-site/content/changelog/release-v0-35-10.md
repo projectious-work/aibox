@@ -32,10 +32,13 @@ share a name or a Compose project with those of your project.
   are not of your project: those of another directory with the same
   `container.name`, those of other projects in a Compose project that several
   share, or your own Compose stack in the project folder. aibox now acts only on
-  containers made from the `.devcontainer` folder of the project you are in, and
+  containers made from the Compose files of the project you are in: those in
+  `.devcontainer`, or the one that `[container.paths] docker_compose` names. It
   skips all others. If the container with your `container.name` is not one of
-  them, the command is refused and names the container. The same holds for the
-  session restart of `aibox set theme.name … --restart-session`.
+  them, the command is refused and names the container. `aibox up` is also
+  refused when a container of another project holds the same service in the same
+  Compose project. The guard also covers the session restart of
+  `aibox set theme.name … --restart-session`.
 
 ## Upgrade
 
