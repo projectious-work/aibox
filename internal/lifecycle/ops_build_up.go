@@ -378,13 +378,15 @@ func (f *flow) doUp() *contract.Result {
 	if res := f.revalidate(); res != nil {
 		return res
 	}
-	if primary == nil {
-		if res := f.readConfiguration(); res != nil {
-			return res
-		}
-		if res := f.revalidate(); res != nil {
-			return res
-		}
+	read := f.readConfiguration // LC-382: before every delegated up
+	if primary != nil {
+		read = f.compareExisting
+	}
+	if res := read(); res != nil {
+		return res
+	}
+	if res := f.revalidate(); res != nil {
+		return res
 	}
 	disc, res := f.runUp(primary, false)
 	if res != nil {

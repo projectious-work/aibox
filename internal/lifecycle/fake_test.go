@@ -85,6 +85,9 @@ func (f *fakeBox) Run(_ context.Context, req process.Request) (process.Output, e
 	args := append([]string{filepathBase(req.Executable)}, req.Arguments...)
 	f.calls = append(f.calls, args)
 	stdout, stderr, code := f.answer(req.Executable, req.Arguments)
+	if code == 0 && len(req.Arguments) > 0 && req.Arguments[0] == "read-configuration" {
+		stdout = withConfiguration(req.Arguments, stdout)
+	}
 	out := process.Output{Stdout: stdout, Stderr: stderr, ExitCode: code, StdoutBytes: uint64(len(stdout)), StderrBytes: uint64(len(stderr))}
 	if code != 0 {
 		return out, exitErr{code}

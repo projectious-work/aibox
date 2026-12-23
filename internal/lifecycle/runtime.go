@@ -8,6 +8,7 @@ import (
 	"fmt"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"sort"
 	"strconv"
 	"strings"
@@ -484,6 +485,13 @@ func decodeDevcontainer(stdout string) DevcontainerOutput {
 		}
 	}
 	return out
+}
+
+// ReadConfigurationOfExistingArgv is the vector
+// readConfigurationOfExisting without the executable.
+func (rt *Runtime) ReadConfigurationOfExistingArgv(operationID string, compose bool) []string {
+	argv := rt.ReadConfigurationArgv(operationID, "", compose)
+	return slices.DeleteFunc(argv, func(word string) bool { return word == "--include-merged-configuration" })
 }
 
 // ReadConfigurationArgv is delegation.devcontainer.argv.readConfiguration

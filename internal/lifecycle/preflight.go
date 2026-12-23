@@ -334,12 +334,11 @@ func (f *flow) readConfiguration() *contract.Result {
 	}
 	var parsed mergedOutput
 	if runErr != nil || out.Truncated || json.Unmarshal([]byte(strings.TrimSpace(out.Stdout)), &parsed) != nil ||
-		parsed.MergedConfiguration == nil || parsed.Workspace.Folder == nil {
+		parsed.Configuration == nil || parsed.MergedConfiguration == nil || parsed.Workspace.Folder == nil {
 		return f.failedOrPartial(CodeChildFailed, "devcontainer read-configuration did not report the merged configuration.")
 	}
 	if member := f.readOtherwise(parsed.Configuration, renamed, *parsed.Workspace.Folder); member != "" {
-		return f.refusedOrPartial(CodeSensitiveRefused, "The Dev Container CLI reads "+member+
-			" of the configuration otherwise than aibox classified it.")
+		return f.refusedComparison(member)
 	}
 	if err := f.checkMerged(parsed.MergedConfiguration, *parsed.Workspace.Folder); err != nil {
 		return f.stepError(err)
@@ -381,37 +380,86 @@ func (f *flow) readConfiguration() *contract.Result {
 	return nil
 }
 
-// comparedMembers decide what is run or mounted on the host; the CLI reports
-// them as it read them in configuration.
-var comparedMembers = []string{"initializeCommand", "runArgs", "mounts", "workspaceMount", "features",
-	"dockerComposeFile", "service", "runServices"}
+// comparedMembers are metadata.configurationComparison.members.
+var comparedMembers = []string{"initializeCommand", "runArgs", "mounts", "workspaceMount", "workspaceFolder", "service",
+	"runServices", "dockerComposeFile", "image", "build", "dockerFile", "context", "containerEnv", "remoteUser",
+	"overrideCommand", "features"}
 
 // readOtherwise names the first member that the CLI read otherwise than aibox
-// (TR-010), or "". Both sides are substituted alike; renamed maps the Feature
-// keys of the private copy back (LC-362). An output without configuration
-// says nothing.
+// (LC-382), or "". What the CLI reports is taken as returned; the member of
+// the document is substituted, its Feature keys those of the private copy
+// where one was passed (renamed maps them back).
 func (f *flow) readOtherwise(configuration map[string]any, renamed map[string]string, folder string) string {
-	if configuration == nil {
-		return ""
-	}
 	sub := f.def.sub.withFolder(folder)
 	for _, member := range comparedMembers {
-		read := configuration[member]
-		if features, ok := read.(map[string]any); ok && member == "features" {
-			restored := map[string]any{}
-			for key, value := range features {
-				if original, ok := renamed[key]; ok {
-					key = original
-				}
-				restored[key] = value
-			}
-			read = restored
+		written := f.def.native[member]
+		// the pinned CLI substitutes this one again and again
+		if text, ok := written.(string); ok && member == "workspaceFolder" && strings.Contains(text, "${containerWorkspaceFolder") {
+			return member
 		}
-		if !reflect.DeepEqual(sub.value(f.def.native[member]), sub.value(read)) {
+		if member == "features" {
+			read := map[string]any{}
+			for key, value := range asMap(written) {
+				for pinned, original := range renamed {
+					if original == key {
+						key = pinned
+					}
+				}
+				read[key] = value
+			}
+			if len(read) > 0 {
+				written = read
+			}
+		}
+		left, right := sub.value(written), configuration[member]
+		if emptyValue(left) && emptyValue(right) {
+			continue
+		}
+		if !reflect.DeepEqual(left, right) {
 			return member
 		}
 	}
 	return ""
+}
+
+// emptyValue reports whether a member is absent or an empty array or object,
+// which the comparison holds equal.
+func emptyValue(value any) bool {
+	switch typed := value.(type) {
+	case nil:
+		return true
+	case []any:
+		return len(typed) == 0
+	case map[string]any:
+		return len(typed) == 0
+	}
+	return false
+}
+
+// refusedComparison is the refusal of a member that the CLI read otherwise.
+func (f *flow) refusedComparison(member string) *contract.Result {
+	return f.refusedOrPartial(CodeSensitiveRefused, "The Dev Container CLI reads "+member+
+		" of the configuration otherwise than aibox classified it.")
+}
+
+// compareExisting is LC-361 and LC-382 before the start of an existing
+// container: read-configuration without the merged configuration and without
+// an override serves the comparison alone.
+func (f *flow) compareExisting() *contract.Result {
+	argv := f.rt.ReadConfigurationOfExistingArgv(f.req.RequestID, f.def.Compose != nil)
+	out, runErr := f.rt.call(f.ctx, f.tools.Devcontainer, argv)
+	if f.ctx.Err() != nil {
+		return f.interrupted(f.ctx.Err())
+	}
+	var parsed mergedOutput
+	if runErr != nil || out.Truncated || json.Unmarshal([]byte(strings.TrimSpace(out.Stdout)), &parsed) != nil ||
+		parsed.Configuration == nil || parsed.Workspace.Folder == nil {
+		return f.failedOrPartial(CodeChildFailed, "devcontainer read-configuration did not report the configuration.")
+	}
+	if member := f.readOtherwise(parsed.Configuration, nil, *parsed.Workspace.Folder); member != "" {
+		return f.refusedComparison(member)
+	}
+	return nil
 }
 
 // checkMerged applies LC-361 and LC-366 to the merged members.
