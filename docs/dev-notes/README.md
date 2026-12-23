@@ -9,8 +9,8 @@ narrating commits or replacing user documentation.
 
 | Phase | Development note | Current meaning |
 |---|---|---|
-| V1-01 | [Implementation baseline](V1-01-implementation-baseline.md) | Merged baseline evidence; no v1 runtime claim |
-| V1-02 | [Shared documentation build](V1-02-shared-documentation-build.md) | Merged Hugo foundation; publication gates remain later |
+| V1-01 | [Implementation baseline](V1-01-implementation-baseline.md) | Done; accepted 2026-12-23; no v1 runtime claim |
+| V1-02 | [Shared documentation build](V1-02-shared-documentation-build.md) | Done; accepted 2026-12-23; host journey J-DM-30 and publication remain |
 | V1-03 | [Go operation core](V1-03-go-operation-core.md) | Implementation done with local CLI/MCP evidence; publication pending |
 | V1-04 | [Native workspace starters](V1-04-native-workspace-starters.md) | Candidate Templates and user guide; upstream lifecycle qualification remains pending |
 

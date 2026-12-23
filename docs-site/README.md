@@ -2,7 +2,7 @@
 
 The v1 preview is built with Hugo Extended and the pinned
 [`brand-theme-hugo-vanilla`](https://github.com/projectious-work/brand-theme-hugo-vanilla)
-Hugo module (`v0.3.4`), matching the v0.x documentation line. Its Node assets
+Hugo module (`v0.4.0`), matching the v0.x documentation line. Its Node assets
 are locked in `package-lock.json`; do not install a floating theme checkout or
 reintroduce Docsy, Bootstrap, or Font Awesome.
 

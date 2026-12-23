@@ -1,0 +1,25 @@
+{{- /* Project override of the theme partial (brand-theme-hugo-vanilla v0.4.0), one line changed: the theme takes
+       `.items | default .`, so an EMPTY list falls back to the whole argument dictionary and the build stops with
+       "can't evaluate field href". The v1 changelog has no release page before the first prerelease. Everything else is
+       the theme's partial; drop this file once the theme does this itself. */ -}}
+{{- /* Public timeline partial. Pass `items` as Pages or dictionaries with
+       date/eyebrow, title, description, badges/status, and href. */ -}}
+{{- $items := . -}}{{- if isset . "items" }}{{ $items = .items }}{{ end -}}
+{{- $class := .class | default "timeline" -}}
+<div class="{{ $class }}">
+  {{ range $items }}
+  {{- $href := .href | default .RelPermalink -}}
+  {{- $title := .title | default .LinkTitle -}}
+  {{- $description := .description | default .Description -}}
+  {{- $date := .date | default .Date -}}
+  {{- $eyebrow := .eyebrow -}}
+  <article>
+    {{ with $date }}<time datetime="{{ time.Format "2006-01-02" . }}">{{ time.Format ":date_medium" . }}</time>{{ else }}<time>{{ $eyebrow }}</time>{{ end }}
+    <div>
+      <h2>{{ with $href }}<a href="{{ . }}">{{ $title }}</a>{{ else }}{{ $title }}{{ end }}</h2>
+      {{ with .badges | default .status }}<div class="changelog__badges">{{ range . }}{{ partial "badge.html" . }} {{ end }}</div>{{ end }}
+      {{ with $description }}<p>{{ . }}</p>{{ end }}
+    </div>
+  </article>
+  {{ end }}
+</div>

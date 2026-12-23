@@ -49,6 +49,11 @@ def run(cmd, **kw) -> subprocess.CompletedProcess:
     return subprocess.run([str(c) for c in cmd], capture_output=True, text=True, **kw)
 
 
+def theme_version(repo: Path) -> str:
+    """The brand theme version that the documentation module of a checkout pins."""
+    return re.search(r"brand-theme-hugo-vanilla (\S+)", (Path(repo) / "docs-site/go.mod").read_text()).group(1)
+
+
 def add_release_files(src: Path, version: str) -> str:
     notes = src / "release-notes" / f"{version}.md"
     notes.parent.mkdir(exist_ok=True)
@@ -116,7 +121,7 @@ def main() -> int:
         post_path = work / f"manifest-{v}.json"
         testkit.write_manifest(post_path, manifest)
         trees[f"archive {v}"] = (dest, "archive", "v1.x", v, base, post_path)
-        check(stamp["builtWith"]["theme"]["version"] == "v0.3.4" and stamp["role"] == "archive", f"stamp of {v} names role and theme")
+        check(stamp["builtWith"]["theme"]["version"] == theme_version(src) and stamp["role"] == "archive", f"stamp of {v} names role and theme")
         # DM-032: a second build of the same candidate has the same digest
         if v == "v1.1.0-alpha.1":
             again = work / "archive-again"
@@ -177,7 +182,7 @@ def main() -> int:
             check(not extra and not own, f"archive rules on the v0 current site: only the differences of READINGS R-14 occur ({len(got)} named), unexpected: {extra[:3]}, own-site findings: {own[:3]}")
         # a v0 archive: the same port, the archive restrictions apply (external links as text, code exact), DM-025, DM-026, DM-074
         testkit.git(v0, "config", "user.name", "gate"); testkit.git(v0, "config", "user.email", "gate@localhost")
-        v0v = "v0.35.8"
+        v0v = "v0.35.99"   # no release of lts/v0: a real version would overwrite its changelog page
         sha = add_release_files(v0, v0v)
         content = v0 / "docs-site/content"
         command, page = ["aibox", "init"], None
