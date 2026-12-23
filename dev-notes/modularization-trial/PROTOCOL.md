@@ -177,4 +177,8 @@ from the agent's log with the script of the guide. Time is not compared.
 - **Correction of a hidden test (2026-12-23, after run 7):** T4 demanded the words "duplicate" and
   "empty" in the refusals, which the task text does not ask for. The test now also accepts "twice",
   "more than once", "repeat", "at least one" and "no harness". It applies to every run.
+- **Shared folder for temporary files (2026-12-23, found after run 15):** the runs up to 17 kept logs and helper scripts in
+  one shared folder. The transcripts of runs 2, 3, 5 and 7 to 17 show no access to another copy or to this plan, and no
+  file name that two runs used at the same time (runs 13, 14, 16 and 17 were still going). From run 18 on, each
+  instruction names a folder inside the run's own copy.
 - Order: the condition that comes first changes from task to task and from repeat to repeat.
