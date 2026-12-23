@@ -1283,6 +1283,10 @@ mod tests {
     use super::*;
 
     fn render(toml: &str) -> String {
+        // The catalog is global and changes what is rendered: load it before
+        // the first render of any test, not in the middle of another.
+        let addons = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../addons");
+        let _ = crate::addon_loader::init_from_dir(&addons);
         crate::container::serialize_config_with_comments(&AiboxConfig::from_str(toml).unwrap())
     }
 
@@ -1771,9 +1775,6 @@ theme = \"nord\"
     /// server, and with it the rules around the headers, in front of other
     /// items than aibox writes them before.
     fn files_with_a_server_typed_at_the_end() -> Vec<(String, &'static str)> {
-        // The catalog is global: load it before the first render, not midway.
-        let addons = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../addons");
-        let _ = crate::addon_loader::init_from_dir(&addons);
         let plain = "[aibox]\nversion = \"latest\"\n[container]\nname = \"demo\"\n\
                      [ai]\nharnesses = [\"claude\", \"codex\"]\n";
         let server = "\n[[ai.mcp.servers]]\nname = \"db\"\ncommand = \"npx\"\n";
