@@ -48,3 +48,33 @@ The rule for the policy file and its parents (LC-080) stays as it is.
   keeps the spelling given. A grant and `allowedRoots` must name the project;
   `allowedRoots` is respelled, a grant's `projectRoot` is compared as written,
   so write it as the disk holds it.
+
+## Open: not verified without a Mac
+
+- `internal/lifecycle/runtimechecks.go` compares the source of a bind mount
+  as the engine reports it with the source in the definition. An engine that
+  reports another path for the same folder (a `/host_mnt` prefix, for
+  example) would make `up` stop the containers with `postcondition_failed`.
+- What OrbStack and Docker Desktop put into `HostConfig` of a container that
+  asks for nothing, against `forbiddenRuntime`.
+- `fsync` of a directory on APFS (`internal/operation/record_unix.go`).
+
+## Known limits
+
+- The delegated children get `PATH` with the folder of the runtime and the
+  system folders only (`internal/lifecycle/runtime.go`), without
+  `/opt/homebrew/bin`: a `devcontainer` launcher that starts `node` through
+  `/usr/bin/env` fails. The contract asks for a self-contained launcher.
+- `internal/preview` and `cmd/aibox-sidebar` do not compile for darwin. Both
+  run in the container; a release must not build them for macOS.
+- `docs-site/content/docs/harnesses/_index.md` still says linux/amd64: the
+  sentence is pinned by the harness contract (`check-harness-docs.py`).
+
+## Checked, no change
+
+`flock`, the log file and record store (`O_NOFOLLOW`, private modes, the owner
+by effective user ID), process groups and signals of a child, the terminal
+check, the settings paths, the engine endpoint from the Docker context, the
+default workspace mount with `consistency`, the creation of files in a
+migration (a hard link instead of `renameat2`), no listening socket of the
+host program, no `open` or `xdg-open` call.
