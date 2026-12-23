@@ -3,7 +3,7 @@
 # the checker unit tests, fixture conformance of scripts/docs-matrix against every spec fixture, the contract checker of the
 # spec, the release-menu.js cases, the deployment against local bare repositories, the documentation matrix build (alpha,
 # beta, preview root and the lts/v0 current site with the port patch applied), the lts/v0 port patch itself, the maintainer
-# documentation obligations (J-DM-13), then the V1-10 gate (which chains V1-06 and V1-07), and, when present,
+# documentation obligations (J-DM-13), one theme version on this line and on lts/v0, then the V1-10 gate (which chains V1-06 and V1-07), and, when present,
 # tests/acceptance/v1-19/run.sh. It runs in localhost/aibox-docs-build:go1.27.0 (with jq: see tools/docs-build/Containerfile)
 # as the gate user. The full run, with the network-free journeys J-DM-10 to J-DM-13, is scripts/verify-v1-19-offline.sh.
 # The host journeys J-DM-30 to J-DM-33 run separately (scripts/verify-v1-19-host.py).
@@ -65,6 +65,20 @@ if [[ -n "${V119_MUTANTS:-}" ]]; then
   python3 -B scripts/docs_matrix/tests/mutants.py --log "$evidence_dir/mutants.txt" | tee "$evidence_dir/mutants-stdout.txt"
   [[ "${PIPESTATUS[0]}" -eq 0 ]]
 fi
+
+step "one theme version on both lines (V1-02, DM-031)"
+# Read from local Git objects only: this checkout, the lts/v0 commit built below, and the last fetched lts/v0.
+theme_version() { git show "$1:docs-site/go.mod" | sed -n 's/.*brand-theme-hugo-vanilla \(v[^ ]*\).*/\1/p'; }
+v1_theme="$(theme_version HEAD)"
+[[ -n "$v1_theme" ]]
+for ref in "$v0_base" origin/lts/v0; do
+  v0_theme="$(theme_version "$ref")"
+  if [[ "$v0_theme" != "$v1_theme" ]]; then
+    printf 'the theme versions differ: this checkout %s, %s %s\n' "$v1_theme" "$ref" "${v0_theme:-unreadable}" >&2
+    exit 1
+  fi
+done
+printf 'theme %s on both lines\n' "$v1_theme"
 
 step "the lts/v0 port patch (DM-074)"
 V0_BASE="$v0_base" scripts/make-v1-19-v0-port.sh --check
