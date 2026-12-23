@@ -143,6 +143,9 @@ func (s *sources) mountString(text, base string) {
 		switch strings.ToLower(strings.TrimSpace(key)) {
 		case "volume-opt":
 			if path := deviceOption(value); path != "" {
+				if !filepath.IsAbs(path) && s.refused == nil {
+					s.refused = refuse(CodeUnsupportedDefinition, "a mount of the definition binds a relative device, which nothing resolves")
+				}
 				path = enginePath(path)
 				s.devices = append(s.devices, path)
 				if ok {

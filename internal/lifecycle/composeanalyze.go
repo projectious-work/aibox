@@ -382,6 +382,21 @@ func (l *composeLoader) volumes(doc *composeDoc, service string, value *cnode) *
 	return nil
 }
 
+// composeResolvesDevice reports whether Compose resolves a relative device of
+// the merged definitions: driver local, written out, with o exactly bind.
+func composeResolvesDevice(definitions []*cnode) bool {
+	driver, options := "", ""
+	for _, definition := range definitions {
+		if node := definition.get("driver"); node != nil {
+			driver = unescape(node.text)
+		}
+		if node := definition.get("driver_opts").get("o"); node != nil {
+			options = unescape(node.text)
+		}
+	}
+	return driver == "local" && options == "bind"
+}
+
 // composeSplitsAt is compose.shortVolume (LC-380): false where Compose reads
 // the value otherwise than as at most three fields between colons. A single
 // letter before a colon is a Windows drive for it.
@@ -433,6 +448,7 @@ func (l *composeLoader) mount(doc *composeDoc, service, kind, source, target str
 			extra = ",volume-opt=disguised"
 		}
 		defs := l.topLevel(doc, "volumes", source)
+		resolved := composeResolvesDevice(defs)
 		if source != "" && len(defs) == 0 {
 			return unsupported(doc.rel, service, "volumes", "a named volume has no top-level definition in the Compose files")
 		}
@@ -440,9 +456,13 @@ func (l *composeLoader) mount(doc *composeDoc, service, kind, source, target str
 		for _, definition := range defs {
 			if options := definition.get("driver_opts"); options != nil {
 				if device := options.get("device"); device != nil {
-					// resolved as Compose resolves it, whatever driver and o say (LC-379)
 					if path := unescape(device.text); path != "" {
-						path = l.resolve(l.mainDocs[0].dir, path)
+						if !filepath.IsAbs(path) {
+							if !resolved {
+								return unsupported(doc.rel, service, "volumes", "a volume binds a relative device, which Compose resolves only for driver local with o bind")
+							}
+							path = l.resolve(l.mainDocs[0].dir, path)
+						}
 						l.sources.devices = append(l.sources.devices, path)
 						named.device = path
 					}

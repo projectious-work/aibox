@@ -161,7 +161,7 @@ func TestRelativeVolumeDeviceIsResolved(t *testing.T) {
 	for device, want := range map[string]string{"../../pol": "pol", "~/x": "/home/someone/x", "sub": ".devcontainer/sub"} {
 		root, _, found, refused := composeProject(t, map[string]string{
 			".devcontainer/a.yml":   "services:\n  app:\n    image: x\n    volumes: [\"data:/v\"]\n",
-			".devcontainer/s/b.yml": "volumes:\n  data:\n    driver_opts: {o: bind, type: none, device: \"" + device + "\"}\n",
+			".devcontainer/s/b.yml": "volumes:\n  data:\n    driver: local\n    driver_opts: {o: bind, type: none, device: \"" + device + "\"}\n",
 		}, "a.yml", "s/b.yml")
 		if !filepath.IsAbs(want) {
 			want = filepath.Join(root, want)
@@ -175,12 +175,35 @@ func TestRelativeVolumeDeviceIsResolved(t *testing.T) {
 	}
 }
 
-// A device of a mount string or of an engine volume that is relative is read
-// from the folder of the engine, the root of the file system.
-func TestRelativeDeviceOfAMountStringMeetsProtectedPaths(t *testing.T) {
+// v4 review M2: Compose resolves a device only for driver local with o bind.
+func TestRelativeDeviceThatComposeDoesNotResolveIsRefused(t *testing.T) {
+	for name, c := range map[string]struct {
+		volume, override string
+		ok               bool
+	}{
+		"local bind":       {`{driver: local, driver_opts: {o: bind, device: sub}}`, "", true},
+		"absolute":         {`{driver_opts: {o: rbind, device: /srv}}`, "", true},
+		"no driver":        {`{driver_opts: {o: bind, device: etc}}`, "", false},
+		"other options":    {`{driver: local, driver_opts: {o: "bind,ro", device: etc}}`, "", false},
+		"home":             {`{driver_opts: {o: rbind, device: ~/x}}`, "", false},
+		"override of o":    {`{driver: local, driver_opts: {o: bind, device: sub}}`, `{driver_opts: {o: "bind,ro"}}`, false},
+		"across two files": {`{driver_opts: {device: sub}}`, `{driver: local, driver_opts: {o: bind}}`, true},
+	} {
+		files := map[string]string{
+			".devcontainer/a.yml": "services:\n  app:\n    image: x\n    volumes: [\"data:/v\"]\nvolumes:\n  data: " + c.volume + "\n",
+			".devcontainer/b.yml": "services: {}\n",
+		}
+		if c.override != "" {
+			files[".devcontainer/b.yml"] = "volumes:\n  data: " + c.override + "\n"
+		}
+		_, _, _, refused := composeProject(t, files, "a.yml", "b.yml")
+		if c.ok != (refused == nil) || !c.ok && refused.code != CodeUnsupportedDefinition {
+			t.Error(name, refused)
+		}
+	}
 	d := &Definition{sub: substitution{env: map[string]string{}}}
-	d.found.mountString("type=volume,source=v,target=/v,volume-opt=o=bind,volume-opt=device=srv/pol/x", "/w")
-	if d.checkProtected(Protected{Dirs: []string{"/srv/pol"}}) == nil {
-		t.Error("accepted")
+	d.found.mountString("type=volume,source=v,target=/v,volume-opt=o=bind,volume-opt=device=srv/pol", "/w")
+	if d.found.refused == nil || d.found.refused.code != CodeUnsupportedDefinition {
+		t.Error("a relative device of a mount string:", d.found.refused)
 	}
 }
