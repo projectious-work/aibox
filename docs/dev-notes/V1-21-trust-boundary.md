@@ -116,3 +116,16 @@ A target, image or user of the primary service that begins like a date
 (`2200-33-32`) is refused: `compose config` may write it without quotes and the
 CLI reads a date (`writtenValues.dateLike`). Fuzzing compose-go v2.17.0 against
 the CLI's js-yaml load showed no other type change of a string.
+
+## 2026-12-24 Variables in USER and FROM (LC-390)
+
+The gate showed `ARG E=global` / `FROM base` / `USER $E` accepted as `global`
+where the engine takes `E` of the base image. aibox no longer follows an order
+of the builder: a variable has a value only where every place that defines it
+(ARG, ENV, build argument, base image) gives the same one, and a stage sees a
+preamble ARG only where it declares the name. Differential fuzzing against
+`podman build` checks that no accepted Dockerfile ends with another user.
+Limit: `ONBUILD` triggers of a base image are not examined.
+
+`lineend-passed-variable` was a case error: `TERM` reaches the attach child
+only, so no child of `build` or `up` holds it.

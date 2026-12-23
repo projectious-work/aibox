@@ -31,3 +31,11 @@ Each service is classified like a `devcontainer.json`. A bind mount that reaches
 ## Override files
 
 `compose.local.yaml` and any other override file is read only if the definition names it in `dockerComposeFile`. aibox never creates, edits or deletes it. A named file that is absent is `invalid_input`. A file that Compose would pick up by itself and that the definition does not name is not part of the input and not part of the digest.
+
+## Image user
+
+With Features and a `build`, aibox determines the image user from the
+Dockerfile. A variable in `USER` or `FROM` counts only where every `ARG`,
+`ENV`, build argument and, inside a stage, variable of the base image that
+defines it gives the same value, and a stage declares an `ARG` of the preamble
+before it uses it (`ARG NAME`). Otherwise write a literal `USER <name>`.

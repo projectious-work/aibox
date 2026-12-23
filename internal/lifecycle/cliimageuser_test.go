@@ -100,7 +100,7 @@ func TestImageUserIsTheOneThatTheCLIWrites(t *testing.T) {
 	ordinary := map[string]bool{}
 	for _, name := range strings.Fields(`plain lower-case indented crlf numbers no-user platform comment
 		image-env parent-stage-env parent-stage-user two-stages arg-as-image arg-default
-		arg-given global-arg-given env-over-arg env-space-form env-quoted default-operator default-operator-set
+		arg-given global-arg-given env-space-form env-quoted default-operator default-operator-set
 		alternate-operator target-first syntax python-heredoc-earlier-stage`) {
 		ordinary[name] = true
 	}

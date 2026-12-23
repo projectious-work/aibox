@@ -2,6 +2,7 @@ package lifecycle
 
 import (
 	"errors"
+	"fmt"
 	"regexp"
 	"strings"
 
@@ -292,6 +293,14 @@ func (v composeValues) written(text string) (expanded, why string) {
 	})
 }
 
+// engineNames are the variables that a builder or its client can set without
+// an instruction of the Dockerfile.
+var engineNames = map[string]bool{
+	"BUILDPLATFORM": true, "BUILDOS": true, "BUILDARCH": true, "BUILDVARIANT": true,
+	"TARGETPLATFORM": true, "TARGETOS": true, "TARGETARCH": true, "TARGETVARIANT": true, "TARGETSTAGE": true,
+	"HTTP_PROXY": true, "HTTPS_PROXY": true, "FTP_PROXY": true, "NO_PROXY": true, "ALL_PROXY": true, "PATH": true,
+}
+
 // instruction is one instruction of a Dockerfile.
 type instruction struct {
 	word, rest string
@@ -575,57 +584,115 @@ func (p *primaryService) imageUser(values composeValues, inspect func(reference 
 			return value, ""
 		})
 	}
-	find = func(scopes [][]instruction, name string) (string, bool, string) {
-		for s := len(scopes) - 1; s >= 0; s-- {
-			for i := len(scopes[s]) - 1; i >= 0; i-- {
-				one := scopes[s][i]
+	// find is writtenValues.imageUser.dockerfileVariables: a name has a value
+	// only where every place that defines it gives the same one, so that the
+	// order in which an engine takes the places cannot matter. The places are
+	// the ARG and ENV instructions in scopes, the build argument of the name
+	// and, inside a stage, the environment of the base image. The first scope
+	// holds the ARG instructions before the first FROM; a stage does not see
+	// them without an ARG or ENV of the name of its own.
+	type lookedUp struct {
+		value string
+		known bool
+		why   string
+	}
+	seen := map[string]lookedUp{}
+	define := func(scopes [][]instruction, name string) (string, bool, string) {
+		inStage := len(scopes) > 1
+		var all []string
+		add := func(value, why string) string {
+			if why == "" && len(value) > 1024 {
+				why = whyExpression
+			}
+			all = append(all, value)
+			return why
+		}
+		arg, isArg := p.args[name]
+		var passed string
+		if isArg {
+			value, why := "", ""
+			if arg == nil {
+				var known bool
+				if value, known, why = values.lookup(name); why == "" && !known {
+					why = whyUnknownName
+				}
+			} else {
+				value, why = values.evaluate(*arg)
+			}
+			if why = add(value, why); why != "" {
+				return "", false, why
+			}
+			passed = value
+		}
+		declared := false
+		for s := range scopes {
+			for i, one := range scopes[s] {
 				if one.word != "ARG" && one.word != "ENV" {
 					continue
 				}
-				value, found, valued, literal, why := declaration(one, name)
+				value, has, valued, literal, why := declaration(one, name)
 				if why != "" {
 					return "", false, why
 				}
-				if !found {
+				if !has {
 					continue
 				}
-				if one.word == "ARG" {
-					if given, has := p.args[name]; has {
-						if given == nil {
-							return values.lookup(name)
-						}
-						value, why := values.evaluate(*given)
-						return value, true, why
-					}
-				}
-				if !valued {
+				declared = declared || s > 0
+				switch {
+				case one.word == "ARG" && isArg:
+					// the build argument takes the place of the default
+					value = passed
+				case !valued:
 					continue
+				case !literal:
+					value, why = evaluate(value, append(append([][]instruction{}, scopes[:s]...), scopes[s][:i]))
+				case strings.Contains(value, "$"):
+					why = whyExpression
 				}
-				if literal {
-					if strings.Contains(value, "$") {
-						return "", false, whyExpression
-					}
-					return value, true, ""
+				if why = add(value, why); why != "" {
+					return "", false, why
 				}
-				before := append(append([][]instruction{}, scopes[:s]...), scopes[s][:i])
-				value, why = evaluate(value, before)
-				return value, true, why
 			}
 		}
-		// the environment of the base image, where the search reaches it
-		if base == "" {
+		// a FROM sees them without a declaration, and PATH is always set
+		if engineNames[strings.ToUpper(name)] && (!inStage || declared || name == "PATH") {
+			return "", false, "the builder or its client can set " + name + " itself"
+		}
+		image := false
+		if inStage {
+			// the environment of the base image
+			config, ok := config()
+			if !ok {
+				return "", false, whyNoReference
+			}
+			for _, entry := range config.env {
+				if key, value, set := strings.Cut(entry, "="); set && key == name {
+					image = true
+					all = append(all, value)
+				}
+			}
+		}
+		if len(all) == 0 {
 			return "", false, ""
 		}
-		found, ok := config()
-		if !ok {
-			return "", false, whyNoReference
-		}
-		for _, entry := range found.env {
-			if key, value, has := strings.Cut(entry, "="); has && key == name {
-				return value, true, ""
+		for _, value := range all[1:] {
+			if value != all[0] {
+				return "", false, "the places that define " + name + " give it different values"
 			}
 		}
-		return "", false, ""
+		if inStage && !declared && !image {
+			return "", false, "the stage does not declare " + name + ", so that the build does not see its value"
+		}
+		return all[0], true, ""
+	}
+	find = func(scopes [][]instruction, name string) (string, bool, string) {
+		key := fmt.Sprint(name, " ", len(scopes), " ", len(scopes[len(scopes)-1]))
+		one, ok := seen[key]
+		if !ok {
+			one.value, one.known, one.why = define(scopes, name)
+			seen[key] = one
+		}
+		return one.value, one.known, one.why
 	}
 
 	for at := start; ; {
