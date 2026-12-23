@@ -619,6 +619,11 @@ impl Generated {
             })
             .collect();
         ambiguous.sort();
+        // A rule directly above or below a comment of aibox is part of its
+        // block, wherever the block stood and however many the file has.
+        let framing: Vec<bool> = (0..norms.len())
+            .map(|i| is_rule(&norms[i]) && frames_generated(scan, &norms, &user, i))
+            .collect();
         for (rank, i) in ambiguous {
             let next = scan
                 .next_item(scan.comments[i].line)
@@ -633,9 +638,28 @@ impl Generated {
                 // The setting behind it has moved.
                 None => !(lines.contains_key(&norms[i]) && rank < 2),
             };
+            user[i] &= !framing[i];
         }
         user
     }
+}
+
+/// A line such as `# =====`, as around the title of a section.
+fn is_rule(norm: &str) -> bool {
+    norm.len() >= 10 && norm.chars().all(|c| c == '=')
+}
+
+/// Whether the line above or below comment `i` is a comment of aibox with words.
+fn frames_generated(scan: &Scan, norms: &[String], user: &[bool], i: usize) -> bool {
+    let line = scan.comments[i].line;
+    [i.checked_sub(1), Some(i + 1)]
+        .into_iter()
+        .flatten()
+        .any(|n| {
+            scan.comments.get(n).is_some_and(|c| {
+                c.own_line && c.line.abs_diff(line) == 1 && !is_ambiguous(&norms[n]) && !user[n]
+            })
+        })
 }
 
 /// The closest unambiguous comments above and below in the same block.
@@ -1025,6 +1049,9 @@ fn place_own_line(
         .unwrap_or_else(|| end_of_file(new))
 }
 
+/// A title between two rules.
+const WORDS_OF_A_HEADING: usize = 3;
+
 impl Place {
     fn clamp(mut self, limit: usize) -> Self {
         self.to = self.to.min(limit);
@@ -1035,20 +1062,45 @@ impl Place {
     /// The line in front of which the comment is inserted.
     fn line(&self, lines: &[Option<String>], kept: &Kept) -> usize {
         // `ITEM` closes the context at an item and at the edges of the file.
-        let score = |at: usize| {
+        let around = |at: usize| {
             let above = lines[..at].iter().rev().map(Option::as_deref);
             let below = lines[at..].iter().map(Option::as_deref);
-            matching_lines(above, &kept.above) + matching_lines(below, &kept.below)
+            (
+                matching_lines(above, &kept.above),
+                matching_lines(below, &kept.below),
+            )
+        };
+        let score = |at: usize| {
+            let (above, below) = around(at);
+            above + below
         };
         let positions = self.from..=self.to;
         // The first of equally good positions wins.
         let best = |at: &usize| std::cmp::Reverse(score(*at));
-        if self.at_start {
+        let near = if self.at_start {
             positions.min_by_key(best)
         } else {
             positions.rev().min_by_key(best)
         }
-        .unwrap_or(self.to)
+        .unwrap_or(self.to);
+        // A block of aibox can move away from the setting it stood before. A
+        // comment at its heading goes with it: elsewhere more of the comment
+        // lines around it are the same.
+        let words = |at: usize| {
+            let (above, below) = around(at);
+            [&kept.above[..above], &kept.below[..below]]
+                .concat()
+                .iter()
+                .filter(|line| *line != BLANK && *line != ITEM)
+                .count()
+        };
+        let far = (0..=lines.len())
+            .filter(|&at| words(at) >= WORDS_OF_A_HEADING)
+            .max_by_key(|&at| score(at));
+        match far {
+            Some(far) if score(far) > score(near) => far,
+            _ => near,
+        }
     }
 }
 
@@ -1152,7 +1204,13 @@ fn weave(old: &Scan, new_text: &str, kept: &[Kept]) -> String {
         let Some(line) = new.lines.get(index) else {
             break;
         };
-        if want_blank && !line.trim().is_empty() {
+        // Nothing separates a heading of aibox from its table, so no blank line
+        // goes between them, whatever stood behind the comment before.
+        let under_heading = line.starts_with('[')
+            && index > 0
+            && new.lines[index - 1].starts_with('#')
+            && is_rule(&normalize(&new.lines[index - 1]));
+        if want_blank && !under_heading && !line.trim().is_empty() {
             out.push(String::new());
         }
         want_blank = false;
@@ -1707,6 +1765,86 @@ theme = \"nord\"
 
         crate::migration::standardize_aibox_toml_file(&path).unwrap();
         assert_eq!(std::fs::read_to_string(&path).unwrap(), once);
+    }
+
+    /// A file of each kind, with a server typed at its end: that moves the
+    /// server, and with it the rules around the headers, in front of other
+    /// items than aibox writes them before.
+    fn files_with_a_server_typed_at_the_end() -> Vec<(String, &'static str)> {
+        // The catalog is global: load it before the first render, not midway.
+        let addons = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../addons");
+        let _ = crate::addon_loader::init_from_dir(&addons);
+        let plain = "[aibox]\nversion = \"latest\"\n[container]\nname = \"demo\"\n\
+                     [ai]\nharnesses = [\"claude\", \"codex\"]\n";
+        let server = "\n[[ai.mcp.servers]]\nname = \"db\"\ncommand = \"npx\"\n";
+        ["", "[context]\nmode = \"harness-only\"\n"]
+            .into_iter()
+            .map(|mode| (render(&format!("{plain}{mode}")), server))
+            .collect()
+    }
+
+    #[test]
+    fn every_header_looks_as_in_a_fresh_file_with_comments_around_it() {
+        let dir = tempfile::tempdir().unwrap();
+        let file = dir.path().join("aibox.toml");
+        for (base, server) in files_with_a_server_typed_at_the_end() {
+            std::fs::write(&file, format!("{base}{server}")).unwrap();
+            let expected = apply(dir.path());
+
+            let mut lines: Vec<String> = base.lines().map(str::to_string).collect();
+            let rule = |line: &str| line.starts_with("# ==========");
+            let headers: Vec<usize> = (0..lines.len().saturating_sub(2))
+                .filter(|&i| rule(&lines[i]) && !rule(&lines[i + 1]) && rule(&lines[i + 2]))
+                .collect();
+            assert!(headers.len() > 5, "{headers:?}");
+            for (nth, at) in headers.iter().enumerate().rev() {
+                lines.insert(at + 3, format!("# MARK behind {nth}."));
+                lines.insert(*at, format!("# MARK before {nth}."));
+            }
+            let old = join(lines.into_iter()) + server;
+            std::fs::write(&file, old).unwrap();
+            let once = apply(dir.path());
+
+            for nth in 0..headers.len() {
+                assert_once(&once, &format!("# MARK before {nth}."));
+                assert_once(&once, &format!("# MARK behind {nth}."));
+            }
+            let without_marks = join(
+                once.lines()
+                    .filter(|l| !l.starts_with("# MARK"))
+                    .map(str::to_string),
+            );
+            assert_eq!(without_marks, expected);
+            assert_eq!(apply(dir.path()), once);
+        }
+    }
+
+    #[test]
+    fn a_second_apply_is_a_no_op_after_edits_in_several_places() {
+        let dir = tempfile::tempdir().unwrap();
+        let file = dir.path().join("aibox.toml");
+        for (base, _) in files_with_a_server_typed_at_the_end() {
+            let mut old = insert(&base, "[container]\n", "# MARK a\n");
+            old = old.replacen(
+                "mode   = \"auto\"",
+                "# MARK c\nmode   = \"auto\" # MARK d",
+                1,
+            );
+            old = old.replacen("port = 8765 ", "# port = 9999\nport = 8765 ", 1);
+            old.push_str(
+                "\n# MARK e\n[[ai.mcp.servers]]\nname = \"db\" # MARK f\ncommand = \"npx\"\n\
+                 args = [\n    \"x\", # MARK g\n    \"y\",\n]\n\n# MARK h\n[agents]\n\n# MARK j\n",
+            );
+            std::fs::write(&file, old).unwrap();
+            let once = apply(dir.path());
+
+            for mark in ["a", "e", "f", "g", "h", "j"] {
+                assert_once(&once, &format!("# MARK {mark}\n"));
+            }
+            let rules = |text: &str| text.lines().filter(|l| l.starts_with("# =====")).count();
+            assert_eq!(rules(&once), rules(&base), "{once}");
+            assert_eq!(apply(dir.path()), once);
+        }
     }
 
     #[test]
