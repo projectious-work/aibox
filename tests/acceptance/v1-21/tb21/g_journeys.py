@@ -12,7 +12,7 @@ import unicodedata
 from . import spec as S
 from .cases import DEFAULT_FILES, MEMBER, SIDECAR, Side
 from .check import Skip
-from .expect import result_is, succeeds
+from .expect import SOCKET_CASES, beyond_probe, result_is, succeeds
 from .invariants import check_invariants
 from .world import World
 
@@ -378,7 +378,11 @@ def protected_for(cid, verb):
             w.grant(op, digest, allowHostHooks=True)
         cmd = yes(w, digest, verb)
         refused(ck, cmd, "sensitive_request_refused", verb)
-        ck.check(not cmd.calls, "no child process", [a["argv"][:3] for a in cmd.calls])
+        if cid in SOCKET_CASES:
+            beyond = beyond_probe(cmd.calls)
+            ck.check(not beyond, "no child process beyond the read-only probe", [a["argv"][:3] for a in beyond])
+        else:
+            ck.check(not cmd.calls, "no child process", [a["argv"][:3] for a in cmd.calls])
     return fn
 
 
@@ -574,7 +578,8 @@ def names_in_messages(c, ck):
     ck.check("d1d1" in messages[1] or "\\u{202E}" in messages[1], "the container is named (ID or escaped name)", messages[1])
     w = c.world("mt", {".devcontainer/devcontainer.json": {"image": IMG}})
     w.cfg["containers"] = [member(w, "exited", [{"Type": "bind", "Source": "<hostDir>", "Destination": "/h\x1b\u202ex"}])]
-    cmd = w.run("up")
+    # an existing member and no record: the up is confirmed first (LC-368), the mount check is under the lock
+    cmd = w.run("up", "--yes", "--expected-input-digest", w.digest())
     ck.check(cmd.code == "sensitive_request_refused" and "\\u{202E}" in cmd.message and "\\u{001B}" in cmd.message,
              "a mount target in a message shows visible escapes", cmd.message)
     ck.eq(controls(cmd.message), [], "no such character in the message")

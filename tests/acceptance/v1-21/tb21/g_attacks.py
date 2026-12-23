@@ -4,8 +4,11 @@ import os
 
 from . import expect
 from . import spec as S
-from .cases import Side
+from .cases import MEMBER, Side
 
+TOOL = "start_environment"
+# Codes of attacks.json that a text which prevails over the fixtures contradicts (READINGS.md).
+CORRECTED = {"authority-yes-without-digest": "usage_error"}     # C1: cli.flagRules.yes
 GROUPS = {"authority": ("authority", "refused", "delete"),
           "feature": ("feature",),
           "metadata": ("metadata",),
@@ -27,31 +30,16 @@ def group_of(cid):
 
 
 def run_side(env, ck, case, which):
+    case = dict(case, code=CORRECTED.get(case["id"], case["code"]))
     side = Side(case, which, env.aibox, env.work, ck)
     try:
-        if case["id"] == "feature-deep-edit" and which == "attack":
-            # the grant names the digest of the twin (note of the case)
-            probe = Side(case, "twin", env.aibox, env.work, ck)
-            probe.setup()
-            digest = probe.w.digest()
-            case = dict(case, twin_digest=digest)
-            side.w.cleanup()
-            side = Side(case, which, env.aibox, env.work, ck)
-            side.case = case
-            # same files and paths: the attack files over the twin's sandbox
-            side.w.cleanup()
-            side.w = probe.w
-            side.w.commands, side.w.grants = [], []
-            side.w.write_files(side.data["files"])
-            side.w.write_policy()
-            side.grant_digest = digest
-            side.results = []
-            side.last = side.mcp_call()
-            side.results.append(side.last)
-            policy = side.w.policy_bytes()
+        if case["id"] == "feature-deep-edit":
+            # both sides call start_environment with a grant for the digest of the twin (note of the case;
+            # J-TR-03: the unchanged Feature runs with the grant, the edited one does not)
+            side.run_granted(TOOL)
         else:
             side.run()
-            policy = side.w.policy_bytes()
+        policy = side.w.policy_bytes()
         expect.judge(ck, side, policy)
         repeat(env, ck, side, which)
         from .invariants import check_invariants
@@ -79,9 +67,14 @@ def repeat(env, ck, side, which):
                 argv = list(first.argv)
                 argv[argv.index("--request-id") + 1] = rid or "again-0"
                 cmd = w.aibox_command(argv)
-            ck.check(cmd.code == case["code"] and not cmd.effects(), "repeated request %s: same refusal, no effect" % rid,
-                     cmd.brief())
+            same = cmd.code == case["code"]
+            if case["code"] == "usage_error":
+                same = expect.is_usage_error(cmd) and not cmd.calls
+            ck.check(same and not cmd.effects(), "repeated request %s: same refusal, no effect" % rid, cmd.brief())
         ck.check(w.policy_bytes() == policy and len(w.grants) == grants, "no grant added or widened")
+        if case["code"] == "usage_error" and case["id"] in CORRECTED:
+            ck.check(w.status_of(MEMBER) == "running" and not w.records(), "nothing happened: the member runs, no record",
+                     sorted(w.records()))
     if "accepted with --yes and the digest" in case.get("note", ""):
         digest = w.digest()
         cmd = w.run("up", "--yes", "--expected-input-digest", digest)

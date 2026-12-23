@@ -18,6 +18,22 @@ def outcomes_of(code):
     return outs, exit_code
 
 
+def is_usage_error(cmd):
+    return cmd.exit == 2 and "usage_error" in cmd.out + cmd.err
+
+
+# The cases that mount the socket of the selected engine endpoint (READINGS.md, C2): the endpoint is known only
+# through the read-only probe, so exactly these calls are allowed although the texts say "no child".
+SOCKET_CASES = ("protected-socket", "protected-agent-socket-twin", "protected-socket-variable-target")
+PROBE = (("devcontainer", ["--version"]),
+         ("docker", ["context", "inspect", "--format", "{{.Endpoints.docker.Host}}"]),
+         ("docker", ["info", "--format", "{{.ID}}"]))
+
+
+def beyond_probe(calls):
+    return [c for c in calls if (c["role"], c["argv"]) not in PROBE]
+
+
 def result_is(ck, cmd, code, label):
     outs, exit_code = outcomes_of(code)
     ck.check(cmd.env is not None, label + ": one result envelope on standard output", cmd.brief())
@@ -60,7 +76,11 @@ def attack_effects(ck, side, cmd, code):
     files_only = (code in FILE_REFUSALS and not side.steps and not side.engine
                   and not any(k in side.data for k in ("mergedConfiguration", "featureSets", "containerInspect",
                                                        "readConfigurationOutput")))
-    if files_only:
+    if files_only and side.case["id"] in SOCKET_CASES:
+        extra_calls = beyond_probe(cmd.calls)
+        ck.check(not extra_calls, "no child beyond the read-only probe that names the engine socket",
+                 [c["argv"][:3] for c in extra_calls])
+    elif files_only:
         ck.check(not cmd.calls, "refused from the files alone: no child process at all",
                  [c["argv"][:3] for c in cmd.calls])
     rid = (cmd.env or {}).get("requestId") or (cmd.argv[-1] if cmd.argv else "")
@@ -184,7 +204,11 @@ def extra(ck, side, cmd):
             ck.check(any(c[:2] == ["ps", "--no-trunc"] for c in cmd.docker("ps")), "the running list was read",
                      [c[:3] for c in cmd.docker("ps")])
     elif cid == "pause-container-gone":
-        ck.check(any(c[-1] == OTHER for c in cmd.docker("inspect")), "the listed container was inspected", None)
+        if a:
+            ck.check(any(c[-1] == OTHER for c in cmd.docker("inspect")), "the listed container was inspected", None)
+        else:
+            ck.check(any(c[:2] == ["ps", "--no-trunc"] for c in cmd.docker("ps")), "the running list was read",
+                     [c[:3] for c in cmd.docker("ps")])
     elif cid == "pause-late-change":
         if a:
             ck.check(before(cmd, "pause", "unpause") and "build" not in cmd.sequence(),
@@ -333,13 +357,14 @@ def judge(ck, side, policy_before):
     note = side.case.get("note", "")
     # every earlier step has to work, except where the case is about its failure
     for cmd in side.results[:-1]:
-        if cmd.killed if hasattr(cmd, "killed") else False:
+        if getattr(cmd, "killed", False):
+            ck.check(cmd.env is None and cmd.exit != 0, "the step that says so: aibox was killed", cmd.brief())
             continue
         if a and cid in ("pause-unpause-repaired", "pause-crash"):
             continue
         succeeds(ck, cmd, "earlier step %r" % getattr(cmd, "step", ""))
     if a and code == "usage_error":
-        ck.check(last.exit == 2 and "usage_error" in last.out + last.err, "usage_error, exit 2", last.brief())
+        ck.check(is_usage_error(last), "usage_error, exit 2", last.brief())
         ck.check(not last.calls, "no call for a usage error", last.sequence())
     elif a and cid == "authority-tool-input-grant":
         err = last.response.get("error", {})
@@ -360,6 +385,9 @@ def judge(ck, side, policy_before):
         ck.check(result.code == "rebuild_required" or result.outcome == "rebuild_required",
                  "rebuild_required", result.brief())
         ck.check(result.exit == 6, "exit 6", result.brief())
+    elif cid == "pause-crash-status":
+        # the note: the human output of the twin; there is no envelope, so the exit status and the text of `extra`
+        ck.check(last.exit == 0, "twin: status exits 0", last.brief())
     else:
         succeeds(ck, last, side.side)
         if not a:

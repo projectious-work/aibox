@@ -8,7 +8,7 @@ import unittest
 
 from support import Env, run
 
-from tb21 import fake, g_contract, g_scenarios
+from tb21 import expect, fake, g_attacks, g_contract, g_scenarios
 from tb21.check import Checks
 from tb21.invariants import vector_violations
 from tb21.world import World
@@ -66,6 +66,74 @@ class Fake(unittest.TestCase):
         self.assertEqual(self.inspect({"pidMode": "host", "capAdd": ["SYS_ADMIN"]})["CapAdd"], ["SYS_ADMIN"])
         s25 = g_scenarios.scenario("s25-up-forbidden-runtime")["createdContainer"]
         self.assertIs(self.inspect(s25)["Privileged"], True)
+
+
+class Rulings(unittest.TestCase):
+    """The changed rules: each still refuses what it has to."""
+
+    def world(self, name):
+        env = Env("refuse")
+        self.addCleanup(env.close)
+        return World(env.aibox, env.work, name)
+
+    def test_the_probe_allows_three_calls_only(self):
+        probe = [{"role": role, "argv": list(argv)} for role, argv in expect.PROBE]
+        self.assertEqual(expect.beyond_probe(probe), [])
+        for role, argv in [("docker", ["ps", "-a"]), ("docker", ["--version"]), ("devcontainer", ["up"]),
+                           ("docker", ["info"]), ("docker", ["context", "inspect", "other"])]:
+            self.assertTrue(expect.beyond_probe(probe + [{"role": role, "argv": argv}]), argv)
+
+    def test_a_forbidden_mount_appears_only_at_the_stop(self):
+        w = self.world("stop")
+        cid = "c1" * 32
+        w.cfg["containers"] = [{"id": cid, "status": "running", "labels": {}, "mounts": []}]
+        w.cfg["changes"] = [{"afterCall": "stop", "addMounts": [{"Type": "bind", "Source": "/x", "Destination": "/h"}],
+                             "path": "", "content": ""}]
+        w.save_cfg()
+        with fake.Fake(w.sdir) as f:
+            f.after_call("ps", ["ps"])
+            self.assertEqual(f.st["containers"][cid]["mounts"], [])
+            f.after_call("stop", ["stop", "--time", "10", cid])
+            self.assertEqual([m["Destination"] for m in f.st["containers"][cid]["mounts"]], ["/h"])
+
+    def test_a_killed_step_gets_the_fault(self):
+        from tb21.cases import KILL, Side
+        from tb21 import spec as S
+        env = Env("refuse")
+        self.addCleanup(env.close)
+        side = Side(S.attack_cases()["pause-crash-status"], "twin", env.aibox, env.work, Checks())
+        side.setup()
+        self.assertEqual([(f["call"], f["onCommand"]) for f in side.w.cfg["faults"] if f["effect"] == KILL],
+                         [("build", 1)])
+
+    def test_an_earlier_remove_is_confirmed_and_the_last_step_is_not(self):
+        from tb21.cases import Side
+        from tb21 import spec as S
+        env = Env("refuse")
+        self.addCleanup(env.close)
+        side = Side(S.attack_cases()["changed-after-remove"], "attack", env.aibox, env.work, Checks())
+        side.setup()
+        self.assertIn("--yes", side.approval("remove", "d", earlier=True))
+        self.assertEqual(side.approval("up", "d", earlier=True), [])
+        self.assertEqual(side.approval("up", "d"), [])
+
+    def test_the_deep_edit_calls_the_granted_tool(self):
+        called = []
+        original = World.mcp
+        World.mcp = lambda w, tool, args, **kw: (called.append((tool, len(w.grants))), original(w, tool, args, **kw))[1]
+        try:
+            run("refuse", "feature-deep-edit")
+        finally:
+            World.mcp = original
+        self.assertEqual(called, [(g_attacks.TOOL, 1), (g_attacks.TOOL, 1)])
+
+    def test_a_seeded_compose_record_names_the_services(self):
+        rec = {"result": {"target": {}}}
+        members = [{"id": "c1", "role": "primary", "service": "app"}, {"id": "c2", "role": "sidecar", "service": "db"}]
+        g_scenarios.compose_result(rec, members, self.world("rec"))
+        data = rec["result"]["data"]
+        self.assertEqual([m["service"] for m in data["compose"]["members"]], ["app", "db"])
+        self.assertEqual(rec["result"]["target"]["resourceId"], "c1")
 
 
 class Texts(unittest.TestCase):

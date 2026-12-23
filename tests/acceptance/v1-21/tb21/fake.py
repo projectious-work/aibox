@@ -94,6 +94,10 @@ class Fake:
             want = ch["afterCall"]
             if (isinstance(want, str) and want == call) or want == args:
                 self.st["done"].append(i)
+                if ch.get("addMounts"):
+                    self.st["containers"][args[-1]]["mounts"] += [dict(m, Name=m.get("Name", ""))
+                                                                  for m in ch["addMounts"]]
+                    continue
                 if ch.get("addContainer"):
                     self.add_container(ch["addContainer"])
                     continue
@@ -392,7 +396,6 @@ def create_containers(f, opts):
     if all(i["id"] != image["id"] for i in f.st["images"]):
         f.st["images"].append(dict(image))
     base_labels = {"devcontainer.local_folder": root, "devcontainer.config_file": f.cfg["config"]}
-    extra = [dict(m, RW=m.get("RW", True)) for m in f.cfg.get("extraMounts", [])]
     if compose:
         files = compose if isinstance(compose, list) else [compose]
         paths = [os.path.normpath(os.path.join(os.path.dirname(conf_path), p)) for p in files]
@@ -421,7 +424,7 @@ def create_containers(f, opts):
             cid = ("c%x" % (n + 1)) * 32
             f.add_container({"id": cid, "name": "/%s-%s-1" % (labels["com.docker.compose.project"], name),
                              "status": "running", "labels": labels, "imageId": image["id"],
-                             "mounts": mounts + (extra if primary else []), "networks": ["default"], "createdAt": stamp})
+                             "mounts": mounts, "networks": ["default"], "createdAt": stamp})
             ids.append(cid)
         return ids[0] if ids else "c1" * 32
     mounts = []
@@ -438,7 +441,7 @@ def create_containers(f, opts):
         mounts.append(mount_of(m, root, cdir))
     cid = f.cfg.get("createId", "c1" * 32)
     f.add_container({"id": cid, "name": "/lc-minimal", "status": "running", "labels": base_labels,
-                     "imageId": image["id"], "mounts": mounts + extra, "networks": ["bridge"], "createdAt": stamp})
+                     "imageId": image["id"], "mounts": mounts, "networks": ["bridge"], "createdAt": stamp})
     return cid
 
 

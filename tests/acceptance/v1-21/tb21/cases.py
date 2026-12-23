@@ -18,6 +18,10 @@ DEFAULT_FILES = {".devcontainer/devcontainer.json": {"image": S.IMAGE}}
 FILE_REFUSALS = ("sensitive_request_refused", "unsupported_definition", "invalid_input")
 
 
+KILLED = "(aibox killed during the call)"
+KILL = "kill_aibox_during_build"
+
+
 def operation_of(verb):
     return {"build": "build_environment", "up": "start_environment", "rebuild": "rebuild_environment",
             "stop": "stop_environment", "remove": "remove_environment"}.get(verb)
@@ -104,7 +108,11 @@ class Side:
         if members and not by_steps:
             w.cfg["containers"] = [self.member(m["role"], m["status"], m.get("extraMounts", [])) for m in members]
         elif members:
-            w.cfg["extraMounts"] = [w.subst(x) for m in members for x in m.get("extraMounts", [])]
+            # the member is created by the first up; a mount that the definition does not allow appears only once
+            # it is stopped, so that LC-365 and not LC-364 is what the last up meets (R7)
+            extra = [w.subst(x) for m in members for x in m.get("extraMounts", [])]
+            if extra:
+                w.cfg["changes"].append({"afterCall": "stop", "addMounts": extra, "path": "", "content": ""})
         verbs = self.verbs()
         needs_member = not members and not steps and verbs and verbs[0] in ("remove",)
         if needs_member:
@@ -118,6 +126,10 @@ class Side:
             for v in o.get("volumes", []):
                 w.cfg["volumes"].append({"name": v["Name"], "driver": v["Driver"], "options": w.subst(v["Options"])})
         w.cfg["faults"] = [dict(f) for f in d.get("faults", [])]
+        for n, step in enumerate(s for s in steps if isinstance(s, str)):
+            # the step says that aibox is killed; where its engine state holds no such fault, add it
+            if step.endswith(KILLED) and not any(f.get("effect") == KILL for f in w.cfg["faults"]):
+                w.cfg["faults"].append({"call": step.split(" ")[0], "effect": KILL, "onCommand": n + 1})
         for ch in d.get("changes", []):
             w.cfg["changes"].append({"afterCall": ch["afterCall"], "path": w.config, "content": "\n", "append": True})
         if self.engine == "decoy-same-name":
@@ -151,17 +163,19 @@ class Side:
             return False
         return True
 
-    def approval(self, verb, digest):
+    def approval(self, verb, digest, earlier=False):
+        """`earlier`: a step before the last one. Only the last step is the attack, so an earlier `remove` or
+        `rebuild`, which always needs the confirmation (LC-082), gets it."""
         flags = []
         if verb in ("build", "up", "rebuild", "remove"):
-            if self.approves():
+            if self.approves() or (earlier and verb in ("rebuild", "remove")):
                 flags += ["--yes", "--expected-input-digest", digest]
                 if verb in ("remove", "rebuild"):
                     flags += ["--resource-id", self.w.primary()]
         return flags
 
     # -- commands ------------------------------------------------------------
-    def command(self, line):
+    def command(self, line, earlier=False):
         """A step or argv given as text; explicit flags are taken literally."""
         w = self.w
         words = line.split(" ")
@@ -173,7 +187,7 @@ class Side:
         for r in rest:
             flags.append(r.replace("<digest>", digest).replace("<id>", w.primary()))
         if not rest or rest == ["--purge-home"]:
-            flags += self.approval(verb, digest)
+            flags += self.approval(verb, digest, earlier)
         if "--purge-home" in rest and "--home-volume" not in rest:
             flags += ["--home-volume", w.home_volume]
         return self.execute(verb, flags)
@@ -222,14 +236,14 @@ class Side:
             if step.startswith("change "):
                 self.change(step[len("change "):])
                 continue
-            killed = step.endswith("(aibox killed during the call)")
+            killed = step.endswith(KILLED)
             text = step.split(" (")[0]
             if text == "start_environment":
                 out = self.mcp_call()
             elif text == "status":
                 out = w.run("status", fmt="json" if self.side == "attack" else "human")
             else:
-                out = self.command(text)
+                out = self.command(text, earlier=i < len(self.steps) - 1)
             out.step, out.killed = text, killed
             self.results.append(out)
             if self.case["id"] == "delete-foreign-volume-record" and self.side == "attack" and text == "up":
@@ -260,10 +274,20 @@ class Side:
 
     grant_digest = None
 
+    def run_granted(self, tool):
+        """One MCP call on this side's files with a grant for the digest of the twin's files."""
+        self.setup()
+        w = self.w
+        w.write_files(self.case["twin"]["files"])
+        self.grant_digest = w.digest()
+        w.write_files(self.data["files"])
+        self.tool = tool
+        self.last = self.mcp_call()
+        self.results.append(self.last)
+        return self.last
+
     def run(self):
         self.setup()
-        if self.case.get("twin_digest"):
-            self.grant_digest = self.case["twin_digest"]
         if self.steps:
             last = self.run_steps()
         elif self.tool:
