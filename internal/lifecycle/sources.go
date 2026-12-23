@@ -122,6 +122,12 @@ func deviceOption(option string) string {
 	return ""
 }
 
+// enginePath is a device as the engine reads it: a relative one from its own
+// folder, the root of the file system.
+func enginePath(device string) string {
+	return filepath.Join("/", device)
+}
+
 // mountString records the sources of one mount string that is already
 // substituted.
 func (s *sources) mountString(text, base string) {
@@ -137,6 +143,7 @@ func (s *sources) mountString(text, base string) {
 		switch strings.ToLower(strings.TrimSpace(key)) {
 		case "volume-opt":
 			if path := deviceOption(value); path != "" {
+				path = enginePath(path)
 				s.devices = append(s.devices, path)
 				if ok {
 					s.volume(parsed.Source, path)

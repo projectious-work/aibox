@@ -3,7 +3,6 @@ package lifecycle
 import (
 	"context"
 	"errors"
-	"path/filepath"
 	"slices"
 	"time"
 
@@ -48,7 +47,7 @@ func (f *flow) memberWrites(ctx context.Context, c *Container) (bool, error) {
 		if err != nil {
 			return false, err
 		}
-		if device := options["device"]; filepath.IsAbs(device) && overlaps(f.root, device) {
+		if device := options["device"]; device != "" && overlaps(f.root, enginePath(device)) {
 			return true, nil
 		}
 	}
@@ -75,7 +74,7 @@ func (f *flow) foreignWriter(ctx context.Context, id string) (bool, error) {
 				return false, err
 			}
 			device := options["device"]
-			writes = writes || m.ReadWrite && filepath.IsAbs(device) && overlaps(f.root, device)
+			writes = writes || m.ReadWrite && device != "" && overlaps(f.root, enginePath(device))
 		}
 	}
 	return writes && (c.Running || c.Paused), nil

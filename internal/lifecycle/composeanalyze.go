@@ -425,7 +425,9 @@ func (l *composeLoader) mount(doc *composeDoc, service, kind, source, target str
 		for _, definition := range defs {
 			if options := definition.get("driver_opts"); options != nil {
 				if device := options.get("device"); device != nil {
-					if path := unescape(device.text); filepath.IsAbs(path) {
+					// resolved as Compose resolves it, whatever driver and o say (LC-379)
+					if path := unescape(device.text); path != "" {
+						path = l.resolve(l.mainDocs[0].dir, path)
 						l.sources.devices = append(l.sources.devices, path)
 						named.device = path
 					}

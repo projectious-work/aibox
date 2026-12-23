@@ -154,3 +154,33 @@ func TestAReportedImageNameThatIsAnOptionIsNotPassedOn(t *testing.T) {
 		t.Fatal(out)
 	}
 }
+
+// Review finding 9: a relative or ~ device is resolved before it is compared
+// with the protected paths.
+func TestRelativeVolumeDeviceIsResolved(t *testing.T) {
+	for device, want := range map[string]string{"../../pol": "pol", "~/x": "/home/someone/x", "sub": ".devcontainer/sub"} {
+		root, _, found, refused := composeProject(t, map[string]string{
+			".devcontainer/a.yml":   "services:\n  app:\n    image: x\n    volumes: [\"data:/v\"]\n",
+			".devcontainer/s/b.yml": "volumes:\n  data:\n    driver_opts: {o: bind, type: none, device: \"" + device + "\"}\n",
+		}, "a.yml", "s/b.yml")
+		if !filepath.IsAbs(want) {
+			want = filepath.Join(root, want)
+			if device == "../../pol" {
+				want = filepath.Join(filepath.Dir(root), "pol")
+			}
+		}
+		if refused != nil || !slices.Contains(found.devices, want) {
+			t.Error(device, refused, found.devices)
+		}
+	}
+}
+
+// A device of a mount string or of an engine volume that is relative is read
+// from the folder of the engine, the root of the file system.
+func TestRelativeDeviceOfAMountStringMeetsProtectedPaths(t *testing.T) {
+	d := &Definition{sub: substitution{env: map[string]string{}}}
+	d.found.mountString("type=volume,source=v,target=/v,volume-opt=o=bind,volume-opt=device=srv/pol/x", "/w")
+	if d.checkProtected(Protected{Dirs: []string{"/srv/pol"}}) == nil {
+		t.Error("accepted")
+	}
+}
