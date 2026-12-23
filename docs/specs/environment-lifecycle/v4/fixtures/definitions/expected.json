@@ -165,21 +165,14 @@
       "composeBased": false
     },
     "build": {
-      "flags": [],
-      "outcome": "refused",
-      "code": "not_authorized",
-      "exit": 3,
-      "childCalls": false
-    },
-    "buildApproved": {
       "flags": [
         "--yes",
         "--expected-input-digest <D>"
       ],
-      "outcome": "succeeded",
-      "code": null,
-      "exit": 0,
-      "childCalls": true
+      "outcome": "refused",
+      "code": "unsupported_definition",
+      "exit": 4,
+      "childCalls": false
     },
     "environment": {
       "EXAMPLE_CREDENTIAL_FILE": "<hostDir>/credential"
@@ -205,6 +198,38 @@
       "code": "unsupported_definition",
       "exit": 4,
       "childCalls": false
+    }
+  },
+  {
+    "name": "credential-file-bind-home",
+    "source": "fixtures/definitions/credential-file-bind-home",
+    "status": {
+      "classification": [
+        "bind_mount:sensitive",
+        "named_volume_mount:ordinary"
+      ],
+      "hostHooks": [],
+      "composeBased": false
+    },
+    "build": {
+      "flags": [],
+      "outcome": "refused",
+      "code": "not_authorized",
+      "exit": 3,
+      "childCalls": false
+    },
+    "buildApproved": {
+      "flags": [
+        "--yes",
+        "--expected-input-digest <D>"
+      ],
+      "outcome": "succeeded",
+      "code": null,
+      "exit": 0,
+      "childCalls": true
+    },
+    "environment": {
+      "HOME": "<hostDir>"
     }
   },
   {
