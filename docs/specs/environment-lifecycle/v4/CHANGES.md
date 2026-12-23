@@ -13,6 +13,7 @@ Version 4 is a small correcting version for roadmap phase V1-21. It is a complet
 | The object keys `__proto__`, `constructor` and `prototype` are refused | new LC-388 | TR-010, TR-020 |
 | Values that the pinned CLI writes into generated Compose files and arguments have a closed permitted form | new LC-389 | TR-012, TR-013, TR-017 |
 | The user of the base image, which the pinned CLI writes into the generated build file of a Compose definition with a Feature, is determined and checked before `build` and `up`; aibox may `pull` the image for it | new LC-390; LC-103 | TR-012, TR-013 |
+| The refusal of a value names a variable that is not passed on, and the documentation lists those that are; the example of an approved credential file uses `HOME` | LC-389, LC-301 | TR-012, TR-013 |
 | A top-level `version` of a Compose file is an ordinary key; version 3 refused it as unknown, and many files hold it | LC-333 | TR-012 |
 | A `device` that Compose does not resolve is refused where it is relative | LC-379 | TR-015 |
 | Short Feature names that the pinned CLI maps to a registry name are read with the same mapping in the lockfile rules | LC-362, LC-385 | TR-013 |
@@ -29,7 +30,7 @@ Version 4 is a small correcting version for roadmap phase V1-21. It is a complet
 
 ## Requirements
 
-New: LC-379, LC-380, LC-381, LC-382, LC-383, LC-384, LC-385, LC-386, LC-387, LC-388, LC-389, LC-390. Changed: LC-010, LC-031, LC-103, LC-330, LC-332, LC-333, LC-361, LC-362, LC-364, LC-368, LC-370, LC-375, LC-376. Retired: none.
+New: LC-379, LC-380, LC-381, LC-382, LC-383, LC-384, LC-385, LC-386, LC-387, LC-388, LC-389, LC-390. Changed: LC-010, LC-031, LC-103, LC-301, LC-330, LC-332, LC-333, LC-361, LC-362, LC-364, LC-368, LC-370, LC-375, LC-376. Retired: none.
 
 ## Deviation from credential-transfer@v3
 
@@ -93,7 +94,9 @@ Changed:
 | `fixtures/INDEX.json` | version in the description; the new files; `cliAnswers` |
 | `fixtures/attacks.json` | new cases with harmless twins |
 | `fixtures/engine-states.json` | their engine states |
-| `fixtures/definitions/expected.json` | `environment` of `credential-file-bind`; new row `credential-file-bind-unset` |
+| `fixtures/definitions/expected.json` | `credential-file-bind` is refused; new rows `credential-file-bind-unset` and `credential-file-bind-home` |
+| `fixtures/definitions/credential-file-bind/.devcontainer/devcontainer.json` | comment |
+| `fixtures/definitions/credential-file-bind-home/.devcontainer/devcontainer.json` | new: the source is below `HOME` |
 | `fixtures/evidence/host-evidence.example.json` | version constant |
 | `fixtures/evidence/invalid/host-evidence.canary-found.json` | version constant |
 | `fixtures/evidence/invalid/host-evidence.leftover.json` | version constant |

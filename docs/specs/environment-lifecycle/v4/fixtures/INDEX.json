@@ -98,6 +98,7 @@
     "fixtures/definitions/compose/.devcontainer/compose.yaml",
     "fixtures/definitions/compose/.devcontainer/devcontainer.json",
     "fixtures/definitions/credential-file-bind/.devcontainer/devcontainer.json",
+    "fixtures/definitions/credential-file-bind-home/.devcontainer/devcontainer.json",
     "fixtures/definitions/expected.json",
     "fixtures/definitions/features-nolock/.devcontainer/devcontainer.json",
     "fixtures/definitions/foreign-home-runargs-mount/.devcontainer/devcontainer.json",

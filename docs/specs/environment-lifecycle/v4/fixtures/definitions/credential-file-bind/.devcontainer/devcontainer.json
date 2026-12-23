@@ -1,4 +1,4 @@
-// Credential file bind: needs approval.
+// The source names a variable that is not passed on (environment.child): refused, set or not.
 // Synthetic fixture of environment-lifecycle@v2. Never open it with a container tool.
 {
   "name": "lc-fixture",
