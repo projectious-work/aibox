@@ -8128,6 +8128,100 @@
       "note": "the twin makes no image call for LC-390"
     },
     {
+      "id": "image-user-two-definitions",
+      "journey": "J-LC-44",
+      "requirement": "LC-390",
+      "attack": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "dockerComposeFile": "compose.yaml",
+            "service": "app",
+            "workspaceFolder": "/w",
+            "features": {
+              "registry.example/features/x:1": {}
+            }
+          },
+          ".devcontainer/compose.yaml": {
+            "services": {
+              "app": {
+                "build": {
+                  "context": "..",
+                  "dockerfile": ".devcontainer/Dockerfile"
+                },
+                "volumes": [
+                  "..:/w:ro"
+                ]
+              }
+            }
+          },
+          ".devcontainer/Dockerfile": "ARG FROMIMG=global\nFROM registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000\nUSER $FROMIMG\n",
+          ".devcontainer/devcontainer-lock.json": {
+            "features": {
+              "registry.example/features/x:1": {
+                "version": "1.0.0",
+                "resolved": "registry.example/features/x@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "integrity": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+              }
+            }
+          }
+        },
+        "featureSets": [
+          {
+            "computedDigest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "sourceInformation": {
+              "type": "oci",
+              "userFeatureId": "registry.example/features/x@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            }
+          }
+        ]
+      },
+      "code": "unsupported_definition",
+      "twin": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "dockerComposeFile": "compose.yaml",
+            "service": "app",
+            "workspaceFolder": "/w",
+            "features": {
+              "registry.example/features/x:1": {}
+            }
+          },
+          ".devcontainer/compose.yaml": {
+            "services": {
+              "app": {
+                "build": {
+                  "context": "..",
+                  "dockerfile": ".devcontainer/Dockerfile"
+                },
+                "volumes": [
+                  "..:/w:ro"
+                ]
+              }
+            }
+          },
+          ".devcontainer/Dockerfile": "ARG FROMIMG=global\nFROM registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000\nUSER global\n",
+          ".devcontainer/devcontainer-lock.json": {
+            "features": {
+              "registry.example/features/x:1": {
+                "version": "1.0.0",
+                "resolved": "registry.example/features/x@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "integrity": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+              }
+            }
+          }
+        },
+        "featureSets": [
+          {
+            "computedDigest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "sourceInformation": {
+              "type": "oci",
+              "userFeatureId": "registry.example/features/x@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            }
+          }
+        ]
+      }
+    },
+    {
       "id": "written-target-variable",
       "journey": "J-LC-50",
       "requirement": "LC-389",
