@@ -45,7 +45,7 @@ var (
 		"privileged", "entitlements", "cache_from")
 	ordinaryBuildKeys = set("target", "shm_size", "labels", "platforms", "tags", "pull", "isolation",
 		"extra_hosts", "ulimits", "no_cache", "dockerfile_inline")
-	topKeys         = set("services", "volumes", "networks", "secrets", "configs", "name")
+	topKeys         = set("services", "volumes", "networks", "secrets", "configs", "name", "version")
 	extraConfigFile = regexp.MustCompile(`^docker-compose\.devcontainer\.(build|containerFeatures)-[0-9]+\.yml$`)
 	projectNameLine = regexp.MustCompile(`^COMPOSE_PROJECT_NAME=(.+)$`)
 	nameNormalizer  = regexp.MustCompile(`[^-_a-z0-9]`)
@@ -240,6 +240,7 @@ func (l *composeLoader) loadDoc(abs string, extendsFile bool) (*composeDoc, *ref
 		case strings.HasPrefix(key, "x-"):
 		case !topKeys[key]:
 			return nil, unsupported(doc.rel, "", key, "the top-level key is not known")
+		case key == "version": // ordinary; its line is checked (LC-389)
 		case key == "services":
 			if value.kind != cMap {
 				return nil, unsupported(doc.rel, "", key, "the member is not a mapping")
@@ -397,8 +398,8 @@ func (l *composeLoader) readPrimary(c *Compose, dir string) *refusal {
 		}
 	}
 	if p.target != nil {
-		target, ok := c.values.evaluate(*p.target)
-		l.written("build.target", ok && (target == "" || formTarget.MatchString(target)))
+		target, why := c.values.evaluate(*p.target)
+		l.written("build.target", why == "" && (target == "" || formTarget.MatchString(target)))
 	}
 	c.primary = p
 	return nil

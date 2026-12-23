@@ -151,33 +151,63 @@ func parseDotEnv(data []byte) dotEnv {
 	return file
 }
 
+// The reasons for which writtenValues.imageUser.undetermined holds a value as
+// not determined. They name no name and no value.
+const (
+	whyExpression  = "it holds an expression that is not read"
+	whyUnknownName = "it uses a name that has no value and no default"
+	whyStageLoop   = "a FROM names its own or a later stage"
+	whyInline      = "the service uses build.dockerfile_inline"
+	whyFrontend    = "a # syntax= directive names another frontend than docker/dockerfile"
+	whyContext     = "a FROM names an additional context"
+	whyJoined      = "a FROM, USER, ARG or ENV instruction that decides it holds ONBUILD, a heredoc or a line continuation"
+	whyEnvDiffer   = "the two .env files give a name that it uses different values"
+	whyEnvForm     = "a .env file writes a name that it uses in a form that is not read"
+	whyEnvBroken   = "a .env file holds an open quote or a line that is no assignment"
+	whyDockerfile  = "the Dockerfile cannot be read into stages"
+	whyTarget      = "the Dockerfile has no stage of the build target"
+	whyNoImage     = "the service names neither an image nor a readable Dockerfile"
+	whyNoReference = "the image reference has not the permitted form"
+)
+
+// undetermined is a user that cannot be determined, with the reason.
+type undetermined string
+
+func (u undetermined) Error() string {
+	return "the user of the image cannot be determined: " + string(u)
+}
+
 // lookup is the value of a name; known is false where no source holds it, and
-// ok is false where it cannot be determined.
-func (v composeValues) lookup(name string) (value string, known, ok bool) {
+// why is not empty where it cannot be determined.
+func (v composeValues) lookup(name string) (value string, known bool, why string) {
 	if value, found := v.env[name]; found {
-		return value, true, true
+		return value, true, ""
 	}
 	for _, file := range v.files {
-		if file.broken || file.other[name] {
-			return "", false, false
+		switch {
+		case file.broken:
+			return "", false, whyEnvBroken
+		case file.other[name]:
+			return "", false, whyEnvForm
 		}
 		found, has := file.values[name]
 		if !has {
 			continue
 		}
 		if known && found != value {
-			return "", false, false
+			return "", false, whyEnvDiffer
 		}
 		value, known = found, true
 	}
-	return value, known, true
+	return value, known, ""
 }
 
 var variableName = regexp.MustCompile(`^[A-Za-z_][A-Za-z0-9_]*`)
 
 // expand replaces the variables $NAME, ${NAME} and ${NAME<operator>word} of a
-// text; false where it holds another expression or value cannot tell.
-func expand(text string, dollarEscape bool, operators []string, value func(name, operator, word string) (string, bool)) (string, bool) {
+// text; why is not empty where it holds another expression or value cannot
+// tell.
+func expand(text string, dollarEscape bool, operators []string, value func(name, operator, word string) (string, string)) (expanded, why string) {
 	var out strings.Builder
 	for i := 0; i < len(text); i++ {
 		if text[i] != '$' {
@@ -194,7 +224,7 @@ func expand(text string, dollarEscape bool, operators []string, value func(name,
 		if strings.HasPrefix(rest, "{") {
 			end := strings.IndexByte(rest, '}')
 			if end < 0 {
-				return "", false
+				return "", whyExpression
 			}
 			inner := rest[1:end]
 			name = variableName.FindString(inner)
@@ -206,7 +236,7 @@ func expand(text string, dollarEscape bool, operators []string, value func(name,
 					}
 				}
 				if operator == "" || strings.ContainsAny(word, "${\\\"'") {
-					return "", false
+					return "", whyExpression
 				}
 			}
 			i += end + 1
@@ -215,28 +245,30 @@ func expand(text string, dollarEscape bool, operators []string, value func(name,
 			i += len(name)
 		}
 		if name == "" {
-			return "", false
+			return "", whyExpression
 		}
-		replaced, ok := value(name, operator, word)
-		if !ok {
-			return "", false
+		replaced, why := value(name, operator, word)
+		if why != "" {
+			return "", why
 		}
 		out.WriteString(replaced)
 	}
-	return out.String(), true
+	return out.String(), ""
 }
 
 // evaluate is composeVariables applied to a value of a Compose file.
-func (v composeValues) evaluate(text string) (string, bool) {
-	return expand(text, true, []string{":-", "-"}, func(name, operator, word string) (string, bool) {
-		value, known, ok := v.lookup(name)
+func (v composeValues) evaluate(text string) (expanded, why string) {
+	return expand(text, true, []string{":-", "-"}, func(name, operator, word string) (string, string) {
+		value, known, why := v.lookup(name)
 		switch {
-		case !ok:
-			return "", false
+		case why != "":
+			return "", why
 		case operator == ":-" && value == "", operator == "-" && !known:
-			return word, true
+			return word, ""
+		case !known:
+			return "", whyUnknownName
 		}
-		return value, known
+		return value, ""
 	})
 }
 
@@ -291,7 +323,7 @@ func dockerfileWords(text string) ([]string, bool) {
 }
 
 // parseDockerfile reads the stages and the instructions before the first one.
-func parseDockerfile(data []byte) (global []instruction, stages []stage, ok bool) {
+func parseDockerfile(data []byte) (global []instruction, stages []stage, why string) {
 	lines := strings.Split(strings.TrimPrefix(string(data), "\ufeff"), "\n")
 	for i := range lines {
 		lines[i] = strings.TrimSuffix(lines[i], "\r")
@@ -307,7 +339,7 @@ func parseDockerfile(data []byte) (global []instruction, stages []stage, ok bool
 			escape = match[2]
 		case "syntax": // another frontend reads the file in its own way
 			if !strings.HasPrefix(match[2], "docker/dockerfile:") && match[2] != "docker/dockerfile" {
-				return nil, nil, false
+				return nil, nil, whyFrontend
 			}
 		}
 	}
@@ -345,7 +377,7 @@ func parseDockerfile(data []byte) (global []instruction, stages []stage, ok bool
 				for i++; i < len(lines) && strings.TrimLeft(lines[i], "\t") != match[1]; i++ {
 				}
 				if i >= len(lines) {
-					return nil, nil, false
+					return nil, nil, whyDockerfile
 				}
 			}
 		case "FROM", "USER", "ARG", "ENV":
@@ -364,7 +396,7 @@ func parseDockerfile(data []byte) (global []instruction, stages []stage, ok bool
 				one.label, words = strings.ToLower(words[2]), words[:1]
 			}
 			if !closed || len(words) != 1 {
-				return nil, nil, false
+				return nil, nil, whyDockerfile
 			}
 			one.from.rest = words[0]
 			stages = append(stages, one)
@@ -374,12 +406,15 @@ func parseDockerfile(data []byte) (global []instruction, stages []stage, ok bool
 			stages[len(stages)-1].body = append(stages[len(stages)-1].body, next)
 		}
 	}
-	return global, stages, len(stages) > 0
+	if len(stages) == 0 {
+		return nil, nil, whyDockerfile
+	}
+	return global, stages, ""
 }
 
 // declaration reads what an ARG or ENV says of name: found, its value where it
-// has one, and whether that can be told.
-func declaration(one instruction, name string) (value string, found, valued, literal, ok bool) {
+// has one, and why that cannot be told.
+func declaration(one instruction, name string) (value string, found, valued, literal bool, why string) {
 	words, closed := dockerfileWords(one.rest)
 	if one.word == "ENV" && len(words) > 1 && !strings.Contains(words[0], "=") {
 		words = []string{words[0] + "=" + strings.TrimSpace(strings.TrimPrefix(one.rest, words[0]))}
@@ -392,19 +427,22 @@ func declaration(one instruction, name string) (value string, found, valued, lit
 		found, valued, value = true, has, text
 	}
 	if !found {
-		return "", false, false, false, true
+		return "", false, false, false, ""
 	}
-	if !closed || one.joined {
-		return "", true, false, false, false
+	switch {
+	case one.joined:
+		return "", true, false, false, whyJoined
+	case !closed:
+		return "", true, false, false, whyExpression
 	}
 	if len(value) >= 2 && (value[0] == '"' || value[0] == '\'') && value[len(value)-1] == value[0] {
 		literal = value[0] == '\''
 		value = value[1 : len(value)-1]
 	}
 	if strings.ContainsAny(value, `"'\`) {
-		return "", true, false, false, false
+		return "", true, false, false, whyExpression
 	}
-	return value, true, valued, literal, true
+	return value, true, valued, literal, ""
 }
 
 // imageConfig is Config.User and Config.Env of an image.
@@ -413,34 +451,35 @@ type imageConfig struct {
 	env  []string
 }
 
-var errUndetermined = errors.New("the user of the image cannot be determined")
-
 // imageUser is the user that the CLI writes; inspect gives the configuration
 // of an image and pulls it where the engine lacks it.
 func (p *primaryService) imageUser(values composeValues, inspect func(reference string) (imageConfig, error)) (string, error) {
 	image := func(reference string) (imageConfig, error) {
 		if !formImage.MatchString(reference) {
-			return imageConfig{}, errUndetermined
+			return imageConfig{}, undetermined(whyNoReference)
 		}
 		return inspect(reference)
 	}
 	if !p.build {
 		if p.image == nil {
-			return "", errUndetermined
+			return "", undetermined(whyNoImage)
 		}
-		reference, ok := values.evaluate(*p.image)
-		if !ok {
-			return "", errUndetermined
+		reference, why := values.evaluate(*p.image)
+		if why != "" {
+			return "", undetermined(why)
 		}
 		config, err := image(reference)
 		return config.user, err
 	}
-	if p.inline || p.file == nil {
-		return "", errUndetermined
+	switch {
+	case p.inline:
+		return "", undetermined(whyInline)
+	case p.file == nil:
+		return "", undetermined(whyNoImage)
 	}
-	global, stages, ok := parseDockerfile(p.file)
-	if !ok {
-		return "", errUndetermined
+	global, stages, why := parseDockerfile(p.file)
+	if why != "" {
+		return "", undetermined(why)
 	}
 	labelled := func(name string) int {
 		for i := len(stages) - 1; i >= 0; i-- {
@@ -452,13 +491,13 @@ func (p *primaryService) imageUser(values composeValues, inspect func(reference 
 	}
 	start := len(stages) - 1
 	if p.target != nil {
-		target, ok := values.evaluate(*p.target)
-		if !ok {
-			return "", errUndetermined
+		target, why := values.evaluate(*p.target)
+		if why != "" {
+			return "", undetermined(why)
 		}
 		if target != "" {
 			if start = labelled(target); start < 0 {
-				return "", errUndetermined
+				return "", undetermined(whyTarget)
 			}
 		}
 	}
@@ -468,7 +507,7 @@ func (p *primaryService) imageUser(values composeValues, inspect func(reference 
 		base     string // the image at the bottom of the chain
 		baseConf *imageConfig
 		failure  error
-		find     func(scopes [][]instruction, name string) (string, bool, bool)
+		find     func(scopes [][]instruction, name string) (string, bool, string)
 	)
 	config := func() (imageConfig, bool) {
 		if base == "scratch" {
@@ -486,33 +525,35 @@ func (p *primaryService) imageUser(values composeValues, inspect func(reference 
 	}
 	// evaluate applies dockerfileVariables with the scopes that are seen from
 	// a place: the instructions before it, nearest scope last.
-	evaluate := func(text string, scopes [][]instruction) (string, bool) {
-		return expand(text, false, []string{":-", ":+"}, func(name, operator, word string) (string, bool) {
-			value, known, ok := find(scopes, name)
+	evaluate := func(text string, scopes [][]instruction) (string, string) {
+		return expand(text, false, []string{":-", ":+"}, func(name, operator, word string) (string, string) {
+			value, known, why := find(scopes, name)
 			switch {
-			case !ok:
-				return "", false
+			case why != "":
+				return "", why
 			case operator == ":-" && value == "":
-				return word, true
+				return word, ""
 			case operator == ":+":
 				if value == "" {
-					return "", true
+					return "", ""
 				}
-				return word, true
+				return word, ""
+			case !known:
+				return "", whyUnknownName
 			}
-			return value, known
+			return value, ""
 		})
 	}
-	find = func(scopes [][]instruction, name string) (string, bool, bool) {
+	find = func(scopes [][]instruction, name string) (string, bool, string) {
 		for s := len(scopes) - 1; s >= 0; s-- {
 			for i := len(scopes[s]) - 1; i >= 0; i-- {
 				one := scopes[s][i]
 				if one.word != "ARG" && one.word != "ENV" {
 					continue
 				}
-				value, found, valued, literal, ok := declaration(one, name)
-				if !ok {
-					return "", false, false
+				value, found, valued, literal, why := declaration(one, name)
+				if why != "" {
+					return "", false, why
 				}
 				if !found {
 					continue
@@ -520,53 +561,58 @@ func (p *primaryService) imageUser(values composeValues, inspect func(reference 
 				if one.word == "ARG" {
 					if given, has := p.args[name]; has {
 						if given == nil {
-							value, known, ok := values.lookup(name)
-							return value, known, ok && known
+							return values.lookup(name)
 						}
-						value, ok := values.evaluate(*given)
-						return value, true, ok
+						value, why := values.evaluate(*given)
+						return value, true, why
 					}
 				}
 				if !valued {
 					continue
 				}
 				if literal {
-					return value, true, !strings.Contains(value, "$")
+					if strings.Contains(value, "$") {
+						return "", false, whyExpression
+					}
+					return value, true, ""
 				}
 				before := append(append([][]instruction{}, scopes[:s]...), scopes[s][:i])
-				value, ok = evaluate(value, before)
-				return value, true, ok
+				value, why = evaluate(value, before)
+				return value, true, why
 			}
 		}
 		// the environment of the base image, where the search reaches it
 		if base == "" {
-			return "", false, true
+			return "", false, ""
 		}
 		found, ok := config()
 		if !ok {
-			return "", false, false
+			return "", false, whyNoReference
 		}
 		for _, entry := range found.env {
 			if key, value, has := strings.Cut(entry, "="); has && key == name {
-				return value, true, true
+				return value, true, ""
 			}
 		}
-		return "", false, true
+		return "", false, ""
 	}
 
 	for at := start; ; {
 		one := stages[at]
 		if one.from.joined {
-			return "", errUndetermined
+			return "", undetermined(whyJoined)
 		}
-		reference, ok := evaluate(one.from.rest, [][]instruction{global})
-		if !ok || p.contexts[strings.ToLower(reference)] {
-			return "", errUndetermined
+		reference, why := evaluate(one.from.rest, [][]instruction{global})
+		switch {
+		case why != "":
+			return "", undetermined(why)
+		case p.contexts[strings.ToLower(reference)]:
+			return "", undetermined(whyContext)
 		}
 		chain = append(chain, at)
 		parent := labelled(reference)
 		if parent >= at {
-			return "", errUndetermined
+			return "", undetermined(whyStageLoop)
 		}
 		if parent < 0 {
 			base = reference
@@ -585,12 +631,14 @@ func (p *primaryService) imageUser(values composeValues, inspect func(reference 
 			for m := len(chain) - 1; m > n; m-- {
 				scopes = append(scopes, stages[chain[m]].body)
 			}
-			user, ok := evaluate(body[i].rest, append(scopes, body[:i]))
+			user, why := evaluate(body[i].rest, append(scopes, body[:i]))
 			switch {
 			case failure != nil:
 				return "", failure
-			case !ok || body[i].joined:
-				return "", errUndetermined
+			case body[i].joined:
+				return "", undetermined(whyJoined)
+			case why != "":
+				return "", undetermined(why)
 			}
 			return user, nil
 		}
@@ -622,14 +670,19 @@ func (f *flow) checkImageUser() *contract.Result {
 		}
 		return imageConfig{user: image.User, env: image.Env}, nil
 	})
+	const way = "; write `USER <name>` with a literal name in the last stage of the Dockerfile, or a literal image."
+	var unknown undetermined
 	switch {
 	case f.ctx.Err() != nil:
 		return f.interrupted(f.ctx.Err())
 	case childFailed:
 		return f.failedOrPartial(CodeChildFailed, "The image of the service "+visible(compose.Service)+" cannot be pulled or inspected.")
+	case errors.As(err, &unknown):
+		return f.refusedOrPartial(CodeUnsupportedDefinition, "The user of the image of the service "+visible(compose.Service)+
+			" cannot be determined: "+string(unknown)+way)
 	case err != nil || !formUser.MatchString(user):
 		return f.refusedOrPartial(CodeUnsupportedDefinition, "The user of the image of the service "+visible(compose.Service)+
-			" cannot be determined or has not the form of a user name; write `USER <name>` with a literal name in the last stage of the Dockerfile, or a literal image.")
+			" has not the form of a user name"+way)
 	}
 	return nil
 }

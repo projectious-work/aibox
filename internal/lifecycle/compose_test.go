@@ -51,7 +51,7 @@ func TestComposeRefusals(t *testing.T) {
 	}{
 		"include":               {"include: [other.yaml]\n" + appBase, CodeUnsupportedDefinition},
 		"unknown service key":   {appBase + "    gpus: all\n", CodeUnsupportedDefinition},
-		"unknown top key":       {appBase + "version: '3'\n", CodeUnsupportedDefinition},
+		"unknown top key":       {appBase + "models: {}\n", CodeUnsupportedDefinition},
 		"cache_to":              {"services:\n  app:\n    build:\n      context: .\n      dockerfile_inline: FROM x\n      cache_to: [x]\n", CodeUnsupportedDefinition},
 		"url context":           {"services:\n  app:\n    build: https://example.invalid/x.git\n", CodeUnsupportedDefinition},
 		"git context":           {"services:\n  app:\n    build:\n      context: git@example.invalid:x/y.git\n", CodeUnsupportedDefinition},

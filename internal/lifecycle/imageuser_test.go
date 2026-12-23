@@ -70,6 +70,37 @@ func TestImageUserOfADockerfileAndAnImage(t *testing.T) {
 			t.Errorf("%s: %q after %d calls, want %q after %d", name, got, calls, c.want, c.calls)
 		}
 	}
+	// the message names the reason, and no name or value
+	for why, c := range map[string]struct {
+		file, image string
+		inline      bool
+	}{
+		whyExpression:  {file: "FROM x\nARG A=1\nUSER ${A#1}\n"},
+		whyUnknownName: {file: "FROM scratch\nUSER $NOPE\n"},
+		whyStageLoop:   {file: "FROM nginx AS nginx\n"},
+		whyInline:      {file: "FROM x\n", inline: true},
+		whyFrontend:    {file: "# syntax=evil/f\nFROM x\n"},
+		whyContext:     {file: "FROM ctx\n"},
+		whyJoined:      {file: "FROM x\nUSER a \\\nb\n"},
+		whyEnvDiffer:   {image: "$TWICE"},
+		whyEnvForm:     {image: "$BAD"},
+		whyDockerfile:  {file: "RUN true\n"},
+		whyNoReference: {image: "-x"},
+	} {
+		p := primaryService{build: c.file != "", file: []byte(c.file), inline: c.inline, contexts: map[string]bool{"ctx": true}}
+		if c.image != "" {
+			p.image = &c.image
+		}
+		_, err := p.imageUser(values, func(string) (imageConfig, error) { return base, nil })
+		var unknown undetermined
+		if !errors.As(err, &unknown) || string(unknown) != why {
+			t.Errorf("%q: %v", why, err)
+		}
+	}
+	broken := composeValues{files: []dotEnv{parseDotEnv([]byte("A=\"open\n"))}}
+	if _, why := broken.evaluate("$B"); why != whyEnvBroken {
+		t.Error(why)
+	}
 	failed := errors.New("no")
 	for _, p := range []primaryService{{image: text("x")}, {build: true, file: []byte("FROM x\n")}, {build: true, file: []byte("FROM x\nUSER $A\n")}} {
 		if _, err := p.imageUser(values, func(string) (imageConfig, error) { return imageConfig{}, failed }); !errors.Is(err, failed) {
