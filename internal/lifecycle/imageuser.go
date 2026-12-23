@@ -21,6 +21,7 @@ type primaryService struct {
 	dockerfile string
 	inline     bool
 	target     *string
+	user       *string
 	args       map[string]*string // nil value: an argument without one
 	contexts   map[string]bool    // names of additional contexts, lower case
 	file       []byte             // the Dockerfile
@@ -31,6 +32,9 @@ type primaryService struct {
 func (p *primaryService) declare(svc *cnode, dir, home string) {
 	if image := svc.get("image"); image != nil && !image.null {
 		p.image = &image.text
+	}
+	if user := svc.get("user"); user != nil && !user.null {
+		p.user = &user.text
 	}
 	build := svc.get("build")
 	if build == nil || build.null {
@@ -166,6 +170,7 @@ const (
 	whyEnvBroken   = "a .env file holds an open quote or a line that is no assignment"
 	whyDockerfile  = "the Dockerfile cannot be read into stages"
 	whyTarget      = "the Dockerfile has no stage of the build target"
+	whyDate        = "a build argument begins like a date, which the Dev Container CLI reads as another value"
 	whyNoImage     = "the service names neither an image nor a readable Dockerfile"
 	whyNoReference = "the image reference has not the permitted form"
 )
@@ -702,6 +707,9 @@ func (p *primaryService) asTheCLIReads(values composeValues, stages []stage, bas
 			return values.lookup(name)
 		}
 		value, why := values.evaluate(*given)
+		if why == "" && dateLike.MatchString(value) {
+			why = whyDate
+		}
 		if why == "" && strings.Contains(value, "$") {
 			why = whyExpression // `compose config` doubles it
 		}

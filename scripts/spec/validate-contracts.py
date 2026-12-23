@@ -642,11 +642,38 @@ def base_label(text, check_label, found):
     if cli[2]:
         check_label(cli[2])
 
+def line_ends(files):
+    """writtenValues.lineEnds over the files of an attack case."""
+    import re as _re
+    forbidden = _re.compile("[\x00-\x08\x0b-\x1f\x7f-\x9f\u2028\u2029\ufeff]")
+    def walk(value):
+        if isinstance(value, dict):
+            return any(walk(k) or walk(v) for k, v in value.items())
+        if isinstance(value, list):
+            return any(walk(v) for v in value)
+        return isinstance(value, str) and bool(forbidden.search(value))
+    found = []
+    for name, content in files.items():
+        if name.endswith("compose.yaml") and isinstance(content, dict):
+            found += [name] if walk(content) else []
+        elif name.endswith(".env") and isinstance(content, str):
+            text = content[1:] if content.startswith("\ufeff") else content
+            if forbidden.search(text.replace("\r\n", "\n")) or ('"' in text and _re.search(r"\\[abfrv0]", text)):
+                found.append(name)
+    return found
+
 def lc_refused(forms, side):
     import re as _re
     found = []
     form, mount = forms["forms"], forms["mount"]
     files = side.get("files", {})
+    found += line_ends(files)
+    for name, content in files.items():  # writtenValues.dateLike
+        if name.endswith("compose.yaml") and isinstance(content, dict):
+            for service in content.get("services", {}).values():
+                build = service.get("build")
+                values = [service.get("image"), service.get("user"), build.get("target") if isinstance(build, dict) else None]
+                found += [name for value in values if isinstance(value, str) and _re.match(r"[0-9]{4}-[0-9]{1,2}-[0-9]{1,2}", value)]
 
     def fill(value):
         value = value.replace("${devcontainerId}", "x" * 52).replace("${localWorkspaceFolder}", "/ROOT").replace("${localWorkspaceFolderBasename}", "ROOT")

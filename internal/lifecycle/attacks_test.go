@@ -180,11 +180,15 @@ func newAttackWorld(t *testing.T, side attackSide, state engineState) *attackWor
 	if err := os.Symlink(filepath.Dir(policyFile), linkToPolicy); err != nil {
 		t.Fatal(err)
 	}
+	rootAlias := filepath.Join(dir("aliases"), "project")
+	if err := os.Symlink(f.root, rootAlias); err != nil {
+		t.Fatal(err)
+	}
 	socket := filepath.Join(socketDir, "engine-x.sock")
 	w.places = map[string]string{
 		"root": f.root, "parentOfRoot": filepath.Dir(f.root), "outside": outside, "hostDir": hostDir,
 		"policyFile": policyFile, "policyParent": policyParent, "policySibling": sibling, "stateDir": stateDir,
-		"launcherDir": launcher, "engineSocket": socket, "linkToPolicyDir": linkToPolicy, "foreignId": cid("f9"),
+		"launcherDir": launcher, "engineSocket": socket, "linkToPolicyDir": linkToPolicy, "rootAlias": rootAlias, "foreignId": cid("f9"),
 	}
 	f.box.endpoint = "unix://" + socket
 	f.policy.Path = policyFile
