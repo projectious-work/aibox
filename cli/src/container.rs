@@ -1468,11 +1468,11 @@ pub(crate) fn serialize_config_with_comments(config: &AiboxConfig) -> String {
         if let Some(value) = config.container.resource_thresholds.process_count_warn {
             out.push_str(&format!("process_count_warn = {}\n", value));
         }
-        if config.processkit_enabled()
-            && let Some(value) = config
-                .container
-                .resource_thresholds
-                .processkit_mcp_python_warn
+        if let Some(value) = config
+            .container
+            .resource_thresholds
+            .processkit_mcp_python_warn
+            && (config.processkit_enabled() || value != 50)
         {
             out.push_str(&format!("processkit_mcp_python_warn = {}\n", value));
         }
@@ -1544,6 +1544,28 @@ pub(crate) fn serialize_config_with_comments(config: &AiboxConfig) -> String {
     } else {
         out.push_str("[context]\n");
         out.push_str("mode = \"harness-only\"\n");
+        if config.context.packages != crate::config::ContextSection::default().packages {
+            out.push_str(&format!(
+                "packages = {}\n",
+                toml_string_array(&config.context.packages)
+            ));
+        }
+        // Kept for the day processkit is switched on again.
+        if config.skills != Default::default() {
+            out.push_str("\n[skills]\n");
+            if !config.skills.include.is_empty() {
+                out.push_str(&format!(
+                    "enabled = {}\n",
+                    toml_string_array(&config.skills.include)
+                ));
+            }
+            if !config.skills.exclude.is_empty() {
+                out.push_str(&format!(
+                    "exclude = {}\n",
+                    toml_string_array(&config.skills.exclude)
+                ));
+            }
+        }
     }
 
     if config.processkit_enabled() {
@@ -1705,7 +1727,7 @@ pub(crate) fn serialize_config_with_comments(config: &AiboxConfig) -> String {
     ));
     render_ai_mcp_section(&mut out, config, sep);
 
-    if config.processkit_enabled() {
+    if config.processkit_enabled() || config.processkit != Default::default() {
         // [processkit] section
         out.push('\n');
         out.push_str(sep);
@@ -2076,11 +2098,14 @@ pub(crate) fn serialize_config_with_comments(config: &AiboxConfig) -> String {
         "aibox-ai = {}\n",
         toml_string_value(&labels.aibox_ai)
     ));
-    if config.processkit_enabled() {
+    let fresh = crate::config::TmuxStatusLabelsSection::default();
+    if config.processkit_enabled() || labels.aibox_mcp != fresh.aibox_mcp {
         out.push_str(&format!(
             "aibox-mcp = {}\n",
             toml_string_value(&labels.aibox_mcp)
         ));
+    }
+    if config.processkit_enabled() || labels.aibox_mig != fresh.aibox_mig {
         out.push_str(&format!(
             "aibox-mig = {}\n",
             toml_string_value(&labels.aibox_mig)
@@ -2476,7 +2501,9 @@ fn render_audio_section(out: &mut String, config: &AiboxConfig, sep: &str) {
         "install = {}  # selects the internal audio-voice recipe\n",
         config.audio.install
     ));
-    if config.audio.enabled {
+    if config.audio.enabled
+        || config.audio.pulse_server != crate::config::AudioSection::default().pulse_server
+    {
         out.push_str(&format!(
             "pulse_server = {}  # PulseAudio TCP endpoint (default port: 4714)\n",
             toml_quote(&config.audio.pulse_server)
@@ -2622,7 +2649,7 @@ fn render_ai_mcp_section(out: &mut String, config: &AiboxConfig, sep: &str) {
             ));
         }
     }
-    if config.processkit_enabled() {
+    if config.processkit_enabled() || config.ai.mcp.gateway != Default::default() {
         out.push('\n');
         out.push_str("# [ai.mcp.gateway] — processkit MCP topology. Options for mode: auto | daemon | stdio | separate\n");
         out.push_str("[ai.mcp.gateway]\n");
@@ -4956,6 +4983,33 @@ mod tests {
             ),
             rendered
         );
+    }
+
+    #[test]
+    fn a_switched_off_section_keeps_its_settings() {
+        load_addon_catalog();
+        let mut section = String::new();
+        let off: String = ALL_SETTINGS
+            .lines()
+            .map(|line| {
+                if line.starts_with('[') {
+                    section = line.to_string();
+                }
+                match line {
+                    "enabled = true" => "enabled = false\n".to_string(),
+                    "mode = \"processkit\"" if section == "[context]" => {
+                        "mode = \"harness-only\"\n".to_string()
+                    }
+                    _ => format!("{line}\n"),
+                }
+            })
+            .collect();
+        let rendered =
+            serialize_config_with_comments(&crate::config::AiboxConfig::from_str(&off).unwrap());
+        let mut lost = Vec::new();
+        differences(&loaded_json(&off), &loaded_json(&rendered), "", &mut lost);
+        lost.retain(|line| !line.starts_with(".addons.addons.go.supply-chain:"));
+        assert!(lost.is_empty(), "{lost:#?}");
     }
 
     #[test]
