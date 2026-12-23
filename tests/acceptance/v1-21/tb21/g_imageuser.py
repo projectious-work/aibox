@@ -18,8 +18,12 @@ PLAIN = "FROM base\nUSER app\n"
 FEATURE = "registry.example/features/x:1"
 DIGEST = "sha256:" + "a" * 64
 
-# the recordings without `expect` whose user LC-390 lets aibox take: Docker and the CLI read the same
-ACCEPTED = {"lower-case", "indented", "numbers", "no-user", "platform", "comment", "comment-in-continuation",
+# the recordings without `expect` whose user LC-390 lets aibox take: by writtenValues.imageUser both readings are the same.
+# Not here: comment-in-continuation (Docker drops the comment line and continues the RUN into the USER line, the CLI
+# reads that line). global-arg-over-image-env follows dockerfileVariables; user-on-next-line: a USER without operand
+# is root, as an empty value is (READINGS.md)
+ACCEPTED = {"lower-case", "indented", "numbers", "no-user", "platform", "comment",
+            "global-arg-over-image-env", "user-on-next-line",
             "python-heredoc-earlier-stage", "image-env", "parent-stage-env", "parent-stage-user", "two-stages",
             "arg-as-image", "arg-default", "env-over-arg", "env-space-form", "env-quoted", "default-operator",
             "default-operator-set", "alternate-operator", "syntax"}

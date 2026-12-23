@@ -4,7 +4,8 @@ compose-go writes a value of several lines as a literal block; after one that en
 line feed, and the pinned CLI, which reads the output of `config`, takes the next line for a part of the value
 (recorded/generated.json, line-end-*: it then builds another stage for another user). So `build` and `up` are refused
 unsupported_definition with no delegated `build` or `up`, wherever the character comes from. The twin has LF in the
-same place and runs."""
+same place and runs. The exception is `passed-variable`: aibox gives TERM to `attach` only, so both sides run. No
+black-box case sets the character in a variable that `build` receives (lineEnds (2))."""
 
 import json
 
@@ -47,7 +48,7 @@ def case(end, build=None, app=None, sibling=None, files=None, feature=False, raw
             w.env = lambda: dict(plain(), TERM=value(e))  # a variable that aibox passes on to its children
         for verb in ("build", "up"):
             cmd = yes(w, verb)
-            if c.side == "attack":
+            if c.side == "attack" and not term:
                 refused(c, cmd, ("unsupported_definition",))
                 c.ck.check(not cmd.dc("build") and not cmd.dc("up"), verb + ": nothing delegated", cmd.sequence())
                 c.ck.check("U+%04X" % ord(end) in cmd.message, verb + ": the message names the code point", cmd.message)
@@ -78,6 +79,7 @@ CASES = {
                    files={".devcontainer/.env": lambda e: 'V="x\\ny%s"\n' % ("\\n" if e == "\n" else e)}),
     "env-file": case(LS, app=lambda e: {"env_file": ["app.env"]},
                      files={".devcontainer/app.env": lambda e: 'A="x\\ny%s"\n' % ("\\n" if e == "\n" else e)}),
+    # TERM is given to `attach` only (environment.child), so this one runs: nothing of it reaches the model
     "passed-variable": case(LS, app=lambda e: {"environment": {"A": "${TERM}"}}, term=True),
 }
 
