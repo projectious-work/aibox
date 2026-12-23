@@ -43,6 +43,8 @@ CONTROLS = [
     ("journeys-records", "accept", "j-lc-52-older-records", "not_authorized"),
     ("classification", "accept", "ct-classification-golden", "same number of entries"),
     ("definitions", "accept", "definition-privileged", "code, exit status and outcome"),
+    ("regressions", "accept", "f06-local-resolved-frozen", "refused with unsupported_definition"),
+    ("regressions", "refuse", "f06-local-resolved-frozen", "twin: succeeds"),
     ("parity", "refuse", "oi-p52-rebuild-over-mcp", "MCP rebuild"),
     ("docs", "accept", "j-tr-11-authority-guide", "in the tool descriptions"),
     ("journeys-feature", "accept", "j-lc-43-swap-after-read", "control: the change took place"),

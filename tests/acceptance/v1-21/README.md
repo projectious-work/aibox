@@ -19,9 +19,10 @@ binary that is not given is `skipped`, never passed. Options: `--group NAME` (re
 
 ## Groups
 
-397 cases: `attacks-*` 155 (authority 14, build 29, changed 8, compose 14, feature 5, hook 16, metadata 12, pause 21,
+422 cases: `attacks-*` 155 (authority 14, build 29, changed 8, compose 14, feature 5, hook 16, metadata 12, pause 21,
 protected 18, runtime 18), `scenarios-new` 8, `scenarios-prior` 22, `journeys-*` 87, `classification` 75,
-`definitions` 44, `docs` 5, `parity` 1.
+`definitions` 44, `docs` 5, `parity` 1,
+`regressions` 25.
 
 | Group | Content | Journeys |
 |---|---|---|
@@ -31,10 +32,39 @@ protected 18, runtime 18), `scenarios-new` 8, `scenarios-prior` 22, `journeys-*`
 | `classification` | classification fixtures of credential-transfer@v3, the v6 inspect schema | J-CT-06, J-OI-01 |
 | `definitions` | `definitions/expected.json`, host hook script | J-LC-04, 29 |
 | `parity` | rebuild over MCP | J-OI-10 (p52) |
+| `regressions` | the findings of the independent review, attack and twin (`f01` to `f11`, `minor2`, `minor3`, guards `f13`) | TR-004, 010, 013, 014, 017, 018, 019, 027, 030, 042, 052; LC-072, 363 to 368 |
 | `docs` | security page, `SECURITY.md`, authority guide, downgrade and release statements | J-TR-11, J-LC-52 step 4 |
 
 Host journeys J-TR-12, J-TR-16 and the engine checks of J-LC-53: `run-host.sh` (disposable linux/amd64 Docker host);
-**not run**.
+**not run**. It writes `host-evidence.json` (J-LC-53, in the form of `host-evidence.schema.json`), `J-TR-12.json` and
+`J-TR-16.json`; `unit/test_host.py` makes each of its checks fail against `unit/host_standin.py`, with no engine.
+
+## The findings of the review and their cases
+
+`environment-lifecycle@v4` holds attack cases for part of them; those run in `attacks-*`, the others in `regressions`.
+Until v4 is the specification of the suite, `AIBOX_V121_LC_DIR=<its directory>` runs the suite against it
+(`tb21/spec.py`, `LC_VERSION`, is the one place that names the version).
+
+| Finding | `regressions` | `attacks-*` (v4) |
+|---|---|---|
+| 1 carriage return | `f01-*` (recorded inputs) | `jsonc-carriage-return` |
+| 2 second Compose file | `f02-*` | `compose-first-folder`, `compose-extends-own-folder` |
+| 3 drive syntax | | `compose-volume-drive-letter`, `compose-volume-fields` |
+| 4 approval under the lock | `f04-lock-hook-cli` | `changed-under-lock`, `grant-under-lock` |
+| 5 summary | `f05-*` | `hook-too-long`, `summary-escapes` |
+| 6 lockfile | `f06-*` | `lock-resolved-local`, `lock-feature-missing`, `mcp-unfrozen-lockfile` |
+| 7 `runServices` | | `runservices-option`, `runservices-undeclared`, `image-option` |
+| 8 volume that binds the root | `f08-*` | `pause-member-volume-binds-root` |
+| 9 relative device | | `compose-device-relative-protected`, `compose-device-home-protected` |
+| 10 older record | `f10-*` | `changed-loose-member`, `project-listing-under-lock` |
+| 11 check after `up` | `f11-compose-up-fails` | `up-cancelled-privileged`, `up-failed-privileged` |
+| 13 guards | `f13-*` | |
+| minor 2, 3 | `minor2-*`, `minor3-*` | |
+
+`recorded/`: answers of the pinned Dev Container CLI 0.89.0 (`read-configuration` with a false docker) and of
+compose-go v2.17.0 to the inputs that a reader can take in another way than they do, each with its input and the way
+it was recorded (`recorded/record.py`). `unit/test_recorded.py` holds the fakes against them. `unit/test_cli_answers.py` holds the fake `read-configuration` against
+`fixtures/cli-answers` of the specification (from v4 on).
 
 Not covered: J-LC-01 (probe of the vendored upstream CLI), J-OI-13 step "swapped container" (p09, unchanged behaviour),
 the build of the v1 site (the docs gate), evidence records of earlier phases, and the unchanged steps of J-LC-09, 10
