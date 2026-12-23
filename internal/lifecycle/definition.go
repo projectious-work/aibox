@@ -488,7 +488,7 @@ func (d *Definition) Gate(protected Protected) (Gate, error) {
 	var gate Gate
 	for _, entry := range d.Classification {
 		if refusedAlways[entry.Kind] {
-			return gate, refuse(CodeSensitiveRefused, "the definition requests "+entry.String()+", which no approval can allow")
+			return gate, refuse(CodeSensitiveRefused, "the definition requests "+visible(entry.String())+", which no approval can allow")
 		}
 	}
 	held := d.heldEntries(d.sub.withFolder(""))
