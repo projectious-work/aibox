@@ -180,12 +180,38 @@ func TestWhatWasGivenHoldsUnderTheLock(t *testing.T) {
 // only whether it runs.
 func TestSummaryDigest(t *testing.T) {
 	digest := func(primary, sidecar string) string {
-		p := &Container{ID: cid("c1"), State: primary, Labels: map[string]string{}}
+		p := &Container{ID: cid("c1"), Status: primary, State: MapState(primary), Labels: map[string]string{}}
 		f := &flow{def: &Definition{}, disc: &Discovery{Candidates: []*Container{p}, Members: []*Container{{ID: cid("c2"), State: sidecar}}}}
 		return f.summaryDigest(Summary{})
 	}
 	if f := digest("running", "running"); f != digest("paused", "exited") || f == digest("exited", "running") {
 		t.Fatal("the digest does not follow approval.summary.digest")
+	}
+}
+
+// A container that a killed build left paused ran before the lock as it does
+// under it, so that the confirmation counts (approval.summary.digest, TR-025).
+func TestRebuildAfterAKilledBuildLeftAMemberPaused(t *testing.T) {
+	f := newSvc(t, "minimal")
+	f.addContainer(cid("c1"), "paused")
+	digest := f.digest()
+	h := header("lc-killed", contract.BuildEnvironment)
+	h.ProjectRoot, h.ConfigPath, h.InputDigest = f.root, f.config, digest
+	j, err := OpenJournal(f.store, h, newClock().now)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, step := range []error{j.Authorize(), j.Pausing(cid("c1")), j.Delegating()} {
+		if step != nil {
+			t.Fatal(step)
+		}
+	}
+	res := f.run(contract.RebuildEnvironment, func(r *Request) {
+		r.Yes, r.ResourceID, r.ExpectedInputDigest = true, cid("c1"), digest
+		r.Show = func(Summary) {}
+	})
+	if res.Outcome != contract.Succeeded {
+		t.Fatal(mustJSON(res), f.calls())
 	}
 }
 

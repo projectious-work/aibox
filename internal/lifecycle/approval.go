@@ -187,8 +187,10 @@ func (f *flow) summaryDigest(summary Summary) string {
 	for _, id := range sortedKeys(states) {
 		role, state := "sidecar", ""
 		if primary != nil && primary.ID == id {
+			// the engine status: identity.states maps paused and restarting
+			// to unknown
 			role, state = "primary", "stopped"
-			switch states[id] {
+			switch primary.Status {
 			case "running", "paused", "restarting":
 				state = "running"
 			}
