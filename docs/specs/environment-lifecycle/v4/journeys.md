@@ -1044,7 +1044,7 @@ kinds:
    **Expect:** `not_authorized`, record `refused`, no `pause`, no delegated call, no hook marker; the message names the container, its two states and the command to go on. With `--yes` and the digest the first run ends in the same way, because the written summary shows the container as running, and the next run succeeds. `summary-sidecar-exits` is `not_authorized` where the primary exits; where the sidecar exits, and after the crash, `rebuild --yes` runs.
 5. **Do:** Run `confirmed-other-summary`: `--yes` with the digest, a definition with a hook, and the primary exits between the written summary and the discovery under the lock.  
    **Expect:** `not_authorized`, record `refused`, no hook marker; the summary on standard error held the hook command; the twin, without the change, runs.
-6. **Do:** Run `changed-loose-member`: only an unrecorded proven sidecar exists.  
+6. **Do:** Run `changed-loose-member`: only a sidecar exists, which an older record without `delegatedCall` names.  
    **Expect:** `not_authorized` with `--no-input`; without the sidecar `up` runs.
 
 **Evidence:** Booleans per case; counts of prompts.
