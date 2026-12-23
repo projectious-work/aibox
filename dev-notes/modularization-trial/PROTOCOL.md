@@ -168,4 +168,10 @@ from the agent's log with the script of the guide. Time is not compared.
   In the pilots it hid them, which made four existing tests fail.
 - **Deviation:** on 2026-12-23 the owner allowed up to 10 agents at once, so more than 3 runs
   may share the machine, always from both conditions.
+- **Deviation (2026-12-23, before run 5):** in runs 1 to 4 the agents spent most of their time waiting
+  for the complete test suite, which was up to ten times slower than on a quiet machine. From
+  run 5 on, the prompt asks for the unit tests and the integration tests that fit the change, and the
+  scoring runs the complete suite. Runs 1 to 4 are two complete pairs (T1 and T2, one run for
+  each condition), so every pair was made with one and the same prompt. Times and turns of runs
+  1 to 4 are not comparable with those of later runs.
 - Order: the condition that comes first changes from task to task and from repeat to repeat.
