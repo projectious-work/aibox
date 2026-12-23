@@ -34,3 +34,16 @@ Changed:
 | `journeys.md` | a step each in J-LC-22 and J-LC-46 |
 | `fixtures/INDEX.json` | the new fixture |
 | `fixtures/protected/macos-mounts.json` | new: mount sources on macOS |
+| `fixtures/evidence/host-evidence.example.json` | the version in the contract name or `$id` |
+| `fixtures/evidence/invalid/host-evidence.canary-found.json` | the version in the contract name or `$id` |
+| `fixtures/evidence/invalid/host-evidence.leftover.json` | the version in the contract name or `$id` |
+| `fixtures/evidence/invalid/host-evidence.prune-called.json` | the version in the contract name or `$id` |
+| `fixtures/evidence/invalid/host-evidence.wrong-arch.json` | the version in the contract name or `$id` |
+| `schemas/attack-cases.schema.json` | the version in the contract name or `$id` |
+| `schemas/engine-states.schema.json` | the version in the contract name or `$id` |
+| `schemas/fake-scenario.schema.json` | the version in the contract name or `$id` |
+| `schemas/host-evidence.schema.json` | the version in the contract name or `$id` |
+| `schemas/operation-record.schema.json` | the version in the contract name or `$id` |
+| `schemas/operation-request.schema.json` | the version in the contract name or `$id` |
+| `schemas/operation-result.schema.json` | the version in the contract name or `$id` |
+| `schemas/operator-policy.schema.json` | the version in the contract name or `$id` |

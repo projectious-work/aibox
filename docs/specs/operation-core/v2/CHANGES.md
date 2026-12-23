@@ -13,7 +13,7 @@ Changed: OPC-082, OPC-083, OPC-085. New: OPC-086 to OPC-089, OPC-097 to OPC-099.
 
 ## Who has to follow
 
-The wire schemas are those of version 1 apart from `$id`, so aibox keeps embedding the copy of version 1 and `contracts.mjs` keeps generating version 1. No frozen file names version 2: the specifications and the architecture that cite `operation-core@v1` keep doing so for what did not change. The product implements OPC-089 and OPC-097 to OPC-099 (`protected()` and the start of the CLI in `internal/lifecycle`), OPC-083, OPC-086 and OPC-088 (`resolveTools` says only "cannot be used") in `internal/process` and OPC-087 in the protected paths of `internal/lifecycle`. The protected paths of `environment-lifecycle` should name the links in its next version.
+The wire schemas are those of version 1 apart from `$id`, so aibox keeps embedding the copy of version 1 and `contracts.mjs` keeps generating version 1. No frozen file names version 2: the specifications and the architecture that cite `operation-core@v1` keep doing so for what did not change. The product implements OPC-089 and OPC-097 to OPC-099 (`protected()` and the start of the CLI in `internal/lifecycle`), OPC-083, OPC-086 and OPC-088 (`resolveTools` says only "cannot be used") in `internal/process` and OPC-087 in the protected paths of `internal/lifecycle`. `environment-lifecycle@v5` states these for the lifecycle operations and is frozen and merged with this version.
 
 ## Files
 
