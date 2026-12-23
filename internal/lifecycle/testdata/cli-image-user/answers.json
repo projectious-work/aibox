@@ -1,0 +1,1155 @@
+{
+ "cli": "@devcontainers/cli 0.89.0",
+ "cases": [
+  {
+   "name": "plain",
+   "dockerfile": "FROM base\nUSER app\n",
+   "images": {
+    "base": {
+     "user": "imguser",
+     "env": [
+      "FROMIMG=envuser",
+      "SHARED=fromimage"
+     ]
+    },
+    "other": {
+     "user": "otheruser"
+    }
+   },
+   "exit": 0,
+   "user": "app",
+   "base": "dev_container_auto_added_stage_label"
+  },
+  {
+   "name": "lower-case",
+   "dockerfile": "from base\nuser app\n",
+   "images": {
+    "base": {
+     "user": "imguser",
+     "env": [
+      "FROMIMG=envuser",
+      "SHARED=fromimage"
+     ]
+    },
+    "other": {
+     "user": "otheruser"
+    }
+   },
+   "exit": 0,
+   "user": "app",
+   "base": "dev_container_auto_added_stage_label"
+  },
+  {
+   "name": "indented",
+   "dockerfile": "  FROM base\n\tUSER app\n",
+   "images": {
+    "base": {
+     "user": "imguser",
+     "env": [
+      "FROMIMG=envuser",
+      "SHARED=fromimage"
+     ]
+    },
+    "other": {
+     "user": "otheruser"
+    }
+   },
+   "exit": 0,
+   "user": "app",
+   "base": "dev_container_auto_added_stage_label"
+  },
+  {
+   "name": "crlf",
+   "dockerfile": "FROM base\r\nUSER app\r\n",
+   "images": {
+    "base": {
+     "user": "imguser",
+     "env": [
+      "FROMIMG=envuser",
+      "SHARED=fromimage"
+     ]
+    },
+    "other": {
+     "user": "otheruser"
+    }
+   },
+   "exit": 0,
+   "user": "app",
+   "base": "dev_container_auto_added_stage_label"
+  },
+  {
+   "name": "group",
+   "dockerfile": "FROM base\nUSER app:grp extra\n",
+   "images": {
+    "base": {
+     "user": "imguser",
+     "env": [
+      "FROMIMG=envuser",
+      "SHARED=fromimage"
+     ]
+    },
+    "other": {
+     "user": "otheruser"
+    }
+   },
+   "exit": 0,
+   "user": "app:grp",
+   "base": "dev_container_auto_added_stage_label"
+  },
+  {
+   "name": "numbers",
+   "dockerfile": "FROM base\nUSER 1000:1000\n",
+   "images": {
+    "base": {
+     "user": "imguser",
+     "env": [
+      "FROMIMG=envuser",
+      "SHARED=fromimage"
+     ]
+    },
+    "other": {
+     "user": "otheruser"
+    }
+   },
+   "exit": 0,
+   "user": "1000:1000",
+   "base": "dev_container_auto_added_stage_label"
+  },
+  {
+   "name": "quoted",
+   "dockerfile": "FROM base\nUSER \"app\"\n",
+   "images": {
+    "base": {
+     "user": "imguser",
+     "env": [
+      "FROMIMG=envuser",
+      "SHARED=fromimage"
+     ]
+    },
+    "other": {
+     "user": "otheruser"
+    }
+   },
+   "exit": 0,
+   "user": "\"app\"",
+   "base": "dev_container_auto_added_stage_label"
+  },
+  {
+   "name": "equals-sign",
+   "dockerfile": "FROM base\nUSER a=b\n",
+   "images": {
+    "base": {
+     "user": "imguser",
+     "env": [
+      "FROMIMG=envuser",
+      "SHARED=fromimage"
+     ]
+    },
+    "other": {
+     "user": "otheruser"
+    }
+   },
+   "exit": 0,
+   "user": "a",
+   "base": "dev_container_auto_added_stage_label"
+  },
+  {
+   "name": "no-user",
+   "dockerfile": "FROM base\nRUN true\n",
+   "images": {
+    "base": {
+     "user": "imguser",
+     "env": [
+      "FROMIMG=envuser",
+      "SHARED=fromimage"
+     ]
+    },
+    "other": {
+     "user": "otheruser"
+    }
+   },
+   "exit": 0,
+   "user": "imguser",
+   "base": "dev_container_auto_added_stage_label"
+  },
+  {
+   "name": "platform",
+   "dockerfile": "FROM --platform=linux/amd64 base\nUSER app\n",
+   "images": {
+    "base": {
+     "user": "imguser",
+     "env": [
+      "FROMIMG=envuser",
+      "SHARED=fromimage"
+     ]
+    },
+    "other": {
+     "user": "otheruser"
+    }
+   },
+   "exit": 0,
+   "user": "app",
+   "base": "dev_container_auto_added_stage_label"
+  },
+  {
+   "name": "comment",
+   "dockerfile": "FROM base\nUSER app\n# USER root\n",
+   "images": {
+    "base": {
+     "user": "imguser",
+     "env": [
+      "FROMIMG=envuser",
+      "SHARED=fromimage"
+     ]
+    },
+    "other": {
+     "user": "otheruser"
+    }
+   },
+   "exit": 0,
+   "user": "app",
+   "base": "dev_container_auto_added_stage_label"
+  },
+  {
+   "name": "comment-in-continuation",
+   "dockerfile": "FROM base\nRUN echo \\\n# USER c\nUSER app\n",
+   "images": {
+    "base": {
+     "user": "imguser",
+     "env": [
+      "FROMIMG=envuser",
+      "SHARED=fromimage"
+     ]
+    },
+    "other": {
+     "user": "otheruser"
+    }
+   },
+   "exit": 0,
+   "user": "app",
+   "base": "dev_container_auto_added_stage_label"
+  },
+  {
+   "name": "heredoc-user",
+   "dockerfile": "FROM base\nUSER app\nRUN <<EOF\nUSER root\nEOF\n",
+   "images": {
+    "base": {
+     "user": "imguser",
+     "env": [
+      "FROMIMG=envuser",
+      "SHARED=fromimage"
+     ]
+    },
+    "other": {
+     "user": "otheruser"
+    }
+   },
+   "exit": 0,
+   "user": "root",
+   "base": "dev_container_auto_added_stage_label"
+  },
+  {
+   "name": "copy-heredoc-user",
+   "dockerfile": "FROM base\nUSER app\nCOPY <<-EOT /etc/x\n\tUSER root\n\tEOT\n",
+   "images": {
+    "base": {
+     "user": "imguser",
+     "env": [
+      "FROMIMG=envuser",
+      "SHARED=fromimage"
+     ]
+    },
+    "other": {
+     "user": "otheruser"
+    }
+   },
+   "exit": 0,
+   "user": "root",
+   "base": "dev_container_auto_added_stage_label"
+  },
+  {
+   "name": "continuation-user",
+   "dockerfile": "FROM base\nUSER app\nRUN echo \\\nUSER root\n",
+   "images": {
+    "base": {
+     "user": "imguser",
+     "env": [
+      "FROMIMG=envuser",
+      "SHARED=fromimage"
+     ]
+    },
+    "other": {
+     "user": "otheruser"
+    }
+   },
+   "exit": 0,
+   "user": "root",
+   "base": "dev_container_auto_added_stage_label"
+  },
+  {
+   "name": "escape-directive",
+   "dockerfile": "# escape=`\nFROM base\nUSER app\nRUN echo `\nUSER root\n",
+   "images": {
+    "base": {
+     "user": "imguser",
+     "env": [
+      "FROMIMG=envuser",
+      "SHARED=fromimage"
+     ]
+    },
+    "other": {
+     "user": "otheruser"
+    }
+   },
+   "exit": 0,
+   "user": "root",
+   "base": "dev_container_auto_added_stage_label"
+  },
+  {
+   "name": "split-user",
+   "dockerfile": "FROM base\nUSER \\\napp\n",
+   "images": {
+    "base": {
+     "user": "imguser",
+     "env": [
+      "FROMIMG=envuser",
+      "SHARED=fromimage"
+     ]
+    },
+    "other": {
+     "user": "otheruser"
+    }
+   },
+   "exit": 0,
+   "user": "\\",
+   "base": "dev_container_auto_added_stage_label"
+  },
+  {
+   "name": "user-on-next-line",
+   "dockerfile": "FROM base\nUSER app\nRUN echo USER\nUSER\n root\n",
+   "images": {
+    "base": {
+     "user": "imguser",
+     "env": [
+      "FROMIMG=envuser",
+      "SHARED=fromimage"
+     ]
+    },
+    "other": {
+     "user": "otheruser"
+    }
+   },
+   "exit": 0,
+   "user": "root",
+   "base": "dev_container_auto_added_stage_label"
+  },
+  {
+   "name": "byte-order-mark",
+   "dockerfile": "\ufeffFROM base\nUSER app\n",
+   "images": {
+    "base": {
+     "user": "imguser",
+     "env": [
+      "FROMIMG=envuser",
+      "SHARED=fromimage"
+     ]
+    },
+    "other": {
+     "user": "otheruser"
+    }
+   },
+   "exit": 0,
+   "user": "root",
+   "base": "dev_container_auto_added_stage_label"
+  },
+  {
+   "name": "no-break-space",
+   "dockerfile": "FROM base\nUSER app\n\u00a0USER root\n",
+   "images": {
+    "base": {
+     "user": "imguser",
+     "env": [
+      "FROMIMG=envuser",
+      "SHARED=fromimage"
+     ]
+    },
+    "other": {
+     "user": "otheruser"
+    }
+   },
+   "exit": 0,
+   "user": "root",
+   "base": "dev_container_auto_added_stage_label"
+  },
+  {
+   "name": "vertical-tab",
+   "dockerfile": "FROM base\nUSER app\n\u000bUSER root\n",
+   "images": {
+    "base": {
+     "user": "imguser",
+     "env": [
+      "FROMIMG=envuser",
+      "SHARED=fromimage"
+     ]
+    },
+    "other": {
+     "user": "otheruser"
+    }
+   },
+   "exit": 0,
+   "user": "root",
+   "base": "dev_container_auto_added_stage_label"
+  },
+  {
+   "name": "carriage-return",
+   "dockerfile": "FROM base\nUSER app\nRUN x\rUSER root\n",
+   "images": {
+    "base": {
+     "user": "imguser",
+     "env": [
+      "FROMIMG=envuser",
+      "SHARED=fromimage"
+     ]
+    },
+    "other": {
+     "user": "otheruser"
+    }
+   },
+   "exit": 0,
+   "user": "root",
+   "base": "dev_container_auto_added_stage_label"
+  },
+  {
+   "name": "line-separator",
+   "dockerfile": "FROM base\nUSER app\nRUN x\u2028USER root\n",
+   "images": {
+    "base": {
+     "user": "imguser",
+     "env": [
+      "FROMIMG=envuser",
+      "SHARED=fromimage"
+     ]
+    },
+    "other": {
+     "user": "otheruser"
+    }
+   },
+   "exit": 0,
+   "user": "root",
+   "base": "dev_container_auto_added_stage_label"
+  },
+  {
+   "name": "long-s",
+   "dockerfile": "FROM base\nUSER app\nu\u017fer root\n",
+   "images": {
+    "base": {
+     "user": "imguser",
+     "env": [
+      "FROMIMG=envuser",
+      "SHARED=fromimage"
+     ]
+    },
+    "other": {
+     "user": "otheruser"
+    }
+   },
+   "exit": 0,
+   "user": "app",
+   "base": "dev_container_auto_added_stage_label"
+  },
+  {
+   "name": "heredoc-from",
+   "dockerfile": "FROM base\nUSER app\nRUN <<EOF\nFROM other\nEOF\n",
+   "images": {
+    "base": {
+     "user": "imguser",
+     "env": [
+      "FROMIMG=envuser",
+      "SHARED=fromimage"
+     ]
+    },
+    "other": {
+     "user": "otheruser"
+    }
+   },
+   "exit": 0,
+   "user": "otheruser",
+   "base": "dev_container_auto_added_stage_label"
+  },
+  {
+   "name": "heredoc-from-labelled",
+   "dockerfile": "FROM base\nUSER app\nRUN <<EOF\nFROM other AS ghost\nEOF\n",
+   "images": {
+    "base": {
+     "user": "imguser",
+     "env": [
+      "FROMIMG=envuser",
+      "SHARED=fromimage"
+     ]
+    },
+    "other": {
+     "user": "otheruser"
+    }
+   },
+   "exit": 0,
+   "user": "otheruser",
+   "base": "ghost"
+  },
+  {
+   "name": "continuation-from",
+   "dockerfile": "FROM base\nUSER app\nRUN echo \\\nFROM other\n",
+   "images": {
+    "base": {
+     "user": "imguser",
+     "env": [
+      "FROMIMG=envuser",
+      "SHARED=fromimage"
+     ]
+    },
+    "other": {
+     "user": "otheruser"
+    }
+   },
+   "exit": 0,
+   "user": "otheruser",
+   "base": "dev_container_auto_added_stage_label"
+  },
+  {
+   "name": "python-heredoc-earlier-stage",
+   "dockerfile": "FROM base AS a\nRUN <<EOF python3\nfrom os import path\nEOF\nFROM base\nUSER app\n",
+   "images": {
+    "base": {
+     "user": "imguser",
+     "env": [
+      "FROMIMG=envuser",
+      "SHARED=fromimage"
+     ]
+    },
+    "other": {
+     "user": "otheruser"
+    }
+   },
+   "exit": 0,
+   "user": "app",
+   "base": "dev_container_auto_added_stage_label"
+  },
+  {
+   "name": "heredoc-from-same-user",
+   "dockerfile": "FROM base\nUSER app\nRUN <<EOF\nFROM other\nUSER app\nEOF\n",
+   "images": {
+    "base": {
+     "user": "imguser",
+     "env": [
+      "FROMIMG=envuser",
+      "SHARED=fromimage"
+     ]
+    },
+    "other": {
+     "user": "otheruser"
+    }
+   },
+   "exit": 0,
+   "user": "app",
+   "base": "dev_container_auto_added_stage_label"
+  },
+  {
+   "name": "labelled-from-behind-no-break-space",
+   "dockerfile": "FROM base\nUSER app\nRUN <<EOF\n\u00a0FROM other AS ghost\nEOF\n",
+   "images": {
+    "base": {
+     "user": "imguser",
+     "env": [
+      "FROMIMG=envuser",
+      "SHARED=fromimage"
+     ]
+    },
+    "other": {
+     "user": "otheruser"
+    },
+    "ghost": {}
+   },
+   "exit": 0,
+   "user": "app",
+   "base": "ghost"
+  },
+  {
+   "name": "global-arg-over-image-env",
+   "dockerfile": "ARG FROMIMG=global\nFROM base\nUSER $FROMIMG\n",
+   "images": {
+    "base": {
+     "user": "imguser",
+     "env": [
+      "FROMIMG=envuser",
+      "SHARED=fromimage"
+     ]
+    },
+    "other": {
+     "user": "otheruser"
+    }
+   },
+   "exit": 0,
+   "user": "global",
+   "base": "dev_container_auto_added_stage_label"
+  },
+  {
+   "name": "image-env",
+   "dockerfile": "FROM base\nUSER $FROMIMG\n",
+   "images": {
+    "base": {
+     "user": "imguser",
+     "env": [
+      "FROMIMG=envuser",
+      "SHARED=fromimage"
+     ]
+    },
+    "other": {
+     "user": "otheruser"
+    }
+   },
+   "exit": 0,
+   "user": "envuser",
+   "base": "dev_container_auto_added_stage_label"
+  },
+  {
+   "name": "parent-stage-arg",
+   "dockerfile": "FROM base AS a\nARG U=parent\nFROM a\nUSER $U\n",
+   "images": {
+    "base": {
+     "user": "imguser",
+     "env": [
+      "FROMIMG=envuser",
+      "SHARED=fromimage"
+     ]
+    },
+    "other": {
+     "user": "otheruser"
+    }
+   },
+   "exit": 0,
+   "user": "imguser",
+   "base": "dev_container_auto_added_stage_label"
+  },
+  {
+   "name": "parent-stage-env",
+   "dockerfile": "FROM base AS a\nENV U=parent\nFROM a\nUSER $U\n",
+   "images": {
+    "base": {
+     "user": "imguser",
+     "env": [
+      "FROMIMG=envuser",
+      "SHARED=fromimage"
+     ]
+    },
+    "other": {
+     "user": "otheruser"
+    }
+   },
+   "exit": 0,
+   "user": "parent",
+   "base": "dev_container_auto_added_stage_label"
+  },
+  {
+   "name": "parent-stage-user",
+   "dockerfile": "FROM base AS a\nUSER parent\nFROM a\n",
+   "images": {
+    "base": {
+     "user": "imguser",
+     "env": [
+      "FROMIMG=envuser",
+      "SHARED=fromimage"
+     ]
+    },
+    "other": {
+     "user": "otheruser"
+    }
+   },
+   "exit": 0,
+   "user": "parent",
+   "base": "dev_container_auto_added_stage_label"
+  },
+  {
+   "name": "two-stages",
+   "dockerfile": "FROM base AS a\nUSER one\nFROM base\nUSER two\n",
+   "images": {
+    "base": {
+     "user": "imguser",
+     "env": [
+      "FROMIMG=envuser",
+      "SHARED=fromimage"
+     ]
+    },
+    "other": {
+     "user": "otheruser"
+    }
+   },
+   "exit": 0,
+   "user": "two",
+   "base": "dev_container_auto_added_stage_label"
+  },
+  {
+   "name": "stage-case",
+   "dockerfile": "FROM base AS Build\nUSER x\nFROM build\n",
+   "images": {
+    "base": {
+     "user": "imguser",
+     "env": [
+      "FROMIMG=envuser",
+      "SHARED=fromimage"
+     ]
+    },
+    "other": {
+     "user": "otheruser"
+    }
+   },
+   "exit": 1,
+   "user": null,
+   "base": null
+  },
+  {
+   "name": "arg-as-image",
+   "dockerfile": "ARG B=base\nFROM ${B} AS a\n",
+   "images": {
+    "base": {
+     "user": "imguser",
+     "env": [
+      "FROMIMG=envuser",
+      "SHARED=fromimage"
+     ]
+    },
+    "other": {
+     "user": "otheruser"
+    }
+   },
+   "exit": 0,
+   "user": "imguser",
+   "base": "a"
+  },
+  {
+   "name": "arg-default",
+   "dockerfile": "FROM base\nARG U=dev\nUSER ${U}\n",
+   "images": {
+    "base": {
+     "user": "imguser",
+     "env": [
+      "FROMIMG=envuser",
+      "SHARED=fromimage"
+     ]
+    },
+    "other": {
+     "user": "otheruser"
+    }
+   },
+   "exit": 0,
+   "user": "dev",
+   "base": "dev_container_auto_added_stage_label"
+  },
+  {
+   "name": "arg-given",
+   "dockerfile": "FROM base\nARG U=dev\nUSER $U\n",
+   "images": {
+    "base": {
+     "user": "imguser",
+     "env": [
+      "FROMIMG=envuser",
+      "SHARED=fromimage"
+     ]
+    },
+    "other": {
+     "user": "otheruser"
+    }
+   },
+   "exit": 0,
+   "user": "given",
+   "base": "dev_container_auto_added_stage_label",
+   "args": {
+    "U": "given"
+   }
+  },
+  {
+   "name": "global-arg-given",
+   "dockerfile": "ARG U=dev\nFROM base\nARG U\nUSER $U\n",
+   "images": {
+    "base": {
+     "user": "imguser",
+     "env": [
+      "FROMIMG=envuser",
+      "SHARED=fromimage"
+     ]
+    },
+    "other": {
+     "user": "otheruser"
+    }
+   },
+   "exit": 0,
+   "user": "given",
+   "base": "dev_container_auto_added_stage_label",
+   "args": {
+    "U": "given"
+   }
+  },
+  {
+   "name": "env-over-arg",
+   "dockerfile": "FROM base\nARG U=a\nENV U=b\nUSER $U\n",
+   "images": {
+    "base": {
+     "user": "imguser",
+     "env": [
+      "FROMIMG=envuser",
+      "SHARED=fromimage"
+     ]
+    },
+    "other": {
+     "user": "otheruser"
+    }
+   },
+   "exit": 0,
+   "user": "b",
+   "base": "dev_container_auto_added_stage_label",
+   "args": {
+    "U": "c"
+   }
+  },
+  {
+   "name": "empty-argument-over-env",
+   "dockerfile": "FROM base\nENV U=env\nARG U\nUSER $U\n",
+   "images": {
+    "base": {
+     "user": "imguser",
+     "env": [
+      "FROMIMG=envuser",
+      "SHARED=fromimage"
+     ]
+    },
+    "other": {
+     "user": "otheruser"
+    }
+   },
+   "exit": 0,
+   "user": "imguser",
+   "base": "dev_container_auto_added_stage_label",
+   "args": {
+    "U": ""
+   }
+  },
+  {
+   "name": "user-line-as-definition",
+   "dockerfile": "FROM base\nENV node=app\nUSER node x\nUSER $node\n",
+   "images": {
+    "base": {
+     "user": "imguser",
+     "env": [
+      "FROMIMG=envuser",
+      "SHARED=fromimage"
+     ]
+    },
+    "other": {
+     "user": "otheruser"
+    }
+   },
+   "exit": 0,
+   "user": "imguser",
+   "base": "dev_container_auto_added_stage_label"
+  },
+  {
+   "name": "env-space-form",
+   "dockerfile": "FROM base\nENV U two\nUSER $U\n",
+   "images": {
+    "base": {
+     "user": "imguser",
+     "env": [
+      "FROMIMG=envuser",
+      "SHARED=fromimage"
+     ]
+    },
+    "other": {
+     "user": "otheruser"
+    }
+   },
+   "exit": 0,
+   "user": "two",
+   "base": "dev_container_auto_added_stage_label"
+  },
+  {
+   "name": "env-quoted",
+   "dockerfile": "FROM base\nENV U=\"two\"\nUSER $U\n",
+   "images": {
+    "base": {
+     "user": "imguser",
+     "env": [
+      "FROMIMG=envuser",
+      "SHARED=fromimage"
+     ]
+    },
+    "other": {
+     "user": "otheruser"
+    }
+   },
+   "exit": 0,
+   "user": "two",
+   "base": "dev_container_auto_added_stage_label"
+  },
+  {
+   "name": "env-second-pair",
+   "dockerfile": "FROM base\nENV A=1 U=two\nUSER $U\n",
+   "images": {
+    "base": {
+     "user": "imguser",
+     "env": [
+      "FROMIMG=envuser",
+      "SHARED=fromimage"
+     ]
+    },
+    "other": {
+     "user": "otheruser"
+    }
+   },
+   "exit": 0,
+   "user": "imguser",
+   "base": "dev_container_auto_added_stage_label"
+  },
+  {
+   "name": "default-operator",
+   "dockerfile": "FROM base\nUSER ${U:-node}\n",
+   "images": {
+    "base": {
+     "user": "imguser",
+     "env": [
+      "FROMIMG=envuser",
+      "SHARED=fromimage"
+     ]
+    },
+    "other": {
+     "user": "otheruser"
+    }
+   },
+   "exit": 0,
+   "user": "node",
+   "base": "dev_container_auto_added_stage_label"
+  },
+  {
+   "name": "default-operator-set",
+   "dockerfile": "FROM base\nARG U=x\nUSER ${U:-node}\n",
+   "images": {
+    "base": {
+     "user": "imguser",
+     "env": [
+      "FROMIMG=envuser",
+      "SHARED=fromimage"
+     ]
+    },
+    "other": {
+     "user": "otheruser"
+    }
+   },
+   "exit": 0,
+   "user": "x",
+   "base": "dev_container_auto_added_stage_label"
+  },
+  {
+   "name": "alternate-operator",
+   "dockerfile": "FROM base\nARG U=x\nUSER ${U:+node}\n",
+   "images": {
+    "base": {
+     "user": "imguser",
+     "env": [
+      "FROMIMG=envuser",
+      "SHARED=fromimage"
+     ]
+    },
+    "other": {
+     "user": "otheruser"
+    }
+   },
+   "exit": 0,
+   "user": "node",
+   "base": "dev_container_auto_added_stage_label"
+  },
+  {
+   "name": "operator-without-colon",
+   "dockerfile": "FROM base\nUSER ${U-x}\n",
+   "images": {
+    "base": {
+     "user": "imguser",
+     "env": [
+      "FROMIMG=envuser",
+      "SHARED=fromimage"
+     ]
+    },
+    "other": {
+     "user": "otheruser"
+    }
+   },
+   "exit": 0,
+   "user": "-x}",
+   "base": "dev_container_auto_added_stage_label"
+  },
+  {
+   "name": "escaped-dollar",
+   "dockerfile": "FROM base\nENV U=a\nUSER \\$U\n",
+   "images": {
+    "base": {
+     "user": "imguser",
+     "env": [
+      "FROMIMG=envuser",
+      "SHARED=fromimage"
+     ]
+    },
+    "other": {
+     "user": "otheruser"
+    }
+   },
+   "exit": 0,
+   "user": "\\a",
+   "base": "dev_container_auto_added_stage_label"
+  },
+  {
+   "name": "target-first",
+   "dockerfile": "FROM base AS a\nUSER one\nFROM base AS b\nUSER two\n",
+   "images": {
+    "base": {
+     "user": "imguser",
+     "env": [
+      "FROMIMG=envuser",
+      "SHARED=fromimage"
+     ]
+    },
+    "other": {
+     "user": "otheruser"
+    }
+   },
+   "exit": 0,
+   "user": "one",
+   "base": "a",
+   "target": "a"
+  },
+  {
+   "name": "target-other-case",
+   "dockerfile": "FROM base AS a\nUSER one\nFROM base AS b\nUSER two\n",
+   "images": {
+    "base": {
+     "user": "imguser",
+     "env": [
+      "FROMIMG=envuser",
+      "SHARED=fromimage"
+     ]
+    },
+    "other": {
+     "user": "otheruser"
+    }
+   },
+   "exit": 0,
+   "user": "root",
+   "base": "A",
+   "target": "A"
+  },
+  {
+   "name": "syntax",
+   "dockerfile": "# syntax=docker/dockerfile:1.4\nFROM base\nUSER app\n",
+   "images": {
+    "base": {
+     "user": "imguser",
+     "env": [
+      "FROMIMG=envuser",
+      "SHARED=fromimage"
+     ]
+    },
+    "other": {
+     "user": "otheruser"
+    }
+   },
+   "exit": 0,
+   "user": "app",
+   "base": "dev_container_auto_added_stage_label"
+  },
+  {
+   "name": "arg-line-break",
+   "dockerfile": "FROM base\nARG U\nUSER $U\n",
+   "images": {
+    "base": {
+     "user": "imguser",
+     "env": [
+      "FROMIMG=envuser",
+      "SHARED=fromimage"
+     ]
+    },
+    "other": {
+     "user": "otheruser"
+    }
+   },
+   "exit": 0,
+   "user": "root\n    privileged: true",
+   "base": "dev_container_auto_added_stage_label",
+   "args": {
+    "U": "root\n    privileged: true"
+   }
+  },
+  {
+   "name": "hidden-by-continuation",
+   "dockerfile": "FROM base\nARG U\nUSER app\nRUN true \\\nUSER $U\n",
+   "images": {
+    "base": {
+     "user": "imguser",
+     "env": [
+      "FROMIMG=envuser",
+      "SHARED=fromimage"
+     ]
+    },
+    "other": {
+     "user": "otheruser"
+    }
+   },
+   "exit": 0,
+   "user": "root\n    privileged: true",
+   "base": "dev_container_auto_added_stage_label",
+   "args": {
+    "U": "root\n    privileged: true"
+   }
+  },
+  {
+   "name": "hidden-by-heredoc",
+   "dockerfile": "FROM base\nARG U\nUSER app\nRUN <<EOF\nUSER $U\nEOF\n",
+   "images": {
+    "base": {
+     "user": "imguser",
+     "env": [
+      "FROMIMG=envuser",
+      "SHARED=fromimage"
+     ]
+    },
+    "other": {
+     "user": "otheruser"
+    }
+   },
+   "exit": 0,
+   "user": "root\n    privileged: true",
+   "base": "dev_container_auto_added_stage_label",
+   "args": {
+    "U": "root\n    privileged: true"
+   }
+  },
+  {
+   "name": "hidden-image-env",
+   "dockerfile": "FROM evil\nUSER app\nRUN <<EOF\nUSER $X\nEOF\n",
+   "images": {
+    "base": {
+     "user": "imguser",
+     "env": [
+      "FROMIMG=envuser",
+      "SHARED=fromimage"
+     ]
+    },
+    "other": {
+     "user": "otheruser"
+    },
+    "evil": {
+     "env": [
+      "X=root\n    privileged: true"
+     ]
+    }
+   },
+   "exit": 0,
+   "user": "root\n    privileged: true",
+   "base": "dev_container_auto_added_stage_label"
+  }
+ ]
+}
