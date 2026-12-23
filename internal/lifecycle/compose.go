@@ -2,6 +2,7 @@ package lifecycle
 
 import (
 	"errors"
+	"io/fs"
 	"os"
 	"path/filepath"
 	"regexp"
@@ -227,8 +228,8 @@ func (l *composeLoader) loadDoc(abs string, extendsFile bool) (*composeDoc, *ref
 	doc := &composeDoc{abs: abs, rel: filepath.ToSlash(rel), dir: filepath.Dir(abs), root: tree, services: map[string]*cnode{}}
 	// a line ends at LF, CR, U+2028 or U+2029
 	for _, line := range strings.FieldsFunc(string(data), func(r rune) bool { return r == '\n' || r == '\r' || r == 0x2028 || r == 0x2029 }) {
-		if versionLine.MatchString(line) {
-			doc.version = line
+		if at := versionLine.FindStringIndex(line); at != nil {
+			doc.version = line[at[1]-len("version:"):] // what the CLI copies
 			break
 		}
 	}
@@ -389,12 +390,30 @@ func (l *composeLoader) readPrimary(c *Compose, dir string) *refusal {
 		}
 	}
 	p := l.image
-	if p.build && !p.inline {
+	// the image can reach the file of `up`, with and without a build
+	if p.image != nil {
+		image, why := c.values.written(*p.image)
+		l.written("image of the primary service", why == "" && formImage.MatchString(image))
+	}
+	if p.build && p.inline && l.unwritable == nil {
+		l.unwritable = refuse(CodeUnsupportedDefinition, "The primary service declares build.dockerfile_inline; "+
+			"the Dev Container CLI reads another file for the stage name that it writes into a Compose file")
+	}
+	if p.build {
 		file := resolveAgainst(p.context, p.dockerfile)
+		var data []byte
+		err := os.ErrPermission
 		if _, inside := insideRoot(l.root, file); inside {
-			if _, err := project.ConfinedRegularFile(l.canonical, file); err == nil {
-				p.file, _ = l.readBounded(file)
+			if _, confined := project.ConfinedRegularFile(l.canonical, file); confined == nil {
+				data, err = l.readBounded(file)
 			}
+		}
+		if _, absent := os.Stat(file); err == nil {
+			p.file = data
+			l.baseStage(c, p, data)
+		} else if !errors.Is(absent, fs.ErrNotExist) && l.unwritable == nil {
+			l.unwritable = refuse(CodeUnsupportedDefinition, "The Dockerfile of the primary service is not a file inside the project root that aibox can read, "+
+				"so the stage name that the Dev Container CLI writes from it into a Compose file cannot be checked")
 		}
 	}
 	if p.target != nil {
@@ -403,6 +422,15 @@ func (l *composeLoader) readPrimary(c *Compose, dir string) *refusal {
 	}
 	c.primary = p
 	return nil
+}
+
+// baseStage holds the last FROM of the Dockerfile, as the CLI takes it, to
+// the form of what it writes unquoted into the Compose file of its build.
+func (l *composeLoader) baseStage(c *Compose, p primaryService, data []byte) {
+	if why := p.baseStage(c.values, data); why != "" && l.unwritable == nil {
+		l.unwritable = refuse(CodeUnsupportedDefinition, "The Dockerfile of the primary service is not accepted: "+why+
+			"; the Dev Container CLI writes the stage name of its last FROM unquoted into a Compose file")
+	}
 }
 
 // inputFiles is compose.inputSet.order (LC-332), without duplicates.
