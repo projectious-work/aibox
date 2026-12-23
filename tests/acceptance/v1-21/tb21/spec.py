@@ -28,7 +28,7 @@ def interfaces():
 
 
 def error_entry(code):
-    """(outcomes, exit) of an error code (errors.codes of environment-lifecycle@v3)."""
+    """(outcomes, exit) of an error code (errors.codes of environment-lifecycle@v4)."""
     e = interfaces()["errors"]["codes"][code]
     return e["outcomes"], e["exit"]
 

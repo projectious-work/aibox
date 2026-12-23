@@ -1,4 +1,4 @@
-"""Groups `scenarios-*`: the scenarios of environment-lifecycle@v3, calls and result goldens.
+"""Groups `scenarios-*`: the scenarios of environment-lifecycle@v4, calls and result goldens.
 
 s23 to s30 are new in V1-21; s01 to s22 are run because J-LC-03, -05, -21 and -28 changed their call lists."""
 

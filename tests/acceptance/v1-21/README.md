@@ -1,7 +1,7 @@
 # V1-21 acceptance suite: the two-actor trust boundary (`trust-boundary@v1`)
 
 Black-box tests of the `aibox` binary, written from the frozen specification only (`docs/specs/trust-boundary/v1`,
-`environment-lifecycle/v3`, `credential-transfer/v3`, `operator-interface/v6`). No test reads the implementation.
+`environment-lifecycle/v4`, `credential-transfer/v3`, `operator-interface/v6`). No test reads the implementation.
 Own fakes of the Dev Container CLI and of `docker` (`tb21/fake.py`); Python 3.11 or newer, standard library only.
 
 ## Run
@@ -19,15 +19,14 @@ binary that is not given is `skipped`, never passed. Options: `--group NAME` (re
 
 ## Groups
 
-422 cases: `attacks-*` 155 (authority 14, build 29, changed 8, compose 14, feature 5, hook 16, metadata 12, pause 21,
-protected 18, runtime 18), `scenarios-new` 8, `scenarios-prior` 22, `journeys-*` 87, `classification` 75,
-`definitions` 44, `docs` 5, `parity` 1,
-`regressions` 25.
+482 cases: `attacks-*` 214 (authority 16, build 54, changed 12, compose 22, feature 5, hook 19, metadata 25, pause 22,
+protected 18, runtime 21), `scenarios-new` 9, `scenarios-prior` 22, `journeys-*` 87, `classification` 75,
+`definitions` 44, `docs` 5, `parity` 1, `regressions` 25.
 
 | Group | Content | Journeys |
 |---|---|---|
 | `attacks-*` | every case of both `attacks.json` files, attack and twin | J-TR-02..10, 17, 18; J-LC-43..50, 54 |
-| `scenarios-new` / `-prior` | s23 to s30 / s01 to s22: call lists and result goldens | J-LC-03, 05, 21, 28, 44, 45, 47, 48 |
+| `scenarios-new` / `-prior` | s23 to s31 / s01 to s22: call lists and result goldens | J-LC-03, 05, 21, 28, 44, 45, 47, 48 |
 | `journeys-*` | what the data does not cover (terminal, modes, interrupts, output, seams, records) | J-TR-01, 03, 08, 09, 14, 15, 17; J-LC-09, 10, 23, 43, 44, 46..49, 51, 52, 54; J-OI-12, 13, 26 |
 | `classification` | classification fixtures of credential-transfer@v3, the v6 inspect schema | J-CT-06, J-OI-01 |
 | `definitions` | `definitions/expected.json`, host hook script | J-LC-04, 29 |
@@ -42,8 +41,8 @@ Host journeys J-TR-12, J-TR-16 and the engine checks of J-LC-53: `run-host.sh` (
 ## The findings of the review and their cases
 
 `environment-lifecycle@v4` holds attack cases for part of them; those run in `attacks-*`, the others in `regressions`.
-Until v4 is the specification of the suite, `AIBOX_V121_LC_DIR=<its directory>` runs the suite against it
-(`tb21/spec.py`, `LC_VERSION`, is the one place that names the version).
+`tb21/spec.py`, `LC_VERSION`, is the one place that names the version; `AIBOX_V121_LC_DIR=<directory>` runs the suite
+against another one.
 
 | Finding | `regressions` | `attacks-*` (v4) |
 |---|---|---|
@@ -64,7 +63,7 @@ Until v4 is the specification of the suite, `AIBOX_V121_LC_DIR=<its directory>` 
 `recorded/`: answers of the pinned Dev Container CLI 0.89.0 (`read-configuration` with a false docker) and of
 compose-go v2.17.0 to the inputs that a reader can take in another way than they do, each with its input and the way
 it was recorded (`recorded/record.py`). `unit/test_recorded.py` holds the fakes against them. `unit/test_cli_answers.py` holds the fake `read-configuration` against
-`fixtures/cli-answers` of the specification (from v4 on).
+`fixtures/cli-answers` of the specification.
 
 Not covered: J-LC-01 (probe of the vendored upstream CLI), J-OI-13 step "swapped container" (p09, unchanged behaviour),
 the build of the v1 site (the docs gate), evidence records of earlier phases, and the unchanged steps of J-LC-09, 10

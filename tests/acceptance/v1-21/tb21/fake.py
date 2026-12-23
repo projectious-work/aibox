@@ -1,6 +1,6 @@
 """Fake `devcontainer` and `docker` of the V1-21 suite.
 
-Written from the `fakes` section of environment-lifecycle/v3/interfaces.json,
+Written from the `fakes` section of environment-lifecycle/v4/interfaces.json,
 the fake-scenario schema and fixtures/engine-states.json. It is run by a
 launcher script per role that bakes the state directory, so the child needs no
 environment variable.

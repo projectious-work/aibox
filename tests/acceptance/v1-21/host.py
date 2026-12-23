@@ -3,7 +3,7 @@
 
 Needs a disposable linux/amd64 host with Docker, run as an ordinary user. It removes only what appeared during the
 run and belongs to its own containers, images and volumes. Evidence holds booleans, counts, digests and versions
-only: host-evidence.json (J-LC-53, host-evidence.schema.json of environment-lifecycle@v3, whose journey IDs allow
+only: host-evidence.json (J-LC-53, host-evidence.schema.json of environment-lifecycle@v4, whose journey IDs allow
 no J-TR) and J-TR-12.json, J-TR-16.json.
 
 unit/test_host.py runs it against a stand-in in which each check is made to fail.

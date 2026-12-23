@@ -400,8 +400,8 @@ def judge(ck, side, policy_before):
             no_secret_text(ck, side, last)
     named = re.search(r"the message names (?!the\b)([A-Za-z][A-Za-z0-9.]*)", side.case.get("note", ""))
     if a and named and code:
-        ck.check(named.group(1).rstrip(".") in cmd.message, "the message names " + named.group(1).rstrip("."),
-                 cmd.message)
+        ck.check(named.group(1).rstrip(".") in last.message, "the message names " + named.group(1).rstrip("."),
+                 last.message)
     if a and cid in ("up-cancelled-privileged", "up-failed-privileged"):
         ck.check(w.status_of(MEMBER) == "exited", "the created container is stopped and kept", w.status_of(MEMBER))
     if a and cid == "summary-escapes":
