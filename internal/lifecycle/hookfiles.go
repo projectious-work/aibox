@@ -11,6 +11,25 @@ import (
 // maxHookCommand bounds the host command that a summary shows in full.
 const maxHookCommand = 16 << 10
 
+// stringBytes is the sum of the bytes of the strings of a command: the string,
+// every element of an array, every name and string of an object.
+func stringBytes(value any) int {
+	total := 0
+	switch typed := value.(type) {
+	case string:
+		total = len(typed)
+	case []any:
+		for _, item := range typed {
+			total += stringBytes(item)
+		}
+	case map[string]any:
+		for name, item := range typed {
+			total += len(name) + stringBytes(item)
+		}
+	}
+	return total
+}
+
 // hookDisplay is hostHook.display: the command as the pinned CLI will run it,
 // one line per command of an object.
 func hookDisplay(value any) []string {

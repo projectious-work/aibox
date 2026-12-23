@@ -127,7 +127,7 @@ func (h host) lifecycleRequest(line commandLine, requestID, project string, conf
 		ExpectedInputDigest: l.digest, ResourceID: l.resourceID,
 		// The default is frozen (cli.flagRules.frozenLockfile).
 		FrozenLockfile: !l.noFrozen, NoCache: l.noCache, PurgeHome: l.purgeHome, HomeVolume: l.homeVolume,
-		OperationID: l.operationID, Yes: l.yes, NoInput: l.noInput, Confirm: confirm,
+		OperationID: l.operationID, Yes: l.yes, NoInput: l.noInput, Confirm: confirm, Arguments: h.args,
 	}
 }
 

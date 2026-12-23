@@ -459,3 +459,45 @@ func TestThawNoticeSaysWhatStayedPaused(t *testing.T) {
 		t.Fatal(notices)
 	}
 }
+
+// The settled v4: braces of a short volume, the basename of /, the hook length
+// for up and rebuild only, and the message of LC-383.
+func TestShortVolumeBracesAndRootBasename(t *testing.T) {
+	for value, ok := range map[string]bool{"./d${x}:/d:ro": true, "../data:/d${x}": true, "./d${x:-y}:/d": false, "./a:/b${": false} {
+		if got := composeSplitsAt(value, strings.Split(value, ":")); got != ok {
+			t.Error(value, got)
+		}
+	}
+	got := substitution{root: "/", container: "/"}.apply("a${containerWorkspaceFolderBasename}b${localWorkspaceFolderBasename}c")
+	if got != "abc" {
+		t.Error(got)
+	}
+}
+
+func TestOverlongHostCommandStopsOnlyUpAndRebuild(t *testing.T) {
+	f := newSvc(t, "minimal")
+	f.define(ConfigRelPath, `{"image":"x","initializeCommand":"`+strings.Repeat("a", 16385)+`"}`)
+	wantOutcome(t, f.run(contract.InspectEnvironment, nil), contract.Succeeded, "")
+	f.define(ConfigRelPath, `{"image":"x","initializeCommand":["`+strings.Repeat("a", 16384)+`"]}`)
+	f.approved(contract.StartEnvironment)
+	if !f.called("devcontainer up") {
+		t.Error("16384 bytes did not run")
+	}
+}
+
+func TestRefusalUnderTheLockNamesTheChangeAndTheCommand(t *testing.T) {
+	f := newSvc(t, "minimal")
+	f.define(ConfigRelPath, `{"image":"x","initializeCommand":"true"}`)
+	container := f.addContainer(cid("c1"), "running")
+	f.exitsBeforeTheLock(container)
+	res := f.run(contract.StartEnvironment, func(r *Request) {
+		r.NoInput, r.Arguments = true, []string{"up", "--project", "a b"}
+	})
+	wantOutcome(t, res, contract.Refused, CodeNotAuthorized)
+	for _, want := range []string{cid("c1"), "running before the lock", "stopped under it", "initializeCommand",
+		"Run: aibox up --project 'a b'", "--yes --expected-input-digest " + res.InputDigest} {
+		if !strings.Contains(res.Error.Message, want) {
+			t.Error("lacks", want, "in", res.Error.Message)
+		}
+	}
+}

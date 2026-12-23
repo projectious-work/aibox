@@ -43,18 +43,27 @@ func (s substitution) apply(text string) string {
 		case "localWorkspaceFolder":
 			return s.root
 		case "localWorkspaceFolderBasename":
-			return filepath.Base(s.root)
+			return baseName(s.root)
 		case "containerWorkspaceFolder":
 			if s.container != "" {
 				return s.container
 			}
 		case "containerWorkspaceFolderBasename":
 			if s.container != "" {
-				return filepath.Base(s.container)
+				return baseName(s.container)
 			}
 		}
 		return found
 	})
+}
+
+// baseName is the last segment of a folder as the pinned CLI reads it: empty
+// for the root of the file system.
+func baseName(folder string) string {
+	if base := filepath.Base(folder); base != "/" {
+		return base
+	}
+	return ""
 }
 
 // withFolder is the substitution with another container workspace folder.

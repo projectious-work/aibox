@@ -41,6 +41,58 @@ func (f *flow) bindDigest() *contract.Result {
 	return nil
 }
 
+// containerStates are the states of the containers of the environment as the
+// discovery found them.
+func (f *flow) containerStates() map[string]string {
+	out := map[string]string{}
+	if f.disc == nil {
+		return out
+	}
+	for _, list := range [][]*Container{f.disc.Candidates, f.disc.Members, f.loose} {
+		for _, c := range list {
+			out[c.ID] = c.State
+		}
+	}
+	return out
+}
+
+// changedContainers names each container that appeared, is gone or has another
+// state since the approval was decided.
+func (f *flow) changedContainers() []string {
+	now := f.containerStates()
+	var out []string
+	for _, id := range sortedKeys(f.asked) {
+		switch state, ok := now[id]; {
+		case !ok:
+			out = append(out, "container "+id+" was "+f.asked[id]+" before the lock and is gone under it")
+		case state != f.asked[id]:
+			out = append(out, "container "+id+" was "+f.asked[id]+" before the lock, "+state+" under it")
+		}
+	}
+	for _, id := range sortedKeys(now) {
+		if _, ok := f.asked[id]; !ok {
+			out = append(out, "container "+id+" appeared, "+now[id]+" under the lock")
+		}
+	}
+	return out
+}
+
+// invocation is the command line of the request again, for a message.
+func (f *flow) invocation() string {
+	words := []string{"aibox"}
+	for _, word := range f.req.Arguments {
+		word = escaped(word)
+		if word == "" || strings.ContainsAny(word, " \t'\"$;|&<>()`*?\\") {
+			word = "'" + strings.ReplaceAll(word, "'", `'\''`) + "'"
+		}
+		words = append(words, word)
+	}
+	if len(words) == 1 {
+		words = append(words, strings.TrimSuffix(string(f.op), "_environment"))
+	}
+	return strings.Join(words, " ")
+}
+
 // reauthorize decides the approval again from the discovery and the records
 // under the lock (LC-383): `up` and `build` need not find the discovery equal
 // to the one before it, and a record may have been written since. Where more
@@ -52,13 +104,20 @@ func (f *flow) reauthorize() *contract.Result {
 		return nil // the others run no build, up or hook
 	}
 	deny := func(message string) *contract.Result {
-		return f.fail(CodeNotAuthorized, contract.Refused, "The environment changed while the request waited for the lock: "+message)
+		if changes := f.changedContainers(); len(changes) > 0 {
+			message = strings.Join(changes, "; ") + ". " + message
+		}
+		message = "The environment changed while the request waited for the lock: " + message
+		if len(message) > 4096 {
+			message = message[:4093] + "..."
+		}
+		return f.fail(CodeNotAuthorized, contract.Refused, message)
 	}
 	if f.req.Initiator == InitiatorMCP {
 		if f.grantHooks || !f.grantQuery().HostHook {
 			return nil
 		}
-		return deny("this call would now run initializeCommand on this computer and the grant has no allowHostHooks. Add it to the grant, then repeat the call.")
+		return deny("This call would now run the host hook (initializeCommand) and the grant lacks allowHostHooks.")
 	}
 	idBound := f.op == contract.RebuildEnvironment
 	// a confirmation, or --yes with what it has to name, is what was given,
@@ -80,23 +139,20 @@ func (f *flow) reauthorize() *contract.Result {
 	}
 	var what []string
 	if changed {
-		what = append(what, "the declared input differs from the last run ("+strings.Join(files, ", ")+")")
+		what = append(what, "the changed files ("+strings.Join(files, ", ")+")")
 	}
 	if f.hookApprovalRequired() {
-		what = append(what, "initializeCommand would now run on this computer")
+		what = append(what, "the host hook (initializeCommand)")
 	}
 	if len(what) == 0 {
-		what = append(what, "a confirmation is now needed")
+		what = append(what, "the operation")
 	}
-	command := "aibox up"
-	if f.op == contract.BuildEnvironment {
-		command = "aibox build"
+	again := "--yes --expected-input-digest " + f.digest
+	if idBound {
+		again += " --resource-id " + f.req.ResourceID
 	}
-	message := strings.Join(what, " and ") + ". Run " + command + " again and confirm it, or add --yes --expected-input-digest " + f.digest + "."
-	if len(message) > 3900 {
-		message = message[:3900] + "..."
-	}
-	return deny(message)
+	return deny("Now " + strings.Join(what, " and ") + " need confirmation. Run: " + f.invocation() +
+		" (at a terminal it asks again; without one or with --no-input add " + again + ")")
 }
 
 func (f *flow) showSummary() {
@@ -108,6 +164,7 @@ func (f *flow) showSummary() {
 // authorize is the approval step of approval.order: the CLI invocation, the
 // CLI confirmation or the MCP grant. A refusal here leaves no record.
 func (f *flow) authorize() *contract.Result {
+	f.asked = f.containerStates()
 	if f.req.Initiator == InitiatorMCP {
 		return f.authorizeGrant()
 	}

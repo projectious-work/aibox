@@ -80,7 +80,7 @@ func TestShortVolumesThatComposeReadsOtherwiseAreRefused(t *testing.T) {
 		}, "a.yml")
 		return refused
 	}
-	for _, volume := range []string{"c:x/../../../../pol:/x", "c:/x", "data:c:ro", "é:/x", "./d:/d:ro:z", "./a::/x", ":/x", "./a:/x:", "./a:/$${X}"} {
+	for _, volume := range []string{"c:x/../../../../pol:/x", "c:/x", "data:c:ro", "é:/x", "./d:/d:ro:z", "./a::/x", ":/x", "./a:/x:"} {
 		if refused := analyze(`volumes: ["` + volume + `"]`); refused == nil || refused.code != CodeUnsupportedDefinition {
 			t.Errorf("%s: %v", volume, refused)
 		}

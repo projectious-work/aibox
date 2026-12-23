@@ -386,7 +386,22 @@ func (l *composeLoader) volumes(doc *composeDoc, service string, value *cnode) *
 // the value otherwise than as at most three fields between colons. A single
 // letter before a colon is a Windows drive for it.
 func composeSplitsAt(value string, fields []string) bool {
-	if len(fields) > 3 || strings.Contains(value, "${") {
+	if len(fields) > 3 {
+		return false
+	}
+	// Compose splits at no colon while a ${ is open
+	open := 0
+	for i := 0; i < len(value); i++ {
+		switch {
+		case strings.HasPrefix(value[i:], "${"):
+			open++
+		case value[i] == '}' && open > 0:
+			open--
+		case value[i] == ':' && open > 0:
+			return false
+		}
+	}
+	if open > 0 {
 		return false
 	}
 	for i, field := range fields {

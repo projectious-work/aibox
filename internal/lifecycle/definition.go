@@ -56,6 +56,8 @@ type Definition struct {
 	// HookLines is the host hook as the pinned CLI will run it, HookFiles
 	// the files below the root that it names.
 	HookLines []string
+	// HookBytes is the length of the host command (hostHook.commandLimitBytes).
+	HookBytes int
 	HookFiles []string
 	// composeSources are the host paths of the Compose files.
 	composeSources []hostSource
@@ -137,9 +139,7 @@ func LoadDefinitionEnv(root string, redact func(string) string, environ []string
 		d.Classification = append(d.Classification, Entry{CredentialEntry: entry})
 		if entry.Kind == "host_hook" {
 			d.HookLines = hookDisplay(d.sub.value(native["initializeCommand"]))
-			if len(strings.Join(d.HookLines, "\n")) > maxHookCommand {
-				return nil, refuse(CodeUnsupportedDefinition, "initializeCommand is longer than 16 KiB, so it cannot be shown for approval in full.")
-			}
+			d.HookBytes = stringBytes(d.sub.value(native["initializeCommand"]))
 			d.HostHooks = append(d.HostHooks, entry.Target)
 		}
 	}

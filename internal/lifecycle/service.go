@@ -146,6 +146,9 @@ type Request struct {
 
 	FrozenLockfile bool
 	NoCache        bool
+	// Arguments are the command line of the CLI, which a refusal under the
+	// lock names as the way to go on.
+	Arguments []string
 	// AcknowledgeDisruption is the MCP member that the schema requires as
 	// true for remove and rebuild.
 	AcknowledgeDisruption bool
@@ -240,6 +243,8 @@ type flow struct {
 	explicitID, explicitDigest bool
 	fingerprint                string
 	imagesBefore               []string
+	// asked are the states of the containers when the approval was decided.
+	asked map[string]string
 	// recomputed receives the definition of a recomputation, where wanted.
 	recomputed **Definition
 	// afterUp is what the check after a cancelled up saw (LC-364).
@@ -524,6 +529,9 @@ func (f *flow) prepare() *contract.Result {
 		gate, err := def.Gate(f.protected())
 		if err != nil {
 			return f.fromError(err)
+		}
+		if f.op != contract.BuildEnvironment && def.HookBytes > maxHookCommand {
+			return f.fail(CodeUnsupportedDefinition, contract.Refused, "initializeCommand is longer than 16 KiB, so it cannot be shown for approval in full.")
 		}
 		if f.op != contract.BuildEnvironment && def.Compose != nil && len(def.Compose.DeviceServices) > 0 && !def.wantsGPU() {
 			return f.fail(CodeUnsupportedDefinition, contract.Refused, "A Compose service reserves devices under deploy; the definition needs hostRequirements.gpu for that.")
