@@ -26,21 +26,21 @@ A process in a workspace that aibox built and started from a definition it accep
 This holds under these conditions:
 
 - the host is `linux/amd64` with Docker, and the engine is not reachable from the container over the network without authentication;
-- no mount or forwarding that you approved gives that authority;
+- no mount or forwarding that the operator approved gives that authority;
 - the workspace was built and started through aibox, not through a native tool.
 
 ## What aibox does not claim
 
 - control over `docker`, `devcontainer` or an editor that a human starts directly;
-- protection from a host hook that you approved, or from code that such a hook loads from files its command does not name; a shell variable or a command substitution in the hook text names no file;
-- protection from a process of your own operating system user on the host;
+- protection from a host hook that the operator approved, or from code that such a hook loads from files its command does not name; a shell variable or a command substitution in the hook text names no file;
+- protection from a process of the same operating system user on the host;
 - protection when the engine restarts or starts a container without aibox;
 - protection from a kernel or engine escape;
 - review of what a base image or Feature does beyond the checked members;
 - that the context `local` limits a process that runs on the host;
 - that two services of one Compose environment cannot affect each other while they start;
 - filtering of what a container prints to a terminal during `attach`;
-- any limit for an agent that has a shell on the host.
+- any limit for an agent that has a shell on the host: it can use the CLI with `--yes` and the digest that a refusal returns, without a grant.
 
 ## Controls
 
