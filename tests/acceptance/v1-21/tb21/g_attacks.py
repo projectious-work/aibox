@@ -11,14 +11,14 @@ TOOL = "start_environment"
 CORRECTED = {"authority-yes-without-digest": "usage_error"}     # C1: cli.flagRules.yes
 GROUPS = {"authority": ("authority", "refused", "delete", "mcp", "grant"),
           "feature": ("feature",),
-          "metadata": ("metadata", "jsonc", "configuration", "lock"),
+          "metadata": ("metadata", "jsonc", "json", "configuration", "workspace", "lock", "legacy"),
           "runtime": ("runtime", "mount", "stopped", "link", "up", "project"),
           "protected": ("protected",),
-          "build": ("build", "runargs", "variable", "runservices", "image"),
+          "build": ("build", "runargs", "variable", "runservices", "image", "written"),
           "compose": ("compose",),
           "hook": ("hook", "summary"),
           "pause": ("pause",),
-          "changed": ("changed", "gitroot", "rebuild")}
+          "changed": ("changed", "gitroot", "rebuild", "confirmed")}
 
 
 def group_of(cid):

@@ -98,8 +98,12 @@ class Fake:
                     self.st["containers"][args[-1]]["mounts"] += [dict(m, Name=m.get("Name", ""))
                                                                   for m in ch["addMounts"]]
                     continue
-                if ch.get("change") == "exit_primary":
-                    self.st["containers"]["c1" * 32]["status"] = "exited"
+                if ch.get("change") in ("exit_primary", "exit_sidecar"):
+                    member = ("c1" if ch["change"] == "exit_primary" else "c2") * 32
+                    if args[-1] != member:
+                        self.st["done"].remove(i)    # not yet inspected before the lock
+                        continue
+                    self.st["containers"][member]["status"] = "exited"
                     continue
                 if ch.get("addContainer"):
                     self.add_container(ch["addContainer"])
@@ -228,6 +232,19 @@ def docker(f, args):
         return 0, json.dumps([inspect_doc(f, c)]), ""
     if args == ["image", "ls", "--no-trunc", "--format", "{{.ID}}"]:
         return 0, "".join(i["id"] + "\n" for i in sorted(st["images"], key=lambda i: i["id"])), ""
+    if args[:1] == ["pull"] and len(args) == 2:
+        st.setdefault("pulled", []).append(args[1])
+        return 0, "", ""
+    base = f.cfg.get("baseImage")
+    if args[:2] == ["image", "inspect"] and len(args) == 3 and \
+            not any(args[2] == im["id"] or args[2] in im["names"] for im in st["images"]):
+        # the image of the primary service (LC-390): `baseImage` of the engine state; without one, an image with no
+        # user that the engine holds after a pull
+        if (base and base["present"]) or args[2] in st.get("pulled", []):
+            user, env = (base["user"], base["env"]) if base else ("", [])
+            return 0, json.dumps([{"Id": "sha256:" + "ba" * 32, "RepoTags": [args[2]], "Architecture": "amd64",
+                                   "Os": "linux", "Config": {"User": user, "Env": env}}]), ""
+        return 1, "", "Error: No such image\n"
     if args[:2] == ["image", "inspect"] and len(args) == 3:
         for im in st["images"]:
             if args[2] == im["id"] or args[2] in im["names"]:
@@ -325,8 +342,38 @@ def strip_jsonc(text):
     return "".join(out)
 
 
+def yaml_subset(text):
+    """The YAML of the cases whose Compose file is not JSON: block mappings, quoted or plain scalars, flow lists
+    of quoted strings and `|` blocks. Anything else is not read."""
+    lines = [(len(line) - len(line.lstrip(" ")), line.strip()) for line in text.split("\n") if line.strip()]
+
+    def scalar(v):
+        if v.startswith("["):
+            return [scalar(x.strip()) for x in v[1:-1].split(",") if x.strip()]
+        return v[1:-1] if v[:1] in "'\"" and v[-1:] == v[:1] else v
+
+    def mapping(i, indent):
+        out = {}
+        while i < len(lines) and lines[i][0] == indent:
+            key, _, value = lines[i][1].partition(":")
+            i, value = i + 1, value.strip()
+            deeper = i < len(lines) and lines[i][0] > indent
+            if value == "|":
+                while i < len(lines) and lines[i][0] > indent:
+                    i += 1
+            elif value:
+                out[key] = scalar(value)
+            elif deeper:
+                out[key], i = mapping(i, lines[i][0])
+            else:
+                out[key] = None
+        return out, i
+
+    return mapping(0, 0)[0]
+
+
 def load_json(path):
-    """devcontainer.json and JSON-shaped Compose files of the cases."""
+    """devcontainer.json and the Compose files of the cases."""
     try:
         with open(path, encoding="utf-8", newline="") as fh:
             text = fh.read()
@@ -335,7 +382,7 @@ def load_json(path):
     try:
         return json.loads(strip_jsonc(text))
     except ValueError:
-        return {}
+        return yaml_subset(text) if path.endswith((".yml", ".yaml")) else {}
 
 
 def volume_fields(spec):
@@ -439,6 +486,22 @@ def git_worktree(root):
     except OSError:
         return None
     return os.path.normpath(os.path.join(root, ".git", m.group(1).strip())) if m else None
+
+
+def convert_old_members(conf):
+    """metadata.configurationComparison.convertOldMembers, as the CLI did (fixtures/cli-answers/legacy-members)."""
+    used = [k for k in ("extensions", "settings") if conf.get(k) not in (None, False, 0, "")]
+    if not used and "devPort" not in conf:
+        return conf
+    conf = json.loads(json.dumps(conf))
+    vscode = conf.setdefault("customizations", {}).setdefault("vscode", {})
+    if "extensions" in used:
+        vscode["extensions"] = vscode.get("extensions", []) + conf.pop("extensions")
+    if "settings" in used:
+        vscode["settings"] = dict(conf.pop("settings"), **vscode.get("settings", {}))
+    if "devPort" in conf and "devPort" not in vscode:
+        vscode["devPort"] = conf.pop("devPort")
+    return conf
 
 
 def workspace_of(f, opts, conf):
@@ -567,6 +630,9 @@ def read_configuration(f, args, entry):
         f.log("override.log", info)
     rc = f.cfg.get("readConfiguration") or {}
     conf = load_json(override or opts.get("--config", f.cfg["config"]))
+    # the CLI reads members through a `__proto__` object and does not show it (fixtures/cli-answers/proto-key)
+    inherited = conf.pop("__proto__", None)
+    shown, conf = conf, dict(inherited or {}, **conf)
     mounted, wsf = workspace_of(f, opts, conf)
     if "stdout" in rc:
         return rc.get("exit", 0), rc["stdout"], ""
@@ -579,12 +645,16 @@ def read_configuration(f, args, entry):
     compose = "dockerComposeFile" in conf
     if compose and not conf.get("workspaceFolder"):
         wsf = "/"
-    configuration = dict(rc.get("configuration", subst(conf, mounted, wsf)),
+    configuration = dict(rc.get("configuration", convert_old_members(subst(shown, mounted, wsf))),
                          configFilePath={"$mid": 1, "fsPath": path, "path": path, "scheme": "file"})
     workspace = {"workspaceFolder": wsf}
-    if not compose:
-        workspace["workspaceMount"] = subst(conf.get("workspaceMount"), mounted, wsf) or \
-            "type=bind,source=%s,target=%s" % (mounted, wsf)
+    if "workspaceMount" in conf:
+        workspace["workspaceMount"] = subst(conf["workspaceMount"], mounted, wsf)
+    elif not compose:
+        # quoted where the path holds a comma; no `consistency` on Linux
+        fields = ["type=bind", "source=" + mounted, "target=/workspaces/" + os.path.basename(mounted)]
+        workspace["workspaceMount"] = ",".join('"%s"' % x if "," in x else x for x in fields)
+    workspace = rc.get("workspace", workspace)
     if "--include-merged-configuration" not in args:
         out = {"configuration": configuration, "workspace": workspace}
     else:
@@ -644,7 +714,8 @@ def run_child(sdir, args, sub):
             with f:
                 code, out, err = read_configuration(f, args, None)
         rc = f.cfg.get("readConfiguration") or {}
-        if rc.get("hang"):
+        # hang and delay concern the vector readConfiguration only (fakes.devcontainer.readConfiguration)
+        if rc.get("hang") and "--include-merged-configuration" in args:
             hang(f)
         with f:
             f.after_call(sub, args)

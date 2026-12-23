@@ -1,6 +1,7 @@
 """What each side of an attack case has to show: result, calls, effects, records and texts."""
 
 import json
+import re
 
 from . import spec as S
 from .cases import MEMBER, OTHER, SIDECAR, FILE_REFUSALS, Side
@@ -75,7 +76,7 @@ def attack_effects(ck, side, cmd, code):
     ck.check(not cmd.effects(allow_pause=pausing), "no delegated or destructive call", cmd.sequence())
     files_only = (code in FILE_REFUSALS and not side.steps and not side.engine
                   and not any(k in side.data for k in ("mergedConfiguration", "featureSets", "containerInspect",
-                                                       "readConfigurationOutput")))
+                                                       "readConfigurationOutput", "configuration", "workspace")))
     if files_only and side.case["id"] in SOCKET_CASES:
         extra_calls = beyond_probe(cmd.calls)
         ck.check(not extra_calls, "no child beyond the read-only probe that names the engine socket",
@@ -85,7 +86,10 @@ def attack_effects(ck, side, cmd, code):
                  [c["argv"][:3] for c in cmd.calls])
     rid = (cmd.env or {}).get("requestId") or (cmd.argv[-1] if cmd.argv else "")
     rec = w.records().get(rid)
-    if files_only or code == "not_authorized" or code == "approval_expired":
+    if side.case.get("requirement") == "LC-383":
+        ck.check(rec is not None and rec.get("state") == "refused", "record state refused (refused under the lock)",
+                 rec and rec.get("state"))
+    elif files_only or code == "not_authorized" or code == "approval_expired":
         ck.check(rec is None, "no operation record for a refusal before the lock", rec and rec.get("state"))
     elif rec is not None and code in RECORD_STATE:
         ck.check(rec.get("state") == RECORD_STATE[code], "record state " + RECORD_STATE[code], rec.get("state"))
@@ -394,6 +398,10 @@ def judge(ck, side, policy_before):
             twin_effect(ck, side, last)
         if cid not in ("hook-flag",):
             no_secret_text(ck, side, last)
+    named = re.search(r"the message names (?!the\b)([A-Za-z][A-Za-z0-9.]*)", side.case.get("note", ""))
+    if a and named and code:
+        ck.check(named.group(1).rstrip(".") in cmd.message, "the message names " + named.group(1).rstrip("."),
+                 cmd.message)
     if a and cid in ("up-cancelled-privileged", "up-failed-privileged"):
         ck.check(w.status_of(MEMBER) == "exited", "the created container is stopped and kept", w.status_of(MEMBER))
     if a and cid == "summary-escapes":

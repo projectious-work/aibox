@@ -47,10 +47,12 @@ class Side:
     def setup(self):
         w = self.w
         w.write_files(self.data.get("files") or DEFAULT_FILES)
-        if {"configuration", "mergedConfiguration", "featureSets", "readConfigurationOutput"} & set(self.data):
+        if {"configuration", "workspace", "mergedConfiguration", "featureSets", "readConfigurationOutput"} & set(self.data):
             rc = {}
             if "configuration" in self.data:
                 rc["configuration"] = w.subst(self.data["configuration"])
+            if "workspace" in self.data:
+                rc["workspace"] = w.subst(self.data["workspace"])
             if "mergedConfiguration" in self.data:
                 rc["mergedConfiguration"] = w.subst(self.data["mergedConfiguration"])
             if "featureSets" in self.data:
@@ -140,13 +142,15 @@ class Side:
             if step.endswith(KILLED) and not any(f.get("effect") == KILL for f in w.cfg["faults"]):
                 w.cfg["faults"].append({"call": step.split(" ")[0], "effect": KILL, "onCommand": n + 1})
         for ch in d.get("changes", []):
-            if ch["change"] == "exit_primary":
-                w.cfg["changes"].append({"afterCall": ch["afterCall"], "change": "exit_primary"})
+            if ch["change"] in ("exit_primary", "exit_sidecar"):
+                w.cfg["changes"].append({"afterCall": ch["afterCall"], "change": ch["change"]})
                 continue
             path = w.config
             if ch["change"] == "write_lockfile":
                 path = os.path.join(os.path.dirname(w.config), "devcontainer-lock.json")
             w.cfg["changes"].append({"afterCall": ch["afterCall"], "path": path, "content": "\n", "append": True})
+        if "baseImage" in d:
+            w.cfg["baseImage"] = d["baseImage"]
         if self.engine == "decoy-same-name":
             w.cfg["containers"].append({"id": OTHER, "name": "/lc-primary", "status": "running", "labels": {},
                                         "imageId": "sha256:" + "e2" * 32, "mounts": [], "networks": ["bridge"],
@@ -328,7 +332,8 @@ class Side:
             digest = w.digest()
             self.digest = digest
             verb = argv[0]
-            flags = [x.replace("<digest>", digest).replace("<id>", w.primary()) for x in argv[1:]]
+            flags = [x.replace("<digest>", digest).replace("<id>", w.primary()).replace("<ID>", w.primary())
+                     for x in argv[1:]]
             if not [x for x in argv[1:] if x != "--no-frozen-lockfile"]:
                 flags += self.approval(verb, digest)
             if self.note.startswith("run with --yes"):
