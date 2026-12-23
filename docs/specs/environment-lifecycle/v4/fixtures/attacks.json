@@ -8410,6 +8410,323 @@
         ]
       },
       "note": "the pinned CLI reads a USER line that Docker does not"
+    },
+    {
+      "id": "base-label-next-line-character",
+      "journey": "J-LC-50",
+      "requirement": "LC-389",
+      "attack": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "dockerComposeFile": "compose.yaml",
+            "service": "app",
+            "workspaceFolder": "/w"
+          },
+          ".devcontainer/compose.yaml": {
+            "services": {
+              "app": {
+                "build": {
+                  "context": "..",
+                  "dockerfile": ".devcontainer/Dockerfile"
+                },
+                "volumes": [
+                  "..:/w:ro"
+                ]
+              }
+            }
+          },
+          ".devcontainer/Dockerfile": "FROM registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000 AS appx\nUSER node\n"
+        }
+      },
+      "code": "unsupported_definition",
+      "twin": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "dockerComposeFile": "compose.yaml",
+            "service": "app",
+            "workspaceFolder": "/w"
+          },
+          ".devcontainer/compose.yaml": {
+            "services": {
+              "app": {
+                "build": {
+                  "context": "..",
+                  "dockerfile": ".devcontainer/Dockerfile"
+                },
+                "volumes": [
+                  "..:/w:ro"
+                ]
+              }
+            }
+          },
+          ".devcontainer/Dockerfile": "FROM registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000 AS app\nUSER node\n"
+        }
+      },
+      "note": "U+0085 in the label ends a line for compose-go"
+    },
+    {
+      "id": "base-label-form",
+      "journey": "J-LC-50",
+      "requirement": "LC-389",
+      "attack": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "dockerComposeFile": "compose.yaml",
+            "service": "app",
+            "workspaceFolder": "/w"
+          },
+          ".devcontainer/compose.yaml": {
+            "services": {
+              "app": {
+                "build": {
+                  "context": "..",
+                  "dockerfile": ".devcontainer/Dockerfile"
+                },
+                "volumes": [
+                  "..:/w:ro"
+                ]
+              }
+            }
+          },
+          ".devcontainer/Dockerfile": "FROM registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000 AS a:{b\nUSER node\n"
+        }
+      },
+      "code": "unsupported_definition",
+      "twin": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "dockerComposeFile": "compose.yaml",
+            "service": "app",
+            "workspaceFolder": "/w"
+          },
+          ".devcontainer/compose.yaml": {
+            "services": {
+              "app": {
+                "build": {
+                  "context": "..",
+                  "dockerfile": ".devcontainer/Dockerfile"
+                },
+                "volumes": [
+                  "..:/w:ro"
+                ]
+              }
+            }
+          },
+          ".devcontainer/Dockerfile": "FROM registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000 AS app\nUSER node\n"
+        }
+      },
+      "note": "the label is written unquoted"
+    },
+    {
+      "id": "base-label-from-heredoc",
+      "journey": "J-LC-50",
+      "requirement": "LC-389",
+      "attack": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "dockerComposeFile": "compose.yaml",
+            "service": "app",
+            "workspaceFolder": "/w"
+          },
+          ".devcontainer/compose.yaml": {
+            "services": {
+              "app": {
+                "build": {
+                  "context": "..",
+                  "dockerfile": ".devcontainer/Dockerfile"
+                },
+                "volumes": [
+                  "..:/w:ro"
+                ]
+              }
+            }
+          },
+          ".devcontainer/Dockerfile": "FROM registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000 AS app\nUSER node\nRUN cat <<EOF\nFROM registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000 AS ghost\nEOF\n"
+        }
+      },
+      "code": "unsupported_definition",
+      "twin": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "dockerComposeFile": "compose.yaml",
+            "service": "app",
+            "workspaceFolder": "/w"
+          },
+          ".devcontainer/compose.yaml": {
+            "services": {
+              "app": {
+                "build": {
+                  "context": "..",
+                  "dockerfile": ".devcontainer/Dockerfile"
+                },
+                "volumes": [
+                  "..:/w:ro"
+                ]
+              }
+            }
+          },
+          ".devcontainer/Dockerfile": "FROM registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000 AS app\nUSER node\nRUN cat <<EOF\nhello\nEOF\n"
+        }
+      },
+      "note": "the CLI takes the label of a line that Docker does not read as FROM"
+    },
+    {
+      "id": "written-version-comment-next-line",
+      "journey": "J-LC-50",
+      "requirement": "LC-389",
+      "attack": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "dockerComposeFile": "compose.yaml",
+            "service": "app",
+            "workspaceFolder": "/w"
+          },
+          ".devcontainer/compose.yaml": "x-note: |\n  text\nversion: '3' # ab\nservices:\n  app:\n    image: registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000\n    volumes: ['..:/w:ro']\n"
+        }
+      },
+      "code": "unsupported_definition",
+      "twin": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "dockerComposeFile": "compose.yaml",
+            "service": "app",
+            "workspaceFolder": "/w"
+          },
+          ".devcontainer/compose.yaml": "x-note: |\n  text\nversion: '3' # für 日本\nservices:\n  app:\n    image: registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000\n    volumes: ['..:/w:ro']\n"
+        }
+      },
+      "note": "the comment of the copied line holds a line end of compose-go"
+    },
+    {
+      "id": "written-version-behind-space",
+      "journey": "J-LC-50",
+      "requirement": "LC-389",
+      "attack": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "dockerComposeFile": "compose.yaml",
+            "service": "app",
+            "workspaceFolder": "/w"
+          },
+          ".devcontainer/compose.yaml": "x-note: |\n   version: ab\nversion: '3'\nservices:\n  app:\n    image: registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000\n    volumes: ['..:/w:ro']\n"
+        }
+      },
+      "code": "unsupported_definition",
+      "twin": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "dockerComposeFile": "compose.yaml",
+            "service": "app",
+            "workspaceFolder": "/w"
+          },
+          ".devcontainer/compose.yaml": "x-note: |\n  text\nversion: '3'\nservices:\n  app:\n    image: registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000\n    volumes: ['..:/w:ro']\n"
+        }
+      },
+      "note": "the pinned CLI counts a no-break space as white space"
+    },
+    {
+      "id": "written-primary-image",
+      "journey": "J-LC-50",
+      "requirement": "LC-389",
+      "attack": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "dockerComposeFile": "compose.yaml",
+            "service": "app",
+            "workspaceFolder": "/w"
+          },
+          ".devcontainer/compose.yaml": {
+            "services": {
+              "app": {
+                "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000x",
+                "volumes": [
+                  "..:/w:ro"
+                ]
+              }
+            }
+          }
+        }
+      },
+      "code": "unsupported_definition",
+      "twin": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "dockerComposeFile": "compose.yaml",
+            "service": "app",
+            "workspaceFolder": "/w"
+          },
+          ".devcontainer/compose.yaml": {
+            "services": {
+              "app": {
+                "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+                "volumes": [
+                  "..:/w:ro"
+                ]
+              }
+            }
+          }
+        }
+      },
+      "note": "the CLI writes the image of the primary service into the file of up"
+    },
+    {
+      "id": "written-compose-mount-characters",
+      "journey": "J-LC-50",
+      "requirement": "LC-389",
+      "attack": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "dockerComposeFile": "compose.yaml",
+            "service": "app",
+            "workspaceFolder": "/w",
+            "mounts": [
+              {
+                "type": "volume",
+                "source": "cache",
+                "target": "/srv/a|b"
+              }
+            ]
+          },
+          ".devcontainer/compose.yaml": {
+            "services": {
+              "app": {
+                "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+                "volumes": [
+                  "..:/w:ro"
+                ]
+              }
+            }
+          }
+        }
+      },
+      "code": "unsupported_definition",
+      "twin": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "dockerComposeFile": "compose.yaml",
+            "service": "app",
+            "workspaceFolder": "/w",
+            "mounts": [
+              {
+                "type": "volume",
+                "source": "cache",
+                "target": "/srv/Uwe’s – Müller"
+              }
+            ]
+          },
+          ".devcontainer/compose.yaml": {
+            "services": {
+              "app": {
+                "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+                "volumes": [
+                  "..:/w:ro"
+                ]
+              }
+            }
+          }
+        }
+      },
+      "note": "a character outside the permitted ones"
     }
   ]
 }

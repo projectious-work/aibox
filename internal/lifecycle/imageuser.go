@@ -272,6 +272,21 @@ func (v composeValues) evaluate(text string) (expanded, why string) {
 	})
 }
 
+// written is evaluate as LC-389 reads a value that the CLI writes on: an
+// absent variable is empty, or its default.
+func (v composeValues) written(text string) (expanded, why string) {
+	return expand(text, true, []string{":-", "-"}, func(name, operator, word string) (string, string) {
+		value, known, why := v.lookup(name)
+		switch {
+		case why != "":
+			return "", why
+		case operator == ":-" && value == "", operator == "-" && !known:
+			return word, ""
+		}
+		return value, ""
+	})
+}
+
 // instruction is one instruction of a Dockerfile.
 type instruction struct {
 	word, rest string
@@ -693,10 +708,8 @@ func (p *primaryService) asTheCLIReads(values composeValues, stages []stage, bas
 		return value, true, why
 	}
 	if target == "" {
-		last := stages[len(stages)-1]
-		from, label, line, ok := lastFrom(p.file)
-		if !ok || from != unquoted(last.from.rest) || strings.ToLower(label) != last.label {
-			return "", undetermined(atLine(whyDiffers, line))
+		if _, _, why := sameLastFrom(p.file, stages); why != "" {
+			return "", undetermined(why)
 		}
 	}
 	// only the image of the other reading is ever inspected or pulled
@@ -723,6 +736,44 @@ func (p *primaryService) asTheCLIReads(values composeValues, stages []stage, bas
 		return "", undetermined(atLine(whyDiffers, reading.userLine))
 	}
 	return user, nil
+}
+
+// sameLastFrom compares the last FROM that the CLI takes with that of the
+// stages; label is the stage name that the CLI takes, "" for none.
+func sameLastFrom(data []byte, stages []stage) (label string, line int, why string) {
+	last := stages[len(stages)-1]
+	from, label, line, ok := lastFrom(data)
+	if !ok || from != unquoted(last.from.rest) || strings.ToLower(label) != last.label {
+		return "", line, atLine(whyDiffers, line)
+	}
+	return label, line, ""
+}
+
+// baseStage is why the stage that the CLI builds the Features or its own
+// labels on cannot be accepted, or "": the character rule, the same last FROM
+// and the form of a build target for its name, with and without Features.
+func (p *primaryService) baseStage(values composeValues, data []byte) string {
+	if why := unreadable(data); why != "" {
+		return why
+	}
+	if p.target != nil {
+		// the CLI then writes the target, whose form is checked
+		if target, why := values.evaluate(*p.target); why != "" || target != "" {
+			return ""
+		}
+	}
+	_, stages, why := parseDockerfile(data)
+	if why != "" {
+		return why
+	}
+	label, line, why := sameLastFrom(data, stages)
+	switch {
+	case why != "":
+		return why
+	case label != "" && !formTarget.MatchString(label):
+		return atLine("the stage name of the last FROM has not the form of a build target", line)
+	}
+	return ""
 }
 
 // checkImageUser is LC-390, before every delegated build and up.
