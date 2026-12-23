@@ -4,8 +4,9 @@
     python3 -I record.py <repository root>
 
 It unpacks tools/vendor/devcontainer-cli-0.89.0.tgz, runs `devcontainer build`
-for a Compose definition with a local Feature once per case against a fake
-docker, and writes answers.json from the override file that the CLI generates.
+for a Compose definition once per case against a fake docker, with a local
+Feature and, for the cases of NO_FEATURES, also without one, and writes
+answers.json from the override file that the CLI generates.
 It needs node; it needs no engine and no network.
 """
 import json, os, re, shutil, subprocess, sys, tarfile, tempfile
@@ -97,7 +98,15 @@ CASES = [
     ("hidden-by-continuation", "FROM base\nARG U\nUSER app\nRUN true \\\nUSER $U\n", {"U": INJECT}),
     ("hidden-by-heredoc", "FROM base\nARG U\nUSER app\nRUN <<EOF\nUSER $U\nEOF\n", {"U": INJECT}),
     ("hidden-image-env", "FROM evil\nUSER app\nRUN <<EOF\nUSER $X\nEOF\n", {}, None, {"evil": {"env": ["X=" + INJECT]}}),
+    # the name of the base stage, unquoted in the generated file
+    ("stage-name", "FROM base AS dev\nUSER app\n"),
+    ("stage-name-next-line", "FROM base AS dev\u0085privileged:true\nUSER app\n"),
+    ("stage-name-brace", "FROM base AS dev{x}\nUSER app\n"),
+    ("stage-name-not-ascii", "FROM base AS d\u00e9v\nUSER app\n"),
+    ("stage-name-in-heredoc", H + "RUN <<EOF\nFROM other AS dev\u0085x:y\nEOF\n"),
 ]
+NO_FEATURES = ["plain", "heredoc-from", "heredoc-from-labelled", "stage-name", "stage-name-next-line",
+               "stage-name-brace", "stage-name-not-ascii", "stage-name-in-heredoc"]
 
 
 def main(root):
@@ -109,8 +118,11 @@ def main(root):
         f.write(FAKE)
     os.chmod(fake, 0o755)
     answers = []
-    for case in CASES:
+    runs = [(c, True) for c in CASES] + [(c, False) for c in CASES if c[0] in NO_FEATURES]
+    for case, features in runs:
         name, dockerfile, args, target, images = list(case) + [{}, None, {}][len(case) - 2:]
+        if not features:
+            name += "-without-features"
         top = tempfile.mkdtemp(prefix=name, dir=work)
         d, log = top + "/proj/.devcontainer", top + "/log"
         os.makedirs(d + "/feat"), os.makedirs(log)
@@ -124,7 +136,8 @@ def main(root):
         if target is not None:
             build["target"] = target
         write(d + "/compose.yml", json.dumps({"services": {"app": {"build": build}}}))
-        write(d + "/devcontainer.json", json.dumps({"dockerComposeFile": "compose.yml", "service": "app", "features": {"./feat": {}}}))
+        write(d + "/devcontainer.json", json.dumps({"dockerComposeFile": "compose.yml", "service": "app",
+                                                      **({"features": {"./feat": {}}} if features else {})}))
         write(d + "/feat/devcontainer-feature.json", json.dumps({"id": "feat", "version": "1.0.0", "name": "feat"}))
         write(d + "/feat/install.sh", "#!/bin/sh\n")
         run = subprocess.run(["node", work + "/cli/package/devcontainer.js", "build", "--workspace-folder", top + "/proj",
@@ -138,6 +151,8 @@ def main(root):
             m = re.search(r"- _DEV_CONTAINERS_BASE_IMAGE=(.*)", text)
             base = m.group(1) if m else None
         answer = {"name": name, "dockerfile": dockerfile, "images": images, "exit": run.returncode, "user": user, "base": base}
+        if not features:
+            answer["features"] = False
         if args:
             answer["args"] = args
         if target is not None:

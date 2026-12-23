@@ -66,3 +66,31 @@ Go tests of earlier phases that were changed because the contract changed the be
 - `mcpserver`, `schematest`: the result schemas of `inspect_workspace` and of the lifecycle tools are those of `operator-interface@v6` and `environment-lifecycle@v3`.
 - `scripts/spec/check-lifecycle-docs.mjs` (run by the V1-08 and V1-09 gates) reads `environment-lifecycle@v3`; the statement that host hooks are refused with the follow-up V1-09 became the statement that the command runs on this computer.
 - `harnessmerge`: a directory behind a link that leaves the project is no longer created.
+
+## 2026-12-23 Values that CLI 0.89.0 writes into generated files
+
+Read from the source of the vendored CLI. "up file" and "build file" are the two
+Compose files that it generates for a Compose definition; YAML ends a line at
+LF, CR, U+0085 (YAML 1.1 and compose-go), U+2028 and U+2029. Every unquoted
+value that a project can influence has an allow-list (LC-389).
+
+| Value and file | From | Quoting | Bounded by |
+| --- | --- | --- | --- |
+| version line, both files | first `^\s*(version:.*)$` of the first Compose file | none | version form; the comment names its characters |
+| service name, both | `devcontainer.json` | none in the build file, `'` in the up file | service form |
+| `_DEV_CONTAINERS_BASE_IMAGE`, build | `build.target`, else label of the last `^\s*FROM.*` | none | target form, also for the label; same last FROM as Docker; `dockerfile_inline` refused |
+| `_DEV_CONTAINERS_IMAGE_USER`, build | `USER` (Features only) | none | LC-390, user form |
+| `user:`, `cap_add`, `security_opt`, up | configuration, Features, image metadata | none | user, capability, security option forms |
+| volume `source:target`, volume keys, up | mounts of the same origins | none | Compose path form, volume form |
+| `image:`, up | name of the CLI, or primary `image` with `-uid` | none | image form |
+| `environment`, up | `containerEnv` | `'`, escaped | name form, value form |
+| `labels`, up | CLI and `--id-label` | `'`, escaped | own values |
+| `entrypoint` lines, up | Features, image metadata | inside `"`, not escaped | entrypoint form (no `"`, `\`, `$`, control) |
+| image entrypoint and command, up | image, configuration | JSON | JSON escaping |
+| `dockerfile`, `context`, `additional_contexts`, build | cache folders of the CLI | none | not of the project |
+| `BUILDKIT_INLINE_CACHE`, `init`, `privileged`, gpu block | constants | none | |
+
+The generated Dockerfiles (FROM, `# syntax`, ENV, LABEL, Feature option files)
+run in the build only; `updateUID` and builds without Compose take argument
+vectors. `testdata/cli-image-user/record.py` records the base image value with
+and without a Feature.

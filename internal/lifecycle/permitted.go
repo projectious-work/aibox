@@ -13,6 +13,11 @@ const (
 	controls = `\x00-\x1f\x7f-\x{9f}\x{2028}\x{2029}`
 	// spaces are what ECMAScript calls white space beside the controls
 	spaces = `\s\p{Z}\x{feff}`
+	// ecmaSpaces is what \s matches in the patterns of the CLI
+	ecmaSpaces = `\t\n\v\f\r \x{a0}\x{1680}\x{2000}-\x{200a}\x{2028}\x{2029}\x{202f}\x{205f}\x{3000}\x{feff}`
+	// pathCharacters are what a path of a mount may hold that the CLI writes
+	// unquoted into a Compose file; a space only where it is not the last one
+	pathCharacters = `\p{L}\p{M}\p{N}\p{So}\p{Pd}\p{Pi}\p{Pf}._/+@%~()\[\]{}!&'`
 )
 
 var (
@@ -27,12 +32,17 @@ var (
 	formService     = regexp.MustCompile(`^[A-Za-z0-9._-]+$`)
 	formImage       = regexp.MustCompile(`^[A-Za-z0-9][A-Za-z0-9._/:@-]*$`)
 	// a tab and a line feed are allowed in a value of containerEnv
-	formEnvValue    = regexp.MustCompile(`^[^\x00-\x08\x0b-\x1f\x7f-\x{9f}\x{2028}\x{2029}]*$`)
-	formTarget      = regexp.MustCompile(`^[A-Za-z0-9_.-]+$`)
-	formVersionLine = regexp.MustCompile(`^\s*version:[ \t]*("[A-Za-z0-9._-]*"|'[A-Za-z0-9._-]*'|[A-Za-z0-9._-]*)[ \t]*(#.*)?$`)
-	versionLine     = regexp.MustCompile(`^\s*version:`)
+	formEnvValue = regexp.MustCompile(`^[^\x00-\x08\x0b-\x1f\x7f-\x{9f}\x{2028}\x{2029}]*$`)
+	formTarget   = regexp.MustCompile(`^[A-Za-z0-9_.-]+$`)
+	// The CLI copies the whole line that its pattern finds, so the comment too
+	// has a closed set of characters: U+0085, which is none of the line ends
+	// of the CLI, ends a line for Compose.
+	formVersionLine = regexp.MustCompile(`^version:[ \t]*("[A-Za-z0-9._-]*"|'[A-Za-z0-9._-]*'|[A-Za-z0-9._-]*)[ \t]*` +
+		`(#[\t\x20-\x7e\x{a0}-\x{2027}\x{202a}-\x{10ffff}]*)?$`)
+	versionLine     = regexp.MustCompile(`^[` + ecmaSpaces + `]*version:`)
 	formVolume      = regexp.MustCompile(`^[A-Za-z0-9][A-Za-z0-9_.-]+$`)
 	formPath        = regexp.MustCompile(`^/([^:$#,="\\` + controls + `]*[^:$#,="\\` + spaces + controls + `])?$`)
+	formComposePath = regexp.MustCompile(`^/([` + pathCharacters + ` ]*[` + pathCharacters + `])?$`)
 )
 
 // mountKeys are writtenValues.mount.keys, each with the field that it sets.
@@ -185,12 +195,16 @@ func permittedMount(element any, compose bool) bool {
 		kind = "volume"
 	}
 	source, sourced := fields["source"]
-	if !formPath.MatchString(fields["target"]) {
+	path := formPath
+	if compose {
+		path = formComposePath // unquoted in the file of `up`
+	}
+	if !path.MatchString(fields["target"]) {
 		return false
 	}
 	switch kind {
 	case "bind":
-		return sourced && formPath.MatchString(source)
+		return sourced && path.MatchString(source)
 	case "volume":
 		return !sourced || formVolume.MatchString(source)
 	case "tmpfs":

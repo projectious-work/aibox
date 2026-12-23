@@ -17,8 +17,10 @@ type recordedAnswer struct {
 		User string   `json:"user"`
 		Env  []string `json:"env"`
 	} `json:"images"`
-	Exit int     `json:"exit"`
-	User *string `json:"user"`
+	Exit     int     `json:"exit"`
+	User     *string `json:"user"`
+	Base     *string `json:"base"`
+	Features *bool   `json:"features"` // absent for a case with a Feature
 }
 
 // recorded are the answers of the pinned CLI that testdata/cli-image-user/record.py wrote.
@@ -59,7 +61,8 @@ func (c recordedAnswer) service() (*primaryService, func(string) (imageConfig, e
 // answered and the port does not say that it cannot tell.
 func TestImageUserReadingOfTheCLI(t *testing.T) {
 	for _, c := range recorded(t) {
-		if c.Exit != 0 || unreadable([]byte(c.Dockerfile)) != "" {
+		// without a Feature the CLI writes no image user
+		if c.Exit != 0 || c.Features != nil || unreadable([]byte(c.Dockerfile)) != "" {
 			continue
 		}
 		p, inspect := c.service()
@@ -102,6 +105,9 @@ func TestImageUserIsTheOneThatTheCLIWrites(t *testing.T) {
 		ordinary[name] = true
 	}
 	for _, c := range recorded(t) {
+		if c.Features != nil {
+			continue // the CLI writes no image user
+		}
 		p, inspect := c.service()
 		user, err := p.imageUser(composeValues{}, inspect)
 		taken := err == nil && formUser.MatchString(user)
@@ -188,6 +194,29 @@ func TestImageUserRefusalNamesTheLine(t *testing.T) {
 		p := &primaryService{build: true, file: []byte(file)}
 		if _, err := p.imageUser(composeValues{}, config); err == nil || !strings.Contains(err.Error(), line) {
 			t.Errorf("%q: %v, want %s", file, err, line)
+		}
+	}
+}
+
+// LC-389: where aibox accepts the stage of a recorded case, what the CLI wrote
+// for it has the permitted form; every case here has its twin without Features.
+func TestImageUserStageNameOfTheCLI(t *testing.T) {
+	refused := map[string]bool{}
+	for _, c := range recorded(t) {
+		p, _ := c.service()
+		why := p.baseStage(composeValues{}, p.file)
+		refused[c.Name] = why != ""
+		if why == "" && c.Base != nil && !formTarget.MatchString(*c.Base) {
+			t.Errorf("%s: accepted, the CLI writes %q", c.Name, *c.Base)
+		}
+	}
+	for name, want := range map[string]bool{"plain": false, "stage-name": false, "stage-name-next-line": true,
+		"stage-name-brace": true, "stage-name-not-ascii": true, "stage-name-in-heredoc": true,
+		"heredoc-from": true, "heredoc-from-labelled": true} {
+		for _, name := range []string{name, name + "-without-features"} {
+			if got, ok := refused[name]; !ok || got != want {
+				t.Errorf("%s: recorded %v, refused %v, want %v", name, ok, got, want)
+			}
 		}
 	}
 }
