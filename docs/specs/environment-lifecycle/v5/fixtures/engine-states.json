@@ -1,0 +1,638 @@
+{
+  "note": "Applied on top of the scenario of a case. A member carries the labels of the environment and, unless extraMounts adds one, the mounts of the definition with a writable bind of the root. `others` are running containers that are not members. `onCommand` limits a fault to that command of the case (counted from 1); without it the fault holds for every command. <parentOfRoot> and <hostDir> are replaced by the harness. rootBind false: the member has no writable bind of the root; volumes are what volume inspect reports for it. composeProject: an other container that carries the Compose project label of this environment and is not proven to belong to it. exit_primary: the primary becomes exited after the first inspect of it. exit_sidecar: the sidecar becomes exited after the first inspect of it. baseImage is the image of the primary service; without it the engine holds the image and it has no user and no variable. write_lockfile: the build call appends a line feed to the lockfile. cancel_up_after_create and fail_up_after_create: up creates the container and then hangs until the harness cancels, or exits 1. recorded true: before the command the state directory holds a record of this environment as an older aibox wrote it, a succeeded start_environment with none of record.newMembers (no delegatedCall, LC-378), whose resources list this member with its full ID and role and a primary container that no longer exists; it proves the member for LC-350.",
+  "states": {
+    "build-cancelled": {
+      "description": "member running; build cancelled",
+      "members": [
+        {
+          "role": "primary",
+          "status": "running"
+        }
+      ],
+      "faults": [
+        {
+          "call": "build",
+          "effect": "cancel_build"
+        }
+      ]
+    },
+    "build-fails": {
+      "description": "member running; build fails",
+      "members": [
+        {
+          "role": "primary",
+          "status": "running"
+        }
+      ],
+      "faults": [
+        {
+          "call": "build",
+          "exit": 1
+        }
+      ]
+    },
+    "build-past-time-limit": {
+      "description": "member running; build runs past the time limit",
+      "members": [
+        {
+          "role": "primary",
+          "status": "running"
+        }
+      ],
+      "faults": [
+        {
+          "call": "build",
+          "effect": "build_past_time_limit"
+        }
+      ]
+    },
+    "decoy-same-name": {
+      "description": "a second container has the same name as the member"
+    },
+    "edit-at-pause": {
+      "description": "member running; a definition file changes when pause is called",
+      "members": [
+        {
+          "role": "primary",
+          "status": "running"
+        }
+      ],
+      "changes": [
+        {
+          "afterCall": "pause",
+          "change": "edit_definition"
+        }
+      ]
+    },
+    "edit-at-pause-unpause-fails": {
+      "description": "member running; a definition file changes when pause is called, and unpause fails",
+      "members": [
+        {
+          "role": "primary",
+          "status": "running"
+        }
+      ],
+      "faults": [
+        {
+          "call": "unpause",
+          "exit": 1
+        }
+      ],
+      "changes": [
+        {
+          "afterCall": "pause",
+          "change": "edit_definition"
+        }
+      ]
+    },
+    "edit-at-stop": {
+      "description": "member running; a definition file changes when stop is called",
+      "members": [
+        {
+          "role": "primary",
+          "status": "running"
+        }
+      ],
+      "changes": [
+        {
+          "afterCall": "stop",
+          "change": "edit_definition"
+        }
+      ]
+    },
+    "foreign-plain-volume": {
+      "description": "other running container, volume without driver options",
+      "others": [
+        {
+          "name": "other",
+          "status": "running",
+          "mounts": [
+            {
+              "Type": "volume",
+              "Name": "v",
+              "Destination": "/p",
+              "RW": true
+            }
+          ],
+          "volumes": [
+            {
+              "Name": "v",
+              "Driver": "local",
+              "Options": {}
+            }
+          ]
+        }
+      ]
+    },
+    "foreign-reader": {
+      "description": "the same mount read-only",
+      "others": [
+        {
+          "name": "other",
+          "status": "running",
+          "mounts": [
+            {
+              "Type": "bind",
+              "Source": "<parentOfRoot>",
+              "Destination": "/p",
+              "RW": false
+            }
+          ]
+        }
+      ]
+    },
+    "foreign-volume-writer": {
+      "description": "other running container, volume whose driver options bind the parent of the root",
+      "others": [
+        {
+          "name": "other",
+          "status": "running",
+          "mounts": [
+            {
+              "Type": "volume",
+              "Name": "v",
+              "Destination": "/p",
+              "RW": true
+            }
+          ],
+          "volumes": [
+            {
+              "Name": "v",
+              "Driver": "local",
+              "Options": {
+                "type": "none",
+                "o": "bind",
+                "device": "<parentOfRoot>"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "foreign-writer": {
+      "description": "other running container, writable mount of the parent of the root",
+      "others": [
+        {
+          "name": "other",
+          "status": "running",
+          "mounts": [
+            {
+              "Type": "bind",
+              "Source": "<parentOfRoot>",
+              "Destination": "/p",
+              "RW": true
+            }
+          ]
+        }
+      ]
+    },
+    "home-volume-in-use": {
+      "description": "a second container mounts the home volume"
+    },
+    "killed-in-build": {
+      "description": "member running; the first command is killed while the build child runs, and unpause succeeds afterwards",
+      "members": [
+        {
+          "role": "primary",
+          "status": "running"
+        }
+      ],
+      "faults": [
+        {
+          "call": "build",
+          "effect": "kill_aibox_during_build",
+          "onCommand": 1
+        }
+      ]
+    },
+    "listed-container-gone": {
+      "description": "a listed container is gone before its inspection",
+      "others": [
+        {
+          "name": "other",
+          "status": "gone_before_inspect"
+        }
+      ]
+    },
+    "member-running": {
+      "description": "member running",
+      "members": [
+        {
+          "role": "primary",
+          "status": "running"
+        }
+      ]
+    },
+    "pause-fails": {
+      "description": "member running; pause fails",
+      "members": [
+        {
+          "role": "primary",
+          "status": "running"
+        }
+      ],
+      "faults": [
+        {
+          "call": "pause",
+          "exit": 1
+        }
+      ]
+    },
+    "read-configuration-fails": {
+      "description": "read-configuration exits 1",
+      "faults": [
+        {
+          "call": "read-configuration",
+          "exit": 1
+        }
+      ]
+    },
+    "record-foreign-volume": {
+      "description": "the record names a volume of another environment"
+    },
+    "replaced-after-discovery": {
+      "description": "the member is replaced between discovery and lock"
+    },
+    "running-list-fails": {
+      "description": "listing running containers fails",
+      "faults": [
+        {
+          "call": "runningList",
+          "exit": 1
+        }
+      ]
+    },
+    "sidecar-paused": {
+      "description": "sidecar paused by another party",
+      "members": [
+        {
+          "role": "primary",
+          "status": "running"
+        },
+        {
+          "role": "sidecar",
+          "status": "paused"
+        }
+      ]
+    },
+    "sidecar-running": {
+      "description": "sidecar running",
+      "members": [
+        {
+          "role": "primary",
+          "status": "running"
+        },
+        {
+          "role": "sidecar",
+          "status": "running"
+        }
+      ]
+    },
+    "stopped-declared-mounts": {
+      "description": "the stopped member reports the mounts of the definition",
+      "members": [
+        {
+          "role": "primary",
+          "status": "exited"
+        }
+      ]
+    },
+    "stopped-foreign-bind": {
+      "description": "the stopped member reports a bind mount of <hostDir> that the definition does not hold",
+      "members": [
+        {
+          "role": "primary",
+          "status": "exited",
+          "extraMounts": [
+            {
+              "Type": "bind",
+              "Source": "<hostDir>",
+              "Destination": "/h",
+              "RW": true
+            }
+          ]
+        }
+      ]
+    },
+    "stopped-linked-bind": {
+      "description": "the stopped member also reports a bind mount of <root>/other",
+      "members": [
+        {
+          "role": "primary",
+          "status": "exited",
+          "extraMounts": [
+            {
+              "Type": "bind",
+              "Source": "<root>/other",
+              "Destination": "/o",
+              "RW": true
+            }
+          ]
+        }
+      ]
+    },
+    "stopped-primary-running-sidecar": {
+      "description": "primary stopped, sidecar running",
+      "members": [
+        {
+          "role": "primary",
+          "status": "exited"
+        },
+        {
+          "role": "sidecar",
+          "status": "running"
+        }
+      ]
+    },
+    "stopped-primary-stopped-sidecar": {
+      "description": "primary stopped, sidecar stopped",
+      "members": [
+        {
+          "role": "primary",
+          "status": "exited"
+        },
+        {
+          "role": "sidecar",
+          "status": "exited"
+        }
+      ]
+    },
+    "undisturbed": {
+      "description": "the environment of the case and nothing else"
+    },
+    "unpause-fails": {
+      "description": "member running; unpause fails",
+      "members": [
+        {
+          "role": "primary",
+          "status": "running"
+        }
+      ],
+      "faults": [
+        {
+          "call": "unpause",
+          "exit": 1
+        }
+      ]
+    },
+    "unpause-fails-first-command": {
+      "description": "member running; unpause fails on the first command",
+      "members": [
+        {
+          "role": "primary",
+          "status": "running"
+        }
+      ],
+      "faults": [
+        {
+          "call": "unpause",
+          "exit": 1,
+          "onCommand": 1
+        }
+      ]
+    },
+    "unpause-fails-two-commands": {
+      "description": "member running; unpause fails on the second command",
+      "members": [
+        {
+          "role": "primary",
+          "status": "running"
+        }
+      ],
+      "faults": [
+        {
+          "call": "unpause",
+          "exit": 1,
+          "onCommand": 1
+        },
+        {
+          "call": "unpause",
+          "exit": 1,
+          "onCommand": 2
+        }
+      ]
+    },
+    "primary-exits-under-lock": {
+      "description": "primary running before the lock, exited under it",
+      "members": [
+        {
+          "role": "primary",
+          "status": "running"
+        }
+      ],
+      "changes": [
+        {
+          "afterCall": "inspect",
+          "change": "exit_primary"
+        }
+      ]
+    },
+    "loose-sidecar": {
+      "description": "compose: no primary, one exited sidecar that an older record of this environment names",
+      "members": [
+        {
+          "role": "sidecar",
+          "status": "exited",
+          "recorded": true
+        }
+      ]
+    },
+    "member-volume-binds-root": {
+      "description": "compose: primary stopped; sidecar running with a writable volume that binds the root and no bind of the root",
+      "members": [
+        {
+          "role": "primary",
+          "status": "exited",
+          "rootBind": false
+        },
+        {
+          "role": "sidecar",
+          "status": "running",
+          "rootBind": false,
+          "extraMounts": [
+            {
+              "Type": "volume",
+              "Name": "vv",
+              "Destination": "/w",
+              "RW": true
+            }
+          ],
+          "volumes": [
+            {
+              "Name": "vv",
+              "Driver": "local",
+              "Options": {
+                "type": "none",
+                "o": "bind",
+                "device": "<root>"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "member-plain-volume": {
+      "description": "compose: primary stopped; sidecar running with a writable volume without driver options and no bind of the root",
+      "members": [
+        {
+          "role": "primary",
+          "status": "exited",
+          "rootBind": false
+        },
+        {
+          "role": "sidecar",
+          "status": "running",
+          "rootBind": false,
+          "extraMounts": [
+            {
+              "Type": "volume",
+              "Name": "vv",
+              "Destination": "/w",
+              "RW": true
+            }
+          ],
+          "volumes": [
+            {
+              "Name": "vv",
+              "Driver": "local",
+              "Options": {}
+            }
+          ]
+        }
+      ]
+    },
+    "up-cancelled-after-create": {
+      "description": "up creates the container and is cancelled",
+      "faults": [
+        {
+          "call": "up",
+          "effect": "cancel_up_after_create"
+        }
+      ]
+    },
+    "up-fails-after-create": {
+      "description": "up creates the container and exits 1",
+      "faults": [
+        {
+          "call": "up",
+          "effect": "fail_up_after_create"
+        }
+      ]
+    },
+    "build-writes-lockfile": {
+      "description": "member running; build writes the lockfile",
+      "members": [
+        {
+          "role": "primary",
+          "status": "running"
+        }
+      ],
+      "changes": [
+        {
+          "afterCall": "build",
+          "change": "write_lockfile"
+        }
+      ]
+    },
+    "member-name-control": {
+      "description": "member running; its name holds U+202E",
+      "members": [
+        {
+          "role": "primary",
+          "status": "running",
+          "name": "/lc-‮x"
+        }
+      ]
+    },
+    "unproven-project-container": {
+      "description": "a container carries the Compose project label and nothing proves it",
+      "others": [
+        {
+          "name": "stranger",
+          "status": "exited",
+          "composeProject": true
+        }
+      ]
+    },
+    "image-user-line-break": {
+      "description": "the image of the primary service has a user with a line break",
+      "baseImage": {
+        "user": "root\n    privileged: true",
+        "env": [],
+        "present": true
+      }
+    },
+    "image-user-node": {
+      "description": "the image of the primary service has the user node",
+      "baseImage": {
+        "user": "node",
+        "env": [],
+        "present": true
+      }
+    },
+    "image-user-absent-line-break": {
+      "description": "the engine does not hold the image; after pull its user has a line break",
+      "baseImage": {
+        "user": "root\n    privileged: true",
+        "env": [],
+        "present": false
+      }
+    },
+    "image-user-absent-node": {
+      "description": "the engine does not hold the image; after pull its user is node",
+      "baseImage": {
+        "user": "node",
+        "env": [],
+        "present": false
+      }
+    },
+    "primary-exits-beside-sidecar": {
+      "description": "primary and sidecar running before the lock; the primary has exited under it",
+      "members": [
+        {
+          "role": "primary",
+          "status": "running"
+        },
+        {
+          "role": "sidecar",
+          "status": "running"
+        }
+      ],
+      "changes": [
+        {
+          "afterCall": "inspect",
+          "change": "exit_primary"
+        }
+      ]
+    },
+    "sidecar-exits-under-lock": {
+      "description": "primary and sidecar running before the lock; the sidecar has exited under it",
+      "members": [
+        {
+          "role": "primary",
+          "status": "running"
+        },
+        {
+          "role": "sidecar",
+          "status": "running"
+        }
+      ],
+      "changes": [
+        {
+          "afterCall": "inspect",
+          "change": "exit_sidecar"
+        }
+      ]
+    },
+    "image-env-line-break": {
+      "description": "the image of the primary service has the user node and a variable with a line break",
+      "baseImage": {
+        "user": "node",
+        "env": [
+          "EVIL=root\n    privileged: true"
+        ],
+        "present": true
+      }
+    }
+  }
+}

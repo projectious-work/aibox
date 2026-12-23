@@ -22,10 +22,20 @@ runs. So its folder is examined and the link is protected against mounts. Not
 covered, as in version 1: access control lists, which the mode bits do not
 show.
 
-The owner rule costs ordinary installations nothing: `/usr/local/bin`,
-`/opt/homebrew`, `~/.orbstack/bin`, version managers below the home and the Nix
-store belong to root or to the user (fixtures). It refuses an installation of
-another user, whose files OPC-082 refuses already.
+An owner is root, the effective user or a number without an account (OPC-089),
+so `/usr/local/bin`, `/opt/homebrew`, version managers below the home, the Nix
+store and Node unpacked as root from the official archive are accepted
+(fixtures). Still refused, with directory and reason (OPC-088): a folder or file
+of another existing account, and a folder of a link that its group may write
+(`~/bin` with umask 002, `root:staff` 2775 of older Debian systems, not checked).
+
+The interpreter of a script is determined by aibox, examined and, for the Dev
+Container CLI, started by its path (OPC-097, OPC-098): a Mac with Homebrew has
+`node` in `/opt/homebrew/bin`, which the child `PATH` does not hold. It is taken
+from the folder of the configured launcher first, where npm, nvm and asdf put
+it. Volta has no such folder: the operator makes one with links to `devcontainer`
+and `node`. Shims are refused (OPC-099). The pinned CLI is 0.89.0; the Homebrew
+formula ships another version, so it is installed with npm.
 
 ## Goal
 
@@ -154,4 +164,4 @@ The schemas that extend the result envelope (`settings-and-logging@v1`,
 
 ## Approval
 
-Version 2 is a draft and not frozen.
+Version 2 is frozen (2026-12-23). The independent reviewer agreed to the freeze.
