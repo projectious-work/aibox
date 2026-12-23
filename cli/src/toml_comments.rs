@@ -1379,6 +1379,35 @@ theme = \"nord\"
     /// in rendered files: a second rewrite changes nothing, not even blanks.
     #[test]
     fn second_rewrite_is_byte_identical() {
+        second_rewrites(false);
+    }
+
+    #[test]
+    #[ignore = "takes minutes in a debug build"]
+    fn second_rewrite_is_byte_identical_at_every_position() {
+        second_rewrites(true);
+    }
+
+    /// Positions out of `range` for each of `forms` forms of a comment: every
+    /// one, or without `all` a single one per form, spread over the range.
+    fn positions(
+        range: std::ops::RangeInclusive<usize>,
+        forms: usize,
+        all: bool,
+    ) -> Vec<(usize, usize)> {
+        let (first, length) = (*range.start(), range.clone().count());
+        if all {
+            range
+                .flat_map(|at| (0..forms).map(move |form| (at, form)))
+                .collect()
+        } else {
+            (0..forms)
+                .map(|form| (first + form * length / forms, form))
+                .collect()
+        }
+    }
+
+    fn second_rewrites(all: bool) {
         let generated_base = render(HAND_WRITTEN);
         let mut wrong = Vec::new();
         for base in [HAND_WRITTEN.to_string(), generated_base] {
@@ -1390,18 +1419,19 @@ theme = \"nord\"
                 .unwrap();
             let rendered = render(&base);
             let generated = generated_comments(&base, &rendered);
-            for at in first.saturating_sub(2)..=(first + 16).min(lines.len()) {
-                for added in ["# MARK", "\n# MARK", "# MARK\n", "\n# MARK\n", ""] {
-                    let mut old: Vec<&str> = lines.clone();
-                    if !added.is_empty() {
-                        old.insert(at, added);
-                    }
-                    let old = join(old.into_iter().map(str::to_string));
-                    let once = keep(&old, rendered.clone(), &generated);
-                    let twice = keep_user_comments(&once, render(&once));
-                    if once != twice {
-                        wrong.push((at, added, once, twice));
-                    }
+            let forms = ["# MARK", "\n# MARK", "# MARK\n", "\n# MARK\n", ""];
+            let around = first.saturating_sub(2)..=(first + 16).min(lines.len());
+            for (at, form) in positions(around, forms.len(), all) {
+                let added = forms[form];
+                let mut old: Vec<&str> = lines.clone();
+                if !added.is_empty() {
+                    old.insert(at, added);
+                }
+                let old = join(old.into_iter().map(str::to_string));
+                let once = keep(&old, rendered.clone(), &generated);
+                let twice = keep_user_comments(&once, render(&once));
+                if once != twice {
+                    wrong.push((at, added, once, twice));
                 }
             }
         }
@@ -1429,11 +1459,23 @@ theme = \"nord\"
     /// come through both, and a second `apply` must not change a byte.
     #[test]
     fn second_apply_is_byte_identical_around_extra_mcp_servers() {
+        second_applies_around_extra_mcp_servers(false);
+    }
+
+    #[test]
+    #[ignore = "takes minutes in a debug build"]
+    fn second_apply_is_byte_identical_around_extra_mcp_servers_at_every_position() {
+        second_applies_around_extra_mcp_servers(true);
+    }
+
+    fn second_applies_around_extra_mcp_servers(all: bool) {
         let dir = tempfile::tempdir().unwrap();
         let file = dir.path().join("aibox.toml");
         let harness_only = format!("{HAND_WRITTEN}\n[context]\nmode = \"harness-only\"\n");
         let mut wrong = Vec::new();
-        for source in [HAND_WRITTEN, harness_only.as_str()] {
+        // The shorter run takes the file that omits sections: it is the odd one.
+        let sources = [harness_only.as_str(), HAND_WRITTEN];
+        for source in sources.into_iter().take(if all { 2 } else { 1 }) {
             let base = render(source);
             std::fs::write(&file, &base).unwrap();
             assert_eq!(apply(dir.path()), base);
@@ -1442,16 +1484,16 @@ theme = \"nord\"
                 .iter()
                 .position(|l| *l == "[[ai.mcp.servers]]")
                 .unwrap();
-            for at in first - 2..=first + 12 {
-                for added in ["# MARK", "\n# MARK", "# MARK\n"] {
-                    let mut old: Vec<&str> = lines.clone();
-                    old.insert(at, added);
-                    std::fs::write(&file, join(old.into_iter().map(str::to_string))).unwrap();
-                    let once = apply(dir.path());
-                    let twice = apply(dir.path());
-                    if once != twice || once.matches("# MARK").count() != 1 {
-                        wrong.push((at, added, once, twice));
-                    }
+            let forms = ["# MARK", "\n# MARK", "# MARK\n"];
+            for (at, form) in positions(first - 2..=first + 12, forms.len(), all) {
+                let added = forms[form];
+                let mut old: Vec<&str> = lines.clone();
+                old.insert(at, added);
+                std::fs::write(&file, join(old.into_iter().map(str::to_string))).unwrap();
+                let once = apply(dir.path());
+                let twice = apply(dir.path());
+                if once != twice || once.matches("# MARK").count() != 1 {
+                    wrong.push((at, added, once, twice));
                 }
             }
         }
@@ -1476,6 +1518,17 @@ theme = \"nord\"
     /// A server that the user types into a rendered file moves to its place.
     #[test]
     fn second_apply_is_byte_identical_for_a_hand_added_mcp_server() {
+        second_applies_for_hand_added_mcp_servers(false);
+    }
+
+    #[test]
+    #[ignore = "takes minutes in a debug build"]
+    fn second_apply_is_byte_identical_for_a_hand_added_mcp_server_at_every_position() {
+        second_applies_for_hand_added_mcp_servers(true);
+    }
+
+    /// Without `all`, three forms of the server are tried, each at one position.
+    fn second_applies_for_hand_added_mcp_servers(all: bool) {
         let dir = tempfile::tempdir().unwrap();
         let file = dir.path().join("aibox.toml");
         let base = render("[aibox]\nversion = \"latest\"\n[container]\nname = \"demo\"\n");
@@ -1490,8 +1543,13 @@ theme = \"nord\"
             server.replace("[[ai.mcp", "[[mcp") + "# MARK\n",
         ];
         let mut wrong = Vec::new();
-        for before in ["[ai.agents]", "# [processkit]", "[customization]\n", ""] {
-            for extra in &extras {
+        let positions = ["[ai.agents]", "# [processkit]", "[customization]\n", ""];
+        for (nth, before) in positions.into_iter().enumerate() {
+            for (form, extra) in extras.iter().enumerate() {
+                let sampled = [1, 4, 6];
+                if !all && sampled.get(nth) != Some(&form) {
+                    continue;
+                }
                 let old = if before.is_empty() {
                     format!("{base}\n{extra}")
                 } else {
@@ -1664,7 +1722,17 @@ theme = \"nord\"
     /// Every possible position of a generated file: a comment in front of
     /// each line, and one behind each line that has none.
     #[test]
+    fn comments_at_sampled_positions_leave_the_file_as_it_was() {
+        comments_at_positions(101);
+    }
+
+    #[test]
+    #[ignore = "takes minutes in a debug build"]
     fn comments_at_every_position_leave_the_file_as_it_was() {
+        comments_at_positions(1);
+    }
+
+    fn comments_at_positions(step: usize) {
         let base = base();
         let lines: Vec<&str> = base.lines().collect();
         let commented = Scan::new(&base).comments;
@@ -1679,7 +1747,9 @@ theme = \"nord\"
                 .get(at)
                 .is_some_and(|l| l.starts_with("# ") && !l.starts_with("# ="))
         };
-        for at in (0..=lines.len()).filter(|&at| at % 5 == 0 || !(prose(at - 1) && prose(at))) {
+        let positions =
+            (0..=lines.len()).filter(|&at| at % 5 == 0 || !(prose(at - 1) && prose(at)));
+        for at in positions.step_by(step) {
             for trailing in [false, true] {
                 let mut old: Vec<String> = lines.iter().map(|l| l.to_string()).collect();
                 if trailing {
