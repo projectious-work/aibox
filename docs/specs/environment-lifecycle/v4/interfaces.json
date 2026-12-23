@@ -732,7 +732,8 @@
         "rm",
         "volumeRm",
         "pause",
-        "unpause"
+        "unpause",
+        "pull"
       ],
       "readOnly": [
         "engineId",

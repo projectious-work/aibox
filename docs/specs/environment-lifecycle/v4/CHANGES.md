@@ -28,7 +28,7 @@ Version 4 is a small correcting version for roadmap phase V1-21. It is a complet
 
 ## Requirements
 
-New: LC-379, LC-380, LC-381, LC-382, LC-383, LC-384, LC-385, LC-386, LC-387, LC-388, LC-389, LC-390. Changed: LC-010, LC-103, LC-330, LC-332, LC-361, LC-362, LC-364, LC-368, LC-370, LC-375, LC-376. Retired: none.
+New: LC-379, LC-380, LC-381, LC-382, LC-383, LC-384, LC-385, LC-386, LC-387, LC-388, LC-389, LC-390. Changed: LC-010, LC-031, LC-103, LC-330, LC-332, LC-361, LC-362, LC-364, LC-368, LC-370, LC-375, LC-376. Retired: none.
 
 ## Deviation from credential-transfer@v3
 
