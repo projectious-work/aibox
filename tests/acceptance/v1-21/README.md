@@ -69,16 +69,24 @@ against another one.
 | comparison of the mount alone (LC-382) | `lc-382-mount-only` | `workspace-mount-differs` (folder too) |
 | minor 2, 3 | `minor2-*`, `minor3-*` | |
 
-`tb21/clibuild.py`: what the stand-in CLI writes for a Compose definition with a Feature, read from the Dockerfile with the
-line patterns of the pinned CLI and held against every recorded answer (`recorded/image-user.json`, fixtures of v4). The
-other stand-ins that compute an answer from the contract's rules instead of a recording: `read-configuration` (LC-382)
-and the Compose paths (LC-379) outside the recorded inputs. The override file of `up` (LC-389) and the build file without
-Features are generated from the CLI's forms as the contract and the reviews describe them; no recording holds the latter yet.
+`tb21/clibuild.py`: what the stand-in CLI writes into the Compose files that it generates (build file, with or without a
+Feature, and the override of `up`), read from the Dockerfile with the line patterns of the pinned CLI and held against
+the recorded answers (`recorded/image-user.json`, `recorded/generated.json`, fixtures of v4). Not modelled: the paths and
+names of the CLI's cache, the image's command, the entrypoints of Features, the content of the label
+`devcontainer.metadata`, `external` volumes and the escaping of `containerEnv` items.
+
+**Limit:** `read-configuration` (LC-382) and the Compose paths (LC-379) are held against a small set of recorded answers
+(`recorded/cli.json`, `recorded/compose.json`: comment ends, a repeated member, a byte order mark; long form, a default
+of a variable, `~`, `extends`, second file). For any other input the stand-ins answer from the rules of the contract and
+could read it differently from the real tools.
+
 Every command of every case is checked for values in a generated file that bring keys of their own.
 
-`recorded/`: answers of the pinned Dev Container CLI 0.89.0 (`read-configuration` with a false docker) and of
-compose-go v2.17.0 to the inputs that a reader can take in another way than they do, each with its input and the way
-it was recorded (`recorded/record.py`). `unit/test_recorded.py` holds the fakes against them. `unit/test_cli_answers.py` holds the fake `read-configuration` against
+`recorded/`: answers of the pinned Dev Container CLI 0.89.0 (`read-configuration`, `build` and `up` with a false
+docker) and of
+compose-go v2.17.0 to the inputs that a reader can take in another way than they do, each with its input and the way it
+was recorded (`recorded/record.py`). `unit/test_recorded.py` holds the fakes against them. `unit/test_cli_answers.py`
+holds the fake `read-configuration` against
 `fixtures/cli-answers` of the specification.
 
 Not covered: J-LC-01 (probe of the vendored upstream CLI), J-OI-13 step "swapped container" (p09, unchanged behaviour),

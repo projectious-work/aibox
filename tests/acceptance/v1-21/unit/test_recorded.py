@@ -4,6 +4,7 @@ import json
 import os
 import re
 import tempfile
+import types
 import unittest
 
 from support import SUITE
@@ -48,6 +49,41 @@ class Recorded(unittest.TestCase):
                 except clibuild.NoImage:
                     got = (None, None)
                 self.assertEqual(got, (case["user"], case["base"]))
+
+    def test_the_stand_in_cli_generates_the_compose_files_as_the_cli_did(self):
+        """Build file and `up` override, with and without Features; only the paths and names of the CLI's own cache,
+        the made image name, the image's command and the content of the metadata label differ."""
+        recorded = S.load(os.path.join(RECORDED, "generated.json"))
+        self.assertEqual(recorded["version"], "0.89.0")
+        kinds = {"build": "build-build", "override": "up-containerFeatures"}
+
+        def plain(text, root):
+            text = text.replace(root, "<root>")
+            text = re.sub(r"(dockerfile|context|dev_containers_feature_content_source)([:=]) ?\S+",
+                          r"\1\2 <cli>", text)
+            text = re.sub(r"(devcontainer\.metadata=)\[.*\]", r"\1[]", text)  # the label's content is not modelled
+            return re.sub(r"image: vsc-\S+", "image: vsc", text)
+
+        for name, case in recorded["cases"].items():
+            self.assertEqual(case["exit"], {"build": 0, "up": 0}, name)
+            for sub in ("build", "up"):
+                with self.subTest(name, verb=sub), tempfile.TemporaryDirectory() as tmp:
+                    root = lay_out(tmp, case["files"])
+                    logged = {}
+                    stub = types.SimpleNamespace(
+                        cfg={"config": os.path.join(root, ".devcontainer", "devcontainer.json"),
+                             "baseImages": {"registry.example/base": {"user": "imguser", "env": []}}},
+                        log=lambda _, entry: logged.update({entry["kind"]: entry["text"]}),
+                        command_number=lambda: 1)
+                    fake.generate_files(stub, sub, {})
+                    got = {k: plain(v, root) for k, v in logged.items()}
+                    want = {k: plain(case["generated"][n], "<root>") for k, n in kinds.items()
+                            if n in case["generated"] and (sub == "up" or k == "build")}
+                    if sub == "up" and "up-build" not in case["generated"]:
+                        want.pop("build", None)
+                    elif sub == "up":
+                        want["build"] = plain(case["generated"]["up-build"], "<root>")
+                    self.assertEqual(got, want)
 
     def test_a_value_that_brings_lines_or_keys_is_unexplained(self):
         for bad in ("root\n    privileged: true", "a\x85privileged:", "a\u2028b", "a\u2029b", "x: y", "[a]", "a #"):

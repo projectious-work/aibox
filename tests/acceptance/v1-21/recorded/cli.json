@@ -1,6 +1,73 @@
 {
  "archiveSha256": "49c7d71d40058f89e1fd8b019a193ed4215b7fc773c0f6273f7032a46cd33f4b",
  "cases": {
+  "byte-order-mark": {
+   "argv": [
+    "read-configuration",
+    "--workspace-folder",
+    "<root>",
+    "--config",
+    "<root>/.devcontainer/devcontainer.json",
+    "--docker-path",
+    "--mount-workspace-git-root",
+    "false",
+    "--include-merged-configuration"
+   ],
+   "exit": 0,
+   "files": {
+    ".devcontainer/devcontainer.json": "\ufeff{\"image\":\"registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000\", \"runArgs\":[\"--privileged\"],}\n"
+   },
+   "stdout": {
+    "configuration": {
+     "configFilePath": {
+      "$mid": 1,
+      "fsPath": "<root>/.devcontainer/devcontainer.json",
+      "path": "<root>/.devcontainer/devcontainer.json",
+      "scheme": "file"
+     },
+     "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+     "runArgs": [
+      "--privileged"
+     ]
+    },
+    "mergedConfiguration": {
+     "configFilePath": {
+      "$mid": 1,
+      "fsPath": "<root>/.devcontainer/devcontainer.json",
+      "path": "<root>/.devcontainer/devcontainer.json",
+      "scheme": "file"
+     },
+     "containerEnv": {},
+     "hostRequirements": {
+      "cpus": null,
+      "memory": "-Infinity",
+      "storage": "-Infinity"
+     },
+     "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+     "init": false,
+     "onCreateCommands": [],
+     "portsAttributes": {},
+     "postAttachCommands": [],
+     "postCreateCommands": [],
+     "postStartCommands": [],
+     "privileged": false,
+     "remoteEnv": {},
+     "runArgs": [
+      "--privileged"
+     ],
+     "updateContentCommands": []
+    },
+    "ociAuthDiagnostics": {
+     "authLookupWouldBeBlocked": false,
+     "authServerRedirect": false,
+     "registryRedirectWouldPreventCredentialForwarding": false
+    },
+    "workspace": {
+     "workspaceFolder": "/workspaces/ROOT",
+     "workspaceMount": "type=bind,source=<root>,target=/workspaces/ROOT"
+    }
+   }
+  },
   "cr-feature": {
    "argv": [
     "read-configuration",
@@ -33,12 +100,12 @@
      "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000"
     },
     "featuresConfiguration": {
-     "dstFolder": "/tmp/devcontainercli-aibox/container-features/0.89.0-1798021049130",
+     "dstFolder": "/tmp/devcontainercli-aibox/container-features/0.89.0-1798058147919",
      "featureSets": [
       {
        "features": [
         {
-         "cachePath": "/tmp/devcontainercli-aibox/container-features/0.89.0-1798021049130/x_0",
+         "cachePath": "/tmp/devcontainercli-aibox/container-features/0.89.0-1798058147919/x_0",
          "consecutiveId": "x_0",
          "id": "x",
          "included": true,
@@ -238,6 +305,195 @@
     }
    }
   },
+  "duplicate-member": {
+   "argv": [
+    "read-configuration",
+    "--workspace-folder",
+    "<root>",
+    "--config",
+    "<root>/.devcontainer/devcontainer.json",
+    "--docker-path",
+    "--mount-workspace-git-root",
+    "false",
+    "--include-merged-configuration"
+   ],
+   "exit": 0,
+   "files": {
+    ".devcontainer/devcontainer.json": "{\"image\":\"registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000\", \"runArgs\":[], \"runArgs\":[\"--privileged\"]}\n"
+   },
+   "stdout": {
+    "configuration": {
+     "configFilePath": {
+      "$mid": 1,
+      "fsPath": "<root>/.devcontainer/devcontainer.json",
+      "path": "<root>/.devcontainer/devcontainer.json",
+      "scheme": "file"
+     },
+     "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+     "runArgs": [
+      "--privileged"
+     ]
+    },
+    "mergedConfiguration": {
+     "configFilePath": {
+      "$mid": 1,
+      "fsPath": "<root>/.devcontainer/devcontainer.json",
+      "path": "<root>/.devcontainer/devcontainer.json",
+      "scheme": "file"
+     },
+     "containerEnv": {},
+     "hostRequirements": {
+      "cpus": null,
+      "memory": "-Infinity",
+      "storage": "-Infinity"
+     },
+     "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+     "init": false,
+     "onCreateCommands": [],
+     "portsAttributes": {},
+     "postAttachCommands": [],
+     "postCreateCommands": [],
+     "postStartCommands": [],
+     "privileged": false,
+     "remoteEnv": {},
+     "runArgs": [
+      "--privileged"
+     ],
+     "updateContentCommands": []
+    },
+    "ociAuthDiagnostics": {
+     "authLookupWouldBeBlocked": false,
+     "authServerRedirect": false,
+     "registryRedirectWouldPreventCredentialForwarding": false
+    },
+    "workspace": {
+     "workspaceFolder": "/workspaces/ROOT",
+     "workspaceMount": "type=bind,source=<root>,target=/workspaces/ROOT"
+    }
+   }
+  },
+  "line-separator-runargs": {
+   "argv": [
+    "read-configuration",
+    "--workspace-folder",
+    "<root>",
+    "--config",
+    "<root>/.devcontainer/devcontainer.json",
+    "--docker-path",
+    "--mount-workspace-git-root",
+    "false",
+    "--include-merged-configuration"
+   ],
+   "exit": 0,
+   "files": {
+    ".devcontainer/devcontainer.json": "{\"image\":\"registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000\" // note\u2028, \"runArgs\":[\"--privileged\"]\n}\n"
+   },
+   "stdout": {
+    "configuration": {
+     "configFilePath": {
+      "$mid": 1,
+      "fsPath": "<root>/.devcontainer/devcontainer.json",
+      "path": "<root>/.devcontainer/devcontainer.json",
+      "scheme": "file"
+     },
+     "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000"
+    },
+    "mergedConfiguration": {
+     "configFilePath": {
+      "$mid": 1,
+      "fsPath": "<root>/.devcontainer/devcontainer.json",
+      "path": "<root>/.devcontainer/devcontainer.json",
+      "scheme": "file"
+     },
+     "containerEnv": {},
+     "hostRequirements": {
+      "cpus": null,
+      "memory": "-Infinity",
+      "storage": "-Infinity"
+     },
+     "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+     "init": false,
+     "onCreateCommands": [],
+     "portsAttributes": {},
+     "postAttachCommands": [],
+     "postCreateCommands": [],
+     "postStartCommands": [],
+     "privileged": false,
+     "remoteEnv": {},
+     "updateContentCommands": []
+    },
+    "ociAuthDiagnostics": {
+     "authLookupWouldBeBlocked": false,
+     "authServerRedirect": false,
+     "registryRedirectWouldPreventCredentialForwarding": false
+    },
+    "workspace": {
+     "workspaceFolder": "/workspaces/ROOT",
+     "workspaceMount": "type=bind,source=<root>,target=/workspaces/ROOT"
+    }
+   }
+  },
+  "next-line-runargs": {
+   "argv": [
+    "read-configuration",
+    "--workspace-folder",
+    "<root>",
+    "--config",
+    "<root>/.devcontainer/devcontainer.json",
+    "--docker-path",
+    "--mount-workspace-git-root",
+    "false",
+    "--include-merged-configuration"
+   ],
+   "exit": 0,
+   "files": {
+    ".devcontainer/devcontainer.json": "{\"image\":\"registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000\" // note\u0085, \"runArgs\":[\"--privileged\"]\n}\n"
+   },
+   "stdout": {
+    "configuration": {
+     "configFilePath": {
+      "$mid": 1,
+      "fsPath": "<root>/.devcontainer/devcontainer.json",
+      "path": "<root>/.devcontainer/devcontainer.json",
+      "scheme": "file"
+     },
+     "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000"
+    },
+    "mergedConfiguration": {
+     "configFilePath": {
+      "$mid": 1,
+      "fsPath": "<root>/.devcontainer/devcontainer.json",
+      "path": "<root>/.devcontainer/devcontainer.json",
+      "scheme": "file"
+     },
+     "containerEnv": {},
+     "hostRequirements": {
+      "cpus": null,
+      "memory": "-Infinity",
+      "storage": "-Infinity"
+     },
+     "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+     "init": false,
+     "onCreateCommands": [],
+     "portsAttributes": {},
+     "postAttachCommands": [],
+     "postCreateCommands": [],
+     "postStartCommands": [],
+     "privileged": false,
+     "remoteEnv": {},
+     "updateContentCommands": []
+    },
+    "ociAuthDiagnostics": {
+     "authLookupWouldBeBlocked": false,
+     "authServerRedirect": false,
+     "registryRedirectWouldPreventCredentialForwarding": false
+    },
+    "workspace": {
+     "workspaceFolder": "/workspaces/ROOT",
+     "workspaceMount": "type=bind,source=<root>,target=/workspaces/ROOT"
+    }
+   }
+  },
   "pinned-local-resolved": {
    "argv": [
     "read-configuration",
@@ -270,12 +526,12 @@
      "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000"
     },
     "featuresConfiguration": {
-     "dstFolder": "/tmp/devcontainercli-aibox/container-features/0.89.0-1798021049781",
+     "dstFolder": "/tmp/devcontainercli-aibox/container-features/0.89.0-1798058148955",
      "featureSets": [
       {
        "features": [
         {
-         "cachePath": "/tmp/devcontainercli-aibox/container-features/0.89.0-1798021049781/x_0",
+         "cachePath": "/tmp/devcontainercli-aibox/container-features/0.89.0-1798058148955/x_0",
          "consecutiveId": "x_0",
          "id": "x",
          "included": true,
@@ -340,7 +596,7 @@
     "off"
    ],
    "composeUp": [
-    "compose --project-name root_devcontainer -f <root>/.devcontainer/a.yml -f /tmp/devcontainercli-aibox/docker-compose/docker-compose.devcontainer.containerFeatures-1798021050662-8e8abad2-4b36-4a8e-9cc3-0303e14f4033.yml up -d --remove-orphans app"
+    "compose --project-name root_devcontainer -f <root>/.devcontainer/a.yml -f /tmp/devcontainercli-aibox/docker-compose/docker-compose.devcontainer.containerFeatures-1798058153654-6d321bcd-4a09-46f0-8727-dd8d1b29e5d7.yml up -d --remove-orphans app"
    ],
    "exit": 0,
    "files": {

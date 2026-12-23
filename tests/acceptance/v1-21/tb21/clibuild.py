@@ -162,36 +162,50 @@ def base_label(text):
     return last.group(4) if last and last.group(4) else ADDED_LABEL
 
 
-def build_file(user, base):
-    """The generated build override: the values unquoted, as the CLI writes them."""
-    return ("services:\n  app:\n    image: vsc-demo-0000\n    build:\n"
-            "      dockerfile: /tmp/devcontainercli/container-features/0.89.0-0/Dockerfile-with-features\n"
-            "      context: /tmp/devcontainercli/empty-folder\n      args:\n        - BUILDKIT_INLINE_CACHE=1\n"
-            "        - _DEV_CONTAINERS_BASE_IMAGE=%s\n        - _DEV_CONTAINERS_IMAGE_USER=%s\n"
-            "        - _DEV_CONTAINERS_FEATURE_CONTENT_SOURCE=dev_container_feature_content_temp\n"
-            "      additional_contexts:\n"
-            "        - dev_containers_feature_content_source=/tmp/devcontainercli/container-features/0.89.0-0\n\n"
-            % (base, user))
+CACHE = "/tmp/devcontainercli"
+CONTENT = CACHE + "/container-features/0.89.0-0"
+ENTRYPOINT = r'''["/bin/sh", "-c", "echo Container started\n
+trap \"exit 0\" 15\n
+\n
+exec \"$$@\"\n
+while sleep 1 & wait $$!; do :; done", "-"]'''
 
 
-def target_file(base):
-    """The build override of a definition without Features: the base stage as `target`, unquoted."""
-    return ("services:\n  app:\n    build:\n      dockerfile: /tmp/devcontainercli/Dockerfile\n      target: %s\n\n" % base)
+def build_file(service, base, user=None, target=False, image_only=False):
+    """The generated build override, with or without Features (recorded/generated.json): the values unquoted.
+    `user` is given with Features only; `target` says that the definition names build.target, which the file does not
+    repeat: it names the CLI's own stage, and the target is the base."""
+    lines = ["services:", "  %s:" % service]
+    lines += ["    image: vsc-demo-0000"] if image_only else []
+    lines += ["    build:", "      dockerfile: %s/Dockerfile-with-features" % CONTENT]
+    lines += ["      target: dev_containers_target_stage"] if target else []
+    lines += ["      context: %s/empty-folder" % CACHE] if image_only else []
+    lines += ["      args:", "        - BUILDKIT_INLINE_CACHE=1", "        - _DEV_CONTAINERS_BASE_IMAGE=%s" % base]
+    if user is not None:
+        lines += ["        - _DEV_CONTAINERS_IMAGE_USER=%s" % user,
+                  "        - _DEV_CONTAINERS_FEATURE_CONTENT_SOURCE=dev_container_feature_content_temp",
+                  "      additional_contexts:", "        - dev_containers_feature_content_source=%s" % CONTENT]
+    return "\n".join(lines) + "\n\n"
 
 
-def override_file(version, service, image, user, cap_add, security_opt, volumes):
-    """The override of `up` (fixtures/cli-generated/compose-override.json): the values unquoted."""
-    lines = ([version] if version else []) + ["services:", "  '%s':" % service,
-                                              "    entrypoint: [\"/bin/sh\", \"-c\", \"echo Container started\"]",
-                                              "    command: []"]
-    lines += ["    image: %s" % image] if image else []
+def override_file(version, service, root, image_based, init, user, environment, cap_add, security_opt, volumes, named):
+    """The override of `up` (recorded/generated.json and fixtures/cli-generated/compose-override.json): the service
+    name and the labels in single quotes, the other values unquoted. `named` are the sources of the volume mounts."""
+    lines = ([version, ""] if version else []) + ["services:", "  '%s':" % service, "    entrypoint: " + ENTRYPOINT,
+                                                  "    command: [\"sh\"]"]
+    lines += ["    init: true"] if init else []
     lines += ["    user: %s" % user] if user else []
-    for key, items in (("cap_add", cap_add), ("security_opt", security_opt)):
+    for key, items in (("environment", ["'%s'" % e for e in environment]), ("cap_add", cap_add),
+                       ("security_opt", security_opt)):
         if items:
             lines += ["    %s:" % key] + ["      - %s" % i for i in items]
-    lines += ["    labels:", "      - 'devcontainer.metadata=[]'"]
+    lines += ["    labels:", "      - 'devcontainer.local_folder=%s'" % root,
+              "      - 'devcontainer.config_file=%s/.devcontainer/devcontainer.json'" % root]
+    lines += ["      - 'devcontainer.metadata=[]'"] if image_based else []
     if volumes:
         lines += ["    volumes:"] + ["      - %s" % v for v in volumes]
+    if named:
+        lines += ["volumes:", "  "] + ["  %s:" % n for n in named]
     return "\n".join(lines) + "\n"
 
 
