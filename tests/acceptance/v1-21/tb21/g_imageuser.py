@@ -94,7 +94,10 @@ def body(name, rec, accepted):
             refused(c, cmd, ("unsupported_definition",))
             c.ck.check(not cmd.dc("build") and not cmd.dc("up") and not generated(w, cmd), verb + ": nothing delegated",
                        cmd.sequence())
-            c.ck.check(re.search(r"\bapp\b", cmd.message), verb + ": the message names the primary service",
+            # a build argument with a line end is refused by the form of LC-389 first, which names the member
+            control = any(ch < " " for value in (rec.get("args") or {}).values() for ch in value)
+            c.ck.check(re.search(r"\bapp\b" + (r"|\bargs\b" if control else ""), cmd.message),
+                       verb + ": the message names the primary service" + (" or build.args" if control else ""),
                        cmd.message)
             c.ck.check("privileged" not in cmd.message, verb + ": the message does not hold the value", cmd.message)
             if name.removeprefix("p-") in NAMES_LINE:
