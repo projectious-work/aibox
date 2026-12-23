@@ -9,6 +9,7 @@ use crate::config::{
 use crate::context;
 use crate::generate;
 use crate::output;
+use crate::ownership::ensure_own_containers;
 use crate::runtime::{ContainerState, Runtime};
 use crate::seed;
 
@@ -852,6 +853,7 @@ pub fn cmd_start(
 ) -> Result<()> {
     let mut config = AiboxConfig::from_cli_option(config_path)?;
     let runtime = Runtime::detect()?;
+    ensure_own_containers(&runtime, &config)?;
 
     let added_required_addons = complete_missing_required_addons(&mut config);
     if !added_required_addons.is_empty() {
@@ -1098,6 +1100,7 @@ fn runtime_home_read_only_mounts(runtime: &Runtime, config: &AiboxConfig) -> Res
 pub fn cmd_emergency(config_path: &Option<String>, harness: AiHarness) -> Result<()> {
     let config = AiboxConfig::from_cli_option(config_path)?;
     let runtime = Runtime::detect()?;
+    ensure_own_containers(&runtime, &config)?;
     let name = &config.container.name;
 
     match runtime.container_status(name)? {
@@ -1206,9 +1209,20 @@ fn shell_single_quote(value: &str) -> String {
     format!("'{}'", value.replace('\'', "'\"'\"'"))
 }
 
+/// Fail if the configured container names are in use by another project.
+/// Without a container engine there is nothing to check.
+pub fn check_container_ownership(config_path: &Option<String>) -> Result<()> {
+    let config = AiboxConfig::from_cli_option(config_path)?;
+    if let Ok(runtime) = Runtime::detect() {
+        ensure_own_containers(&runtime, &config)?;
+    }
+    Ok(())
+}
+
 pub fn cmd_stop(config_path: &Option<String>) -> Result<()> {
     let config = AiboxConfig::from_cli_option(config_path)?;
     let runtime = Runtime::detect()?;
+    ensure_own_containers(&runtime, &config)?;
     let name = &config.container.name;
 
     let state = runtime.container_status(name)?;
@@ -1241,16 +1255,8 @@ pub fn cmd_remove(config_path: &Option<String>) -> Result<()> {
     let runtime = Runtime::detect()?;
     let name = &config.container.name;
 
-    let expected_project = crate::generate::sanitize_compose_project_name(name);
-    let mut compose_projects = BTreeSet::new();
-    compose_projects.insert(expected_project);
-
+    let compose_projects = ensure_own_containers(&runtime, &config)?.projects;
     let state = runtime.container_status(name)?;
-    if state != ContainerState::Missing
-        && let Ok(Some(actual_project)) = runtime.get_container_compose_project(name)
-    {
-        compose_projects.insert(actual_project);
-    }
 
     let mut initial_project_containers = BTreeSet::new();
     for project in &compose_projects {

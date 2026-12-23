@@ -12,6 +12,9 @@
 #   MOCK_CONTAINER_VERSION — Value to return for aibox.version label inspect (default: "")
 #   MOCK_CONTAINER_PROJECT — Value to return for compose project label inspect (default: "")
 #   MOCK_PROJECT_CONTAINERS — Newline-delimited container names returned by ps
+#   MOCK_CONTAINERS_DIR    — If set, only the containers described there exist:
+#                            one directory each with the files labels (JSON),
+#                            mounts (JSON) and project
 # =============================================================================
 
 set -euo pipefail
@@ -30,6 +33,32 @@ if [[ -n "$FAIL_CMD" ]]; then
         echo "mock-podman: simulated failure for '$FAIL_CMD'" >&2
         exit 1
     fi
+fi
+
+# A described set of containers, each with its own facts.
+if [[ -n "${MOCK_CONTAINERS_DIR:-}" ]]; then
+    case "${1:-}" in
+        inspect)
+            target="$MOCK_CONTAINERS_DIR/${!#}"
+            [[ -d "$target" ]] || { echo "Error: No such object: ${!#}" >&2; exit 1; }
+            case "$3" in
+                *"json .Config.Labels"*) cat "$target/labels" ;;
+                *".Mounts"*) cat "$target/mounts" ;;
+                *"com.docker.compose.project"*) cat "$target/project" ;;
+                *"Labels"*) echo "" ;;
+                *) echo "$STATE" ;;
+            esac
+            exit 0
+            ;;
+        ps)
+            for target in "$MOCK_CONTAINERS_DIR"/*/; do
+                if [[ -f "$target/project" && "$* " == *"com.docker.compose.project=$(cat "$target/project") "* ]]; then
+                    basename "$target"
+                fi
+            done
+            exit 0
+            ;;
+    esac
 fi
 
 # Route by subcommand
@@ -65,7 +94,11 @@ case "${1:-}" in
 
         # Route by format: label queries return their specific mocked label;
         # state queries return MOCK_CONTAINER_STATE.
-        if [[ "$FORMAT" == *"com.docker.compose.project"* ]]; then
+        if [[ "$FORMAT" == *"json .Config.Labels"* ]]; then
+            # A container of the project in the current directory.
+            printf '{"com.docker.compose.project":"%s","com.docker.compose.project.working_dir":"%s/.devcontainer"}\n' \
+                "${MOCK_CONTAINER_PROJECT:-}" "$PWD"
+        elif [[ "$FORMAT" == *"com.docker.compose.project"* ]]; then
             echo "${MOCK_CONTAINER_PROJECT:-}"
         elif [[ "$FORMAT" == *"aibox.version"* ]]; then
             echo "${MOCK_CONTAINER_VERSION:-}"

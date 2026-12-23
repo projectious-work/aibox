@@ -235,6 +235,7 @@ pub fn ensure_container_stopped(config: &AiboxConfig) -> Result<()> {
     let name = &config.container.name;
     let state = runtime.container_status(name)?;
     if state == ContainerState::Running {
+        crate::ownership::ensure_own_containers(&runtime, config)?;
         output::info(&format!("Stopping running container '{}'...", name));
         runtime.compose_stop_all(crate::config::COMPOSE_FILE)?;
         output::ok("Container stopped");
