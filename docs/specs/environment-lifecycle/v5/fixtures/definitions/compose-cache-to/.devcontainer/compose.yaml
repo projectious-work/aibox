@@ -1,0 +1,9 @@
+services:
+  app:
+    build:
+      context: .
+      cache_to:
+        - type=registry,ref=example.invalid/cache
+    command: sleep infinity
+volumes:
+  aibox-home-lc:

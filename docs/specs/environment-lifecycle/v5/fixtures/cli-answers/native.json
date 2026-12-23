@@ -1,0 +1,83 @@
+{
+  "description": "An image configuration that holds variables in every compared member that an image configuration can have.",
+  "cli": "@devcontainers/cli 0.89.0",
+  "command": [
+    "read-configuration",
+    "--include-merged-configuration",
+    "--mount-workspace-git-root",
+    "false",
+    "--id-label",
+    "aibox.preflight=op-1",
+    "--workspace-folder",
+    "/projects/demo",
+    "--config",
+    "/projects/demo/.devcontainer/devcontainer.json",
+    "--docker-path",
+    "<false docker>"
+  ],
+  "environment": {
+    "HOME": "/home/user",
+    "LANG": "C.UTF-8",
+    "AB_EMPTY": "",
+    "AB_SELF": "${localWorkspaceFolder}"
+  },
+  "root": "/projects/demo",
+  "files": {
+    ".devcontainer/devcontainer.json": {
+      "image": "registry.example/base:1-${localWorkspaceFolderBasename}",
+      "initializeCommand": "echo ${localWorkspaceFolder} ${localWorkspaceFolderBasename} ${containerWorkspaceFolder} ${containerWorkspaceFolderBasename} ${localEnv:HOME} ${env:LANG} ${localEnv:AB_UNSET:first:second} ${localEnv:AB_UNSET} ${localEnv:AB_EMPTY:unused} ${localEnv:AB_SELF} ${devcontainerId} ${containerEnv:PATH} $$x ${unknown}",
+      "runArgs": [
+        "--label",
+        "${localWorkspaceFolder} ${localWorkspaceFolderBasename} ${containerWorkspaceFolder} ${containerWorkspaceFolderBasename} ${localEnv:HOME} ${env:LANG} ${localEnv:AB_UNSET:first:second} ${localEnv:AB_UNSET} ${localEnv:AB_EMPTY:unused} ${localEnv:AB_SELF} ${devcontainerId} ${containerEnv:PATH} $$x ${unknown}"
+      ],
+      "mounts": [
+        "source=data-${devcontainerId},target=/home/aibox,type=volume",
+        {
+          "type": "bind",
+          "source": "${localEnv:HOME}/x",
+          "target": "${containerWorkspaceFolder}/y"
+        }
+      ],
+      "workspaceMount": "source=${localWorkspaceFolder},target=/w/${localWorkspaceFolderBasename},type=bind",
+      "workspaceFolder": "/w/${localWorkspaceFolderBasename}",
+      "containerEnv": {
+        "A": "${localWorkspaceFolder} ${localWorkspaceFolderBasename} ${containerWorkspaceFolder} ${containerWorkspaceFolderBasename} ${localEnv:HOME} ${env:LANG} ${localEnv:AB_UNSET:first:second} ${localEnv:AB_UNSET} ${localEnv:AB_EMPTY:unused} ${localEnv:AB_SELF} ${devcontainerId} ${containerEnv:PATH} $$x ${unknown}",
+        "${localWorkspaceFolderBasename}": "a key"
+      },
+      "remoteUser": "${localEnv:AB_UNSET:aibox}",
+      "overrideCommand": false
+    }
+  },
+  "override": null,
+  "exitCode": 0,
+  "configuration": {
+    "image": "registry.example/base:1-demo",
+    "initializeCommand": "echo /projects/demo demo /w/demo demo /home/user C.UTF-8 first   ${localWorkspaceFolder} ${devcontainerId} ${containerEnv:PATH} $$x ${unknown}",
+    "runArgs": [
+      "--label",
+      "/projects/demo demo /w/demo demo /home/user C.UTF-8 first   ${localWorkspaceFolder} ${devcontainerId} ${containerEnv:PATH} $$x ${unknown}"
+    ],
+    "mounts": [
+      "source=data-${devcontainerId},target=/home/aibox,type=volume",
+      {
+        "type": "bind",
+        "source": "/home/user/x",
+        "target": "/w/demo/y"
+      }
+    ],
+    "workspaceMount": "source=/projects/demo,target=/w/demo,type=bind",
+    "workspaceFolder": "/w/demo",
+    "containerEnv": {
+      "A": "/projects/demo demo /w/demo demo /home/user C.UTF-8 first   ${localWorkspaceFolder} ${devcontainerId} ${containerEnv:PATH} $$x ${unknown}",
+      "${localWorkspaceFolderBasename}": "a key"
+    },
+    "remoteUser": "aibox",
+    "overrideCommand": false
+  },
+  "workspace": {
+    "workspaceFolder": "/w/demo",
+    "workspaceMount": "source=/projects/demo,target=/w/demo,type=bind"
+  },
+  "expect": "equal",
+  "differingMembers": []
+}

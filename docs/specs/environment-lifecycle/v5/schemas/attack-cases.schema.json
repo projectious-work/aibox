@@ -1,0 +1,186 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/projectious-work/aibox/blob/main/docs/specs/environment-lifecycle/v5/schemas/attack-cases.schema.json",
+  "title": "Attack cases and their harmless twins (environment-lifecycle@v5)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "note",
+    "cases"
+  ],
+  "properties": {
+    "note": {
+      "type": "string"
+    },
+    "cases": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "journey",
+          "requirement",
+          "attack",
+          "code"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$"
+          },
+          "journey": {
+            "type": "string",
+            "pattern": "^J-LC-[0-9]{2}$"
+          },
+          "requirement": {
+            "type": "string",
+            "pattern": "^LC-[0-9]{3}$"
+          },
+          "attack": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [],
+            "properties": {
+              "files": {
+                "type": "object"
+              },
+              "argv": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "steps": {
+                "type": "array",
+                "items": {
+                  "type": [
+                    "string",
+                    "object"
+                  ]
+                }
+              },
+              "tool": {
+                "type": "string"
+              },
+              "grant": {
+                "type": "object"
+              },
+              "engine": {
+                "type": "string",
+                "pattern": "^[a-z0-9-]+$"
+              },
+              "mergedConfiguration": {
+                "type": "object"
+              },
+              "featureSets": {
+                "type": "array"
+              },
+              "readConfigurationOutput": {
+                "type": "string"
+              },
+              "containerInspect": {
+                "type": "object"
+              },
+              "configuration": {
+                "type": "object"
+              },
+              "workspace": {
+                "type": "object"
+              },
+              "toolArguments": {
+                "type": "object"
+              }
+            }
+          },
+          "twin": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [],
+            "properties": {
+              "files": {
+                "type": "object"
+              },
+              "argv": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "steps": {
+                "type": "array",
+                "items": {
+                  "type": [
+                    "string",
+                    "object"
+                  ]
+                }
+              },
+              "tool": {
+                "type": "string"
+              },
+              "grant": {
+                "type": "object"
+              },
+              "engine": {
+                "type": "string",
+                "pattern": "^[a-z0-9-]+$"
+              },
+              "mergedConfiguration": {
+                "type": "object"
+              },
+              "featureSets": {
+                "type": "array"
+              },
+              "readConfigurationOutput": {
+                "type": "string"
+              },
+              "containerInspect": {
+                "type": "object"
+              },
+              "configuration": {
+                "type": "object"
+              },
+              "workspace": {
+                "type": "object"
+              },
+              "toolArguments": {
+                "type": "object"
+              }
+            }
+          },
+          "code": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "note": {
+            "type": "string"
+          }
+        },
+        "anyOf": [
+          {
+            "required": [
+              "twin"
+            ]
+          },
+          {
+            "properties": {
+              "id": {
+                "enum": [
+                  "written-cap-add",
+                  "written-security-opt"
+                ]
+              },
+              "code": {
+                "const": "sensitive_request_refused"
+              }
+            }
+          }
+        ]
+      }
+    }
+  }
+}
