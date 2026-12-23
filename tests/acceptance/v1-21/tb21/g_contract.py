@@ -182,7 +182,8 @@ def p52(c, ck):
 def plain(text):
     """Markdown marks and line breaks removed, lower case."""
     text = re.sub(r"\[([^\]]*)\]\([^)]*\)", r"\1", text)
-    text = re.sub(r"[`*_>]", "", text)
+    text = re.sub(r"[`*>]", "", text)
+    text = re.sub(r"(?<!\w)_+|_+(?!\w)", "", text)  # emphasis, not the underscore inside a name such as env_file
     text = re.sub(r"(?m)^\s*(?:[-+]|\d+\.|\|)\s+", " ", text)
     return " ".join(text.lower().split())
 
