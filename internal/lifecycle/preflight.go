@@ -7,6 +7,7 @@ import (
 	"io/fs"
 	"os"
 	"path/filepath"
+	"reflect"
 	"strings"
 
 	"github.com/projectious-work/aibox/internal/contract"
@@ -205,6 +206,7 @@ func (f *flow) writePinned(content []byte) (path string, remove func(), err erro
 }
 
 type mergedOutput struct {
+	Configuration       map[string]any `json:"configuration"`
 	MergedConfiguration map[string]any `json:"mergedConfiguration"`
 	Features            struct {
 		Sets []struct {
@@ -260,6 +262,10 @@ func (f *flow) readConfiguration() *contract.Result {
 		parsed.MergedConfiguration == nil || parsed.Workspace.Folder == nil {
 		return f.failedOrPartial(CodeChildFailed, "devcontainer read-configuration did not report the merged configuration.")
 	}
+	if member := f.readOtherwise(parsed.Configuration, renamed, *parsed.Workspace.Folder); member != "" {
+		return f.refusedOrPartial(CodeSensitiveRefused, "The Dev Container CLI reads "+member+
+			" of the configuration otherwise than aibox classified it.")
+	}
 	if err := f.checkMerged(parsed.MergedConfiguration, *parsed.Workspace.Folder); err != nil {
 		return f.stepError(err)
 	}
@@ -282,6 +288,39 @@ func (f *flow) readConfiguration() *contract.Result {
 		}
 	}
 	return nil
+}
+
+// comparedMembers decide what is run or mounted on the host; the CLI reports
+// them as it read them in configuration.
+var comparedMembers = []string{"initializeCommand", "runArgs", "mounts", "workspaceMount", "features",
+	"dockerComposeFile", "service", "runServices"}
+
+// readOtherwise names the first member that the CLI read otherwise than aibox
+// (TR-010), or "". Both sides are substituted alike; renamed maps the Feature
+// keys of the private copy back (LC-362). An output without configuration
+// says nothing.
+func (f *flow) readOtherwise(configuration map[string]any, renamed map[string]string, folder string) string {
+	if configuration == nil {
+		return ""
+	}
+	sub := f.def.sub.withFolder(folder)
+	for _, member := range comparedMembers {
+		read := configuration[member]
+		if features, ok := read.(map[string]any); ok && member == "features" {
+			restored := map[string]any{}
+			for key, value := range features {
+				if original, ok := renamed[key]; ok {
+					key = original
+				}
+				restored[key] = value
+			}
+			read = restored
+		}
+		if !reflect.DeepEqual(sub.value(f.def.native[member]), sub.value(read)) {
+			return member
+		}
+	}
+	return ""
 }
 
 // checkMerged applies LC-361 and LC-366 to the merged members.

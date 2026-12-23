@@ -102,6 +102,9 @@ func LoadDefinitionEnv(root string, redact func(string) string, environ []string
 		return nil, refuse(CodeInvalidInput, "the configuration file cannot be read within the bounds")
 	}
 	standard, err := jsonc.Standardize(declaration)
+	if errors.Is(err, jsonc.ErrAmbiguous) {
+		return nil, refuse(CodeInvalidInput, "the configuration file is read differently by the Dev Container CLI: a name twice or __proto__, a carriage return inside a // comment, a byte order mark or text that is not valid Unicode")
+	}
 	if err != nil {
 		return nil, refuse(CodeInvalidInput, "the configuration file is not JSON with comments")
 	}
