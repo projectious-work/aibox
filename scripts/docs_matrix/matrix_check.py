@@ -182,7 +182,7 @@ def main() -> int:
             check(not extra and not own, f"archive rules on the v0 current site: only the differences of READINGS R-14 occur ({len(got)} named), unexpected: {extra[:3]}, own-site findings: {own[:3]}")
         # a v0 archive: the same port, the archive restrictions apply (external links as text, code exact), DM-025, DM-026, DM-074
         testkit.git(v0, "config", "user.name", "gate"); testkit.git(v0, "config", "user.email", "gate@localhost")
-        v0v = "v0.35.8"
+        v0v = "v0.35.99"   # no release of lts/v0: a real version would overwrite its changelog page
         sha = add_release_files(v0, v0v)
         content = v0 / "docs-site/content"
         command, page = ["aibox", "init"], None

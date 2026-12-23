@@ -151,10 +151,15 @@ s = s.replace("      target: assets/tabler-icons/outline", "      target: assets
 s = s.replace('  github: "https://github.com/projectious-work/aibox"', '  github: "https://github.com/projectious-work/aibox/"')
 p.write_text(s)
 
-# Page references the theme resolves through its link hook (a relref output would receive the base path twice).
+# Page references the theme resolves through its link hook (a relref output would receive the base path twice). The theme's url.html
+# turns a destination that starts with ../ into one above the base path, so the release notes of v0.35.7 to v0.35.9 use site paths.
 for rel, old, new in (("docs-site/content/docs/customization/themes.md", '({{< relref "/themes" >}})', "(/themes/)"),
                       ("docs-site/content/themes/_index.md", '({{< relref "chooser" >}})', "(chooser.md)"),
-                      ("docs-site/content/themes/_index.md", '({{< relref "tool-support" >}})', "(tool-support.md)")):
+                      ("docs-site/content/themes/_index.md", '({{< relref "tool-support" >}})', "(tool-support.md)"),
+                      ("docs-site/content/changelog/release-v0-35-7.md", "(../../docs/customization/agent-attention-titles/)",
+                       "(/docs/customization/agent-attention-titles/)"),
+                      ("docs-site/content/changelog/release-v0-35-8.md", "(../release-v0-35-7/)", "(/changelog/release-v0-35-7/)"),
+                      ("docs-site/content/changelog/release-v0-35-9.md", "(../release-v0-35-7/)", "(/changelog/release-v0-35-7/)")):
     p = Path(rel); t = p.read_text(); assert old in t, rel; p.write_text(t.replace(old, new))
 
 b = (root / "scripts/build-docs.sh").read_text()

@@ -12,6 +12,44 @@ index 0000000..3120da7
 +    "project": "."
 +  }
 +]
+diff --git a/docs-site/content/changelog/release-v0-35-7.md b/docs-site/content/changelog/release-v0-35-7.md
+index 411d425..0ab6327 100644
+--- a/docs-site/content/changelog/release-v0-35-7.md
++++ b/docs-site/content/changelog/release-v0-35-7.md
+@@ -57,7 +57,7 @@ does not expand.
+   input behaves as before. A background shell that never ends (a development
+   server) keeps the pane `working`; stopping the last task by hand sends no
+   signal, so the pane stays `working` until the next prompt or
+-  `aibox-agent-signal clear`. Details: [Agent attention titles](../../docs/customization/agent-attention-titles/).
++  `aibox-agent-signal clear`. Details: [Agent attention titles](/docs/customization/agent-attention-titles/).
+   Run `aibox apply` to install the new helper.
+ - **Vim ignores modelines.** The vimrc that aibox writes now has
+   `set nomodeline`, so a comment in the first or last lines of a file that you
+diff --git a/docs-site/content/changelog/release-v0-35-8.md b/docs-site/content/changelog/release-v0-35-8.md
+index 98c50ba..0400500 100644
+--- a/docs-site/content/changelog/release-v0-35-8.md
++++ b/docs-site/content/changelog/release-v0-35-8.md
+@@ -25,7 +25,7 @@ one difference: the images ship fzf 0.75.0 instead of 0.76.0.
+   command-line files only, without macOS files and container images. For the
+   changes that reach the images with this release (untrusted directories in
+   Yazi and tmux, the dot for background work, safer previews, tool updates), see
+-  [the v0.35.7 changelog](../release-v0-35-7/).
++  [the v0.35.7 changelog](/changelog/release-v0-35-7/).
+ 
+ ## Upgrade
+ 
+diff --git a/docs-site/content/changelog/release-v0-35-9.md b/docs-site/content/changelog/release-v0-35-9.md
+index 888d5fe..ce7588f 100644
+--- a/docs-site/content/changelog/release-v0-35-9.md
++++ b/docs-site/content/changelog/release-v0-35-9.md
+@@ -52,6 +52,6 @@ once by hand from `.mcp.json`, `.claude/settings.local.json`,
+ `.codex/config.toml`, `.cursor/mcp.json`, `.gemini/settings.json` and
+ `.continue/mcpServers/`. Later removals need nothing.
+ 
+-For the changes of v0.35.7 see [the v0.35.7 changelog](../release-v0-35-7/).
++For the changes of v0.35.7 see [the v0.35.7 changelog](/changelog/release-v0-35-7/).
+ 
+ [Full v0.35.9 release notes](https://github.com/projectious-work/aibox/releases/tag/v0.35.9)
 diff --git a/docs-site/content/docs/customization/themes.md b/docs-site/content/docs/customization/themes.md
 index 7d7c2a6..000d9c4 100644
 --- a/docs-site/content/docs/customization/themes.md
@@ -3642,7 +3680,7 @@ index 0000000..a5bb16b
 +        return Validator(json.load(fh))
 diff --git a/scripts/docs_matrix/matrix_check.py b/scripts/docs_matrix/matrix_check.py
 new file mode 100644
-index 0000000..093eed8
+index 0000000..ecfb966
 --- /dev/null
 +++ b/scripts/docs_matrix/matrix_check.py
 @@ -0,0 +1,251 @@
@@ -3830,7 +3868,7 @@ index 0000000..093eed8
 +            check(not extra and not own, f"archive rules on the v0 current site: only the differences of READINGS R-14 occur ({len(got)} named), unexpected: {extra[:3]}, own-site findings: {own[:3]}")
 +        # a v0 archive: the same port, the archive restrictions apply (external links as text, code exact), DM-025, DM-026, DM-074
 +        testkit.git(v0, "config", "user.name", "gate"); testkit.git(v0, "config", "user.email", "gate@localhost")
-+        v0v = "v0.35.8"
++        v0v = "v0.35.99"   # no release of lts/v0: a real version would overwrite its changelog page
 +        sha = add_release_files(v0, v0v)
 +        content = v0 / "docs-site/content"
 +        command, page = ["aibox", "init"], None
