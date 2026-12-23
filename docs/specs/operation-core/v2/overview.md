@@ -164,4 +164,4 @@ The schemas that extend the result envelope (`settings-and-logging@v1`,
 
 ## Approval
 
-Version 2 is a draft and not frozen.
+Version 2 is frozen (2026-12-23). The independent reviewer agreed to the freeze.
