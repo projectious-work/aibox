@@ -351,3 +351,115 @@ fn without_labels_a_mount_from_this_project_decides() {
     setup.unlabelled(NAME, Some(&nested));
     setup.assert_refused(&["delete", "runtime"], NAME, "nested");
 }
+
+/// A container as `composed`, with the service it runs.
+fn service_of(setup: &Setup, name: &str, service: &str, directory: &Path) {
+    setup.container(
+        name,
+        NAME,
+        &format!(
+            r#"{{"com.docker.compose.project":"{NAME}","com.docker.compose.service":"{service}","com.docker.compose.project.working_dir":"{}"}}"#,
+            directory.join(".devcontainer").display()
+        ),
+        "[]",
+    );
+}
+
+#[test]
+fn containers_of_the_configured_compose_file_are_own() {
+    for (compose, working_dir, own) in [
+        ("infra/compose.yml", "infra", true),
+        ("compose.yml", "", true),
+        // Another stack in the project folder.
+        ("compose.yml", "", false),
+    ] {
+        let setup = Setup::new();
+        let toml = setup.project.join("aibox.toml");
+        let mut text = fs::read_to_string(&toml).unwrap();
+        text.push_str(&format!(
+            "[container.paths]\ndocker_compose = \"{compose}\"\n"
+        ));
+        fs::write(&toml, text).unwrap();
+        let directory = setup.project.join(working_dir);
+        fs::create_dir_all(&directory).unwrap();
+        let file = if own {
+            setup.project.join(compose)
+        } else {
+            setup.project.join("docker-compose.yml")
+        };
+        setup.container(
+            NAME,
+            NAME,
+            &format!(
+                r#"{{"com.docker.compose.project":"{NAME}","com.docker.compose.project.working_dir":"{}","com.docker.compose.project.config_files":"{}"}}"#,
+                directory.display(),
+                file.display()
+            ),
+            "[]",
+        );
+        if own {
+            setup.assert_runs(&setup.project, &["delete", "runtime"]);
+            setup.mock.assert_invoked(&format!("rm -f id-{NAME}"));
+        } else {
+            setup.assert_refused(&["delete", "runtime"], NAME, "not from those in");
+        }
+    }
+}
+
+#[test]
+fn the_main_container_is_removed_last() {
+    let setup = Setup::new();
+    setup.composed("their-service", NAME, &setup.other);
+    setup.composed(NAME, NAME, &setup.project);
+    setup.composed(&format!("{NAME}-diagnostics"), NAME, &setup.project);
+    setup.composed("zz-sidecar", NAME, &setup.project);
+
+    setup.assert_runs(&setup.project, &["delete", "runtime"]);
+    let mut removed = setup.effects();
+    removed.retain(|line| line.contains(" rm "));
+    assert_eq!(removed.len(), 3, "{removed:?}");
+    assert_eq!(removed.last(), Some(&format!("docker rm -f id-{NAME}")));
+}
+
+#[test]
+fn a_foreign_container_with_one_of_our_services_stops_a_start() {
+    for service in ["db", &format!("{NAME}-diagnostics")] {
+        let setup = Setup::new();
+        fs::write(
+            setup
+                .project
+                .join(".devcontainer/docker-compose.override.yml"),
+            "services:\n  db:\n    image: postgres\n",
+        )
+        .unwrap();
+        service_of(&setup, "their-db-1", service, &setup.other);
+        for args in [&["up"][..], &["up", "--apply"], &["emergency", "claude"]] {
+            setup.assert_refused(args, "their-db-1", "nothing was started");
+        }
+        // Stopping and removing still work and leave it alone.
+        setup.assert_runs(&setup.project, &["down"]);
+    }
+}
+
+#[test]
+fn a_foreign_service_that_is_not_ours_does_not_stop_a_start() {
+    let setup = Setup::new();
+    service_of(&setup, "their-db-1", "db", &setup.other);
+    // The fake engine never starts anything: only the call counts.
+    setup.run(&["up"]);
+    setup.mock.assert_invoked(&format!("up -d {NAME}"));
+}
+
+#[test]
+fn a_comment_or_a_variable_in_the_env_file_does_not_hide_others() {
+    for line in [
+        "COMPOSE_PROJECT_NAME=theirs # shared",
+        "COMPOSE_PROJECT_NAME=${WHO}",
+    ] {
+        let setup = Setup::new();
+        fs::write(setup.project.join(".devcontainer/.env"), line).unwrap();
+        setup.composed("their-service", "theirs", &setup.other);
+        setup.composed(NAME, NAME, &setup.project);
+        assert_removes_only_own(&setup, &[]);
+    }
+}

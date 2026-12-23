@@ -9,7 +9,9 @@ use crate::config::{
 use crate::context;
 use crate::generate;
 use crate::output;
-use crate::ownership::{ensure_own_containers, stop_own_containers, survey_again};
+use crate::ownership::{
+    ensure_own_containers, ensure_startable, stop_own_containers, survey_again,
+};
 use crate::runtime::{ContainerState, Runtime};
 use crate::seed;
 
@@ -843,7 +845,7 @@ pub fn cmd_start(
 ) -> Result<()> {
     let mut config = AiboxConfig::from_cli_option(config_path)?;
     let runtime = Runtime::detect()?;
-    let survey = ensure_own_containers(&runtime, &config)?;
+    let survey = ensure_startable(&runtime, &config)?;
 
     let added_required_addons = complete_missing_required_addons(&mut config);
     if !added_required_addons.is_empty() {
@@ -1102,7 +1104,7 @@ fn runtime_home_read_only_mounts(runtime: &Runtime, config: &AiboxConfig) -> Res
 pub fn cmd_emergency(config_path: &Option<String>, harness: AiHarness) -> Result<()> {
     let config = AiboxConfig::from_cli_option(config_path)?;
     let runtime = Runtime::detect()?;
-    ensure_own_containers(&runtime, &config)?;
+    ensure_startable(&runtime, &config)?;
     let name = &config.container.name;
 
     match runtime.container_status(name)? {
@@ -1216,7 +1218,7 @@ fn shell_single_quote(value: &str) -> String {
 pub fn check_container_ownership(config_path: &Option<String>) -> Result<()> {
     let config = AiboxConfig::from_cli_option(config_path)?;
     if let Ok(runtime) = Runtime::detect() {
-        ensure_own_containers(&runtime, &config)?;
+        ensure_startable(&runtime, &config)?;
     }
     Ok(())
 }
@@ -1262,7 +1264,10 @@ pub fn cmd_remove(config_path: &Option<String>) -> Result<()> {
         runtime.compose_down(crate::config::COMPOSE_FILE)?;
     }
     // Only what is there now and passes the check, by the id that passed it.
-    for container in survey_again(&runtime, &config, &survey)?.own {
+    let mut own = survey_again(&runtime, &config, &survey)?.own;
+    // The main container goes last: others can require it (podman-compose).
+    own.sort_by_key(|container| container.name == *name);
+    for container in own {
         output::info(&format!("Removing container '{}'...", container.name));
         runtime.remove_container_by_name(&container.id)?;
     }
