@@ -111,3 +111,46 @@ func TestHomePathsAndAccessAreReadAsComposeDoes(t *testing.T) {
 		t.Error(refused, c.Entries)
 	}
 }
+
+// LC-387 (review finding 7): no value of the definition reaches a child as an
+// option.
+func TestValuesThatBecomeArgumentsAreNames(t *testing.T) {
+	const compose = "services:\n  app:\n    image: x\n  db:\n    image: x\n"
+	for name, c := range map[string]struct {
+		members string
+		ok      bool
+	}{
+		"declared":          {`"service":"app","runServices":["db","app"]`, true},
+		"null":              {`"service":"app","runServices":null`, true},
+		"option":            {`"service":"app","runServices":["--remove-orphans"]`, false},
+		"undeclared":        {`"service":"app","runServices":["web"]`, false},
+		"not a name":        {`"service":"app","runServices":[1]`, false},
+		"not a list":        {`"service":"app","runServices":"db"`, false},
+		"image option":      {`"service":"app","image":"--privileged"`, false},
+		"service as option": {`"service":"-d"`, false},
+	} {
+		f := newSvc(t, "minimal")
+		f.define(ConfigRelPath, `{"dockerComposeFile":"c.yml",`+c.members+`}`)
+		f.define(".devcontainer/c.yml", compose+"  -d:\n    image: x\n")
+		if name != "service as option" {
+			f.define(".devcontainer/c.yml", compose)
+		}
+		_, err := f.load()
+		refused, _ := err.(*refusal)
+		if c.ok != (err == nil) || !c.ok && (refused == nil || refused.code != CodeUnsupportedDefinition) {
+			t.Errorf("%s: %v", name, err)
+		}
+	}
+	f := newSvc(t, "minimal")
+	f.define(ConfigRelPath, `{"image":"-x"}`)
+	if _, err := f.load(); err == nil {
+		t.Error("an image that starts with - was accepted")
+	}
+}
+
+func TestAReportedImageNameThatIsAnOptionIsNotPassedOn(t *testing.T) {
+	out := decodeDevcontainer(`{"outcome":"success","imageName":["ok","--help"]}`)
+	if out.Outcome != "" || len(out.ImageNames) != 0 {
+		t.Fatal(out)
+	}
+}

@@ -6,6 +6,7 @@ import (
 	"io"
 	"os"
 	"path/filepath"
+	"slices"
 	"sort"
 	"strings"
 
@@ -188,8 +189,16 @@ func LoadDefinitionEnv(root string, redact func(string) string, environ []string
 			return d, refusal
 		}
 		d.Compose = compose
+		if refusal := composeArguments(native["runServices"], compose); refusal != nil {
+			d.InputFiles = dedupe(append(inputs, compose.InputFiles...))
+			return d, refusal
+		}
 		d.Classification = append(d.Classification, compose.Entries...)
 		inputs = append(inputs, compose.InputFiles...)
+	}
+	if refusal := argumentValue("image", native["image"]); refusal != nil {
+		d.InputFiles = dedupe(inputs)
+		return d, refusal
 	}
 	local, featureFiles, refusal := loadLocalFeatures(in, canonical, configDir, asMap(native["features"]))
 	if refusal != nil {
@@ -438,6 +447,37 @@ var refusedAlways = set("runtime_socket_mount", "privileged", "host_namespace", 
 // readDifferently is LC-381.
 func readDifferently(file string) *refusal {
 	return refuse(CodeUnsupportedDefinition, visible(file)+" is read differently by the Dev Container CLI: a carriage return without a line feed in a // comment, a name twice or __proto__, a byte order mark or text that is not valid Unicode")
+}
+
+// argumentValue refuses a value of the definition that a child would read as
+// an option (LC-387).
+func argumentValue(member string, value any) *refusal {
+	if text, ok := value.(string); ok && strings.HasPrefix(text, "-") {
+		return refuse(CodeUnsupportedDefinition, member+" starts with -, which a child process reads as an option")
+	}
+	return nil
+}
+
+// composeArguments is LC-387 for a Compose definition: the names of the
+// services and of the project start with no -, and runServices holds declared
+// services only.
+func composeArguments(runServices any, compose *Compose) *refusal {
+	for _, name := range append([]string{compose.Service, compose.ProjectName}, compose.Services...) {
+		if refusal := argumentValue("a service or project name", name); refusal != nil {
+			return refusal
+		}
+	}
+	list, ok := runServices.([]any)
+	if !ok && runServices != nil {
+		return refuse(CodeUnsupportedDefinition, "runServices is not a list")
+	}
+	for _, element := range list {
+		name, ok := element.(string)
+		if !ok || !slices.Contains(compose.Services, name) {
+			return refuse(CodeUnsupportedDefinition, "runServices holds a value that is no service of the Compose files")
+		}
+	}
+	return nil
 }
 
 // Gate applies LC-074 to LC-076, LC-360 and LC-366 (and LC-335 for

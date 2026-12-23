@@ -478,6 +478,11 @@ func decodeDevcontainer(stdout string) DevcontainerOutput {
 			}
 		}
 	}
+	for _, name := range out.ImageNames {
+		if strings.HasPrefix(name, "-") { // LC-387: not passed on
+			return DevcontainerOutput{}
+		}
+	}
 	return out
 }
 

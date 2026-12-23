@@ -319,3 +319,8 @@ func TestUnfrozenLockfileIsRefusedOverMCP(t *testing.T) {
 		}
 	}
 }
+
+// load reads the definition of the fixture without a child process.
+func (f *svcFixture) load() (*Definition, error) {
+	return LoadDefinition(f.root, nil)
+}
