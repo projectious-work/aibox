@@ -131,9 +131,14 @@ func checkText(data []byte) error {
 	return nil
 }
 
+// prototypeNames are members that a JavaScript object reads as more than a
+// member: jsonc-parser assigns __proto__ as the prototype of the object, so
+// that what it holds is inherited, and code that looks the others up finds
+// the prototype.
+var prototypeNames = map[string]bool{"__proto__": true, "constructor": true, "prototype": true}
+
 // checkNames refuses an object that holds a name twice, where readers differ
-// in whether they replace or merge, and the name __proto__, which jsonc-parser
-// assigns as the prototype of the object, so that its members are inherited.
+// in whether they replace or merge, and the names of prototypeNames.
 func checkNames(standard []byte) error {
 	decoder := json.NewDecoder(bytes.NewReader(standard))
 	decoder.UseNumber()
@@ -156,7 +161,7 @@ func checkNames(standard []byte) error {
 			top = stack[len(stack)-1]
 		}
 		if name, ok := token.(string); ok && top != nil && top.key {
-			if top.names[name] || name == "__proto__" {
+			if top.names[name] || prototypeNames[name] {
 				return ErrAmbiguous
 			}
 			top.names[name], top.key = true, false

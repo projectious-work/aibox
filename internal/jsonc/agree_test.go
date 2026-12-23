@@ -49,3 +49,17 @@ func TestWhatBothReadAlikeIsAccepted(t *testing.T) {
 		t.Fatal("the errors are one")
 	}
 }
+
+// Keys that a JavaScript object reads as more than a member.
+func TestKeysOfTheObjectPrototypeAreRefused(t *testing.T) {
+	for _, text := range []string{`{"constructor":1}`, `{"a":[{"prototype":{}}]}`, `{"a":{"\u0063onstructor":1}}`} {
+		var v any
+		if err := Unmarshal([]byte(text), &v); !errors.Is(err, ErrAmbiguous) {
+			t.Error(text, err)
+		}
+	}
+	var v any
+	if err := Unmarshal([]byte(`{"a":"constructor","b":["prototype","__proto__"]}`), &v); err != nil {
+		t.Error(err)
+	}
+}
