@@ -1,4 +1,4 @@
-"""J-GD-06 to J-GD-10, J-GD-20, J-GD-21 (guidance@v2, offline)."""
+"""J-GD-06 to J-GD-10, J-GD-20, J-GD-21 (guidance@v3, offline)."""
 from __future__ import annotations
 
 import json
@@ -145,7 +145,7 @@ def g08(ctx: Ctx):
         ctx.check("error" not in r, f"template {t_['id']}: readable", r.get("error"))
         ctx.check(cn not in txt, f"template {t_['id']}: no canary")
     s.close()
-    ctx.skip("the generator refuses a hostile sample (injection phrase, hidden comment, secret shape)", "the generator is a go program (internal/knowledge/cmd/storegen) and the hostile store fixtures are proven by the v1-09 suite re-pointed to operator-interface@v4 (READINGS GD-R5)")
+    ctx.skip("the generator refuses a hostile sample (injection phrase, hidden comment, secret shape)", "the generator is a go program (internal/knowledge/cmd/storegen) and the hostile store fixtures are proven by the v1-09 suite re-pointed to operator-interface@v6 (READINGS GD-R5)")
 
 
 def tree_of(d: Path):

@@ -357,7 +357,7 @@ def main():
         return
     # a table of the grammar cases that the stand-in does not implement: the answer is the one the case expects
     try:
-        cases = json.loads((REPO / "docs/specs/operator-interface/v4/fixtures/cli/grammar.json").read_text())
+        cases = json.loads((REPO / "docs/specs/operator-interface/v6/fixtures/cli/grammar.json").read_text())
     except OSError:
         cases = []
     pol = {a for a in argv if a.endswith("operator-policy.json")}
