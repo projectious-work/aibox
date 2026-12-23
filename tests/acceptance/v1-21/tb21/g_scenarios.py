@@ -15,6 +15,9 @@ from .world import World
 
 ZERO = "sha256:" + "0" * 64
 COMPOSE_LCPROJ = ("s17", "s18", "s20")
+# Steps that need the confirmation and whose argv in the frozen scenario lacks it (READINGS.md, C3): the
+# definition holds db/container_env:sensitive (LC-076), for which s19 carries the same two flags.
+CONFIRMED = {("s26-compose-sidecar-primary-absent", "up"): ["--expected-input-digest", "<DIGEST>", "--yes"]}
 
 
 def golden_home():
@@ -38,6 +41,23 @@ def scenario(sid):
 
 def all_ids():
     return sorted(p.stem for p in (S.FIX / "scenarios").glob("*.json"))
+
+
+def compose_result(rec, members, w):
+    """A record of a Compose environment names each member's service in its embedded result (LC-346, LC-355:
+    the `resources` of operation-record.schema.json hold no service; data.compose of operation-result does)."""
+    ids = ["container:" + m["id"] for m in members]
+    project = "lcproj"
+    rec["result"]["changedResources"] = sorted(ids)
+    rec["result"]["target"]["resourceId"] = next(m["id"] for m in members if m["role"] == "primary")
+    rec["result"]["data"] = {
+        "resources": [{"kind": "container", "id": m["id"], "role": m["role"], "state": "running", "owned": True,
+                       "names": ["/%s-%s-1" % (project, m["service"])], "service": m["service"]} for m in members],
+        "retainedData": ["bind:" + w.root, "network:%s_default" % project, "volume:%s_dbdata" % project],
+        "compose": {"project": project, "service": next(m["service"] for m in members if m["role"] == "primary"),
+                    "files": [".devcontainer/compose.yaml", ".devcontainer/compose.local.yaml"],
+                    "members": [{"service": m["service"], "id": m["id"], "state": "running", "role": m["role"]}
+                                for m in members]}}
 
 
 class Run:
@@ -137,7 +157,11 @@ class Run:
         if prior and not sid.startswith(("s04", "s15", "s16")) and not w.records():
             res = [{"kind": "container", "id": m["id"], "role": m["role"], "state": "running", "owned": True}
                    for m in prior.get("members", [])]
-            w.seed_record(self.record("seed-start", self.digest, res))
+            rec = self.record("seed-start", self.digest, res)
+            members = prior.get("members", [])
+            if any("service" in m for m in members):
+                compose_result(rec, members, w)
+            w.seed_record(rec)
 
     # -- steps -------------------------------------------------------------
     def normalize(self, doc):
@@ -183,7 +207,7 @@ class Run:
 
     def step(self, ck, st):
         w, name = self.w, st["name"]
-        argv = st["invoke"]["argv"]
+        argv = st["invoke"]["argv"] + CONFIRMED.get((self.sid, name), [])
         if self.digest is None and (any("<DIGEST>" in a for a in argv) or "priorRecord" in self.sc):
             self.digest = w.digest()
         self.before_step(st)
