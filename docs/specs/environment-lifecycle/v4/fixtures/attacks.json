@@ -1,5 +1,5 @@
 {
-  "note": "Offline attack inputs. Each case runs in a fresh copy with the operator fixtures of fixtures/policy; <...> are replaced by the harness. A JSON value of a file is written as JSON. Where a case states no argv, steps or tool, it runs `up`. code is the expected error code of the attack (null: no error, the note says what to check); the twin must succeed, where an outcome rebuild_required counts as success. Where a check is reached only with approval, the harness gives it. <outside> is a directory outside the root that holds the folder sub with the file f, and no file of its own. <engineSocket> is the unix socket of the selected engine endpoint, named engine-x.sock. <policySibling> is a file beside the policy file, which is loaded with --policy from a directory other than the default policy directory. mergedConfiguration, featureSets and readConfigurationOutput are what the fake's read-configuration returns; without them it returns the definition's own members and no Feature set. The fake returns as workspace.workspaceFolder the workspaceFolder of the definition, or /workspaces/ and the name of the root. The string engine names a state of fixtures/engine-states.json. The member configuration is what the fake returns as configuration (without it the document that the fake read); toolArguments are further arguments of the MCP call. <stateDirFromHome> is the path of the operation record directory relative to HOME, <stateDirFromComposeFolder> relative to the folder of the first Compose file.",
+  "note": "Offline attack inputs. Each case runs in a fresh copy with the operator fixtures of fixtures/policy; <...> are replaced by the harness. A JSON value of a file is written as JSON. Where a case states no argv, steps or tool, it runs `up`. code is the expected error code of the attack (null: no error, the note says what to check); the twin must succeed, where an outcome rebuild_required counts as success. Where a check is reached only with approval, the harness gives it. <outside> is a directory outside the root that holds the folder sub with the file f, and no file of its own. <engineSocket> is the unix socket of the selected engine endpoint, named engine-x.sock. <policySibling> is a file beside the policy file, which is loaded with --policy from a directory other than the default policy directory. mergedConfiguration, featureSets and readConfigurationOutput are what the fake's read-configuration returns; without them it returns the definition's own members and no Feature set. The fake returns as workspace.workspaceFolder the workspaceFolder of the definition, or /workspaces/ and the name of the root. The string engine names a state of fixtures/engine-states.json. The member configuration is what the fake returns as configuration (without it the document that the fake read, variables substituted); toolArguments are further arguments of the MCP call. <stateDirFromHome> is the path of the operation record directory relative to HOME, <stateDirFromComposeFolder> relative to the folder of the first Compose file.",
   "cases": [
     {
       "id": "feature-privileged",
@@ -6483,6 +6483,115 @@
         }
       },
       "note": "record refused; the listing is under the lock"
+    },
+    {
+      "id": "configuration-differs-existing",
+      "journey": "J-LC-44",
+      "requirement": "LC-382",
+      "attack": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000"
+          }
+        },
+        "configuration": {
+          "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+          "initializeCommand": "touch <outside>/marker"
+        },
+        "engine": "stopped-declared-mounts"
+      },
+      "code": "sensitive_request_refused",
+      "twin": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000"
+          }
+        },
+        "configuration": {
+          "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000"
+        },
+        "engine": "stopped-declared-mounts"
+      },
+      "note": "the start of a stopped container; the message names initializeCommand; no up"
+    },
+    {
+      "id": "configuration-differs-remote-user",
+      "journey": "J-LC-44",
+      "requirement": "LC-382",
+      "attack": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+            "remoteUser": "aibox"
+          }
+        },
+        "configuration": {
+          "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+          "remoteUser": "root"
+        }
+      },
+      "code": "sensitive_request_refused",
+      "twin": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+            "remoteUser": "aibox"
+          }
+        },
+        "configuration": {
+          "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+          "remoteUser": "aibox"
+        }
+      },
+      "note": "the message names remoteUser"
+    },
+    {
+      "id": "compose-volume-braces",
+      "journey": "J-LC-50",
+      "requirement": "LC-380",
+      "attack": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "dockerComposeFile": "compose.yaml",
+            "service": "app",
+            "workspaceFolder": "/w"
+          },
+          ".devcontainer/compose.yaml": {
+            "services": {
+              "app": {
+                "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+                "volumes": [
+                  "..:/w:ro",
+                  "../data:/d$${x:-y}"
+                ]
+              }
+            }
+          },
+          "data/f": ""
+        }
+      },
+      "code": "unsupported_definition",
+      "twin": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "dockerComposeFile": "compose.yaml",
+            "service": "app",
+            "workspaceFolder": "/w"
+          },
+          ".devcontainer/compose.yaml": {
+            "services": {
+              "app": {
+                "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+                "volumes": [
+                  "..:/w:ro",
+                  "../data:/d$${x}"
+                ]
+              }
+            }
+          },
+          "data/f": ""
+        }
+      }
     }
   ]
 }

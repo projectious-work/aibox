@@ -465,6 +465,32 @@ def lifecycle_v4_checks():
         used |= {side["engine"] for side in (case["attack"], case["twin"]) if "engine" in side}
     assert not {c["id"] for c in tb_cases} & {c["id"] for c in attacks["cases"]}, "a case is in both attack files"
     assert used == set(states["states"]), ("engine states", sorted(used ^ set(states["states"])))
+    # LC-382: the stated comparison holds on the recorded answers of the pinned CLI
+    compared = load("interfaces.json")["metadata"]["configurationComparison"]["members"]
+    for rel in idx["cliAnswers"]:
+        answer = load(rel)
+        document = answer["override"]
+        if document is None:
+            document = answer["files"][".devcontainer/devcontainer.json"]
+            if isinstance(document, str):  # read as a reader that ends a line comment at a line feed only
+                document = json.loads(_re.sub(r"//[^\n]*", "", document))
+        env, folder = answer["environment"], answer["workspace"]["workspaceFolder"]
+        def variable(found, root=answer["root"], env=env, folder=folder):
+            name, *args = found.group(1).split(":")
+            if name in ("env", "localEnv") and args:
+                return env[args[0]] if args[0] in env else (args[1] if len(args) > 1 else "")
+            return {"localWorkspaceFolder": root, "localWorkspaceFolderBasename": root.rsplit("/", 1)[-1], "containerWorkspaceFolder": folder, "containerWorkspaceFolderBasename": folder.rsplit("/", 1)[-1]}.get(name, found.group(0))
+        def substitute(value):
+            if isinstance(value, str):
+                return _re.sub(r"\$\{(.*?)\}", variable, value)
+            if isinstance(value, list):
+                return [substitute(item) for item in value]
+            return {key: substitute(item) for key, item in value.items()} if isinstance(value, dict) else value
+        def present(mapping, member):
+            return mapping[member] if member in mapping and mapping[member] not in ([], {}) else "<absent>"
+        differs = [m for m in compared if substitute(present(document, m)) != present(answer["configuration"], m)]
+        assert differs == [m for m in compared if m in answer["differingMembers"]], (rel, differs)
+        assert bool(differs) == (answer["expect"] == "differs"), rel
     old_fixtures = load("fixtures/INDEX.json")["valid"]["records"]
     for rel in old_fixtures:
         record = load(rel)

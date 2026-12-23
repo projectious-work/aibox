@@ -12,21 +12,31 @@ stated a wrong rule for relative Compose paths, so that an implementation true
 to it was unsafe, and it left open points where aibox reads a file differently
 from the tool that executes it, or decides before the lock.
 
-Not verified against a real tool:
+Checked against the real tool:
 
-- The second check of LC-382 assumes that `configuration` of the pinned CLI's
-  `read-configuration` holds the six members as written, apart from variable
-  substitution. No recorded answer of the CLI backs this yet.
-- The path and short-volume rules of LC-379 and LC-380 follow the source of
-  compose-go 2.17.0; no engine or Compose binary ran.
+- The pinned CLI 0.89.0 ran `read-configuration` with a `docker` that creates
+  nothing (`fixtures/cli-answers`). `configuration` holds the compared members
+  as the document holds them, with variables substituted once; merged values of
+  Feature and image metadata appear in `mergedConfiguration` only.
+- The short-volume rule of LC-380 was checked with a program built on compose-go
+  2.17.0.
+
+Not verified:
+
+- The path rules of LC-379 follow the source of compose-go 2.17.0; no engine or
+  Compose binary ran.
+- `up` of the pinned CLI is assumed to read the configuration as its
+  `read-configuration` does.
 
 Limits that remain:
 
-- `build` and the start of an existing stopped container run no
-  `read-configuration`; there LC-382 does not apply and LC-381 is the only
-  guard against a parser difference.
-- `operator-interface@v6` was composed with version 3 (LC-386 and its
-  `parity.adapterOnly`).
+- `build_environment` runs no `read-configuration`; there LC-382 does not apply
+  and LC-381 is the only guard against a parser difference. It runs no host
+  hook.
+- Between the comparison and `up`, a host process of the same user can change a
+  file after LC-375.
+- The comparison reads sixteen members. Lifecycle commands that run inside the
+  container are not compared.
 
 ## Version 3
 

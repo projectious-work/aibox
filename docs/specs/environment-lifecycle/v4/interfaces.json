@@ -526,9 +526,24 @@
           "--docker-path",
           "<runtime>",
           "[--docker-compose-path <compose>]"
+        ],
+        "readConfigurationOfExisting": [
+          "<devcontainer>",
+          "read-configuration",
+          "--mount-workspace-git-root",
+          "false",
+          "--id-label",
+          "aibox.preflight=<operationId>",
+          "--workspace-folder",
+          "<root>",
+          "--config",
+          "<config>",
+          "--docker-path",
+          "<runtime>",
+          "[--docker-compose-path <compose>]"
         ]
       },
-      "argvNote": "Bracketed items are present only where the condition holds, in this order. <root> and <config> are canonical absolute paths; <runtime> is the resolved runtime executable; <devcontainer> the resolved launcher. `--docker-compose-path` is present for a Compose definition only. `--id-label`, `--include-merged-configuration` and `--override-config` occur in `readConfiguration` only; `<operationId>` is the ID of the running operation.",
+      "argvNote": "Bracketed items are present only where the condition holds, in this order. <root> and <config> are canonical absolute paths; <runtime> is the resolved runtime executable; <devcontainer> the resolved launcher. `--docker-compose-path` is present for a Compose definition only. `--id-label` occurs in `readConfiguration` and `readConfigurationOfExisting` only, `--include-merged-configuration` and `--override-config` in `readConfiguration` only; `<operationId>` is the ID of the running operation.",
       "output": {
         "build": "one JSON object on standard output: {\"outcome\":\"success\",\"imageName\":<string or array of strings>} or {\"outcome\":\"error\",\"message\":<string>,\"description\":<string>}",
         "up": "one JSON object on standard output: {\"outcome\":\"success\",\"containerId\":<64 hex>,...} or the error object of build",
@@ -565,7 +580,7 @@
         "--include-merged-configuration"
       ],
       "composeArgv": "For a Compose definition `--docker-compose-path <compose>` follows `--docker-path <runtime>` in build, up, exec and read-configuration, at the position that `argv` shows (LC-352); <compose> is policy.executables.compose resolved by ResolveExecutable",
-      "neverPassedException": "--id-label, --include-merged-configuration and --override-config are passed in the vector readConfiguration and in no other"
+      "neverPassedException": "--id-label is passed in the vectors readConfiguration and readConfigurationOfExisting and in no other; --include-merged-configuration and --override-config in readConfiguration and in no other"
     },
     "runtime": {
       "kind": "docker",
@@ -819,12 +834,23 @@
         "configuration.initializeCommand",
         "configuration.runArgs",
         "configuration.mounts",
-        "configuration.features",
+        "configuration.workspaceMount",
+        "configuration.workspaceFolder",
+        "configuration.service",
         "configuration.runServices",
-        "configuration.dockerComposeFile"
+        "configuration.dockerComposeFile",
+        "configuration.image",
+        "configuration.build",
+        "configuration.dockerFile",
+        "configuration.context",
+        "configuration.containerEnv",
+        "configuration.remoteUser",
+        "configuration.overrideCommand",
+        "configuration.features"
       ],
       "handling": "the output is never saved, logged or shown",
-      "cost": "the call can pull the base image and fetch Features, as up does; it accepts no --frozen-lockfile"
+      "cost": "readConfiguration can pull the base image and fetch Features, as up does; it accepts no --frozen-lockfile. readConfigurationOfExisting inspects no image and fetches no Feature (recorded with the pinned CLI: fixtures/cli-answers)",
+      "successOfExisting": "for readConfigurationOfExisting: exit status 0 and one JSON object on standard output with an object configuration and a string workspace.workspaceFolder; anything else is child_failed. Of it aibox reads workspace.workspaceFolder and the members of metadata.configurationComparison."
     }
   },
   "identity": {
@@ -1042,7 +1068,7 @@
       "mcp": "a grant with allowPurgeHome true, operation remove_environment, resourceId and homeVolume equal to the request, otherwise not_authorized; a grant without allowPurgeHome never authorizes purgeHome and a grant with allowPurgeHome authorizes only purgeHome requests",
       "summary": "the summary members of approval.summary plus the volume name, driver and the list of containers that reference it"
     },
-    "underLock": "LC-383: decided again after reconciliation and discovery, before any pause, effect or delegated call; more needed than given is not_authorized with the record refused"
+    "underLock": "LC-383: decided again after reconciliation and discovery, before any pause, effect or delegated call; more needed than given is not_authorized with the record refused; the message names what changed since the question and the command of messageValues.commands"
   },
   "lock": {
     "key": "operation-core@v1 OPC-060 over (canonical root, canonical config path, endpoint identity)",
@@ -1919,7 +1945,7 @@
       ],
       "behaviour": "per scenario: exit, standard output, standard error, an effect (create_container, start_container, build_image, none) and whether the effect happens before or after the exit, an optional delay in milliseconds, and an optional hang until killed",
       "log": "every argv, working directory and the environment variable names to calls.log",
-      "readConfiguration": "devcontainer.readConfiguration of a scenario: exit, stdout, and the objects configuration and mergedConfiguration and the list featureSets. Where stdout is absent the fake prints {\"configuration\":C,\"mergedConfiguration\":M,\"featuresConfiguration\":{\"featureSets\":F}}, with C the configuration that the fake read (or the member configuration of the case or scenario), M the members of metadata.membersRead of the configuration that the fake read (the override file where one is passed) and F empty. It mounts nothing and changes nothing. Where --override-config is passed, the fake records the path, its file mode, the modes of its two parent directories and the file content in its private state directory.",
+      "readConfiguration": "devcontainer.readConfiguration of a scenario: exit, stdout, and the objects configuration and mergedConfiguration and the list featureSets. Where stdout is absent the fake prints {\"configuration\":C,\"mergedConfiguration\":M,\"featuresConfiguration\":{\"featureSets\":F}}, with C the configuration that the fake read (or the member configuration of the case or scenario), M the members of metadata.membersRead of the configuration that the fake read (the override file where one is passed) and F empty. C is printed with variables substituted as metadata.configurationComparison.substitution says, unless the case or scenario gives the member configuration, which is printed as it is. Without --include-merged-configuration the fake prints only {\"configuration\":C,\"workspace\":W}. It mounts nothing and changes nothing. Where --override-config is passed, the fake records the path, its file mode, the modes of its two parent directories and the file content in its private state directory.",
       "gitRoot": "without --mount-workspace-git-root false on up, exec or read-configuration, a fake started in a project whose .git/config sets core.worktree mounts that directory and reports it",
       "hostHook": "up runs the initializeCommand of the configuration that it read, in the project folder, before it creates or starts a container, as the pinned CLI does; build and read-configuration run none"
     },
@@ -2711,19 +2737,24 @@
       "followUp": "exact scoped purge of Compose volumes, owned by V1-20 (F08)"
     },
     "shortVolume": {
-      "rule": "Applied to the value after $$ is read as $. unsupported_definition where: a field that a `:` follows is exactly one Unicode letter (Compose reads a Windows drive and keeps the colon in the field); there are more than three fields (source, target, options); a field is empty; or the value holds `${`. Compose reads every other value as the split at `:` does.",
+      "rule": "Applied to the value after $$ is read as $. unsupported_definition where: a field that a `:` follows is exactly one Unicode letter (Compose reads a Windows drive and keeps the colon in the field); there are more than three fields (source, target, options); a field is empty; or a `:` or the end of the value is reached while a `${` is open (Compose counts `${` up and `}` down and splits at no `:` in between). Compose reads every other value as the split at `:` does.",
       "examples": {
         "refused": [
           "c:x/../../../pol:/x",
           "data:c:ro",
-          "./d:/d:ro:z"
+          "./d:/d:ro:z",
+          "./d$${x:-y}:/d",
+          "./a:/b$${"
         ],
         "read": [
           "cc:/x",
           "./d:/d:ro",
-          "/d"
+          "/d",
+          "./d$${x}:/d:ro",
+          "../data:/d$${x}"
         ]
-      }
+      },
+      "braces": "An unescaped $ in volumes is refused by LC-369, so a `${` here comes from `$${`. Checked against compose-go 2.17.0: `./d$${x}:/d:ro` reads as the split does; `./d$${x:-y}:/d` keeps the `:` in the source; `./a:/b$${` is rejected for a missing target."
     }
   },
   "failures": [
@@ -2764,7 +2795,7 @@
       "exit": 2
     },
     {
-      "when": "read-configuration fails or its output cannot be parsed",
+      "when": "read-configuration, in either vector, fails or its output cannot be parsed",
       "code": "child_failed",
       "outcome": "failed",
       "exit": 5
@@ -2815,8 +2846,11 @@
       "aibox stop --resource-id <full ID>",
       "aibox rebuild",
       "devcontainer upgrade",
-      "aibox build --no-frozen-lockfile"
-    ]
+      "aibox build --no-frozen-lockfile",
+      "the command of the invocation again, `aibox build|up|rebuild` with the selector and flag arguments that it was given (at a terminal it asks again)",
+      "without a terminal or with --no-input: the same with --yes --expected-input-digest <digest>, and for rebuild --resource-id <full ID>"
+    ],
+    "underLockNotAuthorized": "Names each container that appeared, is gone or has another state (full ID, state before the lock, state under it), and what now needs the confirmation (the host hook, or the changed files); then `Run:` and the command. Over MCP it names the change and that the grant lacks allowHostHooks; no command."
   },
   "metadata": {
     "source": "mergedConfiguration of delegation.devcontainer.argv.readConfiguration",
@@ -2827,7 +2861,7 @@
       "securityOpt"
     ],
     "classifier": "the rules of credential-transfer@v3 for the same member of devcontainer.json; a named volume keeps its class",
-    "comparison": "For this comparison aibox also substitutes every variable in the definition's own members metadata.membersRead, as LC-366 says, with ${containerWorkspaceFolder} and ${containerWorkspaceFolderBasename} from workspace.workspaceFolder of the output of read-configuration, parses them afterwards and classifies the result. A merged or local Feature entry is held by the definition where this second classification has an entry of the same kind and target with the same source. The class does not count. ${devcontainerId} stays as written. The second classification is used for this comparison and for expectedMounts only; approval uses the entries as written. The check of a local Feature before any child process has no workspaceFolder: there the comparison does not substitute the two variables, and a Feature entry that holds one is held only by an element of the definition that is written identically. Where no output of read-configuration is at hand (before the call, in build, and at the start of an existing container), aibox puts the fixed text /workspace in place of the two variables for the source checks of LC-366 and LC-365 and for expectedMounts, also in LC-364. Only sources are examined there; a source that itself holds one of the two variables is not an expected source. LC-366 applies to every merged entry with its substituted source, also where the definition holds the entry: an entry of a kind that LC-074 refuses, or that meets protectedPathRule, is never accepted by the comparison.",
+    "comparison": "For this comparison aibox also substitutes every variable in the definition's own members metadata.membersRead, as LC-366 says, with ${containerWorkspaceFolder} and ${containerWorkspaceFolderBasename} from workspace.workspaceFolder of the output of read-configuration, parses them afterwards and classifies the result. A merged or local Feature entry is held by the definition where this second classification has an entry of the same kind and target with the same source. The class does not count. ${devcontainerId} stays as written. The second classification is used for this comparison and for expectedMounts only; approval uses the entries as written. The check of a local Feature before any child process has no workspaceFolder: there the comparison does not substitute the two variables, and a Feature entry that holds one is held only by an element of the definition that is written identically. Where no output of read-configuration is at hand (before the call, in build, and for the checks of a start of an existing container, whose read-configuration serves LC-382 alone), aibox puts the fixed text /workspace in place of the two variables for the source checks of LC-366 and LC-365 and for expectedMounts, also in LC-364. Only sources are examined there; a source that itself holds one of the two variables is not an expected source. LC-366 applies to every merged entry with its substituted source, also where the definition holds the entry: an entry of a kind that LC-074 refuses, or that meets protectedPathRule, is never accepted by the comparison.",
     "approval": "none: a sensitive entry is accepted only where the definition's own classification holds it; a user who wants one writes it into the definition",
     "pinnedConfig": {
       "when": "the lockfile records a Feature that `features` of the configuration names and its resolved value names a digest",
@@ -2851,13 +2885,34 @@
         "initializeCommand",
         "runArgs",
         "mounts",
-        "features",
+        "workspaceMount",
+        "workspaceFolder",
+        "service",
         "runServices",
-        "dockerComposeFile"
+        "dockerComposeFile",
+        "image",
+        "build",
+        "dockerFile",
+        "context",
+        "containerEnv",
+        "remoteUser",
+        "overrideCommand",
+        "features"
       ],
-      "left": "the document that the pinned CLI read: the configuration file as aibox classified it, or the copy of pinnedConfig where one is passed",
-      "right": "configuration of the output of read-configuration",
-      "rule": "aibox substitutes the variables in the member of both sides as comparison says (workspace.workspaceFolder of the output), then compares the JSON values: arrays element by element in order, objects member by member; an absent member equals an empty array or object. An element that holds ${devcontainerId} matches as written and with the value that the pinned CLI computes from the --id-label of the call.",
+      "answerOfThePinnedCli": "Each of these members is returned in `configuration` as the document holds it, with variables substituted: none is dropped, renamed or completed with a default. Values of Feature and image metadata are merged into mergedConfiguration only, never into configuration. Recorded with @devcontainers/cli 0.89.0 in fixtures/cli-answers.",
+      "left": "the member of the document that the pinned CLI read (the configuration file as aibox classified it, or the copy of pinnedConfig where one is passed), with variables substituted as `substitution` says",
+      "right": "the member of configuration of the output of read-configuration, as returned: aibox substitutes nothing in it",
+      "substitution": {
+        "where": "every string value of the member, at every depth; object keys (names of containerEnv, keys of features) stay as written",
+        "passes": "one: a text that a substitution produced is not substituted again",
+        "${env:NAME}, ${localEnv:NAME}": "the value of NAME in environment.child, also where it is empty; where NAME is not set, the text after NAME up to the next `:` , else empty",
+        "${localWorkspaceFolder}, ${localWorkspaceFolderBasename}": "the canonical project root and its last segment",
+        "${containerWorkspaceFolder}, ${containerWorkspaceFolderBasename}": "workspace.workspaceFolder of the same output and its last segment, which is empty for `/` (the folder of a Compose definition without workspaceFolder)",
+        "other": "${devcontainerId}, ${containerEnv:...} and every other text stay as written"
+      },
+      "rule": "The two JSON values are equal: arrays element by element in order, objects member by member; an absent member equals an empty array or object. A workspaceFolder that itself holds ${containerWorkspaceFolder} is never equal, because the pinned CLI substitutes it repeatedly, and is refused.",
+      "notCompared": "Every other member of configuration: privileged, capAdd and securityOpt are checked in mergedConfiguration (LC-361); the rest is not read. The output member workspace.workspaceMount is not compared (configuration.workspaceMount is).",
+      "when": "before every delegated up; in rebuild once, before the build preflight",
       "code": "sensitive_request_refused"
     }
   },
@@ -2974,7 +3029,7 @@
       "LC-365 (start)",
       "LC-374",
       "LC-375",
-      "LC-361, LC-363, LC-382 and LC-385 (start that creates, rebuild)"
+      "LC-361, LC-363, LC-382 and LC-385 (start, rebuild; at the start of an existing container LC-382 alone)"
     ],
     "build": [
       "revalidated",
@@ -2998,7 +3053,7 @@
       "LC-365",
       "LC-374",
       "LC-375",
-      "read-configuration with LC-361, LC-363, LC-382 and LC-385, only where no primary container exists",
+      "LC-382: read-configuration, where a delegated up follows: with LC-361, LC-363 and LC-385 (vector readConfiguration) where no primary container exists, else the vector readConfigurationOfExisting",
       "LC-375",
       "up",
       "discover (Compose: project listing), inspect every member, however up ended; LC-364 and LC-367; where one fails, stop every running member",

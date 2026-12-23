@@ -228,7 +228,16 @@
     "fixtures/scenarios/s27-unpause-fails-then-reconciled.json",
     "fixtures/scenarios/s28-up-stopped-mount-refused.json",
     "fixtures/scenarios/s29-up-foreign-writer.json",
-    "fixtures/scenarios/s30-rebuild-paused.json"
+    "fixtures/scenarios/s30-rebuild-paused.json",
+    "fixtures/cli-answers/build.json",
+    "fixtures/cli-answers/comment-carriage-return.json",
+    "fixtures/cli-answers/compose.json",
+    "fixtures/cli-answers/feature.json",
+    "fixtures/cli-answers/legacy-build.json",
+    "fixtures/cli-answers/native-existing.json",
+    "fixtures/cli-answers/native.json",
+    "fixtures/results/r50-up-start-stopped.json",
+    "fixtures/scenarios/s31-up-start-stopped.json"
   ],
   "valid": {
     "results": [
@@ -280,7 +289,8 @@
       "fixtures/results/r46-stop-after-unpause.json",
       "fixtures/results/r47-up-stopped-mount-refused.json",
       "fixtures/results/r48-up-foreign-writer.json",
-      "fixtures/results/r49-rebuild-paused-succeeded.json"
+      "fixtures/results/r49-rebuild-paused-succeeded.json",
+      "fixtures/results/r50-up-start-stopped.json"
     ],
     "invalidResults": [
       "fixtures/results/invalid/i01-code-wrong-category.json",
@@ -324,7 +334,8 @@
       "fixtures/scenarios/s27-unpause-fails-then-reconciled.json",
       "fixtures/scenarios/s28-up-stopped-mount-refused.json",
       "fixtures/scenarios/s29-up-foreign-writer.json",
-      "fixtures/scenarios/s30-rebuild-paused.json"
+      "fixtures/scenarios/s30-rebuild-paused.json",
+      "fixtures/scenarios/s31-up-start-stopped.json"
     ],
     "records": [
       "fixtures/records/record.executing-stale.json",
@@ -674,5 +685,14 @@
     "I2": "sha256:e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2",
     "engineId": "FAKE:ENGN:0001",
     "endpointFingerprint": "sha256:b9330635f527b10610ae15fa472aa510fb47f552e9cf61ca27bb71d943013cee"
-  }
+  },
+  "cliAnswers": [
+    "fixtures/cli-answers/native.json",
+    "fixtures/cli-answers/compose.json",
+    "fixtures/cli-answers/feature.json",
+    "fixtures/cli-answers/build.json",
+    "fixtures/cli-answers/legacy-build.json",
+    "fixtures/cli-answers/comment-carriage-return.json",
+    "fixtures/cli-answers/native-existing.json"
+  ]
 }

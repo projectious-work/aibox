@@ -1,0 +1,100 @@
+{
+  "description": "A local and a registry Feature, run as aibox runs it: the registry key is pinned in the document given by --override-config. The metadata of the Features (mounts, containerEnv) is not in `configuration`.",
+  "cli": "@devcontainers/cli 0.89.0",
+  "command": [
+    "read-configuration",
+    "--include-merged-configuration",
+    "--mount-workspace-git-root",
+    "false",
+    "--id-label",
+    "aibox.preflight=op-1",
+    "--workspace-folder",
+    "/projects/demo",
+    "--config",
+    "/projects/demo/.devcontainer/devcontainer.json",
+    "--override-config",
+    "<pinned copy>",
+    "--docker-path",
+    "<false docker>"
+  ],
+  "environment": {
+    "HOME": "/home/user",
+    "LANG": "C.UTF-8",
+    "AB_EMPTY": "",
+    "AB_SELF": "${localWorkspaceFolder}"
+  },
+  "root": "/projects/demo",
+  "files": {
+    ".devcontainer/devcontainer.json": {
+      "image": "registry.example/base:1",
+      "features": {
+        "./x": {
+          "p": "${localWorkspaceFolderBasename} ${containerWorkspaceFolder} ${devcontainerId}"
+        },
+        "registry.example/ns/f:1": {
+          "o": "${localEnv:HOME}"
+        }
+      },
+      "initializeCommand": "true"
+    },
+    ".devcontainer/x/devcontainer-feature.json": {
+      "id": "x",
+      "version": "1.0.0",
+      "name": "x",
+      "options": {
+        "p": {
+          "type": "string",
+          "default": ""
+        }
+      },
+      "mounts": [
+        {
+          "type": "volume",
+          "source": "xv",
+          "target": "/xv"
+        }
+      ]
+    },
+    ".devcontainer/x/install.sh": "#!/bin/sh\n",
+    ".devcontainer/devcontainer-lock.json": {
+      "features": {
+        "registry.example/ns/f:1": {
+          "version": "1.0.0",
+          "resolved": "registry.example/ns/f@sha256:650db5403cfceddf3fd9ee815bada0b73e5cb5bc08037cf91c97f25911733a28",
+          "integrity": "sha256:650db5403cfceddf3fd9ee815bada0b73e5cb5bc08037cf91c97f25911733a28"
+        }
+      }
+    }
+  },
+  "override": {
+    "image": "registry.example/base:1",
+    "features": {
+      "./x": {
+        "p": "${localWorkspaceFolderBasename} ${containerWorkspaceFolder} ${devcontainerId}"
+      },
+      "registry.example/ns/f@sha256:650db5403cfceddf3fd9ee815bada0b73e5cb5bc08037cf91c97f25911733a28": {
+        "o": "${localEnv:HOME}"
+      }
+    },
+    "initializeCommand": "true"
+  },
+  "exitCode": 0,
+  "configuration": {
+    "image": "registry.example/base:1",
+    "features": {
+      "./x": {
+        "p": "demo /workspaces/demo ${devcontainerId}"
+      },
+      "registry.example/ns/f@sha256:650db5403cfceddf3fd9ee815bada0b73e5cb5bc08037cf91c97f25911733a28": {
+        "o": "/home/user"
+      }
+    },
+    "initializeCommand": "true"
+  },
+  "workspace": {
+    "workspaceFolder": "/workspaces/demo",
+    "workspaceMount": "type=bind,source=/projects/demo,target=/workspaces/demo"
+  },
+  "expect": "equal",
+  "differingMembers": []
+}

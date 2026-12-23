@@ -1,0 +1,44 @@
+{
+  "description": "The legacy spellings of build.",
+  "cli": "@devcontainers/cli 0.89.0",
+  "command": [
+    "read-configuration",
+    "--include-merged-configuration",
+    "--mount-workspace-git-root",
+    "false",
+    "--id-label",
+    "aibox.preflight=op-1",
+    "--workspace-folder",
+    "/projects/demo",
+    "--config",
+    "/projects/demo/.devcontainer/devcontainer.json",
+    "--docker-path",
+    "<false docker>"
+  ],
+  "environment": {
+    "HOME": "/home/user",
+    "LANG": "C.UTF-8",
+    "AB_EMPTY": "",
+    "AB_SELF": "${localWorkspaceFolder}"
+  },
+  "root": "/projects/demo",
+  "files": {
+    ".devcontainer/devcontainer.json": {
+      "dockerFile": "Dockerfile",
+      "context": "${localWorkspaceFolder}"
+    },
+    ".devcontainer/Dockerfile": "FROM registry.example/base:1\n"
+  },
+  "override": null,
+  "exitCode": 0,
+  "configuration": {
+    "dockerFile": "Dockerfile",
+    "context": "/projects/demo"
+  },
+  "workspace": {
+    "workspaceFolder": "/workspaces/demo",
+    "workspaceMount": "type=bind,source=/projects/demo,target=/workspaces/demo"
+  },
+  "expect": "equal",
+  "differingMembers": []
+}
