@@ -506,6 +506,11 @@ func (f *flow) prepare() *contract.Result {
 		return f.fail(CodePurgeNotSupported, contract.Refused, "The home volume of a Compose environment cannot be purged in this version.")
 	}
 	if isMutating(f.op) && f.op != contract.StopEnvironment && f.op != contract.RemoveEnvironment {
+		// LC-362: the more specific answer than LC-366, whose workspace mount
+		// holds such a directory too
+		if within(f.root, resolvedPath(f.s.cfg.LockDir)) {
+			return f.fail(CodeInvalidInput, contract.Failed, "The lock directory lies inside the project root.")
+		}
 		gate, err := def.Gate(f.protected())
 		if err != nil {
 			return f.fromError(err)
