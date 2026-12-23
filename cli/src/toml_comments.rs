@@ -1600,6 +1600,54 @@ theme = \"nord\"
     }
 
     #[test]
+    fn both_model_provider_tables_become_one_with_the_comments() {
+        // The generated table, with a value of its own to carry over.
+        let generated: String = base()
+            .lines()
+            .map(|line| match line.starts_with("cache-ttl-seconds = ") {
+                true => "cache-ttl-seconds = 90\n".to_string(),
+                false => format!("{line}\n"),
+            })
+            .collect();
+        assert!(generated.contains("\n[customization.tmux.status.model-providers]\n"));
+        assert!(generated.contains("\nenabled = false\n"));
+        let by_hand = "\n# added by hand\n[customization.tmux.status.model_providers]\n\
+                       # show the segments\nenabled = true # on since Monday\n";
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("aibox.toml");
+        std::fs::write(&path, format!("{generated}{by_hand}")).unwrap();
+
+        crate::migration::standardize_aibox_toml_file(&path).unwrap();
+        let once = std::fs::read_to_string(&path).unwrap();
+
+        assert!(!once.contains("status.model_providers]"), "{once}");
+        assert_eq!(
+            once.matches("\n[customization.tmux.status.model-providers]\n")
+                .count(),
+            1,
+            "{once}"
+        );
+        for comment in [
+            "# added by hand",
+            "# show the segments",
+            "# on since Monday",
+        ] {
+            assert_eq!(once.matches(comment).count(), 1, "{comment}:\n{once}");
+        }
+        let section = AiboxConfig::from_str(&once)
+            .unwrap()
+            .customization
+            .tmux
+            .status
+            .model_providers;
+        assert!(section.enabled);
+        assert_eq!(section.cache_ttl_seconds, 90);
+
+        crate::migration::standardize_aibox_toml_file(&path).unwrap();
+        assert_eq!(std::fs::read_to_string(&path).unwrap(), once);
+    }
+
+    #[test]
     fn a_placement_that_would_change_a_setting_is_not_written() {
         let kept = kept_comments(&Scan::new("# MARK\n"), &[true]);
         let new = "a = 1\n".to_string();

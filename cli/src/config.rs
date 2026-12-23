@@ -2896,6 +2896,53 @@ impl Default for TmuxStatusModelProviderStatusSection {
     }
 }
 
+/// Parse the text of an aibox.toml.
+///
+/// A file can hold the model-provider table under both of its names: the one
+/// aibox generated, and `model_providers` added by hand because the generated
+/// one was not read. They become one table, in which the hand-added values win.
+fn parse_config_toml(content: &str) -> std::result::Result<AiboxConfig, toml::de::Error> {
+    let Some(merged) = merge_model_provider_tables(content) else {
+        return toml::from_str(content);
+    };
+    static WARNED: std::sync::Once = std::sync::Once::new();
+    WARNED.call_once(|| {
+        crate::output::warn(
+            "aibox.toml has both [customization.tmux.status.model-providers] and \
+             ...model_providers; they are read as one, and model_providers wins",
+        );
+    });
+    AiboxConfig::deserialize(toml::Value::Table(merged))
+}
+
+/// The document with one model-provider table, if it has both.
+fn merge_model_provider_tables(content: &str) -> Option<toml::Table> {
+    let mut document: toml::Table = toml::from_str(content).ok()?;
+    let status = ["customization", "appearance"].into_iter().find(|root| {
+        document
+            .get(*root)
+            .and_then(|v| v.get("tmux")?.get("status"))
+            .is_some_and(|status| {
+                ["model-providers", "model_providers"]
+                    .iter()
+                    .all(|name| status.get(name).is_some_and(toml::Value::is_table))
+            })
+    })?;
+    let status = document
+        .get_mut(status)?
+        .get_mut("tmux")?
+        .get_mut("status")?
+        .as_table_mut()?;
+    let toml::Value::Table(by_hand) = status.remove("model_providers")? else {
+        return None;
+    };
+    status
+        .get_mut("model-providers")?
+        .as_table_mut()?
+        .extend(by_hand);
+    Some(document)
+}
+
 /// [customization.tmux.status] section.
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 pub struct TmuxStatusSection {
@@ -2914,7 +2961,7 @@ pub struct TmuxStatusSection {
     #[serde(default)]
     pub forge: TmuxStatusForgeSection,
     /// aibox writes this table as `model-providers`; `model_providers` is the
-    /// older spelling. A file with both is rejected as a duplicate field.
+    /// older spelling. A file with both is merged by [`parse_config_toml`].
     #[serde(default, alias = "model-providers")]
     pub model_providers: TmuxStatusModelProviderStatusSection,
 }
@@ -4240,7 +4287,7 @@ impl AiboxConfig {
     pub fn load(path: &Path) -> Result<Self> {
         let content = std::fs::read_to_string(path)
             .with_context(|| format!("Failed to read config file: {}", path.display()))?;
-        let mut config: AiboxConfig = toml::from_str(&content)
+        let mut config = parse_config_toml(&content)
             .with_context(|| format!("Failed to parse config file: {}", path.display()))?;
         config.migrate_legacy_sections();
         config.resolve_ai_provider_addons();
@@ -4472,8 +4519,7 @@ impl AiboxConfig {
     /// Parse config from a TOML string. Useful for testing and programmatic use.
     #[allow(dead_code)]
     pub fn from_str(toml_str: &str) -> Result<Self> {
-        let mut config: AiboxConfig =
-            toml::from_str(toml_str).context("Failed to parse TOML config")?;
+        let mut config = parse_config_toml(toml_str).context("Failed to parse TOML config")?;
         config.migrate_legacy_sections();
         config.resolve_ai_provider_addons();
         config.resolve_addon_groups();

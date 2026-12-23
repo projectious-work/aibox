@@ -4831,12 +4831,15 @@ mod tests {
         assert!(rendered.contains("[customization.tmux.status.model-providers]\n"));
         assert!(!rendered.contains("status.model_providers"));
 
-        let both = format!("{ALL_SETTINGS}\n[customization.tmux.status.model_providers]\n");
-        let error = format!(
-            "{:#}",
-            crate::config::AiboxConfig::from_str(&both).unwrap_err()
+        // The generated table beside a hand-added one: the latter wins per key.
+        let both = format!(
+            "{ALL_SETTINGS}\n[customization.tmux.status.model_providers]\ncache-ttl-seconds = 7\n"
         );
-        assert!(error.contains("duplicate field"), "{error}");
+        let config = crate::config::AiboxConfig::from_str(&both).unwrap();
+        let section = &config.customization.tmux.status.model_providers;
+        assert_eq!(section.cache_ttl_seconds, 7);
+        assert!(section.enabled);
+        assert_eq!(section.providers[0].label, "O");
     }
 
     fn differences(
