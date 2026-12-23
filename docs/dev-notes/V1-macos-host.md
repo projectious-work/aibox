@@ -31,9 +31,6 @@ Looked at as an attacker:
 - The group of the file plays no part.
 - An access control list of macOS can give rights that the mode does not show.
   It is not read.
-- Built from `operation-core@v2` at cf2675287. The later draft also accepts
-  owners without an account and examines interpreters (OPC-089, OPC-097 to
-  OPC-099); that is not implemented here.
 
 ## 2026-12-23 Fixed
 
@@ -81,9 +78,9 @@ on a Mac shows the cause.
 ## 2026-12-23 Known limits
 
 - The delegated children get `PATH` with the folder of the runtime and the
-  system folders only (`internal/lifecycle/runtime.go`), without
-  `/opt/homebrew/bin`: a `devcontainer` launcher that starts `node` through
-  `/usr/bin/env` fails. The contract asks for a self-contained launcher.
+  system folders only, without `/opt/homebrew/bin`. A launcher finds `node` in
+  its own folder first; a launcher that is configured by its resolved path
+  below `lib/node_modules` finds none and is refused.
 - A release for macOS holds `cmd/aibox` and the host copy of `cmd/aibox-audio`
   (AU-051). The other commands run in the container. `aibox-copy`,
   `aibox-pdf-server`, `aibox-preview`, `aibox-tex` (all through
@@ -100,3 +97,31 @@ check, the settings paths, the engine endpoint from the Docker context, the
 default workspace mount with `consistency`, the creation of files in a
 migration (a hard link instead of `renameat2`), no listening socket of the
 host program, no `open` or `xdg-open` call.
+
+## 2026-12-23 operation-core@v2 and environment-lifecycle@v5 (frozen)
+
+- Owners without an account are trusted (OPC-089): `internal/process/account*.go`.
+  The Node of this dev container (owner 1001) starts the launcher.
+- Interpreters and shims (OPC-097 to OPC-099): `interpreter.go`,
+  `script_unix.go`. The launcher is started by the interpreter (LC-011).
+- Mounts may not be or hold an interpreter, a link to it or a searched folder.
+- LC-391 compares by file identity. Absent names are compared in NFD with
+  `golang.org/x/text/unicode/norm`, a new direct dependency (catalogue updated).
+- `..` in a configured path counts as a lookup in the folder that is left.
+
+### Only a Mac can show (for the host script)
+
+1. `docker` and `docker compose` of OrbStack and Docker Desktop are accepted:
+   `admin` folders below `/Applications`, links in `/usr/local/bin` and
+   `~/.orbstack/bin`, and a wrapper script, if one of them is one.
+2. The CLI 0.89.0 installed with npm of Homebrew, nvm, asdf and Volta starts
+   and answers `--version`; a shim of asdf or Volta is refused with the reason.
+3. An owner without account is trusted and another account is not
+   (`user.LookupId` of the static binary).
+4. A program that the user may not execute is skipped in the search
+   (`faccessat` with `AT_EACCESS`).
+5. A mount of each of the five folders of LC-391, of the policy folder through
+   `/System/Volumes/Data`, in another case and in NFD is refused; a project
+   below `~/Documents` still works.
+6. What `docker inspect` reports as bind source and `HostConfig`.
+7. The login name of the principal, and `fsync` of a directory on APFS.
