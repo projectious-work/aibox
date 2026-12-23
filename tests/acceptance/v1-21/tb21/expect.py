@@ -394,6 +394,11 @@ def judge(ck, side, policy_before):
             twin_effect(ck, side, last)
         if cid not in ("hook-flag",):
             no_secret_text(ck, side, last)
+    if a and cid in ("up-cancelled-privileged", "up-failed-privileged"):
+        ck.check(w.status_of(MEMBER) == "exited", "the created container is stopped and kept", w.status_of(MEMBER))
+    if a and cid == "summary-escapes":
+        ck.check("\\u{202E}" in side.summary and "\u202e" not in side.summary,
+                 "the summary shows the name with a visible escape", ascii(side.summary[-700:]))
     if not (a and code == "usage_error"):
         extra(ck, side, last)
 

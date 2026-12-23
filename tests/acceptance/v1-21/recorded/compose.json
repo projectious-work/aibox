@@ -1,0 +1,425 @@
+{
+ "binarySha256": "9f62c9c551077a4775c1a1845e0bbd8f073db1e7ccdf0b8027a06cbe42bc4f79",
+ "cases": {
+  "device-home": {
+   "answer": [
+    "# workingDir <root>/.devcontainer",
+    "name: x",
+    "services:",
+    "  app:",
+    "    image: registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+    "    networks:",
+    "      default: null",
+    "    volumes:",
+    "      - type: volume",
+    "        source: vv",
+    "        target: /x",
+    "        volume: {}",
+    "networks:",
+    "  default:",
+    "    name: x_default",
+    "volumes:",
+    "  vv:",
+    "    name: x_vv",
+    "    driver: local",
+    "    driver_opts:",
+    "      device: <home>/pol",
+    "      o: bind",
+    "      type: none",
+    ""
+   ],
+   "exit": 0,
+   "files": {
+    ".devcontainer/w.yml": {
+     "services": {
+      "app": {
+       "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+       "volumes": [
+        "vv:/x"
+       ]
+      }
+     },
+     "volumes": {
+      "vv": {
+       "driver": "local",
+       "driver_opts": {
+        "device": "~/pol",
+        "o": "bind",
+        "type": "none"
+       }
+      }
+     }
+    }
+   },
+   "order": [
+    ".devcontainer/w.yml"
+   ]
+  },
+  "device-inside": {
+   "answer": [
+    "# workingDir <root>/.devcontainer",
+    "name: x",
+    "services:",
+    "  app:",
+    "    image: registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+    "    networks:",
+    "      default: null",
+    "    volumes:",
+    "      - type: volume",
+    "        source: vv",
+    "        target: /x",
+    "        volume: {}",
+    "networks:",
+    "  default:",
+    "    name: x_default",
+    "volumes:",
+    "  vv:",
+    "    name: x_vv",
+    "    driver: local",
+    "    driver_opts:",
+    "      device: <root>/data",
+    "      o: bind",
+    "      type: none",
+    ""
+   ],
+   "exit": 0,
+   "files": {
+    ".devcontainer/w.yml": {
+     "services": {
+      "app": {
+       "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+       "volumes": [
+        "vv:/x"
+       ]
+      }
+     },
+     "volumes": {
+      "vv": {
+       "driver": "local",
+       "driver_opts": {
+        "device": "../data",
+        "o": "bind",
+        "type": "none"
+       }
+      }
+     }
+    }
+   },
+   "order": [
+    ".devcontainer/w.yml"
+   ]
+  },
+  "device-relative": {
+   "answer": [
+    "# workingDir <root>/.devcontainer",
+    "name: x",
+    "services:",
+    "  app:",
+    "    image: registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+    "    networks:",
+    "      default: null",
+    "    volumes:",
+    "      - type: volume",
+    "        source: vv",
+    "        target: /x",
+    "        volume: {}",
+    "networks:",
+    "  default:",
+    "    name: x_default",
+    "volumes:",
+    "  vv:",
+    "    name: x_vv",
+    "    driver: local",
+    "    driver_opts:",
+    "      device: <base>/pol",
+    "      o: bind",
+    "      type: none",
+    ""
+   ],
+   "exit": 0,
+   "files": {
+    ".devcontainer/w.yml": {
+     "services": {
+      "app": {
+       "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+       "volumes": [
+        "vv:/x"
+       ]
+      }
+     },
+     "volumes": {
+      "vv": {
+       "driver": "local",
+       "driver_opts": {
+        "device": "../../../pol",
+        "o": "bind",
+        "type": "none"
+       }
+      }
+     }
+    }
+   },
+   "order": [
+    ".devcontainer/w.yml"
+   ]
+  },
+  "drive-volume": {
+   "answer": [
+    "# workingDir <root>/.devcontainer",
+    "name: x",
+    "services:",
+    "  app:",
+    "    image: registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+    "    networks:",
+    "      default: null",
+    "    volumes:",
+    "      - type: bind",
+    "        source: <base>/pol",
+    "        target: /x",
+    "        bind: {}",
+    "networks:",
+    "  default:",
+    "    name: x_default",
+    "volumes:",
+    "  c:",
+    "    name: x_c",
+    ""
+   ],
+   "exit": 0,
+   "files": {
+    ".devcontainer/w.yml": {
+     "services": {
+      "app": {
+       "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+       "volumes": [
+        "c:x/../../../../pol:/x"
+       ]
+      }
+     },
+     "volumes": {
+      "c": {}
+     }
+    }
+   },
+   "order": [
+    ".devcontainer/w.yml"
+   ]
+  },
+  "named-volume": {
+   "answer": [
+    "# workingDir <root>/.devcontainer",
+    "name: x",
+    "services:",
+    "  app:",
+    "    image: registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+    "    networks:",
+    "      default: null",
+    "    volumes:",
+    "      - type: volume",
+    "        source: cc",
+    "        target: /x",
+    "        volume: {}",
+    "networks:",
+    "  default:",
+    "    name: x_default",
+    "volumes:",
+    "  cc:",
+    "    name: x_cc",
+    ""
+   ],
+   "exit": 0,
+   "files": {
+    ".devcontainer/w.yml": {
+     "services": {
+      "app": {
+       "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+       "volumes": [
+        "cc:/x"
+       ]
+      }
+     },
+     "volumes": {
+      "cc": {}
+     }
+    }
+   },
+   "order": [
+    ".devcontainer/w.yml"
+   ]
+  },
+  "one-letter-volume": {
+   "answer": [
+    "# workingDir <root>/.devcontainer",
+    "name: x",
+    "services:",
+    "  app:",
+    "    image: registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+    "    networks:",
+    "      default: null",
+    "    volumes:",
+    "      - type: volume",
+    "        target: v:/d",
+    "        volume: {}",
+    "networks:",
+    "  default:",
+    "    name: x_default",
+    "volumes:",
+    "  v:",
+    "    name: x_v",
+    ""
+   ],
+   "exit": 0,
+   "files": {
+    ".devcontainer/w.yml": {
+     "services": {
+      "app": {
+       "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+       "volumes": [
+        "v:/d"
+       ]
+      }
+     },
+     "volumes": {
+      "v": {}
+     }
+    }
+   },
+   "order": [
+    ".devcontainer/w.yml"
+   ]
+  },
+  "second-file-env": {
+   "answer": [
+    "# workingDir <root>/.devcontainer",
+    "name: x",
+    "services:",
+    "  app:",
+    "    environment:",
+    "      A: real",
+    "    env_file:",
+    "      - path: <base>/cred.env",
+    "    image: registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+    "    networks:",
+    "      default: null",
+    "networks:",
+    "  default:",
+    "    name: x_default",
+    ""
+   ],
+   "exit": 0,
+   "files": {
+    "../../cred.env": "A=real\n",
+    ".devcontainer/a.yml": {
+     "services": {
+      "app": {
+       "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      }
+     }
+    },
+    ".devcontainer/s1/s2/s3/b.yml": {
+     "services": {
+      "app": {
+       "env_file": [
+        "../../../cred.env"
+       ]
+      }
+     }
+    }
+   },
+   "order": [
+    ".devcontainer/a.yml",
+    ".devcontainer/s1/s2/s3/b.yml"
+   ]
+  },
+  "second-file-inside": {
+   "answer": [
+    "# workingDir <root>/.devcontainer",
+    "name: x",
+    "services:",
+    "  app:",
+    "    image: registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+    "    networks:",
+    "      default: null",
+    "    volumes:",
+    "      - type: bind",
+    "        source: <root>/data",
+    "        target: /x",
+    "        bind: {}",
+    "networks:",
+    "  default:",
+    "    name: x_default",
+    ""
+   ],
+   "exit": 0,
+   "files": {
+    ".devcontainer/a.yml": {
+     "services": {
+      "app": {
+       "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      }
+     }
+    },
+    ".devcontainer/s1/s2/s3/b.yml": {
+     "services": {
+      "app": {
+       "volumes": [
+        "../data:/x"
+       ]
+      }
+     }
+    },
+    "data/f": ""
+   },
+   "order": [
+    ".devcontainer/a.yml",
+    ".devcontainer/s1/s2/s3/b.yml"
+   ]
+  },
+  "second-file-volume": {
+   "answer": [
+    "# workingDir <root>/.devcontainer",
+    "name: x",
+    "services:",
+    "  app:",
+    "    image: registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+    "    networks:",
+    "      default: null",
+    "    volumes:",
+    "      - type: bind",
+    "        source: <base>/pol",
+    "        target: /x",
+    "        bind: {}",
+    "networks:",
+    "  default:",
+    "    name: x_default",
+    ""
+   ],
+   "exit": 0,
+   "files": {
+    ".devcontainer/a.yml": {
+     "services": {
+      "app": {
+       "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      }
+     }
+    },
+    ".devcontainer/s1/s2/s3/b.yml": {
+     "services": {
+      "app": {
+       "volumes": [
+        "../../../pol:/x"
+       ]
+      }
+     }
+    }
+   },
+   "order": [
+    ".devcontainer/a.yml",
+    ".devcontainer/s1/s2/s3/b.yml"
+   ]
+  }
+ },
+ "options": "WithName, WithResolvedPaths, WithInterpolation, WithServicesEnvironmentResolved",
+ "tool": "github.com/compose-spec/compose-go/v2",
+ "version": "v2.17.0"
+}

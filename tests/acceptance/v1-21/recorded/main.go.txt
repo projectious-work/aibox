@@ -1,0 +1,23 @@
+package main
+
+import (
+	"context"
+	"fmt"
+	"os"
+	"path/filepath"
+
+	"github.com/compose-spec/compose-go/v2/cli"
+)
+
+func main() {
+	opts, err := cli.NewProjectOptions(os.Args[1:], cli.WithName("x"), cli.WithResolvedPaths(true), cli.WithInterpolation(true))
+	if err != nil { panic(err) }
+	p, err := opts.LoadProject(context.Background())
+	if err != nil { fmt.Println("ERR", err); os.Exit(1) }
+	p, err = p.WithServicesEnvironmentResolved(false)
+	if err != nil { fmt.Println("ENVERR", err); os.Exit(1) }
+	y, _ := p.MarshalYAML()
+	wd, _ := filepath.Abs(p.WorkingDir)
+	fmt.Println("# workingDir", wd)
+	fmt.Println(string(y))
+}

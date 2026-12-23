@@ -98,6 +98,9 @@ class Fake:
                     self.st["containers"][args[-1]]["mounts"] += [dict(m, Name=m.get("Name", ""))
                                                                   for m in ch["addMounts"]]
                     continue
+                if ch.get("change") == "exit_primary":
+                    self.st["containers"]["c1" * 32]["status"] = "exited"
+                    continue
                 if ch.get("addContainer"):
                     self.add_container(ch["addContainer"])
                     continue
@@ -290,27 +293,120 @@ def parse_args(args):
     return opts
 
 
+def strip_jsonc(text):
+    """Comments and trailing commas removed as the parser of the pinned CLI reads them: a `//` comment ends at a
+    CR as well as at an LF (recorded/cli.json, cr-*)."""
+    out, i, n = [], 0, len(text)
+    while i < n:
+        c = text[i]
+        if c == '"':
+            j = i + 1
+            while j < n and text[j] != '"':
+                j += 2 if text[j] == "\\" else 1
+            out.append(text[i:j + 1])
+            i = j + 1
+        elif text[i:i + 2] == "//":
+            while i < n and text[i] not in "\r\n":
+                i += 1
+        elif text[i:i + 2] == "/*":
+            end = text.find("*/", i + 2)
+            i = n if end < 0 else end + 2
+        elif c in "}]":
+            k = len(out) - 1
+            while k >= 0 and out[k].isspace():
+                k -= 1
+            if k >= 0 and out[k] == ",":
+                del out[k]
+            out.append(c)
+            i += 1
+        else:
+            out.append(c)
+            i += 1
+    return "".join(out)
+
+
 def load_json(path):
     """devcontainer.json and JSON-shaped Compose files of the cases."""
     try:
-        with open(path) as fh:
+        with open(path, encoding="utf-8", newline="") as fh:
             text = fh.read()
     except OSError:
         return {}
-    text = re.sub(r"(?m)^\s*//.*$", "", text)
     try:
-        return json.loads(text)
+        return json.loads(strip_jsonc(text))
     except ValueError:
         return {}
 
 
+def volume_fields(spec):
+    """(kind, source, destination, read-write) of a service volume as compose-go v2.17.0 reads it
+    (recorded/compose.json: a single letter before `:` is a Windows drive and belongs to the path)."""
+    if not isinstance(spec, str):
+        return spec.get("type", "volume"), spec.get("source", ""), spec.get("target"), not spec.get("read_only")
+    parts = spec.split(":")
+    drive = len(parts) > 1 and len(parts[0]) == 1 and parts[0].isalpha()
+    if drive:
+        parts = [parts[0] + ":" + parts[1]] + parts[2:]
+    if len(parts) == 1:
+        return "volume", "", parts[0], True
+    rw = not (len(parts) > 2 and "ro" in parts[2].split(","))
+    return "bind" if drive or parts[0].startswith((".", "/", "~")) else "volume", parts[0], parts[1], rw
+
+
+def compose_model(paths, home=None):
+    """The files of dockerComposeFile merged as far as the fakes need it. Every relative path, of every file, is
+    resolved against the folder of the first file (recorded/compose.json, second-file-*)."""
+    first = os.path.dirname(paths[0])
+
+    def resolved(value):
+        if value == "~" or value.startswith("~/"):
+            value = (home or os.path.expanduser("~")) + value[1:]
+        return os.path.normpath(os.path.join(first, value))
+
+    services, volumes = {}, {}
+    for path in paths:
+        doc = load_json(path)
+        volumes.update({k: v or {} for k, v in (doc.get("volumes") or {}).items()})
+        for name, svc in (doc.get("services") or {}).items():
+            have = services.setdefault(name, {"mounts": [], "envFiles": []})
+            for v in (svc or {}).get("volumes", []):
+                kind, src, dst, rw = volume_fields(v)
+                if kind == "bind":
+                    have["mounts"].append({"Type": "bind", "Name": "", "Source": resolved(src), "Destination": dst,
+                                           "RW": rw})
+                else:
+                    have["mounts"].append({"Type": "volume", "Name": src,
+                                           "Source": "/var/lib/docker/volumes/%s/_data" % src, "Destination": dst,
+                                           "RW": rw})
+            envs = (svc or {}).get("env_file", [])
+            have["envFiles"] += [resolved(e) for e in ([envs] if isinstance(envs, str) else envs)]
+    for volume in volumes.values():
+        opts = volume.get("driver_opts") or {}
+        device = opts.get("device", "")
+        if "bind" in opts.get("o", "") and (device.startswith((".", "~"))):
+            volume["driver_opts"] = dict(opts, device=resolved(device))
+    return {"services": services, "volumes": volumes}
+
+
+VARIABLE = re.compile(r"\$\{(env|localEnv|localWorkspaceFolder|localWorkspaceFolderBasename|containerWorkspaceFolder|"
+                      r"containerWorkspaceFolderBasename)(?::([^}]*))?\}")
+
+
 def subst(value, root, wsf):
+    """One pass, as metadata.configurationComparison.substitution of environment-lifecycle@v4 states it and as the
+    CLI did (fixtures/cli-answers there). ${devcontainerId}, ${containerEnv:...} and other text stay as written."""
+    def one(m):
+        name, rest = m.group(1), m.group(2)
+        if name in ("env", "localEnv"):
+            if rest is None:
+                return m.group(0)
+            parts = rest.split(":")
+            return os.environ.get(parts[0], parts[1] if len(parts) > 1 else "")
+        return {"localWorkspaceFolder": root, "localWorkspaceFolderBasename": os.path.basename(root),
+                "containerWorkspaceFolder": wsf, "containerWorkspaceFolderBasename": os.path.basename(wsf)}[name]
+
     if isinstance(value, str):
-        value = value.replace("${localWorkspaceFolderBasename}", os.path.basename(root))
-        value = value.replace("${localWorkspaceFolder}", root)
-        value = value.replace("${containerWorkspaceFolderBasename}", os.path.basename(wsf))
-        value = value.replace("${containerWorkspaceFolder}", wsf)
-        return re.sub(r"\$\{localEnv:[^:}]+(?::([^}]*))?\}", lambda m: m.group(1) or "", value)
+        return VARIABLE.sub(one, value)
     if isinstance(value, list):
         return [subst(v, root, wsf) for v in value]
     if isinstance(value, dict):
@@ -351,7 +447,7 @@ def workspace_of(f, opts, conf):
         wt = git_worktree(root)
         if wt:
             root = wt
-    wsf = conf.get("workspaceFolder") or "/workspaces/" + os.path.basename(root)
+    wsf = subst(conf.get("workspaceFolder") or "", root, "") or "/workspaces/" + os.path.basename(root)
     return root, wsf
 
 
@@ -399,24 +495,21 @@ def create_containers(f, opts):
     if compose:
         files = compose if isinstance(compose, list) else [compose]
         paths = [os.path.normpath(os.path.join(os.path.dirname(conf_path), p)) for p in files]
-        doc = load_json(paths[0])
-        services = doc.get("services", {})
+        model = compose_model(paths, os.environ.get("HOME"))
+        services = model["services"]
+        for name, volume in model["volumes"].items():
+            if volume.get("driver_opts"):
+                # Compose names the volume of a project `<project>_<name>`
+                engine_name = "%s_%s" % (f.cfg["composeProject"], name)
+                for svc in services.values():
+                    for m in svc["mounts"]:
+                        if m["Type"] == "volume" and m["Name"] == name:
+                            m.update(Name=engine_name, Source="/var/lib/docker/volumes/%s/_data" % engine_name)
+                f.st["volumes"].setdefault(engine_name, {"Name": engine_name, "Driver": volume.get("driver", "local"),
+                                                  "Options": volume["driver_opts"], "Labels": {}})
         for n, (name, svc) in enumerate(sorted(services.items(), key=lambda kv: kv[0] != conf.get("service"))):
-            mounts = []
-            for v in svc.get("volumes", []):
-                if isinstance(v, str):
-                    parts = v.split(":")
-                    src, dst = parts[0], parts[1]
-                    rw = not (len(parts) > 2 and "ro" in parts[2].split(","))
-                    kind = "bind" if src.startswith((".", "/")) else "volume"
-                else:
-                    src, dst, kind, rw = v.get("source", ""), v.get("target"), v.get("type", "volume"), not v.get("read_only")
-                if kind == "bind":
-                    src = os.path.normpath(os.path.join(os.path.dirname(paths[0]), src))
-                    mounts.append({"Type": "bind", "Name": "", "Source": src, "Destination": dst, "RW": rw})
-                else:
-                    mounts.append({"Type": "volume", "Name": src, "Source": "/var/lib/docker/volumes/%s/_data" % src,
-                                   "Destination": dst, "RW": rw})
+            mounts = [dict(m, Name="ab" * 32, Source="/var/lib/docker/volumes/%s/_data" % ("ab" * 32))
+                      if m["Type"] == "volume" and not m["Name"] else m for m in svc["mounts"]]
             primary = name == conf.get("service")
             labels = f.compose_labels(name, paths)
             if primary:
@@ -481,8 +574,22 @@ def read_configuration(f, args, entry):
     if merged is None:
         merged = {k: subst(conf[k], f.cfg["root"], wsf)
                   for k in ("mounts", "privileged", "capAdd", "securityOpt") if k in conf}
-    out = {"mergedConfiguration": merged, "featuresConfiguration": {"featureSets": rc.get("featureSets", [])},
-           "workspace": {"workspaceFolder": wsf, "workspaceMount": "type=bind,source=%s,target=%s" % (mounted, wsf)}}
+    # the real CLI also answers with the configuration that it read (recorded/cli.json)
+    path = opts.get("--config", f.cfg["config"])
+    compose = "dockerComposeFile" in conf
+    if compose and not conf.get("workspaceFolder"):
+        wsf = "/"
+    configuration = dict(rc.get("configuration", subst(conf, mounted, wsf)),
+                         configFilePath={"$mid": 1, "fsPath": path, "path": path, "scheme": "file"})
+    workspace = {"workspaceFolder": wsf}
+    if not compose:
+        workspace["workspaceMount"] = subst(conf.get("workspaceMount"), mounted, wsf) or \
+            "type=bind,source=%s,target=%s" % (mounted, wsf)
+    if "--include-merged-configuration" not in args:
+        out = {"configuration": configuration, "workspace": workspace}
+    else:
+        out = {"configuration": configuration, "mergedConfiguration": merged,
+               "featuresConfiguration": {"featureSets": rc.get("featureSets", [])}, "workspace": workspace}
     return rc.get("exit", 0), json.dumps(out), ""
 
 
@@ -545,12 +652,15 @@ def run_child(sdir, args, sub):
     b = behaviour(f, sub)
     if fault:
         b.update({k: fault[k] for k in ("stdout", "stderr", "exit") if k in fault})
-        if fault["exit"] != 0 and not fault.get("applyEffect"):
+        if fault.get("exit", 0) != 0 and not fault.get("applyEffect"):
             b["effect"] = "none"
     if b["delayMillis"]:
         time.sleep(b["delayMillis"] / 1000)
     opts = parse_args(args)
     out = b.get("stdout")
+    after = (fault or {}).get("effect")
+    if after == "fail_up_after_create":
+        b["exit"] = 1
     with f:
         if b["effect"] == "build_image":
             im = f.cfg["buildResultImage"]
@@ -561,7 +671,7 @@ def run_child(sdir, args, sub):
             if out is None:
                 out = json.dumps({"outcome": "success", "containerId": cid})
         f.after_call(sub, args)
-    if b["hang"]:
+    if b["hang"] or after == "cancel_up_after_create":
         hang(f)
     return b["exit"], out or "", b["stderr"]
 

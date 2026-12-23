@@ -9,16 +9,16 @@ from .cases import MEMBER, Side
 TOOL = "start_environment"
 # Codes of attacks.json that a text which prevails over the fixtures contradicts (READINGS.md).
 CORRECTED = {"authority-yes-without-digest": "usage_error"}     # C1: cli.flagRules.yes
-GROUPS = {"authority": ("authority", "refused", "delete"),
+GROUPS = {"authority": ("authority", "refused", "delete", "mcp", "grant"),
           "feature": ("feature",),
-          "metadata": ("metadata",),
-          "runtime": ("runtime", "mount", "stopped", "link"),
+          "metadata": ("metadata", "jsonc", "configuration", "lock"),
+          "runtime": ("runtime", "mount", "stopped", "link", "up", "project"),
           "protected": ("protected",),
-          "build": ("build", "runargs", "variable"),
+          "build": ("build", "runargs", "variable", "runservices", "image"),
           "compose": ("compose",),
-          "hook": ("hook",),
+          "hook": ("hook", "summary"),
           "pause": ("pause",),
-          "changed": ("changed", "gitroot")}
+          "changed": ("changed", "gitroot", "rebuild")}
 
 
 def group_of(cid):
