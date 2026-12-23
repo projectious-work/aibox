@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"slices"
+	"strings"
 	"time"
 
 	"github.com/projectious-work/aibox/internal/contract"
@@ -189,6 +190,10 @@ func (f *flow) thaw() {
 		f.stuck = append(f.stuck, id)
 	}
 	f.paused = nil
+	if len(f.stuck) > 0 {
+		f.notice("aibox: these containers that aibox paused stay paused: " + strings.Join(f.stuck, ", "))
+		return
+	}
 	f.notice("aibox: unpaused the containers that aibox paused")
 }
 
