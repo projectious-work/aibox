@@ -155,3 +155,7 @@ whether listing `~/Documents` asks for permission; a project below a folder of
 | Use | `unicode/norm`: absent names that differ in Unicode form (LC-391) |
 | Licence | BSD-3-Clause, The Go Authors; in `THIRD-PARTY-NOTICES.md` (the release archives do not carry it yet) |
 | Weight | the normalization tables of one package; pure Go, no cgo |
+
+- The escape rule of LC-389 is per file: `A=C:\new\0dir` without quotes is
+  refused too where a double quote stands elsewhere in the file, as the
+  contract says.

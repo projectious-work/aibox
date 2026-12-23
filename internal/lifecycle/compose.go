@@ -382,6 +382,15 @@ var unreadExpression = regexp.MustCompile(`\$\{([A-Za-z_][A-Za-z0-9_]{0,63})(:?[
 // without quotes, and the CLI then reads a date and not the string.
 var dateLike = regexp.MustCompile(`^[0-9]{4}-[0-9]{1,2}-[0-9]{1,2}`)
 
+// expression names the expression of a value of the primary service that is
+// not read, never its word.
+func (l *composeLoader) expression(member, text, why string) {
+	if form := unreadExpression.FindStringSubmatch(text); why == whyExpression && form != nil && l.unwritable == nil {
+		l.unwritable = refuse(CodeUnsupportedDefinition, "The "+member+" of the primary service uses the expression ${"+
+			form[1]+form[2]+"…}, which aibox does not read; write $NAME, ${NAME}, ${NAME:-word} or ${NAME-word}")
+	}
+}
+
 // readPrimary keeps what LC-389 and LC-390 need of the primary service: its
 // declarations, the Dockerfile and the values of the variables.
 func (l *composeLoader) readPrimary(c *Compose, dir string) *refusal {
@@ -401,10 +410,7 @@ func (l *composeLoader) readPrimary(c *Compose, dir string) *refusal {
 	// the image can reach the file of `up`, with and without a build
 	if p.image != nil {
 		image, why := c.values.written(*p.image)
-		if form := unreadExpression.FindStringSubmatch(*p.image); why == whyExpression && form != nil && l.unwritable == nil {
-			l.unwritable = refuse(CodeUnsupportedDefinition, "The image of the primary service uses the expression ${"+
-				form[1]+form[2]+"…}, which aibox does not read; write $NAME, ${NAME}, ${NAME:-word} or ${NAME-word}")
-		}
+		l.expression("image", *p.image, why)
 		l.written("image of the primary service", why == "" && formImage.MatchString(image) && !dateLike.MatchString(image))
 	}
 	if p.build && p.inline && l.unwritable == nil {
@@ -434,6 +440,7 @@ func (l *composeLoader) readPrimary(c *Compose, dir string) *refusal {
 	}
 	if p.user != nil {
 		user, why := c.values.written(*p.user)
+		l.expression("user", *p.user, why)
 		l.written("user of the primary service", why == "" && !dateLike.MatchString(user))
 	}
 	c.primary = p
