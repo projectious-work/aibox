@@ -561,8 +561,7 @@ def generate_files(f, sub, opts):
     if sub == "up":
         merged = (f.cfg.get("readConfiguration") or {}).get("mergedConfiguration") or conf
         with open(paths[0], encoding="utf-8", errors="replace", newline="") as fh:
-            version = re.search(r"(?m)^\s*version:[^\n]*", fh.read())
-        version = version.group(0).strip() if version else ""
+            version = clibuild.version_line(fh.read())
         user = merged.get("containerUser") or ""
         cap_add, security_opt = merged.get("capAdd") or [], merged.get("securityOpt") or []
         volumes = []
@@ -571,8 +570,12 @@ def generate_files(f, sub, opts):
             volumes.append("%s:%s" % (kv.get("source", kv.get("src", "")),
                                       kv.get("target", kv.get("dst", kv.get("destination", "")))))
         values = [user, *cap_add, *security_opt, *volumes]
-        values += [version.split(":", 1)[1].strip().strip("'\"")] if version else []
-        log("override", clibuild.override_file(version, name, user, cap_add, security_opt, volumes), values=values)
+        image = "" if service.get("build") is not None else service.get("image", "")
+        values.append(image)
+        # of the copied line only a further line end counts: its own `: ` is the key
+        values += [c for c in version if clibuild.BREAKS.match(c)]
+        log("override", clibuild.override_file(version, name, image, user, cap_add, security_opt, volumes),
+            values=values)
     build, features = service.get("build"), conf.get("features")
     images = Images(f.cfg)
     try:

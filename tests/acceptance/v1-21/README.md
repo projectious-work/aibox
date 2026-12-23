@@ -26,9 +26,9 @@ the hanging `up` on a loaded machine too.
 
 ## Groups
 
-584 cases: `attacks-*` 216 (authority 16, build 56, changed 12, compose 22, feature 5, hook 19, metadata 25, pause 22,
+591 cases: `attacks-*` 223 (authority 16, build 63, changed 12, compose 22, feature 5, hook 19, metadata 25, pause 22,
 protected 18, runtime 21), `scenarios-new` 9, `scenarios-prior` 22, `journeys-*` 87, `classification` 75,
-`definitions` 46, `docs` 6, `parity` 1, `regressions` 26, `imageuser` 96.
+`definitions` 46, `docs` 6, `parity` 1, `regressions` 26, `imageuser` 96 (92 recordings, 4 labels without Features).
 
 | Group | Content | Journeys |
 |---|---|---|

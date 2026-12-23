@@ -146,6 +146,15 @@ def written(text, images, args=None, target=None):
     return user, target if target is not None else base_label(text)
 
 
+VERSION = re.compile(BOL + S + r"*(version:[^\n\r\u2028\u2029]*)")
+
+
+def version_line(text):
+    """The line of the first Compose file that the CLI copies to the head of the files that it generates."""
+    m = VERSION.search(text)
+    return m.group(1) if m else ""
+
+
 def base_label(text):
     """The label of the last line that looks like a FROM, else the one that the CLI adds."""
     lines = FROM_LINE.findall(text)
@@ -170,11 +179,12 @@ def target_file(base):
     return ("services:\n  app:\n    build:\n      dockerfile: /tmp/devcontainercli/Dockerfile\n      target: %s\n\n" % base)
 
 
-def override_file(version, service, user, cap_add, security_opt, volumes):
+def override_file(version, service, image, user, cap_add, security_opt, volumes):
     """The override of `up` (fixtures/cli-generated/compose-override.json): the values unquoted."""
     lines = ([version] if version else []) + ["services:", "  '%s':" % service,
                                               "    entrypoint: [\"/bin/sh\", \"-c\", \"echo Container started\"]",
                                               "    command: []"]
+    lines += ["    image: %s" % image] if image else []
     lines += ["    user: %s" % user] if user else []
     for key, items in (("cap_add", cap_add), ("security_opt", security_opt)):
         if items:
