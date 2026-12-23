@@ -1,0 +1,902 @@
+# Module map (ARC-077). It describes the four module trees; the other entries
+# are the single modules these trees use, listed as targets without their own
+# `uses`. Change it together with the code.
+schema = 1
+boundary_check = "python3 -I scripts/check-module-boundaries.py"
+
+[[module]]
+id = "config"
+path = "cli/src/config"
+owns = "The schema of aibox.toml: what it may say, how it is loaded, and when it is valid"
+api = ["cli/src/config/mod.rs"]
+
+[[module]]
+id = "config/addons"
+path = "cli/src/config/addons.rs"
+owns = "Add-on and skill selection, including required add-ons"
+api = ["cli/src/config/addons.rs"]
+uses = ["addon_loader"]
+
+[[module]]
+id = "config/ai"
+path = "cli/src/config/ai"
+owns = "Which AI harnesses and providers a project uses"
+api = ["cli/src/config/ai/mod.rs"]
+
+[[module]]
+id = "config/ai/agents"
+path = "cli/src/config/ai/agents.rs"
+owns = "The [agents] section"
+api = ["cli/src/config/ai/agents.rs"]
+uses = ["processkit_vocab"]
+
+[[module]]
+id = "config/ai/execution"
+path = "cli/src/config/ai/execution.rs"
+owns = "The execution policy of the harnesses"
+api = ["cli/src/config/ai/execution.rs"]
+uses = ["config/ai/harness"]
+
+[[module]]
+id = "config/ai/harness"
+path = "cli/src/config/ai/harness.rs"
+owns = "The AI harnesses aibox knows"
+api = ["cli/src/config/ai/harness.rs"]
+
+[[module]]
+id = "config/ai/model_provider"
+path = "cli/src/config/ai/model_provider.rs"
+owns = "The model providers aibox knows"
+api = ["cli/src/config/ai/model_provider.rs"]
+
+[[module]]
+id = "config/ai/section"
+path = "cli/src/config/ai/section.rs"
+owns = "The [ai] section and its accepted spellings"
+api = ["cli/src/config/ai/section.rs"]
+uses = [
+  "config/ai/agents",
+  "config/ai/execution",
+  "config/ai/harness",
+  "config/ai/model_provider",
+  "config/mcp",
+]
+
+[[module]]
+id = "config/audio"
+path = "cli/src/config/audio.rs"
+owns = "The [audio] section"
+api = ["cli/src/config/audio.rs"]
+
+[[module]]
+id = "config/consent"
+path = "cli/src/config/consent.rs"
+owns = "What apply may change without asking: [apply] and [security]"
+api = ["cli/src/config/consent.rs"]
+
+[[module]]
+id = "config/container"
+path = "cli/src/config/container.rs"
+owns = "What the container itself is given"
+api = ["cli/src/config/container.rs"]
+uses = ["config/audio", "config/image"]
+
+[[module]]
+id = "config/customization"
+path = "cli/src/config/customization.rs"
+owns = "The [customization] section and how it resolves to a theme"
+api = ["cli/src/config/customization.rs"]
+uses = ["config/theme", "config/tmux", "output"]
+
+[[module]]
+id = "config/generated_files"
+path = "cli/src/config/generated_files.rs"
+owns = "Names and places of the generated devcontainer files"
+api = ["cli/src/config/generated_files.rs"]
+
+[[module]]
+id = "config/host_paths"
+path = "cli/src/config/host_paths.rs"
+owns = "Names and directories a configuration resolves to on host and container"
+api = ["cli/src/config/host_paths.rs"]
+uses = ["config/model", "config/processkit", "config/tmux"]
+
+[[module]]
+id = "config/image"
+path = "cli/src/config/image.rs"
+owns = "Project identity, base image and usage profile"
+api = ["cli/src/config/image.rs"]
+
+[[module]]
+id = "config/integrations"
+path = "cli/src/config/integrations.rs"
+owns = "The [integrations] section"
+api = ["cli/src/config/integrations.rs"]
+
+[[module]]
+id = "config/keys"
+path = "cli/src/config/keys.rs"
+owns = "Which keys aibox.toml may contain"
+api = ["cli/src/config/keys.rs"]
+uses = ["addon_loader", "config/ai", "config/model"]
+
+[[module]]
+id = "config/latex"
+path = "cli/src/config/latex.rs"
+owns = "The [latex] section"
+api = ["cli/src/config/latex.rs"]
+
+[[module]]
+id = "config/load"
+path = "cli/src/config/load.rs"
+owns = "Where a configuration is read from and how the local overlay is merged"
+api = ["cli/src/config/load.rs"]
+uses = ["config/model", "config/normalize", "config/validate"]
+
+[[module]]
+id = "config/mcp"
+path = "cli/src/config/mcp.rs"
+owns = "The [mcp] section"
+api = ["cli/src/config/mcp.rs"]
+
+[[module]]
+id = "config/model"
+path = "cli/src/config/model.rs"
+owns = "The root document: which sections aibox.toml has"
+api = ["cli/src/config/model.rs"]
+uses = [
+  "config/addons",
+  "config/ai",
+  "config/audio",
+  "config/consent",
+  "config/container",
+  "config/customization",
+  "config/image",
+  "config/integrations",
+  "config/latex",
+  "config/mcp",
+  "config/processkit",
+]
+
+[[module]]
+id = "config/normalize"
+path = "cli/src/config/normalize.rs"
+owns = "How a parsed file is brought to the current shape and its add-ons derived"
+api = ["cli/src/config/normalize.rs"]
+uses = [
+  "addon_loader",
+  "config/addons",
+  "config/ai",
+  "config/audio",
+  "config/image",
+  "config/mcp",
+  "config/model",
+  "config/processkit",
+  "config/tmux",
+  "output",
+]
+
+[[module]]
+id = "config/processkit"
+path = "cli/src/config/processkit.rs"
+owns = "Which project context and processkit release a project selects"
+api = ["cli/src/config/processkit.rs"]
+uses = ["processkit_vocab"]
+
+[[module]]
+id = "config/theme"
+path = "cli/src/config/theme"
+owns = "Colour themes"
+api = ["cli/src/config/theme/mod.rs"]
+
+[[module]]
+id = "config/theme/catalog"
+path = "cli/src/config/theme/catalog.rs"
+owns = "The theme families and their variants"
+api = ["cli/src/config/theme/catalog.rs"]
+uses = ["config/theme/mode"]
+
+[[module]]
+id = "config/theme/host_mode"
+path = "cli/src/config/theme/host_mode.rs"
+owns = "How the light or dark mode of the host is detected"
+api = ["cli/src/config/theme/host_mode.rs"]
+uses = ["config/theme/mode"]
+
+[[module]]
+id = "config/theme/mode"
+path = "cli/src/config/theme/mode.rs"
+owns = "Light, dark and emphasis choices"
+api = ["cli/src/config/theme/mode.rs"]
+
+[[module]]
+id = "config/tmux"
+path = "cli/src/config/tmux"
+owns = "The tmux customization schema"
+api = ["cli/src/config/tmux/mod.rs"]
+
+[[module]]
+id = "config/tmux/flags"
+path = "cli/src/config/tmux/flags.rs"
+owns = "The serde defaults of the on/off keys"
+api = ["cli/src/config/tmux/flags.rs"]
+
+[[module]]
+id = "config/tmux/model_provider_status"
+path = "cli/src/config/tmux/model_provider_status.rs"
+owns = "The model provider status checks of the status bar"
+api = ["cli/src/config/tmux/model_provider_status.rs"]
+uses = ["config/tmux/flags"]
+
+[[module]]
+id = "config/tmux/session"
+path = "cli/src/config/tmux/session.rs"
+owns = "The tmux session, layout and switcher keys"
+api = ["cli/src/config/tmux/session.rs"]
+uses = ["config/tmux/flags", "config/tmux/status", "config/tmux/title"]
+
+[[module]]
+id = "config/tmux/status"
+path = "cli/src/config/tmux/status.rs"
+owns = "The tmux status bar"
+api = ["cli/src/config/tmux/status.rs"]
+uses = ["config/tmux/flags", "config/tmux/model_provider_status"]
+
+[[module]]
+id = "config/tmux/title"
+path = "cli/src/config/tmux/title.rs"
+owns = "Terminal titles and notifications"
+api = ["cli/src/config/tmux/title.rs"]
+uses = ["config/tmux/flags"]
+
+[[module]]
+id = "config/validate"
+path = "cli/src/config/validate"
+owns = "Which configurations are refused"
+api = ["cli/src/config/validate/mod.rs"]
+
+[[module]]
+id = "config/validate/document"
+path = "cli/src/config/validate/document.rs"
+owns = "The order of the checks and the rules for everything but tmux"
+api = ["cli/src/config/validate/document.rs"]
+uses = [
+  "addon_loader",
+  "config/customization",
+  "config/host_paths",
+  "config/image",
+  "config/model",
+  "config/processkit",
+  "config/theme",
+  "config/validate/tmux",
+  "runtime_home",
+]
+
+[[module]]
+id = "config/validate/tmux"
+path = "cli/src/config/validate/tmux.rs"
+owns = "The rules for the tmux customization"
+api = ["cli/src/config/validate/tmux.rs"]
+uses = ["config/model"]
+
+[[module]]
+id = "container"
+path = "cli/src/container"
+owns = "The container lifecycle commands"
+api = ["cli/src/container/mod.rs"]
+
+[[module]]
+id = "container/build"
+path = "cli/src/container/build.rs"
+owns = "How the image is built and checked for staleness"
+api = ["cli/src/container/build.rs"]
+uses = ["config", "generate", "output", "runtime"]
+
+[[module]]
+id = "container/init"
+path = "cli/src/container/init"
+owns = "How a new project is set up"
+api = ["cli/src/container/init/mod.rs"]
+
+[[module]]
+id = "container/init/addon_tools"
+path = "cli/src/container/init/addon_tools.rs"
+owns = "Which add-on tools and versions a new project gets"
+api = ["cli/src/container/init/addon_tools.rs"]
+uses = ["addon_loader", "config"]
+
+[[module]]
+id = "container/init/answers"
+path = "cli/src/container/init/answers.rs"
+owns = "Which values init takes from flags, prompts and defaults"
+api = ["cli/src/container/init/answers.rs"]
+uses = ["addon_loader", "config"]
+
+[[module]]
+id = "container/init/command"
+path = "cli/src/container/init/command.rs"
+owns = "The order of aibox init"
+api = ["cli/src/container/init/command.rs"]
+uses = [
+  "compliance",
+  "config",
+  "container/init/addon_tools",
+  "container/init/answers",
+  "container/init/processkit_wizard",
+  "container/processkit",
+  "container/render",
+  "content_init",
+  "context",
+  "generate",
+  "harness_commands",
+  "hook_registration",
+  "latex",
+  "lock",
+  "mcp_registration",
+  "output",
+  "preauth",
+  "processkit_vocab",
+  "seed",
+]
+
+[[module]]
+id = "container/init/processkit_wizard"
+path = "cli/src/container/init/processkit_wizard.rs"
+owns = "How the processkit release is chosen"
+api = ["cli/src/container/init/processkit_wizard.rs"]
+uses = ["config", "content_source", "output", "processkit_vocab"]
+
+[[module]]
+id = "container/lifecycle"
+path = "cli/src/container/lifecycle"
+owns = "Commands on an existing runtime"
+api = ["cli/src/container/lifecycle/mod.rs"]
+
+[[module]]
+id = "container/lifecycle/control"
+path = "cli/src/container/lifecycle/control.rs"
+owns = "Stop, remove and status"
+api = ["cli/src/container/lifecycle/control.rs"]
+uses = ["cli", "config", "generate", "latex", "output", "runtime"]
+
+[[module]]
+id = "container/lifecycle/emergency"
+path = "cli/src/container/lifecycle/emergency.rs"
+owns = "The emergency shell"
+api = ["cli/src/container/lifecycle/emergency.rs"]
+uses = ["config", "output", "runtime"]
+
+[[module]]
+id = "container/lifecycle/up"
+path = "cli/src/container/lifecycle/up.rs"
+owns = "How aibox up starts and attaches"
+api = ["cli/src/container/lifecycle/up.rs"]
+uses = [
+  "config",
+  "container/build",
+  "container/project_file",
+  "container/requirements",
+  "generate",
+  "latex",
+  "output",
+  "runtime",
+  "runtime_home",
+  "seed",
+  "tmux",
+]
+
+[[module]]
+id = "container/processkit"
+path = "cli/src/container/processkit.rs"
+owns = "When processkit is installed and how it is deregistered"
+api = ["cli/src/container/processkit.rs"]
+uses = ["config", "content_init", "output", "processkit_deregistration"]
+
+[[module]]
+id = "container/project_file"
+path = "cli/src/container/project_file.rs"
+owns = "How aibox.toml on disk is amended"
+api = ["cli/src/container/project_file.rs"]
+
+[[module]]
+id = "container/render"
+path = "cli/src/container/render"
+owns = "How aibox.toml is written back with its comments"
+api = ["cli/src/container/render/mod.rs"]
+
+[[module]]
+id = "container/render/addons"
+path = "cli/src/container/render/addons.rs"
+owns = "The commented text of the add-on blocks"
+api = ["cli/src/container/render/addons.rs"]
+uses = ["addon_loader", "config"]
+
+[[module]]
+id = "container/render/document"
+path = "cli/src/container/render/document.rs"
+owns = "The layout of the written file"
+api = ["cli/src/container/render/document.rs"]
+uses = [
+  "addon_loader",
+  "config",
+  "container/render/addons",
+  "container/render/sections",
+  "container/render/skills",
+  "container/render/values",
+  "tmux",
+]
+
+[[module]]
+id = "container/render/sections"
+path = "cli/src/container/render/sections.rs"
+owns = "The commented text of the audio, LaTeX and AI sections"
+api = ["cli/src/container/render/sections.rs"]
+uses = ["config", "container/render/values"]
+
+[[module]]
+id = "container/render/skills"
+path = "cli/src/container/render/skills.rs"
+owns = "The commented skill catalog"
+api = ["cli/src/container/render/skills.rs"]
+uses = ["config", "container/render/addons", "lock", "processkit_vocab"]
+
+[[module]]
+id = "container/render/values"
+path = "cli/src/container/render/values.rs"
+owns = "How a value is quoted in TOML"
+api = ["cli/src/container/render/values.rs"]
+
+[[module]]
+id = "container/requirements"
+path = "cli/src/container/requirements.rs"
+owns = "Which add-ons and skills a selection requires"
+api = ["cli/src/container/requirements.rs"]
+uses = ["addon_loader", "config", "container/project_file", "output", "processkit_vocab"]
+
+[[module]]
+id = "container/sync"
+path = "cli/src/container/sync"
+owns = "What aibox apply does"
+api = ["cli/src/container/sync/mod.rs"]
+
+[[module]]
+id = "container/sync/command"
+path = "cli/src/container/sync/command.rs"
+owns = "The order of the steps of apply"
+api = ["cli/src/container/sync/command.rs"]
+uses = [
+  "compat",
+  "compliance",
+  "config",
+  "container/build",
+  "container/processkit",
+  "container/project_file",
+  "container/requirements",
+  "container/sync/seccomp",
+  "container/sync/versions",
+  "content_diff",
+  "content_source",
+  "context",
+  "docs_install",
+  "generate",
+  "harness_commands",
+  "hook_registration",
+  "integrity",
+  "latex",
+  "lock",
+  "mcp_registration",
+  "migration",
+  "model_migration",
+  "output",
+  "preauth",
+  "runtime_sync",
+  "seed",
+  "sync_perimeter",
+  "v1_v2_migration",
+]
+
+[[module]]
+id = "container/sync/seccomp"
+path = "cli/src/container/sync/seccomp.rs"
+owns = "Consent for an unconfined seccomp profile"
+api = ["cli/src/container/sync/seccomp.rs"]
+uses = ["config", "container/project_file", "generate", "output"]
+
+[[module]]
+id = "container/sync/versions"
+path = "cli/src/container/sync/versions.rs"
+owns = "Which image and tool versions apply generates for"
+api = ["cli/src/container/sync/versions.rs"]
+uses = ["addon_loader", "config", "generate", "lock", "output", "update", "version_resolve"]
+
+[[module]]
+id = "hook_registration"
+path = "cli/src/hook_registration"
+owns = "Registration of hooks with the AI harnesses"
+api = ["cli/src/hook_registration/mod.rs"]
+
+[[module]]
+id = "hook_registration/claude"
+path = "cli/src/hook_registration/claude.rs"
+owns = "The Claude Code hook file"
+api = ["cli/src/hook_registration/claude.rs"]
+uses = ["hook_registration/scripts"]
+
+[[module]]
+id = "hook_registration/codex"
+path = "cli/src/hook_registration/codex.rs"
+owns = "The Codex hook and notify files"
+api = ["cli/src/hook_registration/codex.rs"]
+uses = ["hook_registration/scripts"]
+
+[[module]]
+id = "hook_registration/cursor"
+path = "cli/src/hook_registration/cursor.rs"
+owns = "The Cursor hook file"
+api = ["cli/src/hook_registration/cursor.rs"]
+uses = ["hook_registration/scripts"]
+
+[[module]]
+id = "hook_registration/gemini"
+path = "cli/src/hook_registration/gemini.rs"
+owns = "The Gemini hook file"
+api = ["cli/src/hook_registration/gemini.rs"]
+uses = ["hook_registration/scripts"]
+
+[[module]]
+id = "hook_registration/regenerate"
+path = "cli/src/hook_registration/regenerate.rs"
+owns = "Which hook files one run writes"
+api = ["cli/src/hook_registration/regenerate.rs"]
+uses = [
+  "config",
+  "hook_registration/claude",
+  "hook_registration/codex",
+  "hook_registration/cursor",
+  "hook_registration/gemini",
+  "hook_registration/scripts",
+  "output",
+]
+
+[[module]]
+id = "hook_registration/scripts"
+path = "cli/src/hook_registration/scripts.rs"
+owns = "Which hook scripts and ownership markers aibox registers"
+api = ["cli/src/hook_registration/scripts.rs"]
+uses = ["config", "processkit_vocab"]
+
+[[module]]
+id = "mcp_registration"
+path = "cli/src/mcp_registration"
+owns = "Registration of MCP servers and permissions with the AI harnesses"
+api = ["cli/src/mcp_registration/mod.rs"]
+
+[[module]]
+id = "mcp_registration/discovery"
+path = "cli/src/mcp_registration/discovery.rs"
+owns = "Which MCP servers the installed skills declare"
+api = ["cli/src/mcp_registration/discovery.rs"]
+uses = ["config", "mcp_registration/spec", "output", "processkit_vocab"]
+
+[[module]]
+id = "mcp_registration/drift"
+path = "cli/src/mcp_registration/drift.rs"
+owns = "Whether the merged registration lags behind the skills"
+api = ["cli/src/mcp_registration/drift.rs"]
+uses = ["mcp_registration/spec"]
+
+[[module]]
+id = "mcp_registration/fingerprint"
+path = "cli/src/mcp_registration/fingerprint.rs"
+owns = "When the installed processkit content counts as changed"
+api = ["cli/src/mcp_registration/fingerprint.rs"]
+uses = ["lock", "processkit_vocab"]
+
+[[module]]
+id = "mcp_registration/gateway"
+path = "cli/src/mcp_registration/gateway.rs"
+owns = "How processkit servers are collapsed behind a gateway"
+api = ["cli/src/mcp_registration/gateway.rs"]
+uses = ["config", "mcp_registration/spec", "output"]
+
+[[module]]
+id = "mcp_registration/harness"
+path = "cli/src/mcp_registration/harness"
+owns = "The files each harness reads"
+api = ["cli/src/mcp_registration/harness/mod.rs"]
+
+[[module]]
+id = "mcp_registration/harness/aider"
+path = "cli/src/mcp_registration/harness/aider.rs"
+owns = "The Aider permission file"
+api = ["cli/src/mcp_registration/harness/aider.rs"]
+uses = ["config", "mcp_registration/patterns"]
+
+[[module]]
+id = "mcp_registration/harness/claude"
+path = "cli/src/mcp_registration/harness/claude.rs"
+owns = "The Claude Code files"
+api = ["cli/src/mcp_registration/harness/claude.rs"]
+uses = [
+  "config",
+  "mcp_registration/harness/json_values",
+  "mcp_registration/patterns",
+  "mcp_registration/spec",
+]
+
+[[module]]
+id = "mcp_registration/harness/codex"
+path = "cli/src/mcp_registration/harness/codex.rs"
+owns = "The Codex files"
+api = ["cli/src/mcp_registration/harness/codex.rs"]
+uses = ["config", "mcp_registration/patterns", "mcp_registration/spec"]
+
+[[module]]
+id = "mcp_registration/harness/continue_dev"
+path = "cli/src/mcp_registration/harness/continue_dev.rs"
+owns = "The Continue files"
+api = ["cli/src/mcp_registration/harness/continue_dev.rs"]
+uses = ["config", "mcp_registration/patterns", "mcp_registration/spec"]
+
+[[module]]
+id = "mcp_registration/harness/copilot"
+path = "cli/src/mcp_registration/harness/copilot.rs"
+owns = "The GitHub Copilot permission file"
+api = ["cli/src/mcp_registration/harness/copilot.rs"]
+uses = ["config", "mcp_registration/patterns"]
+
+[[module]]
+id = "mcp_registration/harness/cursor"
+path = "cli/src/mcp_registration/harness/cursor.rs"
+owns = "The Cursor permission file"
+api = ["cli/src/mcp_registration/harness/cursor.rs"]
+uses = ["config", "mcp_registration/patterns"]
+
+[[module]]
+id = "mcp_registration/harness/gemini"
+path = "cli/src/mcp_registration/harness/gemini.rs"
+owns = "The Gemini files"
+api = ["cli/src/mcp_registration/harness/gemini.rs"]
+uses = ["config", "mcp_registration/harness/mcp_json", "mcp_registration/spec"]
+
+[[module]]
+id = "mcp_registration/harness/json_values"
+path = "cli/src/mcp_registration/harness/json_values.rs"
+owns = "Reading string lists from JSON settings"
+api = ["cli/src/mcp_registration/harness/json_values.rs"]
+
+[[module]]
+id = "mcp_registration/harness/mcp_json"
+path = "cli/src/mcp_registration/harness/mcp_json.rs"
+owns = "The mcpServers JSON format shared by several harnesses"
+api = ["cli/src/mcp_registration/harness/mcp_json.rs"]
+uses = ["mcp_registration/spec"]
+
+[[module]]
+id = "mcp_registration/harness/opencode"
+path = "cli/src/mcp_registration/harness/opencode.rs"
+owns = "The OpenCode permission file"
+api = ["cli/src/mcp_registration/harness/opencode.rs"]
+uses = ["config"]
+
+[[module]]
+id = "mcp_registration/harness/permissions"
+path = "cli/src/mcp_registration/harness/permissions.rs"
+owns = "Which harness gets which permission file"
+api = ["cli/src/mcp_registration/harness/permissions.rs"]
+uses = [
+  "config",
+  "mcp_registration/harness/aider",
+  "mcp_registration/harness/claude",
+  "mcp_registration/harness/codex",
+  "mcp_registration/harness/continue_dev",
+  "mcp_registration/harness/copilot",
+  "mcp_registration/harness/cursor",
+  "mcp_registration/harness/gemini",
+  "mcp_registration/harness/opencode",
+  "mcp_registration/spec",
+  "output",
+]
+
+[[module]]
+id = "mcp_registration/patterns"
+path = "cli/src/mcp_registration/patterns.rs"
+owns = "What an allow or deny pattern matches"
+api = ["cli/src/mcp_registration/patterns.rs"]
+uses = ["config"]
+
+[[module]]
+id = "mcp_registration/regenerate"
+path = "cli/src/mcp_registration/regenerate.rs"
+owns = "The order of one regeneration of all registrations"
+api = ["cli/src/mcp_registration/regenerate.rs"]
+uses = [
+  "config",
+  "content_init",
+  "mcp_registration/discovery",
+  "mcp_registration/gateway",
+  "mcp_registration/harness",
+  "mcp_registration/spec",
+  "output",
+  "processkit_vocab",
+]
+
+[[module]]
+id = "mcp_registration/spec"
+path = "cli/src/mcp_registration/spec.rs"
+owns = "The harness-neutral description of one MCP server"
+api = ["cli/src/mcp_registration/spec.rs"]
+
+[[module]]
+id = "addon_loader"
+path = "cli/src/addon_loader.rs"
+owns = "The add-on definition files and how they render"
+api = ["cli/src/addon_loader.rs"]
+
+[[module]]
+id = "cli"
+path = "cli/src/cli.rs"
+owns = "The command line grammar"
+api = ["cli/src/cli.rs"]
+
+[[module]]
+id = "compat"
+path = "cli/src/compat.rs"
+owns = "Which processkit releases an aibox release supports"
+api = ["cli/src/compat.rs"]
+
+[[module]]
+id = "compliance"
+path = "cli/src/compliance.rs"
+owns = "The processkit compliance contract as aibox surfaces it"
+api = ["cli/src/compliance.rs"]
+
+[[module]]
+id = "content_diff"
+path = "cli/src/content_diff.rs"
+owns = "What changed between installed and released content"
+api = ["cli/src/content_diff.rs"]
+
+[[module]]
+id = "content_init"
+path = "cli/src/content_init.rs"
+owns = "How content is installed into a project"
+api = ["cli/src/content_init.rs"]
+
+[[module]]
+id = "content_source"
+path = "cli/src/content_source.rs"
+owns = "How a release of the content source is fetched"
+api = ["cli/src/content_source.rs"]
+
+[[module]]
+id = "context"
+path = "cli/src/context.rs"
+owns = "The project files aibox scaffolds itself"
+api = ["cli/src/context.rs"]
+
+[[module]]
+id = "docs_install"
+path = "cli/src/docs_install.rs"
+owns = "How the docs site dependencies are installed"
+api = ["cli/src/docs_install.rs"]
+
+[[module]]
+id = "generate"
+path = "cli/src/generate.rs"
+owns = "The text of the devcontainer files"
+api = ["cli/src/generate.rs"]
+
+[[module]]
+id = "harness_commands"
+path = "cli/src/harness_commands.rs"
+owns = "The slash-command files of the harnesses"
+api = ["cli/src/harness_commands.rs"]
+
+[[module]]
+id = "integrity"
+path = "cli/src/integrity.rs"
+owns = "When an install is broken and healed"
+api = ["cli/src/integrity.rs"]
+
+[[module]]
+id = "latex"
+path = "cli/src/latex.rs"
+owns = "The LaTeX preview"
+api = ["cli/src/latex.rs"]
+
+[[module]]
+id = "lock"
+path = "cli/src/lock.rs"
+owns = "The format of aibox.lock"
+api = ["cli/src/lock.rs"]
+
+[[module]]
+id = "migration"
+path = "cli/src/migration.rs"
+owns = "What migrates between aibox versions"
+api = ["cli/src/migration.rs"]
+
+[[module]]
+id = "model_migration"
+path = "cli/src/model_migration.rs"
+owns = "How retired model names are migrated"
+api = ["cli/src/model_migration.rs"]
+
+[[module]]
+id = "output"
+path = "cli/src/output.rs"
+owns = "How messages look on the terminal"
+api = ["cli/src/output.rs"]
+
+[[module]]
+id = "preauth"
+path = "cli/src/preauth.rs"
+owns = "How processkit preauthorisation is merged"
+api = ["cli/src/preauth.rs"]
+
+[[module]]
+id = "processkit_deregistration"
+path = "cli/src/processkit_deregistration.rs"
+owns = "How processkit registrations are removed"
+api = ["cli/src/processkit_deregistration.rs"]
+
+[[module]]
+id = "processkit_vocab"
+path = "cli/src/processkit_vocab.rs"
+owns = "The names and paths processkit publishes"
+api = ["cli/src/processkit_vocab.rs"]
+
+[[module]]
+id = "runtime"
+path = "cli/src/runtime.rs"
+owns = "How the container engine is called"
+api = ["cli/src/runtime.rs"]
+
+[[module]]
+id = "runtime_home"
+path = "cli/src/runtime_home.rs"
+owns = "The layout of the runtime home"
+api = ["cli/src/runtime_home.rs"]
+
+[[module]]
+id = "runtime_sync"
+path = "cli/src/runtime_sync.rs"
+owns = "The three-way update of managed runtime files"
+api = ["cli/src/runtime_sync.rs"]
+
+[[module]]
+id = "seed"
+path = "cli/src/seed.rs"
+owns = "What the runtime home is seeded with"
+api = ["cli/src/seed.rs"]
+
+[[module]]
+id = "sync_perimeter"
+path = "cli/src/sync_perimeter.rs"
+owns = "Which files apply may write"
+api = ["cli/src/sync_perimeter.rs"]
+
+[[module]]
+id = "tmux"
+path = "cli/src/tmux"
+owns = "The generated tmux configuration"
+api = ["cli/src/tmux/mod.rs"]
+
+[[module]]
+id = "update"
+path = "cli/src/update.rs"
+owns = "How aibox checks for and installs updates"
+api = ["cli/src/update.rs"]
+
+[[module]]
+id = "v1_v2_migration"
+path = "cli/src/v1_v2_migration.rs"
+owns = "The migration documents of a processkit cutover"
+api = ["cli/src/v1_v2_migration.rs"]
+
+[[module]]
+id = "version_resolve"
+path = "cli/src/version_resolve.rs"
+owns = "How \"latest\" becomes a version"
+api = ["cli/src/version_resolve.rs"]

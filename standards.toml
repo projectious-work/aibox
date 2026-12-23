@@ -1,0 +1,10 @@
+# Repository settings for the company standards. This version line vendors no
+# .standards, so only what the split needs is set here.
+schema = 1
+
+[repository]
+profiles = ["cli"]
+languages = ["rust"]
+
+[architecture]
+modularization = "advanced"

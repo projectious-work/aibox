@@ -219,6 +219,9 @@ ensure_host_dirs() {
 # =============================================================================
 
 cmd_test() {
+  info "Checking module boundaries..."
+  python3 -I "${PROJECT_ROOT}/scripts/check-module-boundaries.py" || die "Module boundaries do not hold"
+
   info "Running cargo fmt check..."
   (cd "${CLI_DIR}" && cargo fmt --check) || die "Format check failed. Run: cd cli && cargo fmt"
   ok "Format OK"
