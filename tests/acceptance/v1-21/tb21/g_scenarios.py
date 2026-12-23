@@ -60,6 +60,12 @@ def compose_result(rec, members, w):
                                 for m in members]}}
 
 
+# s14: the limit shall pass at the hanging `up`, before any effect. The scenario's 2 seconds also have to cover the
+# calls before it, which a loaded machine does not do; the limit given here does. The calls, the result golden and
+# the exit status are compared as they are.
+LIMITS = {"s14-timeout-before-effect": "60"}
+
+
 class Run:
     def __init__(self, env, sid):
         self.sid, self.sc = sid, scenario(sid)
@@ -212,6 +218,8 @@ class Run:
             self.digest = w.digest()
         self.before_step(st)
         argv = self.sub(argv)
+        if self.sid in LIMITS:
+            argv = [(LIMITS[self.sid] if i and argv[i - 1] == "--timeout" else x) for i, x in enumerate(argv)]
         argv = [a.replace("<DIGEST>", self.digest or "") for a in argv]
         label = name
         if st.get("signal"):

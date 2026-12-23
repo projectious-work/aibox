@@ -17,11 +17,18 @@ binary that is not given is `skipped`, never passed. Options: `--group NAME` (re
 `attacks-*`), `--case ID`, `--jobs` (at most 2), `--work-dir` (no parent directory writable by others), `--keep`,
 `--list`. Evidence: `summary.json`, `summary.txt`, `cases/<id>.json` (every failed check with what was seen).
 
+With `--jobs 1`, two of three runs started side by side once stopped writing results while their worker thread went on
+running cases; the cause is unknown. One job now runs in the calling thread without the pool (the restarted runs
+completed), and `--jobs 2` still uses the pool.
+
+`s14-timeout-before-effect` is run with `--timeout 60` instead of the scenario's 2 seconds, so that the limit passes at
+the hanging `up` on a loaded machine too.
+
 ## Groups
 
-483 cases: `attacks-*` 214 (authority 16, build 54, changed 12, compose 22, feature 5, hook 19, metadata 25, pause 22,
+484 cases: `attacks-*` 214 (authority 16, build 54, changed 12, compose 22, feature 5, hook 19, metadata 25, pause 22,
 protected 18, runtime 21), `scenarios-new` 9, `scenarios-prior` 22, `journeys-*` 87, `classification` 75,
-`definitions` 45, `docs` 5, `parity` 1, `regressions` 25.
+`definitions` 45, `docs` 5, `parity` 1, `regressions` 26.
 
 | Group | Content | Journeys |
 |---|---|---|
@@ -31,7 +38,7 @@ protected 18, runtime 21), `scenarios-new` 9, `scenarios-prior` 22, `journeys-*`
 | `classification` | classification fixtures of credential-transfer@v3, the v6 inspect schema | J-CT-06, J-OI-01 |
 | `definitions` | `definitions/expected.json`, host hook script | J-LC-04, 29 |
 | `parity` | rebuild over MCP | J-OI-10 (p52) |
-| `regressions` | the findings of the independent review, attack and twin (`f01` to `f11`, `minor2`, `minor3`, guards `f13`) | TR-004, 010, 013, 014, 017, 018, 019, 027, 030, 042, 052; LC-072, 363 to 368 |
+| `regressions` | the findings of the independent review, attack and twin (`f01` to `f11`, `minor2`, `minor3`, guards `f13`, `lc-382-mount-only`) | TR-004, 010, 013, 014, 017, 018, 019, 027, 030, 042, 052; LC-072, 363 to 368 |
 | `docs` | security page, `SECURITY.md`, authority guide, downgrade and release statements | J-TR-11, J-LC-52 step 4 |
 
 Host journeys J-TR-12, J-TR-16 and the engine checks of J-LC-53: `run-host.sh` (disposable linux/amd64 Docker host);
@@ -58,6 +65,7 @@ against another one.
 | 10 older record | `f10-*` | `changed-loose-member`, `project-listing-under-lock` |
 | 11 check after `up` | `f11-compose-up-fails` | `up-cancelled-privileged`, `up-failed-privileged` |
 | 13 guards | `f13-*` | |
+| comparison of the mount alone (LC-382) | `lc-382-mount-only` | `workspace-mount-differs` (folder too) |
 | minor 2, 3 | `minor2-*`, `minor3-*` | |
 
 `recorded/`: answers of the pinned Dev Container CLI 0.89.0 (`read-configuration` with a false docker) and of

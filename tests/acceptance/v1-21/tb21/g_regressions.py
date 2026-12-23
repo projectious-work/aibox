@@ -513,6 +513,23 @@ case("minor2-long-word")(harmless_hook("echo " + "x" * 300))
 case("minor2-below-file")(harmless_hook("cat README.md/x || true"))
 
 
+@case("lc-382-mount-only")
+def mount_only(c):
+    """Only workspace.workspaceMount differs (the folder is the derived one), so the comparison of the folder cannot
+    stand in for that of the mount (LC-382)."""
+    attack = c.side == "attack"
+    w = c.world({DC: {"image": IMG}})
+    if attack:
+        w.cfg["readConfiguration"]["workspace"] = {
+            "workspaceFolder": "/workspaces/ROOT", "workspaceMount": "type=bind,source=/,target=/workspaces/ROOT"}
+    cmd = yes(w)
+    if attack:
+        refused(c, cmd, ("sensitive_request_refused",))
+        c.check("workspace.workspaceMount" in cmd.message, "the message names workspace.workspaceMount", cmd.message)
+    else:
+        succeeded(c, cmd, "up")
+
+
 @case("minor3-service-name")
 def service_name(c):
     attack = c.side == "attack"
