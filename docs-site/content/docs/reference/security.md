@@ -65,7 +65,7 @@ and container images.
 
 When `[context].mode = "processkit"` and `aibox apply` registers processkit
 skills (such as `processkit-gateway`, `workitem-management`, etc.), it calls
-into `cli/src/mcp_registration.rs`. For Codex, the generated project config
+into `cli/src/mcp_registration/`. For Codex, the generated project config
 sets:
 
 ```toml

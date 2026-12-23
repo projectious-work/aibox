@@ -16,7 +16,7 @@ The following items are removed or rejected in v0.25.6 (commit `faa9a88`,
 decision `DEC-20260508_1515-SilentAsh`):
 
 - **`[customization.zellij_status]` config key** — the field is removed
-  from the `Customization` struct in `cli/src/config.rs`. The TOML
+  from the `Customization` struct in `cli/src/config/customization.rs`. The TOML
   deserializer now hard-rejects any `aibox.toml` that still contains this
   section, with a descriptive error pointing to this document.
 - **`--forget-zellij-state` CLI flag** — removed from the argument parser

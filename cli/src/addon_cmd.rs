@@ -148,7 +148,7 @@ pub fn cmd_addon_add(
     // Transitively expand `requires`. Picking `docs-docusaurus` here
     // also pulls in `node`, etc. The expansion is idempotent: any
     // addon already present in aibox.toml is a no-op.
-    let expanded = crate::container::expand_addon_requires(std::slice::from_ref(&name.to_string()));
+    let expanded = crate::config::expand_addon_requires(std::slice::from_ref(&name.to_string()));
 
     // Ensure [addons] table exists.
     if doc.get("addons").is_none() {

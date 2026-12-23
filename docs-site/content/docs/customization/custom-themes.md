@@ -19,7 +19,7 @@ Each variant defines:
 - add, delete, and change diff backgrounds;
 - readable ink for accent-filled active controls.
 
-A family also declares its mode and variant name. Add the corresponding concrete `Theme` and user-facing `ThemeFamily` resolution entries in `cli/src/config.rs`.
+A family also declares its mode and variant name. Add the corresponding concrete `Theme` and user-facing `ThemeFamily` resolution entries in `cli/src/config/theme/`.
 
 ## Decoration roles
 

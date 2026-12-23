@@ -162,14 +162,14 @@ and produced artifact checksums still match.
 |--------|---------------|
 | `cli/src/main.rs` | Entry point, tracing setup, dispatch |
 | `cli/src/cli.rs` | clap derive-based arg parsing |
-| `cli/src/config.rs` | `aibox.toml` deserialization (serde + toml) |
+| `cli/src/config/` | `aibox.toml` schema, loading and validation |
 | `cli/src/generate.rs` | Dockerfile / compose / devcontainer.json generation |
-| `cli/src/container.rs` | `up` / `down` / runtime lifecycle helpers |
+| `cli/src/container/` | `up` / `down` / runtime lifecycle helpers |
 | `cli/src/content_source.rs` | processkit release-asset fetcher with fallback strategies |
 | `cli/src/content_install.rs` | Install map — where each processkit file lands |
 | `cli/src/content_init.rs` | `install_content_source` orchestration; templates mirror |
 | `cli/src/content_diff.rs` | Three-way diff; migration document generation |
-| `cli/src/mcp_registration.rs` | Per-harness MCP server registration |
+| `cli/src/mcp_registration/` | Per-harness MCP server registration |
 | `cli/src/processkit_vocab.rs` | **Central constants module** — all processkit vocabulary |
 | `cli/src/addon_loader.rs` | YAML addon loading and template context building |
 | `cli/src/seed.rs` | `.aibox-home/` runtime config seed |
