@@ -178,7 +178,7 @@ def p52(c, ck):
     want.get("error", {}).pop("message", None)
     ck.eq(got, want, "same result as the CLI golden apart from the actors")
     ck.eq([x for x in cmd.sequence()], [x for x in cmd.sequence() if x], "calls were made")
-    ck.eq(cmd.sequence(), ["pause", "read-configuration", "build", "unpause", "stop", "rm", "up"],
+    ck.eq(cmd.sequence(), ["pause", "read-configuration", "read-configuration", "build", "unpause", "stop", "rm", "up"],
           "order of sequences.rebuild")
 
 

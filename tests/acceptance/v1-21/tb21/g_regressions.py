@@ -207,16 +207,18 @@ def first_folder(c):
 
 @case("f04-lock-hook-cli")
 def lock_hook(c):
-    """The member runs at the discovery before the lock and has exited under it."""
+    """The member runs at the discovery before the lock and has exited under it. That changes the content of the
+    summary digest (approval.summary.digest: running or stopped), so --yes for the written summary does not count
+    (LC-383). Twin: it goes from exited to created, both `stopped`, which is no reason to refuse."""
     attack = c.side == "attack"
     w = c.world({DC: {"image": IMG, "initializeCommand": HOOK}}, executeHooks=True)
-    running = member(w, "running")
-    w.cfg["containers"] = [running]
+    first = member(w, "running" if attack else "exited")
+    w.cfg["containers"] = [first]
     digest = w.digest()
     w.cfg["swaps"] = [{"afterCall": ["inspect", "--type", "container", C1], "remove": C1,
-                       "create": dict(running, status="exited")}]
+                       "create": dict(first, status="exited" if attack else "created")}]
     cmd = w.run("up", "--no-input") if attack else w.run("up", "--yes", "--expected-input-digest", digest)
-    c.check(w.state()["done"], "control: the member ended between the two discoveries", w.state()["done"])
+    c.check(w.state()["done"], "control: the member changed between the two discoveries", w.state()["done"])
     if attack:
         refused(c, cmd, ("not_authorized",))
         c.check(w.status_of(C1) == "exited" and not hook_ran(w), "nothing started, no hook marker", w.status_of(C1))
