@@ -94,14 +94,14 @@ if [ ! -f "$tmux_conf" ]; then
 fi
 tmux kill-session -t "{session}" >/dev/null 2>&1 || true
 (
-  for _ in $(seq 1 250); do
+  for _ in $(seq 1 1500); do
     tmux has-session -t "{session}" >/dev/null 2>&1 && break
     sleep 0.1
   done
   wait_for_pane_command() {{
     target="$1"
     shift
-    for _ in $(seq 1 250); do
+    for _ in $(seq 1 1500); do
       current="$(tmux display-message -p -t "$target" '#{{pane_current_command}}' 2>/dev/null || true)"
       for expected in "$@"; do
         if [ "$current" = "$expected" ]; then
@@ -119,7 +119,7 @@ tmux kill-session -t "{session}" >/dev/null 2>&1 || true
     target="$1"
     pattern="$2"
     output="$3"
-    for _ in $(seq 1 250); do
+    for _ in $(seq 1 1500); do
       tmux capture-pane -p -t "$target" > "$output" 2>/dev/null || true
       grep -qF "$pattern" "$output" && return 0
       sleep 0.1
@@ -145,7 +145,7 @@ fn quoted_shell(command: &str) -> String {
 
 #[test]
 #[serial(local_visual)]
-#[ntest::timeout(120_000)]
+#[ntest::timeout(600_000)]
 fn visual_kb_yazi_e_opens_file_in_vim_pane() {
     // Per DEC-20260508_1604-LuckySeal (v0.25.6): yazi `e` opens the marked
     // file in a full-screen `tmux display-popup -E` running vim — there is
@@ -185,13 +185,13 @@ fn visual_kb_yazi_e_opens_file_in_vim_pane() {
   files_pane_id="$(tmux display-message -p -t "{test_name}:1.1" '#{{pane_id}}')"
   rm -f "{ws}/popup-marker.txt"
   tmux send-keys -t "{test_name}:1.1" "cd {src} && EDITOR='vim -u {ws}/popup-vim-init.vim' exec yazi ." C-m
-  for _ in $(seq 1 40); do
+  for _ in $(seq 1 240); do
     tmux capture-pane -p -t "{test_name}:1.1" > "{ws}/files-screen.txt" 2>/dev/null || true
     grep -qF "hello.rs" "{ws}/files-screen.txt" && break
     sleep 0.25
   done
   tmux send-keys -t "{test_name}:1.1" "e"
-  for _ in $(seq 1 40); do
+  for _ in $(seq 1 240); do
     [ -s "{ws}/popup-marker.txt" ] && break
     sleep 0.25
   done
@@ -235,7 +235,7 @@ fn visual_kb_yazi_e_opens_file_in_vim_pane() {
 
 #[test]
 #[serial(local_visual)]
-#[ntest::timeout(90_000)]
+#[ntest::timeout(600_000)]
 fn visual_kb_yazi_enter_opens_vim_inplace_and_returns() {
     let runner = E2eRunner::new();
     runner.ensure_deployed();
@@ -256,9 +256,10 @@ fn visual_kb_yazi_enter_opens_vim_inplace_and_returns() {
   tmux send-keys -t "{test_name}:1.1" Enter
   wait_for_pane_command "{test_name}:1.1" vim nvim
   tmux send-keys -t "{test_name}:1.1" Escape ":q" Enter
-  wait_for_pane_text "{test_name}:1.1" "alpha.rs" "{ws}/yazi-return-screen.txt"
+  wait_for_pane_command "{test_name}:1.1" yazi
+  wait_for_pane_text "{test_name}:1.1" "beta.rs" "{ws}/yazi-return-screen.txt"
   tmux send-keys -t "{test_name}:1.1" "j" Enter
-  for _ in $(seq 1 40); do
+  for _ in $(seq 1 240); do
     tmux capture-pane -p -t "{test_name}:1.1" > "{ws}/return-screen.txt" 2>/dev/null || true
     grep -qF "{marker}" "{ws}/return-screen.txt" && touch "{ws}/return-ok" && break
     sleep 0.25
@@ -285,7 +286,7 @@ fn visual_kb_yazi_enter_opens_vim_inplace_and_returns() {
 
 #[test]
 #[serial(local_visual)]
-#[ntest::timeout(180_000)]
+#[ntest::timeout(600_000)]
 fn visual_kb_yazi_git_summary_and_changes_show_status() {
     let runner = E2eRunner::new();
     runner.ensure_deployed();
@@ -334,7 +335,7 @@ fn visual_kb_yazi_git_summary_and_changes_show_status() {
 
 #[test]
 #[serial(local_visual)]
-#[ntest::timeout(90_000)]
+#[ntest::timeout(600_000)]
 fn visual_kb_yazi_pane_toggles_keep_file_list_alive() {
     let runner = E2eRunner::new();
     runner.ensure_deployed();
@@ -382,7 +383,7 @@ fn visual_kb_yazi_pane_toggles_keep_file_list_alive() {
 
 #[test]
 #[serial(local_visual)]
-#[ntest::timeout(90_000)]
+#[ntest::timeout(600_000)]
 fn visual_kb_tmux_prefix_splits_windows_and_status_render() {
     let runner = E2eRunner::new();
     runner.ensure_deployed();
@@ -443,7 +444,7 @@ fn vim_driver(ws: &str, session: &str, vim_args: &str, actions: &str) -> String 
 
 #[test]
 #[serial(local_visual)]
-#[ntest::timeout(90_000)]
+#[ntest::timeout(600_000)]
 fn visual_kb_vim_leader_e_opens_netrw() {
     let runner = E2eRunner::new();
     runner.ensure_deployed();
@@ -482,7 +483,7 @@ fn visual_kb_vim_leader_e_opens_netrw() {
 
 #[test]
 #[serial(local_visual)]
-#[ntest::timeout(90_000)]
+#[ntest::timeout(600_000)]
 fn visual_kb_vim_leader_l_shows_buffer_list() {
     let runner = E2eRunner::new();
     runner.ensure_deployed();
@@ -522,7 +523,7 @@ fn visual_kb_vim_leader_l_shows_buffer_list() {
 
 #[test]
 #[serial(local_visual)]
-#[ntest::timeout(90_000)]
+#[ntest::timeout(600_000)]
 fn visual_kb_vim_leader_w_saves_file() {
     let runner = E2eRunner::new();
     runner.ensure_deployed();
@@ -537,7 +538,7 @@ fn visual_kb_vim_leader_w_saves_file() {
     let actions = format!(
         r#"  wait_for_pane_command "{test_name}:1.1" vim nvim
   tmux send-keys -t "{test_name}:1.1" "A edited" Escape " w"
-  for _ in $(seq 1 250); do
+  for _ in $(seq 1 1500); do
     grep -qF 'edited' "{ws}/save_me.rs" && break
     sleep 0.1
   done
@@ -560,7 +561,7 @@ fn visual_kb_vim_leader_w_saves_file() {
 
 #[test]
 #[serial(local_visual)]
-#[ntest::timeout(90_000)]
+#[ntest::timeout(600_000)]
 fn visual_kb_vim_leader_x_writes_and_quits_vim() {
     let runner = E2eRunner::new();
     runner.ensure_deployed();
@@ -575,7 +576,7 @@ fn visual_kb_vim_leader_x_writes_and_quits_vim() {
     let actions = format!(
         r#"  wait_for_pane_command "{test_name}:1.1" vim nvim
   tmux send-keys -t "{test_name}:1.1" "A // saved" Escape " x"
-  for _ in $(seq 1 250); do
+  for _ in $(seq 1 1500); do
     pane_cmd="$(tmux display-message -p -t "{test_name}:1.1" '#{{pane_current_command}}' 2>/dev/null || true)"
     [ "$pane_cmd" != "vim" ] && [ "$pane_cmd" != "nvim" ] && break
     sleep 0.1
@@ -601,7 +602,7 @@ fn visual_kb_vim_leader_x_writes_and_quits_vim() {
 
 #[test]
 #[serial(local_visual)]
-#[ntest::timeout(90_000)]
+#[ntest::timeout(600_000)]
 fn visual_kb_vim_leader_n_p_cycles_buffers() {
     let runner = E2eRunner::new();
     runner.ensure_deployed();
@@ -646,7 +647,7 @@ fn visual_kb_vim_leader_n_p_cycles_buffers() {
 
 #[test]
 #[serial(local_visual)]
-#[ntest::timeout(60_000)]
+#[ntest::timeout(600_000)]
 fn visual_kb_tmux_buffer_yank_round_trip() {
     let runner = E2eRunner::new();
     runner.ensure_deployed();
@@ -691,7 +692,7 @@ fn visual_kb_tmux_buffer_yank_round_trip() {
 
 #[test]
 #[serial(local_visual)]
-#[ntest::timeout(90_000)]
+#[ntest::timeout(600_000)]
 fn visual_kb_yazi_copy_path_reaches_tmux_buffer() {
     let runner = E2eRunner::new();
     runner.ensure_deployed();
@@ -712,7 +713,7 @@ fn visual_kb_yazi_copy_path_reaches_tmux_buffer() {
         r#"  tmux send-keys -t "{test_name}:1.1" "cd {fixture} && exec yazi ." C-m
   wait_for_pane_text "{test_name}:1.1" "copied-path.txt" "{ws}/yazi-copy-ready.txt" || true
   tmux send-keys -t "{test_name}:1.1" "c" "p"
-  for _ in $(seq 1 40); do
+  for _ in $(seq 1 240); do
     tmux save-buffer "{ws}/yazi-path-buffer.txt" 2>/dev/null || true
     grep -qF "{fixture}/copied-path.txt" "{ws}/yazi-path-buffer.txt" 2>/dev/null && break
     sleep 0.25

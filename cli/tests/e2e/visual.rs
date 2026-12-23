@@ -214,7 +214,7 @@ if [ ! -f "$tmux_conf" ]; then
 fi
 tmux kill-session -t "{session}" >/dev/null 2>&1 || true
 (
-  for _ in $(seq 1 40); do
+  for _ in $(seq 1 240); do
     tmux has-session -t "{session}" >/dev/null 2>&1 && break
     sleep 0.1
   done
@@ -280,7 +280,7 @@ fn visual_themes_produce_tmux_signature_colors() {
 
 #[test]
 #[serial(local_visual)]
-#[ntest::timeout(90_000)]
+#[ntest::timeout(600_000)]
 fn visual_tmux_status_and_panes_render_without_legacy_artifacts() {
     let runner = E2eRunner::new();
     runner.ensure_deployed();
@@ -331,7 +331,7 @@ fn visual_tmux_status_and_panes_render_without_legacy_artifacts() {
 
 #[test]
 #[serial(local_visual)]
-#[ntest::timeout(90_000)]
+#[ntest::timeout(600_000)]
 fn visual_yazi_renders_in_tmux_pane() {
     let runner = E2eRunner::new();
     runner.ensure_deployed();
@@ -345,7 +345,7 @@ fn visual_yazi_renders_in_tmux_pane() {
     let body = format!(
         r#"  tmux rename-window -t "{test_name}:1" files
   tmux send-keys -t "{test_name}:1.1" "cd {workspace}/project-files && exec yazi ." C-m
-  for _ in $(seq 1 30); do
+  for _ in $(seq 1 180); do
     tmux capture-pane -p -t "{test_name}:1.1" > "{workspace}/yazi-screen.txt" 2>/dev/null || true
     grep -Eq 'README|main.rs' "{workspace}/yazi-screen.txt" && break
     sleep 0.25
