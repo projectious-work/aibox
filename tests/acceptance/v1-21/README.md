@@ -26,9 +26,9 @@ the hanging `up` on a loaded machine too.
 
 ## Groups
 
-484 cases: `attacks-*` 214 (authority 16, build 54, changed 12, compose 22, feature 5, hook 19, metadata 25, pause 22,
+486 cases: `attacks-*` 214 (authority 16, build 54, changed 12, compose 22, feature 5, hook 19, metadata 25, pause 22,
 protected 18, runtime 21), `scenarios-new` 9, `scenarios-prior` 22, `journeys-*` 87, `classification` 75,
-`definitions` 45, `docs` 5, `parity` 1, `regressions` 26.
+`definitions` 46, `docs` 6, `parity` 1, `regressions` 26.
 
 | Group | Content | Journeys |
 |---|---|---|
@@ -39,7 +39,7 @@ protected 18, runtime 21), `scenarios-new` 9, `scenarios-prior` 22, `journeys-*`
 | `definitions` | `definitions/expected.json`, host hook script | J-LC-04, 29 |
 | `parity` | rebuild over MCP | J-OI-10 (p52) |
 | `regressions` | the findings of the independent review, attack and twin (`f01` to `f11`, `minor2`, `minor3`, guards `f13`, `lc-382-mount-only`) | TR-004, 010, 013, 014, 017, 018, 019, 027, 030, 042, 052; LC-072, 363 to 368 |
-| `docs` | security page, `SECURITY.md`, authority guide, downgrade and release statements | J-TR-11, J-LC-52 step 4 |
+| `docs` | passed-on variables of `approval.md` (LC-301), security page, `SECURITY.md`, authority guide, downgrade and release statements | J-TR-11, J-LC-52 step 4 |
 
 Host journeys J-TR-12, J-TR-16 and the engine checks of J-LC-53: `run-host.sh` (disposable linux/amd64 Docker host);
 **not run**. It writes `host-evidence.json` (J-LC-53, in the form of `host-evidence.schema.json`), `J-TR-12.json` and

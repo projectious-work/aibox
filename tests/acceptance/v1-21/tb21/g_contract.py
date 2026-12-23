@@ -112,6 +112,12 @@ def definition_case(row):
             cmd = w.run("build", *flags, env_extra=env)
             ck.eq((cmd.code, cmd.exit, cmd.outcome), (spec["code"], spec["exit"], spec["outcome"]),
                   key + ": code, exit status and outcome")
+            if row["name"].startswith("credential-file-bind") and spec["code"] == "unsupported_definition":
+                # LC-389: a variable that is not passed on is named, never its value
+                ck.check("EXAMPLE_CREDENTIAL_FILE" in cmd.message, key + ": the message names the variable", cmd.message)
+                ck.check(not any(v in cmd.message for v in env.values()), key + ": not its value", cmd.message)
+                ck.check(re.search(r"documentation|approval\.md", cmd.message), key + ": the message points to the list of "
+                         "variables that are passed on", cmd.message)
             if spec["code"]:
                 ck.check(not cmd.dc("build") and not cmd.dc("up"), key + ": no delegated call", cmd.sequence())
                 if not spec["childCalls"] and spec["code"] != "not_authorized":
@@ -273,6 +279,14 @@ def downgrade(c, ck):
     body = plain(read(DOCS / "lifecycle" / "recovery.md"))
     for words in (("older aibox",), ("downgrade",), ("non-terminal",), ("paused",), ("record directory",)):
         ck.check(all(w in body for w in words), "recovery.md states: " + words[0])
+
+
+@journey("lc-301-passed-variables", "docs")
+def passed_variables(c, ck):
+    text = read(DOCS / "lifecycle" / "approval.md")
+    for name in S.load(S.LC / "interfaces.json")["environment"]["child"]["names"]:
+        ck.check(re.search(r"`%s`" % name, text), "approval.md lists the passed-on variable " + name)
+    ck.check("${localEnv:" in text and "${env:" in text, "approval.md says that ${localEnv:...} and ${env:...} read only these")
 
 
 @journey("j-tr-11-release-note", "docs")
