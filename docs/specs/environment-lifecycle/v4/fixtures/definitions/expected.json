@@ -180,6 +180,31 @@
       "code": null,
       "exit": 0,
       "childCalls": true
+    },
+    "environment": {
+      "EXAMPLE_CREDENTIAL_FILE": "<hostDir>/credential"
+    }
+  },
+  {
+    "name": "credential-file-bind-unset",
+    "source": "fixtures/definitions/credential-file-bind",
+    "status": {
+      "classification": [
+        "bind_mount:sensitive",
+        "named_volume_mount:ordinary"
+      ],
+      "hostHooks": [],
+      "composeBased": false
+    },
+    "build": {
+      "flags": [
+        "--yes",
+        "--expected-input-digest <D>"
+      ],
+      "outcome": "refused",
+      "code": "unsupported_definition",
+      "exit": 4,
+      "childCalls": false
     }
   },
   {

@@ -68,6 +68,9 @@
                   "items": {
                     "type": "object"
                   }
+                },
+                "devcontainerLabels": {
+                  "type": "boolean"
                 }
               }
             }
