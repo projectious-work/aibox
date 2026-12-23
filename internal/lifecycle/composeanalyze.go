@@ -5,6 +5,8 @@ import (
 	"path/filepath"
 	"sort"
 	"strings"
+	"unicode"
+	"unicode/utf8"
 
 	"github.com/projectious-work/aibox/internal/credentialdelivery"
 )
@@ -314,7 +316,11 @@ func (l *composeLoader) volumes(doc *composeDoc, service string, value *cnode) *
 	for _, item := range value.items {
 		switch {
 		case item.isScalar():
-			parts := strings.Split(unescape(item.text), ":")
+			short := unescape(item.text)
+			parts := strings.Split(short, ":")
+			if !composeSplitsAt(short, parts) {
+				return unsupported(doc.rel, service, "volumes", "Compose does not split this short syntax at each colon")
+			}
 			if len(parts) == 1 {
 				l.addMount(service, "type=volume,target="+parts[0], "volumes")
 				continue
@@ -325,7 +331,8 @@ func (l *composeLoader) volumes(doc *composeDoc, service string, value *cnode) *
 			}
 			readOnly := false
 			for _, option := range strings.Split(options, ",") {
-				readOnly = readOnly || option == "ro"
+				// the last of the two counts
+				readOnly = option == "ro" || readOnly && option != "rw"
 			}
 			if refusal := l.mount(doc, service, "", parts[0], parts[1], readOnly); refusal != nil {
 				return refusal
@@ -373,6 +380,22 @@ func (l *composeLoader) volumes(doc *composeDoc, service string, value *cnode) *
 		}
 	}
 	return nil
+}
+
+// composeSplitsAt is compose.shortVolume (LC-380): false where Compose reads
+// the value otherwise than as at most three fields between colons. A single
+// letter before a colon is a Windows drive for it.
+func composeSplitsAt(value string, fields []string) bool {
+	if len(fields) > 3 || strings.Contains(value, "${") {
+		return false
+	}
+	for i, field := range fields {
+		letter, size := utf8.DecodeRuneInString(field)
+		if field == "" || i < len(fields)-1 && size == len(field) && unicode.IsLetter(letter) {
+			return false
+		}
+	}
+	return true
 }
 
 // mount synthesizes the mount string of one volume and classifies it with

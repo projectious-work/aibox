@@ -71,8 +71,29 @@ func TestPathsOfLaterFilesResolveAgainstTheFirstFolder(t *testing.T) {
 	}
 }
 
-// Compose expands ~ in every path.
-func TestHomePathsAreReadAsComposeDoes(t *testing.T) {
+// LC-380 (review finding 3): a short volume that Compose splits otherwise is
+// refused.
+func TestShortVolumesThatComposeReadsOtherwiseAreRefused(t *testing.T) {
+	analyze := func(service string) *refusal {
+		_, _, _, refused := composeProject(t, map[string]string{
+			".devcontainer/a.yml": "services:\n  app:\n    image: x\n    " + service + "\nvolumes:\n  c: {}\n  cc: {}\n  data: {}\n",
+		}, "a.yml")
+		return refused
+	}
+	for _, volume := range []string{"c:x/../../../../pol:/x", "c:/x", "data:c:ro", "é:/x", "./d:/d:ro:z", "./a::/x", ":/x", "./a:/x:", "./a:/$${X}"} {
+		if refused := analyze(`volumes: ["` + volume + `"]`); refused == nil || refused.code != CodeUnsupportedDefinition {
+			t.Errorf("%s: %v", volume, refused)
+		}
+	}
+	for _, volume := range []string{"cc:/x", "./d:/d:ro", "/d", "data:/c"} {
+		if refused := analyze(`volumes: ["` + volume + `"]`); refused != nil {
+			t.Errorf("%s: %v", volume, refused)
+		}
+	}
+}
+
+// Compose expands ~ in every path, and the last of ro and rw counts.
+func TestHomePathsAndAccessAreReadAsComposeDoes(t *testing.T) {
 	for _, service := range []string{`env_file: ["~/e"]`, `build: ~/ctx`, `extends: {file: ~/b.yml, service: x}`,
 		`build: {context: ., additional_contexts: {a: ~/x}}`} {
 		if _, _, _, refused := composeProject(t, map[string]string{
@@ -82,5 +103,11 @@ func TestHomePathsAreReadAsComposeDoes(t *testing.T) {
 		}, "a.yml"); refused == nil {
 			t.Error(service, "read as a path below the Compose folder")
 		}
+	}
+	_, c, _, refused := composeProject(t, map[string]string{
+		".devcontainer/a.yml": "services:\n  app:\n    image: x\n    volumes: [\"..:/w:ro,rw\"]\n",
+	}, "a.yml")
+	if refused != nil || len(c.Entries) == 0 || c.Entries[0].Access != "read_write" {
+		t.Error(refused, c.Entries)
 	}
 }
