@@ -515,6 +515,40 @@ def lc_cli_user(text, images, args=None, target=None):
     except Undetermined:
         return None
 
+def compose_path(value):
+    """The form of a bind path of a Compose definition; Python has no \\p{...}."""
+    import unicodedata as _unicode
+    def permitted(char):
+        kind = _unicode.category(char)
+        return char in " ._/+@%~()[]{}!&'" or kind[0] in "LMN" or kind in ("So", "Pd", "Pi", "Pf")
+    return value.startswith("/") and all(permitted(c) for c in value) and not value.endswith(" ")
+
+def base_label(text, check_label, found):
+    """writtenValues.baseLabel without build.target, for the Dockerfiles of the attack cases."""
+    import re as _re
+    import unicodedata as _unicode
+    for at, char in enumerate(text):
+        kind = _unicode.category(char)
+        if ((kind == "Cc" and char not in "\t\n" and not (char == "\r" and text[at + 1:at + 2] == "\n"))
+                or (kind in ("Zs", "Zl", "Zp") and char != " ") or (char == "\ufeff" and at) or char in "\u017f\u212a"):
+            return found.append("characters")
+    flags = _re.IGNORECASE | _re.MULTILINE | _re.ASCII
+    form = r'FROM\s+(?:--platform=\S+\s+)?("?[^\s]+"?)(?:\s+AS\s+([^\s]+))?'
+    lines = _re.findall(r"^\s*FROM.*", text, flags)
+    cli = _re.search(form, lines[-1], flags) if lines else None
+    docker, until = None, None
+    for line in text.replace("\\\n", " ").splitlines():  # continuations joined, heredoc bodies left out
+        if until:
+            until = None if line.strip() == until else until
+            continue
+        docker = _re.match(r"\s*" + form, line, flags) or docker
+        heredoc = _re.search(r"<<-?[\"']?(\w+)", line)
+        until = heredoc[1] if heredoc else None
+    if not cli or not docker or cli.groups() != docker.groups():
+        return found.append("last FROM")
+    if cli[2]:
+        check_label(cli[2])
+
 def lc_refused(forms, side):
     import re as _re
     found = []
@@ -528,7 +562,8 @@ def lc_refused(forms, side):
         return _re.sub(r"<[A-Za-z]+>", "/placeholder", value)
 
     def check(name, value, label):
-        if not isinstance(value, str) or not _re.fullmatch(form[name][1:-1], fill(value)):
+        match = compose_path if name == "bind source and target of a mount, Compose definition" else lambda text: _re.fullmatch(form[name][1:-1], text)
+        if not isinstance(value, str) or not match(fill(value)):
             found.append(label)
 
     def keys(value):
@@ -557,11 +592,12 @@ def lc_refused(forms, side):
         kind = fields.get("type", "volume")
         if kind not in ("bind", "volume", "tmpfs") or "target" not in fields or (compose and "readonly" in fields):
             return found.append(label)
-        check("bind source and target of a mount", fields["target"], label)
+        path_form = "bind source and target of a mount" + (", Compose definition" if compose else "")
+        check(path_form, fields["target"], label)
         if kind == "tmpfs" and "source" in fields or kind == "bind" and "source" not in fields:
             return found.append(label)
         if "source" in fields:
-            check("bind source and target of a mount" if kind == "bind" else "volume source of a mount", fields["source"], label)
+            check(path_form if kind == "bind" else "volume source of a mount", fields["source"], label)
 
     def evaluated(value):
         # writtenValues.imageUser.composeVariables; None where the value cannot be determined
@@ -631,12 +667,19 @@ def lc_refused(forms, side):
     if compose:
         text = files.get(".devcontainer/compose.yaml")
         if isinstance(text, str):
-            for line in _re.split("[\r\n\u2028\u2029]", text):
-                if _re.match(r"\s*version:", line):
-                    check("first line of the first Compose file that matches ^\\s*version:", line, "version")
-                    break
+            # the capture of ECMAScript ^\s*(version:.*)$ with flag m
+            space = "\t\n\v\f\r \xa0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff"
+            line = _re.search("(?:^|(?<=[\n\r\u2028\u2029]))[%s]*(version:[^\n\r\u2028\u2029]*)" % space, text)
+            if line:
+                check("first line of the first Compose file that matches ^\\s*version:", line[1], "version")
         elif isinstance(text, dict):
-            build = text.get("services", {}).get(main.get("service"), {}).get("build")
+            service = text.get("services", {}).get(main.get("service"), {})
+            build = service.get("build")
+            if isinstance(service.get("image"), str):
+                check("image of the primary service, evaluated as imageUser.composeVariables says", evaluated(service["image"]), "image")
+            dockerfile = files.get(".devcontainer/Dockerfile")
+            if isinstance(build, dict) and "target" not in build and isinstance(dockerfile, str):
+                base_label(dockerfile, lambda label: check("stage label that the CLI takes for the base image, Compose definition with a build", label, "label"), found)
             if isinstance(build, dict) and "target" in build:
                 value = build["target"]
                 check("build.target of the primary service, evaluated as imageUser.composeVariables says", evaluated(value) if isinstance(value, str) else value, "build.target")
