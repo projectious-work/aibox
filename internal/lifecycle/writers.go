@@ -43,7 +43,7 @@ func (f *flow) memberWrites(c *Container) bool {
 
 // foreignWriter is LC-374 for a running container that is not a member.
 func (f *flow) foreignWriter(ctx context.Context, id string) (bool, error) {
-	c, err := f.rt.Inspect(ctx, id)
+	c, err := f.rt.inspect(ctx, id, true)
 	if errors.Is(err, ErrNotFound) {
 		return false, nil // gone: not running
 	}

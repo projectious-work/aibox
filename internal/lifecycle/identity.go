@@ -179,6 +179,13 @@ var ErrNotFound = errors.New("the resource does not exist")
 // container that does not exist returns ErrNotFound (the exit status is
 // non-zero and `ps -a --filter id=` confirms its absence).
 func (rt *Runtime) Inspect(ctx context.Context, id string) (*Container, error) {
+	return rt.inspect(ctx, id, false)
+}
+
+// inspect is Inspect; listed is the case of LC-374, a container that a listing
+// just named, where the answer of the engine that there is no such container is
+// enough and no second listing is made.
+func (rt *Runtime) inspect(ctx context.Context, id string, listed bool) (*Container, error) {
 	if !ValidContainerID(id) {
 		return nil, errors.New("not a full container ID")
 	}
@@ -186,6 +193,9 @@ func (rt *Runtime) Inspect(ctx context.Context, id string) (*Container, error) {
 	if err != nil {
 		var exit *ExitError
 		if errors.As(err, &exit) {
+			if listed && exit.Code == 1 && strings.Contains(strings.ToLower(exit.Stderr), "no such container: "+id) {
+				return nil, ErrNotFound
+			}
 			present, existsErr := rt.Exists(ctx, id)
 			if existsErr == nil && !present {
 				return nil, ErrNotFound

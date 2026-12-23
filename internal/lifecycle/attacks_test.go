@@ -6,12 +6,12 @@ package lifecycle
 // shown by these tests.
 
 import (
-	"slices"
 	"context"
 	"encoding/json"
 	"fmt"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 	"time"
