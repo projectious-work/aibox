@@ -14,6 +14,7 @@ import (
 
 	"github.com/projectious-work/aibox/internal/credentialdelivery"
 	"github.com/projectious-work/aibox/internal/project"
+	"github.com/projectious-work/aibox/internal/redact"
 )
 
 // ConfigRelPath is the selected configuration file (operation-core OPC-110).
@@ -555,10 +556,11 @@ func (d *Definition) checkProtected(protected Protected) *refusal {
 			continue
 		}
 		if protected.meets(abs) {
-			return refuse(CodeSensitiveRefused, "a source of the definition is, holds or lies in a path that aibox protects (operator policy, records, executables, settings or engine socket), which no approval can allow")
+			return refuse(CodeSensitiveRefused, "a source of the definition is, holds or lies in a path that aibox protects (operator policy, records, executables, settings or engine socket), which no approval can allow: "+visible((*redact.Redactor)(nil).All(abs)))
 		}
 		if kind, refused := refusedMount(resolvedPath(abs), source.target); refused && (!source.build || kind == "runtime_socket_mount") {
-			return refuse(CodeSensitiveRefused, "the definition requests "+kind+":sensitive, which no approval can allow")
+			return refuse(CodeSensitiveRefused, "the definition requests "+kind+":sensitive, which no approval can allow: "+
+				visible((*redact.Redactor)(nil).All(abs)))
 		}
 	}
 	return nil

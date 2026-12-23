@@ -61,7 +61,7 @@ func ResolveExecutable(configuredPath, projectRoot string, search Search) (Execu
 	}
 	facts, err := factsOf(info)
 	if err != nil || !operator.trustsFile(facts) {
-		return ExecutableIdentity{}, &Refused{Path: resolved, Reason: notTrustedFile}
+		return ExecutableIdentity{}, &Refused{Path: resolved, Reason: operator.fileReason(facts)}
 	}
 	if refused := shim(configuredPath, resolved); refused != nil {
 		return ExecutableIdentity{}, refused
@@ -71,7 +71,7 @@ func ResolveExecutable(configuredPath, projectRoot string, search Search) (Execu
 		return ExecutableIdentity{}, err
 	}
 	if info.Size() > maxExecutableBytes {
-		return ExecutableIdentity{}, errors.New("operator executable exceeds identity limit")
+		return ExecutableIdentity{}, &Refused{Path: resolved, Reason: "is larger than the 128 MiB that aibox hashes"}
 	}
 	hash := sha256.New()
 	read, err := io.Copy(hash, io.LimitReader(file, maxExecutableBytes+1))
@@ -136,7 +136,18 @@ type account struct {
 	hasAccount func(uint32) bool
 }
 
-const notTrustedFile = "is not an executable file that only its owner can write, or its owner is another account than yours or root"
+// fileReason is what OPC-082 misses of a file that trustsFile does not accept.
+func (a account) fileReason(f pathFacts) string {
+	switch {
+	case !f.mode.IsRegular():
+		return "is not a regular file"
+	case f.mode.Perm()&0o111 == 0:
+		return "is not executable"
+	case f.mode.Perm()&0o022 != 0:
+		return "is a file that others than its owner can write; `chmod go-w` on it removes that right"
+	}
+	return "is a file of another account than yours or root, which can exchange what it holds"
+}
 
 // ownerIsTrusted is OPC-089: root, the user, or a number without account, as
 // an archive that root unpacked leaves it.
@@ -167,5 +178,5 @@ func (a account) distrusts(f pathFacts) string {
 	if a.macOS && f.mode.Perm()&0o002 == 0 && f.gid == adminGroup {
 		return ""
 	}
-	return "is a directory that others than its owner can write"
+	return "is a directory that others than its owner can write; `chmod go-w` on it removes that right"
 }

@@ -96,7 +96,8 @@ func ComparablePath(path string) string {
 	return path
 }
 
-const dataVolume = "/System/Volumes/Data"
+// dataVolume is a variable for the tests.
+var dataVolume = "/System/Volumes/Data"
 
 // withoutDataVolume writes a path below the data volume of macOS as the system
 // volume shows it; the data volume itself is "/".

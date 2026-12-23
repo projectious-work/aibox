@@ -41,6 +41,15 @@ const envPath = "/usr/bin/env"
 // longer one.
 const lineLimit = 256
 
+// folderOf is the folder of a path as it is written: cleaning it would remove
+// a `..` that the system resolves after the links before it.
+func folderOf(path string) string {
+	if i := strings.LastIndexByte(path, filepath.Separator); i > 0 {
+		return path[:i]
+	}
+	return string(filepath.Separator)
+}
+
 // shim is OPC-099: such a program chooses the program by files of the project.
 func shim(configured, resolved string) *Refused {
 	name := filepath.Base(resolved)
@@ -76,7 +85,8 @@ func (fsys programFiles) interpret(configured, line string, search Search) (inte
 	if len(words) == 0 || !filepath.IsAbs(words[0]) {
 		return refused(configured, "has no absolute interpreter in its `#!` line")
 	}
-	path := filepath.Clean(words[0])
+	// as written: the system resolves `..` after the links before it
+	path := words[0]
 	if words[0] == envPath {
 		out.env = true
 		if len(words) != 2 || strings.ContainsAny(words[1], "/=") || strings.HasPrefix(words[1], "-") || words[1] == "." || words[1] == ".." {
@@ -84,23 +94,27 @@ func (fsys programFiles) interpret(configured, line string, search Search) (inte
 		}
 		folders := search.PATH
 		if search.Launcher {
-			folders = append([]string{filepath.Dir(configured)}, folders...)
+			folders = append([]string{folderOf(configured)}, folders...)
 		}
 		path = ""
 		for _, folder := range folders {
-			if !filepath.IsAbs(folder) || slices.Contains(out.searched, filepath.Clean(folder)) {
+			if !filepath.IsAbs(folder) || slices.Contains(out.searched, folder) {
 				continue
 			}
-			out.searched = append(out.searched, filepath.Clean(folder))
-			candidate := filepath.Join(folder, words[1])
+			out.searched = append(out.searched, folder)
+			candidate := strings.TrimSuffix(folder, "/") + "/" + words[1]
 			if resolved, err := fsys.resolve(candidate); err == nil && fsys.runnable(resolved) {
 				path = candidate
 				break
 			}
 		}
 		if path == "" {
-			return refused(configured, "has an interpreter name that is not found in "+
-				map[bool]string{true: "its folder or ", false: ""}[search.Launcher]+"the PATH of the child")
+			reason := "has an interpreter name that is not found in the PATH of the child"
+			if search.Launcher {
+				reason = "has an interpreter name that is not found in its folder or the PATH of the child; " +
+					"put links to the program and to its interpreter into one folder of your own and configure the link there"
+			}
+			return refused(configured, reason)
 		}
 	} else {
 		if len(words) > 2 {

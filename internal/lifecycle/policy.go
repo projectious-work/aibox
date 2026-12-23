@@ -383,8 +383,7 @@ func (p *Policy) RootAllowed(root string) bool {
 		if err != nil {
 			continue
 		}
-		relative, err := filepath.Rel(project.OnDiskSpelling(filepath.Clean(resolved)), root)
-		if err == nil && relative != ".." && !strings.HasPrefix(relative, ".."+string(filepath.Separator)) {
+		if project.Holds(filepath.Clean(resolved), root) {
 			return true
 		}
 	}
@@ -398,8 +397,7 @@ func (p *Policy) CheckOutsideProject(root string) error {
 	if err != nil {
 		return errors.New("the policy file cannot be resolved")
 	}
-	relative, err := filepath.Rel(root, project.OnDiskSpelling(resolved))
-	if err == nil && relative != ".." && !strings.HasPrefix(relative, ".."+string(filepath.Separator)) {
+	if project.Holds(root, resolved) {
 		return errors.New("the policy file lies inside the project")
 	}
 	return nil

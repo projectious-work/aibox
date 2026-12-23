@@ -4,6 +4,7 @@ package process
 
 import (
 	"errors"
+	"io/fs"
 	"os"
 	"path/filepath"
 	"slices"
@@ -66,8 +67,11 @@ func (fsys fileSystem) walk(configured string) (way, error) {
 		note(current)
 		path := filepath.Join(current, name)
 		facts, err := fsys.lstat(path)
+		if errors.Is(err, fs.ErrNotExist) {
+			return found, &Refused{Path: path, Reason: "does not exist, as after an update that moved the program", Err: err}
+		}
 		if err != nil {
-			return found, err
+			return found, &Refused{Path: path, Reason: "cannot be examined", Err: err}
 		}
 		if facts.mode&os.ModeSymlink == 0 {
 			if len(pending) > 0 && !facts.mode.IsDir() {

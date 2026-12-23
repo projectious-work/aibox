@@ -18,6 +18,7 @@ import (
 	"github.com/projectious-work/aibox/internal/operation"
 	"github.com/projectious-work/aibox/internal/output"
 	"github.com/projectious-work/aibox/internal/process"
+	"github.com/projectious-work/aibox/internal/project"
 	"github.com/projectious-work/aibox/internal/redact"
 	"github.com/projectious-work/aibox/internal/settings"
 )
@@ -179,8 +180,8 @@ func (h host) migrationService(resolved *settings.Resolved, project string, load
 }
 
 // policyInProject reports an operator policy that lies inside the project (LC-080); `up` and the MCP tools refuse it too.
-func (h host) policyInProject(project string) bool {
-	root, err := filepath.EvalSymlinks(project)
+func (h host) policyInProject(dir string) bool {
+	root, err := project.CanonicalRoot(dir)
 	if err != nil {
 		return false
 	}

@@ -3,7 +3,9 @@
 package process
 
 import (
+	"errors"
 	"io"
+	"io/fs"
 	"os"
 	"path/filepath"
 	"slices"
@@ -64,7 +66,7 @@ func (a account) trustedProgram(configured, root string) error {
 	}
 	facts, err := lstatFacts(found.resolved)
 	if err != nil || !a.trustsFile(facts) {
-		return &Refused{Path: found.resolved, Reason: notTrustedFile}
+		return &Refused{Path: found.resolved, Reason: a.fileReason(facts)}
 	}
 	return nil
 }
@@ -76,7 +78,7 @@ func (a account) trustedFolder(folder, root string) error {
 	directories := found.directories
 	if walked == nil {
 		directories = append(directories, found.resolved)
-	} else if !os.IsNotExist(walked) {
+	} else if !errors.Is(walked, fs.ErrNotExist) {
 		return walked
 	}
 	for _, one := range found.links {
@@ -147,12 +149,23 @@ func WayOf(configured string, search Search) (files, links []string) {
 		return nil, links
 	}
 	found, _ := hostPrograms.interpret(configured, line, search)
+	// the walk resolves `..` as the system does; a comparison of the text of
+	// a path would not
+	real := func(path string) string {
+		if walked, err := hostFiles.walk(path); err == nil {
+			return walked.resolved
+		}
+		return filepath.Clean(path)
+	}
 	for _, folder := range found.searched {
-		files = append(files, filepath.Clean(folder))
+		files = append(files, real(folder))
 		links = append(links, LinksOf(folder)...)
 	}
 	if found.Arg0 != "" {
-		files = append(files, found.Path, found.Arg0)
+		files = append(files, found.Path, real(found.Arg0))
+		if found.Arg0 == filepath.Clean(found.Arg0) {
+			files = append(files, found.Arg0)
+		}
 		links = append(links, LinksOf(found.Arg0)...)
 	}
 	return slices.Compact(files), links

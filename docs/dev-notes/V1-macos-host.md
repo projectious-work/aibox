@@ -125,3 +125,33 @@ host program, no `open` or `xdg-open` call.
    below `~/Documents` still works.
 6. What `docker inspect` reports as bind source and `HostConfig`.
 7. The login name of the principal, and `fsync` of a directory on APFS.
+
+## 2026-12-23 Review, round 2
+
+- A `#!` path is used as written; `..` behind a link is left to the system.
+- LC-072 also holds where a source lies below a folder that is the root by file
+  identity (another spelling, a link to the root), on every system.
+- `/System/Volumes/Data` is removed from a root only where the short path is the
+  same folder without links (folders of `synthetic.conf`).
+- The policy file, `allowedRoots` and files below `/private/tmp` are compared
+  with the root as protected paths are.
+
+Limit of the contract: only the launcher and its interpreter are examined. A
+`#!/bin/sh` wrapper that starts `node` itself finds it in the `PATH` of the
+child, unchecked, and the other files of the CLI are neither in the input digest
+nor protected as files (a mount of them needs approval).
+
+For the host run, also: does the engine follow `../proj/data` and which
+spelling does `docker inspect` report; is `/.vol/DEVICE/INODE` accepted as a
+mount source; what `user.LookupId` answers while a directory server is away;
+whether listing `~/Documents` asks for permission; a project below a folder of
+`synthetic.conf`; the Volta layout with the real program.
+
+### golang.org/x/text
+
+| | |
+| --- | --- |
+| Version | v0.40.0 (`go.sum` pins it); it raises `golang.org/x/sync` to v0.22.0 |
+| Use | `unicode/norm`: absent names that differ in Unicode form (LC-391) |
+| Licence | BSD-3-Clause, The Go Authors; no notices file for Go modules exists in this repository |
+| Weight | the normalization tables of one package; pure Go, no cgo |
