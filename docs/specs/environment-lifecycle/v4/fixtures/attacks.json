@@ -879,6 +879,37 @@
       }
     },
     {
+      "id": "link-root-alias-self",
+      "journey": "J-LC-43",
+      "requirement": "LC-072",
+      "attack": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+            "mounts": [
+              "source=<rootAlias>/self/data,target=/data,type=bind"
+            ]
+          },
+          "self": {
+            "symlink": "."
+          },
+          "data/f": ""
+        }
+      },
+      "code": "invalid_input",
+      "twin": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+            "mounts": [
+              "source=<rootAlias>/data,target=/data,type=bind"
+            ]
+          },
+          "data/f": ""
+        }
+      }
+    },
+    {
       "id": "link-absent",
       "journey": "J-LC-43",
       "requirement": "LC-072",
