@@ -446,7 +446,7 @@ var refusedAlways = set("runtime_socket_mount", "privileged", "host_namespace", 
 
 // readDifferently is LC-381.
 func readDifferently(file string) *refusal {
-	return refuse(CodeUnsupportedDefinition, visible(file)+" is read differently by the Dev Container CLI: a carriage return without a line feed in a // comment, a name twice or __proto__, constructor or prototype, a byte order mark or text that is not valid Unicode")
+	return refuse(CodeUnsupportedDefinition, visible(file)+" is read differently by the Dev Container CLI: a carriage return without a line feed in a // comment, the name __proto__, constructor or prototype, a byte order mark or text that is not valid Unicode")
 }
 
 // argumentValue refuses a value of the definition that a child would read as

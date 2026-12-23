@@ -529,3 +529,14 @@ func (e *echo) Confirm(summary Summary, want string) bool {
 	e.asked, e.summary = e.asked+1, summary
 	return true
 }
+
+// Of a name that stands twice the last one counts, for the CLI and for aibox:
+// every `features` member of the private copy is pinned.
+func TestThePinnedCopyPinsEveryFeaturesMember(t *testing.T) {
+	const key, pinned = "ghcr.io/o/f:1", "ghcr.io/o/f@sha256:1111111111111111111111111111111111111111111111111111111111111111"
+	copied, _, err := pinnedCopy([]byte(`{"features":{"`+key+`":{}},"image":"x","features":{"`+key+`":{}}}`),
+		map[string]lockEntry{key: {Resolved: pinned}})
+	if err != nil || strings.Count(string(copied), pinned) != 2 {
+		t.Fatal(err, string(copied))
+	}
+}

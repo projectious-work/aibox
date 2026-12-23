@@ -137,15 +137,15 @@ func checkText(data []byte) error {
 // the prototype.
 var prototypeNames = map[string]bool{"__proto__": true, "constructor": true, "prototype": true}
 
-// checkNames refuses an object that holds a name twice, where readers differ
-// in whether they replace or merge, and the names of prototypeNames.
+// checkNames refuses the names of prototypeNames at any depth. A name that
+// stands twice is accepted: the last one counts for every reader of an object.
 func checkNames(standard []byte) error {
 	decoder := json.NewDecoder(bytes.NewReader(standard))
 	decoder.UseNumber()
-	// one frame per open array or object; names is nil for an array
+	// one frame per open array or object
 	type frame struct {
-		names map[string]bool
-		key   bool // the next string is a name
+		object bool
+		key    bool // the next string is a name
 	}
 	var stack []*frame
 	for {
@@ -161,10 +161,10 @@ func checkNames(standard []byte) error {
 			top = stack[len(stack)-1]
 		}
 		if name, ok := token.(string); ok && top != nil && top.key {
-			if top.names[name] || prototypeNames[name] {
+			if prototypeNames[name] {
 				return ErrAmbiguous
 			}
-			top.names[name], top.key = true, false
+			top.key = false
 			continue
 		}
 		switch token {
@@ -173,12 +173,12 @@ func checkNames(standard []byte) error {
 			continue
 		}
 		// a value: the object that holds it expects a name next
-		if top != nil && top.names != nil {
+		if top != nil && top.object {
 			top.key = true
 		}
 		switch token {
 		case json.Delim('{'):
-			stack = append(stack, &frame{names: map[string]bool{}, key: true})
+			stack = append(stack, &frame{object: true, key: true})
 		case json.Delim('['):
 			stack = append(stack, &frame{})
 		}

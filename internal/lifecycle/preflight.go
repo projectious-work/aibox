@@ -187,7 +187,7 @@ func pinnedCopy(configuration []byte, lock map[string]lockEntry) (copied []byte,
 			return nil, nil, err
 		}
 		if open != json.Delim('{') {
-			break
+			break // no object: nothing of it is pinned
 		}
 		for decoder.More() {
 			from := int(decoder.InputOffset())
@@ -207,7 +207,10 @@ func pinnedCopy(configuration []byte, lock map[string]lockEntry) (copied []byte,
 				return nil, nil, err
 			}
 		}
-		break
+		// the closing bracket; a later `features` member is pinned too
+		if _, err := decoder.Token(); err != nil {
+			return nil, nil, err
+		}
 	}
 	if len(splices) == 0 {
 		return nil, renamed, nil

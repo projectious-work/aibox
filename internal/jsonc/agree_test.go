@@ -11,9 +11,6 @@ func TestTextThatTheCLIReadsDifferentlyIsRefused(t *testing.T) {
 	for name, text := range map[string]string{
 		"carriage return ends a comment": "{\"a\":1 // x\r, \"b\":2\n}",
 		"carriage return at the end":     "{} // x\r",
-		"duplicate key":                  `{"a":1,"a":2}`,
-		"duplicate key by escape":        `{"a":1,"\u0061":2}`,
-		"duplicate key below":            `{"x":[{"a":1,"a":2}]}`,
 		"__proto__":                      `{"__proto__":{"privileged":true}}`,
 		"__proto__ by escape":            `{"x":{"\u005f_proto__":1}}`,
 		"invalid UTF-8":                  "{\"a\":\"\xff\"}",
@@ -38,6 +35,7 @@ func TestWhatBothReadAlikeIsAccepted(t *testing.T) {
 		"slashes in a string":             "{\"a\":\"//\\r\"}",
 		"surrogate pair":                  `{"a":"\ud83d\ude00"}`,
 		"escaped backslash before u":      `{"a":"\\ud800"}`,
+		"a name twice":                    `{"a":1,"a":2}`,
 		"names that differ in case":       `{"http_proxy":"","HTTP_PROXY":""}`,
 	} {
 		var v any
