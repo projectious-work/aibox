@@ -22,7 +22,7 @@ Version 4 is a small correcting version for roadmap phase V1-21. It is a complet
 | `frozenLockfile` false over MCP is `not_authorized` | new LC-386 | TR-004, TR-013 |
 | `runServices` holds only declared services; no argument value starts with `-` | new LC-387 | TR-020, TR-042 |
 | A member's volume whose driver options bind the root is a writer | LC-370 | TR-018, TR-026 |
-| A loose member of a Compose project is an existing environment | LC-368 | TR-019 |
+| A loose member of a Compose project that a record proves is an existing environment | LC-368 | TR-019 |
 | The check after `up` also runs after a failed, cancelled or timed-out `up`, on every member of the listing | LC-364 | TR-014 |
 | A `rebuild` that writes the lockfile ends `partial`; `build --no-frozen-lockfile` first is the way round | LC-375 | TR-027 |
 | When the project is listed before the lock | LC-376 | TR-018 |
@@ -83,7 +83,7 @@ Changed:
 | `interfaces.json` | `relativeBind`, `shortVolume`, `buildSources`, `textParsing`, `argumentValues`, `metadata`, `readConfigurationOutput`, `approval`, `hostHook`, `textRules`, `failures`, `sequences`, `record`, `mcp`, `messageValues`, `delegation` (the vector `readConfigurationOfExisting`), `compose`, `lockfile`, `writtenValues` (with `imageUser`), `logging` (`pull`), fakes |
 | `overview.md` | version 4 |
 | `schemas/attack-cases.schema.json` | `$id`, title; members `configuration`, `workspace` and `toolArguments`; `written-cap-add` and `written-security-opt` have no twin |
-| `schemas/engine-states.schema.json` | `$id`, title; member names, `rootBind`, volumes, `composeProject`; faults and changes of `up`, `inspect` and `build`; `exit_sidecar`; `baseImage`; `devcontainerLabels` |
+| `schemas/engine-states.schema.json` | `$id`, title; member names, `rootBind`, volumes, `composeProject`; faults and changes of `up`, `inspect` and `build`; `exit_sidecar`; `baseImage`; `recorded` |
 | `schemas/fake-scenario.schema.json` | `$id`; `readConfiguration.configuration` |
 | `schemas/host-evidence.schema.json` | `$id`, title, version constant |
 | `schemas/operation-record.schema.json` | `$id`, title, `$ref` of the result |
