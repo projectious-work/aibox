@@ -353,7 +353,6 @@ func loadCompose(root, configDir string, files []string, service string, runServ
 	if refusal := l.readPrimary(c, docs[0].dir); refusal != nil {
 		return nil, refusal
 	}
-	c.unwritable = l.unwritable
 	for _, volume := range l.named {
 		real := volume.name
 		switch {
@@ -371,8 +370,13 @@ func loadCompose(root, configDir string, files []string, service string, runServ
 		return nil, refusal
 	}
 	c.InputFiles = input
+	l.characters(c, docs[0].dir)
+	c.unwritable = l.unwritable
 	return c, nil
 }
+
+// unreadExpression is the name and operator of `${NAME:?…}` and `${NAME:+…}`.
+var unreadExpression = regexp.MustCompile(`\$\{([A-Za-z_][A-Za-z0-9_]{0,63})(:?[?+])`)
 
 // readPrimary keeps what LC-389 and LC-390 need of the primary service: its
 // declarations, the Dockerfile and the values of the variables.
@@ -393,6 +397,10 @@ func (l *composeLoader) readPrimary(c *Compose, dir string) *refusal {
 	// the image can reach the file of `up`, with and without a build
 	if p.image != nil {
 		image, why := c.values.written(*p.image)
+		if form := unreadExpression.FindStringSubmatch(*p.image); why == whyExpression && form != nil && l.unwritable == nil {
+			l.unwritable = refuse(CodeUnsupportedDefinition, "The image of the primary service uses the expression ${"+
+				form[1]+form[2]+"…}, which aibox does not read; write $NAME, ${NAME}, ${NAME:-word} or ${NAME-word}")
+		}
 		l.written("image of the primary service", why == "" && formImage.MatchString(image))
 	}
 	if p.build && p.inline && l.unwritable == nil {

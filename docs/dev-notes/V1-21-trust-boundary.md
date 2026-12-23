@@ -84,9 +84,10 @@ value that a project can influence has an allow-list (LC-389).
 | volume `source:target`, volume keys, up | mounts of the same origins | none | Compose path form, volume form |
 | `image:`, up | name of the CLI, or primary `image` with `-uid` | none | image form |
 | `environment`, up | `containerEnv` | `'`, escaped | name form, value form |
-| `labels`, up | CLI and `--id-label` | `'`, escaped | own values |
+| `labels`, up | CLI, `--id-label`, and `devcontainer.metadata` with project values such as `customizations` (`up` without a build or Feature) | `'`, `$` and `'` doubled | the quoting |
 | `entrypoint` lines, up | Features, image metadata | inside `"`, not escaped | entrypoint form (no `"`, `\`, `$`, control) |
 | image entrypoint and command, up | image, configuration | JSON | JSON escaping |
+| `cache_from`, build | `--cache-from`, which aibox does not pass | none | not of the project |
 | `dockerfile`, `context`, `additional_contexts`, build | cache folders of the CLI | none | not of the project |
 | `BUILDKIT_INLINE_CACHE`, `init`, `privileged`, gpu block | constants | none | |
 
@@ -94,3 +95,19 @@ The generated Dockerfiles (FROM, `# syntax`, ENV, LABEL, Feature option files)
 run in the build only; `updateUID` and builds without Compose take argument
 vectors. `testdata/cli-image-user/record.py` records the base image value with
 and without a Feature.
+
+## 2026-12-23 Two readers of `compose config` (R4-1)
+
+The CLI parses what `compose config` prints with js-yaml, which ends a line at
+LF and CR. compose-go v2.17.0 writes a value of several lines that ends in
+U+2028 or U+2029 as a block without a line feed, so the next line of the output
+belongs to the value for the CLI. LC-389 now refuses such characters in every
+key and value of the definition (`internal/lifecycle/composechars.go`).
+
+An LF value hides nothing: compose-go output read by the `load` of the CLI's
+bundle gave every value and its neighbours back for the chosen cases (leading
+blanks, `|+`, trailing `\`, 60000 characters) and for 18000 random values.
+
+A comparison of the printed model with the checked one is not built: aibox
+runs no `compose config` (LC-331), so it needs a new call of the runtime in
+the frozen contract and a second YAML reader with the line rules of the CLI.
