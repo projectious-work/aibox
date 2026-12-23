@@ -133,20 +133,23 @@ func (a account) scriptOf(configured, root string, file io.ReaderAt, search Sear
 // WayOf is what no mount may be or hold besides the executable itself
 // (OPC-087): the links on the way to it and to its interpreter, the
 // interpreter, and the folders that were searched for it. It judges nothing.
+// The file that the system resolves is among them: the text of a configured
+// path with `..` behind a link names another folder.
 func WayOf(configured string, search Search) (files, links []string) {
 	links = LinksOf(configured)
 	resolved, err := hostPrograms.resolve(configured)
 	if err != nil {
 		return nil, links
 	}
+	files = []string{resolved}
 	file, err := openProgram(resolved)
 	if err != nil {
-		return nil, links
+		return files, links
 	}
 	defer file.Close()
 	line, err := firstLine(file)
 	if err != nil || line == "" {
-		return nil, links
+		return files, links
 	}
 	found, _ := hostPrograms.interpret(configured, line, search)
 	// the walk resolves `..` as the system does; a comparison of the text of

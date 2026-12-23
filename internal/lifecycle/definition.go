@@ -149,7 +149,7 @@ func LoadDefinitionEnv(root string, redact func(string) string, environ []string
 	lockfile := filepath.Join(configDir, "devcontainer-lock.json")
 	if _, err := os.Stat(lockfile); err == nil {
 		d.HasLockfile = true
-		if data, err := in.read(resolvedPath(lockfile), maxDeclarationBytes); err == nil {
+		if data, err := in.read(lockfile, maxDeclarationBytes); err == nil {
 			if _, err := jsonc.Standardize(data); errors.Is(err, jsonc.ErrAmbiguous) {
 				return nil, readDifferently(lockfileName)
 			}

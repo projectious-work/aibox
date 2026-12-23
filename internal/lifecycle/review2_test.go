@@ -93,3 +93,34 @@ func TestRefusedMountNamesItsSource(t *testing.T) {
 		t.Fatal(refusal)
 	}
 }
+
+// TR-010: the lockfile is read where the form in which paths are compared
+// names no file, as below a folder of synthetic.conf.
+func TestMacOSAmbiguousLockfileIsRead(t *testing.T) {
+	root := resolvedPath(t.TempDir())
+	config := filepath.Join(root, ".devcontainer")
+	if err := os.Mkdir(config, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	for name, content := range map[string]string{"devcontainer.json": `{"image":"x"}`, "devcontainer-lock.json": "\ufeff{}"} {
+		if err := os.WriteFile(filepath.Join(config, name), []byte(content), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	host := project.Host
+	t.Cleanup(func() { project.Host = host })
+	const other = "Devcontainer-lock.json"
+	project.Host.MacOS = true
+	project.Host.Names = func(directory string) ([]string, error) {
+		if directory == config {
+			return []string{"devcontainer.json", other}, nil
+		}
+		return host.Names(directory)
+	}
+	project.Host.Stat = func(path string) (os.FileInfo, error) {
+		return os.Stat(strings.Replace(path, other, "devcontainer-lock.json", 1))
+	}
+	if _, err := LoadDefinition(root, nil); err == nil || !strings.Contains(err.Error(), "devcontainer-lock.json") {
+		t.Fatal(err)
+	}
+}

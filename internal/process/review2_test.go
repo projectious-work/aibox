@@ -68,3 +68,23 @@ func TestRefusalsSayWhatIsWrong(t *testing.T) {
 		}
 	}
 }
+
+// OPC-087: the real folder of a program is protected too.
+func TestWayOfAProgramBehindDotDot(t *testing.T) {
+	top, err := filepath.EvalSymlinks(t.TempDir())
+	if err != nil {
+		t.Fatal(err)
+	}
+	docker := program(t, filepath.Join(top, "real/bin/docker"), "\x7fELF", 0o755)
+	for _, dir := range []string{"real/sub", "a"} {
+		if err := os.MkdirAll(filepath.Join(top, dir), 0o755); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := os.Symlink("../real/sub", filepath.Join(top, "a/link")); err != nil {
+		t.Fatal(err)
+	}
+	if files, _ := WayOf(top+"/a/link/../bin/docker", Search{}); !slices.Contains(files, docker) {
+		t.Errorf("protects %v", files)
+	}
+}
