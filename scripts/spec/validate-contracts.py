@@ -412,6 +412,52 @@ def lc_compare(answer):
         workspace["workspaceMount"] = f"type=bind,source={root},target=/workspaces/{base}"
     return differs + sorted("workspace." + m for m in ("workspaceFolder", "workspaceMount") if workspace.get(m) != answer["workspace"].get(m))
 
+def lc_cli_user(text, image):
+    """writtenValues.imageUser.cliReading, without build.args and build.target."""
+    import re as _re
+    env = dict(entry.split("=", 1) for entry in image["env"])
+    instruction = r'(?im)^\s*(ARG|ENV|USER)\s+([^\s=]+)([ =]+("(\S+)"|(\S+)))?'
+    parts = _re.split(r"(?im)(?=^[\t ]*FROM)", text)
+    preamble = [] if _re.match(r"(?i)[\t ]*FROM", parts[0]) else _re.findall(instruction, parts.pop(0))
+    stages, labels = [], {}
+    for part in [p for p in parts if p]:
+        found = _re.search(r'(?im)^\s*FROM\s+(--platform=\S+\s+)?("?[^\s]+"?)(\s+AS\s+([^\s]+))?', part)
+        stages.append({"image": found[2].strip("\"'"), "body": _re.findall(instruction, part)})
+        if found[4]:
+            labels[found[4]] = stages[-1]
+
+    def expand(value, stage, before, start):
+        def one(m):
+            result, scope, position, args = None, stage, before, start
+            while result is None:
+                body = preamble if scope is None else scope["body"]
+                for i in range(position - 1, -1, -1):
+                    kind, name, rest = body[i][0].upper(), body[i][1], body[i][4] or body[i][5]
+                    if name == m[1] and (kind == "ENV" or (kind == "ARG" and args and rest)):
+                        result = expand(rest, scope, i, args)
+                        break
+                if result is None:
+                    if scope is None:
+                        result = env.get(m[1], "")
+                    else:
+                        scope = labels.get(expand(scope["image"], None, len(preamble), True))
+                        position, args = len(preamble if scope is None else scope["body"]), scope is None
+            if m[2] == "-":
+                return result or m[3]
+            if m[2] == "+":
+                return m[3] if result else ""
+            return result
+        return _re.sub(r"\$\{?([A-Za-z0-9_]+)(?::([-+])([^}]+))?\}?", one, value)
+
+    stage, start = stages[-1], True
+    while stage is not None:
+        users = [i for i, entry in enumerate(stage["body"]) if entry[0].upper() == "USER"]
+        if users:
+            user = expand(stage["body"][users[-1]][1], stage, users[-1], start)
+            return user or image["user"] or "root"
+        stage, start = labels.get(expand(stage["image"], None, len(preamble), True)), False
+    return image["user"] or "root"
+
 def lc_refused(forms, side):
     import re as _re
     found = []
@@ -646,6 +692,9 @@ def lifecycle_v4_checks():
         differs = lc_compare(answer)
         assert differs == answer["differingMembers"], (rel, differs)
         assert bool(differs) == (answer["expect"] == "differs"), rel
+    # LC-390: writtenValues.imageUser.cliReading gives what the pinned CLI wrote
+    for recorded_ in load("fixtures/cli-generated/image-user.json")["cases"]:
+        assert lc_cli_user(recorded_["dockerfile"], recorded_["image"]) == recorded_["writtenUser"], recorded_["id"]
     # LC-388 and LC-389: no twin holds a refused key or value, and every attack of these cases does
     forms = load("interfaces.json")["writtenValues"]
     for case in attacks["cases"]:

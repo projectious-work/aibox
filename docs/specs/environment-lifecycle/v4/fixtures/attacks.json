@@ -8216,6 +8216,200 @@
         ]
       },
       "note": "record refused; the twin, where only the sidecar changes, runs"
+    },
+    {
+      "id": "image-user-heredoc",
+      "journey": "J-LC-44",
+      "requirement": "LC-390",
+      "attack": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "dockerComposeFile": "compose.yaml",
+            "service": "app",
+            "workspaceFolder": "/w",
+            "features": {
+              "registry.example/features/x:1": {}
+            }
+          },
+          ".devcontainer/compose.yaml": {
+            "services": {
+              "app": {
+                "build": {
+                  "context": "..",
+                  "dockerfile": ".devcontainer/Dockerfile"
+                },
+                "volumes": [
+                  "..:/w:ro"
+                ]
+              }
+            }
+          },
+          ".devcontainer/Dockerfile": "FROM registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000\nUSER node\nRUN cat <<EOF\nUSER $EVIL\nEOF\n",
+          ".devcontainer/devcontainer-lock.json": {
+            "features": {
+              "registry.example/features/x:1": {
+                "version": "1.0.0",
+                "resolved": "registry.example/features/x@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "integrity": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+              }
+            }
+          }
+        },
+        "engine": "image-env-line-break",
+        "featureSets": [
+          {
+            "computedDigest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "sourceInformation": {
+              "type": "oci",
+              "userFeatureId": "registry.example/features/x@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            }
+          }
+        ]
+      },
+      "code": "unsupported_definition",
+      "twin": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "dockerComposeFile": "compose.yaml",
+            "service": "app",
+            "workspaceFolder": "/w",
+            "features": {
+              "registry.example/features/x:1": {}
+            }
+          },
+          ".devcontainer/compose.yaml": {
+            "services": {
+              "app": {
+                "build": {
+                  "context": "..",
+                  "dockerfile": ".devcontainer/Dockerfile"
+                },
+                "volumes": [
+                  "..:/w:ro"
+                ]
+              }
+            }
+          },
+          ".devcontainer/Dockerfile": "FROM registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000\nUSER node\nRUN cat <<EOF\nhello\nEOF\n",
+          ".devcontainer/devcontainer-lock.json": {
+            "features": {
+              "registry.example/features/x:1": {
+                "version": "1.0.0",
+                "resolved": "registry.example/features/x@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "integrity": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+              }
+            }
+          }
+        },
+        "engine": "image-env-line-break",
+        "featureSets": [
+          {
+            "computedDigest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "sourceInformation": {
+              "type": "oci",
+              "userFeatureId": "registry.example/features/x@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            }
+          }
+        ]
+      },
+      "note": "the pinned CLI reads a USER line that Docker does not"
+    },
+    {
+      "id": "image-user-continued",
+      "journey": "J-LC-44",
+      "requirement": "LC-390",
+      "attack": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "dockerComposeFile": "compose.yaml",
+            "service": "app",
+            "workspaceFolder": "/w",
+            "features": {
+              "registry.example/features/x:1": {}
+            }
+          },
+          ".devcontainer/compose.yaml": {
+            "services": {
+              "app": {
+                "build": {
+                  "context": "..",
+                  "dockerfile": ".devcontainer/Dockerfile"
+                },
+                "volumes": [
+                  "..:/w:ro"
+                ]
+              }
+            }
+          },
+          ".devcontainer/Dockerfile": "FROM registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000\nUSER node\nRUN true \\\n  USER $EVIL\n",
+          ".devcontainer/devcontainer-lock.json": {
+            "features": {
+              "registry.example/features/x:1": {
+                "version": "1.0.0",
+                "resolved": "registry.example/features/x@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "integrity": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+              }
+            }
+          }
+        },
+        "engine": "image-env-line-break",
+        "featureSets": [
+          {
+            "computedDigest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "sourceInformation": {
+              "type": "oci",
+              "userFeatureId": "registry.example/features/x@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            }
+          }
+        ]
+      },
+      "code": "unsupported_definition",
+      "twin": {
+        "files": {
+          ".devcontainer/devcontainer.json": {
+            "dockerComposeFile": "compose.yaml",
+            "service": "app",
+            "workspaceFolder": "/w",
+            "features": {
+              "registry.example/features/x:1": {}
+            }
+          },
+          ".devcontainer/compose.yaml": {
+            "services": {
+              "app": {
+                "build": {
+                  "context": "..",
+                  "dockerfile": ".devcontainer/Dockerfile"
+                },
+                "volumes": [
+                  "..:/w:ro"
+                ]
+              }
+            }
+          },
+          ".devcontainer/Dockerfile": "FROM registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000\nUSER node\nRUN true \\\n  && true\n",
+          ".devcontainer/devcontainer-lock.json": {
+            "features": {
+              "registry.example/features/x:1": {
+                "version": "1.0.0",
+                "resolved": "registry.example/features/x@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "integrity": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+              }
+            }
+          }
+        },
+        "engine": "image-env-line-break",
+        "featureSets": [
+          {
+            "computedDigest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "sourceInformation": {
+              "type": "oci",
+              "userFeatureId": "registry.example/features/x@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            }
+          }
+        ]
+      },
+      "note": "the pinned CLI reads a USER line that Docker does not"
     }
   ]
 }

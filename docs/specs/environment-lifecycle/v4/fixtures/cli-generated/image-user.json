@@ -1,0 +1,100 @@
+{
+  "description": "What `up` of @devcontainers/cli 0.89.0 wrote as _DEV_CONTAINERS_IMAGE_USER for a Compose definition with a Feature and a build from the Dockerfile, with a docker that creates nothing and reports the stated image. `expect` is the decision of LC-390: `accepted` where the reading of aibox is that value, `refused` where it is another or cannot be determined.",
+  "cli": "@devcontainers/cli 0.89.0",
+  "cases": [
+    {
+      "id": "plain",
+      "dockerfile": "FROM debian:trixie-slim\nUSER node\n",
+      "image": {
+        "user": "",
+        "env": []
+      },
+      "writtenUser": "node",
+      "expect": "accepted"
+    },
+    {
+      "id": "heredoc",
+      "dockerfile": "FROM debian:trixie-slim\nUSER node\nRUN cat <<EOF\nUSER $EVIL\nEOF\n",
+      "image": {
+        "user": "",
+        "env": [
+          "EVIL=root\n    privileged: true"
+        ]
+      },
+      "writtenUser": "root\n    privileged: true",
+      "expect": "refused"
+    },
+    {
+      "id": "continued",
+      "dockerfile": "FROM debian:trixie-slim\nUSER node\nRUN true \\\n  USER $EVIL\n",
+      "image": {
+        "user": "",
+        "env": [
+          "EVIL=root\n    privileged: true"
+        ]
+      },
+      "writtenUser": "root\n    privileged: true",
+      "expect": "refused"
+    },
+    {
+      "id": "escaped-operand",
+      "dockerfile": "FROM debian:trixie-slim\nUSER \\\n  node\n",
+      "image": {
+        "user": "root",
+        "env": []
+      },
+      "writtenUser": "\\",
+      "expect": "refused"
+    },
+    {
+      "id": "stage-label-case",
+      "dockerfile": "FROM debian:trixie-slim AS Base\nUSER node\nFROM base\n",
+      "image": {
+        "user": "img",
+        "env": []
+      },
+      "writtenUser": "img",
+      "expect": "refused"
+    },
+    {
+      "id": "parent-arg",
+      "dockerfile": "FROM debian:trixie-slim AS a\nARG U=node\nFROM a\nUSER $U\n",
+      "image": {
+        "user": "img",
+        "env": []
+      },
+      "writtenUser": "img",
+      "expect": "refused"
+    },
+    {
+      "id": "empty-expansion",
+      "dockerfile": "FROM debian:trixie-slim\nUSER node\nUSER $NOPE\n",
+      "image": {
+        "user": "img",
+        "env": []
+      },
+      "writtenUser": "img",
+      "expect": "refused"
+    },
+    {
+      "id": "continued-run",
+      "dockerfile": "FROM debian:trixie-slim\nRUN true && \\\n  true\nUSER node\n",
+      "image": {
+        "user": "",
+        "env": []
+      },
+      "writtenUser": "node",
+      "expect": "accepted"
+    },
+    {
+      "id": "heredoc-without-instructions",
+      "dockerfile": "FROM debian:trixie-slim\nRUN cat <<EOF\nhello\nEOF\nUSER node\n",
+      "image": {
+        "user": "",
+        "env": []
+      },
+      "writtenUser": "node",
+      "expect": "accepted"
+    }
+  ]
+}

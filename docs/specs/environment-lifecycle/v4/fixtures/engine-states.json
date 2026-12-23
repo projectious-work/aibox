@@ -623,6 +623,16 @@
           "change": "exit_sidecar"
         }
       ]
+    },
+    "image-env-line-break": {
+      "description": "the image of the primary service has the user node and a variable with a line break",
+      "baseImage": {
+        "user": "node",
+        "env": [
+          "EVIL=root\n    privileged: true"
+        ],
+        "present": true
+      }
     }
   }
 }
