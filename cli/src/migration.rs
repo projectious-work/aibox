@@ -778,7 +778,7 @@ pub fn standardize_aibox_toml_file(path: &Path) -> Result<()> {
             path.display()
         )
     })?;
-    if config.skills.include.is_empty() {
+    if config.processkit_enabled() && config.skills.include.is_empty() {
         config.skills.include = crate::processkit_vocab::STANDARD_PROCESSKIT_SKILLS
             .iter()
             .map(|skill| (*skill).to_string())
@@ -3155,6 +3155,25 @@ mode = "hidden"
 
         let err = standardize_aibox_toml(tmp.path()).unwrap_err();
         assert!(err.to_string().contains("Cannot standardize"));
+    }
+
+    #[test]
+    fn standardize_adds_no_skills_to_a_harness_only_file() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("aibox.toml");
+        for (mode, expected) in [("harness-only", false), ("processkit", true)] {
+            fs::write(
+                &path,
+                format!(
+                    "[aibox]\nversion = \"0.35.9\"\n\n[container]\nname = \"x\"\n\n\
+                     [context]\nmode = \"{mode}\"\n"
+                ),
+            )
+            .unwrap();
+            standardize_aibox_toml(dir.path()).unwrap();
+            let text = fs::read_to_string(&path).unwrap();
+            assert_eq!(text.contains("\n[skills]\n"), expected, "{mode}\n{text}");
+        }
     }
 
     #[test]
