@@ -20,6 +20,11 @@ import subprocess
 import sys
 import time
 
+if __package__:
+    from . import clibuild
+else:  # the launcher of a fake imports this file by itself
+    import clibuild
+
 
 def sdir_path(sdir, name):
     return os.path.join(sdir, name)
@@ -238,6 +243,11 @@ def docker(f, args):
         st.setdefault("pulled", []).append(args[1])
         return 0, "", ""
     base = f.cfg.get("baseImage")
+    named = f.cfg.get("baseImages", {})
+    if args[:2] == ["image", "inspect"] and len(args) == 3 and args[2] in named:
+        return 0, json.dumps([{"Id": "sha256:" + "ba" * 32, "RepoTags": [args[2]], "Architecture": "amd64", "Os": "linux",
+                               "Config": {"User": named[args[2]].get("user", ""),
+                                          "Env": named[args[2]].get("env", [])}}]), ""
     if args[:2] == ["image", "inspect"] and len(args) == 3 and \
             not any(args[2] == im["id"] or args[2] in im["names"] for im in st["images"]):
         # the image of the primary service (LC-390): `baseImage` of the engine state; without one, an image with no
@@ -516,6 +526,58 @@ def workspace_of(f, opts, conf):
     return root, wsf
 
 
+class Images(dict):
+    """The images that the pinned CLI finds: those that the case names, else the one of the engine state for any name."""
+
+    def __init__(self, cfg):
+        super().__init__(cfg.get("baseImages", {}))
+        self.other = None if self else (cfg.get("baseImage") or {"user": "", "env": []})
+
+    def __missing__(self, name):
+        return self.other
+
+    def __contains__(self, name):
+        return name is not None and (self.other is not None or super().__contains__(name))
+
+
+def generate_build_file(f, sub, opts):
+    """What the pinned CLI generates for a Compose definition with a Feature: the user and the base stage that it reads
+    with its own line patterns (clibuild), unquoted. Nothing where the CLI would fail or has nothing to generate."""
+    conf_path = opts.get("--config", f.cfg["config"])
+    conf = load_json(conf_path)
+    files = conf.get("dockerComposeFile")
+    if not files or not conf.get("features"):
+        return
+    files = files if isinstance(files, list) else [files]
+    paths = [os.path.normpath(os.path.join(os.path.dirname(conf_path), p)) for p in files]
+    service = {}
+    for path in paths:
+        service.update((load_json(path).get("services") or {}).get(conf.get("service")) or {})
+    build = service.get("build")
+    images = Images(f.cfg)
+    try:
+        if build is None:
+            name = service.get("image")
+            if name not in images:
+                return
+            user, base = images[name].get("user") or "root", clibuild.ADDED_LABEL
+        else:
+            build = {"context": build} if isinstance(build, str) else build
+            context = os.path.join(os.path.dirname(paths[0]), build.get("context", "."))
+            if "dockerfile_inline" in build:
+                return
+            with open(os.path.join(context, build.get("dockerfile", "Dockerfile")), encoding="utf-8", newline="") as fh:
+                text = fh.read()
+            args = build.get("args") or {}
+            if isinstance(args, list):
+                args = dict(a.split("=", 1) for a in args if "=" in a)
+            user, base = clibuild.written(text, images, args, build.get("target"))
+    except (clibuild.NoImage, OSError, UnicodeError):
+        return
+    f.log("generated.log", {"command": f.command_number(), "sub": sub, "user": user, "base": base,
+                            "text": clibuild.build_file(user, base)})
+
+
 def run_hook(f, hook, cwd):
     if hook is None:
         return
@@ -735,6 +797,9 @@ def run_child(sdir, args, sub):
     if after == "fail_up_after_create":
         b["exit"] = 1
     with f:
+        if sub == "build" and b["effect"] == "build_image" or \
+                sub == "up" and b["effect"] == "create_container" and not f.st["containers"]:
+            generate_build_file(f, sub, opts)
         if b["effect"] == "build_image":
             im = f.cfg["buildResultImage"]
             if all(i["id"] != im["id"] for i in f.st["images"]):

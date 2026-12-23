@@ -8,7 +8,7 @@ import unittest
 
 from support import SUITE
 
-from tb21 import fake, spec as S
+from tb21 import clibuild, fake, spec as S
 
 RECORDED = os.path.join(SUITE, "recorded")
 
@@ -35,6 +35,23 @@ class Recorded(unittest.TestCase):
         lc = S.interfaces()["delegation"]["devcontainer"]
         self.assertEqual((doc["version"], doc["archiveSha256"]), (lc["version"], lc["archiveSha256"]))
         self.assertEqual(S.load(os.path.join(RECORDED, "compose.json"))["version"], "v2.17.0")
+
+    def test_the_stand_in_cli_writes_the_image_user_as_the_cli_did(self):
+        ours = [dict(c, id=c["name"]) for c in cases("image-user")]
+        theirs = [dict(c, user=c["writtenUser"], base=c["writtenBase"])
+                  for c in S.load(S.FIX / "cli-generated" / "image-user.json")["cases"]]
+        self.assertGreater(min(len(ours), len(theirs)), 40)
+        for case in theirs + ours:
+            with self.subTest(case["id"]):
+                try:
+                    got = clibuild.written(case["dockerfile"], case["images"], case.get("args"), case.get("target"))
+                except clibuild.NoImage:
+                    got = (None, None)
+                self.assertEqual(got, (case["user"], case["base"]))
+
+    def test_an_injected_line_makes_the_generated_file_unclean(self):
+        self.assertTrue(clibuild.build_file_is_clean(clibuild.build_file("app", "stage")))
+        self.assertFalse(clibuild.build_file_is_clean(clibuild.build_file("root\n    privileged: true", "stage")))
 
     def test_the_fake_parses_a_definition_as_the_cli_did(self):
         seen = 0

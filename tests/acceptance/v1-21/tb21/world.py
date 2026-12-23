@@ -213,7 +213,7 @@ class World:
                 os.symlink(self.subst(value["symlink"]), path)
                 continue
             text = json.dumps(self.subst(value), indent=2) if isinstance(value, (dict, list)) else self.subst(value)
-            with open(path, "w") as fh:
+            with open(path, "w", encoding="utf-8", newline="") as fh:
                 fh.write(text)
 
     def append(self, rel, text):

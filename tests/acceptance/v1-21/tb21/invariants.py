@@ -2,6 +2,7 @@
 
 import os
 import re
+from . import clibuild
 
 from .world import HEX64
 
@@ -47,6 +48,9 @@ def vector_violations(world, cmd):
                 bad.append("%s: --mount-workspace-git-root not directly after the runtime paths: %s" % (sub, line))
         if sub == "read-configuration":
             bad.extend(read_configuration_violations(world, a))
+    for entry in world.log("generated.log"):
+        if entry["command"] == cmd.number and not clibuild.build_file_is_clean(entry["text"]):
+            bad.append("the build file that the CLI generated has added keys: " + repr(entry["user"]))
     return bad
 
 

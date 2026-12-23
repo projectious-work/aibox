@@ -26,9 +26,9 @@ the hanging `up` on a loaded machine too.
 
 ## Groups
 
-486 cases: `attacks-*` 214 (authority 16, build 54, changed 12, compose 22, feature 5, hook 19, metadata 25, pause 22,
+580 cases: `attacks-*` 216 (authority 16, build 56, changed 12, compose 22, feature 5, hook 19, metadata 25, pause 22,
 protected 18, runtime 21), `scenarios-new` 9, `scenarios-prior` 22, `journeys-*` 87, `classification` 75,
-`definitions` 46, `docs` 6, `parity` 1, `regressions` 26.
+`definitions` 46, `docs` 6, `parity` 1, `regressions` 26, `imageuser` 92.
 
 | Group | Content | Journeys |
 |---|---|---|
@@ -37,6 +37,7 @@ protected 18, runtime 21), `scenarios-new` 9, `scenarios-prior` 22, `journeys-*`
 | `journeys-*` | what the data does not cover (terminal, modes, interrupts, output, seams, records) | J-TR-01, 03, 08, 09, 14, 15, 17; J-LC-09, 10, 23, 43, 44, 46..49, 51, 52, 54; J-OI-12, 13, 26 |
 | `classification` | classification fixtures of credential-transfer@v3, the v6 inspect schema | J-CT-06, J-OI-01 |
 | `definitions` | `definitions/expected.json`, host hook script | J-LC-04, 29 |
+| `imageuser` | every recorded answer of the CLI about the image user, through `build` and `up`, with the generated build file checked | J-LC-44 |
 | `parity` | rebuild over MCP | J-OI-10 (p52) |
 | `regressions` | the findings of the independent review, attack and twin (`f01` to `f11`, `minor2`, `minor3`, guards `f13`, `lc-382-mount-only`) | TR-004, 010, 013, 014, 017, 018, 019, 027, 030, 042, 052; LC-072, 363 to 368 |
 | `docs` | passed-on variables of `approval.md` (LC-301), security page, `SECURITY.md`, authority guide, downgrade and release statements | J-TR-11, J-LC-52 step 4 |
@@ -67,6 +68,11 @@ against another one.
 | 13 guards | `f13-*` | |
 | comparison of the mount alone (LC-382) | `lc-382-mount-only` | `workspace-mount-differs` (folder too) |
 | minor 2, 3 | `minor2-*`, `minor3-*` | |
+
+`tb21/clibuild.py`: what the stand-in CLI writes for a Compose definition with a Feature, read from the Dockerfile with the
+line patterns of the pinned CLI and held against every recorded answer (`recorded/image-user.json`, fixtures of v4). The
+other stand-ins that compute an answer from the contract's rules instead of a recording: `read-configuration` (LC-382)
+and the Compose paths (LC-379) outside the recorded inputs; the override file of LC-389 is not generated at all.
 
 `recorded/`: answers of the pinned Dev Container CLI 0.89.0 (`read-configuration` with a false docker) and of
 compose-go v2.17.0 to the inputs that a reader can take in another way than they do, each with its input and the way

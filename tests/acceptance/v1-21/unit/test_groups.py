@@ -46,6 +46,9 @@ CONTROLS = [
     ("regressions", "accept", "f06-local-resolved-frozen", "refused with unsupported_definition"),
     ("regressions", "refuse", "f06-local-resolved-frozen", "twin: succeeds"),
     ("regressions", "nomount", "lc-382-mount-only", "refused with sensitive_request_refused"),
+    ("imageuser", "accept", "imageuser-heredoc-user", "refused with unsupported_definition"),
+    ("imageuser", "accept", "imageuser-heredoc-user", "the build file that the CLI generated has added keys"),
+    ("imageuser", "refuse", "imageuser-plain", "succeeds"),
     ("parity", "refuse", "oi-p52-rebuild-over-mcp", "MCP rebuild"),
     ("docs", "accept", "j-tr-11-authority-guide", "in the tool descriptions"),
     ("journeys-feature", "accept", "j-lc-43-swap-after-read", "control: the change took place"),
@@ -69,7 +72,8 @@ class Groups(unittest.TestCase):
                 result = run(mode, case, **INPUTS.get(case, {}))
                 self.assertEqual(result["group"], group)
                 self.assertEqual(result["outcome"], "failed", result)
-                self.assertTrue(any(text in label for label in failed_labels(result)), failed_labels(result))
+                seen = failed_labels(result) + [str(f.get("detail")) for f in result["failures"]]
+                self.assertTrue(any(text in item for item in seen), seen)
 
     def test_the_mount_only_case_turns_on_the_comparison_of_the_mount(self):
         """The same model passes the case with the comparison of workspaceMount and fails it without."""
