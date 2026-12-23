@@ -45,6 +45,8 @@ func (s hostSource) lexical(home string) (string, bool) {
 // sources collects the host paths and the refusals of mounts that aibox cannot
 // read as the engine reads them.
 type sources struct {
+	// home is HOME of the child environment, which Compose puts for `~`.
+	home string
 	list []hostSource
 	// refused is the first refusal that no approval can pass.
 	refused *refusal

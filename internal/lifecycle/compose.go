@@ -89,14 +89,16 @@ type Compose struct {
 
 // composeDoc is one parsed Compose file.
 type composeDoc struct {
-	abs, rel, dir string
-	root          *cnode
-	services      map[string]*cnode
-	order         []string
-	volumes       *cnode
-	secrets       *cnode
-	configs       *cnode
-	networks      *cnode
+	abs, rel string
+	// dir is the folder against which the paths of the file are resolved.
+	dir      string
+	root     *cnode
+	services map[string]*cnode
+	order    []string
+	volumes  *cnode
+	secrets  *cnode
+	configs  *cnode
+	networks *cnode
 }
 
 type serviceFiles struct {
@@ -287,6 +289,11 @@ func loadCompose(root, configDir string, files []string, service string, runServ
 		}
 	}
 	l.mainDocs = docs
+	// LC-379: Compose resolves every path of these files against the folder of
+	// the first one
+	for _, doc := range docs {
+		doc.dir = docs[0].dir
+	}
 	if len(l.allNames) > composeMaxServices {
 		return nil, refuse(CodeUnsupportedDefinition, "the Compose files define more than 64 services")
 	}

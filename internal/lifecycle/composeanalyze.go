@@ -189,10 +189,18 @@ func (l *composeLoader) environment(doc *composeDoc, service, key, kind string, 
 	return nil
 }
 
+// resolve is the path of a Compose file as Compose resolves it: `~` is HOME.
+func (l *composeLoader) resolve(dir, path string) string {
+	if path == "~" || strings.HasPrefix(path, "~/") {
+		return filepath.Join("/", l.sources.home, path[1:])
+	}
+	return resolveAgainst(dir, path)
+}
+
 // fileInput resolves a file named in a service against the declaring file
 // and requires it inside the root.
 func (l *composeLoader) fileInput(doc *composeDoc, service, key, path string, required bool) (string, *refusal) {
-	abs := resolveAgainst(doc.dir, path)
+	abs := l.resolve(doc.dir, path)
 	rel, inside := insideRoot(l.root, abs)
 	if !inside || rel == "." {
 		return "", invalidFile(filepath.Base(abs), "a file of "+key+" is outside the project root")
@@ -525,11 +533,15 @@ func (l *composeLoader) extend(doc *composeDoc, service string, value *cnode, ch
 		if !file.isScalar() {
 			return unsupported(doc.rel, service, "extends", "file is not a string")
 		}
-		loaded, refusal := l.loadDoc(resolveAgainst(doc.dir, file.text), true)
+		loaded, refusal := l.loadDoc(l.resolve(doc.dir, file.text), true)
 		if refusal != nil {
 			return unsupported(doc.rel, service, "extends", "the file is outside the root, absent, not readable, beyond the bounds or not inspectable")
 		}
-		base = loaded
+		// the content of an extended file is resolved against its own folder,
+		// also where dockerComposeFile names the file too (LC-379)
+		own := *loaded
+		own.dir = filepath.Dir(own.abs)
+		base = &own
 		l.extends = append(l.extends, base.rel)
 	}
 	node, found := base.services[value.get("service").text]
@@ -546,7 +558,7 @@ func (l *composeLoader) contextPath(doc *composeDoc, service, key, value string)
 		strings.HasPrefix(value, "github.com/") || strings.Contains(value, ":") && !filepath.IsAbs(value) && !strings.HasPrefix(value, ".") {
 		return "", unsupported(doc.rel, service, key, "the value is not a path inside the root")
 	}
-	abs := resolveAgainst(doc.dir, value)
+	abs := l.resolve(doc.dir, value)
 	if _, inside := insideRoot(l.root, abs); !inside {
 		return "", unsupported(doc.rel, service, key, "the value is not a path inside the root")
 	}

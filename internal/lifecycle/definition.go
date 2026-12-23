@@ -168,6 +168,7 @@ func LoadDefinitionEnv(root string, redact func(string) string, environ []string
 				runServices = append(runServices, text)
 			}
 		}
+		d.found.home = d.sub.env["HOME"]
 		compose, refusal := loadCompose(canonical, configDir, composeFiles, service, runServices, in, &d.found)
 		if refusal != nil {
 			// The refusal carries the input set that is known without the
