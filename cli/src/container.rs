@@ -4839,6 +4839,35 @@ mod tests {
     }
 
     #[test]
+    fn unusable_values_in_model_providers_as_written_do_not_stop_the_file() {
+        let file = |table: &str| {
+            format!(
+                "[aibox]\nversion = \"latest\"\n[container]\nname = \"demo\"\n\n\
+                 [customization.tmux.status.{table}]\nenabled = true\n\
+                 cache-ttl-seconds = \"5m\"\nwho-knows = 1\n\n\
+                 [[customization.tmux.status.{table}.providers]]\n\
+                 provider = \"groq\"\nlabel = \"G\"\n\n\
+                 [[customization.tmux.status.{table}.providers]]\n\
+                 provider = \"openai\"\nlabel = \"O\"\n\
+                 checks = [\"models\", \"nope\"]\nshow-quota = \"yes\"\n"
+            )
+        };
+        let text = file("model-providers");
+        let config = crate::config::AiboxConfig::from_str(&text).unwrap();
+        let section = &config.customization.tmux.status.model_providers;
+        assert!(section.enabled);
+        assert_eq!(section.cache_ttl_seconds, 300);
+        assert_eq!(section.providers.len(), 1);
+        assert_eq!(section.providers[0].checks, ["models"]);
+        assert!(!section.providers[0].show_quota);
+        let unknown = crate::config::AiboxConfig::schema_mismatches(&text).unwrap();
+        assert!(unknown.is_empty(), "{unknown:#?}");
+
+        // The name that was always read is as strict as before.
+        assert!(crate::config::AiboxConfig::from_str(&file("model_providers")).is_err());
+    }
+
+    #[test]
     fn model_providers_table_is_read_under_both_names() {
         load_addon_catalog();
         let old = ALL_SETTINGS.replace("status.model-providers", "status.model_providers");
