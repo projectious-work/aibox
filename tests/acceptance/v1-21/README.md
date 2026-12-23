@@ -39,7 +39,7 @@ protected 18, runtime 23), `scenarios-new` 9, `scenarios-prior` 22, `journeys-*`
 | `definitions` | `definitions/expected.json`, host hook script | J-LC-04, 29 |
 | `imageuser` | every recorded answer of the CLI about the image user, through `build` and `up`, with the generated build file checked; without Features, the label of the base stage (`imageuser-label-*`) | J-LC-44 |
 | `parity` | rebuild over MCP | J-OI-10 (p52) |
-| `lineend` | U+2028/U+2029 in any key or value of the resolved Compose definition, from the file, `.env`, `env_file` or a passed variable, each with its LF twin (recorded: `recorded/generated.json`, `line-end-*`) | LC-389 |
+| `lineend` | U+2028/U+2029 in any key or value of the resolved Compose definition, from the file, `.env` or `env_file`, each with its LF twin; `TERM`, which only `attach` receives, does not refuse (recorded: `recorded/generated.json`, `line-end-*`) | LC-389 |
 | `regressions` | the findings of the independent review, attack and twin (`f01` to `f11`, `minor2`, `minor3`, guards `f13`, `lc-382-mount-only`) | TR-004, 010, 013, 014, 017, 018, 019, 027, 030, 042, 052; LC-072, 363 to 368 |
 | `docs` | passed-on variables of `approval.md` (LC-301), security page, `SECURITY.md`, authority guide, downgrade and release statements | J-TR-11, J-LC-52 step 4 |
 
