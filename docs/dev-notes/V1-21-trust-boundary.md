@@ -125,7 +125,8 @@ of the builder: a variable has a value only where every place that defines it
 (ARG, ENV, build argument, base image) gives the same one, and a stage sees a
 preamble ARG only where it declares the name. Differential fuzzing against
 `podman build` checks that no accepted Dockerfile ends with another user.
-Limit: `ONBUILD` triggers of a base image are not examined.
+An `ONBUILD` trigger of the base image, or of a parent stage, that sets `ARG`,
+`ENV` or `USER` is refused.
 
 `lineend-passed-variable` was a case error: `TERM` reaches the attach child
 only, so no child of `build` or `up` holds it.
