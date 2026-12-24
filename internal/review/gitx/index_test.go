@@ -3,6 +3,7 @@ package gitx_test
 import (
 	"bytes"
 	"context"
+	"errors"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -142,5 +143,39 @@ func TestDiffPrivateIndexSeesRacyChange(t *testing.T) {
 	}
 	if len(summary.Files) != 1 || summary.Files[0].Path != "changed" {
 		t.Errorf("summary lists %+v, want the racy change of changed", summary.Files)
+	}
+}
+
+// RV-129: an index beyond the bound, or a file that is no index, is not copied.
+func TestDiffRefusesIndexBeyondBound(t *testing.T) {
+	r, root, _ := indexRepo(t)
+	index := filepath.Join(root, ".git", "index")
+	target := filepath.Join(t.TempDir(), "large")
+	if err := os.WriteFile(target, []byte("DIRC"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Truncate(target, 3<<30); err != nil { // sparse
+		t.Fatal(err)
+	}
+	if err := os.Remove(index); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Symlink(target, index); err != nil {
+		t.Fatal(err)
+	}
+	start := time.Now()
+	_, err := r.Summary(context.Background(), review.Selector{Kind: "worktree"}, nil)
+	var re *review.Error
+	if !errors.As(err, &re) || re.Code != "bound_exceeded" {
+		t.Errorf("sparse 3 GiB index: %v, want bound_exceeded", err)
+	}
+	if took := time.Since(start); took > time.Second {
+		t.Errorf("the refusal took %s", took)
+	}
+	if err := os.WriteFile(target, []byte("not an index"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := r.Summary(context.Background(), review.Selector{Kind: "worktree"}, nil); err == nil || !strings.Contains(err.Error(), "git index") {
+		t.Errorf("a file that is no index: %v", err)
 	}
 }

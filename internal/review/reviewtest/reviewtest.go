@@ -22,7 +22,7 @@ import (
 // Spec returns the path of a file of docs/specs/workspace-review/v3.
 func Spec(rel string) string {
 	_, file, _, _ := runtime.Caller(0)
-	return filepath.Join(filepath.Dir(file), "..", "..", "..", "docs", "specs", "workspace-review", "v2", rel)
+	return filepath.Join(filepath.Dir(file), "..", "..", "..", "docs", "specs", "workspace-review", "v3", rel)
 }
 
 // RepoRoot is the root of the repository that holds this package.

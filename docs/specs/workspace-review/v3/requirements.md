@@ -170,4 +170,4 @@ Normative. Requirements use *EARS* patterns. "aibox" means the v1 Go executable 
 The repository, its configuration and its refs are untrusted input (RV-012, RV-023, RV-025). aibox-review holds no credential of its own and
 writes neither the work tree nor the git directory in the local tasks (RV-018). The private copy of the index holds paths, modes and object
 ids of the repository, no file content; it lies in a directory of mode 0700 under /tmp and is removed with the children that read it. A copy
-left behind by SIGKILL or a power loss stays readable by its user alone.
+left behind by SIGKILL, SIGQUIT, another signal that RV-127 does not name or a power loss stays readable by its user alone.

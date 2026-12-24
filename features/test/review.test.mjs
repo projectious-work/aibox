@@ -1,4 +1,4 @@
-// Component tests for the Feature workspace/review (workspace-review@v2 RV-003, RV-009, RV-082, RV-087).
+// Component tests for the Feature workspace/review (workspace-review@v3 RV-003, RV-009, RV-082, RV-087).
 // Ports replaced with Test Doubles as in theme.test.mjs: the filesystem root and curl (features/test/fakes).
 // The pins file of the scenarios is a test pins file (the seam of install.sh); the packaged pins.json is checked as
 // a document, and the offline refusal for the real file (status unverified) is asserted.

@@ -294,3 +294,17 @@ R2-3. (round 2, m9) The flake of the J-RV-06 credential-helper check was not rep
 3. (closed 2026-12-19) Spec defects SD-12 and SD-13 are corrected by workspace-review@v2; see the section Move to workspace-review@v2.
 4. The shared gate image `go1.27.0` lacks `zstd` (J-RV-11): rebuild it from `tools/docs-build/Containerfile`, which now installs it.
 5. `roadmap.yaml` V1-18 status and evidence are not changed by this track.
+
+## 2026-12-24 workspace-review@v3: diff reads a private copy of the index
+
+RV-018 did not hold: on a stat-dirty index `git diff` rewrote the target of a linked `.git/index`. Every `git diff` child now reads a
+private, bounded copy (`workspace-review@v3`, SD-10 replaced). `workspace-preview@v3` needs no change: it builds on the argument prefix of
+`gitInvocation` of version 2, which version 3 keeps, and runs no `git diff`.
+
+Left on `workspace-review@v2` on purpose, to keep the bytes of the published Feature: the texts in `features/src/workspace/review`
+(`install.sh`, the profile hook) and the source entry of `scripts/v1-05-features.mjs`.
+
+Open before the first beta: the version of Feature `workspace/review` is still 1.0.0 while its binary changed. Whoever installs a Feature
+package 1.0.0 that was built before this change gets the old `aibox-review`, whose `diff` can rewrite the target of a linked `.git/index`,
+and publishing does not replace a version that exists. Whether such a package is in a registry was not checked.
+

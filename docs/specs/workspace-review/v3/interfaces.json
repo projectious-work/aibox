@@ -316,6 +316,9 @@
       "filter drivers (filter.<name>.clean, smudge, process) of the repository configuration run when git compares a work-tree file; aibox-review does not neutralize them and prints the notice repository_filter_driver that names the drivers whenever local or worktree scope defines one",
       "a submodule is never inspected: --ignore-submodules=dirty is on every diff and status child, so git opens no submodule work tree and runs no filter driver, external diff or core.fsmonitor of a submodule, whether .gitmodules lists it or not and at whatever depth; the cost is that a submodule whose work tree holds uncommitted or untracked changes is not marked -dirty",
       "aibox-review runs no git alias",
+      "diff needs a writable /tmp with room for twice the index: where it is read-only or full, diff fails with internal_error (version 2 worked there) and leaves no file",
+      "the private copy of the index stays in /tmp, readable by its user alone, after SIGKILL, SIGQUIT, every other signal that RV-127 does not name and a power loss",
+      "with a split index and splitIndex.sharedIndexExpire=now, while another process writes the index, the copy can name a shared index that is already deleted and diff then fails (53 of 60 runs against 6 of 60 without the copy, with a writer without pause; none of 80 with the default expiry); run diff again",
       "lazygit loads <repository>/.git/lazygit.yml and a .lazygit.yml of the repository or of a parent directory (premise U9, observed for .git/lazygit.yml with lazygit 0.66.2): a command in such a file, for example git.diffRenderers[].command, runs as soon as lazygit opens, without a key press, as does core.fsmonitor of the repository; the file can also add custom commands and turn the background fetch on; aibox does not prevent it, and aibox-review lazygit prints the notice repository_lazygit_config where the repository holds such a file; open lazygit only in a repository that you trust, and use aibox-review diff for any other",
       "a git hook of the repository (commit, checkout) can run any program; aibox classifies arguments, not hooks",
       "pr fetch refuses every setting of the repository by which it could receive or weaken the protection of the credential of the user (tasks.prFetch.otherSettings.credentialSettings) and every http remote; url.<base>.insteadOf, url.<base>.pushInsteadOf, http.extraHeader and http.<url>.extraHeader of the repository stand: they can send the request, and the credential that the user's helper holds for that host, to the host that the repository names, which is the host of the remote that it names anyway; the same settings in the global or system configuration of the user are the user's and stand",
@@ -431,7 +434,7 @@
         "--ignore-submodules=dirty"
       ],
       "splitIndex": "-c core.splitIndex=false is in the prefix so that git never writes a .git/sharedindex.* file (RV-018, m2)",
-      "privateIndex": "git diff rewrites the stat data of the index that it reads, and the target of a symbolic link at .git/index, with --no-optional-locks and GIT_OPTIONAL_LOCKS=0 as well (git 2.47.3). Every git diff child therefore reads a copy (RV-018): aibox-review makes a directory of mode 0700 under /tmp, never under TMPDIR, writes into it the bytes of <gitDir>/index (a link followed; an absent index gives no file, which git reads as empty; anything but a regular file is an error) with the modification time of the source, by which git finds a change within the same instant, sets GIT_INDEX_FILE to it, and removes the directory when the children that read it have ended, also after a signal of RV-127. diff.autoRefreshIndex=false is not the means: with it the --raw and --numstat children list files whose time alone changed",
+      "privateIndex": "git diff rewrites the stat data of the index that it reads, and the target of a symbolic link at .git/index, with --no-optional-locks and GIT_OPTIONAL_LOCKS=0 as well (git 2.47.3). Every git diff child therefore reads a copy (RV-018): aibox-review makes a directory of mode 0700 under /tmp, never under TMPDIR, writes into it the bytes of <gitDir>/index (a link followed; an absent index gives no file, which git reads as empty; anything but a regular file, or one whose first four bytes are not DIRC, is an error; more than the bound of boundedReads.bounds, by its size or as it is read, is bound_exceeded; the copy is made in blocks of 1 MiB and ends between two blocks at a signal of RV-127) with the modification time of the source, by which git finds a change within the same instant, sets GIT_INDEX_FILE to it, and removes the directory when the children that read it have ended, also after a signal of RV-127. diff.autoRefreshIndex=false is not the means: with it the --raw and --numstat children list files whose time alone changed",
       "prFetchIdentity": "user.name, user.email, committer.name and committer.email are set on the command line of the fetch, so that no text of the repository's configuration reaches a reflog line (the line is appended to the reflog file of the ref, and a reflog that is a symbolic link would carry it to another file, B2); the path checks of tasks.prFetch.pathChecks come first"
     },
     "pager": {
@@ -675,7 +678,8 @@
         "status": 67108864,
         "configuration list (pr fetch, notices)": 8388608,
         "configuration values (remote URLs, credential detection)": 1048576,
-        "remote names": 1048576
+        "remote names": 1048576,
+        "the index that is copied for a git diff child (tasks.gitInvocation.privateIndex): 512 MiB, at about 62 bytes and a path per entry more than four million files": 536870912
       },
       "requirement": "RV-129"
     },
