@@ -2,7 +2,7 @@
 # requires-python = ">=3.10"
 # dependencies = ["jsonschema[format]==4.23.0", "referencing==0.35.1"]
 # ///
-"""Run the built aibox on the credential examples and fixtures of credential-transfer@v2.
+"""Run the built aibox on the credential examples and fixtures of credential-transfer@v3.
 
 Usage: check-credential-inspect.py <aibox binary> <output directory>
 
@@ -25,12 +25,12 @@ from pathlib import Path
 
 from jsonschema import Draft202012Validator, FormatChecker
 
-from spec_paths import CREDENTIAL_TRANSFER_V2 as CREDENTIAL_TRANSFER, EXAMPLES, HARNESS_STATE
+from spec_paths import CREDENTIAL_TRANSFER_V3 as CREDENTIAL_TRANSFER, EXAMPLES, REPO
 
 binary, out = Path(sys.argv[1]).resolve(), Path(sys.argv[2])
 out.mkdir(parents=True, exist_ok=True)
-# harness-state@v2 supersedes the result schema of credential-transfer@v2 for inspect (HS-091).
-schema = json.loads((HARNESS_STATE / "schemas/operation-result.schema.json").read_text())
+# The result schema in force for inspect: harness-state@v2 with the entries of credential-transfer@v3.
+schema = json.loads((REPO / "docs/specs/operator-interface/v6/schemas/inspect-result.schema.json").read_text())
 validator = Draft202012Validator(schema, format_checker=FormatChecker())
 fixtures = CREDENTIAL_TRANSFER / "fixtures"
 canary = "AIBOX-CANARY-" + secrets.token_hex(16)
