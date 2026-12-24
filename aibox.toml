@@ -42,7 +42,6 @@ local_env             = ".aibox-local.env"  # Generated from .aibox-local.toml f
 # [container.resource_thresholds]
 # memory_mib_warn = 4096       # Optional warning limit for cgroup memory usage in MiB
 # process_count_warn = 400     # Optional warning limit for total live processes; 0 disables
-# processkit_mcp_python_warn = 50  # Optional warning limit for live Python MCP server processes; 0 disables
 # oom_kill_warn = 0            # Optional warning threshold for cgroup OOM kill count
 
 # =============================================================================
@@ -556,8 +555,6 @@ mode = "extended"  # extended | plain | disabled (legacy: powerline -> extended)
 # - aibox_oom: cgroup OOM kill counters
 # - aibox_proc: live process count versus configured process warning limit
 # - aibox_ai: detected AI-agent/runtime process count
-# - aibox_mcp: processkit/MCP daemon and server process status
-# - aibox_mig: pending processkit migration count
 # - weather: weather segment from tmux-powerkit
 # - uptime: container uptime
 # - datetime: local date/time
@@ -595,8 +592,6 @@ line2-right = ["hostname", "externalip", "ssh", "netspeed", "ping", "cpu", "load
 # aibox-oom: cgroup OOM event/kill counter header.
 # aibox-proc: process/thread count header.
 # aibox-ai: active AI-agent process count header.
-# aibox-mcp: processkit/MCP topology header.
-# aibox-mig: pending processkit migration count header.
 # kubernetes: Kubernetes segment icon/header.
 # cloud/cloud-aws/cloud-gcp/cloud-azure/cloud-multi: local cloud context icons.
 # uptime: container uptime icon/header.
@@ -605,8 +600,6 @@ aibox-log = "󱖫"
 aibox-oom = "󰍛󰚌"
 aibox-proc = "󰊚"
 aibox-ai = "󱙺"
-aibox-mcp = "󰌹"
-aibox-mig = "󰚰"
 kubernetes = "󱃾"
 cloud = "󰅣"
 cloud-aws = "󰸏"
