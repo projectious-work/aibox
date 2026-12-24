@@ -1517,6 +1517,624 @@
       "writtenBase": "dev_container_auto_added_stage_label",
       "userByDocker": "env",
       "expect": "refused"
+    },
+    {
+      "id": "env-over-global-arg",
+      "dockerfile": "ARG FROMIMG=app\nFROM base\nUSER $FROMIMG\n",
+      "images": {
+        "base": {
+          "user": "imguser",
+          "env": [
+            "FROMIMG=envuser"
+          ]
+        },
+        "evil": {
+          "user": "imguser",
+          "env": [
+            "X=root\n    privileged: true",
+            "constructor=other",
+            "toString=other",
+            "node=root\n    privileged: true",
+            "TARGETARCH=fromimage"
+          ]
+        },
+        "proto": {
+          "user": "imguser",
+          "env": [
+            "constructor=other",
+            "toString=other",
+            "valueOf=other"
+          ]
+        }
+      },
+      "writtenUser": "app",
+      "writtenBase": "dev_container_auto_added_stage_label",
+      "userByDocker": "envuser",
+      "expect": "refused"
+    },
+    {
+      "id": "global-arg-not-declared",
+      "dockerfile": "ARG U=app\nFROM base\nUSER $U\n",
+      "images": {
+        "base": {
+          "user": "imguser",
+          "env": [
+            "FROMIMG=envuser"
+          ]
+        },
+        "evil": {
+          "user": "imguser",
+          "env": [
+            "X=root\n    privileged: true",
+            "constructor=other",
+            "toString=other",
+            "node=root\n    privileged: true",
+            "TARGETARCH=fromimage"
+          ]
+        },
+        "proto": {
+          "user": "imguser",
+          "env": [
+            "constructor=other",
+            "toString=other",
+            "valueOf=other"
+          ]
+        }
+      },
+      "writtenUser": "app",
+      "writtenBase": "dev_container_auto_added_stage_label",
+      "userByDocker": "",
+      "expect": "refused"
+    },
+    {
+      "id": "arg-default",
+      "dockerfile": "FROM base\nARG USERNAME=vscode\nUSER $USERNAME\n",
+      "images": {
+        "base": {
+          "user": "imguser",
+          "env": [
+            "FROMIMG=envuser"
+          ]
+        },
+        "evil": {
+          "user": "imguser",
+          "env": [
+            "X=root\n    privileged: true",
+            "constructor=other",
+            "toString=other",
+            "node=root\n    privileged: true",
+            "TARGETARCH=fromimage"
+          ]
+        },
+        "proto": {
+          "user": "imguser",
+          "env": [
+            "constructor=other",
+            "toString=other",
+            "valueOf=other"
+          ]
+        }
+      },
+      "writtenUser": "vscode",
+      "writtenBase": "dev_container_auto_added_stage_label",
+      "userByDocker": "vscode",
+      "expect": "accepted"
+    },
+    {
+      "id": "arg-default-overridden",
+      "dockerfile": "FROM base\nARG USERNAME=vscode\nUSER $USERNAME\n",
+      "images": {
+        "base": {
+          "user": "imguser",
+          "env": [
+            "FROMIMG=envuser"
+          ]
+        },
+        "evil": {
+          "user": "imguser",
+          "env": [
+            "X=root\n    privileged: true",
+            "constructor=other",
+            "toString=other",
+            "node=root\n    privileged: true",
+            "TARGETARCH=fromimage"
+          ]
+        },
+        "proto": {
+          "user": "imguser",
+          "env": [
+            "constructor=other",
+            "toString=other",
+            "valueOf=other"
+          ]
+        }
+      },
+      "args": {
+        "USERNAME": "node"
+      },
+      "writtenUser": "node",
+      "writtenBase": "dev_container_auto_added_stage_label",
+      "userByDocker": "node",
+      "expect": "accepted"
+    },
+    {
+      "id": "global-and-stage-same",
+      "dockerfile": "ARG U=app\nFROM base\nARG U=app\nUSER $U\n",
+      "images": {
+        "base": {
+          "user": "imguser",
+          "env": [
+            "FROMIMG=envuser"
+          ]
+        },
+        "evil": {
+          "user": "imguser",
+          "env": [
+            "X=root\n    privileged: true",
+            "constructor=other",
+            "toString=other",
+            "node=root\n    privileged: true",
+            "TARGETARCH=fromimage"
+          ]
+        },
+        "proto": {
+          "user": "imguser",
+          "env": [
+            "constructor=other",
+            "toString=other",
+            "valueOf=other"
+          ]
+        }
+      },
+      "writtenUser": "app",
+      "writtenBase": "dev_container_auto_added_stage_label",
+      "userByDocker": "app",
+      "expect": "accepted"
+    },
+    {
+      "id": "global-and-stage-differ",
+      "dockerfile": "ARG U=one\nFROM base\nARG U=two\nUSER $U\n",
+      "images": {
+        "base": {
+          "user": "imguser",
+          "env": [
+            "FROMIMG=envuser"
+          ]
+        },
+        "evil": {
+          "user": "imguser",
+          "env": [
+            "X=root\n    privileged: true",
+            "constructor=other",
+            "toString=other",
+            "node=root\n    privileged: true",
+            "TARGETARCH=fromimage"
+          ]
+        },
+        "proto": {
+          "user": "imguser",
+          "env": [
+            "constructor=other",
+            "toString=other",
+            "valueOf=other"
+          ]
+        }
+      },
+      "writtenUser": "two",
+      "writtenBase": "dev_container_auto_added_stage_label",
+      "userByDocker": "two",
+      "expect": "refused"
+    },
+    {
+      "id": "env-only",
+      "dockerfile": "FROM base\nENV U=app\nUSER $U\n",
+      "images": {
+        "base": {
+          "user": "imguser",
+          "env": [
+            "FROMIMG=envuser"
+          ]
+        },
+        "evil": {
+          "user": "imguser",
+          "env": [
+            "X=root\n    privileged: true",
+            "constructor=other",
+            "toString=other",
+            "node=root\n    privileged: true",
+            "TARGETARCH=fromimage"
+          ]
+        },
+        "proto": {
+          "user": "imguser",
+          "env": [
+            "constructor=other",
+            "toString=other",
+            "valueOf=other"
+          ]
+        }
+      },
+      "writtenUser": "app",
+      "writtenBase": "dev_container_auto_added_stage_label",
+      "userByDocker": "app",
+      "expect": "accepted"
+    },
+    {
+      "id": "env-twice",
+      "dockerfile": "FROM base\nENV U=one\nENV U=two\nUSER $U\n",
+      "images": {
+        "base": {
+          "user": "imguser",
+          "env": [
+            "FROMIMG=envuser"
+          ]
+        },
+        "evil": {
+          "user": "imguser",
+          "env": [
+            "X=root\n    privileged: true",
+            "constructor=other",
+            "toString=other",
+            "node=root\n    privileged: true",
+            "TARGETARCH=fromimage"
+          ]
+        },
+        "proto": {
+          "user": "imguser",
+          "env": [
+            "constructor=other",
+            "toString=other",
+            "valueOf=other"
+          ]
+        }
+      },
+      "writtenUser": "two",
+      "writtenBase": "dev_container_auto_added_stage_label",
+      "userByDocker": "two",
+      "expect": "refused"
+    },
+    {
+      "id": "image-env-only",
+      "dockerfile": "FROM base\nUSER $FROMIMG\n",
+      "images": {
+        "base": {
+          "user": "imguser",
+          "env": [
+            "FROMIMG=envuser"
+          ]
+        },
+        "evil": {
+          "user": "imguser",
+          "env": [
+            "X=root\n    privileged: true",
+            "constructor=other",
+            "toString=other",
+            "node=root\n    privileged: true",
+            "TARGETARCH=fromimage"
+          ]
+        },
+        "proto": {
+          "user": "imguser",
+          "env": [
+            "constructor=other",
+            "toString=other",
+            "valueOf=other"
+          ]
+        }
+      },
+      "writtenUser": "envuser",
+      "writtenBase": "dev_container_auto_added_stage_label",
+      "userByDocker": "envuser",
+      "expect": "accepted"
+    },
+    {
+      "id": "arg-over-image-env",
+      "dockerfile": "FROM base\nARG FROMIMG=app\nUSER $FROMIMG\n",
+      "images": {
+        "base": {
+          "user": "imguser",
+          "env": [
+            "FROMIMG=envuser"
+          ]
+        },
+        "evil": {
+          "user": "imguser",
+          "env": [
+            "X=root\n    privileged: true",
+            "constructor=other",
+            "toString=other",
+            "node=root\n    privileged: true",
+            "TARGETARCH=fromimage"
+          ]
+        },
+        "proto": {
+          "user": "imguser",
+          "env": [
+            "constructor=other",
+            "toString=other",
+            "valueOf=other"
+          ]
+        }
+      },
+      "writtenUser": "app",
+      "writtenBase": "dev_container_auto_added_stage_label",
+      "userByDocker": "envuser",
+      "expect": "refused"
+    },
+    {
+      "id": "env-second-pair",
+      "dockerfile": "FROM base\nARG U=app\nENV A=1 U=other\nUSER $U\n",
+      "images": {
+        "base": {
+          "user": "imguser",
+          "env": [
+            "FROMIMG=envuser"
+          ]
+        },
+        "evil": {
+          "user": "imguser",
+          "env": [
+            "X=root\n    privileged: true",
+            "constructor=other",
+            "toString=other",
+            "node=root\n    privileged: true",
+            "TARGETARCH=fromimage"
+          ]
+        },
+        "proto": {
+          "user": "imguser",
+          "env": [
+            "constructor=other",
+            "toString=other",
+            "valueOf=other"
+          ]
+        }
+      },
+      "writtenUser": "app",
+      "writtenBase": "dev_container_auto_added_stage_label",
+      "userByDocker": "other",
+      "expect": "refused"
+    },
+    {
+      "id": "undeclared-with-word",
+      "dockerfile": "FROM base\nUSER ${NOPE:-app}\n",
+      "images": {
+        "base": {
+          "user": "imguser",
+          "env": [
+            "FROMIMG=envuser"
+          ]
+        },
+        "evil": {
+          "user": "imguser",
+          "env": [
+            "X=root\n    privileged: true",
+            "constructor=other",
+            "toString=other",
+            "node=root\n    privileged: true",
+            "TARGETARCH=fromimage"
+          ]
+        },
+        "proto": {
+          "user": "imguser",
+          "env": [
+            "constructor=other",
+            "toString=other",
+            "valueOf=other"
+          ]
+        }
+      },
+      "writtenUser": "app",
+      "writtenBase": "dev_container_auto_added_stage_label",
+      "userByDocker": "app",
+      "expect": "accepted"
+    },
+    {
+      "id": "undeclared-plain",
+      "dockerfile": "FROM base\nUSER $NOPE\n",
+      "images": {
+        "base": {
+          "user": "imguser",
+          "env": [
+            "FROMIMG=envuser"
+          ]
+        },
+        "evil": {
+          "user": "imguser",
+          "env": [
+            "X=root\n    privileged: true",
+            "constructor=other",
+            "toString=other",
+            "node=root\n    privileged: true",
+            "TARGETARCH=fromimage"
+          ]
+        },
+        "proto": {
+          "user": "imguser",
+          "env": [
+            "constructor=other",
+            "toString=other",
+            "valueOf=other"
+          ]
+        }
+      },
+      "writtenUser": "imguser",
+      "writtenBase": "dev_container_auto_added_stage_label",
+      "userByDocker": "",
+      "expect": "refused"
+    },
+    {
+      "id": "env-from-arg",
+      "dockerfile": "FROM base\nARG N=app\nENV U=$N\nUSER $U\n",
+      "images": {
+        "base": {
+          "user": "imguser",
+          "env": [
+            "FROMIMG=envuser"
+          ]
+        },
+        "evil": {
+          "user": "imguser",
+          "env": [
+            "X=root\n    privileged: true",
+            "constructor=other",
+            "toString=other",
+            "node=root\n    privileged: true",
+            "TARGETARCH=fromimage"
+          ]
+        },
+        "proto": {
+          "user": "imguser",
+          "env": [
+            "constructor=other",
+            "toString=other",
+            "valueOf=other"
+          ]
+        }
+      },
+      "writtenUser": "app",
+      "writtenBase": "dev_container_auto_added_stage_label",
+      "userByDocker": "app",
+      "expect": "accepted"
+    },
+    {
+      "id": "same-instruction-pair",
+      "dockerfile": "FROM base\nENV B=app\nENV A=app B=$A\nUSER $B\n",
+      "images": {
+        "base": {
+          "user": "imguser",
+          "env": [
+            "FROMIMG=envuser"
+          ]
+        },
+        "evil": {
+          "user": "imguser",
+          "env": [
+            "X=root\n    privileged: true",
+            "constructor=other",
+            "toString=other",
+            "node=root\n    privileged: true",
+            "TARGETARCH=fromimage"
+          ]
+        },
+        "proto": {
+          "user": "imguser",
+          "env": [
+            "constructor=other",
+            "toString=other",
+            "valueOf=other"
+          ]
+        }
+      },
+      "writtenUser": "app",
+      "writtenBase": "dev_container_auto_added_stage_label",
+      "userByDocker": "",
+      "expect": "refused"
+    },
+    {
+      "id": "parent-stage-arg-redeclared",
+      "dockerfile": "FROM base AS s\nARG U=app\nFROM s\nARG U\nUSER $U\n",
+      "images": {
+        "base": {
+          "user": "imguser",
+          "env": [
+            "FROMIMG=envuser"
+          ]
+        },
+        "evil": {
+          "user": "imguser",
+          "env": [
+            "X=root\n    privileged: true",
+            "constructor=other",
+            "toString=other",
+            "node=root\n    privileged: true",
+            "TARGETARCH=fromimage"
+          ]
+        },
+        "proto": {
+          "user": "imguser",
+          "env": [
+            "constructor=other",
+            "toString=other",
+            "valueOf=other"
+          ]
+        }
+      },
+      "writtenUser": "imguser",
+      "writtenBase": "dev_container_auto_added_stage_label",
+      "userByDocker": "",
+      "expect": "refused"
+    },
+    {
+      "id": "onbuild-in-parent-stage",
+      "dockerfile": "FROM base AS s0\nUSER app\nONBUILD USER a\nFROM s0\n",
+      "images": {
+        "base": {
+          "user": "imguser",
+          "env": [
+            "FROMIMG=envuser"
+          ]
+        },
+        "evil": {
+          "user": "imguser",
+          "env": [
+            "X=root\n    privileged: true",
+            "constructor=other",
+            "toString=other",
+            "node=root\n    privileged: true",
+            "TARGETARCH=fromimage"
+          ]
+        },
+        "proto": {
+          "user": "imguser",
+          "env": [
+            "constructor=other",
+            "toString=other",
+            "valueOf=other"
+          ]
+        }
+      },
+      "writtenUser": "app",
+      "writtenBase": "dev_container_auto_added_stage_label",
+      "userByDocker": "a",
+      "expect": "refused"
+    },
+    {
+      "id": "empty-user",
+      "dockerfile": "FROM base\nARG E\nUSER $E\n",
+      "images": {
+        "base": {
+          "user": "imguser",
+          "env": [
+            "FROMIMG=envuser"
+          ]
+        },
+        "evil": {
+          "user": "imguser",
+          "env": [
+            "X=root\n    privileged: true",
+            "constructor=other",
+            "toString=other",
+            "node=root\n    privileged: true",
+            "TARGETARCH=fromimage"
+          ]
+        },
+        "proto": {
+          "user": "imguser",
+          "env": [
+            "constructor=other",
+            "toString=other",
+            "valueOf=other"
+          ]
+        }
+      },
+      "args": {
+        "E": ""
+      },
+      "writtenUser": "imguser",
+      "writtenBase": "dev_container_auto_added_stage_label",
+      "userByDocker": "root",
+      "expect": "refused"
     }
   ]
 }
