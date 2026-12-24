@@ -48,7 +48,7 @@ func TestRenderGoldensThroughTheCommand(t *testing.T) {
 			t.Fatalf("%s: exit %d %s", c.ID, code, e.errb.String())
 		}
 		o := e.json()
-		manifest, _ := os.ReadFile(filepath.Join("..", "..", "docs", "specs", "workspace-review", "v2", "fixtures", "render", c.ID, "manifest.json"))
+		manifest, _ := os.ReadFile(filepath.Join("..", "..", "docs", "specs", "workspace-review", "v3", "fixtures", "render", c.ID, "manifest.json"))
 		var want review.Manifest
 		_ = json.Unmarshal(manifest, &want)
 		if o["generationId"] != want.GenerationID || o["changed"] != true {

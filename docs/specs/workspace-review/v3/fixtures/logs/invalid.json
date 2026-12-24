@@ -1,0 +1,91 @@
+{
+  "description": "Events that must be rejected.",
+  "events": [
+    {
+      "id": "unknown-event",
+      "event": {
+        "schemaVersion": "aibox.log-event/v1",
+        "timestamp": "2026-12-13T10:00:00Z",
+        "severity": "info",
+        "event": "review.token_seen",
+        "component": "aibox-review",
+        "requestId": "review:4242",
+        "sequence": 1,
+        "fields": {
+          "generation": "d0b8c8aeb438",
+          "files": "3"
+        }
+      }
+    },
+    {
+      "id": "foreign-component",
+      "event": {
+        "schemaVersion": "aibox.log-event/v1",
+        "timestamp": "2026-12-13T10:00:00Z",
+        "severity": "info",
+        "event": "review.rendered",
+        "component": "aibox-tmux",
+        "requestId": "review:4242",
+        "sequence": 1,
+        "fields": {
+          "generation": "d0b8c8aeb438",
+          "files": "3"
+        }
+      }
+    },
+    {
+      "id": "unknown-field",
+      "event": {
+        "schemaVersion": "aibox.log-event/v1",
+        "timestamp": "2026-12-13T10:00:00Z",
+        "severity": "info",
+        "event": "review.dash_acknowledged",
+        "component": "aibox-review",
+        "requestId": "review:4242",
+        "sequence": 5,
+        "fields": {
+          "host": "github.com",
+          "categories": "env_token_variable,gh_hosts_file",
+          "tool": "gh-dash",
+          "version": "4.0.0",
+          "token": "x"
+        },
+        "outcome": "acknowledged"
+      }
+    },
+    {
+      "id": "control-char",
+      "event": {
+        "schemaVersion": "aibox.log-event/v1",
+        "timestamp": "2026-12-13T10:00:00Z",
+        "severity": "info",
+        "event": "review.dash_acknowledged",
+        "component": "aibox-review",
+        "requestId": "review:4242",
+        "sequence": 5,
+        "fields": {
+          "host": "a\u001b[31m",
+          "categories": "env_token_variable,gh_hosts_file",
+          "tool": "gh-dash",
+          "version": "4.0.0"
+        },
+        "outcome": "acknowledged"
+      }
+    },
+    {
+      "id": "base-required",
+      "event": {
+        "schemaVersion": "aibox.log-event/v1",
+        "timestamp": "2026-12-13T10:00:00Z",
+        "severity": "info",
+        "event": "review.rendered",
+        "component": "aibox-review",
+        "sequence": 1,
+        "fields": {
+          "generation": "d0b8c8aeb438",
+          "files": "3"
+        }
+      }
+    }
+  ]
+}

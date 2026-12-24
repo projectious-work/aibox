@@ -1,0 +1,1959 @@
+{
+  "description": "States and the report of `aibox-review doctor --format json` (RV-090). `expected` versions are those of the pins file and of tool-catalog@v1; the version of gh-dash in these states is a placeholder of the state, not a pin.",
+  "cases": [
+    {
+      "id": "ready-no-credential",
+      "state": {
+        "tools": {
+          "git": "2.47.3",
+          "delta": "0.20.1",
+          "lazygit": "0.66.2",
+          "gh": "2.103.3",
+          "gh-dash": "4.0.0"
+        },
+        "expected": {
+          "git": null,
+          "delta": "0.20.1",
+          "lazygit": "0.66.2",
+          "gh": "2.103.3",
+          "gh-dash": null
+        },
+        "themeId": "gruvbox-dark",
+        "stale": false,
+        "renderPresent": true,
+        "nativeOverrides": {},
+        "credentials": {},
+        "repo": {
+          "isRepo": true,
+          "remoteUrl": "git@github.com:o/r.git"
+        },
+        "githubHosts": [
+          "github.com"
+        ],
+        "sshAliases": {},
+        "lazygitConfigApplied": true,
+        "hostsDefault": false,
+        "includePathMismatch": false,
+        "themeUnknown": false,
+        "vimPresent": true
+      },
+      "expect": {
+        "schemaVersion": "aibox.review-status/v1",
+        "tools": [
+          {
+            "name": "git",
+            "status": "present",
+            "version": "2.47.3",
+            "expected": null,
+            "source": "base"
+          },
+          {
+            "name": "delta",
+            "status": "present",
+            "version": "0.20.1",
+            "expected": "0.20.1",
+            "source": "workspace/review"
+          },
+          {
+            "name": "lazygit",
+            "status": "present",
+            "version": "0.66.2",
+            "expected": "0.66.2",
+            "source": "git-ui/lazygit"
+          },
+          {
+            "name": "gh",
+            "status": "present",
+            "version": "2.103.3",
+            "expected": "2.103.3",
+            "source": "git-ui/gh"
+          },
+          {
+            "name": "gh-dash",
+            "status": "present",
+            "version": "4.0.0",
+            "expected": null,
+            "source": "workspace/review"
+          }
+        ],
+        "localDiff": {
+          "ready": true,
+          "pager": "delta"
+        },
+        "prReview": {
+          "optional": true,
+          "ghDash": "present",
+          "ready": false
+        },
+        "theme": {
+          "source": "selection",
+          "themeId": "gruvbox-dark",
+          "stale": false
+        },
+        "lazygitConfigApplied": true,
+        "nativeOverrides": [
+          {
+            "consumer": "gitconfig",
+            "state": "none"
+          },
+          {
+            "consumer": "lazygit",
+            "state": "none"
+          },
+          {
+            "consumer": "gh-dash",
+            "state": "none"
+          }
+        ],
+        "boundary": {
+          "enforced": [
+            "aibox_adds_no_write_operation",
+            "no_token_in_aibox_files",
+            "dash_launch_requires_acknowledgement",
+            "no_aibox_push_policy"
+          ],
+          "reported": [
+            "credential_visibility",
+            "client_forwarding",
+            "scope_unknown",
+            "remote_url_credentials",
+            "dash_acknowledgement_log",
+            "lazygit_background_fetch_off"
+          ],
+          "notEnforced": [
+            "native_tools_write_directly",
+            "dash_acts_after_acknowledgement",
+            "terminal_confirmation_not_identity",
+            "same_user_bypass",
+            "agent_in_container",
+            "classification_describes_argv",
+            "forge_side_scope_only"
+          ],
+          "networkWritePossible": "unknown",
+          "scopeVerified": false,
+          "credentials": []
+        },
+        "fallback": {
+          "method": "print_url",
+          "available": true,
+          "reason": null
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "ready-with-env-token",
+      "state": {
+        "tools": {
+          "git": "2.47.3",
+          "delta": "0.20.1",
+          "lazygit": "0.66.2",
+          "gh": "2.103.3",
+          "gh-dash": "4.0.0"
+        },
+        "expected": {
+          "git": null,
+          "delta": "0.20.1",
+          "lazygit": "0.66.2",
+          "gh": "2.103.3",
+          "gh-dash": null
+        },
+        "themeId": "gruvbox-dark",
+        "stale": false,
+        "renderPresent": true,
+        "nativeOverrides": {},
+        "credentials": {
+          "env": [
+            "GH_TOKEN"
+          ]
+        },
+        "repo": {
+          "isRepo": true,
+          "remoteUrl": "git@github.com:o/r.git"
+        },
+        "githubHosts": [
+          "github.com"
+        ],
+        "sshAliases": {},
+        "lazygitConfigApplied": true,
+        "hostsDefault": false,
+        "includePathMismatch": false,
+        "themeUnknown": false,
+        "vimPresent": true
+      },
+      "expect": {
+        "schemaVersion": "aibox.review-status/v1",
+        "tools": [
+          {
+            "name": "git",
+            "status": "present",
+            "version": "2.47.3",
+            "expected": null,
+            "source": "base"
+          },
+          {
+            "name": "delta",
+            "status": "present",
+            "version": "0.20.1",
+            "expected": "0.20.1",
+            "source": "workspace/review"
+          },
+          {
+            "name": "lazygit",
+            "status": "present",
+            "version": "0.66.2",
+            "expected": "0.66.2",
+            "source": "git-ui/lazygit"
+          },
+          {
+            "name": "gh",
+            "status": "present",
+            "version": "2.103.3",
+            "expected": "2.103.3",
+            "source": "git-ui/gh"
+          },
+          {
+            "name": "gh-dash",
+            "status": "present",
+            "version": "4.0.0",
+            "expected": null,
+            "source": "workspace/review"
+          }
+        ],
+        "localDiff": {
+          "ready": true,
+          "pager": "delta"
+        },
+        "prReview": {
+          "optional": true,
+          "ghDash": "present",
+          "ready": true
+        },
+        "theme": {
+          "source": "selection",
+          "themeId": "gruvbox-dark",
+          "stale": false
+        },
+        "lazygitConfigApplied": true,
+        "nativeOverrides": [
+          {
+            "consumer": "gitconfig",
+            "state": "none"
+          },
+          {
+            "consumer": "lazygit",
+            "state": "none"
+          },
+          {
+            "consumer": "gh-dash",
+            "state": "none"
+          }
+        ],
+        "boundary": {
+          "enforced": [
+            "aibox_adds_no_write_operation",
+            "no_token_in_aibox_files",
+            "dash_launch_requires_acknowledgement",
+            "no_aibox_push_policy"
+          ],
+          "reported": [
+            "credential_visibility",
+            "client_forwarding",
+            "scope_unknown",
+            "remote_url_credentials",
+            "dash_acknowledgement_log",
+            "lazygit_background_fetch_off"
+          ],
+          "notEnforced": [
+            "native_tools_write_directly",
+            "dash_acts_after_acknowledgement",
+            "terminal_confirmation_not_identity",
+            "same_user_bypass",
+            "agent_in_container",
+            "classification_describes_argv",
+            "forge_side_scope_only"
+          ],
+          "networkWritePossible": "yes",
+          "scopeVerified": false,
+          "credentials": [
+            {
+              "category": "env_token_variable",
+              "names": [
+                "GH_TOKEN"
+              ]
+            }
+          ]
+        },
+        "fallback": {
+          "method": "print_url",
+          "available": true,
+          "reason": null
+        },
+        "findings": [
+          {
+            "code": "credential_visible",
+            "severity": "info"
+          }
+        ]
+      }
+    },
+    {
+      "id": "minimal-feature-only-git",
+      "state": {
+        "tools": {
+          "git": "2.47.3",
+          "delta": "0.20.1",
+          "lazygit": null,
+          "gh": null,
+          "gh-dash": null
+        },
+        "expected": {
+          "git": null,
+          "delta": "0.20.1",
+          "lazygit": "0.66.2",
+          "gh": "2.103.3",
+          "gh-dash": null
+        },
+        "themeId": null,
+        "stale": false,
+        "renderPresent": true,
+        "nativeOverrides": {},
+        "credentials": {},
+        "repo": {
+          "isRepo": true,
+          "remoteUrl": "git@github.com:o/r.git"
+        },
+        "githubHosts": [
+          "github.com"
+        ],
+        "sshAliases": {},
+        "lazygitConfigApplied": true,
+        "hostsDefault": false,
+        "includePathMismatch": false,
+        "themeUnknown": false,
+        "vimPresent": true
+      },
+      "expect": {
+        "schemaVersion": "aibox.review-status/v1",
+        "tools": [
+          {
+            "name": "git",
+            "status": "present",
+            "version": "2.47.3",
+            "expected": null,
+            "source": "base"
+          },
+          {
+            "name": "delta",
+            "status": "present",
+            "version": "0.20.1",
+            "expected": "0.20.1",
+            "source": "workspace/review"
+          },
+          {
+            "name": "lazygit",
+            "status": "absent",
+            "version": null,
+            "expected": "0.66.2",
+            "source": "git-ui/lazygit"
+          },
+          {
+            "name": "gh",
+            "status": "absent",
+            "version": null,
+            "expected": "2.103.3",
+            "source": "git-ui/gh"
+          },
+          {
+            "name": "gh-dash",
+            "status": "absent",
+            "version": null,
+            "expected": null,
+            "source": "workspace/review"
+          }
+        ],
+        "localDiff": {
+          "ready": true,
+          "pager": "delta"
+        },
+        "prReview": {
+          "optional": true,
+          "ghDash": "absent",
+          "ready": false
+        },
+        "theme": {
+          "source": "neutral",
+          "themeId": null,
+          "stale": false
+        },
+        "lazygitConfigApplied": true,
+        "nativeOverrides": [
+          {
+            "consumer": "gitconfig",
+            "state": "none"
+          },
+          {
+            "consumer": "lazygit",
+            "state": "none"
+          },
+          {
+            "consumer": "gh-dash",
+            "state": "none"
+          }
+        ],
+        "boundary": {
+          "enforced": [
+            "aibox_adds_no_write_operation",
+            "no_token_in_aibox_files",
+            "dash_launch_requires_acknowledgement",
+            "no_aibox_push_policy"
+          ],
+          "reported": [
+            "credential_visibility",
+            "client_forwarding",
+            "scope_unknown",
+            "remote_url_credentials",
+            "dash_acknowledgement_log",
+            "lazygit_background_fetch_off"
+          ],
+          "notEnforced": [
+            "native_tools_write_directly",
+            "dash_acts_after_acknowledgement",
+            "terminal_confirmation_not_identity",
+            "same_user_bypass",
+            "agent_in_container",
+            "classification_describes_argv",
+            "forge_side_scope_only"
+          ],
+          "networkWritePossible": "unknown",
+          "scopeVerified": false,
+          "credentials": []
+        },
+        "fallback": {
+          "method": "print_url",
+          "available": true,
+          "reason": null
+        },
+        "findings": [
+          {
+            "code": "gh_absent",
+            "severity": "info"
+          },
+          {
+            "code": "gh_dash_absent",
+            "severity": "info"
+          },
+          {
+            "code": "lazygit_absent",
+            "severity": "info"
+          }
+        ]
+      }
+    },
+    {
+      "id": "git-absent",
+      "state": {
+        "tools": {
+          "git": null,
+          "delta": null,
+          "lazygit": null,
+          "gh": null,
+          "gh-dash": null
+        },
+        "expected": {
+          "git": null,
+          "delta": "0.20.1",
+          "lazygit": "0.66.2",
+          "gh": "2.103.3",
+          "gh-dash": null
+        },
+        "themeId": null,
+        "stale": false,
+        "renderPresent": false,
+        "nativeOverrides": {},
+        "credentials": {},
+        "repo": {
+          "isRepo": false,
+          "remoteUrl": null
+        },
+        "githubHosts": [
+          "github.com"
+        ],
+        "sshAliases": {},
+        "lazygitConfigApplied": true,
+        "hostsDefault": false,
+        "includePathMismatch": false,
+        "themeUnknown": false,
+        "vimPresent": true
+      },
+      "expect": {
+        "schemaVersion": "aibox.review-status/v1",
+        "tools": [
+          {
+            "name": "git",
+            "status": "absent",
+            "version": null,
+            "expected": null,
+            "source": "base"
+          },
+          {
+            "name": "delta",
+            "status": "absent",
+            "version": null,
+            "expected": "0.20.1",
+            "source": "workspace/review"
+          },
+          {
+            "name": "lazygit",
+            "status": "absent",
+            "version": null,
+            "expected": "0.66.2",
+            "source": "git-ui/lazygit"
+          },
+          {
+            "name": "gh",
+            "status": "absent",
+            "version": null,
+            "expected": "2.103.3",
+            "source": "git-ui/gh"
+          },
+          {
+            "name": "gh-dash",
+            "status": "absent",
+            "version": null,
+            "expected": null,
+            "source": "workspace/review"
+          }
+        ],
+        "localDiff": {
+          "ready": false,
+          "pager": "less"
+        },
+        "prReview": {
+          "optional": true,
+          "ghDash": "absent",
+          "ready": false
+        },
+        "theme": {
+          "source": "neutral",
+          "themeId": null,
+          "stale": false
+        },
+        "lazygitConfigApplied": true,
+        "nativeOverrides": [
+          {
+            "consumer": "gitconfig",
+            "state": "none"
+          },
+          {
+            "consumer": "lazygit",
+            "state": "none"
+          },
+          {
+            "consumer": "gh-dash",
+            "state": "none"
+          }
+        ],
+        "boundary": {
+          "enforced": [
+            "aibox_adds_no_write_operation",
+            "no_token_in_aibox_files",
+            "dash_launch_requires_acknowledgement",
+            "no_aibox_push_policy"
+          ],
+          "reported": [
+            "credential_visibility",
+            "client_forwarding",
+            "scope_unknown",
+            "remote_url_credentials",
+            "dash_acknowledgement_log",
+            "lazygit_background_fetch_off"
+          ],
+          "notEnforced": [
+            "native_tools_write_directly",
+            "dash_acts_after_acknowledgement",
+            "terminal_confirmation_not_identity",
+            "same_user_bypass",
+            "agent_in_container",
+            "classification_describes_argv",
+            "forge_side_scope_only"
+          ],
+          "networkWritePossible": "unknown",
+          "scopeVerified": false,
+          "credentials": []
+        },
+        "fallback": {
+          "method": "print_url",
+          "available": false,
+          "reason": "not_a_repository"
+        },
+        "findings": [
+          {
+            "code": "delta_absent",
+            "severity": "info"
+          },
+          {
+            "code": "gh_absent",
+            "severity": "info"
+          },
+          {
+            "code": "gh_dash_absent",
+            "severity": "info"
+          },
+          {
+            "code": "git_absent",
+            "severity": "error"
+          },
+          {
+            "code": "lazygit_absent",
+            "severity": "info"
+          },
+          {
+            "code": "not_a_repository",
+            "severity": "info"
+          },
+          {
+            "code": "render_missing",
+            "severity": "warn"
+          }
+        ]
+      }
+    },
+    {
+      "id": "version-mismatch-stale-overrides",
+      "state": {
+        "tools": {
+          "git": "2.47.3",
+          "delta": "0.19.0",
+          "lazygit": "0.66.2",
+          "gh": "2.103.3",
+          "gh-dash": "4.0.0"
+        },
+        "expected": {
+          "git": null,
+          "delta": "0.20.1",
+          "lazygit": "0.66.2",
+          "gh": "2.103.3",
+          "gh-dash": null
+        },
+        "themeId": "gruvbox-dark",
+        "stale": true,
+        "renderPresent": true,
+        "nativeOverrides": {
+          "lazygit": true,
+          "gh-dash": true,
+          "gitconfig": true
+        },
+        "credentials": {},
+        "repo": {
+          "isRepo": true,
+          "remoteUrl": "git@github.com:o/r.git"
+        },
+        "githubHosts": [
+          "github.com"
+        ],
+        "sshAliases": {},
+        "lazygitConfigApplied": true,
+        "hostsDefault": false,
+        "includePathMismatch": false,
+        "themeUnknown": false,
+        "vimPresent": true
+      },
+      "expect": {
+        "schemaVersion": "aibox.review-status/v1",
+        "tools": [
+          {
+            "name": "git",
+            "status": "present",
+            "version": "2.47.3",
+            "expected": null,
+            "source": "base"
+          },
+          {
+            "name": "delta",
+            "status": "version_mismatch",
+            "version": "0.19.0",
+            "expected": "0.20.1",
+            "source": "workspace/review"
+          },
+          {
+            "name": "lazygit",
+            "status": "present",
+            "version": "0.66.2",
+            "expected": "0.66.2",
+            "source": "git-ui/lazygit"
+          },
+          {
+            "name": "gh",
+            "status": "present",
+            "version": "2.103.3",
+            "expected": "2.103.3",
+            "source": "git-ui/gh"
+          },
+          {
+            "name": "gh-dash",
+            "status": "present",
+            "version": "4.0.0",
+            "expected": null,
+            "source": "workspace/review"
+          }
+        ],
+        "localDiff": {
+          "ready": true,
+          "pager": "delta"
+        },
+        "prReview": {
+          "optional": true,
+          "ghDash": "present",
+          "ready": false
+        },
+        "theme": {
+          "source": "selection",
+          "themeId": "gruvbox-dark",
+          "stale": true
+        },
+        "lazygitConfigApplied": true,
+        "nativeOverrides": [
+          {
+            "consumer": "gitconfig",
+            "state": "layered"
+          },
+          {
+            "consumer": "lazygit",
+            "state": "layered"
+          },
+          {
+            "consumer": "gh-dash",
+            "state": "replaces"
+          }
+        ],
+        "boundary": {
+          "enforced": [
+            "aibox_adds_no_write_operation",
+            "no_token_in_aibox_files",
+            "dash_launch_requires_acknowledgement",
+            "no_aibox_push_policy"
+          ],
+          "reported": [
+            "credential_visibility",
+            "client_forwarding",
+            "scope_unknown",
+            "remote_url_credentials",
+            "dash_acknowledgement_log",
+            "lazygit_background_fetch_off"
+          ],
+          "notEnforced": [
+            "native_tools_write_directly",
+            "dash_acts_after_acknowledgement",
+            "terminal_confirmation_not_identity",
+            "same_user_bypass",
+            "agent_in_container",
+            "classification_describes_argv",
+            "forge_side_scope_only"
+          ],
+          "networkWritePossible": "unknown",
+          "scopeVerified": false,
+          "credentials": []
+        },
+        "fallback": {
+          "method": "print_url",
+          "available": true,
+          "reason": null
+        },
+        "findings": [
+          {
+            "code": "native_override_present",
+            "severity": "info"
+          },
+          {
+            "code": "render_stale",
+            "severity": "warn"
+          },
+          {
+            "code": "tool_version_mismatch",
+            "severity": "warn"
+          }
+        ]
+      }
+    },
+    {
+      "id": "credential-in-remote",
+      "state": {
+        "tools": {
+          "git": "2.47.3",
+          "delta": "0.20.1",
+          "lazygit": "0.66.2",
+          "gh": "2.103.3",
+          "gh-dash": "4.0.0"
+        },
+        "expected": {
+          "git": null,
+          "delta": "0.20.1",
+          "lazygit": "0.66.2",
+          "gh": "2.103.3",
+          "gh-dash": null
+        },
+        "themeId": "gruvbox-dark",
+        "stale": false,
+        "renderPresent": true,
+        "nativeOverrides": {},
+        "credentials": {
+          "remotes": [
+            "https://u:p@github.com/o/r"
+          ]
+        },
+        "repo": {
+          "isRepo": true,
+          "remoteUrl": "https://u:p@github.com/o/r"
+        },
+        "githubHosts": [
+          "github.com"
+        ],
+        "sshAliases": {},
+        "lazygitConfigApplied": true,
+        "hostsDefault": false,
+        "includePathMismatch": false,
+        "themeUnknown": false,
+        "vimPresent": true
+      },
+      "expect": {
+        "schemaVersion": "aibox.review-status/v1",
+        "tools": [
+          {
+            "name": "git",
+            "status": "present",
+            "version": "2.47.3",
+            "expected": null,
+            "source": "base"
+          },
+          {
+            "name": "delta",
+            "status": "present",
+            "version": "0.20.1",
+            "expected": "0.20.1",
+            "source": "workspace/review"
+          },
+          {
+            "name": "lazygit",
+            "status": "present",
+            "version": "0.66.2",
+            "expected": "0.66.2",
+            "source": "git-ui/lazygit"
+          },
+          {
+            "name": "gh",
+            "status": "present",
+            "version": "2.103.3",
+            "expected": "2.103.3",
+            "source": "git-ui/gh"
+          },
+          {
+            "name": "gh-dash",
+            "status": "present",
+            "version": "4.0.0",
+            "expected": null,
+            "source": "workspace/review"
+          }
+        ],
+        "localDiff": {
+          "ready": true,
+          "pager": "delta"
+        },
+        "prReview": {
+          "optional": true,
+          "ghDash": "present",
+          "ready": true
+        },
+        "theme": {
+          "source": "selection",
+          "themeId": "gruvbox-dark",
+          "stale": false
+        },
+        "lazygitConfigApplied": true,
+        "nativeOverrides": [
+          {
+            "consumer": "gitconfig",
+            "state": "none"
+          },
+          {
+            "consumer": "lazygit",
+            "state": "none"
+          },
+          {
+            "consumer": "gh-dash",
+            "state": "none"
+          }
+        ],
+        "boundary": {
+          "enforced": [
+            "aibox_adds_no_write_operation",
+            "no_token_in_aibox_files",
+            "dash_launch_requires_acknowledgement",
+            "no_aibox_push_policy"
+          ],
+          "reported": [
+            "credential_visibility",
+            "client_forwarding",
+            "scope_unknown",
+            "remote_url_credentials",
+            "dash_acknowledgement_log",
+            "lazygit_background_fetch_off"
+          ],
+          "notEnforced": [
+            "native_tools_write_directly",
+            "dash_acts_after_acknowledgement",
+            "terminal_confirmation_not_identity",
+            "same_user_bypass",
+            "agent_in_container",
+            "classification_describes_argv",
+            "forge_side_scope_only"
+          ],
+          "networkWritePossible": "yes",
+          "scopeVerified": false,
+          "credentials": [
+            {
+              "category": "remote_url_userinfo"
+            }
+          ]
+        },
+        "fallback": {
+          "method": "print_url",
+          "available": true,
+          "reason": null
+        },
+        "findings": [
+          {
+            "code": "credential_visible",
+            "severity": "info"
+          },
+          {
+            "code": "remote_url_has_credentials",
+            "severity": "warn"
+          }
+        ]
+      }
+    },
+    {
+      "id": "unsupported-remote",
+      "state": {
+        "tools": {
+          "git": "2.47.3",
+          "delta": "0.20.1",
+          "lazygit": "0.66.2",
+          "gh": "2.103.3",
+          "gh-dash": "4.0.0"
+        },
+        "expected": {
+          "git": null,
+          "delta": "0.20.1",
+          "lazygit": "0.66.2",
+          "gh": "2.103.3",
+          "gh-dash": null
+        },
+        "themeId": "gruvbox-dark",
+        "stale": false,
+        "renderPresent": true,
+        "nativeOverrides": {},
+        "credentials": {},
+        "repo": {
+          "isRepo": true,
+          "remoteUrl": "https://gitlab.com/o/r"
+        },
+        "githubHosts": [
+          "github.com"
+        ],
+        "sshAliases": {},
+        "lazygitConfigApplied": true,
+        "hostsDefault": false,
+        "includePathMismatch": false,
+        "themeUnknown": false,
+        "vimPresent": true
+      },
+      "expect": {
+        "schemaVersion": "aibox.review-status/v1",
+        "tools": [
+          {
+            "name": "git",
+            "status": "present",
+            "version": "2.47.3",
+            "expected": null,
+            "source": "base"
+          },
+          {
+            "name": "delta",
+            "status": "present",
+            "version": "0.20.1",
+            "expected": "0.20.1",
+            "source": "workspace/review"
+          },
+          {
+            "name": "lazygit",
+            "status": "present",
+            "version": "0.66.2",
+            "expected": "0.66.2",
+            "source": "git-ui/lazygit"
+          },
+          {
+            "name": "gh",
+            "status": "present",
+            "version": "2.103.3",
+            "expected": "2.103.3",
+            "source": "git-ui/gh"
+          },
+          {
+            "name": "gh-dash",
+            "status": "present",
+            "version": "4.0.0",
+            "expected": null,
+            "source": "workspace/review"
+          }
+        ],
+        "localDiff": {
+          "ready": true,
+          "pager": "delta"
+        },
+        "prReview": {
+          "optional": true,
+          "ghDash": "present",
+          "ready": false
+        },
+        "theme": {
+          "source": "selection",
+          "themeId": "gruvbox-dark",
+          "stale": false
+        },
+        "lazygitConfigApplied": true,
+        "nativeOverrides": [
+          {
+            "consumer": "gitconfig",
+            "state": "none"
+          },
+          {
+            "consumer": "lazygit",
+            "state": "none"
+          },
+          {
+            "consumer": "gh-dash",
+            "state": "none"
+          }
+        ],
+        "boundary": {
+          "enforced": [
+            "aibox_adds_no_write_operation",
+            "no_token_in_aibox_files",
+            "dash_launch_requires_acknowledgement",
+            "no_aibox_push_policy"
+          ],
+          "reported": [
+            "credential_visibility",
+            "client_forwarding",
+            "scope_unknown",
+            "remote_url_credentials",
+            "dash_acknowledgement_log",
+            "lazygit_background_fetch_off"
+          ],
+          "notEnforced": [
+            "native_tools_write_directly",
+            "dash_acts_after_acknowledgement",
+            "terminal_confirmation_not_identity",
+            "same_user_bypass",
+            "agent_in_container",
+            "classification_describes_argv",
+            "forge_side_scope_only"
+          ],
+          "networkWritePossible": "unknown",
+          "scopeVerified": false,
+          "credentials": []
+        },
+        "fallback": {
+          "method": "print_url",
+          "available": false,
+          "reason": "remote_unsupported"
+        },
+        "findings": [
+          {
+            "code": "remote_unsupported",
+            "severity": "info"
+          }
+        ]
+      }
+    },
+    {
+      "id": "no-remote",
+      "state": {
+        "tools": {
+          "git": "2.47.3",
+          "delta": "0.20.1",
+          "lazygit": "0.66.2",
+          "gh": "2.103.3",
+          "gh-dash": "4.0.0"
+        },
+        "expected": {
+          "git": null,
+          "delta": "0.20.1",
+          "lazygit": "0.66.2",
+          "gh": "2.103.3",
+          "gh-dash": null
+        },
+        "themeId": "gruvbox-dark",
+        "stale": false,
+        "renderPresent": true,
+        "nativeOverrides": {},
+        "credentials": {},
+        "repo": {
+          "isRepo": true,
+          "remoteUrl": null
+        },
+        "githubHosts": [
+          "github.com"
+        ],
+        "sshAliases": {},
+        "lazygitConfigApplied": true,
+        "hostsDefault": false,
+        "includePathMismatch": false,
+        "themeUnknown": false,
+        "vimPresent": true
+      },
+      "expect": {
+        "schemaVersion": "aibox.review-status/v1",
+        "tools": [
+          {
+            "name": "git",
+            "status": "present",
+            "version": "2.47.3",
+            "expected": null,
+            "source": "base"
+          },
+          {
+            "name": "delta",
+            "status": "present",
+            "version": "0.20.1",
+            "expected": "0.20.1",
+            "source": "workspace/review"
+          },
+          {
+            "name": "lazygit",
+            "status": "present",
+            "version": "0.66.2",
+            "expected": "0.66.2",
+            "source": "git-ui/lazygit"
+          },
+          {
+            "name": "gh",
+            "status": "present",
+            "version": "2.103.3",
+            "expected": "2.103.3",
+            "source": "git-ui/gh"
+          },
+          {
+            "name": "gh-dash",
+            "status": "present",
+            "version": "4.0.0",
+            "expected": null,
+            "source": "workspace/review"
+          }
+        ],
+        "localDiff": {
+          "ready": true,
+          "pager": "delta"
+        },
+        "prReview": {
+          "optional": true,
+          "ghDash": "present",
+          "ready": false
+        },
+        "theme": {
+          "source": "selection",
+          "themeId": "gruvbox-dark",
+          "stale": false
+        },
+        "lazygitConfigApplied": true,
+        "nativeOverrides": [
+          {
+            "consumer": "gitconfig",
+            "state": "none"
+          },
+          {
+            "consumer": "lazygit",
+            "state": "none"
+          },
+          {
+            "consumer": "gh-dash",
+            "state": "none"
+          }
+        ],
+        "boundary": {
+          "enforced": [
+            "aibox_adds_no_write_operation",
+            "no_token_in_aibox_files",
+            "dash_launch_requires_acknowledgement",
+            "no_aibox_push_policy"
+          ],
+          "reported": [
+            "credential_visibility",
+            "client_forwarding",
+            "scope_unknown",
+            "remote_url_credentials",
+            "dash_acknowledgement_log",
+            "lazygit_background_fetch_off"
+          ],
+          "notEnforced": [
+            "native_tools_write_directly",
+            "dash_acts_after_acknowledgement",
+            "terminal_confirmation_not_identity",
+            "same_user_bypass",
+            "agent_in_container",
+            "classification_describes_argv",
+            "forge_side_scope_only"
+          ],
+          "networkWritePossible": "unknown",
+          "scopeVerified": false,
+          "credentials": []
+        },
+        "fallback": {
+          "method": "print_url",
+          "available": false,
+          "reason": "no_remote"
+        },
+        "findings": []
+      }
+    },
+    {
+      "id": "lazygit-config-not-applied",
+      "state": {
+        "tools": {
+          "git": "2.47.3",
+          "delta": "0.20.1",
+          "lazygit": "0.66.2",
+          "gh": "2.103.3",
+          "gh-dash": "4.0.0"
+        },
+        "expected": {
+          "git": null,
+          "delta": "0.20.1",
+          "lazygit": "0.66.2",
+          "gh": "2.103.3",
+          "gh-dash": null
+        },
+        "themeId": "gruvbox-dark",
+        "stale": false,
+        "renderPresent": true,
+        "nativeOverrides": {},
+        "credentials": {},
+        "repo": {
+          "isRepo": true,
+          "remoteUrl": "git@github.com:o/r.git"
+        },
+        "githubHosts": [
+          "github.com"
+        ],
+        "sshAliases": {},
+        "lazygitConfigApplied": false,
+        "hostsDefault": false,
+        "includePathMismatch": false,
+        "themeUnknown": false,
+        "vimPresent": true
+      },
+      "expect": {
+        "schemaVersion": "aibox.review-status/v1",
+        "tools": [
+          {
+            "name": "git",
+            "status": "present",
+            "version": "2.47.3",
+            "expected": null,
+            "source": "base"
+          },
+          {
+            "name": "delta",
+            "status": "present",
+            "version": "0.20.1",
+            "expected": "0.20.1",
+            "source": "workspace/review"
+          },
+          {
+            "name": "lazygit",
+            "status": "present",
+            "version": "0.66.2",
+            "expected": "0.66.2",
+            "source": "git-ui/lazygit"
+          },
+          {
+            "name": "gh",
+            "status": "present",
+            "version": "2.103.3",
+            "expected": "2.103.3",
+            "source": "git-ui/gh"
+          },
+          {
+            "name": "gh-dash",
+            "status": "present",
+            "version": "4.0.0",
+            "expected": null,
+            "source": "workspace/review"
+          }
+        ],
+        "localDiff": {
+          "ready": true,
+          "pager": "delta"
+        },
+        "prReview": {
+          "optional": true,
+          "ghDash": "present",
+          "ready": false
+        },
+        "theme": {
+          "source": "selection",
+          "themeId": "gruvbox-dark",
+          "stale": false
+        },
+        "lazygitConfigApplied": false,
+        "nativeOverrides": [
+          {
+            "consumer": "gitconfig",
+            "state": "none"
+          },
+          {
+            "consumer": "lazygit",
+            "state": "none"
+          },
+          {
+            "consumer": "gh-dash",
+            "state": "none"
+          }
+        ],
+        "boundary": {
+          "enforced": [
+            "aibox_adds_no_write_operation",
+            "no_token_in_aibox_files",
+            "dash_launch_requires_acknowledgement",
+            "no_aibox_push_policy"
+          ],
+          "reported": [
+            "credential_visibility",
+            "client_forwarding",
+            "scope_unknown",
+            "remote_url_credentials",
+            "dash_acknowledgement_log",
+            "lazygit_background_fetch_off"
+          ],
+          "notEnforced": [
+            "native_tools_write_directly",
+            "dash_acts_after_acknowledgement",
+            "terminal_confirmation_not_identity",
+            "same_user_bypass",
+            "agent_in_container",
+            "classification_describes_argv",
+            "forge_side_scope_only"
+          ],
+          "networkWritePossible": "unknown",
+          "scopeVerified": false,
+          "credentials": []
+        },
+        "fallback": {
+          "method": "print_url",
+          "available": true,
+          "reason": null
+        },
+        "findings": [
+          {
+            "code": "lazygit_config_not_applied",
+            "severity": "warn"
+          }
+        ]
+      }
+    },
+    {
+      "id": "include-mismatch-and-no-vim",
+      "state": {
+        "tools": {
+          "git": "2.47.3",
+          "delta": "0.20.1",
+          "lazygit": "0.66.2",
+          "gh": "2.103.3",
+          "gh-dash": "4.0.0"
+        },
+        "expected": {
+          "git": null,
+          "delta": "0.20.1",
+          "lazygit": "0.66.2",
+          "gh": "2.103.3",
+          "gh-dash": null
+        },
+        "themeId": "gruvbox-dark",
+        "stale": false,
+        "renderPresent": true,
+        "nativeOverrides": {},
+        "credentials": {},
+        "repo": {
+          "isRepo": true,
+          "remoteUrl": "git@github.com:o/r.git"
+        },
+        "githubHosts": [
+          "github.com"
+        ],
+        "sshAliases": {},
+        "lazygitConfigApplied": true,
+        "hostsDefault": false,
+        "includePathMismatch": true,
+        "themeUnknown": false,
+        "vimPresent": false
+      },
+      "expect": {
+        "schemaVersion": "aibox.review-status/v1",
+        "tools": [
+          {
+            "name": "git",
+            "status": "present",
+            "version": "2.47.3",
+            "expected": null,
+            "source": "base"
+          },
+          {
+            "name": "delta",
+            "status": "present",
+            "version": "0.20.1",
+            "expected": "0.20.1",
+            "source": "workspace/review"
+          },
+          {
+            "name": "lazygit",
+            "status": "present",
+            "version": "0.66.2",
+            "expected": "0.66.2",
+            "source": "git-ui/lazygit"
+          },
+          {
+            "name": "gh",
+            "status": "present",
+            "version": "2.103.3",
+            "expected": "2.103.3",
+            "source": "git-ui/gh"
+          },
+          {
+            "name": "gh-dash",
+            "status": "present",
+            "version": "4.0.0",
+            "expected": null,
+            "source": "workspace/review"
+          }
+        ],
+        "localDiff": {
+          "ready": true,
+          "pager": "delta"
+        },
+        "prReview": {
+          "optional": true,
+          "ghDash": "present",
+          "ready": false
+        },
+        "theme": {
+          "source": "selection",
+          "themeId": "gruvbox-dark",
+          "stale": false
+        },
+        "lazygitConfigApplied": true,
+        "nativeOverrides": [
+          {
+            "consumer": "gitconfig",
+            "state": "none"
+          },
+          {
+            "consumer": "lazygit",
+            "state": "none"
+          },
+          {
+            "consumer": "gh-dash",
+            "state": "none"
+          }
+        ],
+        "boundary": {
+          "enforced": [
+            "aibox_adds_no_write_operation",
+            "no_token_in_aibox_files",
+            "dash_launch_requires_acknowledgement",
+            "no_aibox_push_policy"
+          ],
+          "reported": [
+            "credential_visibility",
+            "client_forwarding",
+            "scope_unknown",
+            "remote_url_credentials",
+            "dash_acknowledgement_log",
+            "lazygit_background_fetch_off"
+          ],
+          "notEnforced": [
+            "native_tools_write_directly",
+            "dash_acts_after_acknowledgement",
+            "terminal_confirmation_not_identity",
+            "same_user_bypass",
+            "agent_in_container",
+            "classification_describes_argv",
+            "forge_side_scope_only"
+          ],
+          "networkWritePossible": "unknown",
+          "scopeVerified": false,
+          "credentials": []
+        },
+        "fallback": {
+          "method": "print_url",
+          "available": true,
+          "reason": null
+        },
+        "findings": [
+          {
+            "code": "include_path_mismatch",
+            "severity": "warn"
+          },
+          {
+            "code": "vim_absent",
+            "severity": "info"
+          }
+        ]
+      }
+    },
+    {
+      "id": "theme-unknown",
+      "state": {
+        "tools": {
+          "git": "2.47.3",
+          "delta": "0.20.1",
+          "lazygit": "0.66.2",
+          "gh": "2.103.3",
+          "gh-dash": "4.0.0"
+        },
+        "expected": {
+          "git": null,
+          "delta": "0.20.1",
+          "lazygit": "0.66.2",
+          "gh": "2.103.3",
+          "gh-dash": null
+        },
+        "themeId": "theme-from-a-newer-catalog",
+        "stale": false,
+        "renderPresent": true,
+        "nativeOverrides": {},
+        "credentials": {},
+        "repo": {
+          "isRepo": true,
+          "remoteUrl": "git@github.com:o/r.git"
+        },
+        "githubHosts": [
+          "github.com"
+        ],
+        "sshAliases": {},
+        "lazygitConfigApplied": true,
+        "hostsDefault": false,
+        "includePathMismatch": false,
+        "themeUnknown": true,
+        "vimPresent": true
+      },
+      "expect": {
+        "schemaVersion": "aibox.review-status/v1",
+        "tools": [
+          {
+            "name": "git",
+            "status": "present",
+            "version": "2.47.3",
+            "expected": null,
+            "source": "base"
+          },
+          {
+            "name": "delta",
+            "status": "present",
+            "version": "0.20.1",
+            "expected": "0.20.1",
+            "source": "workspace/review"
+          },
+          {
+            "name": "lazygit",
+            "status": "present",
+            "version": "0.66.2",
+            "expected": "0.66.2",
+            "source": "git-ui/lazygit"
+          },
+          {
+            "name": "gh",
+            "status": "present",
+            "version": "2.103.3",
+            "expected": "2.103.3",
+            "source": "git-ui/gh"
+          },
+          {
+            "name": "gh-dash",
+            "status": "present",
+            "version": "4.0.0",
+            "expected": null,
+            "source": "workspace/review"
+          }
+        ],
+        "localDiff": {
+          "ready": true,
+          "pager": "delta"
+        },
+        "prReview": {
+          "optional": true,
+          "ghDash": "present",
+          "ready": false
+        },
+        "theme": {
+          "source": "neutral",
+          "themeId": null,
+          "stale": false
+        },
+        "lazygitConfigApplied": true,
+        "nativeOverrides": [
+          {
+            "consumer": "gitconfig",
+            "state": "none"
+          },
+          {
+            "consumer": "lazygit",
+            "state": "none"
+          },
+          {
+            "consumer": "gh-dash",
+            "state": "none"
+          }
+        ],
+        "boundary": {
+          "enforced": [
+            "aibox_adds_no_write_operation",
+            "no_token_in_aibox_files",
+            "dash_launch_requires_acknowledgement",
+            "no_aibox_push_policy"
+          ],
+          "reported": [
+            "credential_visibility",
+            "client_forwarding",
+            "scope_unknown",
+            "remote_url_credentials",
+            "dash_acknowledgement_log",
+            "lazygit_background_fetch_off"
+          ],
+          "notEnforced": [
+            "native_tools_write_directly",
+            "dash_acts_after_acknowledgement",
+            "terminal_confirmation_not_identity",
+            "same_user_bypass",
+            "agent_in_container",
+            "classification_describes_argv",
+            "forge_side_scope_only"
+          ],
+          "networkWritePossible": "unknown",
+          "scopeVerified": false,
+          "credentials": []
+        },
+        "fallback": {
+          "method": "print_url",
+          "available": true,
+          "reason": null
+        },
+        "findings": [
+          {
+            "code": "theme_unknown",
+            "severity": "warn"
+          }
+        ]
+      }
+    },
+    {
+      "id": "github-hosts-default",
+      "state": {
+        "tools": {
+          "git": "2.47.3",
+          "delta": "0.20.1",
+          "lazygit": "0.66.2",
+          "gh": "2.103.3",
+          "gh-dash": "4.0.0"
+        },
+        "expected": {
+          "git": null,
+          "delta": "0.20.1",
+          "lazygit": "0.66.2",
+          "gh": "2.103.3",
+          "gh-dash": null
+        },
+        "themeId": "gruvbox-dark",
+        "stale": false,
+        "renderPresent": true,
+        "nativeOverrides": {},
+        "credentials": {},
+        "repo": {
+          "isRepo": true,
+          "remoteUrl": "git@github.com:o/r.git"
+        },
+        "githubHosts": [
+          "github.com"
+        ],
+        "sshAliases": {},
+        "lazygitConfigApplied": true,
+        "hostsDefault": true,
+        "includePathMismatch": false,
+        "themeUnknown": false,
+        "vimPresent": true
+      },
+      "expect": {
+        "schemaVersion": "aibox.review-status/v1",
+        "tools": [
+          {
+            "name": "git",
+            "status": "present",
+            "version": "2.47.3",
+            "expected": null,
+            "source": "base"
+          },
+          {
+            "name": "delta",
+            "status": "present",
+            "version": "0.20.1",
+            "expected": "0.20.1",
+            "source": "workspace/review"
+          },
+          {
+            "name": "lazygit",
+            "status": "present",
+            "version": "0.66.2",
+            "expected": "0.66.2",
+            "source": "git-ui/lazygit"
+          },
+          {
+            "name": "gh",
+            "status": "present",
+            "version": "2.103.3",
+            "expected": "2.103.3",
+            "source": "git-ui/gh"
+          },
+          {
+            "name": "gh-dash",
+            "status": "present",
+            "version": "4.0.0",
+            "expected": null,
+            "source": "workspace/review"
+          }
+        ],
+        "localDiff": {
+          "ready": true,
+          "pager": "delta"
+        },
+        "prReview": {
+          "optional": true,
+          "ghDash": "present",
+          "ready": false
+        },
+        "theme": {
+          "source": "selection",
+          "themeId": "gruvbox-dark",
+          "stale": false
+        },
+        "lazygitConfigApplied": true,
+        "nativeOverrides": [
+          {
+            "consumer": "gitconfig",
+            "state": "none"
+          },
+          {
+            "consumer": "lazygit",
+            "state": "none"
+          },
+          {
+            "consumer": "gh-dash",
+            "state": "none"
+          }
+        ],
+        "boundary": {
+          "enforced": [
+            "aibox_adds_no_write_operation",
+            "no_token_in_aibox_files",
+            "dash_launch_requires_acknowledgement",
+            "no_aibox_push_policy"
+          ],
+          "reported": [
+            "credential_visibility",
+            "client_forwarding",
+            "scope_unknown",
+            "remote_url_credentials",
+            "dash_acknowledgement_log",
+            "lazygit_background_fetch_off"
+          ],
+          "notEnforced": [
+            "native_tools_write_directly",
+            "dash_acts_after_acknowledgement",
+            "terminal_confirmation_not_identity",
+            "same_user_bypass",
+            "agent_in_container",
+            "classification_describes_argv",
+            "forge_side_scope_only"
+          ],
+          "networkWritePossible": "unknown",
+          "scopeVerified": false,
+          "credentials": []
+        },
+        "fallback": {
+          "method": "print_url",
+          "available": true,
+          "reason": null
+        },
+        "findings": [
+          {
+            "code": "github_hosts_default",
+            "severity": "info"
+          }
+        ]
+      }
+    },
+    {
+      "id": "ssh-key-only",
+      "state": {
+        "tools": {
+          "git": "2.47.3",
+          "delta": "0.20.1",
+          "lazygit": "0.66.2",
+          "gh": "2.103.3",
+          "gh-dash": "4.0.0"
+        },
+        "expected": {
+          "git": null,
+          "delta": "0.20.1",
+          "lazygit": "0.66.2",
+          "gh": "2.103.3",
+          "gh-dash": null
+        },
+        "themeId": "gruvbox-dark",
+        "stale": false,
+        "renderPresent": true,
+        "nativeOverrides": {},
+        "credentials": {
+          "files": [
+            "ssh_key_file"
+          ]
+        },
+        "repo": {
+          "isRepo": true,
+          "remoteUrl": "git@github.com:o/r.git"
+        },
+        "githubHosts": [
+          "github.com"
+        ],
+        "sshAliases": {},
+        "lazygitConfigApplied": true,
+        "hostsDefault": false,
+        "includePathMismatch": false,
+        "themeUnknown": false,
+        "vimPresent": true
+      },
+      "expect": {
+        "schemaVersion": "aibox.review-status/v1",
+        "tools": [
+          {
+            "name": "git",
+            "status": "present",
+            "version": "2.47.3",
+            "expected": null,
+            "source": "base"
+          },
+          {
+            "name": "delta",
+            "status": "present",
+            "version": "0.20.1",
+            "expected": "0.20.1",
+            "source": "workspace/review"
+          },
+          {
+            "name": "lazygit",
+            "status": "present",
+            "version": "0.66.2",
+            "expected": "0.66.2",
+            "source": "git-ui/lazygit"
+          },
+          {
+            "name": "gh",
+            "status": "present",
+            "version": "2.103.3",
+            "expected": "2.103.3",
+            "source": "git-ui/gh"
+          },
+          {
+            "name": "gh-dash",
+            "status": "present",
+            "version": "4.0.0",
+            "expected": null,
+            "source": "workspace/review"
+          }
+        ],
+        "localDiff": {
+          "ready": true,
+          "pager": "delta"
+        },
+        "prReview": {
+          "optional": true,
+          "ghDash": "present",
+          "ready": true
+        },
+        "theme": {
+          "source": "selection",
+          "themeId": "gruvbox-dark",
+          "stale": false
+        },
+        "lazygitConfigApplied": true,
+        "nativeOverrides": [
+          {
+            "consumer": "gitconfig",
+            "state": "none"
+          },
+          {
+            "consumer": "lazygit",
+            "state": "none"
+          },
+          {
+            "consumer": "gh-dash",
+            "state": "none"
+          }
+        ],
+        "boundary": {
+          "enforced": [
+            "aibox_adds_no_write_operation",
+            "no_token_in_aibox_files",
+            "dash_launch_requires_acknowledgement",
+            "no_aibox_push_policy"
+          ],
+          "reported": [
+            "credential_visibility",
+            "client_forwarding",
+            "scope_unknown",
+            "remote_url_credentials",
+            "dash_acknowledgement_log",
+            "lazygit_background_fetch_off"
+          ],
+          "notEnforced": [
+            "native_tools_write_directly",
+            "dash_acts_after_acknowledgement",
+            "terminal_confirmation_not_identity",
+            "same_user_bypass",
+            "agent_in_container",
+            "classification_describes_argv",
+            "forge_side_scope_only"
+          ],
+          "networkWritePossible": "yes",
+          "scopeVerified": false,
+          "credentials": [
+            {
+              "category": "ssh_key_file"
+            }
+          ]
+        },
+        "fallback": {
+          "method": "print_url",
+          "available": true,
+          "reason": null
+        },
+        "findings": [
+          {
+            "code": "credential_visible",
+            "severity": "info"
+          }
+        ]
+      }
+    }
+  ]
+}

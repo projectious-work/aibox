@@ -6,7 +6,11 @@ import (
 	"os/exec"
 	"path/filepath"
 	"strings"
+	"syscall"
 	"testing"
+	"time"
+
+	"github.com/projectious-work/aibox/internal/review/gitx"
 )
 
 func buildRelease(t *testing.T, args ...string) string {
@@ -54,5 +58,67 @@ func TestTestBuildHasTheSeams(t *testing.T) {
 	data, _ := os.ReadFile(bin)
 	if !bytes.Contains(data, []byte("AIBOX_TEST_RV_ANSWER_FILE")) {
 		t.Error("the test build lacks the answer file seam")
+	}
+}
+
+// RV-127: SIGTERM while a large index is copied ends aibox-review within 2 s with 143 and removes the copy.
+func TestSignalDuringIndexCopy(t *testing.T) {
+	bin := buildRelease(t)
+	root := t.TempDir()
+	if o, err := exec.Command("git", "init", "-q", root).CombinedOutput(); err != nil {
+		t.Skipf("git init: %v\n%s", err, o)
+	}
+	index := filepath.Join(root, ".git", "index")
+	if err := os.WriteFile(index, []byte("DIRC"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Truncate(index, gitx.IndexBound); err != nil { // sparse
+		t.Fatal(err)
+	}
+	copies := func() map[string]bool {
+		found, _ := filepath.Glob("/tmp/aibox-review-index-*")
+		all := map[string]bool{}
+		for _, f := range found {
+			all[f] = true
+		}
+		return all
+	}
+	before := copies()
+	cmd := exec.Command(bin, "diff")
+	cmd.Dir, cmd.Env = root, []string{"HOME=" + t.TempDir(), "PATH=/usr/bin:/bin"}
+	if err := cmd.Start(); err != nil {
+		t.Fatal(err)
+	}
+	done := make(chan struct{})
+	go func() { _ = cmd.Wait(); close(done) }()
+	dir := ""
+	for deadline := time.Now().Add(20 * time.Second); dir == "" && time.Now().Before(deadline); time.Sleep(time.Millisecond) {
+		for d := range copies() {
+			if fi, err := os.Stat(filepath.Join(d, "index")); !before[d] && err == nil && fi.Size() > 1<<20 {
+				dir = d
+			}
+		}
+		select {
+		case <-done:
+			t.Fatalf("aibox-review ended before the copy was seen: %v", cmd.ProcessState)
+		default:
+		}
+	}
+	if dir == "" {
+		_ = cmd.Process.Kill()
+		t.Fatal("no copy was seen")
+	}
+	_ = cmd.Process.Signal(syscall.SIGTERM)
+	select {
+	case <-done:
+	case <-time.After(2 * time.Second):
+		_ = cmd.Process.Kill()
+		t.Fatal("aibox-review did not end within 2 s of SIGTERM")
+	}
+	if code := cmd.ProcessState.ExitCode(); code != 128+int(syscall.SIGTERM) {
+		t.Errorf("exit %d, want 143", code)
+	}
+	if _, err := os.Stat(dir); err == nil {
+		t.Errorf("the copy was left behind: %s", dir)
 	}
 }

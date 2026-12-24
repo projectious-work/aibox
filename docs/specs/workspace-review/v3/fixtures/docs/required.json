@@ -1,0 +1,54 @@
+{
+  "description": "What the documentation must contain (RV-100 to RV-104); J-RV-20 compares the pages with it.",
+  "pages": [
+    "docs-site/content/docs/workspace/review/_index.md",
+    "docs-site/content/docs/workspace/review/local-diff.md",
+    "docs-site/content/docs/workspace/review/pr-review.md",
+    "docs-site/content/docs/workspace/review/network-writes.md",
+    "docs-site/content/docs/workspace/review/web-fallback.md",
+    "docs-site/content/docs/credentials/github.md"
+  ],
+  "networkWritesStatements": "interfaces.json boundary.statements: every id and its text appears verbatim on network-writes.md, in this order",
+  "commandsOnPages": {
+    "local-diff.md": [
+      "aibox-review diff",
+      "aibox-review diff --staged",
+      "aibox-review diff --range v1 v2",
+      "aibox-review status",
+      "aibox-review pr fetch 7"
+    ],
+    "web-fallback.md": [
+      "aibox-review web --pr 7",
+      "aibox-review web --compare main feature/x"
+    ],
+    "pr-review.md": [
+      "aibox-review dash",
+      "aibox-review doctor"
+    ],
+    "github.md": [
+      "gh auth setup-git"
+    ]
+  },
+  "limitations": [
+    "screen readers are not supported by lazygit or gh-dash (full-screen terminal interfaces); the keyboard is the only input; use the web fallback or plain git commands with a screen reader",
+    "a repository, or a parent directory of it, can carry a .lazygit.yml, and the repository a .git/lazygit.yml, that adds custom commands, turns the background fetch on or names a program that runs as soon as lazygit opens, without a key press; aibox cannot prevent it, aibox-review lazygit prints a notice where the repository holds such a file, and lazygit should be opened only in a repository that you trust",
+    "filter drivers of the repository configuration run when git compares a work-tree file",
+    "the class of aibox-review classify describes the arguments only, not hooks, aliases or repository configuration",
+    "gh --web and gh auth login cannot open a browser in the container: use aibox-review web and open the URL on the host",
+    "a native lazygit file that is created after the login shell started is not read by the lazygit of that shell: it applies from the next login shell or through aibox-review lazygit; the list LG_CONFIG_FILE names only files that exist when the shell starts; after a native lazygit file is deleted, a plain lazygit of that shell fails until the next login shell",
+    "the generated lazygit configuration turns off the background fetch and the update check; a lazygit started without it, or a native or repository lazygit configuration, can turn them on",
+    "a submodule is never inspected by diff and status (--ignore-submodules=dirty): a submodule whose work tree holds uncommitted or untracked changes is not marked -dirty, and no program of a submodule runs",
+    "pr fetch refuses a repository that sets a certificate, proxy, resolver, credential or similar setting by which the credential of the user could be received or weakened, and an http remote; the same settings in the global configuration of the user stand",
+    "in a partial clone aibox-review diff never fetches a missing object: it fails with objects_missing, and the message names the git diff command with which the user fetches them",
+    "a replace ref of the repository is ignored (GIT_NO_REPLACE_OBJECTS=1): the diff shows the objects as the commits name them"
+  ],
+  "credentialRecipes": [
+    "no-secret",
+    "persistent-home",
+    "file-bind",
+    "agent-socket",
+    "env-var",
+    "sops-age"
+  ],
+  "sourceOfRecipes": "credential-transfer@v2 modes; docs-site/content/docs/credentials/"
+}

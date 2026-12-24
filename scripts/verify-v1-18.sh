@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Verify V1-18's offline gate (workspace-review@v2): the frozen contract is unchanged, Go format/vet/tests (also -race and
+# Verify V1-18's offline gate (workspace-review@v3): the frozen contract is unchanged, Go format/vet/tests (also -race and
 # the test build with the tag rvtest), the dependency families of aibox-review, the reproducible static builds of the
 # executable, the specification and fixture checks, the Feature workspace/review (static checks, component tests with a TEST
 # pins file, the staged packages and their SHA256SUMS, the refusal of the packaged pins while they are unverified), the
@@ -35,10 +35,10 @@ evidence_dir="$(mktemp -d "${TMPDIR:-/tmp}/aibox-v1-18-offline.XXXXXX")"
 candidate_sha="$(git rev-parse HEAD)"
 started_at="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
 
-# The frozen contract is unchanged: its checksum list and its freeze tag. workspace-review@v2 governs the code; v1 is
-# superseded but stays frozen, and it must not change either.
+# The frozen contract is unchanged: its checksum list and its freeze tag. workspace-review@v3 governs the code; v1 and v2
+# are superseded but stay frozen, and they must not change either.
 contract_commit="none (tag missing in this checkout)"
-for version in v1 v2; do
+for version in v1 v2 v3; do
   (cd "docs/specs/workspace-review/$version" && sha256sum --quiet -c FREEZE.sha256)
   if [[ -n "$(git diff --name-only "docs/specs/workspace-review/$version" HEAD -- "docs/specs/workspace-review/$version")" ]]; then
     printf 'docs/specs/workspace-review/%s differs from its tag.\n' "$version" >&2
@@ -50,7 +50,7 @@ for version in v1 v2; do
       printf 'docs/specs/workspace-review/%s changed since its tag.\n' "$version" >&2
       exit 1
     fi
-    [[ "$version" == v2 ]] && contract_commit="$tag_commit"
+    [[ "$version" == v3 ]] && contract_commit="$tag_commit"
   fi
 done
 
@@ -217,7 +217,7 @@ const text = name => readFileSync(join(directory, name), 'utf8');
 const pages = Number((text('hugo-build.txt').match(/Pages\s*\│?\s*(\d+)/) || [])[1]);
 const demo = JSON.parse(text('doctor-demo.json'));
 const evidence = {
-  phase: 'V1-18', verification: 'offline', specs: ['workspace-review@v2'], contractCommit,
+  phase: 'V1-18', verification: 'offline', specs: ['workspace-review@v3'], contractCommit,
   sourceCommit, startedAt, finishedAt, actor: process.env.AIBOX_VERIFY_ACTOR || 'local-verifier',
   host: {platform: process.platform, arch: process.arch, kernel: os.release()},
   executables: {'aibox-review': {reproducible: true, builds: 2, amd64Digest: digest('aibox-review-linux-amd64'), arm64Digest: digest('aibox-review-linux-arm64')}},

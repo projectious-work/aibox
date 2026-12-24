@@ -1,0 +1,139 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/projectious-work/aibox/blob/main/spec/workspace-review/v3/schemas/diff-summary.schema.json",
+  "title": "aibox-review diff --format json result (workspace-review@v3)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "selector",
+    "pager",
+    "truncated",
+    "files",
+    "totals"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": "aibox.review-diff/v1"
+    },
+    "selector": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind"
+      ],
+      "properties": {
+        "kind": {
+          "enum": [
+            "working",
+            "staged",
+            "range",
+            "merge-base"
+          ]
+        },
+        "a": {
+          "type": "string",
+          "maxLength": 256
+        },
+        "b": {
+          "type": "string",
+          "maxLength": 256
+        }
+      }
+    },
+    "pager": {
+      "enum": [
+        "delta",
+        "less",
+        "none"
+      ]
+    },
+    "truncated": {
+      "type": "boolean"
+    },
+    "files": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "path",
+          "status",
+          "oldPath",
+          "modeChanged",
+          "binary",
+          "additions",
+          "deletions"
+        ],
+        "properties": {
+          "path": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4096
+          },
+          "oldPath": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 4096
+          },
+          "status": {
+            "enum": [
+              "A",
+              "M",
+              "D",
+              "R",
+              "C",
+              "T",
+              "U"
+            ]
+          },
+          "modeChanged": {
+            "type": "boolean"
+          },
+          "binary": {
+            "type": "boolean"
+          },
+          "additions": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "deletions": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      },
+      "maxItems": 10000
+    },
+    "totals": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "files",
+        "additions",
+        "deletions",
+        "binary"
+      ],
+      "properties": {
+        "files": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "additions": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "deletions": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "binary": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    }
+  }
+}

@@ -18,7 +18,7 @@ export const terminalFeatures = ['ghcr.io/projectious-work/aibox-features/worksp
   'ghcr.io/projectious-work/aibox-features/workspace/theme:1', 'ghcr.io/projectious-work/aibox-features/workspace/sidebar:1'];
 // harness-sidebar@v2 (V1-17, SB-106): the customized example also selects the opt-in workspace/sidebar and sets
 // customizations.aibox.workspace.sidebar.enabled; docs/workspace/sidebar/ explains it.
-// workspace-review@v2 (V1-18, RV-095): the customized example also selects the opt-in workspace/review with the Features
+// workspace-review@v3 (V1-18, RV-095): the customized example also selects the opt-in workspace/review with the Features
 // git-ui/lazygit and git-ui/gh of tool-catalog@v1, and sets customizations.aibox.workspace.review (inert in this version).
 export const reviewFeatures = ['ghcr.io/projectious-work/aibox-features/workspace/review:1',
   'ghcr.io/projectious-work/aibox-features/git-ui/lazygit:1', 'ghcr.io/projectious-work/aibox-features/git-ui/gh:1'];
@@ -322,7 +322,7 @@ function render(flavor) {
       '// documentation page docs/workspace/themes explains; a change needs `aibox refresh` (docs/workspace/live-versus-rebuild).',
       '// Harness sidebar (Feature workspace/sidebar, harness-sidebar@v2): the Feature and workspace.sidebar.enabled below turn it on;',
       '// the page docs/workspace/sidebar/ explains the keys and the metrics; in version 1.0.0 every metric reads source_not_qualified.',
-      '// Review (Feature workspace/review, workspace-review@v2): docs/workspace/review/ explains the local diff, lazygit and the optional',
+      '// Review (Feature workspace/review, workspace-review@v3): docs/workspace/review/ explains the local diff, lazygit and the optional',
       '// pull-request browser. The keys workspace.review.enabled and workspace.review.githubTui are inert in this version: they change no behaviour.',
     ] : []),
     ...(harnesses ? [

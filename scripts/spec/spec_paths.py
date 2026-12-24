@@ -57,6 +57,7 @@ HARNESS_SIDEBAR_V2 = REPO / "docs/specs/harness-sidebar/v2"
 HARNESS_SIDEBAR = HARNESS_SIDEBAR_V2
 WORKSPACE_REVIEW_V1 = REPO / "docs/specs/workspace-review/v1"
 WORKSPACE_REVIEW_V2 = REPO / "docs/specs/workspace-review/v2"
+WORKSPACE_REVIEW_V3 = REPO / "docs/specs/workspace-review/v3"
 V0_MIGRATION = REPO / "docs/specs/v0-migration/v1"
 
 

@@ -21,9 +21,9 @@ import threading
 import time
 from pathlib import Path
 
-from .gitutil import GIT_ENV, git, refs
+from .gitutil import GIT_ENV, git, prefix, refs
 from .hazards import (Listener, clear_markers, evil, fetch_world, listener, product, ran, rawgit, world)
-from .lib import Rv, T, error_object, write
+from .lib import Rv, T, error_object, rc, write
 
 REQ = ["RV-019", "RV-130"]
 
@@ -431,8 +431,12 @@ def hz_fetch_credential(t: T) -> None:
 
 # ------------------------------------------------------------------------------------------------------------ R2-M2
 
-def pty_start(argv, cwd, env, new_session=True):
+def pty_start(argv, cwd, env, new_session=True, echo=True):
     master, slave = pty.openpty()
+    if not echo:
+        attrs = termios.tcgetattr(slave)
+        attrs[3] &= ~termios.ECHO
+        termios.tcsetattr(slave, termios.TCSANOW, attrs)
     p = subprocess.Popen(argv, env=env, cwd=str(cwd), stdin=slave, stdout=slave, stderr=slave, start_new_session=new_session,
                          preexec_fn=lambda: fcntl.ioctl(0, termios.TIOCSCTTY, 1))
     os.close(slave)
@@ -474,7 +478,9 @@ sys.exit(1)
             git(repo, "config", "remote.origin.url", "ssh://git@hz.invalid/o/r")
         env = rv.env(seam=False)
         start = time.monotonic()
-        p, master, buf = pty_start([rv.default_exe, "pr", "fetch", "7"], r, env)
+        # echo off: the terminal itself echoes what is typed while any program runs, so only a program that reads and prints the
+        # answer may put it into the output
+        p, master, buf = pty_start([rv.default_exe, "pr", "fetch", "7"], r, env, echo=False)
         time.sleep(0.8)
         with contextlib.suppress(OSError):
             os.write(master, b"typed-secret\n")
@@ -667,13 +673,15 @@ def hz_split_index(t: T) -> None:
         git(repo, "config", "splitIndex.maxPercentChange", "0")
         gd = gdir(repo)
 
-        def stat_dirty():
+        def stat_dirty(age: int):
+            # every step its own time: git compares whole seconds, so a time of the same second is no change
+            at = time.time() - age
             for p in repo.iterdir():
                 if p.is_file():
-                    os.utime(p, (time.time() - 3600, time.time() - 3600))
+                    os.utime(p, (at, at))
         git(repo, "update-index", "--split-index")
         listing = sorted(x.name for x in gd.iterdir())
-        stat_dirty()
+        stat_dirty(3600)
         for _ in range(2):
             product(rv, ["diff"], repo)
             product(rv, ["status"], repo)
@@ -683,12 +691,16 @@ def hz_split_index(t: T) -> None:
         shutil.move(gd / "index", out)
         os.symlink(out, gd / "index")
         before = out.read_bytes()
-        stat_dirty()
+        stat_dirty(7200)
         product(rv, ["diff"], repo)
         product(rv, ["status"], repo)
         t.eq(out.read_bytes(), before, "hz-split-index: the file that .git/index links to is not rewritten", reqs=reqs)
+        # NEGATIVE CONTROL: git with the argument prefix alone, without the private copy, rewrites the link target
+        stat_dirty(10800)
+        rawgit(repo, *prefix(rc(t))[1:], "diff", "--no-ext-diff")
+        t.check(out.read_bytes() != before, "hz-split-index: NEGATIVE CONTROL: the argument prefix without a private copy rewrites the link target", reqs=reqs)
         # NEGATIVE CONTROL: git alone rewrites it, or creates the shared index
-        stat_dirty()
+        stat_dirty(14400)
         rawgit(repo, "diff", "--no-ext-diff")
         rawgit(repo, "status", "--short")
         t.check(out.read_bytes() != before or sorted(x.name for x in gd.iterdir()) != listing or any(x.name.startswith("sharedindex") for x in gd.iterdir()),

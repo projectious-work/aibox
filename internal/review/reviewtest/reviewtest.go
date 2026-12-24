@@ -1,4 +1,4 @@
-// Package reviewtest holds the helpers that the tests of workspace-review@v2 share: the paths and loaders of the frozen
+// Package reviewtest holds the helpers that the tests of workspace-review@v3 share: the paths and loaders of the frozen
 // fixtures, a builder of the deterministic repositories of fixtures/diff/repos.json and the validation of a document
 // against a frozen schema. Product code does not import it.
 package reviewtest
@@ -19,10 +19,10 @@ import (
 	"github.com/projectious-work/aibox/internal/review"
 )
 
-// Spec returns the path of a file of docs/specs/workspace-review/v2.
+// Spec returns the path of a file of docs/specs/workspace-review/v3.
 func Spec(rel string) string {
 	_, file, _, _ := runtime.Caller(0)
-	return filepath.Join(filepath.Dir(file), "..", "..", "..", "docs", "specs", "workspace-review", "v2", rel)
+	return filepath.Join(filepath.Dir(file), "..", "..", "..", "docs", "specs", "workspace-review", "v3", rel)
 }
 
 // RepoRoot is the root of the repository that holds this package.

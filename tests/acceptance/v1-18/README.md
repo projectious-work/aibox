@@ -1,6 +1,6 @@
-# V1-18 acceptance suite (workspace-review@v2)
+# V1-18 acceptance suite (workspace-review@v3)
 
-Acceptance tests for roadmap phase V1-18 (local diff and PR review), written from the frozen specification `docs/specs/workspace-review/v2`
+Acceptance tests for roadmap phase V1-18 (local diff and PR review), written from the frozen specification `docs/specs/workspace-review/v3`
 only. Read [READINGS.md](READINGS.md) first: it records every reading of the specification, the spec defects found and the open work.
 
 ## Offline journeys J-RV-01 to J-RV-17
