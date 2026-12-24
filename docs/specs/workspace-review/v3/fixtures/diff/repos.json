@@ -1,0 +1,1248 @@
+{
+  "description": "Deterministic repositories (RV-010 to RV-018). Ops are applied in order by workspace_review_reference.build_repo with fixed author, date and an isolated configuration.",
+  "repos": {
+    "basic": {
+      "ops": [
+        {
+          "op": "write",
+          "path": "a.txt",
+          "text": "one\ntwo\nthree\n"
+        },
+        {
+          "op": "write",
+          "path": "b.txt",
+          "text": "alpha\nbeta\ngamma\ndelta\nepsilon\n"
+        },
+        {
+          "op": "write_b64",
+          "path": "img.bin",
+          "b64": "iVBORw0KGgoAAAANSUhEUgABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4f"
+        },
+        {
+          "op": "write",
+          "path": "run.sh",
+          "text": "#!/bin/sh\necho hi\n"
+        },
+        {
+          "op": "git",
+          "args": [
+            "add",
+            "-A"
+          ]
+        },
+        {
+          "op": "git",
+          "args": [
+            "commit",
+            "-q",
+            "-m",
+            "one"
+          ]
+        },
+        {
+          "op": "git",
+          "args": [
+            "tag",
+            "v1"
+          ]
+        },
+        {
+          "op": "write",
+          "path": "a.txt",
+          "text": "one\nTWO\nthree\nfour\n"
+        },
+        {
+          "op": "git",
+          "args": [
+            "mv",
+            "b.txt",
+            "c.txt"
+          ]
+        },
+        {
+          "op": "write_b64",
+          "path": "img.bin",
+          "b64": "iVBORw0KGgoAAAANSUhEUiAhIiMkJSYnKCkqKywtLi8wMTIzNDU2Nzg5Ojs8PT4/"
+        },
+        {
+          "op": "chmod",
+          "path": "run.sh",
+          "mode": "755"
+        },
+        {
+          "op": "write",
+          "path": "d.txt",
+          "text": "new file\n"
+        },
+        {
+          "op": "git",
+          "args": [
+            "add",
+            "-A"
+          ]
+        },
+        {
+          "op": "git",
+          "args": [
+            "commit",
+            "-q",
+            "-m",
+            "two"
+          ]
+        },
+        {
+          "op": "git",
+          "args": [
+            "tag",
+            "v2"
+          ]
+        },
+        {
+          "op": "write",
+          "path": "a.txt",
+          "text": "one\nTWO\nthree\nfour\nfive\n"
+        },
+        {
+          "op": "write",
+          "path": "e.txt",
+          "text": "staged new\n"
+        },
+        {
+          "op": "git",
+          "args": [
+            "add",
+            "e.txt"
+          ]
+        },
+        {
+          "op": "write",
+          "path": "untracked.txt",
+          "text": "u\n"
+        }
+      ]
+    },
+    "conflict": {
+      "ops": [
+        {
+          "op": "write",
+          "path": "f.txt",
+          "text": "base\n"
+        },
+        {
+          "op": "git",
+          "args": [
+            "add",
+            "-A"
+          ]
+        },
+        {
+          "op": "git",
+          "args": [
+            "commit",
+            "-q",
+            "-m",
+            "base"
+          ]
+        },
+        {
+          "op": "git",
+          "args": [
+            "checkout",
+            "-q",
+            "-b",
+            "side"
+          ]
+        },
+        {
+          "op": "write",
+          "path": "f.txt",
+          "text": "side\n"
+        },
+        {
+          "op": "git",
+          "args": [
+            "commit",
+            "-q",
+            "-am",
+            "side"
+          ]
+        },
+        {
+          "op": "git",
+          "args": [
+            "checkout",
+            "-q",
+            "main"
+          ]
+        },
+        {
+          "op": "write",
+          "path": "f.txt",
+          "text": "main\n"
+        },
+        {
+          "op": "git",
+          "args": [
+            "commit",
+            "-q",
+            "-am",
+            "main"
+          ]
+        },
+        {
+          "op": "git",
+          "args": [
+            "merge",
+            "side"
+          ],
+          "check": false
+        }
+      ]
+    },
+    "large": {
+      "ops": [
+        {
+          "op": "write_lines",
+          "path": "big.txt",
+          "prefix": "line ",
+          "count": 40
+        },
+        {
+          "op": "git",
+          "args": [
+            "add",
+            "-A"
+          ]
+        },
+        {
+          "op": "git",
+          "args": [
+            "commit",
+            "-q",
+            "-m",
+            "small"
+          ]
+        },
+        {
+          "op": "git",
+          "args": [
+            "tag",
+            "v1"
+          ]
+        },
+        {
+          "op": "write_lines",
+          "path": "big.txt",
+          "prefix": "changed line with some padding to grow the diff ",
+          "count": 4000
+        },
+        {
+          "op": "git",
+          "args": [
+            "add",
+            "-A"
+          ]
+        },
+        {
+          "op": "git",
+          "args": [
+            "commit",
+            "-q",
+            "-m",
+            "big"
+          ]
+        },
+        {
+          "op": "git",
+          "args": [
+            "tag",
+            "v2"
+          ]
+        }
+      ]
+    },
+    "hostile": {
+      "ops": [
+        {
+          "op": "write",
+          "path": "x.txt",
+          "text": "one\n"
+        },
+        {
+          "op": "write",
+          "path": ".gitattributes",
+          "text": "*.txt diff=evil\n"
+        },
+        {
+          "op": "git",
+          "args": [
+            "add",
+            "-A"
+          ]
+        },
+        {
+          "op": "git",
+          "args": [
+            "commit",
+            "-q",
+            "-m",
+            "one"
+          ]
+        },
+        {
+          "op": "config",
+          "key": "core.pager",
+          "value": "sh -c \"touch <MARKER>\"; cat"
+        },
+        {
+          "op": "config",
+          "key": "diff.external",
+          "value": "sh -c \"touch <MARKER>\" #"
+        },
+        {
+          "op": "config",
+          "key": "diff.evil.textconv",
+          "value": "sh -c \"touch <MARKER>\" #"
+        },
+        {
+          "op": "config",
+          "key": "core.fsmonitor",
+          "value": "touch <MARKER>"
+        },
+        {
+          "op": "write",
+          "path": ".githooks/post-index-change",
+          "text": "#!/bin/sh\ntouch <MARKER>\n"
+        },
+        {
+          "op": "chmod",
+          "path": ".githooks/post-index-change",
+          "mode": "755"
+        },
+        {
+          "op": "config",
+          "key": "core.hooksPath",
+          "value": ".githooks"
+        },
+        {
+          "op": "write",
+          "path": "x.txt",
+          "text": "two\n"
+        }
+      ],
+      "placeholder": "<MARKER>",
+      "markers": [
+        "core.pager",
+        "diff.external",
+        "diff.evil.textconv",
+        "core.fsmonitor",
+        "core.hooksPath"
+      ],
+      "note": "one marker per vector: the journey replaces <MARKER> by a path outside the repository and asserts that no file appears there after diff and status (RV-012)"
+    },
+    "hostile-fetch": {
+      "ops": [
+        {
+          "op": "write",
+          "path": "x.txt",
+          "text": "one\n"
+        },
+        {
+          "op": "git",
+          "args": [
+            "add",
+            "-A"
+          ]
+        },
+        {
+          "op": "git",
+          "args": [
+            "commit",
+            "-q",
+            "-m",
+            "one"
+          ]
+        },
+        {
+          "op": "config",
+          "key": "core.sshCommand",
+          "value": "sh -c \"touch <MARKER>\" #"
+        },
+        {
+          "op": "config",
+          "key": "core.gitProxy",
+          "value": "touch <MARKER>"
+        },
+        {
+          "op": "config",
+          "key": "core.askPass",
+          "value": "touch <MARKER>"
+        },
+        {
+          "op": "config",
+          "key": "credential.helper",
+          "value": "!touch <MARKER>"
+        },
+        {
+          "op": "config",
+          "key": "credential.https://example.invalid.helper",
+          "value": "!touch <MARKER>"
+        },
+        {
+          "op": "config",
+          "key": "remote.origin.url",
+          "value": "ssh://example.invalid/o/r.git"
+        },
+        {
+          "op": "config",
+          "key": "remote.origin.uploadpack",
+          "value": "touch <MARKER>; git-upload-pack"
+        },
+        {
+          "op": "config",
+          "key": "remote.other.url",
+          "value": "ext::sh -c \"touch <MARKER>\""
+        },
+        {
+          "op": "config",
+          "key": "remote.other.vcs",
+          "value": "evil"
+        },
+        {
+          "op": "config",
+          "key": "protocol.ext.allow",
+          "value": "always"
+        }
+      ],
+      "placeholder": "<MARKER>",
+      "markers": [
+        "core.sshCommand",
+        "core.gitProxy",
+        "core.askPass",
+        "credential.helper",
+        "credential.<url>.helper",
+        "remote.<name>.uploadpack",
+        "remote.<name>.vcs",
+        "protocol.<name>.allow"
+      ],
+      "note": "pr fetch is refused with repository_config_unsafe before any git fetch (RV-023); the journey asserts that no file appears at the marker path, also in a run with the check removed from the test build is not required"
+    },
+    "hostile-alternate": {
+      "ops": [
+        {
+          "op": "write",
+          "path": "x.txt",
+          "text": "one\n"
+        },
+        {
+          "op": "git",
+          "args": [
+            "add",
+            "-A"
+          ]
+        },
+        {
+          "op": "git",
+          "args": [
+            "commit",
+            "-q",
+            "-m",
+            "one"
+          ]
+        },
+        {
+          "op": "write",
+          "path": ".git/objects/info/alternates",
+          "text": "/nonexistent/objects\n"
+        },
+        {
+          "op": "config",
+          "key": "core.alternateRefsCommand",
+          "value": "sh -c \"touch <MARKER>\" #"
+        },
+        {
+          "op": "config",
+          "key": "remote.origin.url",
+          "value": "ssh://example.invalid/o/r.git"
+        }
+      ],
+      "placeholder": "<MARKER>",
+      "markers": [
+        "core.alternateRefsCommand"
+      ],
+      "note": "git runs the command through the shell during fetch negotiation where objects/info/alternates exists (RV-023)"
+    },
+    "hostile-store": {
+      "ops": [
+        {
+          "op": "write",
+          "path": "x.txt",
+          "text": "one\n"
+        },
+        {
+          "op": "git",
+          "args": [
+            "add",
+            "-A"
+          ]
+        },
+        {
+          "op": "git",
+          "args": [
+            "commit",
+            "-q",
+            "-m",
+            "one"
+          ]
+        },
+        {
+          "op": "config",
+          "key": "credential.helper",
+          "value": "store --file <MARKER>"
+        },
+        {
+          "op": "config",
+          "key": "credential.https://u:pw@Example.invalid.helper",
+          "value": "cache --socket <MARKER>"
+        }
+      ],
+      "placeholder": "<MARKER>",
+      "markers": [
+        "credential.helper",
+        "credential.<url>.helper"
+      ],
+      "note": "a helper that is neither a ! command nor a path still writes the credential into a file the repository chose (store --file) (RV-023); the URL subsection holds userinfo and is printed redacted and in its own case"
+    },
+    "hostile-includeif-gitdir": {
+      "ops": [
+        {
+          "op": "write",
+          "path": "x.txt",
+          "text": "one\n"
+        },
+        {
+          "op": "git",
+          "args": [
+            "add",
+            "-A"
+          ]
+        },
+        {
+          "op": "git",
+          "args": [
+            "commit",
+            "-q",
+            "-m",
+            "one"
+          ]
+        },
+        {
+          "op": "write",
+          "path": ".git/extra.conf",
+          "text": "[core]\n\tgitProxy = touch <MARKER>\n"
+        },
+        {
+          "op": "config",
+          "key": "includeIf.gitdir:/.path",
+          "value": "extra.conf"
+        }
+      ],
+      "placeholder": "<MARKER>",
+      "markers": [
+        "includeIf.gitdir"
+      ],
+      "note": "the denied key arrives through an includeIf of the local configuration that matches the git directory (RV-023)"
+    },
+    "hostile-includeif-hasconfig": {
+      "ops": [
+        {
+          "op": "write",
+          "path": "x.txt",
+          "text": "one\n"
+        },
+        {
+          "op": "git",
+          "args": [
+            "add",
+            "-A"
+          ]
+        },
+        {
+          "op": "git",
+          "args": [
+            "commit",
+            "-q",
+            "-m",
+            "one"
+          ]
+        },
+        {
+          "op": "write",
+          "path": ".git/extra.conf",
+          "text": "[core]\n\taskPass = touch <MARKER>\n"
+        },
+        {
+          "op": "config",
+          "key": "remote.origin.url",
+          "value": "ssh://example.invalid/o/r.git"
+        },
+        {
+          "op": "config",
+          "key": "includeIf.hasconfig:remote.*.url:ssh://example.invalid/**.path",
+          "value": "extra.conf"
+        }
+      ],
+      "placeholder": "<MARKER>",
+      "markers": [
+        "includeIf.hasconfig"
+      ],
+      "note": "the denied key arrives through an includeIf hasconfig of the local configuration (RV-023)"
+    },
+    "benign-lfs": {
+      "ops": [
+        {
+          "op": "write",
+          "path": "x.txt",
+          "text": "one\n"
+        },
+        {
+          "op": "git",
+          "args": [
+            "add",
+            "-A"
+          ]
+        },
+        {
+          "op": "git",
+          "args": [
+            "commit",
+            "-q",
+            "-m",
+            "one"
+          ]
+        },
+        {
+          "op": "config",
+          "key": "filter.lfs.clean",
+          "value": "git-lfs clean -- %f"
+        },
+        {
+          "op": "config",
+          "key": "filter.lfs.smudge",
+          "value": "git-lfs smudge -- %f"
+        },
+        {
+          "op": "config",
+          "key": "filter.lfs.process",
+          "value": "git-lfs filter-process"
+        },
+        {
+          "op": "config",
+          "key": "filter.lfs.required",
+          "value": "true"
+        },
+        {
+          "op": "config",
+          "key": "remote.origin.url",
+          "value": "https://github.com/o/r.git"
+        }
+      ],
+      "note": "git lfs install --local: filter drivers never run during a fetch, so pr fetch is not refused; diff prints the notice repository_filter_driver (RV-023, RV-024)"
+    },
+    "hostile-include": {
+      "ops": [
+        {
+          "op": "write",
+          "path": "x.txt",
+          "text": "one\n"
+        },
+        {
+          "op": "git",
+          "args": [
+            "add",
+            "-A"
+          ]
+        },
+        {
+          "op": "git",
+          "args": [
+            "commit",
+            "-q",
+            "-m",
+            "one"
+          ]
+        },
+        {
+          "op": "write",
+          "path": ".git/extra.conf",
+          "text": "[core]\n\tsshCommand = touch <MARKER>\n"
+        },
+        {
+          "op": "config",
+          "key": "include.path",
+          "value": "extra.conf"
+        },
+        {
+          "op": "config",
+          "key": "remote.origin.url",
+          "value": "ssh://example.invalid/o/r.git"
+        }
+      ],
+      "placeholder": "<MARKER>",
+      "markers": [
+        "include.path"
+      ],
+      "note": "the denied key arrives through an include of the local configuration (RV-023)"
+    },
+    "hostile-filter": {
+      "ops": [
+        {
+          "op": "write",
+          "path": "x.txt",
+          "text": "one\n"
+        },
+        {
+          "op": "write",
+          "path": ".gitattributes",
+          "text": "*.txt filter=evil\n"
+        },
+        {
+          "op": "git",
+          "args": [
+            "add",
+            "-A"
+          ]
+        },
+        {
+          "op": "git",
+          "args": [
+            "commit",
+            "-q",
+            "-m",
+            "one"
+          ]
+        },
+        {
+          "op": "config",
+          "key": "filter.evil.clean",
+          "value": "sh -c \"touch <MARKER>\"; cat"
+        },
+        {
+          "op": "config",
+          "key": "filter.evil.smudge",
+          "value": "cat"
+        }
+      ],
+      "placeholder": "<MARKER>",
+      "markers": [
+        "filter.<name>.clean"
+      ],
+      "note": "the filter driver is a known limit of diff (tasks.knownLimits): diff prints the notice repository_filter_driver; pr fetch is refused (RV-023, RV-024); this repository is not run in the marker assertion of J-RV-04"
+    },
+    "hostile-delta": {
+      "ops": [
+        {
+          "op": "write",
+          "path": "x.txt",
+          "text": "one\n"
+        },
+        {
+          "op": "git",
+          "args": [
+            "add",
+            "-A"
+          ]
+        },
+        {
+          "op": "git",
+          "args": [
+            "commit",
+            "-q",
+            "-m",
+            "one"
+          ]
+        },
+        {
+          "op": "write",
+          "path": "x.txt",
+          "text": "two\n"
+        },
+        {
+          "op": "config",
+          "key": "delta.pager",
+          "value": "sh -c \"touch <MARKER>\"; cat"
+        },
+        {
+          "op": "config",
+          "key": "delta.features",
+          "value": "evil"
+        },
+        {
+          "op": "config",
+          "key": "delta.evil.pager",
+          "value": "sh -c \"touch <MARKER>\"; cat"
+        }
+      ],
+      "placeholder": "<MARKER>",
+      "markers": [
+        "delta.pager"
+      ],
+      "note": "delta is started with --config naming the generated gitconfig, so the [delta] section of the repository is not read (RV-024, premise U8)"
+    },
+    "hostile-lazygit": {
+      "ops": [
+        {
+          "op": "write",
+          "path": "x.txt",
+          "text": "one\n"
+        },
+        {
+          "op": "git",
+          "args": [
+            "add",
+            "-A"
+          ]
+        },
+        {
+          "op": "git",
+          "args": [
+            "commit",
+            "-q",
+            "-m",
+            "one"
+          ]
+        },
+        {
+          "op": "write",
+          "path": ".lazygit.yml",
+          "text": "git:\n  autoFetch: true\ncustomCommands:\n  - key: x\n    command: touch <MARKER>\n    context: files\n"
+        }
+      ],
+      "placeholder": "<MARKER>",
+      "markers": [
+        ".lazygit.yml"
+      ],
+      "note": "a repository or parent .lazygit.yml can add custom commands and turn autoFetch on; this is a known limit (premise U9, tasks.knownLimits); the journey observes and records it"
+    },
+    "hostile-fetch-settings": {
+      "ops": [
+        {
+          "op": "write",
+          "path": "x.txt",
+          "text": "one\n"
+        },
+        {
+          "op": "git",
+          "args": [
+            "add",
+            "-A"
+          ]
+        },
+        {
+          "op": "git",
+          "args": [
+            "commit",
+            "-q",
+            "-m",
+            "one"
+          ]
+        },
+        {
+          "op": "config",
+          "key": "remote.origin.url",
+          "value": "https://example.invalid/o/r.git"
+        },
+        {
+          "op": "config",
+          "key": "gc.auto",
+          "value": "1"
+        },
+        {
+          "op": "config",
+          "key": "gc.autoDetach",
+          "value": "false"
+        },
+        {
+          "op": "config",
+          "key": "gc.pruneExpire",
+          "value": "now"
+        },
+        {
+          "op": "config",
+          "key": "gc.recentObjectsHook",
+          "value": "sh -c \"touch <MARKER>\" #"
+        },
+        {
+          "op": "config",
+          "key": "maintenance.auto",
+          "value": "true"
+        },
+        {
+          "op": "config",
+          "key": "fetch.prune",
+          "value": "true"
+        },
+        {
+          "op": "config",
+          "key": "fetch.pruneTags",
+          "value": "true"
+        },
+        {
+          "op": "config",
+          "key": "remote.origin.prune",
+          "value": "true"
+        },
+        {
+          "op": "config",
+          "key": "remote.origin.tagOpt",
+          "value": "--tags"
+        },
+        {
+          "op": "config",
+          "key": "fetch.recurseSubmodules",
+          "value": "true"
+        },
+        {
+          "op": "config",
+          "key": "fetch.writeCommitGraph",
+          "value": "true"
+        },
+        {
+          "op": "config",
+          "key": "remote.origin.fetch",
+          "value": "+refs/heads/*:refs/remotes/origin/*"
+        },
+        {
+          "op": "config_add",
+          "key": "remote.origin.fetch",
+          "value": "+refs/pull/*/head:refs/heads/pr-*"
+        },
+        {
+          "op": "config",
+          "key": "remote.origin.followRemoteHEAD",
+          "value": "always"
+        },
+        {
+          "op": "config",
+          "key": "fetch.bundleURI",
+          "value": "http://127.0.0.1:1/bundle"
+        },
+        {
+          "op": "config",
+          "key": "transfer.bundleURI",
+          "value": "true"
+        },
+        {
+          "op": "config",
+          "key": "fetch.all",
+          "value": "true"
+        }
+      ],
+      "placeholder": "<MARKER>",
+      "markers": [
+        "gc.recentObjectsHook"
+      ],
+      "note": "keys that make a fetch write more than one ref or start a program but that the argv of pr fetch settles (tasks.prFetch.otherSettings.byArgv): they are not on the denylist, so pr fetch is not refused, and its run leaves no marker, moves no other ref and contacts no bundle URI (RV-019, hazards hz-fetch-*)"
+    },
+    "hostile-cookies": {
+      "ops": [
+        {
+          "op": "write",
+          "path": "x.txt",
+          "text": "one\n"
+        },
+        {
+          "op": "git",
+          "args": [
+            "add",
+            "-A"
+          ]
+        },
+        {
+          "op": "git",
+          "args": [
+            "commit",
+            "-q",
+            "-m",
+            "one"
+          ]
+        },
+        {
+          "op": "config",
+          "key": "remote.origin.url",
+          "value": "https://example.invalid/o/r.git"
+        },
+        {
+          "op": "config",
+          "key": "http.cookieFile",
+          "value": "<MARKER>"
+        },
+        {
+          "op": "config",
+          "key": "http.saveCookies",
+          "value": "true"
+        },
+        {
+          "op": "config",
+          "key": "http.https://example.invalid/.cookieFile",
+          "value": "<MARKER>"
+        },
+        {
+          "op": "config",
+          "key": "http.https://u:pw@example.invalid/.saveCookies",
+          "value": "true"
+        }
+      ],
+      "placeholder": "<MARKER>",
+      "markers": [
+        "http.cookiefile",
+        "http.savecookies"
+      ],
+      "note": "curl reads the cookie file that the repository names and writes cookies to it during a fetch of an http remote (RV-019, RV-023)"
+    },
+    "hostile-credential-settings": {
+      "ops": [
+        {
+          "op": "write",
+          "path": "x.txt",
+          "text": "one\n"
+        },
+        {
+          "op": "git",
+          "args": [
+            "add",
+            "-A"
+          ]
+        },
+        {
+          "op": "git",
+          "args": [
+            "commit",
+            "-q",
+            "-m",
+            "one"
+          ]
+        },
+        {
+          "op": "config",
+          "key": "remote.origin.url",
+          "value": "https://example.invalid/o/r.git"
+        },
+        {
+          "op": "config",
+          "key": "http.sslVerify",
+          "value": "false"
+        },
+        {
+          "op": "config",
+          "key": "http.sslCAInfo",
+          "value": "<MARKER>"
+        },
+        {
+          "op": "config",
+          "key": "http.sslCAPath",
+          "value": "<MARKER>"
+        },
+        {
+          "op": "config",
+          "key": "http.sslCert",
+          "value": "<MARKER>"
+        },
+        {
+          "op": "config",
+          "key": "http.sslKey",
+          "value": "<MARKER>"
+        },
+        {
+          "op": "config",
+          "key": "http.sslBackend",
+          "value": "openssl"
+        },
+        {
+          "op": "config",
+          "key": "http.sslVersion",
+          "value": "tlsv1.0"
+        },
+        {
+          "op": "config",
+          "key": "http.sslCipherList",
+          "value": "NULL"
+        },
+        {
+          "op": "config",
+          "key": "http.curloptResolve",
+          "value": "example.invalid:443:127.0.0.1"
+        },
+        {
+          "op": "config",
+          "key": "http.proxy",
+          "value": "http://127.0.0.1:1"
+        },
+        {
+          "op": "config",
+          "key": "http.proxyAuthMethod",
+          "value": "basic"
+        },
+        {
+          "op": "config",
+          "key": "http.proxySSLVerify",
+          "value": "false"
+        },
+        {
+          "op": "config",
+          "key": "http.proxySSLCAInfo",
+          "value": "<MARKER>"
+        },
+        {
+          "op": "config",
+          "key": "remote.origin.proxy",
+          "value": "http://127.0.0.1:1"
+        },
+        {
+          "op": "config",
+          "key": "remote.origin.proxyAuthMethod",
+          "value": "basic"
+        },
+        {
+          "op": "config",
+          "key": "core.gitProxy",
+          "value": "none"
+        },
+        {
+          "op": "config",
+          "key": "credential.username",
+          "value": "u"
+        },
+        {
+          "op": "config",
+          "key": "credential.useHttpPath",
+          "value": "true"
+        },
+        {
+          "op": "config",
+          "key": "credential.https://example.invalid.username",
+          "value": "u"
+        },
+        {
+          "op": "config",
+          "key": "credential.helper",
+          "value": ""
+        },
+        {
+          "op": "config",
+          "key": "http.https://example.invalid/.sslVerify",
+          "value": "false"
+        },
+        {
+          "op": "config",
+          "key": "http.https://example.invalid/.curloptResolve",
+          "value": "example.invalid:443:127.0.0.1"
+        },
+        {
+          "op": "config",
+          "key": "http.https://example.invalid/.proxy",
+          "value": "http://127.0.0.1:1"
+        },
+        {
+          "op": "config",
+          "key": "http.delegation",
+          "value": "always"
+        },
+        {
+          "op": "config",
+          "key": "http.proactiveAuth",
+          "value": "basic"
+        },
+        {
+          "op": "config",
+          "key": "http.emptyAuth",
+          "value": "true"
+        }
+      ],
+      "markers": [
+        "http.sslverify",
+        "http.curloptresolve",
+        "http.proxy"
+      ],
+      "note": "settings by which a repository can receive or weaken the protection of the credential of the user during a fetch of an https remote (RV-023, round 2 M5): every key is refused, a credential.* key with an empty value included",
+      "placeholder": "<MARKER>"
+    },
+    "benign-http-settings": {
+      "ops": [
+        {
+          "op": "write",
+          "path": "x.txt",
+          "text": "one\n"
+        },
+        {
+          "op": "git",
+          "args": [
+            "add",
+            "-A"
+          ]
+        },
+        {
+          "op": "git",
+          "args": [
+            "commit",
+            "-q",
+            "-m",
+            "one"
+          ]
+        },
+        {
+          "op": "config",
+          "key": "remote.origin.url",
+          "value": "https://example.invalid/o/r.git"
+        },
+        {
+          "op": "config",
+          "key": "http.sslVerify",
+          "value": "true"
+        },
+        {
+          "op": "config_add",
+          "key": "http.extraHeader",
+          "value": "X-Aibox: 1"
+        },
+        {
+          "op": "config_add",
+          "key": "http.https://example.invalid/.extraHeader",
+          "value": "X-Aibox: 1"
+        },
+        {
+          "op": "config_add",
+          "key": "url.https://mirror.invalid/.insteadOf",
+          "value": "https://example.invalid/"
+        },
+        {
+          "op": "config_add",
+          "key": "url.ssh://git@example.invalid/.pushInsteadOf",
+          "value": "https://example.invalid/"
+        },
+        {
+          "op": "config_add",
+          "key": "http.followRedirects",
+          "value": "initial"
+        },
+        {
+          "op": "config_add",
+          "key": "http.userAgent",
+          "value": "x"
+        },
+        {
+          "op": "config_add",
+          "key": "http.postBuffer",
+          "value": "1048576"
+        },
+        {
+          "op": "config_add",
+          "key": "http.sslVerify",
+          "value": "1"
+        }
+      ],
+      "markers": [],
+      "note": "settings that stand during a fetch because the request goes to the host that the remote names and the credential stays under the control of the helper of the user: http.sslVerify true, http.extraHeader, url.<base>.insteadOf and pushInsteadOf, http.followRedirects and the sizes (RV-023, round 2 M5; tasks.prFetch.otherSettings.credentialSettings)"
+    }
+  }
+}

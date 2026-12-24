@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/projectious-work/aibox/blob/main/spec/workspace-review/v3/schemas/log-event.schema.json",
+  "title": "review log event (workspace-review@v3)",
+  "allOf": [
+    {
+      "$ref": "https://github.com/projectious-work/aibox/blob/main/spec/settings-and-logging/v1/schemas/log-event.schema.json"
+    }
+  ],
+  "type": "object",
+  "properties": {
+    "component": {
+      "const": "aibox-review"
+    },
+    "event": {
+      "enum": [
+        "review.rendered",
+        "review.diff",
+        "review.pr_fetched",
+        "review.web_url",
+        "review.dash_acknowledged",
+        "review.dash_refused",
+        "review.doctor"
+      ]
+    },
+    "fields": {
+      "type": "object",
+      "propertyNames": {
+        "enum": [
+          "generation",
+          "kind",
+          "selector",
+          "class",
+          "host",
+          "categories",
+          "tool",
+          "version",
+          "outcome",
+          "reason",
+          "files",
+          "truncated"
+        ]
+      },
+      "additionalProperties": {
+        "type": "string",
+        "maxLength": 256,
+        "pattern": "^[^\\x00-\\x1f\\x7f]*$"
+      }
+    }
+  }
+}

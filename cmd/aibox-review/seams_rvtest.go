@@ -7,7 +7,7 @@ import (
 	"os"
 )
 
-// The rvtest build (workspace-review@v2 RV-123, boundary.dash.testSeam) reads three replacements from the environment of
+// The rvtest build (workspace-review@v3 RV-123, boundary.dash.testSeam) reads three replacements from the environment of
 // the test; the release binary reads none of them:
 //
 //	AIBOX_TEST_RV_ROOT         DIR, prefixed to every absolute system path (/usr/local/bin, /usr/local/lib/aibox/review,

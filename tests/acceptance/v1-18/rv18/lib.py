@@ -1,6 +1,6 @@
 """Shared plumbing of the V1-18 suite. The framework of V1-11 (`tw11`: contract access, journey runner, process runner, schema
 validator, tree hashing) and the canary scanner of V1-07 (`v107`) are imported, not copied. This module adds the contract of
-workspace-review@v2, the registry, the test root with its fake programs, the product runner, a pseudo-terminal runner, the
+workspace-review@v3, the registry, the test root with its fake programs, the product runner, a pseudo-terminal runner, the
 repository builder (the builder of the specification's own tooling, `build_repo`, which the contract names as one valid builder),
 the check of what a child process was given (RV-025), and the readers of the log and of the generated files."""
 
@@ -38,8 +38,8 @@ from v107.scanner import Scanner  # noqa: E402
 
 from .fakes import Fakes  # noqa: E402
 
-SPEC_REL = "docs/specs/workspace-review/v2"
-SPEC_ID = "workspace-review@v2"
+SPEC_REL = "docs/specs/workspace-review/v3"
+SPEC_ID = "workspace-review@v3"
 TW_REL = "docs/specs/terminal-workspace/v3"      # READINGS RV-R1: the contract says v2; v3 only adds background-work attention
 BUILD_TAG = "rvtest"
 SEAM_ROOT = "AIBOX_TEST_RV_ROOT"
@@ -170,9 +170,14 @@ def env_problems(child: dict[str, str], caller: dict[str, str], root: Path, kind
         allowed.add("COLORTERM")
     if kind == "git":
         allowed.update(("GIT_NO_LAZY_FETCH", "GIT_NO_REPLACE_OBJECTS"))
+    diff = kind == "git" and argv is not None and "diff" in argv
+    if diff:
+        allowed.add("GIT_INDEX_FILE")
     if kind == "git" and fetch:
         allowed |= set(FETCH_ONLY)
     out = [f"{k} is passed but not allowed for a {kind} child" for k in sorted(child) if k not in allowed]
+    if diff and not child.get("GIT_INDEX_FILE", "").startswith("/tmp/aibox-review-index-"):
+        out.append("a git diff child does not read a private copy of the index")
     for k in PASSED_REQUIRED:
         if k in caller and child.get(k) != caller[k]:
             out.append(f"{k} is not passed unchanged")

@@ -70,3 +70,9 @@ Written from `docs/specs/workspace-review/v1` only; moved to `docs/specs/workspa
 
 * **RV-R25** (J-RV-13, RV-125) The check with the real lazygit finds the binary on `PATH`, in `AIBOX_ACCEPTANCE_LAZYGIT` or at `/opt/lazygit/lazygit` (the gate image `localhost/aibox-docs-build:v118`); it needs tmux. Where either is missing the check fails with a named check; it is never skipped. The diff renderer that the generated file names is a pass-through `delta` on the `PATH` of lazygit.
 * **RV-R26** (J-RV-14, RV-087, RV-126) The hook is run as an interactive login shell that sources the file; "render first" is shown by a home in which no generation exists before the first login: the list of that login names the generated file that its own render made. A render that fails or hangs does not stop the list: the files that exist are listed, and the variable stays unset where none exists.
+
+## workspace-review@v3 (2026-12-24)
+
+The version in force. It replaces SD-10 and reading RV-R20: no task writes the index, the stat data of a stat-dirty index included, because
+every `git diff` child reads a private copy (`tasks.gitInvocation.privateIndex`). J-RV-05 asserts that every byte of the git directory stays
+equal, also through a linked index.

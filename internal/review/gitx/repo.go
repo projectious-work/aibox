@@ -137,6 +137,11 @@ func DiffArgs(sel review.Selector, paths []string, extraFlags ...string) []strin
 // Summary computes the summary of a diff from --raw and --numstat (RV-017). These children carry --color=always like every diff
 // child of tasks.gitInvocation.diffFlags; git colours neither the raw nor the numstat format, so the parsed bytes are plain.
 func (r Repo) Summary(ctx context.Context, sel review.Selector, paths []string) (review.DiffSummary, error) {
+	r, remove, err := r.withPrivateIndex(ctx)
+	if err != nil {
+		return review.DiffSummary{}, err
+	}
+	defer remove()
 	raw, err := r.runBounded(ctx, "diff summary", SummaryBound, DiffArgs(sel, paths, "--color=always", "--raw", "-z")...)
 	if err != nil {
 		return review.DiffSummary{}, err
@@ -154,6 +159,11 @@ func (r Repo) Content(ctx context.Context, sel review.Selector, paths []string, 
 	if color {
 		flag = "--color=always"
 	}
+	r, remove, err := r.withPrivateIndex(ctx)
+	if err != nil {
+		return Result{}, err
+	}
+	defer remove()
 	return r.run(ctx, nil, limit, DiffArgs(sel, paths, flag)...)
 }
 

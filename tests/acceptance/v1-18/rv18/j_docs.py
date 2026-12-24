@@ -12,7 +12,7 @@ from urllib.parse import unquote, urldefrag, urlparse
 
 from .lib import Rv, T, journey, rc, run
 
-SPEC_NAME = re.compile(r"workspace-review@v2")
+SPEC_NAME = re.compile(r"workspace-review@v3")
 
 
 def text_of(path: Path) -> str:
@@ -96,7 +96,7 @@ def j17(t: T) -> None:
     nw = next((v for k, v in texts.items() if k.endswith("network-writes.md")), "")
     with t.case("names"):
         for rel, body in texts.items():   # RV-100: each page names the specification and the Feature version
-            t.check(SPEC_NAME.search(norm(body)) is not None, f"{rel} names workspace-review@v2", reqs="RV-100")
+            t.check(SPEC_NAME.search(norm(body)) is not None, f"{rel} names workspace-review@v3", reqs="RV-100")
             t.check(feat_version in norm(body), f"{rel} names the Feature version {feat_version}", reqs="RV-100")
     with t.case("network-writes.md: the statements verbatim and in order"):
         nwn = norm(nw)

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Task 5a: run every command that writes review.log with the rvtest build in a private world, then validate each line against
-docs/specs/workspace-review/v2/schemas/log-event.schema.json with jsonschema + referencing, the settings-and-logging schema resolved."""
+docs/specs/workspace-review/v3/schemas/log-event.schema.json with jsonschema + referencing, the settings-and-logging schema resolved."""
 import json, os, subprocess, sys, tempfile, pathlib
 from referencing import Registry, Resource
 from referencing.jsonschema import DRAFT202012
@@ -8,9 +8,9 @@ from jsonschema import Draft202012Validator
 REPO = pathlib.Path(sys.argv[1]); BIN = sys.argv[2]
 spec = REPO/'docs/specs'
 reg = Registry()
-for p in [spec/'workspace-review/v2/schemas/log-event.schema.json', spec/'settings-and-logging/v1/schemas/log-event.schema.json']:
+for p in [spec/'workspace-review/v3/schemas/log-event.schema.json', spec/'settings-and-logging/v1/schemas/log-event.schema.json']:
     d = json.load(open(p)); reg = reg.with_resource(d['$id'], Resource.from_contents(d, default_specification=DRAFT202012))
-schema = json.load(open(spec/'workspace-review/v2/schemas/log-event.schema.json'))
+schema = json.load(open(spec/'workspace-review/v3/schemas/log-event.schema.json'))
 V = Draft202012Validator(schema, registry=reg)
 base = pathlib.Path(tempfile.mkdtemp(prefix='aibox-v118-log-'))
 home, root, work = base/'home', base/'root', base/'work'
