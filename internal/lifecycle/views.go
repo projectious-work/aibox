@@ -144,6 +144,19 @@ func (f *flow) composeView(d *Discovery, stateOf func(*Container) string) *Compo
 	return view
 }
 
+// sidecarView is data.compose where the primary does not exist: the members
+// that the operation acted on (LC-355; golden r44).
+func (f *flow) sidecarView(containers []*Container, stateOf func(*Container) string) *ComposeView {
+	view := f.composeView(&Discovery{}, nil)
+	if view == nil {
+		return nil
+	}
+	for _, c := range containers {
+		view.Members = append(view.Members, MemberView{Service: c.Labels[LabelComposeSvc], ID: c.ID, State: stateOf(c), Role: "sidecar"})
+	}
+	return view
+}
+
 // ownedContainers are the primary and the owned members, in the order of
 // LC-341: the primary first, then the sidecars by service name.
 func ownedContainers(d *Discovery) []*Container {

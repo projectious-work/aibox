@@ -1,7 +1,10 @@
 package lifecycle
 
 import (
+	"context"
+	"errors"
 	"sort"
+	"time"
 
 	"github.com/projectious-work/aibox/internal/contract"
 )
@@ -14,10 +17,20 @@ func (f *flow) buildOptions(noCache bool) BuildOptions {
 // every reported image. It never touches a container.
 func (f *flow) doBuild() *contract.Result {
 	j := f.m.Journal
-	if f.def.Compose != nil && f.disc.Primary() == nil {
-		if err := f.rt.PreUpCheck(f.ctx, f.envSpec); err != nil {
-			return f.fromError(err)
-		}
+	if res := f.listProject(); res != nil {
+		return res
+	}
+	if res := f.reauthorize(); res != nil {
+		return res
+	}
+	if err := f.freeze(true); err != nil {
+		return f.stepError(err)
+	}
+	if res := f.checkImageUser(); res != nil { // may pull, so before image ls
+		return res
+	}
+	if res := f.revalidate(); res != nil {
+		return res
 	}
 	before, err := f.rt.ImageIDs(f.ctx)
 	if err != nil {
@@ -27,7 +40,11 @@ func (f *flow) doBuild() *contract.Result {
 	if err := j.WriteAhead("image:unresolved", "build"); err != nil {
 		return f.stepError(err)
 	}
+	if err := j.Delegating(); err != nil {
+		return f.stepError(err)
+	}
 	out, runErr := f.rt.Build(f.ctx, f.buildOptions(f.req.NoCache))
+	f.thaw()
 	if f.ctx.Err() != nil {
 		return f.interrupted(f.ctx.Err())
 	}
@@ -41,11 +58,12 @@ func (f *flow) doBuild() *contract.Result {
 	if len(images) == 0 {
 		return f.partial(CodePostcondition, "devcontainer build exited 0 but reported no image that can be inspected.")
 	}
+	f.builtImages = newIDs(before, imageIDsOf(images))
 	if err := j.Confirm("image:unresolved", "image:"+images[0].ID, "build", StepBuild); err != nil {
 		return f.stepError(err)
 	}
 	var changed []string
-	for _, id := range newIDs(before, imageIDsOf(images)) {
+	for _, id := range f.builtImages {
 		changed = append(changed, "image:"+id)
 	}
 	return f.ok(contract.Succeeded, buildData{Images: images}, changed)
@@ -63,7 +81,10 @@ func imageIDsOf(images []ResourceView) []string {
 // partial where one is or the listing cannot be read.
 func (f *flow) buildFailed(tool string, runErr error, before []string) *contract.Result {
 	after, err := f.rt.ImageIDs(f.ctx)
-	if err == nil && len(newIDs(before, after)) == 0 {
+	if err == nil {
+		f.builtImages = newIDs(before, after)
+	}
+	if err == nil && len(f.builtImages) == 0 {
 		if err := f.m.Journal.Drop("image:unresolved", "build"); err != nil {
 			return f.stepError(err)
 		}
@@ -112,16 +133,13 @@ func (f *flow) runUp(existing *Container, noCache bool) (*Discovery, *contract.R
 	if err := j.WriteAhead(resource, "up"); err != nil {
 		return nil, f.stepError(err)
 	}
-	out, runErr := f.rt.Up(f.ctx, f.buildOptions(noCache))
-	if f.ctx.Err() != nil {
-		return nil, f.interrupted(f.ctx.Err())
+	if err := j.Delegating(); err != nil {
+		return nil, f.stepError(err)
 	}
-	disc, err := f.rt.Discover(f.ctx, f.envSpec)
-	if err != nil {
-		if f.ctx.Err() != nil {
-			return nil, f.interrupted(f.ctx.Err())
-		}
-		return nil, f.partial(CodePostcondition, "The environment cannot be discovered after up.")
+	out, runErr := f.rt.Up(f.ctx, f.buildOptions(noCache))
+	disc, res := f.checkStarted(resource, runErr)
+	if res != nil {
+		return nil, res
 	}
 	primary := disc.Primary()
 	occurred := primary != nil && (existing == nil || primary.Running)
@@ -160,6 +178,152 @@ func (f *flow) runUp(existing *Container, noCache bool) (*Discovery, *contract.R
 	return disc, nil
 }
 
+// listProject is LC-350 and LC-376: for a Compose environment without a
+// primary, the members are found in the project listing.
+func (f *flow) listProject() *contract.Result {
+	if f.def.Compose == nil || f.disc.Primary() != nil {
+		return nil
+	}
+	loose, err := f.rt.PreUpCheck(f.ctx, f.envSpec)
+	if err != nil {
+		return f.fromError(err)
+	}
+	f.loose = loose
+	return nil
+}
+
+// The limits of the check after a cancelled or timed-out up (LC-364).
+const (
+	lookAfterUpLimit = 10 * time.Second
+	stopAfterUpLimit = 20 * time.Second
+)
+
+// startedState is what the engine holds after up: the discovery, the members
+// and what one of them holds that is not allowed, or "".
+type startedState struct {
+	disc    *Discovery
+	members []*Container
+	problem string
+}
+
+// lookAfterUp lists the environment again and inspects every member; a
+// Compose environment without a primary is found in its project listing
+// (LC-350, LC-351).
+func (f *flow) lookAfterUp(ctx context.Context) (startedState, error) {
+	var state startedState
+	disc, err := f.rt.Discover(ctx, f.envSpec)
+	if err != nil {
+		return state, err
+	}
+	state.disc = disc
+	switch {
+	case f.def.Compose == nil:
+		state.members = disc.Candidates
+	case disc.Primary() != nil:
+		state.members = ownedContainers(disc)
+	default:
+		ids, err := f.rt.PsByLabel(ctx, LabelComposeProj+"="+f.def.Compose.ProjectName)
+		if err != nil {
+			return state, err
+		}
+		for _, id := range ids {
+			c, err := f.rt.Inspect(ctx, id)
+			if errors.Is(err, ErrNotFound) {
+				continue
+			}
+			if err != nil {
+				return state, err
+			}
+			if f.def.Compose.MemberLabels(c.Labels) {
+				state.members = append(state.members, c)
+			}
+		}
+	}
+	want := f.expectedMounts(f.containerFolder)
+	for _, c := range state.members {
+		property, target, err := f.memberViolation(ctx, c, state.members, want)
+		switch {
+		case ctx.Err() != nil:
+			return state, ctx.Err()
+		case err != nil && target == "":
+			state.problem = "a volume of a container cannot be inspected"
+		case property != "":
+			state.problem = "a container holds " + property + ", which aibox does not allow"
+		case target != "":
+			state.problem = "a container holds a mount at " + target + " that the definition does not allow"
+		}
+		if state.problem != "" {
+			break
+		}
+	}
+	return state, nil
+}
+
+// checkStarted is LC-364 and LC-367: however up ended, every member is
+// inspected, and where one holds what is not allowed every running member is
+// stopped and kept. It returns the discovery, or the result that ends the
+// operation.
+func (f *flow) checkStarted(resource string, runErr error) (*Discovery, *contract.Result) {
+	ctx := f.ctx
+	var state startedState
+	var err error
+	if ctx.Err() == nil {
+		state, err = f.lookAfterUp(ctx)
+	}
+	cause := ctx.Err()
+	if cause != nil {
+		fresh, cancel := context.WithTimeout(context.WithoutCancel(ctx), lookAfterUpLimit)
+		state, err = f.lookAfterUp(fresh)
+		cancel()
+	}
+	switch {
+	case (err != nil || state.problem == "") && cause != nil:
+		if err == nil {
+			f.afterUp = &state // the engine is not asked twice
+		}
+		return nil, f.interrupted(cause)
+	case err != nil:
+		return nil, f.partial(CodePostcondition, "The environment cannot be discovered after up.")
+	case state.problem == "":
+		return state.disc, nil
+	}
+	ended := ""
+	switch {
+	case errors.Is(cause, context.DeadlineExceeded):
+		ended = ", which timed out,"
+	case cause != nil:
+		ended = ", which was cancelled,"
+	case runErr != nil:
+		ended = ", which failed,"
+	}
+	// what follows runs also where the operation was cancelled
+	f.ctx = context.WithoutCancel(ctx)
+	if primary := state.disc.Primary(); primary != nil {
+		f.targetID = primary.ID
+		if err := f.m.Journal.Confirm(resource, "container:"+primary.ID, "up", StepUp); err != nil {
+			return nil, f.stepError(err)
+		}
+	}
+	var failed *contract.Result
+	for _, c := range state.members {
+		if !c.Running {
+			continue
+		}
+		base := f.ctx
+		limited, cancel := context.WithTimeout(base, stopAfterUpLimit)
+		f.ctx = limited
+		if res := f.stopMember(c); res != nil && failed == nil {
+			failed = res
+		}
+		cancel()
+		f.ctx = base
+	}
+	if failed != nil {
+		return nil, failed
+	}
+	return nil, f.partial(CodePostcondition, "After up"+ended+" "+state.problem+". The containers are stopped and kept.")
+}
+
 // startResult builds the result of up from the discovery that proved it.
 func (f *flow) startResult(outcome contract.Outcome, disc *Discovery, changed []string, rebuild *RebuildView) *contract.Result {
 	primary := disc.Primary()
@@ -185,13 +349,14 @@ func (f *flow) creationInput(id string) (string, bool) { return CreationInput(f.
 
 // doUp is LC-132 to LC-135 and LC-340.
 func (f *flow) doUp() *contract.Result {
-	if f.def.Compose != nil && f.disc.Primary() == nil {
-		if err := f.rt.PreUpCheck(f.ctx, f.envSpec); err != nil {
-			return f.fromError(err)
-		}
+	if res := f.listProject(); res != nil {
+		return res
 	}
 	primary := f.disc.Primary()
-	if res := f.refuseUnknownState(ownedContainers(f.disc)); res != nil {
+	if res := f.reauthorize(); res != nil {
+		return res
+	}
+	if res := f.refuseUnknownState(f.members()); res != nil {
 		return res
 	}
 	if primary != nil && primary.Running {
@@ -203,6 +368,33 @@ func (f *flow) doUp() *contract.Result {
 			f.warnings = appendOnce(f.warnings, "input_binding_unproven")
 		}
 		return f.startResult(contract.NoChange, f.disc, nil, nil)
+	}
+	if err := f.runningWriter(); err != nil {
+		return f.fromError(err)
+	}
+	if err := f.checkStopped(); err != nil {
+		return f.fromError(err)
+	}
+	if err := f.freeze(false); err != nil {
+		return f.stepError(err)
+	}
+	if res := f.revalidate(); res != nil {
+		return res
+	}
+	// LC-382: before every delegated up, and first
+	if res := f.compareRead(); res != nil {
+		return res
+	}
+	if primary == nil {
+		if res := f.readConfiguration(); res != nil {
+			return res
+		}
+	}
+	if res := f.checkImageUser(); res != nil {
+		return res
+	}
+	if res := f.revalidate(); res != nil {
+		return res
 	}
 	disc, res := f.runUp(primary, false)
 	if res != nil {

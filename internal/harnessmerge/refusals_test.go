@@ -101,8 +101,13 @@ func TestMakeDirectoriesChmodsOnlyWhatItCreated(t *testing.T) {
 	if err := os.Chmod(existing, 0o700); err != nil {
 		t.Fatal(err)
 	}
+	root, err := os.OpenRoot(project)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer func() { _ = root.Close() }()
 	created := filepath.Join(existing, "new", "deeper")
-	if err := makeDirectories(created, project); err != nil {
+	if err := makeDirectories(root, "existing/new/deeper"); err != nil {
 		t.Fatal(err)
 	}
 	for path, want := range map[string]os.FileMode{existing: 0o700, filepath.Join(existing, "new"): 0o755, created: 0o755} {
@@ -110,7 +115,7 @@ func TestMakeDirectoriesChmodsOnlyWhatItCreated(t *testing.T) {
 			t.Fatalf("%s: mode %v, want %v (%v)", path, info, want, err)
 		}
 	}
-	// A link in place of a missing directory is never followed by the chmod.
+	// A link that leaves the project is not followed (TR-060).
 	outside := filepath.Join(t.TempDir(), "outside")
 	if err := os.Mkdir(outside, 0o700); err != nil {
 		t.Fatal(err)
@@ -119,8 +124,11 @@ func TestMakeDirectoriesChmodsOnlyWhatItCreated(t *testing.T) {
 	if err := os.Symlink(outside, link); err != nil {
 		t.Fatal(err)
 	}
-	if err := makeDirectories(filepath.Join(link, "x"), project); err != nil {
-		t.Fatal(err)
+	if err := makeDirectories(root, "link/x"); err == nil {
+		t.Fatal("a directory was made behind a link")
+	}
+	if entries, _ := os.ReadDir(outside); len(entries) != 0 {
+		t.Fatalf("outside holds %v", entries)
 	}
 	if info, _ := os.Stat(outside); info.Mode().Perm() != 0o700 {
 		t.Fatalf("the directory behind a link was chmodded: %v", info.Mode())

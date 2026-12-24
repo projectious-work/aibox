@@ -44,6 +44,21 @@ class StaticTests(Base):
     def test_j01_passes_on_the_repository(self):
         self.assertEqual(self.run_j("J-CT-01")["outcome"], "passed")
 
+    def test_j01_allows_tls_only_to_the_files_of_the_doctor(self):
+        repo = support.build_repo(self.tmp / "imports")
+        (repo / "internal").unlink()      # a link to the real sources
+        (repo / "internal").mkdir()
+        def found(name, package):
+            file = repo / "internal" / name
+            file.parent.mkdir(parents=True, exist_ok=True)
+            file.write_text(f'package x\n\nimport "{package}"\n')
+            r = self.run_j("J-CT-01", repo=repo)
+            file.unlink()
+            return [a for f in r["failures"] if "no Go file imports" in f["check"] for a in f["actual"]]
+        self.assertEqual(found("doctorfacts/registry.go", "crypto/tls"), [])
+        for name, package in (("doctorfacts/registry.go", "crypto/aes"), ("doctorfacts/other.go", "crypto/tls"), ("lifecycle/x.go", "crypto/x509")):
+            self.assertEqual(found(name, package), [f"internal/{name}: {package}"])
+
     def test_j02_passes_on_a_conforming_example_set(self):
         r = self.run_j("J-CT-02")
         self.assertEqual(r["outcome"], "passed", r["failures"][:3])

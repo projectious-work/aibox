@@ -207,24 +207,24 @@ func TestPreUpCheckLC350(t *testing.T) {
 	// a checkout of the same directory name owns the project containers (s19)
 	foreign := composeLabels(def, "app", map[string]string{LabelLocalFolder: "/OTHER/ROOT", LabelConfigFile: "/OTHER/ROOT/.devcontainer/devcontainer.json"})
 	f.add(&fakeContainer{ID: hexID("2"), Status: "running", Labels: foreign})
-	err := rt.PreUpCheck(context.Background(), spec)
+	_, err := rt.PreUpCheck(context.Background(), spec)
 	if code, _, _, _, _ := RefusalFor(err); code != CodeAmbiguous {
 		t.Fatalf("foreign: %v", err)
 	}
 	// the same container is proven by an ID of a record of this environment
 	spec.RecordedIDs = map[string]bool{hexID("2"): true}
-	if err := rt.PreUpCheck(context.Background(), spec); err != nil {
+	if _, err := rt.PreUpCheck(context.Background(), spec); err != nil {
 		t.Fatalf("recorded: %v", err)
 	}
 	// no container: nothing to refuse
 	delete(f.containers, hexID("2"))
 	spec.RecordedIDs = nil
-	if err := rt.PreUpCheck(context.Background(), spec); err != nil {
+	if _, err := rt.PreUpCheck(context.Background(), spec); err != nil {
 		t.Fatal(err)
 	}
 	// a native definition has no pre-up check and runs no call
 	f.reset()
-	if err := rt.PreUpCheck(context.Background(), nativeSpec()); err != nil || len(f.callLines()) != 0 {
+	if _, err := rt.PreUpCheck(context.Background(), nativeSpec()); err != nil || len(f.callLines()) != 0 {
 		t.Fatal("native pre-up check ran")
 	}
 }

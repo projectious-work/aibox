@@ -31,6 +31,13 @@ FORBIDDEN_MODULES = re.compile(r"(?i)(filippo\.io/age|getsops|mozilla\.org/sops|
                                r"/age$|/sops)")
 
 
+# doctor@v3 readOnly.probes.online.transport asks for a TLS 1.2 client with the system roots, and testSeams for a test certificate
+# authority: the client configuration of these files is no cryptography of aibox (READINGS R-05). Every other file and package counts.
+TLS_CLIENT = {f"internal/{f}: crypto/{p}" for p in ("tls", "x509")
+              for f in ("doctorfacts/registry.go", "doctorfacts/registry_test.go", "doctorfacts/registry_v3_test.go",
+                        "doctor/seam/seam_on.go", "doctor/seam/seam_off.go")}
+
+
 def host_path_problem(source: str | None) -> str | None:
     """Why a mount source is a host path outside the project, or None."""
     if source is None:
@@ -175,7 +182,7 @@ def j_ct_01(t: T) -> None:
                 for imp in go_imports(p.read_text(errors="replace")):
                     if CRYPTO_STDLIB.match(imp) or FORBIDDEN_MODULES.search(imp):
                         bad_imports.append(f"{p.relative_to(repo)}: {imp}")
-        t.eq(sorted(set(bad_imports)), [], "no Go file imports a cryptography, broker or secret-provider package")
+        t.eq(sorted(set(bad_imports) - TLS_CLIENT), [], "no Go file imports a cryptography, broker or secret-provider package")
 
 
 # --- J-CT-02 ----------------------------------------------------------------
@@ -267,7 +274,7 @@ def j_ct_02(t: T) -> None:
             other = sorted(set(re.findall(r"//\s*(?:BEGIN|END) recipe:([a-z-]+)", text)) - {mode})
             t.eq(other, [], "no marker of another mode: the example requests exactly one transfer mode (CT-021)")
             # reference request set (CT-021)
-            ref_path = repo / "docs" / "specs" / "credential-transfer" / "v2" / ex["referenceRequests"]
+            ref_path = repo / "docs" / "specs" / "credential-transfer" / "v3" / ex["referenceRequests"]
             ref = devcfg.load(ref_path)
             mine = [(p, json.dumps(v, sort_keys=True)) for p, v in devcfg.scope_members(cfg)]
             want = [(p, json.dumps(v, sort_keys=True)) for p, v in devcfg.scope_members(ref)]
@@ -295,7 +302,7 @@ def j_ct_02(t: T) -> None:
             if t.require_file(page_path, f"recipe page {CONTRACT.modes[mode]['recipePath']}"):
                 card = card_rows(page_path.read_text())
                 t.check(bool(card), "the recipe page has a review card table")
-                golden = json.loads((repo / "docs" / "specs" / "credential-transfer" / "v2" / ex["goldenRequests"]).read_text())
+                golden = json.loads((repo / "docs" / "specs" / "credential-transfer" / "v3" / ex["goldenRequests"]).read_text())
                 for g in sensitive_goldens(golden):
                     member = pointer_value(cfg, g["input"])
                     blob = " ".join([card.get("hostSource", ""), card.get("devcontainerInput", ""),

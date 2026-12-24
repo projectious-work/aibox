@@ -114,6 +114,8 @@ Socket, no listener at all: the server's own socket is the bridge. It needs the 
 }
 ```
 
+Through aibox, write the directory literally (`/run/user/<number>/pulse`, the number of `id -u`) in place of `${localEnv:XDG_RUNTIME_DIR}/pulse`; see [Enable audio](enable-audio.md).
+
 ```sh
 aibox-audio host plan --target T04 --route socket
 ```

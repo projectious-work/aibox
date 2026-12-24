@@ -2,9 +2,13 @@ package harnessmerge
 
 import (
 	"errors"
+	"hash/maphash"
+	"io"
+	"io/fs"
 	"os"
 	"path/filepath"
 	"sort"
+	"strconv"
 	"strings"
 	"syscall"
 )
@@ -107,6 +111,9 @@ type runner struct {
 	owners   []*Source
 	included map[string]bool
 	pending  map[string]string // dry run: the text each file would hold
+	// root is the project directory, opened once. Every read, create, rename
+	// and delete goes through it and follows no link that leaves it (TR-060).
+	root *os.Root
 }
 
 func reasonPtr(reason string) *string {
@@ -123,15 +130,17 @@ func Run(options Options) (*Result, error) {
 	if err != nil {
 		return nil, err
 	}
-	if info, statErr := os.Stat(project); statErr != nil || !info.IsDir() {
+	root, err := os.OpenRoot(project)
+	if err != nil {
 		return nil, errors.New("the project is not a directory")
 	}
+	defer func() { _ = root.Close() }()
 	merged, err := Merge(options.Sources)
 	if err != nil {
 		return nil, err
 	}
 	r := &runner{options: options, project: project, refusal: reason, owners: merged,
-		included: map[string]bool{}, pending: map[string]string{}}
+		included: map[string]bool{}, pending: map[string]string{}, root: root}
 	for _, id := range options.Included {
 		r.included[id] = true
 	}
@@ -307,7 +316,11 @@ func (r *runner) file(harness, kind string) FileResult {
 		r.pending[found.File] = out
 		return file
 	}
-	if err := writeAtomic(filepath.Join(r.project, found.File), r.project, []byte(out)); err != nil {
+	beforeWrite(r.project)
+	if reason := r.linked(found.File); reason != "" {
+		return refused(harness, kind, found, reason)
+	}
+	if err := writeAtomic(r.root, found.File, []byte(out)); err != nil {
 		return refused(harness, kind, found, ReasonWriteFailed)
 	}
 	return file
@@ -319,19 +332,45 @@ func (r *runner) read(relative string) (text string, exists bool, reason string)
 	if pending, ok := r.pending[relative]; ok {
 		return pending, true, ""
 	}
-	path := filepath.Join(r.project, relative)
-	info, err := os.Lstat(path)
-	if err != nil {
-		return "", false, ""
+	if _, err := r.root.Lstat(relative); err != nil {
+		if errors.Is(err, fs.ErrNotExist) {
+			return "", false, ""
+		}
+		return "", true, ReasonPathEscape
 	}
-	if info.Size() > MaxNativeBytes {
-		return "", true, ReasonUnparseable
-	}
-	data, err := os.ReadFile(path)
+	// O_NONBLOCK: a pipe that replaced the file does not block the open
+	file, err := r.root.OpenFile(relative, os.O_RDONLY|syscall.O_NONBLOCK, 0)
 	if err != nil {
+		return "", true, ReasonPathEscape
+	}
+	defer func() { _ = file.Close() }()
+	info, err := file.Stat()
+	if err != nil || !info.Mode().IsRegular() {
+		return "", true, ReasonNotRegular
+	}
+	data, err := io.ReadAll(io.LimitReader(file, MaxNativeBytes+1))
+	if err != nil || len(data) > MaxNativeBytes {
 		return "", true, ReasonUnparseable
 	}
 	return string(data), true, ""
+}
+
+// linked refuses a target where a component is now a symbolic link.
+func (r *runner) linked(relative string) string {
+	current := ""
+	for _, part := range strings.Split(filepath.ToSlash(relative), "/") {
+		current = filepath.Join(current, part)
+		info, err := r.root.Lstat(current)
+		switch {
+		case errors.Is(err, fs.ErrNotExist):
+			return ""
+		case err != nil:
+			return ReasonPathEscape
+		case info.Mode()&os.ModeSymlink != 0:
+			return ReasonNotRegular
+		}
+	}
+	return ""
 }
 
 func (r *runner) mergeJSONFile(text string, exists bool, harness, kind, format string) (string, []EntryResult, error) {
@@ -407,15 +446,19 @@ func (r *runner) perFile(harness, kind string, found Target) FileResult {
 	}
 	existing := map[string]string{}
 	exists := false
-	entries, _ := os.ReadDir(filepath.Join(r.project, directory))
+	var entries []fs.DirEntry
+	if opened, err := r.root.Open(directory); err == nil {
+		entries, _ = opened.ReadDir(-1)
+		_ = opened.Close()
+		sort.Slice(entries, func(a, b int) bool { return entries[a].Name() < entries[b].Name() })
+	}
 	for _, entry := range entries {
 		name := entry.Name()
 		if !strings.HasSuffix(name, ".json") {
 			continue
 		}
 		stem := strings.TrimSuffix(name, ".json")
-		path := filepath.Join(r.project, directory, name)
-		if info, err := os.Lstat(path); err != nil || !info.Mode().IsRegular() {
+		if info, err := r.root.Lstat(filepath.Join(directory, name)); err != nil || !info.Mode().IsRegular() {
 			continue
 		}
 		exists = true
@@ -470,6 +513,14 @@ func (r *runner) perFile(harness, kind string, found Target) FileResult {
 		names = append(names, name)
 	}
 	sort.Strings(names)
+	if !r.options.DryRun {
+		beforeWrite(r.project)
+		for _, name := range names {
+			if reason := r.linked(filepath.Join(directory, name+".json")); reason != "" {
+				return refused(harness, kind, found, reason)
+			}
+		}
+	}
 	for _, name := range names {
 		relative := filepath.Join(directory, name+".json")
 		switch {
@@ -477,11 +528,11 @@ func (r *runner) perFile(harness, kind string, found Target) FileResult {
 			r.pending[relative] = *final[name]
 		case r.options.DryRun:
 		case final[name] != nil:
-			if err := writeAtomic(filepath.Join(r.project, relative), r.project, []byte(*final[name])); err != nil {
+			if err := writeAtomic(r.root, relative, []byte(*final[name])); err != nil {
 				return refused(harness, kind, found, ReasonWriteFailed)
 			}
 		default:
-			if err := os.Remove(filepath.Join(r.project, relative)); err != nil {
+			if err := r.root.Remove(relative); err != nil {
 				return refused(harness, kind, found, ReasonWriteFailed)
 			}
 		}
@@ -499,29 +550,35 @@ func (r *runner) pendingStems(directory string) map[string]bool {
 	return stems
 }
 
+// randomName gives the changing part of the name of a temporary file. O_EXCL makes the file safe, not the name; the
+// seed of maphash comes from the runtime, so that the helper stays free of crypto/rand (gate of V1-10, HS-084).
+func randomName() string {
+	return strconv.FormatUint(maphash.String(maphash.MakeSeed(), ""), 36)
+}
+
 // writeAtomic writes through a temporary file in the same directory and a
 // rename (M9). The mode, and where permitted the owner and group, of a
 // replaced file are kept; a new file has mode 0644 and new parent
-// directories mode 0755.
-func writeAtomic(path, project string, data []byte) error {
-	directory := filepath.Dir(path)
-	if err := makeDirectories(directory, project); err != nil {
+// directories mode 0755. relative is below the project.
+func writeAtomic(root *os.Root, relative string, data []byte) error {
+	directory := filepath.Dir(relative)
+	if err := makeDirectories(root, directory); err != nil {
 		return err
 	}
 	mode := os.FileMode(0o644)
 	var owner *syscall.Stat_t
-	if info, err := os.Stat(path); err == nil {
+	if info, err := root.Stat(relative); err == nil {
 		mode = info.Mode().Perm()
 		owner, _ = info.Sys().(*syscall.Stat_t)
 	}
-	temporary, err := os.CreateTemp(directory, ".aibox-harness-*")
+	name := filepath.Join(directory, ".aibox-harness-"+randomName())
+	temporary, err := root.OpenFile(name, os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0o600)
 	if err != nil {
 		return err
 	}
-	name := temporary.Name()
 	fail := func(err error) error {
 		_ = temporary.Close()
-		_ = os.Remove(name)
+		_ = root.Remove(name)
 		return err
 	}
 	if _, err := temporary.Write(data); err != nil {
@@ -537,37 +594,37 @@ func writeAtomic(path, project string, data []byte) error {
 		return fail(err)
 	}
 	if err := temporary.Close(); err != nil {
-		_ = os.Remove(name)
+		_ = root.Remove(name)
 		return err
 	}
-	if err := os.Rename(name, path); err != nil {
-		_ = os.Remove(name)
+	if err := root.Rename(name, relative); err != nil {
+		_ = root.Remove(name)
 		return err
 	}
 	return nil
 }
 
 // makeDirectories creates missing parents below the project with mode 0755.
-func makeDirectories(directory, project string) error {
-	if info, err := os.Stat(directory); err == nil {
+func makeDirectories(root *os.Root, directory string) error {
+	if directory == "." {
+		return nil
+	}
+	if info, err := root.Stat(directory); err == nil {
 		if !info.IsDir() {
 			return errors.New("not a directory")
 		}
 		return nil
 	}
-	if directory == project || filepath.Dir(directory) == directory {
-		return errors.New("no directory")
-	}
-	if err := makeDirectories(filepath.Dir(directory), project); err != nil {
+	if err := makeDirectories(root, filepath.Dir(directory)); err != nil {
 		return err
 	}
-	if err := os.Mkdir(directory, 0o755); err != nil {
-		if os.IsExist(err) {
+	if err := root.Mkdir(directory, 0o755); err != nil {
+		if errors.Is(err, fs.ErrExist) {
 			// Created by someone else since the Stat: leave its mode and target alone.
 			return nil
 		}
 		return err
 	}
 	// The mode is fixed against the umask only for the directory this call created.
-	return os.Chmod(directory, 0o755)
+	return root.Chmod(directory, 0o755)
 }

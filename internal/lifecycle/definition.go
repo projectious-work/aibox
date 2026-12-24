@@ -6,6 +6,7 @@ import (
 	"io"
 	"os"
 	"path/filepath"
+	"slices"
 	"sort"
 	"strings"
 
@@ -42,6 +43,24 @@ type Definition struct {
 	// MountSources are the sources of the `mounts` entries of devcontainer.json,
 	// in order (LC-312 f).
 	MountSources []string
+
+	// in holds the bytes of every input file of this computation.
+	in *inputs
+	// native is the configuration as decoded, sub the substitution of the
+	// child environment.
+	native map[string]any
+	sub    substitution
+	found  sources
+	// features are the local Feature directories with their members.
+	features []localFeature
+	// HookLines is the host hook as the pinned CLI will run it, HookFiles
+	// the files below the root that it names.
+	HookLines []string
+	// HookBytes is the length of the host command (hostHook.commandLimitBytes).
+	HookBytes int
+	HookFiles []string
+	// composeSources are the host paths of the Compose files.
+	composeSources []hostSource
 }
 
 // ClassificationStrings are the distinct entries as <service>/<kind>:<class>,
@@ -65,6 +84,12 @@ func (d *Definition) ClassificationStrings() []string {
 // definition. redact is applied to the targets of the classification; nil
 // means none. It reads nothing outside the root and runs nothing.
 func LoadDefinition(root string, redact func(string) string) (*Definition, error) {
+	return LoadDefinitionEnv(root, redact, nil)
+}
+
+// LoadDefinitionEnv is LoadDefinition with the child environment whose values
+// the variables of the definition take.
+func LoadDefinitionEnv(root string, redact func(string) string, environ []string) (*Definition, error) {
 	canonical, err := project.CanonicalRoot(root)
 	if err != nil {
 		return nil, refuse(CodeInvalidInput, "the project root cannot be resolved")
@@ -74,11 +99,15 @@ func LoadDefinition(root string, redact func(string) string) (*Definition, error
 	if err != nil {
 		return nil, refuse(CodeInvalidInput, "the configuration file "+ConfigRelPath+" is absent or outside the root")
 	}
-	declaration, err := readLimited(configReal, maxDeclarationBytes)
+	in := newInputs(canonical)
+	declaration, err := in.read(configReal, maxDeclarationBytes)
 	if err != nil {
 		return nil, refuse(CodeInvalidInput, "the configuration file cannot be read within the bounds")
 	}
 	standard, err := jsonc.Standardize(declaration)
+	if errors.Is(err, jsonc.ErrAmbiguous) {
+		return nil, readDifferently(ConfigRelPath)
+	}
 	if err != nil {
 		return nil, refuse(CodeInvalidInput, "the configuration file is not JSON with comments")
 	}
@@ -91,7 +120,11 @@ func LoadDefinition(root string, redact func(string) string) (*Definition, error
 		return nil, refuse(CodeInvalidInput, "the configuration file cannot be classified")
 	}
 	configDir := filepath.Dir(configAbs)
-	d := &Definition{Root: canonical, ConfigPath: configAbs}
+	d := &Definition{Root: canonical, ConfigPath: configAbs, in: in, native: native,
+		sub: substitution{env: environMap(environ), root: canonical, container: placeholderFolder}}
+	if refusal := configurationVariables(native); refusal != nil {
+		return nil, refusal
+	}
 	d.HasFeatures = len(asMap(native["features"])) > 0
 	d.MountSources = mountSources(native["mounts"])
 
@@ -105,6 +138,8 @@ func LoadDefinition(root string, redact func(string) string) (*Definition, error
 		}
 		d.Classification = append(d.Classification, Entry{CredentialEntry: entry})
 		if entry.Kind == "host_hook" {
+			d.HookLines = hookDisplay(d.sub.value(native["initializeCommand"]))
+			d.HookBytes = stringBytes(d.sub.value(native["initializeCommand"]))
 			d.HostHooks = append(d.HostHooks, entry.Target)
 		}
 	}
@@ -113,6 +148,11 @@ func LoadDefinition(root string, redact func(string) string) (*Definition, error
 	lockfile := filepath.Join(configDir, "devcontainer-lock.json")
 	if _, err := os.Stat(lockfile); err == nil {
 		d.HasLockfile = true
+		if data, err := in.read(resolvedPath(lockfile), maxDeclarationBytes); err == nil {
+			if _, err := jsonc.Standardize(data); errors.Is(err, jsonc.ErrAmbiguous) {
+				return nil, readDifferently(lockfileName)
+			}
+		}
 		inputs = append(inputs, ConfigRelPath[:strings.LastIndexByte(ConfigRelPath, '/')+1]+"devcontainer-lock.json")
 	}
 	buildFiles, refusal := nativeBuildInputs(canonical, configDir, native)
@@ -129,7 +169,8 @@ func LoadDefinition(root string, redact func(string) string) (*Definition, error
 				runServices = append(runServices, text)
 			}
 		}
-		compose, refusal := loadCompose(canonical, configDir, composeFiles, service, runServices)
+		d.found.home, d.found.env = d.sub.env["HOME"], d.sub.env
+		compose, refusal := loadCompose(canonical, configDir, composeFiles, service, runServices, in, &d.found)
 		if refusal != nil {
 			// The refusal carries the input set that is known without the
 			// Compose analysis, so that the refused result has an
@@ -148,12 +189,104 @@ func LoadDefinition(root string, redact func(string) string) (*Definition, error
 			return d, refusal
 		}
 		d.Compose = compose
+		if refusal := composeArguments(native["runServices"], compose); refusal != nil {
+			d.InputFiles = dedupe(append(inputs, compose.InputFiles...))
+			return d, refusal
+		}
 		d.Classification = append(d.Classification, compose.Entries...)
 		inputs = append(inputs, compose.InputFiles...)
 	}
+	if refusal := argumentValue("image", native["image"]); refusal != nil {
+		d.InputFiles = dedupe(inputs)
+		return d, refusal
+	}
+	local, featureFiles, refusal := loadLocalFeatures(in, canonical, configDir, asMap(native["features"]))
+	if refusal != nil {
+		return nil, refusal
+	}
+	d.features = local
+	inputs = append(inputs, featureFiles...)
+	if len(d.HostHooks) > 0 {
+		files, refusal := hookFiles(canonical, canonical, configDir, d.sub.value(native["initializeCommand"]))
+		if refusal != nil {
+			return nil, refusal
+		}
+		d.HookFiles = files
+		inputs = append(inputs, files...)
+	}
+	d.composeSources = append([]hostSource{}, d.found.list...)
+	d.collectSources(configDir)
+	for _, source := range d.found.list {
+		if abs, ok := source.lexical(d.sub.env["HOME"]); ok {
+			if refusal := checkBelowRoot(canonical, canonical, abs); refusal != nil {
+				return nil, refusal
+			}
+		}
+	}
 	d.InputFiles = dedupe(inputs)
+	if len(d.InputFiles) > maxInputFiles {
+		return nil, refuse(CodeInvalidInput, "the input set holds too many files")
+	}
 	sortClassification(d.Classification)
+	// every input file is read now, so that the digest is over one read of
+	// each (LC-070); a file that cannot be read fails when it is hashed
+	for _, rel := range d.InputFiles {
+		_, _ = in.sum(rel)
+	}
+	afterInputsRead(canonical, environ)
 	return d, nil
+}
+
+// volumeNames are the named volumes that the definition holds.
+func (d *Definition) volumeNames() map[string]string { return d.found.volumes }
+
+// wantsGPU reports hostRequirements.gpu present and not false.
+func (d *Definition) wantsGPU() bool {
+	value, ok := asMap(d.native["hostRequirements"])["gpu"]
+	return ok && value != nil && value != false
+}
+
+// collectSources records the host paths of the native definition and of its
+// local Features.
+func (d *Definition) collectSources(configDir string) {
+	for _, element := range asList(d.native["mounts"]) {
+		d.found.mountElement(element, d.sub, d.Root)
+	}
+	if element, ok := d.native["workspaceMount"]; ok && element != nil {
+		d.found.mountElement(element, d.sub, d.Root)
+	} else if d.Compose == nil {
+		d.found.bind(d.Root, "", d.Root)
+	}
+	d.found.runArgs(asList(d.native["runArgs"]), d.sub, d.Root)
+	d.found.buildOptions(asList(asMap(d.native["build"])["options"]), d.sub, d.Root)
+	for _, feature := range d.features {
+		for _, element := range asList(feature.members["mounts"]) {
+			d.found.mountElement(element, d.sub, d.Root)
+		}
+	}
+}
+
+// configurationVariables is LC-369 (a): no variable in a member that names a
+// file, a folder, a service or a cache.
+func configurationVariables(native map[string]any) *refusal {
+	build := asMap(native["build"])
+	values := map[string]any{
+		"dockerComposeFile": native["dockerComposeFile"], "service": native["service"], "dockerFile": native["dockerFile"],
+		"context": native["context"], "build.dockerfile": build["dockerfile"], "build.context": build["context"],
+		"build.cacheFrom": build["cacheFrom"],
+	}
+	for _, key := range sortedKeys(values) {
+		items := []any{values[key]}
+		if list, ok := values[key].([]any); ok {
+			items = list
+		}
+		for _, item := range items {
+			if text, ok := item.(string); ok && strings.Contains(text, "${") {
+				return refuse(CodeUnsupportedDefinition, ConfigRelPath+" key "+key+": a variable is not supported there")
+			}
+		}
+	}
+	return nil
 }
 
 // sortClassification orders the entries by service, kind and target; entries
@@ -266,6 +399,9 @@ func nativeBuildInputs(root, configDir string, native map[string]any) ([]string,
 		if info, err := os.Stat(abs); err != nil || !info.Mode().IsRegular() {
 			return nil, refuse(CodeInvalidInput, "build.dockerfile is absent or not a regular file: "+safeName(rel))
 		}
+		if refusal := checkBelowRoot(root, root, abs); refusal != nil {
+			return nil, refusal
+		}
 		out = append(out, filepath.ToSlash(rel))
 	}
 	contextDir := configDir
@@ -274,6 +410,9 @@ func nativeBuildInputs(root, configDir string, native map[string]any) ([]string,
 	}
 	if _, inside := insideRoot(root, contextDir); !inside {
 		return nil, refuse(CodeInvalidInput, "build.context is outside the project root")
+	}
+	if refusal := checkBelowRoot(root, root, contextDir); refusal != nil {
+		return nil, refusal
 	}
 	files, refusal := contextFiles(root, contextDir)
 	if refusal != nil {
@@ -287,16 +426,7 @@ func nativeBuildInputs(root, configDir string, native map[string]any) ([]string,
 // A native definition is hashed sorted by path; a Compose definition in the
 // order of LC-332, so that reordering dockerComposeFile changes the digest.
 func (d *Definition) InputDigest(policyDigest, launcherDigest string) (project.InputManifest, string, error) {
-	var (
-		manifest project.InputManifest
-		digest   string
-		err      error
-	)
-	if d.Compose != nil {
-		manifest, digest, err = project.HashOrderedInputManifest(d.Root, d.InputFiles, policyDigest, launcherDigest)
-	} else {
-		manifest, digest, err = project.HashInputManifest(d.Root, d.InputFiles, policyDigest, launcherDigest)
-	}
+	manifest, digest, err := project.HashReadManifest(d.Root, d.InputFiles, policyDigest, launcherDigest, d.Compose == nil, d.in.sum)
 	if err != nil {
 		return manifest, "", refuse(CodeInvalidInput, "the declared input files cannot be hashed: a file is absent, outside the root, not regular, changed or beyond the bounds")
 	}
@@ -314,29 +444,124 @@ type Gate struct {
 
 var refusedAlways = set("runtime_socket_mount", "privileged", "host_namespace", "broad_bind_mount")
 
-// Gate applies LC-074 to LC-076 (and LC-335 for services). The refusals are
-// sensitive_request_refused for a kind that no approval can add and
-// unsupported_definition for a host hook; the first names the entry, never a
-// value.
-func (d *Definition) Gate() (Gate, error) {
+// readDifferently is LC-381.
+func readDifferently(file string) *refusal {
+	return refuse(CodeUnsupportedDefinition, visible(file)+" is read differently by the Dev Container CLI: a carriage return without a line feed in a // comment, the name __proto__, constructor or prototype, a byte order mark or text that is not valid Unicode")
+}
+
+// argumentValue refuses a value of the definition that a child would read as
+// an option (LC-387).
+func argumentValue(member string, value any) *refusal {
+	if text, ok := value.(string); ok && strings.HasPrefix(text, "-") {
+		return refuse(CodeUnsupportedDefinition, member+" starts with -, which a child process reads as an option")
+	}
+	return nil
+}
+
+// composeArguments is LC-387 for a Compose definition: the names of the
+// services and of the project start with no -, and runServices holds declared
+// services only.
+func composeArguments(runServices any, compose *Compose) *refusal {
+	for _, name := range append([]string{compose.Service, compose.ProjectName}, compose.Services...) {
+		if refusal := argumentValue("a service or project name", name); refusal != nil {
+			return refusal
+		}
+	}
+	list, ok := runServices.([]any)
+	if !ok && runServices != nil {
+		return refuse(CodeUnsupportedDefinition, "runServices is not a list")
+	}
+	for _, element := range list {
+		name, ok := element.(string)
+		if !ok || !slices.Contains(compose.Services, name) {
+			return refuse(CodeUnsupportedDefinition, "runServices holds a value that is no service of the Compose files")
+		}
+	}
+	return nil
+}
+
+// Gate applies LC-074 to LC-076, LC-360 and LC-366 (and LC-335 for
+// services). Its refusals are sensitive_request_refused: the message names the
+// entry, never a value. A host hook is not refused here; its approval is part
+// of the authorization (LC-075).
+func (d *Definition) Gate(protected Protected) (Gate, error) {
 	var gate Gate
 	for _, entry := range d.Classification {
 		if refusedAlways[entry.Kind] {
-			return gate, refuse(CodeSensitiveRefused, "the definition requests "+entry.String()+", which no approval can allow")
+			return gate, refuse(CodeSensitiveRefused, "the definition requests "+visible(entry.String())+", which no approval can allow")
 		}
 	}
-	if len(d.HostHooks) > 0 {
-		return gate, refuse(CodeUnsupportedDefinition, "the definition runs a hook on the host: "+safeName(strings.Join(d.HostHooks, ", ")))
+	held := d.heldEntries(d.sub.withFolder(""))
+	for _, feature := range d.features {
+		added := memberEntries(feature.members, d.sub.withFolder(""), d.foreignVolume)
+		if entry, found := newSensitive(added, held, false); found {
+			return gate, refuse(CodeSensitiveRefused, "a local Feature requests "+entry.kind+" ("+visible(entry.member)+") that the definition does not hold: "+visible(feature.dir))
+		}
+	}
+	if d.found.refused != nil {
+		return gate, d.found.refused
+	}
+	if refusal := d.checkProtected(protected); refusal != nil {
+		return gate, refusal
+	}
+	if refusal := d.permitted(); refusal != nil {
+		return gate, refusal
 	}
 	for _, entry := range d.Classification {
 		switch {
+		case entry.Kind == "not_inspected" && entry.Input != "" && relativeReference(entry.Target):
+			// LC-360 classified what this local Feature declares
 		case entry.Kind == "not_inspected":
 			gate.Warnings = appendOnce(gate.Warnings, "features_not_inspected")
+		case entry.Kind == "host_hook":
 		case entry.Class == classSensitive:
 			gate.NeedsApproval = true
 		}
 	}
 	return gate, nil
+}
+
+// heldEntries is the classification of the definition's own members that
+// metadata can repeat.
+func (d *Definition) heldEntries(sub substitution) []memberEntry {
+	members := map[string]any{}
+	for _, key := range membersRead {
+		if value, present := d.native[key]; present {
+			members[key] = value
+		}
+	}
+	return memberEntries(members, sub, d.foreignVolume)
+}
+
+func (d *Definition) foreignVolume(source string) bool { return foreignHomeVolume(source, d.Root) }
+
+// checkProtected is protectedPathRule and the broad and socket rules on the
+// resolved sources.
+func (d *Definition) checkProtected(protected Protected) *refusal {
+	// A volume that binds a protected path is refused too. A device that is
+	// itself a broad path stays a volume that needs approval, as the
+	// definition fixtures of the contract state.
+	for _, device := range d.found.devices {
+		if _, broad := credentialdelivery.RefusedMount(device, ""); !broad && protected.meets(device) {
+			return refuse(CodeSensitiveRefused, "a volume of the definition binds a path that aibox protects, which no approval can allow")
+		}
+	}
+	for _, source := range d.found.list {
+		if source.linksOnly {
+			continue
+		}
+		abs, ok := source.lexical(d.sub.env["HOME"])
+		if !ok {
+			continue
+		}
+		if protected.meets(abs) {
+			return refuse(CodeSensitiveRefused, "a source of the definition is, holds or lies in a path that aibox protects (operator policy, records, executables, settings or engine socket), which no approval can allow")
+		}
+		if kind, refused := credentialdelivery.RefusedMount(resolvedPath(abs), source.target); refused && (!source.build || kind == "runtime_socket_mount") {
+			return refuse(CodeSensitiveRefused, "the definition requests "+kind+":sensitive, which no approval can allow")
+		}
+	}
+	return nil
 }
 
 func appendOnce(list []string, item string) []string {

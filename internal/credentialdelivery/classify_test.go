@@ -371,7 +371,7 @@ func TestRuleTable(t *testing.T) {
 			{"run_args_env", "sensitive", "home_relative", "--env-file", "not_applicable"},
 			{"run_args_env", "sensitive", "relative_path", "--env-file", "not_applicable"},
 			{"run_args_env", "sensitive", "variable_reference", "--env-file", "not_applicable"}}},
-		{"host namespace only for host", run("--pid=host", "--ipc=container:x"), []want{{"host_namespace", "sensitive", "none", "--pid", "not_applicable"}}},
+		{"host and container namespaces", run("--pid=host", "--ipc=container:x", "--uts=private"), []want{{"host_namespace", "sensitive", "none", "--pid", "not_applicable"}, {"host_namespace", "sensitive", "none", "--ipc", "not_applicable"}}},
 		{"ignored flags", run("--init", "--rm", "-it", "-p", "80:80", "-m512m", "--memory=1g", "--user", "root", "-h", "x", "--label", "a=b"), nil},
 		{"build-arg forms", `{"build":{"options":["--build-arg","NAME","--build-arg","X=1","--build-arg=T=${localEnv:Z}","--secret","id=a,env=A","--ssh"]}}`, []want{
 			{"build_arg", "sensitive", "variable_reference", "NAME", "not_applicable"},
@@ -473,7 +473,7 @@ func TestWrongTypesGolden(t *testing.T) {
 	if err := json.Unmarshal(fixture(t, "classification/wrong-types.json"), &cases); err != nil {
 		t.Fatal(err)
 	}
-	if len(cases) != 54 {
+	if len(cases) != 73 {
 		t.Fatalf("%d cases", len(cases))
 	}
 	for _, c := range cases {
@@ -515,6 +515,50 @@ func TestSecondVersionMountAmbiguities(t *testing.T) {
 	} {
 		if entries, _ := classify(t, declaration); len(entries) != 1 || entries[0].Kind == "unrecognized" {
 			t.Fatalf("%s: %+v", declaration, entries)
+		}
+	}
+}
+
+// TR-022, TR-023: each element gives the entry, its twin gives none.
+func TestTrustBoundaryRules(t *testing.T) {
+	runArgs := func(elements ...string) string {
+		raw, _ := json.Marshal(map[string]any{"runArgs": elements})
+		return string(raw)
+	}
+	options := func(elements ...string) string {
+		raw, _ := json.Marshal(map[string]any{"build": map[string]any{"options": elements}})
+		return string(raw)
+	}
+	cacheFrom := func(value string) string {
+		raw, _ := json.Marshal(map[string]any{"build": map[string]any{"cacheFrom": value}})
+		return string(raw)
+	}
+	for _, c := range []struct{ kind, attack, twin string }{
+		{"host_namespace", runArgs("--network=container:abc"), runArgs("--network=net1")},
+		{"host_namespace", runArgs("--pid=${localEnv:P}"), runArgs("--pid=private")},
+		{"host_namespace", runArgs("--network", "name=container:abc"), runArgs("--network", "name=net1,ip=10.0.0.2")},
+		{"host_namespace", runArgs("--net=name=net1,alias=${localEnv:A}"), runArgs("--net=name=net1,alias=a")},
+		{"privileged", runArgs("${localEnv:FLAG}"), runArgs("--init")},
+		{"privileged", runArgs("-${localEnv:L}"), runArgs("-u", "${localEnv:U}")},
+		{"privileged", runArgs("--priv${localEnv:X}"), runArgs("--name=${localEnv:X}")},
+		{"privileged", runArgs("--volumes-from", "abc"), runArgs("--hostname", "abc")},
+		{"privileged", runArgs("--volumes-from"), runArgs("--init")},
+		{"privileged", runArgs("--device-cgroup-rule=c 1:3 r"), runArgs("--cpus=1")},
+		{"privileged", runArgs("--use-api-socket"), runArgs("--read-only")},
+		{"privileged", runArgs("-itv/s:/d"), runArgs("-it")},
+		{"unrecognized", runArgs("--restart=always"), runArgs("--restart=no")},
+		{"privileged", options("--output=type=local,dest=/x"), options("--progress", "plain", "--pull", "--no-cache")},
+		{"privileged", options("-o", "x"), options("--pull")},
+		{"privileged", cacheFrom("type=local,src=/x"), cacheFrom("registry.example/app:cache")},
+		{"privileged", cacheFrom("--output"), cacheFrom("app")},
+	} {
+		entries, _ := classify(t, c.attack)
+		if len(entries) == 0 || entries[0].Kind != c.kind || entries[0].Class != "sensitive" {
+			t.Errorf("%s: %+v", c.attack, entries)
+		}
+		validateEntries(t, entries)
+		if entries, _ := classify(t, c.twin); len(entries) != 0 {
+			t.Errorf("twin %s: %+v", c.twin, entries)
 		}
 	}
 }

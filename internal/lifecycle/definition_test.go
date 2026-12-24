@@ -10,12 +10,14 @@ import (
 	"testing"
 )
 
-const specFixtures = "../../docs/specs/environment-lifecycle/v2/fixtures/definitions"
+const specFixtures = "../../docs/specs/environment-lifecycle/v4/fixtures/definitions"
 
 type expectedCase struct {
 	Name   string `json:"name"`
 	Source string `json:"source"`
-	Status struct {
+	// Environment is what the row runs with; <hostDir>/credential is a file.
+	Environment map[string]string `json:"environment"`
+	Status      struct {
 		Classification []string `json:"classification"`
 		HostHooks      []string `json:"hostHooks"`
 		ComposeBased   bool     `json:"composeBased"`
@@ -50,8 +52,8 @@ func copyTree(t *testing.T, from, to string) {
 }
 
 // outcome runs the definition through the load and the gates of a build.
-func outcome(root string) (def *Definition, code string) {
-	def, err := LoadDefinition(root, nil)
+func outcome(root string, environ []string) (def *Definition, code string) {
+	def, err := LoadDefinitionEnv(root, nil, environ)
 	if err != nil {
 		var r *refusal
 		if errors.As(err, &r) {
@@ -59,7 +61,7 @@ func outcome(root string) (def *Definition, code string) {
 		}
 		return nil, "internal_error"
 	}
-	gate, err := def.Gate()
+	gate, err := def.Gate(Protected{})
 	if err != nil {
 		var r *refusal
 		errors.As(err, &r)
@@ -72,6 +74,41 @@ func outcome(root string) (def *Definition, code string) {
 		return def, "not_authorized"
 	}
 	return def, ""
+}
+
+// The refusal of a value names the variables that are not passed on, and no
+// value (LC-389).
+func TestRefusalNamesTheVariableThatIsNotPassedOn(t *testing.T) {
+	environ := ChildEnvironment("/usr/bin/docker", "/h", []string{"SECRET_FILE=/srv/secret-value"}, false)
+	for name, c := range map[string]struct{ members, want string }{
+		"mounts":           {`"mounts":["type=bind,source=${localEnv:SECRET_FILE},target=/x"]`, "the variable SECRET_FILE, which is not passed on"},
+		"runArgs":          {`"runArgs":["--mount","type=bind,source=${env:SECRET_FILE},target=/x"]`, "the variable SECRET_FILE, which is"},
+		"two":              {`"mounts":["type=bind,source=${localEnv:B}${localEnv:A},target=/x"]`, "the variables A, B, which are"},
+		"with a default":   {`"containerUser":"${localEnv:WHO:a b}"`, "the variable WHO, which is"},
+		"a passed one":     {`"mounts":["type=bind,source=${localEnv:HOME}/a b:c,target=/x"]`, ""},
+		"not in the value": {`"remoteUser":"a b","remoteEnv":{"A":"${localEnv:OTHER}"}`, ""},
+	} {
+		root := t.TempDir()
+		if err := os.MkdirAll(filepath.Join(root, ".devcontainer"), 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(filepath.Join(root, ConfigRelPath), []byte(`{"image":"x",`+c.members+`}`), 0o644); err != nil {
+			t.Fatal(err)
+		}
+		def, err := LoadDefinitionEnv(root, nil, environ)
+		if err != nil {
+			t.Fatal(name, err)
+		}
+		refused := def.permitted()
+		if refused == nil {
+			t.Fatal(name, "not refused")
+		}
+		message := refused.message
+		if strings.Contains(message, "secret-value") || c.want != "" && !strings.Contains(message, c.want) ||
+			c.want == "" && strings.Contains(message, "variable") {
+			t.Errorf("%s: %s", name, message)
+		}
+	}
 }
 
 func TestDefinitionFixtures(t *testing.T) {
@@ -89,8 +126,22 @@ func TestDefinitionFixtures(t *testing.T) {
 		}
 		t.Run(c.Name, func(t *testing.T) {
 			root := t.TempDir()
-			copyTree(t, filepath.Join(specFixtures, c.Name), root)
-			def, code := outcome(root)
+			copyTree(t, filepath.Join(specFixtures, strings.TrimPrefix(c.Source, "fixtures/definitions/")), root)
+			hostDir := t.TempDir()
+			if err := os.WriteFile(filepath.Join(hostDir, "credential"), []byte("synthetic\n"), 0o600); err != nil {
+				t.Fatal(err)
+			}
+			// the child environment, as the product builds it (LC-018)
+			home, environ := "/h", []string{}
+			for name, value := range c.Environment {
+				value = strings.ReplaceAll(value, "<hostDir>", hostDir)
+				if name == "HOME" {
+					home = value
+				}
+				environ = append(environ, name+"="+value)
+			}
+			environ = ChildEnvironment("/usr/bin/docker", home, environ, false)
+			def, code := outcome(root, environ)
 			wantCode, wantClass, wantHooks := "", c.Status.Classification, c.Status.HostHooks
 			if c.Build.Code != nil {
 				wantCode = *c.Build.Code

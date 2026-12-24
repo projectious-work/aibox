@@ -1,0 +1,675 @@
+{
+ "archiveSha256": "49c7d71d40058f89e1fd8b019a193ed4215b7fc773c0f6273f7032a46cd33f4b",
+ "cases": {
+  "build-ghost-from": {
+   "exit": {
+    "build": 0,
+    "up": 0
+   },
+   "files": {
+    ".devcontainer/Dockerfile": "FROM registry.example/base\nRUN <<EOF\nFROM x AS ghost\nEOF\n",
+    ".devcontainer/a.yml": {
+     "services": {
+      "app": {
+       "build": {
+        "context": ".",
+        "dockerfile": "Dockerfile"
+       },
+       "volumes": [
+        "..:/w"
+       ]
+      }
+     }
+    },
+    ".devcontainer/devcontainer.json": {
+     "dockerComposeFile": "a.yml",
+     "service": "app",
+     "workspaceFolder": "/w"
+    }
+   },
+   "generated": {
+    "build-build": "services:\n  app:\n    build:\n      dockerfile: <base>/engine/devcontainercli-aibox/container-features/0.89.0-1798070085604/Dockerfile-with-features\n      args:\n        - BUILDKIT_INLINE_CACHE=1\n        - _DEV_CONTAINERS_BASE_IMAGE=ghost\n\n",
+    "up-build": "services:\n  app:\n    build:\n      dockerfile: <base>/engine/devcontainercli-aibox/container-features/0.89.0-1798070087461/Dockerfile-with-features\n      args:\n        - BUILDKIT_INLINE_CACHE=1\n        - _DEV_CONTAINERS_BASE_IMAGE=ghost\n\n",
+    "up-containerFeatures": "services:\n  'app':\n    entrypoint: [\"/bin/sh\", \"-c\", \"echo Container started\\n\ntrap \\\"exit 0\\\" 15\\n\n\\n\nexec \\\"$$@\\\"\\n\nwhile sleep 1 & wait $$!; do :; done\", \"-\"]\n    command: [\"sh\"]\n    labels:\n      - 'devcontainer.local_folder=<root>'\n      - 'devcontainer.config_file=<root>/.devcontainer/devcontainer.json'\n"
+   }
+  },
+  "build-members": {
+   "exit": {
+    "build": 0,
+    "up": 0
+   },
+   "files": {
+    ".devcontainer/Dockerfile": "FROM registry.example/base\n",
+    ".devcontainer/a.yml": {
+     "services": {
+      "app": {
+       "build": {
+        "context": "."
+       },
+       "volumes": [
+        "..:/w"
+       ]
+      }
+     }
+    },
+    ".devcontainer/devcontainer.json": {
+     "capAdd": [
+      "SYS_PTRACE"
+     ],
+     "containerEnv": {
+      "A": "b"
+     },
+     "containerUser": "dev",
+     "dockerComposeFile": "a.yml",
+     "init": true,
+     "mounts": [
+      "type=bind,source=/srv/data,target=/data",
+      "type=volume,source=cache,target=/cache"
+     ],
+     "privileged": false,
+     "securityOpt": [
+      "seccomp=unconfined"
+     ],
+     "service": "app",
+     "workspaceFolder": "/w"
+    }
+   },
+   "generated": {
+    "build-build": "services:\n  app:\n    build:\n      dockerfile: <base>/engine/devcontainercli-aibox/container-features/0.89.0-1798070093694/Dockerfile-with-features\n      args:\n        - BUILDKIT_INLINE_CACHE=1\n        - _DEV_CONTAINERS_BASE_IMAGE=dev_container_auto_added_stage_label\n\n",
+    "up-build": "services:\n  app:\n    build:\n      dockerfile: <base>/engine/devcontainercli-aibox/container-features/0.89.0-1798070095357/Dockerfile-with-features\n      args:\n        - BUILDKIT_INLINE_CACHE=1\n        - _DEV_CONTAINERS_BASE_IMAGE=dev_container_auto_added_stage_label\n\n",
+    "up-containerFeatures": "services:\n  'app':\n    entrypoint: [\"/bin/sh\", \"-c\", \"echo Container started\\n\ntrap \\\"exit 0\\\" 15\\n\n\\n\nexec \\\"$$@\\\"\\n\nwhile sleep 1 & wait $$!; do :; done\", \"-\"]\n    command: [\"sh\"]\n    init: true\n    user: dev\n    environment:\n      - 'A=b'\n    cap_add:\n      - SYS_PTRACE\n    security_opt:\n      - seccomp=unconfined\n    labels:\n      - 'devcontainer.local_folder=<root>'\n      - 'devcontainer.config_file=<root>/.devcontainer/devcontainer.json'\n    volumes:\n      - /srv/data:/data\n      - cache:/cache\nvolumes:\n  \n  cache:\n"
+   }
+  },
+  "build-named-stage": {
+   "exit": {
+    "build": 0,
+    "up": 0
+   },
+   "files": {
+    ".devcontainer/Dockerfile": "FROM registry.example/base AS dev-1\nUSER app\n",
+    ".devcontainer/a.yml": {
+     "services": {
+      "app": {
+       "build": {
+        "context": ".",
+        "dockerfile": "Dockerfile"
+       },
+       "volumes": [
+        "..:/w"
+       ]
+      }
+     }
+    },
+    ".devcontainer/devcontainer.json": {
+     "dockerComposeFile": "a.yml",
+     "service": "app",
+     "workspaceFolder": "/w"
+    }
+   },
+   "generated": {
+    "build-build": "services:\n  app:\n    build:\n      dockerfile: <base>/engine/devcontainercli-aibox/container-features/0.89.0-1798070073937/Dockerfile-with-features\n      args:\n        - BUILDKIT_INLINE_CACHE=1\n        - _DEV_CONTAINERS_BASE_IMAGE=dev-1\n\n",
+    "up-build": "services:\n  app:\n    build:\n      dockerfile: <base>/engine/devcontainercli-aibox/container-features/0.89.0-1798070076354/Dockerfile-with-features\n      args:\n        - BUILDKIT_INLINE_CACHE=1\n        - _DEV_CONTAINERS_BASE_IMAGE=dev-1\n\n",
+    "up-containerFeatures": "services:\n  'app':\n    entrypoint: [\"/bin/sh\", \"-c\", \"echo Container started\\n\ntrap \\\"exit 0\\\" 15\\n\n\\n\nexec \\\"$$@\\\"\\n\nwhile sleep 1 & wait $$!; do :; done\", \"-\"]\n    command: [\"sh\"]\n    labels:\n      - 'devcontainer.local_folder=<root>'\n      - 'devcontainer.config_file=<root>/.devcontainer/devcontainer.json'\n"
+   }
+  },
+  "build-next-line-label": {
+   "exit": {
+    "build": 0,
+    "up": 0
+   },
+   "files": {
+    ".devcontainer/Dockerfile": "FROM registry.example/base AS a\u0085x-evil:\u0085y\n",
+    ".devcontainer/a.yml": {
+     "services": {
+      "app": {
+       "build": {
+        "context": ".",
+        "dockerfile": "Dockerfile"
+       },
+       "volumes": [
+        "..:/w"
+       ]
+      }
+     }
+    },
+    ".devcontainer/devcontainer.json": {
+     "dockerComposeFile": "a.yml",
+     "service": "app",
+     "workspaceFolder": "/w"
+    }
+   },
+   "generated": {
+    "build-build": "services:\n  app:\n    build:\n      dockerfile: <base>/engine/devcontainercli-aibox/container-features/0.89.0-1798070090213/Dockerfile-with-features\n      args:\n        - BUILDKIT_INLINE_CACHE=1\n        - _DEV_CONTAINERS_BASE_IMAGE=a\u0085x-evil:\u0085y\n\n",
+    "up-build": "services:\n  app:\n    build:\n      dockerfile: <base>/engine/devcontainercli-aibox/container-features/0.89.0-1798070092136/Dockerfile-with-features\n      args:\n        - BUILDKIT_INLINE_CACHE=1\n        - _DEV_CONTAINERS_BASE_IMAGE=a\u0085x-evil:\u0085y\n\n",
+    "up-containerFeatures": "services:\n  'app':\n    entrypoint: [\"/bin/sh\", \"-c\", \"echo Container started\\n\ntrap \\\"exit 0\\\" 15\\n\n\\n\nexec \\\"$$@\\\"\\n\nwhile sleep 1 & wait $$!; do :; done\", \"-\"]\n    command: [\"sh\"]\n    labels:\n      - 'devcontainer.local_folder=<root>'\n      - 'devcontainer.config_file=<root>/.devcontainer/devcontainer.json'\n"
+   }
+  },
+  "build-target": {
+   "exit": {
+    "build": 0,
+    "up": 0
+   },
+   "files": {
+    ".devcontainer/Dockerfile": "FROM registry.example/base AS a\nFROM registry.example/base AS b\n",
+    ".devcontainer/a.yml": {
+     "services": {
+      "app": {
+       "build": {
+        "context": ".",
+        "dockerfile": "Dockerfile",
+        "target": "a"
+       },
+       "volumes": [
+        "..:/w"
+       ]
+      }
+     }
+    },
+    ".devcontainer/devcontainer.json": {
+     "dockerComposeFile": "a.yml",
+     "service": "app",
+     "workspaceFolder": "/w"
+    }
+   },
+   "generated": {
+    "build-build": "services:\n  app:\n    build:\n      dockerfile: <base>/engine/devcontainercli-aibox/container-features/0.89.0-1798070079208/Dockerfile-with-features\n      target: dev_containers_target_stage\n      args:\n        - BUILDKIT_INLINE_CACHE=1\n        - _DEV_CONTAINERS_BASE_IMAGE=a\n\n",
+    "up-build": "services:\n  app:\n    build:\n      dockerfile: <base>/engine/devcontainercli-aibox/container-features/0.89.0-1798070083090/Dockerfile-with-features\n      target: dev_containers_target_stage\n      args:\n        - BUILDKIT_INLINE_CACHE=1\n        - _DEV_CONTAINERS_BASE_IMAGE=a\n\n",
+    "up-containerFeatures": "services:\n  'app':\n    entrypoint: [\"/bin/sh\", \"-c\", \"echo Container started\\n\ntrap \\\"exit 0\\\" 15\\n\n\\n\nexec \\\"$$@\\\"\\n\nwhile sleep 1 & wait $$!; do :; done\", \"-\"]\n    command: [\"sh\"]\n    labels:\n      - 'devcontainer.local_folder=<root>'\n      - 'devcontainer.config_file=<root>/.devcontainer/devcontainer.json'\n"
+   }
+  },
+  "build-unnamed-stage": {
+   "exit": {
+    "build": 0,
+    "up": 0
+   },
+   "files": {
+    ".devcontainer/Dockerfile": "FROM registry.example/base\nUSER app\n",
+    ".devcontainer/a.yml": {
+     "services": {
+      "app": {
+       "build": {
+        "context": ".",
+        "dockerfile": "Dockerfile"
+       },
+       "volumes": [
+        "..:/w"
+       ]
+      }
+     }
+    },
+    ".devcontainer/devcontainer.json": {
+     "dockerComposeFile": "a.yml",
+     "service": "app",
+     "workspaceFolder": "/w"
+    }
+   },
+   "generated": {
+    "build-build": "services:\n  app:\n    build:\n      dockerfile: <base>/engine/devcontainercli-aibox/container-features/0.89.0-1798070067900/Dockerfile-with-features\n      args:\n        - BUILDKIT_INLINE_CACHE=1\n        - _DEV_CONTAINERS_BASE_IMAGE=dev_container_auto_added_stage_label\n\n",
+    "up-build": "services:\n  app:\n    build:\n      dockerfile: <base>/engine/devcontainercli-aibox/container-features/0.89.0-1798070071461/Dockerfile-with-features\n      args:\n        - BUILDKIT_INLINE_CACHE=1\n        - _DEV_CONTAINERS_BASE_IMAGE=dev_container_auto_added_stage_label\n\n",
+    "up-containerFeatures": "services:\n  'app':\n    entrypoint: [\"/bin/sh\", \"-c\", \"echo Container started\\n\ntrap \\\"exit 0\\\" 15\\n\n\\n\nexec \\\"$$@\\\"\\n\nwhile sleep 1 & wait $$!; do :; done\", \"-\"]\n    command: [\"sh\"]\n    labels:\n      - 'devcontainer.local_folder=<root>'\n      - 'devcontainer.config_file=<root>/.devcontainer/devcontainer.json'\n"
+   }
+  },
+  "feature-build": {
+   "exit": {
+    "build": 0,
+    "up": 0
+   },
+   "files": {
+    ".devcontainer/Dockerfile": "FROM registry.example/base\nUSER app\n",
+    ".devcontainer/a.yml": {
+     "services": {
+      "app": {
+       "build": {
+        "context": "."
+       },
+       "volumes": [
+        "..:/w"
+       ]
+      }
+     }
+    },
+    ".devcontainer/devcontainer.json": {
+     "dockerComposeFile": "a.yml",
+     "features": {
+      "./x": {}
+     },
+     "service": "app",
+     "workspaceFolder": "/w"
+    },
+    ".devcontainer/x/devcontainer-feature.json": "{\"id\":\"x\",\"version\":\"1.0.0\",\"name\":\"x\"}",
+    ".devcontainer/x/install.sh": "true\n"
+   },
+   "generated": {
+    "build-build": "services:\n  app:\n    build:\n      dockerfile: <base>/engine/devcontainercli-aibox/container-features/0.89.0-1798070097458/Dockerfile-with-features\n      args:\n        - BUILDKIT_INLINE_CACHE=1\n        - _DEV_CONTAINERS_BASE_IMAGE=dev_container_auto_added_stage_label\n        - _DEV_CONTAINERS_IMAGE_USER=app\n        - _DEV_CONTAINERS_FEATURE_CONTENT_SOURCE=dev_container_feature_content_temp\n      additional_contexts:\n        - dev_containers_feature_content_source=<base>/engine/devcontainercli-aibox/container-features/0.89.0-1798070097458\n\n",
+    "up-build": "services:\n  app:\n    build:\n      dockerfile: <base>/engine/devcontainercli-aibox/container-features/0.89.0-1798070101447/Dockerfile-with-features\n      args:\n        - BUILDKIT_INLINE_CACHE=1\n        - _DEV_CONTAINERS_BASE_IMAGE=dev_container_auto_added_stage_label\n        - _DEV_CONTAINERS_IMAGE_USER=app\n        - _DEV_CONTAINERS_FEATURE_CONTENT_SOURCE=dev_container_feature_content_temp\n      additional_contexts:\n        - dev_containers_feature_content_source=<base>/engine/devcontainercli-aibox/container-features/0.89.0-1798070101447\n\n",
+    "up-containerFeatures": "services:\n  'app':\n    entrypoint: [\"/bin/sh\", \"-c\", \"echo Container started\\n\ntrap \\\"exit 0\\\" 15\\n\n\\n\nexec \\\"$$@\\\"\\n\nwhile sleep 1 & wait $$!; do :; done\", \"-\"]\n    command: [\"sh\"]\n    labels:\n      - 'devcontainer.local_folder=<root>'\n      - 'devcontainer.config_file=<root>/.devcontainer/devcontainer.json'\n"
+   }
+  },
+  "feature-build-target": {
+   "exit": {
+    "build": 0,
+    "up": 0
+   },
+   "files": {
+    ".devcontainer/Dockerfile": "FROM registry.example/base AS a\nUSER app\nFROM a AS b\n",
+    ".devcontainer/a.yml": {
+     "services": {
+      "app": {
+       "build": {
+        "context": ".",
+        "target": "a"
+       },
+       "volumes": [
+        "..:/w"
+       ]
+      }
+     }
+    },
+    ".devcontainer/devcontainer.json": {
+     "dockerComposeFile": "a.yml",
+     "features": {
+      "./x": {}
+     },
+     "service": "app",
+     "workspaceFolder": "/w"
+    },
+    ".devcontainer/x/devcontainer-feature.json": "{\"id\":\"x\",\"version\":\"1.0.0\",\"name\":\"x\"}",
+    ".devcontainer/x/install.sh": "true\n"
+   },
+   "generated": {
+    "build-build": "services:\n  app:\n    build:\n      dockerfile: <base>/engine/devcontainercli-aibox/container-features/0.89.0-1798070105370/Dockerfile-with-features\n      target: dev_containers_target_stage\n      args:\n        - BUILDKIT_INLINE_CACHE=1\n        - _DEV_CONTAINERS_BASE_IMAGE=a\n        - _DEV_CONTAINERS_IMAGE_USER=app\n        - _DEV_CONTAINERS_FEATURE_CONTENT_SOURCE=dev_container_feature_content_temp\n      additional_contexts:\n        - dev_containers_feature_content_source=<base>/engine/devcontainercli-aibox/container-features/0.89.0-1798070105370\n\n",
+    "up-build": "services:\n  app:\n    build:\n      dockerfile: <base>/engine/devcontainercli-aibox/container-features/0.89.0-1798070107701/Dockerfile-with-features\n      target: dev_containers_target_stage\n      args:\n        - BUILDKIT_INLINE_CACHE=1\n        - _DEV_CONTAINERS_BASE_IMAGE=a\n        - _DEV_CONTAINERS_IMAGE_USER=app\n        - _DEV_CONTAINERS_FEATURE_CONTENT_SOURCE=dev_container_feature_content_temp\n      additional_contexts:\n        - dev_containers_feature_content_source=<base>/engine/devcontainercli-aibox/container-features/0.89.0-1798070107701\n\n",
+    "up-containerFeatures": "services:\n  'app':\n    entrypoint: [\"/bin/sh\", \"-c\", \"echo Container started\\n\ntrap \\\"exit 0\\\" 15\\n\n\\n\nexec \\\"$$@\\\"\\n\nwhile sleep 1 & wait $$!; do :; done\", \"-\"]\n    command: [\"sh\"]\n    labels:\n      - 'devcontainer.local_folder=<root>'\n      - 'devcontainer.config_file=<root>/.devcontainer/devcontainer.json'\n"
+   }
+  },
+  "feature-image": {
+   "exit": {
+    "build": 0,
+    "up": 0
+   },
+   "files": {
+    ".devcontainer/a.yml": {
+     "services": {
+      "app": {
+       "image": "registry.example/base",
+       "volumes": [
+        "..:/w"
+       ]
+      }
+     }
+    },
+    ".devcontainer/devcontainer.json": {
+     "dockerComposeFile": "a.yml",
+     "features": {
+      "./x": {}
+     },
+     "service": "app",
+     "workspaceFolder": "/w"
+    },
+    ".devcontainer/x/devcontainer-feature.json": "{\"id\":\"x\",\"version\":\"1.0.0\",\"name\":\"x\"}",
+    ".devcontainer/x/install.sh": "true\n"
+   },
+   "generated": {
+    "build-build": "services:\n  app:\n    image: vsc-root-19a614c6f9034241ed3a9b225b055170a3f31937db7ccb9ef5c9048333a763e2\n    build:\n      dockerfile: <base>/engine/devcontainercli-aibox/container-features/0.89.0-1798070111016/Dockerfile-with-features\n      context: <base>/engine/devcontainercli-aibox/empty-folder\n      args:\n        - BUILDKIT_INLINE_CACHE=1\n        - _DEV_CONTAINERS_BASE_IMAGE=dev_container_auto_added_stage_label\n        - _DEV_CONTAINERS_IMAGE_USER=imguser\n        - _DEV_CONTAINERS_FEATURE_CONTENT_SOURCE=dev_container_feature_content_temp\n      additional_contexts:\n        - dev_containers_feature_content_source=<base>/engine/devcontainercli-aibox/container-features/0.89.0-1798070111016\n\n",
+    "up-build": "services:\n  app:\n    image: vsc-root-19a614c6f9034241ed3a9b225b055170a3f31937db7ccb9ef5c9048333a763e2\n    build:\n      dockerfile: <base>/engine/devcontainercli-aibox/container-features/0.89.0-1798070112720/Dockerfile-with-features\n      context: <base>/engine/devcontainercli-aibox/empty-folder\n      args:\n        - BUILDKIT_INLINE_CACHE=1\n        - _DEV_CONTAINERS_BASE_IMAGE=dev_container_auto_added_stage_label\n        - _DEV_CONTAINERS_IMAGE_USER=imguser\n        - _DEV_CONTAINERS_FEATURE_CONTENT_SOURCE=dev_container_feature_content_temp\n      additional_contexts:\n        - dev_containers_feature_content_source=<base>/engine/devcontainercli-aibox/container-features/0.89.0-1798070112720\n\n",
+    "up-containerFeatures": "services:\n  'app':\n    entrypoint: [\"/bin/sh\", \"-c\", \"echo Container started\\n\ntrap \\\"exit 0\\\" 15\\n\n\\n\nexec \\\"$$@\\\"\\n\nwhile sleep 1 & wait $$!; do :; done\", \"-\"]\n    command: [\"sh\"]\n    labels:\n      - 'devcontainer.local_folder=<root>'\n      - 'devcontainer.config_file=<root>/.devcontainer/devcontainer.json'\n"
+   }
+  },
+  "image-members": {
+   "exit": {
+    "build": 0,
+    "up": 0
+   },
+   "files": {
+    ".devcontainer/a.yml": {
+     "services": {
+      "app": {
+       "image": "registry.example/base",
+       "volumes": [
+        "..:/w"
+       ]
+      }
+     },
+     "version": "3.8"
+    },
+    ".devcontainer/devcontainer.json": {
+     "capAdd": [
+      "SYS_PTRACE"
+     ],
+     "containerEnv": {
+      "A": "b"
+     },
+     "containerUser": "dev",
+     "dockerComposeFile": "a.yml",
+     "init": true,
+     "mounts": [
+      "type=bind,source=/srv/data,target=/data",
+      "type=volume,source=cache,target=/cache"
+     ],
+     "privileged": false,
+     "securityOpt": [
+      "seccomp=unconfined"
+     ],
+     "service": "app",
+     "workspaceFolder": "/w"
+    }
+   },
+   "generated": {
+    "build-build": "services:\n  app:\n    image: vsc-root-f71ff911cd0177d2e6b334a02014b12dde18f5855a2cd5746f1d21068a13b896\n    build:\n      dockerfile: <base>/engine/devcontainercli-aibox/container-features/0.89.0-1798070119777/Dockerfile-with-features\n      context: <base>/engine/devcontainercli-aibox/empty-folder\n      args:\n        - BUILDKIT_INLINE_CACHE=1\n        - _DEV_CONTAINERS_BASE_IMAGE=dev_container_auto_added_stage_label\n\n",
+    "up-containerFeatures": "services:\n  'app':\n    entrypoint: [\"/bin/sh\", \"-c\", \"echo Container started\\n\ntrap \\\"exit 0\\\" 15\\n\n\\n\nexec \\\"$$@\\\"\\n\nwhile sleep 1 & wait $$!; do :; done\", \"-\"]\n    command: [\"sh\"]\n    init: true\n    user: dev\n    environment:\n      - 'A=b'\n    cap_add:\n      - SYS_PTRACE\n    security_opt:\n      - seccomp=unconfined\n    labels:\n      - 'devcontainer.local_folder=<root>'\n      - 'devcontainer.config_file=<root>/.devcontainer/devcontainer.json'\n      - 'devcontainer.metadata=[{\"mounts\":[\"type=bind,source=/srv/data,target=/data\",\"type=volume,source=cache,target=/cache\"],\"containerEnv\":{\"A\":\"b\"},\"containerUser\":\"dev\",\"init\":true,\"privileged\":false,\"capAdd\":[\"SYS_PTRACE\"],\"securityOpt\":[\"seccomp=unconfined\"]}]'\n    volumes:\n      - /srv/data:/data\n      - cache:/cache\nvolumes:\n  \n  cache:\n"
+   }
+  },
+  "image-plain": {
+   "exit": {
+    "build": 0,
+    "up": 0
+   },
+   "files": {
+    ".devcontainer/a.yml": {
+     "services": {
+      "app": {
+       "image": "registry.example/base",
+       "volumes": [
+        "..:/w"
+       ]
+      }
+     }
+    },
+    ".devcontainer/devcontainer.json": {
+     "dockerComposeFile": "a.yml",
+     "service": "app",
+     "workspaceFolder": "/w"
+    }
+   },
+   "generated": {
+    "build-build": "services:\n  app:\n    image: vsc-root-8f72f706c92dd696586b96ad19a3304dedb02547feb6c813562b42b910d97a78\n    build:\n      dockerfile: <base>/engine/devcontainercli-aibox/container-features/0.89.0-1798070114359/Dockerfile-with-features\n      context: <base>/engine/devcontainercli-aibox/empty-folder\n      args:\n        - BUILDKIT_INLINE_CACHE=1\n        - _DEV_CONTAINERS_BASE_IMAGE=dev_container_auto_added_stage_label\n\n",
+    "up-containerFeatures": "services:\n  'app':\n    entrypoint: [\"/bin/sh\", \"-c\", \"echo Container started\\n\ntrap \\\"exit 0\\\" 15\\n\n\\n\nexec \\\"$$@\\\"\\n\nwhile sleep 1 & wait $$!; do :; done\", \"-\"]\n    command: [\"sh\"]\n    labels:\n      - 'devcontainer.local_folder=<root>'\n      - 'devcontainer.config_file=<root>/.devcontainer/devcontainer.json'\n      - 'devcontainer.metadata=[]'\n"
+   }
+  },
+  "line-end-lf": {
+   "composeConfig": "name: x\nservices:\n  app:\n    networks:\n      default: null\n    build:\n      context: <root>/.devcontainer\n      dockerfile: Dockerfile\n      labels:\n        a: |\n          x\n          y\n      target: dev\nnetworks:\n  default:\n    name: x_default\n\n",
+   "exit": {
+    "build": 0,
+    "up": 0
+   },
+   "files": {
+    ".devcontainer/Dockerfile": "FROM registry.example/base AS dev\nUSER one\nFROM registry.example/base AS other\nUSER two\n",
+    ".devcontainer/a.yml": {
+     "services": {
+      "app": {
+       "build": {
+        "context": ".",
+        "labels": {
+         "a": "x\ny\n"
+        },
+        "target": "dev"
+       }
+      }
+     }
+    },
+    ".devcontainer/devcontainer.json": {
+     "dockerComposeFile": "a.yml",
+     "service": "app",
+     "workspaceFolder": "/w"
+    }
+   },
+   "generated": {
+    "build-build": "services:\n  app:\n    build:\n      dockerfile: <base>/engine/devcontainercli-aibox/container-features/0.89.0-1798070152941/Dockerfile-with-features\n      target: dev_containers_target_stage\n      args:\n        - BUILDKIT_INLINE_CACHE=1\n        - _DEV_CONTAINERS_BASE_IMAGE=dev\n\n",
+    "up-build": "services:\n  app:\n    build:\n      dockerfile: <base>/engine/devcontainercli-aibox/container-features/0.89.0-1798070156140/Dockerfile-with-features\n      target: dev_containers_target_stage\n      args:\n        - BUILDKIT_INLINE_CACHE=1\n        - _DEV_CONTAINERS_BASE_IMAGE=dev\n\n",
+    "up-containerFeatures": "services:\n  'app':\n    entrypoint: [\"/bin/sh\", \"-c\", \"echo Container started\\n\ntrap \\\"exit 0\\\" 15\\n\n\\n\nexec \\\"$$@\\\"\\n\nwhile sleep 1 & wait $$!; do :; done\", \"-\"]\n    command: [\"sh\"]\n    labels:\n      - 'devcontainer.local_folder=<root>'\n      - 'devcontainer.config_file=<root>/.devcontainer/devcontainer.json'\n"
+   }
+  },
+  "line-end-u2028": {
+   "composeConfig": "name: x\nservices:\n  app:\n    networks:\n      default: null\n    build:\n      context: <root>/.devcontainer\n      dockerfile: Dockerfile\n      labels:\n        a: |\n          x\n          y\u2028      target: dev\nnetworks:\n  default:\n    name: x_default\n\n",
+   "exit": {
+    "build": 0,
+    "up": 0
+   },
+   "files": {
+    ".devcontainer/Dockerfile": "FROM registry.example/base AS dev\nUSER one\nFROM registry.example/base AS other\nUSER two\n",
+    ".devcontainer/a.yml": {
+     "services": {
+      "app": {
+       "build": {
+        "context": ".",
+        "labels": {
+         "a": "x\ny\u2028"
+        },
+        "target": "dev"
+       }
+      }
+     }
+    },
+    ".devcontainer/devcontainer.json": {
+     "dockerComposeFile": "a.yml",
+     "service": "app",
+     "workspaceFolder": "/w"
+    }
+   },
+   "generated": {
+    "build-build": "services:\n  app:\n    build:\n      dockerfile: <base>/engine/devcontainercli-aibox/container-features/0.89.0-1798070160559/Dockerfile-with-features\n      args:\n        - BUILDKIT_INLINE_CACHE=1\n        - _DEV_CONTAINERS_BASE_IMAGE=other\n\n",
+    "up-build": "services:\n  app:\n    build:\n      dockerfile: <base>/engine/devcontainercli-aibox/container-features/0.89.0-1798070164551/Dockerfile-with-features\n      args:\n        - BUILDKIT_INLINE_CACHE=1\n        - _DEV_CONTAINERS_BASE_IMAGE=other\n\n",
+    "up-containerFeatures": "services:\n  'app':\n    entrypoint: [\"/bin/sh\", \"-c\", \"echo Container started\\n\ntrap \\\"exit 0\\\" 15\\n\n\\n\nexec \\\"$$@\\\"\\n\nwhile sleep 1 & wait $$!; do :; done\", \"-\"]\n    command: [\"sh\"]\n    labels:\n      - 'devcontainer.local_folder=<root>'\n      - 'devcontainer.config_file=<root>/.devcontainer/devcontainer.json'\n"
+   }
+  },
+  "line-end-u2028-feature": {
+   "composeConfig": "name: x\nservices:\n  app:\n    networks:\n      default: null\n    build:\n      context: <root>/.devcontainer\n      dockerfile: Dockerfile\n      labels:\n        a: |\n          x\n          y\u2028      target: dev\nnetworks:\n  default:\n    name: x_default\n\n",
+   "exit": {
+    "build": 0,
+    "up": 0
+   },
+   "files": {
+    ".devcontainer/Dockerfile": "FROM registry.example/base AS dev\nUSER one\nFROM registry.example/base AS other\nUSER two\n",
+    ".devcontainer/a.yml": {
+     "services": {
+      "app": {
+       "build": {
+        "context": ".",
+        "labels": {
+         "a": "x\ny\u2028"
+        },
+        "target": "dev"
+       }
+      }
+     }
+    },
+    ".devcontainer/devcontainer.json": {
+     "dockerComposeFile": "a.yml",
+     "features": {
+      "./x": {}
+     },
+     "service": "app",
+     "workspaceFolder": "/w"
+    },
+    ".devcontainer/x/devcontainer-feature.json": "{\"id\":\"x\",\"version\":\"1.0.0\",\"name\":\"x\"}",
+    ".devcontainer/x/install.sh": "true\n"
+   },
+   "generated": {
+    "build-build": "services:\n  app:\n    build:\n      dockerfile: <base>/engine/devcontainercli-aibox/container-features/0.89.0-1798070174900/Dockerfile-with-features\n      args:\n        - BUILDKIT_INLINE_CACHE=1\n        - _DEV_CONTAINERS_BASE_IMAGE=other\n        - _DEV_CONTAINERS_IMAGE_USER=two\n        - _DEV_CONTAINERS_FEATURE_CONTENT_SOURCE=dev_container_feature_content_temp\n      additional_contexts:\n        - dev_containers_feature_content_source=<base>/engine/devcontainercli-aibox/container-features/0.89.0-1798070174900\n\n",
+    "up-build": "services:\n  app:\n    build:\n      dockerfile: <base>/engine/devcontainercli-aibox/container-features/0.89.0-1798070178282/Dockerfile-with-features\n      args:\n        - BUILDKIT_INLINE_CACHE=1\n        - _DEV_CONTAINERS_BASE_IMAGE=other\n        - _DEV_CONTAINERS_IMAGE_USER=two\n        - _DEV_CONTAINERS_FEATURE_CONTENT_SOURCE=dev_container_feature_content_temp\n      additional_contexts:\n        - dev_containers_feature_content_source=<base>/engine/devcontainercli-aibox/container-features/0.89.0-1798070178282\n\n",
+    "up-containerFeatures": "services:\n  'app':\n    entrypoint: [\"/bin/sh\", \"-c\", \"echo Container started\\n\ntrap \\\"exit 0\\\" 15\\n\n\\n\nexec \\\"$$@\\\"\\n\nwhile sleep 1 & wait $$!; do :; done\", \"-\"]\n    command: [\"sh\"]\n    labels:\n      - 'devcontainer.local_folder=<root>'\n      - 'devcontainer.config_file=<root>/.devcontainer/devcontainer.json'\n"
+   }
+  },
+  "line-end-u2029": {
+   "composeConfig": "name: x\nservices:\n  app:\n    networks:\n      default: null\n    build:\n      context: <root>/.devcontainer\n      dockerfile: Dockerfile\n      labels:\n        a: |\n          x\n          y\u2029      target: dev\nnetworks:\n  default:\n    name: x_default\n\n",
+   "exit": {
+    "build": 0,
+    "up": 0
+   },
+   "files": {
+    ".devcontainer/Dockerfile": "FROM registry.example/base AS dev\nUSER one\nFROM registry.example/base AS other\nUSER two\n",
+    ".devcontainer/a.yml": {
+     "services": {
+      "app": {
+       "build": {
+        "context": ".",
+        "labels": {
+         "a": "x\ny\u2029"
+        },
+        "target": "dev"
+       }
+      }
+     }
+    },
+    ".devcontainer/devcontainer.json": {
+     "dockerComposeFile": "a.yml",
+     "service": "app",
+     "workspaceFolder": "/w"
+    }
+   },
+   "generated": {
+    "build-build": "services:\n  app:\n    build:\n      dockerfile: <base>/engine/devcontainercli-aibox/container-features/0.89.0-1798070168343/Dockerfile-with-features\n      args:\n        - BUILDKIT_INLINE_CACHE=1\n        - _DEV_CONTAINERS_BASE_IMAGE=other\n\n",
+    "up-build": "services:\n  app:\n    build:\n      dockerfile: <base>/engine/devcontainercli-aibox/container-features/0.89.0-1798070171707/Dockerfile-with-features\n      args:\n        - BUILDKIT_INLINE_CACHE=1\n        - _DEV_CONTAINERS_BASE_IMAGE=other\n\n",
+    "up-containerFeatures": "services:\n  'app':\n    entrypoint: [\"/bin/sh\", \"-c\", \"echo Container started\\n\ntrap \\\"exit 0\\\" 15\\n\n\\n\nexec \\\"$$@\\\"\\n\nwhile sleep 1 & wait $$!; do :; done\", \"-\"]\n    command: [\"sh\"]\n    labels:\n      - 'devcontainer.local_folder=<root>'\n      - 'devcontainer.config_file=<root>/.devcontainer/devcontainer.json'\n"
+   }
+  },
+  "rule-empty-user": {
+   "exit": {
+    "build": 0,
+    "up": 0
+   },
+   "files": {
+    ".devcontainer/Dockerfile": "FROM registry.example/base\nARG U=\nUSER $U\n",
+    ".devcontainer/a.yml": {
+     "services": {
+      "app": {
+       "build": {
+        "context": "."
+       },
+       "volumes": [
+        "..:/w"
+       ]
+      }
+     }
+    },
+    ".devcontainer/devcontainer.json": {
+     "dockerComposeFile": "a.yml",
+     "features": {
+      "./x": {}
+     },
+     "service": "app",
+     "workspaceFolder": "/w"
+    },
+    ".devcontainer/x/devcontainer-feature.json": "{\"id\":\"x\",\"version\":\"1.0.0\",\"name\":\"x\"}",
+    ".devcontainer/x/install.sh": "true\n"
+   },
+   "generated": {
+    "build-build": "services:\n  app:\n    build:\n      dockerfile: <base>/engine/devcontainercli-aibox/container-features/0.89.0-1798070137230/Dockerfile-with-features\n      args:\n        - BUILDKIT_INLINE_CACHE=1\n        - _DEV_CONTAINERS_BASE_IMAGE=dev_container_auto_added_stage_label\n        - _DEV_CONTAINERS_IMAGE_USER=imguser\n        - _DEV_CONTAINERS_FEATURE_CONTENT_SOURCE=dev_container_feature_content_temp\n      additional_contexts:\n        - dev_containers_feature_content_source=<base>/engine/devcontainercli-aibox/container-features/0.89.0-1798070137230\n\n",
+    "up-build": "services:\n  app:\n    build:\n      dockerfile: <base>/engine/devcontainercli-aibox/container-features/0.89.0-1798070139719/Dockerfile-with-features\n      args:\n        - BUILDKIT_INLINE_CACHE=1\n        - _DEV_CONTAINERS_BASE_IMAGE=dev_container_auto_added_stage_label\n        - _DEV_CONTAINERS_IMAGE_USER=imguser\n        - _DEV_CONTAINERS_FEATURE_CONTENT_SOURCE=dev_container_feature_content_temp\n      additional_contexts:\n        - dev_containers_feature_content_source=<base>/engine/devcontainercli-aibox/container-features/0.89.0-1798070139719\n\n",
+    "up-containerFeatures": "services:\n  'app':\n    entrypoint: [\"/bin/sh\", \"-c\", \"echo Container started\\n\ntrap \\\"exit 0\\\" 15\\n\n\\n\nexec \\\"$$@\\\"\\n\nwhile sleep 1 & wait $$!; do :; done\", \"-\"]\n    command: [\"sh\"]\n    labels:\n      - 'devcontainer.local_folder=<root>'\n      - 'devcontainer.config_file=<root>/.devcontainer/devcontainer.json'\n"
+   }
+  },
+  "rule-env-same-instruction": {
+   "exit": {
+    "build": 0,
+    "up": 0
+   },
+   "files": {
+    ".devcontainer/Dockerfile": "FROM registry.example/base\nENV A=app B=$A\nUSER $B\n",
+    ".devcontainer/a.yml": {
+     "services": {
+      "app": {
+       "build": {
+        "context": "."
+       },
+       "volumes": [
+        "..:/w"
+       ]
+      }
+     }
+    },
+    ".devcontainer/devcontainer.json": {
+     "dockerComposeFile": "a.yml",
+     "features": {
+      "./x": {}
+     },
+     "service": "app",
+     "workspaceFolder": "/w"
+    },
+    ".devcontainer/x/devcontainer-feature.json": "{\"id\":\"x\",\"version\":\"1.0.0\",\"name\":\"x\"}",
+    ".devcontainer/x/install.sh": "true\n"
+   },
+   "generated": {
+    "build-build": "services:\n  app:\n    build:\n      dockerfile: <base>/engine/devcontainercli-aibox/container-features/0.89.0-1798070125927/Dockerfile-with-features\n      args:\n        - BUILDKIT_INLINE_CACHE=1\n        - _DEV_CONTAINERS_BASE_IMAGE=dev_container_auto_added_stage_label\n        - _DEV_CONTAINERS_IMAGE_USER=imguser\n        - _DEV_CONTAINERS_FEATURE_CONTENT_SOURCE=dev_container_feature_content_temp\n      additional_contexts:\n        - dev_containers_feature_content_source=<base>/engine/devcontainercli-aibox/container-features/0.89.0-1798070125927\n\n",
+    "up-build": "services:\n  app:\n    build:\n      dockerfile: <base>/engine/devcontainercli-aibox/container-features/0.89.0-1798070128744/Dockerfile-with-features\n      args:\n        - BUILDKIT_INLINE_CACHE=1\n        - _DEV_CONTAINERS_BASE_IMAGE=dev_container_auto_added_stage_label\n        - _DEV_CONTAINERS_IMAGE_USER=imguser\n        - _DEV_CONTAINERS_FEATURE_CONTENT_SOURCE=dev_container_feature_content_temp\n      additional_contexts:\n        - dev_containers_feature_content_source=<base>/engine/devcontainercli-aibox/container-features/0.89.0-1798070128744\n\n",
+    "up-containerFeatures": "services:\n  'app':\n    entrypoint: [\"/bin/sh\", \"-c\", \"echo Container started\\n\ntrap \\\"exit 0\\\" 15\\n\n\\n\nexec \\\"$$@\\\"\\n\nwhile sleep 1 & wait $$!; do :; done\", \"-\"]\n    command: [\"sh\"]\n    labels:\n      - 'devcontainer.local_folder=<root>'\n      - 'devcontainer.config_file=<root>/.devcontainer/devcontainer.json'\n"
+   }
+  },
+  "rule-onbuild": {
+   "exit": {
+    "build": 0,
+    "up": 0
+   },
+   "files": {
+    ".devcontainer/Dockerfile": "FROM registry.example/base AS a\nUSER app\nONBUILD USER root\nFROM a\n",
+    ".devcontainer/a.yml": {
+     "services": {
+      "app": {
+       "build": {
+        "context": "."
+       },
+       "volumes": [
+        "..:/w"
+       ]
+      }
+     }
+    },
+    ".devcontainer/devcontainer.json": {
+     "dockerComposeFile": "a.yml",
+     "features": {
+      "./x": {}
+     },
+     "service": "app",
+     "workspaceFolder": "/w"
+    },
+    ".devcontainer/x/devcontainer-feature.json": "{\"id\":\"x\",\"version\":\"1.0.0\",\"name\":\"x\"}",
+    ".devcontainer/x/install.sh": "true\n"
+   },
+   "generated": {
+    "build-build": "services:\n  app:\n    build:\n      dockerfile: <base>/engine/devcontainercli-aibox/container-features/0.89.0-1798070143569/Dockerfile-with-features\n      args:\n        - BUILDKIT_INLINE_CACHE=1\n        - _DEV_CONTAINERS_BASE_IMAGE=dev_container_auto_added_stage_label\n        - _DEV_CONTAINERS_IMAGE_USER=app\n        - _DEV_CONTAINERS_FEATURE_CONTENT_SOURCE=dev_container_feature_content_temp\n      additional_contexts:\n        - dev_containers_feature_content_source=<base>/engine/devcontainercli-aibox/container-features/0.89.0-1798070143569\n\n",
+    "up-build": "services:\n  app:\n    build:\n      dockerfile: <base>/engine/devcontainercli-aibox/container-features/0.89.0-1798070148134/Dockerfile-with-features\n      args:\n        - BUILDKIT_INLINE_CACHE=1\n        - _DEV_CONTAINERS_BASE_IMAGE=dev_container_auto_added_stage_label\n        - _DEV_CONTAINERS_IMAGE_USER=app\n        - _DEV_CONTAINERS_FEATURE_CONTENT_SOURCE=dev_container_feature_content_temp\n      additional_contexts:\n        - dev_containers_feature_content_source=<base>/engine/devcontainercli-aibox/container-features/0.89.0-1798070148134\n\n",
+    "up-containerFeatures": "services:\n  'app':\n    entrypoint: [\"/bin/sh\", \"-c\", \"echo Container started\\n\ntrap \\\"exit 0\\\" 15\\n\n\\n\nexec \\\"$$@\\\"\\n\nwhile sleep 1 & wait $$!; do :; done\", \"-\"]\n    command: [\"sh\"]\n    labels:\n      - 'devcontainer.local_folder=<root>'\n      - 'devcontainer.config_file=<root>/.devcontainer/devcontainer.json'\n"
+   }
+  },
+  "rule-parent-stage-arg": {
+   "exit": {
+    "build": 0,
+    "up": 0
+   },
+   "files": {
+    ".devcontainer/Dockerfile": "FROM registry.example/base AS a\nARG U=app\nFROM a\nUSER $U\n",
+    ".devcontainer/a.yml": {
+     "services": {
+      "app": {
+       "build": {
+        "context": "."
+       },
+       "volumes": [
+        "..:/w"
+       ]
+      }
+     }
+    },
+    ".devcontainer/devcontainer.json": {
+     "dockerComposeFile": "a.yml",
+     "features": {
+      "./x": {}
+     },
+     "service": "app",
+     "workspaceFolder": "/w"
+    },
+    ".devcontainer/x/devcontainer-feature.json": "{\"id\":\"x\",\"version\":\"1.0.0\",\"name\":\"x\"}",
+    ".devcontainer/x/install.sh": "true\n"
+   },
+   "generated": {
+    "build-build": "services:\n  app:\n    build:\n      dockerfile: <base>/engine/devcontainercli-aibox/container-features/0.89.0-1798070131244/Dockerfile-with-features\n      args:\n        - BUILDKIT_INLINE_CACHE=1\n        - _DEV_CONTAINERS_BASE_IMAGE=dev_container_auto_added_stage_label\n        - _DEV_CONTAINERS_IMAGE_USER=imguser\n        - _DEV_CONTAINERS_FEATURE_CONTENT_SOURCE=dev_container_feature_content_temp\n      additional_contexts:\n        - dev_containers_feature_content_source=<base>/engine/devcontainercli-aibox/container-features/0.89.0-1798070131244\n\n",
+    "up-build": "services:\n  app:\n    build:\n      dockerfile: <base>/engine/devcontainercli-aibox/container-features/0.89.0-1798070134286/Dockerfile-with-features\n      args:\n        - BUILDKIT_INLINE_CACHE=1\n        - _DEV_CONTAINERS_BASE_IMAGE=dev_container_auto_added_stage_label\n        - _DEV_CONTAINERS_IMAGE_USER=imguser\n        - _DEV_CONTAINERS_FEATURE_CONTENT_SOURCE=dev_container_feature_content_temp\n      additional_contexts:\n        - dev_containers_feature_content_source=<base>/engine/devcontainercli-aibox/container-features/0.89.0-1798070134286\n\n",
+    "up-containerFeatures": "services:\n  'app':\n    entrypoint: [\"/bin/sh\", \"-c\", \"echo Container started\\n\ntrap \\\"exit 0\\\" 15\\n\n\\n\nexec \\\"$$@\\\"\\n\nwhile sleep 1 & wait $$!; do :; done\", \"-\"]\n    command: [\"sh\"]\n    labels:\n      - 'devcontainer.local_folder=<root>'\n      - 'devcontainer.config_file=<root>/.devcontainer/devcontainer.json'\n"
+   }
+  }
+ },
+ "composeGo": "v2.17.0",
+ "docker": "false docker (FAKE_ENGINE of record.py)",
+ "tool": "@devcontainers/cli",
+ "version": "0.89.0"
+}

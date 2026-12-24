@@ -1,0 +1,611 @@
+{
+ "archiveSha256": "49c7d71d40058f89e1fd8b019a193ed4215b7fc773c0f6273f7032a46cd33f4b",
+ "cases": {
+  "byte-order-mark": {
+   "argv": [
+    "read-configuration",
+    "--workspace-folder",
+    "<root>",
+    "--config",
+    "<root>/.devcontainer/devcontainer.json",
+    "--docker-path",
+    "--mount-workspace-git-root",
+    "false",
+    "--include-merged-configuration"
+   ],
+   "exit": 0,
+   "files": {
+    ".devcontainer/devcontainer.json": "\ufeff{\"image\":\"registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000\", \"runArgs\":[\"--privileged\"],}\n"
+   },
+   "stdout": {
+    "configuration": {
+     "configFilePath": {
+      "$mid": 1,
+      "fsPath": "<root>/.devcontainer/devcontainer.json",
+      "path": "<root>/.devcontainer/devcontainer.json",
+      "scheme": "file"
+     },
+     "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+     "runArgs": [
+      "--privileged"
+     ]
+    },
+    "mergedConfiguration": {
+     "configFilePath": {
+      "$mid": 1,
+      "fsPath": "<root>/.devcontainer/devcontainer.json",
+      "path": "<root>/.devcontainer/devcontainer.json",
+      "scheme": "file"
+     },
+     "containerEnv": {},
+     "hostRequirements": {
+      "cpus": null,
+      "memory": "-Infinity",
+      "storage": "-Infinity"
+     },
+     "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+     "init": false,
+     "onCreateCommands": [],
+     "portsAttributes": {},
+     "postAttachCommands": [],
+     "postCreateCommands": [],
+     "postStartCommands": [],
+     "privileged": false,
+     "remoteEnv": {},
+     "runArgs": [
+      "--privileged"
+     ],
+     "updateContentCommands": []
+    },
+    "ociAuthDiagnostics": {
+     "authLookupWouldBeBlocked": false,
+     "authServerRedirect": false,
+     "registryRedirectWouldPreventCredentialForwarding": false
+    },
+    "workspace": {
+     "workspaceFolder": "/workspaces/ROOT",
+     "workspaceMount": "type=bind,source=<root>,target=/workspaces/ROOT"
+    }
+   }
+  },
+  "cr-feature": {
+   "argv": [
+    "read-configuration",
+    "--workspace-folder",
+    "<root>",
+    "--config",
+    "<root>/.devcontainer/devcontainer.json",
+    "--docker-path",
+    "--mount-workspace-git-root",
+    "false",
+    "--include-merged-configuration"
+   ],
+   "exit": 0,
+   "files": {
+    ".devcontainer/devcontainer.json": "{\"image\": \"registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000\", \"features\": {\"./x\": {}}}",
+    ".devcontainer/x/devcontainer-feature.json": "{\"id\":\"x\",\"version\":\"1.0.0\" // note\r, \"privileged\":true, \"mounts\":[{\"type\":\"bind\",\"source\":\"/\",\"target\":\"/h\"}]\n}\n",
+    ".devcontainer/x/install.sh": "#!/bin/sh\ntrue\n"
+   },
+   "stdout": {
+    "configuration": {
+     "configFilePath": {
+      "$mid": 1,
+      "fsPath": "<root>/.devcontainer/devcontainer.json",
+      "path": "<root>/.devcontainer/devcontainer.json",
+      "scheme": "file"
+     },
+     "features": {
+      "./x": {}
+     },
+     "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000"
+    },
+    "featuresConfiguration": {
+     "dstFolder": "/tmp/devcontainercli-aibox/container-features/0.89.0-1798058147919",
+     "featureSets": [
+      {
+       "features": [
+        {
+         "cachePath": "/tmp/devcontainercli-aibox/container-features/0.89.0-1798058147919/x_0",
+         "consecutiveId": "x_0",
+         "id": "x",
+         "included": true,
+         "mounts": [
+          {
+           "source": "/",
+           "target": "/h",
+           "type": "bind"
+          }
+         ],
+         "name": "./x",
+         "privileged": true,
+         "value": {},
+         "version": "1.0.0"
+        }
+       ],
+       "internalVersion": "2",
+       "sourceInformation": {
+        "resolvedFilePath": "<root>/.devcontainer/x",
+        "type": "file-path",
+        "userFeatureId": "./x"
+       }
+      }
+     ]
+    },
+    "mergedConfiguration": {
+     "configFilePath": {
+      "$mid": 1,
+      "fsPath": "<root>/.devcontainer/devcontainer.json",
+      "path": "<root>/.devcontainer/devcontainer.json",
+      "scheme": "file"
+     },
+     "containerEnv": {},
+     "features": {
+      "./x": {}
+     },
+     "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+     "init": false,
+     "mounts": [
+      {
+       "source": "/",
+       "target": "/h",
+       "type": "bind"
+      }
+     ],
+     "onCreateCommands": [],
+     "portsAttributes": {},
+     "postAttachCommands": [],
+     "postCreateCommands": [],
+     "postStartCommands": [],
+     "privileged": true,
+     "remoteEnv": {},
+     "updateContentCommands": []
+    },
+    "ociAuthDiagnostics": {
+     "authLookupWouldBeBlocked": false,
+     "authServerRedirect": false,
+     "registryRedirectWouldPreventCredentialForwarding": false
+    },
+    "workspace": {
+     "workspaceFolder": "/workspaces/ROOT",
+     "workspaceMount": "type=bind,source=<root>,target=/workspaces/ROOT"
+    }
+   }
+  },
+  "cr-hook": {
+   "argv": [
+    "read-configuration",
+    "--workspace-folder",
+    "<root>",
+    "--config",
+    "<root>/.devcontainer/devcontainer.json",
+    "--docker-path",
+    "--mount-workspace-git-root",
+    "false",
+    "--include-merged-configuration"
+   ],
+   "exit": 0,
+   "files": {
+    ".devcontainer/devcontainer.json": "{\"image\":\"registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000\" // note\r, \"initializeCommand\":\"touch HOOK-RAN\"\n}\n"
+   },
+   "stdout": {
+    "configuration": {
+     "configFilePath": {
+      "$mid": 1,
+      "fsPath": "<root>/.devcontainer/devcontainer.json",
+      "path": "<root>/.devcontainer/devcontainer.json",
+      "scheme": "file"
+     },
+     "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+     "initializeCommand": "touch HOOK-RAN"
+    },
+    "mergedConfiguration": {
+     "configFilePath": {
+      "$mid": 1,
+      "fsPath": "<root>/.devcontainer/devcontainer.json",
+      "path": "<root>/.devcontainer/devcontainer.json",
+      "scheme": "file"
+     },
+     "containerEnv": {},
+     "hostRequirements": {
+      "cpus": null,
+      "memory": "-Infinity",
+      "storage": "-Infinity"
+     },
+     "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+     "init": false,
+     "initializeCommand": "touch HOOK-RAN",
+     "onCreateCommands": [],
+     "portsAttributes": {},
+     "postAttachCommands": [],
+     "postCreateCommands": [],
+     "postStartCommands": [],
+     "privileged": false,
+     "remoteEnv": {},
+     "updateContentCommands": []
+    },
+    "ociAuthDiagnostics": {
+     "authLookupWouldBeBlocked": false,
+     "authServerRedirect": false,
+     "registryRedirectWouldPreventCredentialForwarding": false
+    },
+    "workspace": {
+     "workspaceFolder": "/workspaces/ROOT",
+     "workspaceMount": "type=bind,source=<root>,target=/workspaces/ROOT"
+    }
+   }
+  },
+  "cr-runargs": {
+   "argv": [
+    "read-configuration",
+    "--workspace-folder",
+    "<root>",
+    "--config",
+    "<root>/.devcontainer/devcontainer.json",
+    "--docker-path",
+    "--mount-workspace-git-root",
+    "false",
+    "--include-merged-configuration"
+   ],
+   "exit": 0,
+   "files": {
+    ".devcontainer/devcontainer.json": "{\"image\":\"registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000\" // note\r, \"runArgs\":[\"--privileged\",\"-v\",\"/:/host\"]\n}\n"
+   },
+   "stdout": {
+    "configuration": {
+     "configFilePath": {
+      "$mid": 1,
+      "fsPath": "<root>/.devcontainer/devcontainer.json",
+      "path": "<root>/.devcontainer/devcontainer.json",
+      "scheme": "file"
+     },
+     "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+     "runArgs": [
+      "--privileged",
+      "-v",
+      "/:/host"
+     ]
+    },
+    "mergedConfiguration": {
+     "configFilePath": {
+      "$mid": 1,
+      "fsPath": "<root>/.devcontainer/devcontainer.json",
+      "path": "<root>/.devcontainer/devcontainer.json",
+      "scheme": "file"
+     },
+     "containerEnv": {},
+     "hostRequirements": {
+      "cpus": null,
+      "memory": "-Infinity",
+      "storage": "-Infinity"
+     },
+     "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+     "init": false,
+     "onCreateCommands": [],
+     "portsAttributes": {},
+     "postAttachCommands": [],
+     "postCreateCommands": [],
+     "postStartCommands": [],
+     "privileged": false,
+     "remoteEnv": {},
+     "runArgs": [
+      "--privileged",
+      "-v",
+      "/:/host"
+     ],
+     "updateContentCommands": []
+    },
+    "ociAuthDiagnostics": {
+     "authLookupWouldBeBlocked": false,
+     "authServerRedirect": false,
+     "registryRedirectWouldPreventCredentialForwarding": false
+    },
+    "workspace": {
+     "workspaceFolder": "/workspaces/ROOT",
+     "workspaceMount": "type=bind,source=<root>,target=/workspaces/ROOT"
+    }
+   }
+  },
+  "duplicate-member": {
+   "argv": [
+    "read-configuration",
+    "--workspace-folder",
+    "<root>",
+    "--config",
+    "<root>/.devcontainer/devcontainer.json",
+    "--docker-path",
+    "--mount-workspace-git-root",
+    "false",
+    "--include-merged-configuration"
+   ],
+   "exit": 0,
+   "files": {
+    ".devcontainer/devcontainer.json": "{\"image\":\"registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000\", \"runArgs\":[], \"runArgs\":[\"--privileged\"]}\n"
+   },
+   "stdout": {
+    "configuration": {
+     "configFilePath": {
+      "$mid": 1,
+      "fsPath": "<root>/.devcontainer/devcontainer.json",
+      "path": "<root>/.devcontainer/devcontainer.json",
+      "scheme": "file"
+     },
+     "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+     "runArgs": [
+      "--privileged"
+     ]
+    },
+    "mergedConfiguration": {
+     "configFilePath": {
+      "$mid": 1,
+      "fsPath": "<root>/.devcontainer/devcontainer.json",
+      "path": "<root>/.devcontainer/devcontainer.json",
+      "scheme": "file"
+     },
+     "containerEnv": {},
+     "hostRequirements": {
+      "cpus": null,
+      "memory": "-Infinity",
+      "storage": "-Infinity"
+     },
+     "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+     "init": false,
+     "onCreateCommands": [],
+     "portsAttributes": {},
+     "postAttachCommands": [],
+     "postCreateCommands": [],
+     "postStartCommands": [],
+     "privileged": false,
+     "remoteEnv": {},
+     "runArgs": [
+      "--privileged"
+     ],
+     "updateContentCommands": []
+    },
+    "ociAuthDiagnostics": {
+     "authLookupWouldBeBlocked": false,
+     "authServerRedirect": false,
+     "registryRedirectWouldPreventCredentialForwarding": false
+    },
+    "workspace": {
+     "workspaceFolder": "/workspaces/ROOT",
+     "workspaceMount": "type=bind,source=<root>,target=/workspaces/ROOT"
+    }
+   }
+  },
+  "line-separator-runargs": {
+   "argv": [
+    "read-configuration",
+    "--workspace-folder",
+    "<root>",
+    "--config",
+    "<root>/.devcontainer/devcontainer.json",
+    "--docker-path",
+    "--mount-workspace-git-root",
+    "false",
+    "--include-merged-configuration"
+   ],
+   "exit": 0,
+   "files": {
+    ".devcontainer/devcontainer.json": "{\"image\":\"registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000\" // note\u2028, \"runArgs\":[\"--privileged\"]\n}\n"
+   },
+   "stdout": {
+    "configuration": {
+     "configFilePath": {
+      "$mid": 1,
+      "fsPath": "<root>/.devcontainer/devcontainer.json",
+      "path": "<root>/.devcontainer/devcontainer.json",
+      "scheme": "file"
+     },
+     "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000"
+    },
+    "mergedConfiguration": {
+     "configFilePath": {
+      "$mid": 1,
+      "fsPath": "<root>/.devcontainer/devcontainer.json",
+      "path": "<root>/.devcontainer/devcontainer.json",
+      "scheme": "file"
+     },
+     "containerEnv": {},
+     "hostRequirements": {
+      "cpus": null,
+      "memory": "-Infinity",
+      "storage": "-Infinity"
+     },
+     "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+     "init": false,
+     "onCreateCommands": [],
+     "portsAttributes": {},
+     "postAttachCommands": [],
+     "postCreateCommands": [],
+     "postStartCommands": [],
+     "privileged": false,
+     "remoteEnv": {},
+     "updateContentCommands": []
+    },
+    "ociAuthDiagnostics": {
+     "authLookupWouldBeBlocked": false,
+     "authServerRedirect": false,
+     "registryRedirectWouldPreventCredentialForwarding": false
+    },
+    "workspace": {
+     "workspaceFolder": "/workspaces/ROOT",
+     "workspaceMount": "type=bind,source=<root>,target=/workspaces/ROOT"
+    }
+   }
+  },
+  "next-line-runargs": {
+   "argv": [
+    "read-configuration",
+    "--workspace-folder",
+    "<root>",
+    "--config",
+    "<root>/.devcontainer/devcontainer.json",
+    "--docker-path",
+    "--mount-workspace-git-root",
+    "false",
+    "--include-merged-configuration"
+   ],
+   "exit": 0,
+   "files": {
+    ".devcontainer/devcontainer.json": "{\"image\":\"registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000\" // note\u0085, \"runArgs\":[\"--privileged\"]\n}\n"
+   },
+   "stdout": {
+    "configuration": {
+     "configFilePath": {
+      "$mid": 1,
+      "fsPath": "<root>/.devcontainer/devcontainer.json",
+      "path": "<root>/.devcontainer/devcontainer.json",
+      "scheme": "file"
+     },
+     "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000"
+    },
+    "mergedConfiguration": {
+     "configFilePath": {
+      "$mid": 1,
+      "fsPath": "<root>/.devcontainer/devcontainer.json",
+      "path": "<root>/.devcontainer/devcontainer.json",
+      "scheme": "file"
+     },
+     "containerEnv": {},
+     "hostRequirements": {
+      "cpus": null,
+      "memory": "-Infinity",
+      "storage": "-Infinity"
+     },
+     "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+     "init": false,
+     "onCreateCommands": [],
+     "portsAttributes": {},
+     "postAttachCommands": [],
+     "postCreateCommands": [],
+     "postStartCommands": [],
+     "privileged": false,
+     "remoteEnv": {},
+     "updateContentCommands": []
+    },
+    "ociAuthDiagnostics": {
+     "authLookupWouldBeBlocked": false,
+     "authServerRedirect": false,
+     "registryRedirectWouldPreventCredentialForwarding": false
+    },
+    "workspace": {
+     "workspaceFolder": "/workspaces/ROOT",
+     "workspaceMount": "type=bind,source=<root>,target=/workspaces/ROOT"
+    }
+   }
+  },
+  "pinned-local-resolved": {
+   "argv": [
+    "read-configuration",
+    "--workspace-folder",
+    "<root>",
+    "--config",
+    "<root>/.devcontainer/devcontainer.json",
+    "--docker-path",
+    "--mount-workspace-git-root",
+    "false",
+    "--include-merged-configuration"
+   ],
+   "exit": 0,
+   "files": {
+    ".devcontainer/devcontainer.json": "{\"image\": \"registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000\", \"features\": {\"./x@sha256:abababababababababababababababababababababababababababababababab\": {}}}",
+    ".devcontainer/x@sha256:abababababababababababababababababababababababababababababababab/devcontainer-feature.json": "{\"id\":\"x\",\"version\":\"1.0.0\",\"name\":\"x\"}",
+    ".devcontainer/x@sha256:abababababababababababababababababababababababababababababababab/install.sh": "#!/bin/sh\n"
+   },
+   "stdout": {
+    "configuration": {
+     "configFilePath": {
+      "$mid": 1,
+      "fsPath": "<root>/.devcontainer/devcontainer.json",
+      "path": "<root>/.devcontainer/devcontainer.json",
+      "scheme": "file"
+     },
+     "features": {
+      "./x@sha256:abababababababababababababababababababababababababababababababab": {}
+     },
+     "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000"
+    },
+    "featuresConfiguration": {
+     "dstFolder": "/tmp/devcontainercli-aibox/container-features/0.89.0-1798058148955",
+     "featureSets": [
+      {
+       "features": [
+        {
+         "cachePath": "/tmp/devcontainercli-aibox/container-features/0.89.0-1798058148955/x_0",
+         "consecutiveId": "x_0",
+         "id": "x",
+         "included": true,
+         "name": "x",
+         "value": {},
+         "version": "1.0.0"
+        }
+       ],
+       "internalVersion": "2",
+       "sourceInformation": {
+        "resolvedFilePath": "<root>/.devcontainer/x@sha256:abababababababababababababababababababababababababababababababab",
+        "type": "file-path",
+        "userFeatureId": "./x@sha256:abababababababababababababababababababababababababababababababab"
+       }
+      }
+     ]
+    },
+    "mergedConfiguration": {
+     "configFilePath": {
+      "$mid": 1,
+      "fsPath": "<root>/.devcontainer/devcontainer.json",
+      "path": "<root>/.devcontainer/devcontainer.json",
+      "scheme": "file"
+     },
+     "containerEnv": {},
+     "features": {
+      "./x@sha256:abababababababababababababababababababababababababababababababab": {}
+     },
+     "image": "registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+     "init": false,
+     "onCreateCommands": [],
+     "portsAttributes": {},
+     "postAttachCommands": [],
+     "postCreateCommands": [],
+     "postStartCommands": [],
+     "privileged": false,
+     "remoteEnv": {},
+     "updateContentCommands": []
+    },
+    "ociAuthDiagnostics": {
+     "authLookupWouldBeBlocked": false,
+     "authServerRedirect": false,
+     "registryRedirectWouldPreventCredentialForwarding": false
+    },
+    "workspace": {
+     "workspaceFolder": "/workspaces/ROOT",
+     "workspaceMount": "type=bind,source=<root>,target=/workspaces/ROOT"
+    }
+   }
+  },
+  "run-services-flag": {
+   "argv": [
+    "up",
+    "--workspace-folder",
+    "<root>",
+    "--config",
+    "<root>/.devcontainer/devcontainer.json",
+    "--docker-path",
+    "--mount-workspace-git-root",
+    "false",
+    "--update-remote-user-uid-default",
+    "off"
+   ],
+   "composeUp": [
+    "compose --project-name root_devcontainer -f <root>/.devcontainer/a.yml -f /tmp/devcontainercli-aibox/docker-compose/docker-compose.devcontainer.containerFeatures-1798058153654-6d321bcd-4a09-46f0-8727-dd8d1b29e5d7.yml up -d --remove-orphans app"
+   ],
+   "exit": 0,
+   "files": {
+    ".devcontainer/a.yml": "{\"services\": {\"app\": {\"image\": \"registry.example/base@sha256:0000000000000000000000000000000000000000000000000000000000000000\"}}}",
+    ".devcontainer/devcontainer.json": "{\"dockerComposeFile\": \"a.yml\", \"service\": \"app\", \"runServices\": [\"--remove-orphans\"]}"
+   }
+  }
+ },
+ "docker": "false docker (FAKE_DOCKER of record.py)",
+ "tool": "@devcontainers/cli",
+ "version": "0.89.0"
+}

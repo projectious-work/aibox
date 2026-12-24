@@ -7,19 +7,19 @@ import copy
 import json
 from jsonschema import Draft202012Validator, FormatChecker
 from referencing import Registry, Resource
-from spec_paths import frozen_path, CREDENTIAL_TRANSFER, CREDENTIAL_TRANSFER_V2, CREDENTIAL_TRANSFER_V3, ENVIRONMENT_LIFECYCLE, ENVIRONMENT_LIFECYCLE_V3, OPERATION_CORE, SETTINGS_AND_LOGGING, EXAMPLES, NATIVE_STARTERS, ROADMAP, ROADMAP_SCHEMA, TEMPLATES, TOOL_CATALOG, WORKSPACE_CUSTOMIZATION
+from spec_paths import frozen_path, CREDENTIAL_TRANSFER, CREDENTIAL_TRANSFER_V2, CREDENTIAL_TRANSFER_V3, ENVIRONMENT_LIFECYCLE, ENVIRONMENT_LIFECYCLE_V3, ENVIRONMENT_LIFECYCLE_V4, OPERATION_CORE, SETTINGS_AND_LOGGING, EXAMPLES, NATIVE_STARTERS, ROADMAP, ROADMAP_SCHEMA, TEMPLATES, TOOL_CATALOG, WORKSPACE_CUSTOMIZATION
 
 schemas = {p.name: json.loads(p.read_text()) for p in [*OPERATION_CORE.glob("schemas/*.schema.json"), SETTINGS_AND_LOGGING / "schemas/log-event.schema.json", SETTINGS_AND_LOGGING / "schemas/process-settings.schema.json", *TOOL_CATALOG.glob("schemas/*.schema.json"), *WORKSPACE_CUSTOMIZATION.glob("schemas/*.schema.json"), ROADMAP_SCHEMA]}
 CT_VERSIONS = {"v1": CREDENTIAL_TRANSFER, "v2": CREDENTIAL_TRANSFER_V2, "v3": CREDENTIAL_TRANSFER_V3}
 for tag, root in CT_VERSIONS.items():
     schemas.update({f"credential-delivery.{tag}.schema.json": json.loads((root / "schemas/credential-delivery.schema.json").read_text()), f"credential-transfer-result.{tag}.schema.json": json.loads((root / "schemas/operation-result.schema.json").read_text())})
 LC_NAMES = {"lc-result": "operation-result", "lc-record": "operation-record", "lc-scenario": "fake-scenario", "lc-evidence": "host-evidence", "lc-request": "operation-request", "lc-policy": "operator-policy"}
-LC_VERSIONS = {"v2": ("lc", ENVIRONMENT_LIFECYCLE), "v3": ("lc3", ENVIRONMENT_LIFECYCLE_V3)}
+LC_VERSIONS = {"v2": ("lc", ENVIRONMENT_LIFECYCLE), "v3": ("lc3", ENVIRONMENT_LIFECYCLE_V3), "v4": ("lc4", ENVIRONMENT_LIFECYCLE_V4)}
 for prefix, lc_root in LC_VERSIONS.values():
     for key, fname in LC_NAMES.items():
         schemas[f"{key.replace('lc', prefix, 1)}.schema.json"] = json.loads((lc_root / f"schemas/{fname}.schema.json").read_text())
 for fname in ("attack-cases", "engine-states"):
-    schemas[f"lc3-{fname}.schema.json"] = json.loads((ENVIRONMENT_LIFECYCLE_V3 / f"schemas/{fname}.schema.json").read_text())
+    schemas[f"lc4-{fname}.schema.json"] = json.loads((ENVIRONMENT_LIFECYCLE_V4 / f"schemas/{fname}.schema.json").read_text())
 registry = Registry().with_resources((s["$id"], Resource.from_contents(s)) for s in schemas.values())
 validators = {}
 for name, schema in schemas.items():
@@ -364,7 +364,486 @@ golden = 0
 for tag, root in CT_VERSIONS.items():
     credential_transfer_checks(tag, root)
 
-# environment-lifecycle@v2 and @v3: schemas, fixtures, interface/schema agreement.
+# environment-lifecycle@v4: the comparison of LC-382 and the forms of LC-388 and LC-389, as interfaces.json states them.
+def lc_compare(answer):
+    import re as _re
+    document = answer["files"][".devcontainer/devcontainer.json"]
+    if isinstance(document, str):  # read as a reader that ends a line comment at a line feed only
+        document = json.loads(_re.sub(r"(?<!:)//[^\n]*", "", document))
+    root, env = answer["root"], answer["environment"]
+    base = root.rsplit("/", 1)[-1]
+    compose = "dockerComposeFile" in document
+    folder = None
+
+    def variable(found):
+        name, *args = found.group(1).split(":")
+        if name in ("env", "localEnv") and args:
+            return env[args[0]] if args[0] in env else (args[1] if len(args) > 1 else "")
+        values = {"localWorkspaceFolder": root, "localWorkspaceFolderBasename": base}
+        if folder is not None:
+            values.update(containerWorkspaceFolder=folder, containerWorkspaceFolderBasename=folder.rsplit("/", 1)[-1])
+        return values.get(name, found.group(0))
+
+    def substitute(value):
+        if isinstance(value, str):
+            return _re.sub(r"\$\{(.*?)\}", variable, value)
+        if isinstance(value, list):
+            return [substitute(item) for item in value]
+        return {key: substitute(item) for key, item in value.items()} if isinstance(value, dict) else value
+
+    configured = document.get("workspaceFolder")
+    folder = substitute(configured) if isinstance(configured, str) else ("/" if compose else "/workspaces/" + base)
+    expected = json.loads(json.dumps(document))
+    if expected.get("extensions") or expected.get("settings") or "devPort" in expected:
+        vscode = expected.setdefault("customizations", {}).setdefault("vscode", {})
+        if expected.get("extensions"):
+            vscode["extensions"] = vscode.get("extensions", []) + expected.pop("extensions")
+        if expected.get("settings"):
+            vscode["settings"] = {**expected.pop("settings"), **vscode.get("settings", {})}
+        if "devPort" in expected and "devPort" not in vscode:
+            vscode["devPort"] = expected.pop("devPort")
+    expected = substitute(expected)
+    actual = answer["configuration"]
+    differs = sorted(m for m in set(expected) | set(actual) if m not in expected or m not in actual or expected[m] != actual[m])
+    workspace = {"workspaceFolder": folder}
+    if "workspaceMount" in document:
+        workspace["workspaceMount"] = substitute(document["workspaceMount"])
+    elif not compose:
+        workspace["workspaceMount"] = f"type=bind,source={root},target=/workspaces/{base}"
+    return differs + sorted("workspace." + m for m in ("workspaceFolder", "workspaceMount") if workspace.get(m) != answer["workspace"].get(m))
+
+def lc_cli_user(text, images, args=None, target=None):
+    """writtenValues.imageUser.cliReading: the user that the pinned CLI writes,
+    or None where it is undetermined."""
+    import re as _re
+    import unicodedata as _unicode
+
+    class Undetermined(Exception):
+        pass
+
+    for at, char in enumerate(text):
+        kind = _unicode.category(char)
+        if ((kind == "Cc" and char not in "\t\n" and not (char == "\r" and text[at + 1:at + 2] == "\n"))
+                or (kind in ("Zs", "Zl", "Zp") and char != " ")
+                or (char == "\ufeff" and at) or char in "\u017f\u212a"):
+            return None
+    prototype = set("constructor hasOwnProperty isPrototypeOf propertyIsEnumerable toLocaleString toString valueOf "
+                    "__proto__ __defineGetter__ __defineSetter__ __lookupGetter__ __lookupSetter__".split())
+    platform = {side + name for side in ("BUILD", "TARGET") for name in ("PLATFORM", "OS", "ARCH", "VARIANT")}
+    args = args or {}
+    flags = _re.IGNORECASE | _re.MULTILINE | _re.ASCII
+    instruction = _re.compile(r'^\s*(ARG|ENV|USER)\s+([^\s=]+)([ =]+("(\S+)"|(\S+)))?', flags)
+    parts = _re.split(r"(?=^[\t ]*FROM)", text, flags=flags)
+    head = "" if _re.match(r"[\t ]*FROM", parts[0], flags) else parts.pop(0)
+    preamble = {"body": instruction.findall(head), "preamble": True}
+    stages, labels = [], {}
+    for part in [p for p in parts if p]:
+        found = _re.search(r'^\s*FROM\s+(--platform=\S+\s+)?("?[^\s]+"?)(\s+AS\s+([^\s]+))?', part, flags)
+        stages.append({"image": found[2].strip("\"'") if found else "unknown", "body": instruction.findall(part), "preamble": False})
+        if found and found[4]:
+            labels[found[4]] = stages[-1]
+
+    def stage_of(name):
+        if name in prototype:
+            raise Undetermined
+        return labels.get(name)
+
+    def expand(value, part, before, env):
+        def one(m):
+            name, scope, position, arguments = m[1], part, before, True
+            if name in prototype:
+                raise Undetermined
+            while True:
+                for i in range(position - 1, -1, -1):
+                    word, key, rest = scope["body"][i][0].upper(), scope["body"][i][1], scope["body"][i][4] or scope["body"][i][5]
+                    if key != name:
+                        continue
+                    if word == "USER":
+                        raise Undetermined
+                    if word == "ENV":
+                        result = expand(rest, scope, i, env)
+                        break
+                    given = args.get(name)  # an empty value is a value
+                    if arguments and (given is not None or rest):
+                        if "$" in (given or ""):
+                            raise Undetermined
+                        result = expand(rest if given is None else given, scope, i, env)
+                        break
+                else:
+                    if scope["preamble"]:
+                        if name not in env and name in platform:
+                            raise Undetermined
+                        result = env.get(name, "")
+                        break
+                    scope = stage_of(expand(scope["image"], preamble, len(preamble["body"]), env)) or preamble
+                    position, arguments = len(scope["body"]), scope["preamble"]
+                    continue
+                break
+            if m[2] == "-":
+                return (result or m[3]).strip("\"'")
+            if m[2] == "+":
+                return (m[3] if result else "").strip("\"'")
+            return result
+        return _re.sub(r"\$\{?([A-Za-z0-9_]+)(?::([-+])([^}]+))?\}?", one, value)
+
+    try:
+        for label in labels:
+            stage_of(label)
+        start = stage_of(target) if target else (stages[-1] if stages else None)
+        if start is None:
+            return "root"
+        part, seen = start, []
+        while True:
+            seen.append(part)
+            base = expand(part["image"], preamble, len(preamble["body"]), {})
+            part = stage_of(base)
+            if part is None:
+                break
+            if part in seen:
+                return None
+        if base not in images:
+            return None
+        env = dict(entry.split("=", 1) for entry in images[base].get("env", []))
+        part = start
+        while part is not None:
+            users = [i for i, entry in enumerate(part["body"]) if entry[0].upper() == "USER"]
+            if users:
+                user = expand(part["body"][users[-1]][1], part, users[-1], env)
+                return user or images[base].get("user") or "root"
+            part = stage_of(expand(part["image"], preamble, len(preamble["body"]), env))
+        return images[base].get("user") or "root"
+    except Undetermined:
+        return None
+
+def lc_one_value(text, images, args=None, target=None):
+    """writtenValues.imageUser.dockerfileVariables: the user of a Dockerfile whose
+    variables have one value, or None where one of them is undetermined."""
+    import re as _re
+    import shlex as _shlex
+
+    class Undetermined(Exception):
+        pass
+
+    args = args or {}
+    proxy = {name + "_PROXY" for name in ("HTTP", "HTTPS", "FTP", "NO", "ALL")}
+    engine = {side + name for side in ("BUILD", "TARGET") for name in ("PLATFORM", "OS", "ARCH", "VARIANT")} | {"PATH", "TARGETSTAGE"}
+    preamble, stages, labels, until, body = [], [], {}, None, None
+    number = 0
+    for line in text.lstrip("\ufeff").replace("\r\n", "\n").replace("\\\n", " ").split("\n"):
+        if until:
+            until = None if line.strip() == until else until
+            continue
+        heredoc = _re.search(r"<<-?[\"']?(\w+)", line)
+        until = heredoc[1] if heredoc else None
+        if stages and _re.match(r"[ \t]*ONBUILD[ \t]+(ARG|ENV|USER)\b", line, _re.IGNORECASE):
+            stages[-1]["onbuild"] = True
+        found = _re.match(r"[ \t]*(FROM|ARG|ENV|USER)[ \t]+(.*?)[ \t]*$", line, _re.IGNORECASE)
+        if not found:
+            continue
+        word, rest = found[1].upper(), found[2]
+        number += 1
+        if word == "FROM":
+            parts = [p for p in rest.split() if not p.startswith("--")]
+            body = []
+            stages.append({"image": parts[0].strip("\"'"), "body": body, "at": len(stages), "onbuild": False})
+            if len(parts) > 2 and parts[1].upper() == "AS":
+                labels[parts[2]] = len(stages) - 1
+        elif word == "USER":
+            if body is not None:
+                body.append((word, "", rest, number))
+        else:
+            first = rest.split(None, 1)
+            if word == "ENV" and "=" not in first[0]:
+                pairs = [(first[0], first[1] if len(first) > 1 else "")]
+            else:
+                pairs = [(p.partition("=")[0], p.partition("=")[2] if "=" in p else None) for p in _shlex.split(rest)]
+            (preamble if body is None else body).extend((word, name, value, number) for name, value in pairs)
+
+    def expand(value, look):
+        return _re.sub(r"\$(?:\{([A-Za-z0-9_]+)(?::([-+])([^}]*))?\}|([A-Za-z0-9_]+))",
+                       lambda m: look(m[1] or m[4], m[2], m[3]), value)
+
+    def pick(name, operator, word, definitions, visible, active):
+        if name.upper() in proxy or name in engine or name in active or (operator and "$" in word):
+            raise Undetermined
+        values = set()
+        for kind, value, look in definitions:
+            if kind == "ARG" and args.get(name) is not None:
+                if "$" in args[name]:
+                    raise Undetermined
+                values.add(args[name])
+            elif value is not None:
+                values.add(value if look is None else expand(value, look(active | {name})))
+        if not values:
+            if operator != "-":
+                raise Undetermined
+            return word.strip("\"'")
+        if len(values) > 1 or not visible:
+            raise Undetermined
+        result = values.pop()
+        if operator == "-":
+            return (result or word).strip("\"'")
+        if operator == "+":
+            return (word if result else "").strip("\"'")
+        return result
+
+    def same_instruction(entries, end, name):
+        if end < len(entries) and any(e[1] == name and e[3] == entries[end][3] for e in entries[:end]):
+            raise Undetermined
+
+    def before_from(end, active=frozenset()):
+        def look(name, operator, word):
+            same_instruction(preamble, end, name)
+            found = [(k, v, (lambda a, i=i: before_from(i, a))) for i, (k, n, v, _) in enumerate(preamble[:end]) if n == name]
+            return pick(name, operator, word, found, True, active)
+        return look
+
+    def base_of(stage):
+        image = expand(stage["image"], before_from(len(preamble)))
+        return image, labels.get(image) if labels.get(image, stage["at"]) < stage["at"] else None
+
+    try:
+        start = labels.get(target) if target else (len(stages) - 1 if stages else None)
+        if start is None:
+            return None if target else "root"
+        chain = [stages[start]]
+        while True:
+            image, parent = base_of(chain[-1])
+            if parent is None:
+                break
+            chain.append(stages[parent])
+        if image not in images:
+            return None
+        if any(stage["onbuild"] for stage in chain[1:]):
+            return None
+        env = dict(entry.split("=", 1) for entry in images[image].get("env", []))
+        if any(t.split()[0].upper() in ("ARG", "ENV", "USER") for t in images[image].get("onbuild", [])):
+            return None
+
+        def within(level, end, active=frozenset()):
+            def look(name, operator, word):
+                found = [(k, v, (lambda a, i=i: before_from(i, a))) for i, (k, n, v, _) in enumerate(preamble) if n == name]
+                same_instruction(chain[level]["body"], end, name)
+                visible = name in env
+                for at, stage in enumerate(chain):
+                    for i, (kind, n, value, _) in enumerate(stage["body"]):
+                        if n != name or kind == "USER" or at < level or at == level and i >= end:
+                            continue
+                        found.append((kind, value, lambda a, at=at, i=i: within(at, i, a)))
+                        own = args.get(name) is not None or value is not None or any(p[1] == name and (p[2] is not None) for p in preamble)
+                        visible = visible or kind == "ENV" or at == level and own
+                if name in env:
+                    found.append(("ENV", env[name], None))
+                return pick(name, operator, word, found, visible, active)
+            return look
+
+        for level, stage in enumerate(chain):
+            users = [i for i, entry in enumerate(stage["body"]) if entry[0] == "USER"]
+            if users:
+                user = expand(stage["body"][users[-1]][2], within(level, users[-1]))
+                return user or "root"
+        return images[image].get("user") or "root"
+    except (Undetermined, ValueError, IndexError):
+        return None
+
+def compose_path(value):
+    """The form of a bind path of a Compose definition; Python has no \\p{...}."""
+    import unicodedata as _unicode
+    def permitted(char):
+        kind = _unicode.category(char)
+        return char in " ._/+@%~()[]{}!&'" or kind[0] in "LMN" or kind in ("So", "Pd", "Pi", "Pf")
+    return value.startswith("/") and all(permitted(c) for c in value) and not value.endswith(" ")
+
+def base_label(text, check_label, found):
+    """writtenValues.baseLabel without build.target, for the Dockerfiles of the attack cases."""
+    import re as _re
+    import unicodedata as _unicode
+    for at, char in enumerate(text):
+        kind = _unicode.category(char)
+        if ((kind == "Cc" and char not in "\t\n" and not (char == "\r" and text[at + 1:at + 2] == "\n"))
+                or (kind in ("Zs", "Zl", "Zp") and char != " ") or (char == "\ufeff" and at) or char in "\u017f\u212a"):
+            return found.append("characters")
+    flags = _re.IGNORECASE | _re.MULTILINE | _re.ASCII
+    form = r'FROM\s+(?:--platform=\S+\s+)?("?[^\s]+"?)(?:\s+AS\s+([^\s]+))?'
+    lines = _re.findall(r"^\s*FROM.*", text, flags)
+    cli = _re.search(form, lines[-1], flags) if lines else None
+    docker, until = None, None
+    for line in text.replace("\\\n", " ").splitlines():  # continuations joined, heredoc bodies left out
+        if until:
+            until = None if line.strip() == until else until
+            continue
+        docker = _re.match(r"\s*" + form, line, flags) or docker
+        heredoc = _re.search(r"<<-?[\"']?(\w+)", line)
+        until = heredoc[1] if heredoc else None
+    if not cli or not docker or cli.groups() != docker.groups():
+        return found.append("last FROM")
+    if cli[2]:
+        check_label(cli[2])
+
+def line_ends(files):
+    """writtenValues.lineEnds over the files of an attack case."""
+    import re as _re
+    forbidden = _re.compile("[\x00-\x08\x0b-\x1f\x7f-\x9f\u2028\u2029\ufeff]")
+    def walk(value):
+        if isinstance(value, dict):
+            return any(walk(k) or walk(v) for k, v in value.items())
+        if isinstance(value, list):
+            return any(walk(v) for v in value)
+        return isinstance(value, str) and bool(forbidden.search(value))
+    found = []
+    for name, content in files.items():
+        if name.endswith("compose.yaml") and isinstance(content, dict):
+            found += [name] if walk(content) else []
+        elif name.endswith(".env") and isinstance(content, str):
+            text = content[1:] if content.startswith("\ufeff") else content
+            if forbidden.search(text.replace("\r\n", "\n")) or ('"' in text and _re.search(r"\\[abfrv0]", text)):
+                found.append(name)
+    return found
+
+def lc_refused(forms, side):
+    import re as _re
+    found = []
+    form, mount = forms["forms"], forms["mount"]
+    files = side.get("files", {})
+    found += line_ends(files)
+    for name, content in files.items():  # writtenValues.dateLike
+        if name.endswith("compose.yaml") and isinstance(content, dict):
+            for service in content.get("services", {}).values():
+                build = service.get("build")
+                values = [service.get("image"), service.get("user"), build.get("target") if isinstance(build, dict) else None]
+                found += [name for value in values if isinstance(value, str) and _re.match(r"[0-9]{4}-[0-9]{1,2}-[0-9]{1,2}", value)]
+
+    def fill(value):
+        value = value.replace("${devcontainerId}", "x" * 52).replace("${localWorkspaceFolder}", "/ROOT").replace("${localWorkspaceFolderBasename}", "ROOT")
+        value = _re.sub(r"\$\{containerWorkspaceFolder[^}]*\}", "/w", value)
+        value = _re.sub(r"\$\{(local)?[Ee]nv:[^}]*\}", "/home/user", value)
+        return _re.sub(r"<[A-Za-z]+>", "/placeholder", value)
+
+    def check(name, value, label):
+        match = compose_path if name == "bind source and target of a mount, Compose definition" else lambda text: _re.fullmatch(form[name][1:-1], text)
+        if not isinstance(value, str) or not match(fill(value)):
+            found.append(label)
+
+    def keys(value):
+        if isinstance(value, dict):
+            return any(k in ("__proto__", "constructor", "prototype") or keys(v) for k, v in value.items())
+        return isinstance(value, list) and any(keys(v) for v in value)
+
+    def one_mount(entry, compose, label):
+        if isinstance(entry, str):
+            fields = {}
+            for part in fill(entry).split(","):
+                if part in ("readonly", "ro"):
+                    key, value = "readonly", "true"
+                elif part.count("=") == 1 and part.split("=")[0] in mount["keys"] and part.split("=")[1]:
+                    key, value = part.split("=")
+                else:
+                    return found.append(label)
+                key = {"src": "source", "dst": "target", "destination": "target", "ro": "readonly"}.get(key, key)
+                if key in fields:
+                    return found.append(label)
+                fields[key] = value
+        else:
+            if not isinstance(entry, dict) or set(entry) - {"type", "source", "target", "external"}:
+                return found.append(label)
+            fields = entry
+        kind = fields.get("type", "volume")
+        if kind not in ("bind", "volume", "tmpfs") or "target" not in fields or (compose and "readonly" in fields):
+            return found.append(label)
+        path_form = "bind source and target of a mount" + (", Compose definition" if compose else "")
+        check(path_form, fields["target"], label)
+        if kind == "tmpfs" and "source" in fields or kind == "bind" and "source" not in fields:
+            return found.append(label)
+        if "source" in fields:
+            check(path_form if kind == "bind" else "volume source of a mount", fields["source"], label)
+
+    def evaluated(value):
+        # writtenValues.imageUser.composeVariables; None where the value cannot be determined
+        env = {}
+        for name in (".devcontainer/.env", ".env"):
+            here = {}
+            for line in files.get(name, "").splitlines():
+                m = _re.fullmatch(r'([A-Za-z_]\w*)=("[A-Za-z0-9._/:@+-]*"|\'[A-Za-z0-9._/:@+-]*\'|[A-Za-z0-9._/:@+-]*)', line)
+                if m:
+                    here[m[1]] = m[2].strip("\"'")
+                elif _re.match(r"[A-Za-z_]\w*=", line):
+                    here[line.split("=")[0]] = None
+            for key, item in here.items():
+                env[key] = None if key in env and env[key] != item else item
+        unknown = []
+
+        def replace(m):
+            if m[0] == "$$":
+                return "$"
+            name, operator, word = m[1] or m[4], m[2], m[3]
+            if name is None or (name in env and env[name] is None):
+                unknown.append(m[0])
+                return ""
+            if name in env and (env[name] or operator != ":-"):
+                return env[name]
+            if operator is None:
+                unknown.append(m[0])
+            return word or ""
+
+        result = _re.sub(r"\$\$|\$(?:\{([A-Za-z_]\w*)(?:(:-|-)([^${}]*))?\}|([A-Za-z_]\w*))|\$", replace, value)
+        return None if unknown else result
+
+    documents = []
+    for name, content in files.items():
+        if name.endswith(".json") and isinstance(content, str):
+            try:
+                content = json.loads(content)
+            except ValueError:
+                continue
+        if name.endswith(".json") and keys(content):
+            found.append("key")
+        if name.endswith("devcontainer.json") or name.endswith("devcontainer-feature.json"):
+            documents.append(content)
+    main = files.get(".devcontainer/devcontainer.json", {})
+    compose = isinstance(main, dict) and "dockerComposeFile" in main
+    if "mergedConfiguration" in side:
+        merged = dict(side["mergedConfiguration"])
+        merged["entrypoint"] = merged.pop("entrypoints", [])
+        documents.append(merged)
+    for document in documents:
+        if not isinstance(document, dict):
+            continue
+        for member in ("containerUser", "remoteUser"):
+            if member in document:
+                check("containerUser, remoteUser", document[member], member)
+        for key, value in (document.get("containerEnv") or {}).items():
+            check("name in containerEnv", key, "containerEnv")
+            check("value in containerEnv", value, "containerEnv")
+        for member, name in (("capAdd", "element of capAdd"), ("securityOpt", "element of securityOpt"), ("runArgs", "element of runArgs, string in appPort")):
+            for value in document.get(member) or []:
+                check(name, value, member)
+        entry = document.get("entrypoint", [])
+        for value in entry if isinstance(entry, list) else [entry]:
+            check("entrypoint", value, "entrypoint")
+        for value in document.get("mounts") or []:
+            one_mount(value, compose, "mounts")
+    if compose:
+        text = files.get(".devcontainer/compose.yaml")
+        if isinstance(text, str):
+            # the capture of ECMAScript ^\s*(version:.*)$ with flag m
+            space = "\t\n\v\f\r \xa0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff"
+            line = _re.search("(?:^|(?<=[\n\r\u2028\u2029]))[%s]*(version:[^\n\r\u2028\u2029]*)" % space, text)
+            if line:
+                check("first line of the first Compose file that matches ^\\s*version:", line[1], "version")
+        elif isinstance(text, dict):
+            service = text.get("services", {}).get(main.get("service"), {})
+            build = service.get("build")
+            if isinstance(service.get("image"), str):
+                check("image of the primary service, evaluated as imageUser.composeVariables says", evaluated(service["image"]), "image")
+            dockerfile = files.get(".devcontainer/Dockerfile")
+            if isinstance(build, dict) and "target" not in build and isinstance(dockerfile, str):
+                base_label(dockerfile, lambda label: check("stage label that the CLI takes for the base image, Compose definition with a build", label, "label"), found)
+            if isinstance(build, dict) and "target" in build:
+                value = build["target"]
+                check("build.target of the primary service, evaluated as imageUser.composeVariables says", evaluated(value) if isinstance(value, str) else value, "build.target")
+    return found
+
+# environment-lifecycle@v2 to @v4: schemas, fixtures, interface/schema agreement.
 def lifecycle_checks(tag, prefix, root):
     global count
     load = lambda rel: json.loads((root / rel).read_text())
@@ -430,20 +909,20 @@ def lifecycle_checks(tag, prefix, root):
     print(f"Environment-lifecycle@{tag} contracts passed: {len(ids)} requirements, {len(jids)} journeys, {len(idx['files'])} fixture files.")
 for tag, (prefix, lc_root) in LC_VERSIONS.items():
     lifecycle_checks(tag, prefix, lc_root)
-# environment-lifecycle@v3 only: attack cases, their engine states and the new record members.
-def lifecycle_v3_checks():
+# environment-lifecycle@v4 only: attack cases, their engine states and the new record members.
+def lifecycle_v4_checks():
     import re as _re
-    root = ENVIRONMENT_LIFECYCLE_V3
+    root = ENVIRONMENT_LIFECYCLE_V4
     load = lambda rel: json.loads((root / rel).read_text())
     idx = load("fixtures/INDEX.json")
     listed = set(idx["files"])
     present = {p.relative_to(root).as_posix() for p in (root / "fixtures").rglob("*") if p.is_file()} - {"fixtures/INDEX.json"}
     assert listed == present, ("fixtures/INDEX.json files", sorted(listed ^ present))
     for rel in idx["valid"]["invalidRecords"]:
-        check("lc3-record.schema.json", load(rel), False)
+        check("lc4-record.schema.json", load(rel), False)
     attacks, states = load("fixtures/attacks.json"), load("fixtures/engine-states.json")
-    check("lc3-attack-cases.schema.json", attacks)
-    check("lc3-engine-states.schema.json", states)
+    check("lc4-attack-cases.schema.json", attacks)
+    check("lc4-engine-states.schema.json", states)
     ids = set(_re.findall(r"^\| (LC-\d{3}) \|", (root / "requirements.md").read_text(), _re.M))
     jids = set(_re.findall(r"^### (J-LC-\d{2}):", (root / "journeys.md").read_text(), _re.M))
     codes = set(load("interfaces.json")["errors"]["codes"])
@@ -451,8 +930,8 @@ def lifecycle_v3_checks():
     for case in attacks["cases"]:
         assert case["requirement"] in ids and case["journey"] in jids, case["id"]
         assert case["code"] in codes | {None, "usage_error"}, case["id"]
-        assert case["attack"] != case["twin"], case["id"]
-        used |= {side["engine"] for side in (case["attack"], case["twin"]) if "engine" in side}
+        assert case["attack"] != case.get("twin"), case["id"]
+        used |= {side["engine"] for side in (case["attack"], case.get("twin", {})) if "engine" in side}
     # trust-boundary@v1 keeps only the cases that this version does not hold; they use the same engine states
     tb = root.parents[1] / "trust-boundary/v1"
     tb_cases = json.loads((tb / "fixtures/attacks.json").read_text())["cases"]
@@ -465,14 +944,62 @@ def lifecycle_v3_checks():
         used |= {side["engine"] for side in (case["attack"], case["twin"]) if "engine" in side}
     assert not {c["id"] for c in tb_cases} & {c["id"] for c in attacks["cases"]}, "a case is in both attack files"
     assert used == set(states["states"]), ("engine states", sorted(used ^ set(states["states"])))
+    # LC-382: the stated comparison holds on the recorded answers of the pinned CLI
+    for rel in idx["cliAnswers"]:
+        answer = load(rel)
+        differs = lc_compare(answer)
+        assert differs == answer["differingMembers"], (rel, differs)
+        assert bool(differs) == (answer["expect"] == "differs"), rel
+    # LC-390: cliReading gives what the pinned CLI wrote, or calls it undetermined,
+    # and `expect` follows from it and from the user by Docker's rules
+    for recorded_ in load("fixtures/cli-generated/image-user.json")["cases"]:
+        read = lc_cli_user(recorded_["dockerfile"], recorded_["images"], recorded_.get("args"), recorded_.get("target"))
+        assert read is None or read == recorded_["writtenUser"], (recorded_["id"], read)
+        one = lc_one_value(recorded_["dockerfile"], recorded_["images"], recorded_.get("args"), recorded_.get("target"))
+        assert read is None or one is None or one == recorded_["userByDocker"], (recorded_["id"], one)
+        accepted = read is not None and read == one == recorded_["userByDocker"] and recorded_.get("lastFromAsByDocker", True)
+        accepted = accepted and bool(re.fullmatch(load("interfaces.json")['writtenValues']['forms']['containerUser, remoteUser'], read))
+        assert accepted == (recorded_["expect"] == "accepted"), (recorded_["id"], read)
+    # LC-388 and LC-389: no twin holds a refused key or value, and every attack of these cases does
+    forms = load("interfaces.json")["writtenValues"]
+    for case in attacks["cases"]:
+        for side in [name for name in ("attack", "twin") if name in case]:
+            found = lc_refused(forms, case[side])
+            if side == "twin":
+                assert not found, (case["id"], side, found)
+            elif case["id"] == "image-user-two-definitions":
+                pass
+            elif case["requirement"] in ("LC-388", "LC-389"):
+                assert found, (case["id"], side)
+    for path in sorted((root / "fixtures/definitions").rglob("devcontainer.json")) + sorted(EXAMPLES.rglob("devcontainer.json")):
+        try:
+            document = json.loads(_re.sub(r"(?m)^\s*//.*$", "", path.read_text()))
+        except ValueError:
+            continue
+        found = lc_refused(forms, {"files": {".devcontainer/devcontainer.json": document}})
+        assert not found or "refused" in path.parts[-3], (str(path), found)
     old_fixtures = load("fixtures/INDEX.json")["valid"]["records"]
     for rel in old_fixtures:
         record = load(rel)
         newer = any(key in record for key in ("inputFiles", "delegatedCall", "pausedContainers"))
         check("lc-record.schema.json", record, not newer)  # an older aibox reads an old record and refuses a newer one
     assert len({c["id"] for c in attacks["cases"]}) == len(attacks["cases"]), "duplicate attack case id"
-    print(f"Environment-lifecycle@v3 attack cases passed: {len(attacks['cases'])} cases, {len(states['states'])} engine states.")
-lifecycle_v3_checks()
+    two = {case["id"]: case for case in attacks["cases"]}["image-user-two-definitions"]
+    for side, user in (("attack", None), ("twin", "global")):
+        text = two[side]["files"][".devcontainer/Dockerfile"]
+        image = text.split("FROM ")[1].split("\n")[0]
+        assert lc_one_value(text, {image: {"env": ["FROMIMG=envuser"]}}) == user, ("image-user-two-definitions", side)
+    by_id = {case["id"]: case for case in attacks["cases"]}
+    for name in ("same-instruction", "parent-argument", "empty", "onbuild"):
+        for side, taken in (("attack", False), ("twin", True)):
+            files = by_id["image-user-" + name][side]["files"]
+            text = files[".devcontainer/Dockerfile"]
+            images = {text.split("FROM ")[1].split()[0]: {"user": "node"}}
+            args = files[".devcontainer/compose.yaml"]["services"]["app"]["build"].get("args")
+            one = lc_one_value(text, images, args)
+            assert (one is not None and one == lc_cli_user(text, images, args)) == taken, (name, side, one)
+    print(f"Environment-lifecycle@v4 attack cases passed: {len(attacks['cases'])} cases, {len(states['states'])} engine states.")
+lifecycle_v4_checks()
 # harness-state@v2: schemas, plan and merge goldens, interface/ledger/catalog agreement, requirement and journey traceability.
 import re as _re
 import harness_state_reference as hsr

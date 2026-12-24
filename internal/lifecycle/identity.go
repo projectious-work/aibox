@@ -7,6 +7,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"regexp"
 	"sort"
 	"strings"
 	"time"
@@ -94,6 +95,23 @@ type Mount struct {
 	Name        string
 	Source      string
 	Destination string
+	ReadWrite   bool
+}
+
+// HostSettings are the members of HostConfig that forbiddenRuntime names.
+type HostSettings struct {
+	Privileged        bool              `json:"Privileged"`
+	PidMode           string            `json:"PidMode"`
+	IpcMode           string            `json:"IpcMode"`
+	UTSMode           string            `json:"UTSMode"`
+	UsernsMode        string            `json:"UsernsMode"`
+	NetworkMode       string            `json:"NetworkMode"`
+	CapAdd            []string          `json:"CapAdd"`
+	SecurityOpt       []string          `json:"SecurityOpt"`
+	Devices           []json.RawMessage `json:"Devices"`
+	DeviceRequests    []json.RawMessage `json:"DeviceRequests"`
+	DeviceCgroupRules []string          `json:"DeviceCgroupRules"`
+	VolumesFrom       []string          `json:"VolumesFrom"`
 }
 
 // Container is the parsed `inspect --type container` of one container
@@ -110,7 +128,9 @@ type Container struct {
 	Mounts      []Mount
 	Networks    []string
 	// State is the mapped resource state of identity.states.
-	State string
+	State  string
+	Paused bool
+	Host   HostSettings
 }
 
 // MapState is identity.states.
@@ -132,6 +152,7 @@ type inspectJSON struct {
 	State   struct {
 		Status  string `json:"Status"`
 		Running bool   `json:"Running"`
+		Paused  bool   `json:"Paused"`
 	} `json:"State"`
 	Config struct {
 		Labels map[string]string `json:"Labels"`
@@ -143,7 +164,9 @@ type inspectJSON struct {
 		Name        string `json:"Name"`
 		Source      string `json:"Source"`
 		Destination string `json:"Destination"`
+		RW          bool   `json:"RW"`
 	} `json:"Mounts"`
+	HostConfig      HostSettings `json:"HostConfig"`
 	NetworkSettings struct {
 		Networks map[string]json.RawMessage `json:"Networks"`
 	} `json:"NetworkSettings"`
@@ -156,6 +179,13 @@ var ErrNotFound = errors.New("the resource does not exist")
 // container that does not exist returns ErrNotFound (the exit status is
 // non-zero and `ps -a --filter id=` confirms its absence).
 func (rt *Runtime) Inspect(ctx context.Context, id string) (*Container, error) {
+	return rt.inspect(ctx, id, false)
+}
+
+// inspect is Inspect; listed is the case of LC-374, a container that a listing
+// just named, where the answer of the engine that there is no such container is
+// enough and no second listing is made.
+func (rt *Runtime) inspect(ctx context.Context, id string, listed bool) (*Container, error) {
 	if !ValidContainerID(id) {
 		return nil, errors.New("not a full container ID")
 	}
@@ -163,6 +193,9 @@ func (rt *Runtime) Inspect(ctx context.Context, id string) (*Container, error) {
 	if err != nil {
 		var exit *ExitError
 		if errors.As(err, &exit) {
+			if listed && exit.Code == 1 && strings.Contains(strings.ToLower(exit.Stderr), "no such container: "+id) {
+				return nil, ErrNotFound
+			}
 			present, existsErr := rt.Exists(ctx, id)
 			if existsErr == nil && !present {
 				return nil, ErrNotFound
@@ -185,13 +218,14 @@ func (rt *Runtime) Inspect(ctx context.Context, id string) (*Container, error) {
 	c := &Container{
 		ID: item.ID, Name: item.Name, Created: created, Status: item.State.Status, Running: item.State.Running,
 		Labels: item.Config.Labels, ConfigImage: item.Config.Image, Image: item.Image,
+		Paused: item.State.Paused || item.State.Status == "paused", Host: item.HostConfig,
 	}
 	if c.Labels == nil {
 		c.Labels = map[string]string{}
 	}
 	c.State = MapState(c.Status)
 	for _, m := range item.Mounts {
-		c.Mounts = append(c.Mounts, Mount{Type: m.Type, Name: m.Name, Source: m.Source, Destination: m.Destination})
+		c.Mounts = append(c.Mounts, Mount{Type: m.Type, Name: m.Name, Source: m.Source, Destination: m.Destination, ReadWrite: m.RW})
 	}
 	for name := range item.NetworkSettings.Networks {
 		c.Networks = append(c.Networks, name)
@@ -206,6 +240,11 @@ type Image struct {
 	RepoTags     []string
 	Architecture string
 	OS           string
+	// User and Env are Config of the image, for LC-390 only: they are never
+	// saved, logged or shown.
+	User    string
+	Env     []string
+	OnBuild []string
 }
 
 // InspectImage runs `image inspect <reference>`; the reference is one of the
@@ -227,11 +266,27 @@ func (rt *Runtime) InspectImage(ctx context.Context, reference string) (*Image, 
 		RepoTags     []string `json:"RepoTags"`
 		Architecture string   `json:"Architecture"`
 		OS           string   `json:"Os"`
+		Config       struct {
+			User    string   `json:"User"`
+			Env     []string `json:"Env"`
+			OnBuild []string `json:"OnBuild"`
+		} `json:"Config"`
 	}
 	if json.Unmarshal([]byte(out.Stdout), &parsed) != nil || len(parsed) != 1 || !imageIDPattern.MatchString(parsed[0].ID) {
 		return nil, errors.New("the image inspection is not one object with an image ID")
 	}
-	return &Image{ID: parsed[0].ID, RepoTags: parsed[0].RepoTags, Architecture: parsed[0].Architecture, OS: parsed[0].OS}, nil
+	return &Image{ID: parsed[0].ID, RepoTags: parsed[0].RepoTags, Architecture: parsed[0].Architecture, OS: parsed[0].OS,
+		User: parsed[0].Config.User, Env: parsed[0].Config.Env,
+		OnBuild: parsed[0].Config.OnBuild}, nil
+}
+
+// Pull runs delegation.runtime.argv.pull, for LC-390 only.
+func (rt *Runtime) Pull(ctx context.Context, reference string) error {
+	if !formImage.MatchString(reference) {
+		return errors.New("not an image reference")
+	}
+	_, err := rt.runtime(ctx, "pull", reference)
+	return err
 }
 
 // ImageIDs runs delegation.runtime.argv.imageList: every image ID, sorted.
@@ -288,6 +343,33 @@ func (rt *Runtime) InspectVolume(ctx context.Context, name string) (*Volume, err
 	}
 	p := parsed[0]
 	return &Volume{Name: p.Name, Driver: p.Driver, Options: p.Options, Labels: p.Labels, Mountpoint: p.Mountpoint}, nil
+}
+
+var anyVolumePattern = regexp.MustCompile(`^[A-Za-z0-9][A-Za-z0-9_.-]{0,254}$`)
+
+// VolumeOptions runs `volume inspect <name>` of any volume and reports its
+// driver and driver options.
+func (rt *Runtime) VolumeOptions(ctx context.Context, name string) (driver string, options map[string]string, err error) {
+	if !anyVolumePattern.MatchString(name) {
+		return "", nil, errors.New("not a volume name")
+	}
+	out, err := rt.runtime(ctx, "volume", "inspect", name)
+	if err != nil {
+		var exit *ExitError
+		if errors.As(err, &exit) && strings.Contains(strings.ToLower(exit.Stderr), "no such volume") {
+			return "", nil, ErrNotFound
+		}
+		return "", nil, err
+	}
+	var parsed []struct {
+		Name    string            `json:"Name"`
+		Driver  string            `json:"Driver"`
+		Options map[string]string `json:"Options"`
+	}
+	if json.Unmarshal([]byte(out.Stdout), &parsed) != nil || len(parsed) != 1 || parsed[0].Name != name {
+		return "", nil, errors.New("the volume inspection is not one object of the named volume")
+	}
+	return parsed[0].Driver, parsed[0].Options, nil
 }
 
 // EnvSpec is the environment that a discovery looks for.
@@ -354,11 +436,18 @@ func (d *Discovery) Err() error {
 // Signature identifies what a discovery saw: the IDs and states of the
 // candidates and of the members, and whether the membership is shared. Two
 // discoveries that differ in it are an identity_changed (LC-043).
-func (d *Discovery) Signature() string {
+func (d *Discovery) Signature() string { return d.SignatureIgnoring(nil) }
+
+// SignatureIgnoring is Signature without the states of the named containers.
+func (d *Discovery) SignatureIgnoring(ids map[string]bool) string {
 	var parts []string
 	add := func(kind string, list []*Container) {
 		for _, c := range list {
-			parts = append(parts, kind+":"+c.ID+":"+c.State)
+			state := c.State
+			if ids[c.ID] {
+				state = ""
+			}
+			parts = append(parts, kind+":"+c.ID+":"+state)
 		}
 	}
 	add("c", d.Candidates)
@@ -505,15 +594,17 @@ func classify(d *Discovery, spec EnvSpec, primary, c *Container) {
 
 // PreUpCheck is LC-350: for a Compose environment without a primary, list the
 // project and inspect every container; one that is not proven to belong to
-// this environment is ambiguous_environment, before any build, up or stop.
-func (rt *Runtime) PreUpCheck(ctx context.Context, spec EnvSpec) error {
+// this environment is ambiguous_environment, before any build, up or stop. It
+// returns the containers that are also members by their labels (LC-376).
+func (rt *Runtime) PreUpCheck(ctx context.Context, spec EnvSpec) ([]*Container, error) {
 	if spec.Compose == nil {
-		return nil
+		return nil, nil
 	}
 	ids, err := rt.PsByLabel(ctx, LabelComposeProj+"="+spec.Compose.ProjectName)
 	if err != nil {
-		return err
+		return nil, err
 	}
+	var members []*Container
 	// Every listed ID is inspected, then an unproven one is refused (LC-350).
 	unproven := false
 	for _, id := range ids {
@@ -522,17 +613,21 @@ func (rt *Runtime) PreUpCheck(ctx context.Context, spec EnvSpec) error {
 			continue
 		}
 		if err != nil {
-			return err
+			return nil, err
 		}
 		belongs := spec.RecordedIDs[id] || (IsCandidate(c, spec.Root, spec.ConfigPath) && c.Labels[LabelLocalFolder] == spec.Root && spec.Compose.MemberLabels(c.Labels))
 		if !belongs {
 			unproven = true
 		}
+		if spec.Compose.MemberLabels(c.Labels) {
+			members = append(members, c)
+		}
 	}
 	if unproven {
-		return refuse(CodeAmbiguous, "a container of the derived Compose project is not proven to belong to this environment")
+		return nil, refuse(CodeAmbiguous, "a container of the derived Compose project is not proven to belong to this environment")
 	}
-	return nil
+	sort.SliceStable(members, func(i, j int) bool { return members[i].Labels[LabelComposeSvc] < members[j].Labels[LabelComposeSvc] })
+	return members, nil
 }
 
 // Recheck is LC-043 and LC-045 for one container named by the request: it

@@ -1,4 +1,4 @@
-// Offline check of the lifecycle documentation of environment-lifecycle@v2
+// Offline check of the lifecycle documentation of environment-lifecycle@v4
 // (LC-282, LC-300, LC-301, J-LC-26). Usage: check-lifecycle-docs.mjs [<built-site-dir>]
 //
 // * every page of interfaces.json docs.pages exists, with exactly the level-2
@@ -6,14 +6,14 @@
 // * every phrase of docs.mustMention is on its page;
 // * every `aibox ...` command in a code fence or in code font is one of docs.examples;
 // * the statements that the phase brief and LC-141 add (purge only with
-//   --purge-home and the typed confirmation, host hooks refused with the follow-up V1-09,
+//   --purge-home and the typed confirmation, host hooks that run after approval,
 //   Compose purge refused with the follow-up V1-20, ID-bound approval) are present;
 // * where a built site is given, each level-2 anchor exists in the built page.
 import {readFileSync, existsSync} from 'node:fs';
 import path from 'node:path';
 import * as at from './paths.mjs';
 
-const spec = JSON.parse(readFileSync(path.join(at.environmentLifecycle, 'interfaces.json'), 'utf8'));
+const spec = JSON.parse(readFileSync(path.join(at.environmentLifecycleV4, 'interfaces.json'), 'utf8'));
 const docs = spec.docs;
 const site = process.argv[2];
 const problems = [];
@@ -57,7 +57,7 @@ const all = Object.values(pages).join('\n').replace(/\s+/g, ' ');
 const statements = [
   ['retention.md', 'only with `--purge-home`'],
   ['retention.md', 'typed confirmation'],
-  ['approval.md', 'follow-up in V1-09'],
+  ['approval.md', 'runs on this computer'],
   ['compose.md', 'follow-up in V1-20'],
   ['compose.md', 'purge_not_supported'],
   ['approval.md', 'bound to the ID and the digest'],

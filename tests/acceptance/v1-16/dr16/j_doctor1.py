@@ -151,7 +151,7 @@ def j03(ctx: Ctx):
                 seen_codes.add(f["code"]) if f["status"] != "passed" else None
                 m = re.search(r"aibox://guides/v1/([a-z-]+) for the steps\.$", f["remediation"])
                 if not (m and m.group(1) in guides):
-                    ctx.check(False, f"{cid}: remediation of {f['code']} ends with the URI of a guide of guidance@v2", f["remediation"][-120:])
+                    ctx.check(False, f"{cid}: remediation of {f['code']} ends with the URI of a guide of guidance@v3", f["remediation"][-120:])
             ctx.check(not [f for f in doc["data"]["findings"] if "processkit" in json.dumps(f).lower()], f"{cid}: no finding concerns a third-party product")
         for s in real.skips:
             ctx.skip(f"{cid}: {s.split(':')[0]}", s)
@@ -402,7 +402,7 @@ def j07(ctx: Ctx):
     doc, prob = parse_envelope(rj.out)
     check_envelope(ctx, "json", doc, prob, case, rj)
     ctx.eq(rj.exit, 2, "json: exit 2")
-    # the event doctor.finished carries the counts failed, findings (a number), complete and exit (operator-interface@v4 logging.events)
+    # the event doctor.finished carries the counts failed, findings (a number), complete and exit (operator-interface@v6 logging.events)
     err_wo_counts = re.sub(r"\bfindings=\d+|\"findings\":\s*\"?\d+\"?", "", rj.err)
     gold07 = [f for f in C.golden("c06-demo-fault")["data"]["findings"]]
     ctx.check("findings" not in err_wo_counts and '"observedAt"' not in rj.err and not any(f["message"] in rj.err for f in gold07 if f["message"] != "[ok] The check found no problem."),

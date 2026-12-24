@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""V1-16 black-box acceptance suite: doctor@v3 (J-DR-01 to J-DR-17), guidance@v2 (J-GD-01 to J-GD-10, J-GD-20, J-GD-21) and the changed
-journeys of operator-interface@v4 (J-OI-02, 04, 05, 07, 08, 09, 11, 23, 25, 26, 27, 37). Host journeys: scripts/verify-v1-16-host.py.
+"""V1-16 black-box acceptance suite: doctor@v3 (J-DR-01 to J-DR-17), guidance@v3 (J-GD-01 to J-GD-10, J-GD-20, J-GD-21) and the changed
+journeys of operator-interface@v6 (J-OI-02, 04, 05, 07, 08, 09, 11, 23, 25, 26, 27, 37). Host journeys: scripts/verify-v1-16-host.py.
 
   tests/acceptance/v1-16/run.sh --aibox BIN --aibox-seams BIN --repo ROOT --evidence DIR [--journey ID ...] [--jobs N] [--list]
         [--uv PATH] [--node PATH] [--go PATH] [--openssl PATH] [--strace PATH] [--work-dir DIR] [--keep] [--journey-timeout S]
@@ -32,7 +32,7 @@ from dr16 import contract as C  # noqa: E402
 from dr16 import core  # noqa: E402
 
 OI_MINE = ["J-OI-02", "J-OI-04", "J-OI-05", "J-OI-07", "J-OI-08", "J-OI-09", "J-OI-11", "J-OI-23", "J-OI-25", "J-OI-26", "J-OI-27", "J-OI-37"]
-SPEC_ID = "doctor@v3 guidance@v2 operator-interface@v4"
+SPEC_ID = "doctor@v3 guidance@v3 operator-interface@v6"
 
 
 def load_journeys():

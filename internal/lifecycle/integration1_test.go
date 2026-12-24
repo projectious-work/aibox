@@ -139,7 +139,7 @@ func TestPreUpCheckInspectsEveryContainer(t *testing.T) { // P9, LC-350
 	foreign := composeLabels(def, "app", map[string]string{LabelLocalFolder: "/OTHER/ROOT", LabelConfigFile: "/OTHER/ROOT/.devcontainer/devcontainer.json"})
 	f.add(&fakeContainer{ID: hexID("1"), Status: "running", Labels: foreign})
 	f.add(&fakeContainer{ID: hexID("2"), Status: "running", Labels: foreign})
-	err := rt.PreUpCheck(context.Background(), spec)
+	_, err := rt.PreUpCheck(context.Background(), spec)
 	if code, _, _, _, _ := RefusalFor(err); code != CodeAmbiguous {
 		t.Fatalf("%v", err)
 	}
@@ -382,7 +382,7 @@ func composeGate(t *testing.T, files map[string]string, order ...string) (*Defin
 	if def == nil {
 		return nil, code, Gate{}
 	}
-	gate, err := def.Gate()
+	gate, err := def.Gate(Protected{})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -579,7 +579,7 @@ func TestForeignHomeVolumeIsSensitive(t *testing.T) { // B3
 		if err != nil {
 			t.Fatalf("%s: %v", name, err)
 		}
-		gate, err := d.Gate()
+		gate, err := d.Gate(Protected{})
 		if err != nil || !gate.NeedsApproval {
 			t.Fatalf("%s: %v %v %+v", name, d.ClassificationStrings(), err, gate)
 		}
@@ -646,7 +646,7 @@ func TestPolicyRefusesLoneSurrogatesAndInexactNames(t *testing.T) { // R2-B2, P-
 	}
 }
 
-const specPolicy = "../../docs/specs/environment-lifecycle/v2/fixtures/policy"
+const specPolicy = "../../docs/specs/environment-lifecycle/v4/fixtures/policy"
 
 // The vector of the spec: the binding digest of a policy with U+2028, U+0001
 // and a tab in a path (EL-1).

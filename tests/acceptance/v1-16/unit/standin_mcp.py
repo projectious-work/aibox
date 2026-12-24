@@ -24,8 +24,8 @@ def body_of(raw: bytes) -> str:
 
 
 def build_store(repo: Path):
-    cat = json.loads((repo / "docs/specs/guidance/v2/fixtures/catalog.golden.json").read_text())
-    oi = json.loads((repo / "docs/specs/operator-interface/v4/interfaces.json").read_text())
+    cat = json.loads((repo / "docs/specs/guidance/v3/fixtures/catalog.golden.json").read_text())
+    oi = json.loads((repo / "docs/specs/operator-interface/v6/interfaces.json").read_text())
     guides, templates, schemas = {}, {}, {}
     for g in cat["guides"]:
         raw = (repo / g["source"]).read_bytes()
@@ -149,7 +149,7 @@ def serve(argv, repo, do_doctor, parse, mut):
             ctx = argv[i + 1]
         if a == "--policy":
             pol = argv[i + 1]
-    reg = json.loads((repo / f"docs/specs/operator-interface/v4/fixtures/registry/{ctx}.json").read_text())
+    reg = json.loads((repo / f"docs/specs/operator-interface/v6/fixtures/registry/{ctx}.json").read_text())
     store = Store(repo, ctx)
     if "wrong_title" in mut:
         for g in store.g.values():

@@ -12,7 +12,7 @@ import (
 	"github.com/projectious-work/aibox/internal/redact"
 )
 
-const logsDir = "../../docs/specs/operator-interface/v5/fixtures/logs"
+const logsDir = "../../docs/specs/operator-interface/v6/fixtures/logs"
 
 type windowCase struct {
 	ID               string   `json:"id"`
@@ -143,5 +143,16 @@ func TestZeroTailDoesNotPanic(t *testing.T) {
 	}
 	if _, _, err := ReadAibox(redact.New(nil, ""), file, Window{Tail: 0}, time.Now()); err != nil {
 		t.Fatal(err)
+	}
+}
+
+func TestSplitFormatCharacterInTheFixtureLog(t *testing.T) { // OI-108, TR-052
+	data, _, err := ReadAibox(redact.New(nil, ""), filepath.Join(logsDir, "split", "aibox.log"),
+		Window{Tail: 10, Current: "NONE"}, time.Unix(0, 0))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(data.Entries) != 1 || !strings.Contains(data.Entries[0].Text, redact.Replacement) || strings.Contains(data.Entries[0].Text, "ghp_") {
+		t.Errorf("%+v", data.Entries)
 	}
 }

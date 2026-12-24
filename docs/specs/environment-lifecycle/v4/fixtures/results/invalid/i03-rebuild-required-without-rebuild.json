@@ -1,0 +1,47 @@
+{
+  "schemaVersion": "aibox.operation-result/v1",
+  "operation": "start_environment",
+  "requestId": "lc-s04-3",
+  "actors": {
+    "initiator": "cli",
+    "executor": "aibox"
+  },
+  "outcome": "rebuild_required",
+  "changedResources": [],
+  "warnings": [],
+  "evidence": [
+    "operation-record:lc-s04-3"
+  ],
+  "target": {
+    "scope": "operator",
+    "workspaceRoot": "/ROOT",
+    "runtimeContext": "fake",
+    "resourceId": "c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1"
+  },
+  "inputDigest": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+  "data": {
+    "resources": [
+      {
+        "kind": "container",
+        "id": "c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1",
+        "role": "primary",
+        "state": "running",
+        "owned": true,
+        "imageId": "sha256:e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1",
+        "names": [
+          "/lc-minimal"
+        ]
+      },
+      {
+        "kind": "image",
+        "id": "sha256:e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1",
+        "role": "artifact",
+        "state": "built",
+        "owned": false
+      }
+    ],
+    "retainedData": [
+      "volume:aibox-home-0gm6pq1tird67vtq57l6jfb34cov3106bjmsvfrjkm5m3os5j5vr"
+    ]
+  }
+}

@@ -1,0 +1,45 @@
+{
+  "schemaVersion": "aibox.operation-result/v1",
+  "operation": "remove_environment",
+  "requestId": "lc-s06-5",
+  "actors": {
+    "initiator": "cli",
+    "executor": "aibox"
+  },
+  "outcome": "partial",
+  "changedResources": [],
+  "warnings": [
+    "interrupted_operation_reconciled"
+  ],
+  "evidence": [
+    "operation-record:lc-s06-5"
+  ],
+  "target": {
+    "scope": "operator",
+    "workspaceRoot": "/ROOT",
+    "runtimeContext": "fake",
+    "resourceId": "c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1"
+  },
+  "inputDigest": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+  "completedEffects": [
+    {
+      "resource": "container:c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1",
+      "action": "stop",
+      "status": "confirmed"
+    }
+  ],
+  "unknownEffects": [
+    {
+      "resource": "container:c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1",
+      "action": "remove",
+      "status": "unknown"
+    }
+  ],
+  "error": {
+    "code": "operation_cancelled",
+    "category": "interrupted",
+    "message": "The operation was interrupted; the record was reconciled by a later request.",
+    "retryable": false,
+    "nextAction": "inspect_operation"
+  }
+}

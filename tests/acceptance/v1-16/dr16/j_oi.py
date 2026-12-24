@@ -1,4 +1,4 @@
-"""The journeys of operator-interface@v4 that this phase changed (offline). The fake-engine journeys that V1-09 owns
+"""The journeys of operator-interface@v6 that this phase changed (offline). The fake-engine journeys that V1-09 owns
 are proved by tests/acceptance/v1-09 re-pointed to v4; here only what V1-16 changed is checked (READINGS OI-R1)."""
 from __future__ import annotations
 
@@ -49,7 +49,7 @@ def oi02(ctx: Ctx):
             if "annotations" in t:
                 ctx.eq(have.get("annotations"), t["annotations"], f"{name}/{n}: annotations")
         want_res = sorted(r["uri"] for r in (g.get("resources") or []))
-        # guidance@v3 ships the guide `migration`; the registry goldens of operator-interface@v5 do not list it yet (READINGS OI-R2)
+        # guidance@v3 ships the guide `migration`; the registry goldens of operator-interface@v6 do not list it yet (READINGS OI-R2)
         if want_res:
             want_res = sorted(set(want_res) | {"aibox://guides/v1/migration"})
         if want_res:
@@ -65,7 +65,7 @@ def oi02(ctx: Ctx):
         if absent:
             bad = [a for a in (absent.get("names") if isinstance(absent, dict) else absent) if a in names]
             ctx.check(not bad, f"{name}: no name of registry.absent is listed", bad)
-    ctx.skip("a name collision, an oversize get_guide and a panicking get_template", "these need the V1-09 test seams of the product; proved by tests/acceptance/v1-09 re-pointed to operator-interface@v4 (READINGS OI-R1)")
+    ctx.skip("a name collision, an oversize get_guide and a panicking get_template", "these need the V1-09 test seams of the product; proved by tests/acceptance/v1-09 re-pointed to operator-interface@v6 (READINGS OI-R1)")
 
 
 @journey("J-OI-04")

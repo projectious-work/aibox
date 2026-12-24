@@ -1,7 +1,7 @@
 """Contract checks of operator-interface@v1 (V1-09): schemas, fixtures, goldens, log windows, parity cases, traceability."""
 import json, re, hashlib, os
 from jsonschema import Draft202012Validator, FormatChecker
-from spec_paths import frozen_path, OPERATOR_INTERFACE as root, ENVIRONMENT_LIFECYCLE as LC, ENVIRONMENT_LIFECYCLE_V3 as LC3, SETTINGS_AND_LOGGING as SL, REPO
+from spec_paths import frozen_path, OPERATOR_INTERFACE as root, ENVIRONMENT_LIFECYCLE as LC, ENVIRONMENT_LIFECYCLE_V4 as LC4, SETTINGS_AND_LOGGING as SL, REPO
 import operator_interface_reader as oi_reader
 
 def run(root=root, v2=False):
@@ -289,7 +289,7 @@ def run(root=root, v2=False):
             assert {c["expect"]["exit"] for c in mine} >= {130, 124}, o["operation"]
     assert v2 or not any(c["operation"] == "inspect_operation" and c["context"] == "local" for c in cases)
     if v2: assert any(c["operation"] == "inspect_operation" and c["context"] == "local" for c in cases) and any(c["operation"] == "refresh_workspace" for c in cases)
-    lcdir = (LC3 if ver == "v6" else LC) / "fixtures/scenarios"  # v6 is composed with environment-lifecycle@v3
+    lcdir = (LC4 if ver == "v6" else LC) / "fixtures/scenarios"  # v6 runs with the current environment-lifecycle@v4
     cmdname = {o["operation"]: o["cli"] for o in iface["operations"]}
     resolved = 0
     for c in cases:

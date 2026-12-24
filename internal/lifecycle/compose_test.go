@@ -51,7 +51,7 @@ func TestComposeRefusals(t *testing.T) {
 	}{
 		"include":               {"include: [other.yaml]\n" + appBase, CodeUnsupportedDefinition},
 		"unknown service key":   {appBase + "    gpus: all\n", CodeUnsupportedDefinition},
-		"unknown top key":       {appBase + "version: '3'\n", CodeUnsupportedDefinition},
+		"unknown top key":       {appBase + "models: {}\n", CodeUnsupportedDefinition},
 		"cache_to":              {"services:\n  app:\n    build:\n      context: .\n      dockerfile_inline: FROM x\n      cache_to: [x]\n", CodeUnsupportedDefinition},
 		"url context":           {"services:\n  app:\n    build: https://example.invalid/x.git\n", CodeUnsupportedDefinition},
 		"git context":           {"services:\n  app:\n    build:\n      context: git@example.invalid:x/y.git\n", CodeUnsupportedDefinition},
@@ -144,7 +144,7 @@ func TestComposeClassification(t *testing.T) {
 	}
 	for _, c := range cases {
 		t.Run(c.name, func(t *testing.T) {
-			got := classification(t, c.yaml, nil)
+			got := classification(t, c.yaml, map[string]string{".devcontainer/s.txt": "x"})
 			if !reflect.DeepEqual(got, c.want) {
 				t.Fatalf("got %v, want %v", got, c.want)
 			}
@@ -319,7 +319,8 @@ func TestGateRefusals(t *testing.T) {
 	def := &Definition{HostHooks: []string{"initializeCommand"}}
 	def.Classification = []Entry{{}}
 	def.Classification[0].Kind, def.Classification[0].Class = "host_hook", "sensitive"
-	if _, err := def.Gate(); err == nil || !strings.Contains(err.Error(), CodeUnsupportedDefinition) {
-		t.Fatalf("gate %v", err)
+	// a host hook is no gate refusal: its approval is part of the authorization
+	if gate, err := def.Gate(Protected{}); err != nil || gate.NeedsApproval {
+		t.Fatalf("gate %v %v", gate, err)
 	}
 }

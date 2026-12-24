@@ -108,6 +108,10 @@ type MutationParams struct {
 	// the lock (LC-133; reading D7). A request that names a container keeps the
 	// equality rule of LC-043.
 	DecideUnderLock bool
+	// Unpause unpauses a container that a stale record paused; Unpaused are the
+	// containers that it unpaused, whose state the comparison ignores.
+	Unpause  func(ctx context.Context, id string) error
+	Unpaused func() map[string]bool
 	// Observer, where set, is told of lock events, saved records and recorded
 	// effects, for the log events of LC-202.
 	Observer *MutationObserver
@@ -164,7 +168,7 @@ func BeginMutation(ctx context.Context, p MutationParams) (*Mutation, error) {
 	observer := RuntimeObserver{Runtime: p.Runtime, Spec: p.Spec}
 	m.Reconciled, err = Reconcile(ctx, ReconcileParams{
 		Store: p.Store, Self: p.Header.OperationID, Root: p.Header.ProjectRoot, ConfigPath: p.Header.ConfigPath,
-		RuntimeCtx: p.RuntimeContext, Observer: observer, Now: p.Now,
+		RuntimeCtx: p.RuntimeContext, Observer: observer, Now: p.Now, Unpause: p.Unpause,
 	})
 	if err != nil {
 		return m, err
@@ -188,7 +192,11 @@ func BeginMutation(ctx context.Context, p MutationParams) (*Mutation, error) {
 		if err != nil {
 			return m, err
 		}
-		if p.Before != nil && !p.DecideUnderLock && p.Before.Signature() != m.Discovery.Signature() {
+		var unpaused map[string]bool
+		if p.Unpaused != nil {
+			unpaused = p.Unpaused()
+		}
+		if p.Before != nil && !p.DecideUnderLock && p.Before.SignatureIgnoring(unpaused) != m.Discovery.SignatureIgnoring(unpaused) {
 			return m, refuse(CodeIdentityChanged, "the environment changed between the discovery and the lock")
 		}
 	}
@@ -208,7 +216,7 @@ func RefusalFor(err error) (code string, outcome contract.Outcome, message strin
 	}
 	var s *SaveError
 	if errors.As(err, &s) {
-		return CodeRecordUnavailable, contract.Failed, "the operation record cannot be saved", nil, true
+		return CodeRecordUnavailable, contract.Refused, "the operation record cannot be saved", nil, true
 	}
 	return "", "", "", nil, false
 }

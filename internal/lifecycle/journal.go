@@ -145,7 +145,46 @@ func (j *Journal) Effects() (completed, unknown []contract.Effect) {
 	return append([]contract.Effect{}, j.rec.CompletedEffects...), append([]contract.Effect{}, j.rec.UnknownEffects...)
 }
 
+// SetInputFiles sets the input files of the next save.
+func (j *Journal) SetInputFiles(files []operation.InputFile) { j.rec.InputFiles = files }
+
+// Delegating saves that a delegated build or up is about to start.
+func (j *Journal) Delegating() error {
+	j.rec.DelegatedCall = true
+	return j.save()
+}
+
+// Pausing saves the ID of a container before its pause.
+func (j *Journal) Pausing(id string) error {
+	if !contains(j.rec.PausedContainers, id) {
+		j.rec.PausedContainers = append(j.rec.PausedContainers, id)
+	}
+	return j.save()
+}
+
+// Unpaused removes the ID of a container that inspection shows unpaused.
+func (j *Journal) Unpaused(id string) error {
+	j.rec.PausedContainers = without(j.rec.PausedContainers, id)
+	return j.save()
+}
+
+// Keep saves the record in the non-terminal state that it has, for a container
+// that stays paused.
+func (j *Journal) Keep() error { return j.save() }
+
+func without(list []string, id string) []string {
+	var out []string
+	for _, one := range list {
+		if one != id {
+			out = append(out, one)
+		}
+	}
+	return out
+}
+
 func cloneRecord(r operation.OperationRecord) operation.OperationRecord {
+	r.InputFiles = append([]operation.InputFile(nil), r.InputFiles...)
+	r.PausedContainers = append([]string(nil), r.PausedContainers...)
 	r.Resources = append([]operation.Resource{}, r.Resources...)
 	r.CompletedEffects = append([]contract.Effect{}, r.CompletedEffects...)
 	r.UnknownEffects = append([]contract.Effect{}, r.UnknownEffects...)
@@ -576,7 +615,10 @@ func (o RuntimeObserver) Candidates(ctx context.Context) ([]*Container, error) {
 
 // ReconcileParams are the fixed inputs of Reconcile.
 type ReconcileParams struct {
-	Store *operation.OperationRecordStore
+	// Unpause unpauses one container that a stale record paused, where it
+	// still exists, is paused and carries the labels of the environment.
+	Unpause func(ctx context.Context, id string) error
+	Store   *operation.OperationRecordStore
 	// Self is the operation ID of the current request, whose record is skipped.
 	Self       string
 	Root       string
@@ -615,6 +657,21 @@ func Reconcile(ctx context.Context, p ReconcileParams) ([]Reconciled, error) {
 	for _, rec := range records {
 		if rec.OperationID == p.Self || IsTerminal(rec.State) {
 			continue
+		}
+		// first, before any observation: unpause what the record paused
+		for _, id := range append([]string(nil), rec.PausedContainers...) {
+			if p.Unpause == nil {
+				return done, recoveryRequired(rec.OperationID)
+			}
+			if err := p.Unpause(ctx, id); err != nil {
+				return done, recoveryRequired(rec.OperationID)
+			}
+			rec.PausedContainers = without(rec.PausedContainers, id)
+			j := &Journal{store: p.Store, rec: rec, now: now}
+			if err := j.save(); err != nil {
+				return done, refuse(CodeRecordUnavailable, "the reconciled record cannot be saved")
+			}
+			rec = j.rec
 		}
 		next, err := reconcileRecord(ctx, p, rec)
 		if err != nil {

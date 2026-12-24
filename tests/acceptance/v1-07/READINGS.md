@@ -9,7 +9,7 @@ enforce. Nothing under `docs/specs/` was changed. If a reading is wrong, the tes
 | R-02 | run.sh summary | The offline counts cover the six offline journeys only. Host and retired journeys are listed under `outOfScope`, not counted as `not_run`. |
 | R-03 | J-CT-05, J-CT-06 | The canary-project uses the eight deterministic canaries `AIBOX-CANARY-` plus 32 times digit n, because `expected.json` is derived from them. All other canaries are random. |
 | R-04 | J-CT-05 | A file "named by a canary" is a file whose name is the canary; a `notes.txt` with a canary is also created. |
-| R-05 | CT-005 | "Cryptography" means ciphers, signatures, key types and TLS. Hashes and random numbers are allowed. |
+| R-05 | CT-005 | "Cryptography" means ciphers, signatures, key types and TLS. Hashes and random numbers are allowed. The TLS client of the doctor (doctor@v3 `readOnly.probes.online.transport` and its test certificate authority) is allowed in exactly the files of `TLS_CLIENT`: it uses the TLS of the Go library and implements none. |
 | R-06 | CT-046 | `.gitignore` is the union of `<root>/.gitignore` and `<root>/.devcontainer/.gitignore`. |
 | R-07 | CT-011 | Heading anchors follow Hugo auto-ids (lowercase, hyphens). |
 | R-08 | CT-012 to CT-064 | Phrase checks on recipes are liberal regular expressions. They find missing statements, not wrong prose. |

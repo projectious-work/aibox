@@ -28,6 +28,9 @@ type fakeContainer struct {
 	Labels  map[string]string
 	Created time.Time
 	Mounts  []Mount
+	// Host and ReadOnly are HostConfig and the targets mounted read-only.
+	Host     HostSettings
+	ReadOnly map[string]bool
 }
 
 // fakeEngine plays a container runtime and a Dev Container CLI: it records
@@ -82,6 +85,9 @@ func (f *fakeBox) Run(_ context.Context, req process.Request) (process.Output, e
 	args := append([]string{filepathBase(req.Executable)}, req.Arguments...)
 	f.calls = append(f.calls, args)
 	stdout, stderr, code := f.answer(req.Executable, req.Arguments)
+	if code == 0 && len(req.Arguments) > 0 && req.Arguments[0] == "read-configuration" {
+		stdout = withConfiguration(req.Arguments, stdout)
+	}
 	out := process.Output{Stdout: stdout, Stderr: stderr, ExitCode: code, StdoutBytes: uint64(len(stdout)), StderrBytes: uint64(len(stderr))}
 	if code != 0 {
 		return out, exitErr{code}
@@ -103,9 +109,12 @@ func (f *fakeBox) answer(exe string, a []string) (string, string, int) {
 			return "", "failed", code
 		}
 	}
-	if exe == fakeCLI {
+	if filepathBase(exe) == "devcontainer" {
 		if len(a) == 1 && a[0] == "--version" {
 			return f.version + "\n", "", 0
+		}
+		if len(a) > 0 && a[0] == "read-configuration" {
+			return `{"mergedConfiguration":{},"featuresConfiguration":{"featureSets":[]},"workspace":{"workspaceFolder":"/workspaces/project"}}`, "", 0
 		}
 		return "", "", 0
 	}
@@ -114,6 +123,26 @@ func (f *fakeBox) answer(exe string, a []string) (string, string, int) {
 		return f.engineID + "\n", "", 0
 	case line == "context inspect --format {{.Endpoints.docker.Host}}":
 		return f.endpoint + "\n", "", 0
+	case line == "ps --no-trunc --format {{.ID}}":
+		var ids []string
+		for id, c := range f.containers {
+			if c.Status == "running" || c.Status == "paused" {
+				ids = append(ids, id)
+			}
+		}
+		sort.Strings(ids)
+		return strings.Join(ids, "\n") + "\n", "", 0
+	case len(a) == 2 && (a[0] == "pause" || a[0] == "unpause"):
+		c, ok := f.containers[a[1]]
+		want, next := "running", "paused"
+		if a[0] == "unpause" {
+			want, next = next, want
+		}
+		if !ok || c.Status != want {
+			return "", "cannot " + a[0], 1
+		}
+		c.Status = next
+		return a[1] + "\n", "", 0
 	case len(a) >= 5 && a[0] == "ps":
 		return f.ps(a), "", 0
 	case len(a) == 4 && a[0] == "inspect" && a[1] == "--type" && a[2] == "container":
@@ -183,13 +212,14 @@ func (f *fakeBox) ps(a []string) string {
 }
 
 func (c *fakeContainer) inspectJSON() string {
-	mounts := []map[string]string{}
+	mounts := []map[string]any{}
 	for _, m := range c.Mounts {
-		mounts = append(mounts, map[string]string{"Type": m.Type, "Name": m.Name, "Source": m.Source, "Destination": m.Destination})
+		mounts = append(mounts, map[string]any{"Type": m.Type, "Name": m.Name, "Source": m.Source, "Destination": m.Destination, "RW": !c.ReadOnly[m.Destination]})
 	}
 	obj := map[string]any{
 		"Id": c.ID, "Created": c.Created.Format(time.RFC3339Nano), "Name": c.Name,
-		"State":           map[string]any{"Status": c.Status, "Running": c.Status == "running"},
+		"State":           map[string]any{"Status": c.Status, "Running": c.Status == "running" || c.Status == "paused", "Paused": c.Status == "paused"},
+		"HostConfig":      c.Host,
 		"Config":          map[string]any{"Labels": c.Labels, "Image": "vsc-x"},
 		"Image":           "sha256:" + strings.Repeat("e", 64),
 		"Mounts":          mounts,

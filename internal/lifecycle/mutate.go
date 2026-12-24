@@ -40,6 +40,9 @@ func (f *flow) resolveTarget() *contract.Result {
 	primary := f.disc.Primary()
 	discErr := f.disc.Err()
 	if f.explicitIDRequired() && f.req.ResourceID == "" {
+		if discErr != nil && f.op == contract.BuildEnvironment && f.def.Compose == nil {
+			discErr = nil
+		}
 		if discErr != nil {
 			return f.fromError(discErr)
 		}
@@ -54,6 +57,8 @@ func (f *flow) resolveTarget() *contract.Result {
 	switch {
 	case discErr != nil:
 		f.deferred = discErr
+	case f.looseErr != nil:
+		f.deferred = f.looseErr
 	case f.explicitIDRequired() && primary != nil && primary.ID != f.req.ResourceID:
 		f.deferred = refuse(CodeIdentityChanged, "The container named by the request is not the container that carries the labels of this workspace; nothing was changed.")
 	case f.req.PurgeHome && f.op == contract.RemoveEnvironment:
@@ -164,6 +169,7 @@ func (f *flow) reconcileOnly() *contract.Result {
 	_, err = Reconcile(f.ctx, ReconcileParams{
 		Store: f.s.cfg.Store, Self: "", Root: f.root, ConfigPath: f.config, RuntimeCtx: f.rctx.Name,
 		Observer: RuntimeObserver{Runtime: f.rt, Spec: f.envSpec}, Now: f.s.cfg.Now,
+		Unpause: f.reconcileUnpause,
 	})
 	if err != nil {
 		return f.fromError(err)
@@ -197,8 +203,11 @@ func (f *flow) locked() *contract.Result {
 		Store: f.s.cfg.Store, LockDir: f.s.cfg.LockDir, LockKey: f.lockKey(), Wait: f.s.cfg.LockWait,
 		Header: header, Runtime: f.rt, Spec: f.envSpec, Before: f.disc, RuntimeContext: f.rctx.Name,
 		Now: f.s.cfg.Now, Observer: f.observer(),
-		NoDiscovery:     f.disc == nil || f.deferred != nil,
-		DecideUnderLock: f.op == contract.StartEnvironment,
+		NoDiscovery: f.disc == nil || f.deferred != nil,
+
+		DecideUnderLock: f.op == contract.StartEnvironment || f.op == contract.BuildEnvironment,
+		Unpause:         f.reconcileUnpause,
+		Unpaused:        f.statesLeftToTheApproval,
 		RecomputeDigest: func(ctx context.Context) (string, error) {
 			return f.recompute(ctx)
 		},
@@ -220,7 +229,9 @@ func (f *flow) locked() *contract.Result {
 	if err == nil {
 		err = f.deferred
 	}
-	if err == nil && m.Discovery != nil {
+	// an image build acts on no container that ambiguity could confuse: its
+	// members are every candidate
+	if err == nil && m.Discovery != nil && (f.op != contract.BuildEnvironment || f.def.Compose != nil) {
 		err = m.Discovery.Err()
 	}
 	if err != nil {
@@ -234,16 +245,46 @@ func (f *flow) locked() *contract.Result {
 		f.records = records
 	}
 	f.m.Journal.SetResources(f.recordResources(f.disc))
+	f.removeStalePreflight()
+	if f.op == contract.BuildEnvironment || f.op == contract.StartEnvironment || f.op == contract.RebuildEnvironment {
+		f.m.Journal.SetInputFiles(f.inputFiles())
+	}
 	res := f.execute()
 	return f.finish(res)
+}
+
+// statesLeftToTheApproval names the containers whose state the comparison of
+// the two discoveries does not read: those that the reconciliation unpaused,
+// and in a rebuild of the CLI every one, because LC-383 then decides by the
+// summary, which holds whether the primary runs and no state of a sidecar.
+func (f *flow) statesLeftToTheApproval() map[string]bool {
+	if f.op != contract.RebuildEnvironment || f.req.Initiator != InitiatorCLI {
+		return f.unpausedStale
+	}
+	out := map[string]bool{}
+	for id := range f.unpausedStale {
+		out[id] = true
+	}
+	for id := range f.containerStates() {
+		out[id] = true
+	}
+	return out
 }
 
 // recompute recomputes the input digest by read-only means under the lock
 // (LC-071); the launcher is resolved again (OPC-081).
 func (f *flow) recompute(ctx context.Context) (string, error) {
-	def, err := LoadDefinition(f.root, nil)
+	def, err := f.loadDefinition()
 	if err != nil {
 		return "", err
+	}
+	if f.recomputed != nil {
+		*f.recomputed = def
+	}
+	if f.op == contract.BuildEnvironment || f.op == contract.StartEnvironment || f.op == contract.RebuildEnvironment {
+		if _, err := def.Gate(f.protected()); err != nil {
+			return "", err
+		}
 	}
 	cli, err := f.s.cfg.Resolve(f.s.cfg.Policy.Executables.Devcontainer, f.root)
 	if err != nil {
@@ -277,6 +318,10 @@ func (f *flow) finish(res *contract.Result) *contract.Result {
 	if !f.recordHeld {
 		return res
 	}
+	f.thaw()
+	if len(f.stuck) > 0 {
+		res = f.stuckResult(res)
+	}
 	own := "operation-record:" + f.req.RequestID
 	if !hasString(res.Evidence, own) && !(res.Error != nil && res.Error.Code == CodeBusy) {
 		res.Evidence = append(res.Evidence, own)
@@ -284,7 +329,14 @@ func (f *flow) finish(res *contract.Result) *contract.Result {
 	if res.Outcome != contract.Partial {
 		res.Warnings = append([]string{}, f.warnings...)
 	}
-	err := f.m.Journal.Finish(res)
+	f.addChanged(res)
+	var err error
+	if len(f.stuck) > 0 {
+		// the record stays open, so that the next operation reconciles it
+		err = f.m.Journal.Keep()
+	} else {
+		err = f.m.Journal.Finish(res)
+	}
 	f.recordHeld = false
 	_ = f.m.Release()
 	if err == nil {
@@ -292,13 +344,42 @@ func (f *flow) finish(res *contract.Result) *contract.Result {
 	}
 	completed, unknown := f.m.Journal.Effects()
 	if len(completed) == 0 && len(unknown) == 0 {
-		out := f.fail(CodeRecordUnavailable, contract.Failed, "The operation record cannot be saved.")
+		out := f.fail(CodeRecordUnavailable, contract.Refused, "The operation record cannot be saved.")
 		out.Evidence = append([]string{}, f.evidence...)
 		return out
 	}
 	out := f.fail(CodeRecordUnavailable, contract.Partial, "The operation record cannot be saved after an effect; inspect the runtime by hand.")
 	out.CompletedEffects, out.UnknownEffects = &completed, &unknown
+	f.addChanged(out)
 	return out
+}
+
+// addChanged names in a partial result of build, up or rebuild what its
+// confirmed effects changed: the containers that were started, stopped or
+// removed and the images that a build of this operation added (LC-131; golden
+// r41, r45). The goldens of an interrupted operation (r13) and of stop and
+// remove (r22, r28) list nothing, so those keep their lists as they are.
+func (f *flow) addChanged(res *contract.Result) {
+	if res.Outcome != contract.Partial || res.Error.Code == CodeCancelled || res.Error.Code == CodeTimeout {
+		return
+	}
+	switch f.op {
+	case contract.BuildEnvironment, contract.StartEnvironment, contract.RebuildEnvironment:
+	default:
+		return
+	}
+	changed := append([]string{}, res.ChangedResources...)
+	if res.CompletedEffects != nil {
+		for _, effect := range *res.CompletedEffects {
+			if id, ok := cutPrefix(effect.Resource, "container:"); ok && id != "unresolved" {
+				changed = append(changed, effect.Resource)
+			}
+		}
+	}
+	for _, id := range f.builtImages {
+		changed = append(changed, "image:"+id)
+	}
+	res.ChangedResources = sortedUnique(changed)
 }
 
 func hasString(list []string, s string) bool {

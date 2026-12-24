@@ -1,6 +1,7 @@
 package output
 
 import (
+	"encoding/json"
 	"fmt"
 	"strings"
 
@@ -11,12 +12,19 @@ import (
 // humanDoctor is the human projection of a doctor result (doctor@v3 result.human): the failed errors first,
 // then the failed warnings, the failed info findings, the unavailable, the not authorized and the
 // skipped findings, and the count of the passed ones; each failed finding prints its code, its message
-// and its remediation; the exit class and the counts close the output. Its wording is not a contract.
-func humanDoctor(result contract.Result, options Options) string {
-	data, ok := result.Data.(doctor.Data)
-	if !ok || result.Outcome != contract.Succeeded {
+// and its remediation; the exit class and the counts close the output. Its wording is not a contract. result says that these are findings;
+// their text comes from encoded, the cleaned form.
+func humanDoctor(result contract.Result, encoded []byte, options Options) string {
+	if _, ok := result.Data.(doctor.Data); !ok || result.Outcome != contract.Succeeded {
 		return ""
 	}
+	var envelope struct {
+		Data doctor.Data `json:"data"`
+	}
+	if json.Unmarshal(encoded, &envelope) != nil {
+		return ""
+	}
+	data := envelope.Data
 	var b strings.Builder
 	line := func(f doctor.Finding, detail bool) {
 		fmt.Fprintf(&b, "  %s [%s] %s\n", f.Code, f.Status, f.Message)

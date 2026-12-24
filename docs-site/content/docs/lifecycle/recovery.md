@@ -35,3 +35,9 @@ If `up` was interrupted, the container may exist, may be created but not started
 ## Busy
 
 Only one mutating operation runs for an environment. Where the lock is not acquired within `execution.lockWaitSeconds` (default 30), the result is `refused` with the error `busy`, no effect, and evidence that names the newest non-terminal record as `operation-record:<id>`. Read that record with operation status, wait for the operation to end, then try again.
+
+## Paused containers
+
+While aibox builds, it pauses the running containers that can write the project, so that the input cannot change under the build, and unpauses them afterwards. A running agent in the workspace is frozen for that time, with all its processes. Where a container cannot be unpaused, the result is `partial` with `postcondition_failed` and names the container; `status` lists it with the command that unpauses it. The next mutating operation unpauses containers that a stale record lists, before it does anything else.
+
+After an upgrade, a record of an older aibox stays readable. Before a downgrade, let no operation record be non-terminal and no container paused, then move the record directory away: an older aibox cannot read a newer record and behaves as if it did not exist.

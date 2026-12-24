@@ -24,7 +24,7 @@ This is never approval: a tool annotation, a client's confirmation dialog, a pro
 
 ## read-only-reads
 
-The reads are authorized by their context. The local context is not a security boundary until V1-21: a host that starts it can read what the user that started it can read, including the aibox and session logs of every project. The operator reads are bound by the policy file like every operator call.
+The reads are authorized by their context. The local context is not a security boundary on a host: the boundary is where the process runs and what it can reach, never a flag ([Security](../security.md)). A host that starts it can read what the user that started it can read, including the aibox and session logs of every project. The operator reads are bound by the policy file like every operator call.
 
 ## policy-rejected
 

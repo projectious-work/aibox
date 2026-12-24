@@ -113,7 +113,7 @@ func (r *refusal) Error() string { return r.code + ": " + r.message }
 
 func refuse(code, message string) *refusal {
 	outcome := contract.Refused
-	for _, failed := range []string{CodeInvalidInput, CodeDependencyMissing, CodeDependencyIncompat, CodeUnknownOperation} {
+	for _, failed := range []string{CodeInvalidInput, CodeDependencyMissing, CodeDependencyIncompat, CodeUnknownOperation, CodeInternal} {
 		if code == failed {
 			outcome = contract.Failed
 		}

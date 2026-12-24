@@ -66,8 +66,8 @@ def page(g, facts, codes_by_guide, titles):
 
 def make(src: Path, dst: Path) -> Path:
     copy_tree(src, dst)
-    cat = json.loads((src / "docs/specs/guidance/v2/fixtures/catalog.golden.json").read_text())
-    facts = json.loads((src / "docs/specs/guidance/v2/interfaces.json").read_text())["taskFacts"]
+    cat = json.loads((src / "docs/specs/guidance/v3/fixtures/catalog.golden.json").read_text())
+    facts = json.loads((src / "docs/specs/guidance/v3/interfaces.json").read_text())["taskFacts"]
     doc = json.loads((src / "docs/specs/doctor/v3/interfaces.json").read_text())["registry"]["checks"]
     by = {}
     for c in doc:
@@ -76,7 +76,7 @@ def make(src: Path, dst: Path) -> Path:
     for g in cat["guides"]:
         p = dst / g["source"]
         relwrite(p, page(g, facts, by, titles))
-    gf = src / "docs/specs/guidance/v2/fixtures"
+    gf = src / "docs/specs/guidance/v3/fixtures"
     for t in ("feature", "local-feature"):
         for f in (gf / "templates" / t).rglob("*"):
             if f.is_file():
@@ -103,7 +103,7 @@ def make(src: Path, dst: Path) -> Path:
     old = (src / "docs-site/content/docs/interfaces/resources.md").read_text() if (src / "docs-site/content/docs/interfaces/resources.md").exists() else "# Resources\n"
     tab = "\n## Guide index\n\n| topic | title |\n|---|---|\n" + "".join(f"| `{g['id']}` | {g['title']} |\n" for g in cat["guides"])
     tab += "\n## Template index\n\n| template |\n|---|\n" + "".join(f"| `{t['id']}` |\n" for t in cat["templates"])
-    tab += "\nThe resources are optional. Reserved identifiers: " + ", ".join(f"`{k}`" for k in json.loads((src / "docs/specs/guidance/v2/interfaces.json").read_text())["reserved"]) + ".\n"
+    tab += "\nThe resources are optional. Reserved identifiers: " + ", ".join(f"`{k}`" for k in json.loads((src / "docs/specs/guidance/v3/interfaces.json").read_text())["reserved"]) + ".\n"
     relwrite(rp, old + tab)
     return dst
 

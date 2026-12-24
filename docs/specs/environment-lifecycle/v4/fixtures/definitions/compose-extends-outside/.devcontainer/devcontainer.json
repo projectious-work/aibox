@@ -1,0 +1,8 @@
+// Compose: extends a file outside the root (refused).
+// Synthetic fixture of environment-lifecycle@v2. Never open it with a container tool.
+{
+  "name": "lc-compose-extends-outside",
+  "dockerComposeFile": "compose.yaml",
+  "service": "app",
+  "workspaceFolder": "/workspaces/compose-extends-outside"
+}

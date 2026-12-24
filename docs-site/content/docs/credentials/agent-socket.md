@@ -62,6 +62,8 @@ A request that `aibox inspect` classifies as `sensitive` (a `broad_bind_mount`, 
 
 The region is the one between `// BEGIN recipe:agent-socket` and `// END recipe:agent-socket` in the [example](https://github.com/projectious-work/aibox/tree/main/examples/credential-agent/.devcontainer/devcontainer.json). It mounts exactly one agent socket, sets only the agent variable `SSH_AUTH_SOCK` to the in-container path and copies no private key.
 
+**Through aibox.** aibox never passes `SSH_AUTH_SOCK` to the Dev Container CLI ([variables of a definition](../lifecycle/approval.md#variables-of-a-definition)), so it refuses the recipe as written with `unsupported_definition`. Give the agent a fixed socket, for example `ssh-agent -a "$HOME/agent-work.sock"`, and write `source=${localEnv:HOME}/agent-work.sock` in place of the reference.
+
 The exact mount for `linux/amd64` with Docker, the only qualified target: the host path in `SSH_AUTH_SOCK` is bind-mounted read-write at `/run/host-agent.sock` in the container. Docker Desktop on macOS, Podman, `linux/arm64` and a remote daemon are untested; a bind source is resolved on the daemon host.
 
 ## Run

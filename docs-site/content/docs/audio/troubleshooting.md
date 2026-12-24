@@ -90,6 +90,8 @@ Stutter on the TCP route usually comes from the host: a busy machine, a sink wit
 |---|---|---|---|
 | `XDG_RUNTIME_DIR` unset | `server-running` (host), or the mount `${localEnv:XDG_RUNTIME_DIR}/pulse` (socket recipe) | the tool that starts the container, or the shell that runs `aibox-audio host check` on Linux, has no `XDG_RUNTIME_DIR`; the socket path cannot be formed | log in through a session that sets it (it is `/run/user/<uid>` on systemd systems), or export it before starting the Dev Container tool; the host check is skipped with `prerequisite_failed` until then |
 
+Through aibox the variable never reaches the Dev Container CLI, also where your shell has it set: write the directory literally, as [Enable audio](enable-audio.md) shows.
+
 ## Server restart {#server-restart}
 
 | Class | Check | Likely reason | What to do |
