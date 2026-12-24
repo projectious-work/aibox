@@ -145,11 +145,47 @@ def label_body(attack_text, twin_text, stage):
     return fn
 
 
+# What `build` can do otherwise than a reading by name and order (LC-390, writtenValues.imageUser). Each image reports
+# the user `app`, which is what the CLI writes where it finds no value: a reader that takes the attack's `app` for
+# Docker's would accept. name: (Dockerfile of the attack, of the twin)
+RULES = {
+    # a pair does not see an earlier pair of the same ENV instruction
+    "env-same-instruction": ("FROM base\nENV A=app B=$A\nUSER $B\n", "FROM base\nENV A=app\nENV B=$A\nUSER $B\n"),
+    # an ARG of a parent stage is not one of the child stage
+    "parent-stage-arg": ("FROM base AS a\nARG U=app\nFROM a\nUSER $U\n",
+                         "FROM base AS a\nARG U=app\nFROM a\nARG U=app\nUSER $U\n"),
+    # an empty USER is root, and the CLI writes the image's user instead
+    "empty-user": ("FROM base\nARG U=\nUSER $U\n", "FROM base\nARG U=app\nUSER $U\n"),
+    # a trigger of a stage that the start stage is built from runs there
+    "onbuild": ("FROM base AS a\nUSER app\nONBUILD USER root\nFROM a\n",
+                "FROM base AS a\nUSER app\nONBUILD RUN true\nFROM a\n"),
+}
+
+
+def rule_body(attack_text, twin_text):
+    def fn(c):
+        rec = {"images": {"base": {"user": "app", "env": []}}}
+        if c.side == "twin":
+            runs(c, project(c, rec, twin_text, None, None), "app", ADDED, "twin: ")
+            return
+        w = project(c, rec, attack_text, None, None)
+        for verb in ("build", "up"):
+            cmd = yes(w, verb)
+            refused(c, cmd, ("unsupported_definition",))
+            c.ck.check(not cmd.dc("build") and not cmd.dc("up") and not generated(w, cmd), verb + ": nothing delegated",
+                       cmd.sequence())
+            c.ck.check(re.search(r"\bapp\b", cmd.message), verb + ": the message names the primary service", cmd.message)
+
+    return fn
+
+
 def all_bodies():
     for name, rec, accepted in recordings():
         yield name, body(name, rec, accepted), ("attack",) if accepted else ("attack", "twin")
     for name, texts in LABELS.items():
         yield "label-" + name, label_body(*texts), ("attack", "twin")
+    for name, texts in RULES.items():
+        yield "rule-" + name, rule_body(*texts), ("attack", "twin")
 
 
 def cases(env):
