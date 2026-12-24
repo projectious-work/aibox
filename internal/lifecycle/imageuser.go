@@ -2,7 +2,9 @@ package lifecycle
 
 import (
 	"errors"
+	"fmt"
 	"regexp"
+	"slices"
 	"strings"
 
 	"github.com/projectious-work/aibox/internal/contract"
@@ -170,6 +172,7 @@ const (
 	whyEnvBroken   = "a .env file holds an open quote or a line that is no assignment"
 	whyDockerfile  = "the Dockerfile cannot be read into stages"
 	whyTarget      = "the Dockerfile has no stage of the build target"
+	whyOnBuild     = "an ONBUILD trigger sets ARG, ENV or USER in a stage that is built from it"
 	whyDate        = "a build argument begins like a date, which the Dev Container CLI reads as another value"
 	whyNoImage     = "the service names neither an image nor a readable Dockerfile"
 	whyNoReference = "the image reference has not the permitted form"
@@ -290,6 +293,34 @@ func (v composeValues) written(text string) (expanded, why string) {
 		}
 		return value, ""
 	})
+}
+
+// engineName says that a builder or its client can set a variable without an
+// instruction of the Dockerfile.
+func engineName(name string) bool {
+	switch name {
+	case "PATH", "TARGETSTAGE", "BUILDPLATFORM", "BUILDOS", "BUILDARCH", "BUILDVARIANT",
+		"TARGETPLATFORM", "TARGETOS", "TARGETARCH", "TARGETVARIANT":
+		return true
+	}
+	switch strings.ToUpper(name) {
+	case "HTTP_PROXY", "HTTPS_PROXY", "FTP_PROXY", "NO_PROXY", "ALL_PROXY":
+		return name == strings.ToUpper(name) || name == strings.ToLower(name)
+	}
+	return false
+}
+
+// changesVariables says that an ONBUILD trigger is an ARG, ENV or USER.
+func changesVariables(trigger string) bool {
+	words := strings.Fields(trigger)
+	if len(words) == 0 {
+		return false
+	}
+	switch strings.ToUpper(words[0]) {
+	case "ARG", "ENV", "USER":
+		return true
+	}
+	return false
 }
 
 // instruction is one instruction of a Dockerfile.
@@ -444,6 +475,9 @@ func declaration(one instruction, name string) (value string, found, valued, lit
 		if strings.Trim(key, `"'`) != name {
 			continue
 		}
+		if found && (has != valued || text != value) {
+			return "", true, false, false, whyExpression
+		}
 		found, valued, value = true, has, text
 	}
 	if !found {
@@ -465,10 +499,41 @@ func declaration(one instruction, name string) (value string, found, valued, lit
 	return value, true, valued, literal, ""
 }
 
-// imageConfig is Config.User and Config.Env of an image.
+// usesEarlierPair says that a value of name in the instruction holds a name
+// that the same instruction defines before it, which the builders do not read
+// the same way.
+func usesEarlierPair(one instruction, name string) bool {
+	words, _ := dockerfileWords(one.rest)
+	if one.word == "ENV" && len(words) > 0 && !strings.Contains(words[0], "=") {
+		return false
+	}
+	defined := map[string]bool{}
+	for _, word := range words {
+		key, value, has := strings.Cut(word, "=")
+		if !has {
+			defined[strings.Trim(key, `"'`)] = true
+			continue
+		}
+		key = strings.Trim(key, `"'`)
+		if key == name {
+			for _, used := range usedName.FindAllStringSubmatch(value, -1) {
+				if defined[used[1]] {
+					return true
+				}
+			}
+		}
+		defined[key] = true
+	}
+	return false
+}
+
+var usedName = regexp.MustCompile(`\$\{?([A-Za-z_][A-Za-z0-9_]*)`)
+
+// imageConfig is Config.User, Config.Env and Config.OnBuild of an image.
 type imageConfig struct {
-	user string
-	env  []string
+	user    string
+	env     []string
+	onBuild []string
 }
 
 // imageUser is the user that the CLI writes; inspect gives the configuration
@@ -483,6 +548,9 @@ func (p *primaryService) imageUser(values composeValues, inspect func(reference 
 			return config, nil
 		}
 		config, err := inspect(reference)
+		if err == nil && slices.ContainsFunc(config.onBuild, changesVariables) {
+			return imageConfig{}, undetermined(whyOnBuild)
+		}
 		if err == nil {
 			inspected[reference] = config
 		}
@@ -564,7 +632,7 @@ func (p *primaryService) imageUser(values composeValues, inspect func(reference 
 				return "", why
 			case operator == ":-" && value == "":
 				return word, ""
-			case operator == ":+":
+			case operator == ":+" && known:
 				if value == "" {
 					return "", ""
 				}
@@ -575,57 +643,117 @@ func (p *primaryService) imageUser(values composeValues, inspect func(reference 
 			return value, ""
 		})
 	}
-	find = func(scopes [][]instruction, name string) (string, bool, string) {
-		for s := len(scopes) - 1; s >= 0; s-- {
-			for i := len(scopes[s]) - 1; i >= 0; i-- {
-				one := scopes[s][i]
+	// find is writtenValues.imageUser.dockerfileVariables: a name has a value
+	// only where every place that defines it gives the same one, so that the
+	// order in which an engine takes the places cannot matter. The places are
+	// the ARG and ENV instructions in scopes, the build argument of the name
+	// and, inside a stage, the environment of the base image. The first scope
+	// holds the ARG instructions before the first FROM; a stage does not see
+	// them without an ARG or ENV of the name of its own.
+	type lookedUp struct {
+		value string
+		known bool
+		why   string
+	}
+	seen := map[string]lookedUp{}
+	define := func(scopes [][]instruction, name string) (string, bool, string) {
+		if engineName(name) {
+			return "", false, "the builder or its client can set " + name + " itself"
+		}
+		inStage := len(scopes) > 1
+		var all []string
+		add := func(value, why string) string {
+			if why == "" && len(value) > 1024 {
+				why = whyExpression
+			}
+			all = append(all, value)
+			return why
+		}
+		arg, isArg := p.args[name]
+		// passed is the value of build.args for name
+		passed := func() (value, why string) {
+			if arg != nil {
+				return values.evaluate(*arg)
+			}
+			value, known, why := values.lookup(name)
+			if why == "" && !known {
+				why = whyUnknownName
+			}
+			return value, why
+		}
+		// bare is an ARG of this stage without a value of its own
+		visible, bare, preamble := false, false, false
+		for s := range scopes {
+			for i, one := range scopes[s] {
 				if one.word != "ARG" && one.word != "ENV" {
 					continue
 				}
-				value, found, valued, literal, why := declaration(one, name)
+				value, has, valued, literal, why := declaration(one, name)
 				if why != "" {
 					return "", false, why
 				}
-				if !found {
+				if !has {
 					continue
 				}
-				if one.word == "ARG" {
-					if given, has := p.args[name]; has {
-						if given == nil {
-							return values.lookup(name)
-						}
-						value, why := values.evaluate(*given)
-						return value, true, why
-					}
+				// an ENV of the stages, or an ARG of this one that has a value
+				own := one.word == "ARG" && s == len(scopes)-1
+				visible = visible || s > 0 && (one.word == "ENV" && valued || own && (valued || isArg))
+				bare = bare || s > 0 && own && !valued && !isArg
+				preamble = preamble || s == 0 && one.word == "ARG" && (valued || isArg)
+				if valued && !(one.word == "ARG" && isArg) && usesEarlierPair(one, name) {
+					return "", false, "an instruction uses a name that it defines before, for " + name
 				}
-				if !valued {
+				switch {
+				case one.word == "ARG" && isArg:
+					// the build argument takes the place of the default
+					value, why = passed()
+				case !valued:
 					continue
+				case !literal:
+					value, why = evaluate(value, append(append([][]instruction{}, scopes[:s]...), scopes[s][:i]))
+				case strings.Contains(value, "$"):
+					why = whyExpression
 				}
-				if literal {
-					if strings.Contains(value, "$") {
-						return "", false, whyExpression
-					}
-					return value, true, ""
+				if why = add(value, why); why != "" {
+					return "", false, why
 				}
-				before := append(append([][]instruction{}, scopes[:s]...), scopes[s][:i])
-				value, why = evaluate(value, before)
-				return value, true, why
 			}
 		}
-		// the environment of the base image, where the search reaches it
-		if base == "" {
+		image := false
+		if inStage {
+			// the environment of the base image
+			config, ok := config()
+			if !ok {
+				return "", false, whyNoReference
+			}
+			for _, entry := range config.env {
+				if key, value, set := strings.Cut(entry, "="); set && key == name {
+					image = true
+					all = append(all, value)
+				}
+			}
+		}
+		if len(all) == 0 {
 			return "", false, ""
 		}
-		found, ok := config()
-		if !ok {
-			return "", false, whyNoReference
-		}
-		for _, entry := range found.env {
-			if key, value, has := strings.Cut(entry, "="); has && key == name {
-				return value, true, ""
+		for _, value := range all[1:] {
+			if value != all[0] {
+				return "", false, "the places that define " + name + " give it different values"
 			}
 		}
-		return "", false, ""
+		if inStage && !visible && !(bare && preamble) && !image {
+			return "", false, "the stage has no ARG " + name + " of its own with a value, so that the build may not see it"
+		}
+		return all[0], true, ""
+	}
+	find = func(scopes [][]instruction, name string) (string, bool, string) {
+		key := fmt.Sprint(name, " ", len(scopes), " ", len(scopes[len(scopes)-1]))
+		one, ok := seen[key]
+		if !ok {
+			one.value, one.known, one.why = define(scopes, name)
+			seen[key] = one
+		}
+		return one.value, one.known, one.why
 	}
 
 	for at := start; ; {
@@ -651,7 +779,15 @@ func (p *primaryService) imageUser(values composeValues, inspect func(reference 
 		}
 		at = parent
 	}
-	// chain runs from the start stage down to the one that names the image
+	// chain runs from the start stage down to the one that names the image; a
+	// stage that is built from another one runs its triggers
+	for _, at := range chain[1:] {
+		for _, one := range stages[at].body {
+			if one.word == "ONBUILD" && changesVariables(one.rest) {
+				return "", undetermined(whyOnBuild)
+			}
+		}
+	}
 	for n, at := range chain {
 		body := stages[at].body
 		for i := len(body) - 1; i >= 0; i-- {
@@ -670,6 +806,10 @@ func (p *primaryService) imageUser(values composeValues, inspect func(reference 
 				return "", undetermined(whyJoined)
 			case why != "":
 				return "", undetermined(why)
+			case user == "":
+				// the engine then runs as root, never as the user of the
+				// base image
+				user = "root"
 			}
 			return p.asTheCLIReads(values, stages, base, user, image)
 		}
@@ -802,7 +942,7 @@ func (f *flow) checkImageUser() *contract.Result {
 			childFailed = true
 			return imageConfig{}, err
 		}
-		return imageConfig{user: image.User, env: image.Env}, nil
+		return imageConfig{user: image.User, env: image.Env, onBuild: image.OnBuild}, nil
 	})
 	const way = "; write `USER <name>` with a literal name in the last stage of the Dockerfile, or a literal image."
 	var unknown undetermined

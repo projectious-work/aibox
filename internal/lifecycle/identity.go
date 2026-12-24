@@ -242,8 +242,9 @@ type Image struct {
 	OS           string
 	// User and Env are Config of the image, for LC-390 only: they are never
 	// saved, logged or shown.
-	User string
-	Env  []string
+	User    string
+	Env     []string
+	OnBuild []string
 }
 
 // InspectImage runs `image inspect <reference>`; the reference is one of the
@@ -266,15 +267,17 @@ func (rt *Runtime) InspectImage(ctx context.Context, reference string) (*Image, 
 		Architecture string   `json:"Architecture"`
 		OS           string   `json:"Os"`
 		Config       struct {
-			User string   `json:"User"`
-			Env  []string `json:"Env"`
+			User    string   `json:"User"`
+			Env     []string `json:"Env"`
+			OnBuild []string `json:"OnBuild"`
 		} `json:"Config"`
 	}
 	if json.Unmarshal([]byte(out.Stdout), &parsed) != nil || len(parsed) != 1 || !imageIDPattern.MatchString(parsed[0].ID) {
 		return nil, errors.New("the image inspection is not one object with an image ID")
 	}
 	return &Image{ID: parsed[0].ID, RepoTags: parsed[0].RepoTags, Architecture: parsed[0].Architecture, OS: parsed[0].OS,
-		User: parsed[0].Config.User, Env: parsed[0].Config.Env}, nil
+		User: parsed[0].Config.User, Env: parsed[0].Config.Env,
+		OnBuild: parsed[0].Config.OnBuild}, nil
 }
 
 // Pull runs delegation.runtime.argv.pull, for LC-390 only.

@@ -100,7 +100,7 @@ func TestImageUserIsTheOneThatTheCLIWrites(t *testing.T) {
 	ordinary := map[string]bool{}
 	for _, name := range strings.Fields(`plain lower-case indented crlf numbers no-user platform comment
 		image-env parent-stage-env parent-stage-user two-stages arg-as-image arg-default
-		arg-given global-arg-given env-over-arg env-space-form env-quoted default-operator default-operator-set
+		arg-given global-arg-given env-space-form env-quoted default-operator default-operator-set
 		alternate-operator target-first syntax python-heredoc-earlier-stage`) {
 		ordinary[name] = true
 	}
@@ -186,7 +186,6 @@ func TestImageUserRefusalNamesTheLine(t *testing.T) {
 		"FROM base\nUSER app\n# x\rUSER $X\n":                  "(line 3)",
 		"FROM base\nUSER app\nRUN <<EOF\nUSER $X\nEOF\n":       "(line 4)",
 		"FROM base\nENV node=a\nUSER node\nUSER $node\n":       "(line 4)",
-		"FROM base\n\nUSER ${TARGETARCH:-app}\n":               "(line 3)",
 		"FROM base\n\nARG toString=app\nUSER $toString\n":      "(line 4)",
 		"FROM base\nUSER app\n\nRUN <<EOF\nFROM other\nEOF\n":  "(line 5)",
 		"FROM base AS a\nUSER app\nFROM base AS __proto__\n\n": "(line 3)",

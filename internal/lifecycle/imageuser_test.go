@@ -30,17 +30,17 @@ func TestImageUserOfADockerfileAndAnImage(t *testing.T) {
 		"the target":             {file: "FROM x AS a\nUSER p\nFROM x AS b\nUSER q\n", target: "a", want: "p"},
 		"an unknown target":      {file: "FROM x\n", target: "a", want: unknown},
 		"a variable target":      {file: "FROM x AS a\nUSER p\nFROM x\nUSER q\n", target: "${T:-a}", want: "p"},
-		"a default":              {file: "FROM x\nARG U=d\nUSER $U\n", want: "d"},
-		"a build argument":       {file: "FROM x\nARG U=d\nUSER ${U}\n", args: map[string]*string{"U": text("${F}")}, want: "file"},
-		"an argument unset":      {file: "FROM x\nARG E\nUSER $E\n", args: map[string]*string{"E": nil}, want: "env"},
-		"a quoted .env value":    {file: "FROM x\nARG U\nUSER $U\n", args: map[string]*string{"U": text("$Q")}, want: "quoted"},
+		"a default":              {file: "FROM x\nARG U=d\nUSER $U\n", want: "d", calls: 1},
+		"a build argument":       {file: "FROM x\nARG U=d\nUSER ${U}\n", args: map[string]*string{"U": text("${F}")}, want: "file", calls: 1},
+		"an argument unset":      {file: "FROM x\nARG E\nUSER $E\n", args: map[string]*string{"E": nil}, want: "env", calls: 1},
+		"a quoted .env value":    {file: "FROM x\nARG U\nUSER $U\n", args: map[string]*string{"U": text("$Q")}, want: "quoted", calls: 1},
 		"a .env of another form": {file: "FROM x\nARG U\nUSER $U\n", args: map[string]*string{"U": text("$BAD")}, want: unknown},
 		"the .env files differ":  {file: "FROM x\nARG U\nUSER $U\n", args: map[string]*string{"U": text("$TWICE")}, want: unknown},
 		"unknown without a word": {file: "FROM x\nUSER $NOPE\n", want: unknown, calls: 1},
 		"word for unset":         {file: "FROM scratch\nUSER ${NOPE:-w}\n", want: "w"},
 		"ENV":                    {file: "FROM x\nENV A=e B=\"f\"\nENV C g\nARG D=$A$B$C\nUSER $D\n", want: unknown}, // the CLI reads the first pair of an ENV only
 		"the image environment":  {file: "FROM x\nUSER $FROMENV\n", want: "fromenv", calls: 1},
-		"before the first FROM":  {file: "ARG V=1\nARG U=u$V\nFROM x:$V\nUSER $U\n", want: "u1"},
+		"before the first FROM":  {file: "ARG V=1\nARG U=u$V\nFROM x:$V\nARG U\nUSER $U\n", want: "u1", calls: 1},
 		"another expression":     {file: "FROM x\nARG A=1\nUSER ${A#1}\n", want: unknown},
 		"continuation":           {file: "FROM x\nUSER a \\\nb\n", want: unknown},
 		"continuation elsewhere": {file: "FROM x\nRUN a \\\n  # c\n  USER evil\nENV Z=1 \\\n Y=2\nUSER ok\n", want: "ok"},
@@ -156,6 +156,70 @@ func TestUserOfTheImageIsCheckedBeforeUp(t *testing.T) {
 		}
 		if f.called("docker pull img:1") == c.present || f.called("devcontainer build") != (c.code == "") {
 			t.Error(name, f.calls())
+		}
+	}
+}
+
+// A variable has a value only where every place that defines it gives the same
+// one, and a stage sees an ARG of the preamble only where it declares the name.
+func TestImageUserNeedsOneValueOfAVariable(t *testing.T) {
+	image := imageConfig{user: "imguser", env: []string{"E=envuser"}}
+	arg := func(value string) map[string]*string { return map[string]*string{"USERNAME": &value} }
+	for _, c := range []struct {
+		file string
+		args map[string]*string
+		want string
+	}{
+		{"ARG E=global\nFROM x\nUSER $E\n", nil, ""},
+		{"ARG U=global\nFROM x\nUSER $U\n", nil, ""},
+		{"ARG E=global\nFROM x\nARG E\nUSER $E\n", nil, ""},
+		{"FROM x\nARG E=other\nUSER $E\n", nil, ""},
+		{"FROM x\nENV U=one\nARG U=two\nUSER $U\n", nil, ""},
+		{"FROM x\nARG U=one\nENV U=two\nUSER $U\n", nil, ""},
+		{"ARG U=a\nFROM x\nARG U=b\nUSER $U\n", nil, ""},
+		{"FROM x\nARG TARGETARCH=dev\nUSER $TARGETARCH\n", nil, ""},
+		{"FROM x\nENV U=one\nUSER $U\n", nil, "one"},
+		{"FROM x\nARG E=envuser\nUSER $E\n", nil, "envuser"},
+		{"FROM x\nUSER $E\n", nil, "envuser"},
+		{"ARG USERNAME=vscode\nFROM x\nARG USERNAME\nUSER $USERNAME\n", nil, "vscode"},
+		{"ARG USERNAME=vscode\nFROM x\nARG USERNAME\nUSER $USERNAME\n", arg("dev"), "dev"},
+		{"FROM x\nARG USERNAME=vscode\nUSER $USERNAME\n", nil, "vscode"},
+		{"FROM x\nARG USERNAME=vscode\nUSER $USERNAME\n", arg("dev"), "dev"},
+		{"ARG USERNAME=vscode\nFROM x AS a\nARG USERNAME\nFROM a\nUSER ${USERNAME}\n", nil, ""},
+		{"FROM x\nENV USERNAME=a\nUSER $USERNAME\n", arg("dev"), "a"},
+		{"FROM x AS a\nARG U=one\nFROM a\nUSER $U\n", nil, ""},
+		{"FROM x AS a\nENV U=one\nFROM a\nUSER $U\n", nil, "one"},
+		{"FROM x\nENV U=a U=b\nUSER $U\n", nil, ""},
+		{"FROM x\nUSER ${N:-word}\n", nil, "word"},
+		{"FROM x\nENV A=x\nENV A=x B=$A\nUSER $B\n", nil, ""},
+		{"FROM x\nENV A=x B=$A\nUSER $B\n", nil, ""},
+		{"FROM x\nENV B=imguser\nENV A=imguser B=$A\nUSER $B\n", nil, ""},
+		{"FROM x\nENV B=imguser\nENV A=imguser\nENV B=$A\nUSER $B\n", nil, "imguser"},
+		{"FROM x AS a\nARG U=imguser\nFROM a\nARG U\nUSER $U\n", nil, ""},
+		{"FROM x AS a\nARG U=imguser\nFROM a\nARG U=imguser\nUSER $U\n", nil, "imguser"},
+		{"FROM x\nENV A=\nUSER $A\n", nil, ""},
+		{"FROM x\nUSER u${N:+word}\n", nil, ""},
+		{"FROM x\nUSER ${TARGETARCH:-app}\n", nil, ""},
+		{"FROM x AS a\nONBUILD USER root\nFROM a\nUSER u\n", nil, ""},
+		{"FROM x\nONBUILD USER root\nUSER u\n", nil, "u"},
+	} {
+		p := primaryService{build: true, file: []byte(c.file), args: c.args}
+		got, err := p.imageUser(composeValues{}, func(string) (imageConfig, error) { return image, nil })
+		if (err != nil) != (c.want == "") || got != c.want {
+			t.Errorf("%q: %q %v", c.file, got, err)
+		}
+	}
+}
+
+// A base image whose triggers set ENV or USER gives no certain user.
+func TestImageUserOfAnImageWithTriggers(t *testing.T) {
+	for trigger, ok := range map[string]bool{"RUN true": true, "user root": false, "ENV U=x": false, "ARG U": false} {
+		p := primaryService{build: true, file: []byte("FROM x\nRUN true\n")}
+		_, err := p.imageUser(composeValues{}, func(string) (imageConfig, error) {
+			return imageConfig{user: "u", onBuild: []string{trigger}}, nil
+		})
+		if (err == nil) != ok {
+			t.Error(trigger, err)
 		}
 	}
 }

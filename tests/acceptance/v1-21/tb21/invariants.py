@@ -2,6 +2,7 @@
 
 import os
 import re
+from . import clibuild
 
 from .world import HEX64
 
@@ -47,6 +48,10 @@ def vector_violations(world, cmd):
                 bad.append("%s: --mount-workspace-git-root not directly after the runtime paths: %s" % (sub, line))
         if sub == "read-configuration":
             bad.extend(read_configuration_violations(world, a))
+    for entry in world.log("generated.log"):
+        extra = clibuild.unexplained(entry["values"]) if entry["command"] == cmd.number else []
+        if extra:
+            bad.append("a generated %s file has added keys: %r" % (entry["kind"], extra))
     return bad
 
 

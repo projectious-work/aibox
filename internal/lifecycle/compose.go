@@ -386,7 +386,7 @@ var dateLike = regexp.MustCompile(`^[0-9]{4}-[0-9]{1,2}-[0-9]{1,2}`)
 // not read, never its word.
 func (l *composeLoader) expression(member, text, why string) {
 	if form := unreadExpression.FindStringSubmatch(text); why == whyExpression && form != nil && l.unwritable == nil {
-		l.unwritable = refuse(CodeUnsupportedDefinition, "The "+member+" of the primary service uses the expression ${"+
+		l.unwritable = refuse(CodeUnsupportedDefinition, "The "+member+" uses the expression ${"+
 			form[1]+form[2]+"…}, which aibox does not read; write $NAME, ${NAME}, ${NAME:-word} or ${NAME-word}")
 	}
 }
@@ -410,11 +410,11 @@ func (l *composeLoader) readPrimary(c *Compose, dir string) *refusal {
 	// the image can reach the file of `up`, with and without a build
 	if p.image != nil {
 		image, why := c.values.written(*p.image)
-		l.expression("image", *p.image, why)
-		l.written("image of the primary service", why == "" && formImage.MatchString(image) && !dateLike.MatchString(image))
+		l.expression("image of the service "+visible(c.Service), *p.image, why)
+		l.written("image of the service "+visible(c.Service), why == "" && formImage.MatchString(image) && !dateLike.MatchString(image))
 	}
 	if p.build && p.inline && l.unwritable == nil {
-		l.unwritable = refuse(CodeUnsupportedDefinition, "The primary service declares build.dockerfile_inline; "+
+		l.unwritable = refuse(CodeUnsupportedDefinition, "The service "+visible(c.Service)+" declares build.dockerfile_inline; "+
 			"the Dev Container CLI reads another file for the stage name that it writes into a Compose file")
 	}
 	if p.build {
@@ -430,18 +430,18 @@ func (l *composeLoader) readPrimary(c *Compose, dir string) *refusal {
 			p.file = data
 			l.baseStage(c, p, data)
 		} else if !errors.Is(absent, fs.ErrNotExist) && l.unwritable == nil {
-			l.unwritable = refuse(CodeUnsupportedDefinition, "The Dockerfile of the primary service is not a file inside the project root that aibox can read, "+
+			l.unwritable = refuse(CodeUnsupportedDefinition, "The Dockerfile of the service "+visible(c.Service)+" is not a file inside the project root that aibox can read, "+
 				"so the stage name that the Dev Container CLI writes from it into a Compose file cannot be checked")
 		}
 	}
 	if p.target != nil {
 		target, why := c.values.evaluate(*p.target)
-		l.written("build.target", why == "" && (target == "" || formTarget.MatchString(target) && !dateLike.MatchString(target)))
+		l.written("build.target of the service "+visible(c.Service), why == "" && (target == "" || formTarget.MatchString(target) && !dateLike.MatchString(target)))
 	}
 	if p.user != nil {
 		user, why := c.values.written(*p.user)
-		l.expression("user", *p.user, why)
-		l.written("user of the primary service", why == "" && !dateLike.MatchString(user))
+		l.expression("user of the service "+visible(c.Service), *p.user, why)
+		l.written("user of the service "+visible(c.Service), why == "" && !dateLike.MatchString(user))
 	}
 	c.primary = p
 	return nil
@@ -451,7 +451,7 @@ func (l *composeLoader) readPrimary(c *Compose, dir string) *refusal {
 // the form of what it writes unquoted into the Compose file of its build.
 func (l *composeLoader) baseStage(c *Compose, p primaryService, data []byte) {
 	if why := p.baseStage(c.values, data); why != "" && l.unwritable == nil {
-		l.unwritable = refuse(CodeUnsupportedDefinition, "The Dockerfile of the primary service is not accepted: "+why+
+		l.unwritable = refuse(CodeUnsupportedDefinition, "The Dockerfile of the service "+visible(c.Service)+" is not accepted: "+why+
 			"; the Dev Container CLI writes the stage name of its last FROM unquoted into a Compose file")
 	}
 }
