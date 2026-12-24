@@ -10,6 +10,7 @@ below shows the minimum compatible processkit version for each aibox release.
 
 | aibox version | Min. processkit | Notes |
 |--------------|-----------------|-------|
+| 0.35.10 | v0.28.8 | aibox keeps the comments and settings in `aibox.toml`, reads the model-provider settings it writes, and leaves the containers of other projects alone |
 | 0.35.9 | v0.28.8 | a removed MCP server leaves the files of every harness; rewritten settings keep quotes and backslashes; the images ship fzf 0.76.0 built with fixed libraries; brings 0.35.7 to the images |
 | 0.35.8 | v0.28.8 | the images ship fzf 0.75.0 instead of 0.76.0, which contains a library with a known, fixable vulnerability; otherwise as 0.35.7 |
 | 0.35.7 | v0.28.8 | untrusted directories start no program in Yazi and tmux; the tab title keeps its dot while Claude's background work runs; curated tools updated |

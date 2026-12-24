@@ -10,6 +10,7 @@ Release highlights for the current aibox lines. See the
 complete changelog and upgrade notes.
 
 
+- [v0.35.10 — apply keeps your comments; stop and remove leave other projects alone](https://projectious-work.github.io/aibox/changelog/release-v0-35-10/index.md) — aibox apply keeps the comments and settings in aibox.toml, the model-provider settings take effect, and aibox no longer stops or removes containers of another project.
 - [v0.35.7 — Untrusted directories run no program in Yazi and tmux; background-work dot; tool updates](https://projectious-work.github.io/aibox/changelog/release-v0-35-7/index.md) — Hovering or opening a directory in the workspace no longer starts programs that the directory's git configuration names, Claude's background work keeps the dot in the tab title, Vim ignores modelines, and all curated tools are at their latest stable release.
 - [v0.35.8 — fzf without a known vulnerability; the v0.35.7 changes in the published images](https://projectious-work.github.io/aibox/changelog/release-v0-35-8/index.md) — The container images ship fzf 0.75.0, because fzf 0.76.0 contains a library with a known, fixable vulnerability. Everything else is as in v0.35.7.
 - [v0.35.9 — removed MCP servers leave every harness; fzf built with fixed libraries](https://projectious-work.github.io/aibox/changelog/release-v0-35-9/index.md) — aibox apply removes a deleted MCP server from the files of every harness, rewritten settings keep quotes and backslashes, and the images ship fzf 0.76.0 built with fixed libraries.

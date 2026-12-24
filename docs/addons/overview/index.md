@@ -167,14 +167,20 @@ Addon definitions are YAML files stored in `~/.config/aibox/addons/` with catego
 
 ## Extra Packages
 
-For one-off apt packages not covered by addons, use `extra_packages`:
+For one-off apt packages not covered by addons, add a `RUN` line to
+`.devcontainer/Dockerfile.local`. aibox appends the file to the generated
+Dockerfile, after the addons, and never overwrites it. The build runs as `root`
+at that point:
 
-```toml
-[container]
-extra_packages = ["universal-ctags", "graphviz", "postgresql-client"]
+```dockerfile
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    universal-ctags graphviz postgresql-client \
+    && rm -rf /var/lib/apt/lists/*
 ```
 
-These are installed during `aibox apply` via the generated Dockerfile. They persist across container restarts but are reinstalled on image rebuild.
+Then run `aibox apply` to rebuild the image. See
+[configuration](../container/configuration.md) for this and other
+customizations.
 
 ## Version Selection
 
