@@ -173,7 +173,6 @@ const (
 	whyDockerfile  = "the Dockerfile cannot be read into stages"
 	whyTarget      = "the Dockerfile has no stage of the build target"
 	whyOnBuild     = "an ONBUILD trigger sets ARG, ENV or USER in a stage that is built from it"
-	whyEmptyUser   = "a USER is empty"
 	whyDate        = "a build argument begins like a date, which the Dev Container CLI reads as another value"
 	whyNoImage     = "the service names neither an image nor a readable Dockerfile"
 	whyNoReference = "the image reference has not the permitted form"
@@ -500,6 +499,36 @@ func declaration(one instruction, name string) (value string, found, valued, lit
 	return value, true, valued, literal, ""
 }
 
+// usesEarlierPair says that a value of name in the instruction holds a name
+// that the same instruction defines before it, which the builders do not read
+// the same way.
+func usesEarlierPair(one instruction, name string) bool {
+	words, _ := dockerfileWords(one.rest)
+	if one.word == "ENV" && len(words) > 0 && !strings.Contains(words[0], "=") {
+		return false
+	}
+	defined := map[string]bool{}
+	for _, word := range words {
+		key, value, has := strings.Cut(word, "=")
+		if !has {
+			defined[strings.Trim(key, `"'`)] = true
+			continue
+		}
+		key = strings.Trim(key, `"'`)
+		if key == name {
+			for _, used := range usedName.FindAllStringSubmatch(value, -1) {
+				if defined[used[1]] {
+					return true
+				}
+			}
+		}
+		defined[key] = true
+	}
+	return false
+}
+
+var usedName = regexp.MustCompile(`\$\{?([A-Za-z_][A-Za-z0-9_]*)`)
+
 // imageConfig is Config.User, Config.Env and Config.OnBuild of an image.
 type imageConfig struct {
 	user    string
@@ -652,7 +681,8 @@ func (p *primaryService) imageUser(values composeValues, inspect func(reference 
 			}
 			return value, why
 		}
-		visible := false
+		// bare is an ARG of this stage without a value of its own
+		visible, bare, preamble := false, false, false
 		for s := range scopes {
 			for i, one := range scopes[s] {
 				if one.word != "ARG" && one.word != "ENV" {
@@ -665,8 +695,14 @@ func (p *primaryService) imageUser(values composeValues, inspect func(reference 
 				if !has {
 					continue
 				}
-				// an ENV of the stages, or an ARG of this one
-				visible = visible || s > 0 && (one.word == "ENV" || s == len(scopes)-1)
+				// an ENV of the stages, or an ARG of this one that has a value
+				own := one.word == "ARG" && s == len(scopes)-1
+				visible = visible || s > 0 && (one.word == "ENV" && valued || own && (valued || isArg))
+				bare = bare || s > 0 && own && !valued && !isArg
+				preamble = preamble || s == 0 && one.word == "ARG" && (valued || isArg)
+				if valued && !(one.word == "ARG" && isArg) && usesEarlierPair(one, name) {
+					return "", false, "an instruction uses a name that it defines before, for " + name
+				}
 				switch {
 				case one.word == "ARG" && isArg:
 					// the build argument takes the place of the default
@@ -705,8 +741,8 @@ func (p *primaryService) imageUser(values composeValues, inspect func(reference 
 				return "", false, "the places that define " + name + " give it different values"
 			}
 		}
-		if inStage && !visible && !image {
-			return "", false, "the stage has no ARG " + name + " of its own, so that the build may not see its value"
+		if inStage && !visible && !(bare && preamble) && !image {
+			return "", false, "the stage has no ARG " + name + " of its own with a value, so that the build may not see it"
 		}
 		return all[0], true, ""
 	}
@@ -770,10 +806,10 @@ func (p *primaryService) imageUser(values composeValues, inspect func(reference 
 				return "", undetermined(whyJoined)
 			case why != "":
 				return "", undetermined(why)
-			case user == "" || user == `""`:
-				// the engine then runs as root, the CLI takes the user of
-				// the base image
-				return "", undetermined(whyEmptyUser)
+			case user == "":
+				// the engine then runs as root, never as the user of the
+				// base image
+				user = "root"
 			}
 			return p.asTheCLIReads(values, stages, base, user, image)
 		}
