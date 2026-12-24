@@ -121,9 +121,9 @@ func (f *flow) probe(parent context.Context, run func(ctx context.Context) error
 func (f *flow) operatorProbes(parent context.Context, definition []byte) doctor.OperatorFacts {
 	out := doctor.OperatorFacts{DevcontainerCLI: "pinned", Engine: "up", Endpoint: "same", Environments: 1}
 	policy := f.s.cfg.Policy
-	cli, cerr := f.s.cfg.Resolve(policy.Executables.Devcontainer, f.root)
-	run, rerr := f.s.cfg.Resolve(policy.Executables.Runtime, f.root)
-	tools := Tools{Devcontainer: cli.Path, Runtime: run.Path, Root: f.root,
+	cli, cerr := f.s.cfg.Resolve(policy.Executables.Devcontainer, f.root, InterpreterSearch(policy.Executables.Runtime, true))
+	run, rerr := f.s.cfg.Resolve(policy.Executables.Runtime, f.root, InterpreterSearch(policy.Executables.Runtime, false))
+	tools := Tools{Devcontainer: cli.Path, Script: cli.Script, Runtime: run.Path, Root: f.root,
 		Env: ChildEnvironment(run.Path, f.s.cfg.Home, f.s.cfg.Environ, false)}
 	f.rt = &Runtime{Runner: f.s.cfg.Runner, Tools: tools, OnChild: f.onChild, Bound: f.probeBound()}
 	if cerr != nil {

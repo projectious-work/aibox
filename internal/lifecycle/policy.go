@@ -18,6 +18,7 @@ import (
 	"time"
 
 	"github.com/projectious-work/aibox/internal/contract"
+	"github.com/projectious-work/aibox/internal/project"
 )
 
 // PolicySchemaVersion is the const of operator-policy.schema.json.
@@ -114,13 +115,6 @@ func DefaultPolicyPath(environ []string) string {
 		config = filepath.Join(home, ".config")
 	}
 	return filepath.Join(filepath.Clean(config), "aibox", "operator-policy.json")
-}
-
-// EffectiveUserName is the login name of the effective user. The binary is
-// static and imports no os/user (CFG-024), so the name is the first entry of
-// /etc/passwd for the effective user ID; "" where there is none.
-func EffectiveUserName() string {
-	return userNameFromPasswd("/etc/passwd", os.Geteuid())
 }
 
 // userNameFromPasswd returns the name of the first entry of a passwd file with
@@ -389,8 +383,7 @@ func (p *Policy) RootAllowed(root string) bool {
 		if err != nil {
 			continue
 		}
-		relative, err := filepath.Rel(filepath.Clean(resolved), root)
-		if err == nil && relative != ".." && !strings.HasPrefix(relative, ".."+string(filepath.Separator)) {
+		if project.Holds(filepath.Clean(resolved), root) {
 			return true
 		}
 	}
@@ -404,8 +397,7 @@ func (p *Policy) CheckOutsideProject(root string) error {
 	if err != nil {
 		return errors.New("the policy file cannot be resolved")
 	}
-	relative, err := filepath.Rel(root, resolved)
-	if err == nil && relative != ".." && !strings.HasPrefix(relative, ".."+string(filepath.Separator)) {
+	if project.Holds(root, resolved) {
 		return errors.New("the policy file lies inside the project")
 	}
 	return nil

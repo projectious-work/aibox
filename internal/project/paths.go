@@ -27,7 +27,26 @@ func CanonicalRoot(root string) (string, error) {
 	if !info.IsDir() {
 		return "", errors.New("project root is not a directory")
 	}
-	return filepath.Clean(real), nil
+	real = OnDiskSpelling(filepath.Clean(real))
+	if Host.MacOS {
+		real = systemSpelling(real)
+	}
+	return real, nil
+}
+
+// systemSpelling writes a path below the data volume as the system volume
+// shows it, where that is the same folder without a link: a folder of
+// synthetic.conf is a link into the data volume and keeps the long path.
+func systemSpelling(real string) string {
+	short := withoutDataVolume(real)
+	if short == real {
+		return real
+	}
+	resolved, err := filepath.EvalSymlinks(short)
+	if err != nil || resolved != short || !Same(short, real) {
+		return real
+	}
+	return short
 }
 
 // ConfinedRegularFile resolves an existing absolute file path and refuses

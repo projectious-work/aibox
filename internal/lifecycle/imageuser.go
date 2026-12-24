@@ -173,6 +173,7 @@ const (
 	whyDockerfile  = "the Dockerfile cannot be read into stages"
 	whyTarget      = "the Dockerfile has no stage of the build target"
 	whyOnBuild     = "an ONBUILD trigger sets ARG, ENV or USER in a stage that is built from it"
+	whyEmptyUser   = "an empty USER means root, and the Dev Container CLI takes another user for it"
 	whyDate        = "a build argument begins like a date, which the Dev Container CLI reads as another value"
 	whyNoImage     = "the service names neither an image nor a readable Dockerfile"
 	whyNoReference = "the image reference has not the permitted form"
@@ -806,12 +807,21 @@ func (p *primaryService) imageUser(values composeValues, inspect func(reference 
 				return "", undetermined(whyJoined)
 			case why != "":
 				return "", undetermined(why)
-			case user == "":
+			}
+			empty := user == ""
+			if empty {
 				// the engine then runs as root, never as the user of the
 				// base image
 				user = "root"
 			}
-			return p.asTheCLIReads(values, stages, base, user, image)
+			got, err := p.asTheCLIReads(values, stages, base, user, image)
+			var reason undetermined
+			if empty && errors.As(err, &reason) {
+				if line, differs := strings.CutPrefix(string(reason), whyDiffers); differs {
+					err = undetermined(whyEmptyUser + line)
+				}
+			}
+			return got, err
 		}
 	}
 	found, ok := config()

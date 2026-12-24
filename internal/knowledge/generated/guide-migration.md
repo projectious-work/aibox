@@ -6,7 +6,7 @@ This guide applies to aibox 1.x and to a project that was created by aibox v0. T
 
 ## prerequisites
 
-- The `aibox` executable and the pinned Dev Container CLI, on a `linux/amd64` host with Docker. Other targets are untested.
+- The `aibox` executable and the pinned Dev Container CLI, on a host with Docker. aibox 1.0 supports Linux on amd64 and macOS on Apple silicon, with Docker. No run on macOS is recorded yet.
 - An operator policy at `~/.config/aibox/operator-policy.json` (or below `XDG_CONFIG_HOME`) that names your container runtime; [Grant operator authority](authority.md) describes it. `apply` and `rollback` ask the engine for its identity to lock the environment.
 - The state directory (`XDG_STATE_HOME`, by default `~/.local/state`) outside the project, because it receives private copies. `apply` refuses otherwise.
 - The v0 project under version control, or a copy of it. Stop the v0 container first: `docker ps` lists it, `docker stop CONTAINER` stops it.

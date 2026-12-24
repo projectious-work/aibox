@@ -71,7 +71,7 @@ type Config struct {
 	// Runner defaults to ProcessRunner. Resolve defaults to
 	// process.ResolveExecutable. Now defaults to time.Now. They exist for tests.
 	Runner  Runner
-	Resolve func(path, root string) (process.ExecutableIdentity, error)
+	Resolve func(path, root string, search process.Search) (process.ExecutableIdentity, error)
 	Now     func() time.Time
 }
 
@@ -618,7 +618,9 @@ func (f *flow) protected() Protected {
 		for _, executable := range []string{policy.Executables.Devcontainer, policy.Executables.Runtime, policy.Executables.Compose} {
 			if executable != "" {
 				out.Files = append(out.Files, executable)
-				out.Files = append(out.Files, interpreterOf(executable)...)
+				files, links := process.WayOf(executable, InterpreterSearch(policy.Executables.Runtime, executable == policy.Executables.Devcontainer))
+				out.Files = append(out.Files, files...)
+				out.Links = append(out.Links, links...)
 			}
 		}
 	}
@@ -630,23 +632,35 @@ func (f *flow) protected() Protected {
 	return out
 }
 
+// because is the reason that an executable of the policy is refused for: the
+// directory, link or file and what is wrong with it.
+func (f *flow) because(err error) string {
+	var refused *process.Refused
+	if !errors.As(err, &refused) {
+		return ""
+	}
+	return " The path " + visible(f.s.cfg.Redactor.All(refused.Path)) + " " + refused.Reason + "."
+}
+
 func (f *flow) resolveTools() *contract.Result {
 	policy := f.s.cfg.Policy
-	resolve := func(path string) (process.ExecutableIdentity, error) { return f.s.cfg.Resolve(path, f.root) }
+	resolve := func(path string) (process.ExecutableIdentity, error) {
+		return f.s.cfg.Resolve(path, f.root, InterpreterSearch(policy.Executables.Runtime, path == policy.Executables.Devcontainer))
+	}
 	cli, err := resolve(policy.Executables.Devcontainer)
 	if err != nil {
-		return f.fail(CodeNotAuthorized, contract.Refused, "The Dev Container CLI of the operator policy cannot be used.")
+		return f.fail(CodeNotAuthorized, contract.Refused, "The Dev Container CLI of the operator policy cannot be used."+f.because(err))
 	}
 	run, err := resolve(policy.Executables.Runtime)
 	if err != nil {
-		return f.fail(CodeNotAuthorized, contract.Refused, "The container runtime of the operator policy cannot be used.")
+		return f.fail(CodeNotAuthorized, contract.Refused, "The container runtime of the operator policy cannot be used."+f.because(err))
 	}
-	tools := Tools{Devcontainer: cli.Path, Runtime: run.Path, Root: f.root, Config: f.config,
+	tools := Tools{Devcontainer: cli.Path, Script: cli.Script, Runtime: run.Path, Root: f.root, Config: f.config,
 		Env: ChildEnvironment(run.Path, f.s.cfg.Home, f.s.cfg.Environ, false)}
 	if policy.Executables.Compose != "" {
 		comp, err := resolve(policy.Executables.Compose)
 		if err != nil {
-			return f.fail(CodeNotAuthorized, contract.Refused, "The Compose executable of the operator policy cannot be used.")
+			return f.fail(CodeNotAuthorized, contract.Refused, "The Compose executable of the operator policy cannot be used."+f.because(err))
 		}
 		tools.Compose = comp.Path
 	}

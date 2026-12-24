@@ -32,6 +32,8 @@ type Request struct {
 	Executable string
 	// Arguments are literal argv elements and are never shell-interpolated.
 	Arguments []string
+	// Argument0 is argument zero where it is not Executable.
+	Argument0 string
 	// Directory is the absolute child working directory.
 	Directory string
 	// Environment is an explicit list of KEY=VALUE entries.
@@ -92,6 +94,9 @@ func Run(ctx context.Context, req Request) (Output, error) {
 	}
 	cmd := exec.Command(req.Executable, req.Arguments...)
 	cmd.Dir = req.Directory
+	if req.Argument0 != "" {
+		cmd.Args[0] = req.Argument0
+	}
 	// An allocated empty slice is intentional: nil would inherit os.Environ.
 	cmd.Env = make([]string, len(req.Environment))
 	copy(cmd.Env, req.Environment)

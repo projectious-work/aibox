@@ -14,6 +14,7 @@ import (
 
 	"github.com/projectious-work/aibox/internal/credentialdelivery"
 	"github.com/projectious-work/aibox/internal/project"
+	"github.com/projectious-work/aibox/internal/redact"
 )
 
 // ConfigRelPath is the selected configuration file (operation-core OPC-110).
@@ -148,7 +149,7 @@ func LoadDefinitionEnv(root string, redact func(string) string, environ []string
 	lockfile := filepath.Join(configDir, "devcontainer-lock.json")
 	if _, err := os.Stat(lockfile); err == nil {
 		d.HasLockfile = true
-		if data, err := in.read(resolvedPath(lockfile), maxDeclarationBytes); err == nil {
+		if data, err := in.read(lockfile, maxDeclarationBytes); err == nil {
 			if _, err := jsonc.Standardize(data); errors.Is(err, jsonc.ErrAmbiguous) {
 				return nil, readDifferently(lockfileName)
 			}
@@ -542,7 +543,7 @@ func (d *Definition) checkProtected(protected Protected) *refusal {
 	// itself a broad path stays a volume that needs approval, as the
 	// definition fixtures of the contract state.
 	for _, device := range d.found.devices {
-		if _, broad := credentialdelivery.RefusedMount(device, ""); !broad && protected.meets(device) {
+		if _, broad := refusedMount(device, ""); !broad && protected.meets(device) {
 			return refuse(CodeSensitiveRefused, "a volume of the definition binds a path that aibox protects, which no approval can allow")
 		}
 	}
@@ -555,10 +556,11 @@ func (d *Definition) checkProtected(protected Protected) *refusal {
 			continue
 		}
 		if protected.meets(abs) {
-			return refuse(CodeSensitiveRefused, "a source of the definition is, holds or lies in a path that aibox protects (operator policy, records, executables, settings or engine socket), which no approval can allow")
+			return refuse(CodeSensitiveRefused, "a source of the definition is, holds or lies in a path that aibox protects (operator policy, records, executables, settings or engine socket), which no approval can allow: "+visible((*redact.Redactor)(nil).All(abs)))
 		}
-		if kind, refused := credentialdelivery.RefusedMount(resolvedPath(abs), source.target); refused && (!source.build || kind == "runtime_socket_mount") {
-			return refuse(CodeSensitiveRefused, "the definition requests "+kind+":sensitive, which no approval can allow")
+		if kind, refused := refusedMount(resolvedPath(abs), source.target); refused && (!source.build || kind == "runtime_socket_mount") {
+			return refuse(CodeSensitiveRefused, "the definition requests "+kind+":sensitive, which no approval can allow: "+
+				visible((*redact.Redactor)(nil).All(abs)))
 		}
 	}
 	return nil

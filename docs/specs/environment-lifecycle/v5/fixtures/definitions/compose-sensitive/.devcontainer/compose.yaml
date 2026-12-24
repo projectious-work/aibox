@@ -1,0 +1,14 @@
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    volumes:
+      - aibox-home-lc:/home/aibox
+    command: sleep infinity
+  db:
+    image: postgres:17
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+volumes:
+  aibox-home-lc:

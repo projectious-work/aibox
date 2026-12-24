@@ -6,7 +6,8 @@ This guide applies to aibox 1.x. Operator authority is off by default. It is gra
 
 ## prerequisites
 
-- A `linux/amd64` host with Docker that you may change, or a disposable copy of one. Other targets are untested.
+- A host with Docker that you may change, or a disposable copy of one. aibox 1.0 supports Linux on amd64 and macOS on Apple silicon, with Docker. No run on macOS is recorded yet.
+- Each program belongs to you or to `root` and only its owner can write it. Every folder on the way to it, the folders that hold symbolic links included, belongs to you or to `root` and only its owner can write it, apart from a sticky folder of `root` such as `/tmp`. The links belong to you or to `root`, and neither links nor folders lie in the project. A container cannot mount a folder that holds one of these links or programs. On macOS a folder of the group `admin` that its group can write is accepted too: `/Applications`, where OrbStack and Docker Desktop install their programs, is such a folder. An administrator of the Mac can then put another of your or `root`'s programs at such a path. A refusal names the path and what is wrong with it.
 - The pinned Dev Container CLI and the container runtime, named in the policy by absolute path.
 - A text editor, an absolute path outside every project for the policy file, and the policy rules of [Approval](../lifecycle/approval.md): a regular file that you own, with no group or other write bit.
 

@@ -6,7 +6,7 @@ weight: 27
 
 # Security
 
-This page applies to aibox 1.x, which is in development and not released. The v1 host claim is made for `linux/amd64` with Docker; other targets are untested.
+This page applies to aibox 1.x, which is in development and not released. aibox 1.0 supports Linux on amd64 and macOS on Apple silicon. The v1 host claim is verified for `linux/amd64` with Docker only; no run on macOS is recorded yet, and other targets are untested.
 
 ## Actors and authority
 

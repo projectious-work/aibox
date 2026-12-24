@@ -1,0 +1,10 @@
+// The source names a variable that is not passed on (environment.child): refused, set or not.
+// Synthetic fixture of environment-lifecycle@v2. Never open it with a container tool.
+{
+  "name": "lc-fixture",
+  "image": "debian:trixie-slim",
+  "mounts": [
+    "source=aibox-home-${devcontainerId},target=/home/aibox,type=volume",
+    "type=bind,source=${localEnv:EXAMPLE_CREDENTIAL_FILE},target=/run/secrets/example-credential,readonly"
+  ]
+}

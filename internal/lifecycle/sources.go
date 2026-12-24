@@ -9,6 +9,7 @@ import (
 	"syscall"
 
 	"github.com/projectious-work/aibox/internal/credentialdelivery"
+	"github.com/projectious-work/aibox/internal/project"
 )
 
 // hostSource is one host path that the engine will receive from the
@@ -207,7 +208,7 @@ func (s *sources) bind(path, target, base string) {
 		return
 	}
 	s.list = append(s.list, hostSource{path: path, target: target, base: base})
-	if kind, refused := credentialdelivery.RefusedMount(path, target); refused {
+	if kind, refused := refusedMount(path, target); refused {
 		s.refuse("the definition requests " + kind + ":sensitive")
 	}
 }
@@ -323,14 +324,18 @@ func belowRoot(canonical, abs string) (rel string, absent bool, err error) {
 // belowSameFolder is the path of abs below the outermost of its parents that
 // is the same folder as the root, by file identity.
 func belowSameFolder(canonical, abs string) (string, bool) {
-	root, err := os.Stat(canonical)
+	root, err := project.Host.Stat(canonical)
 	if err != nil {
 		return "", false
+	}
+	same := project.Host.SameFile
+	if same == nil {
+		same = os.SameFile
 	}
 	rel, found := "", false
 	below := "."
 	for current := abs; ; current = filepath.Dir(current) {
-		if info, err := os.Stat(current); err == nil && os.SameFile(root, info) {
+		if info, err := project.Host.Stat(current); err == nil && same(root, info) {
 			rel, found = below, true
 		}
 		if current == filepath.Dir(current) {

@@ -286,9 +286,10 @@ func (f *flow) recompute(ctx context.Context) (string, error) {
 			return "", err
 		}
 	}
-	cli, err := f.s.cfg.Resolve(f.s.cfg.Policy.Executables.Devcontainer, f.root)
+	executables := f.s.cfg.Policy.Executables
+	cli, err := f.s.cfg.Resolve(executables.Devcontainer, f.root, InterpreterSearch(executables.Runtime, true))
 	if err != nil {
-		return "", refuse(CodeNotAuthorized, "The Dev Container CLI of the operator policy cannot be used.")
+		return "", refuse(CodeNotAuthorized, "The Dev Container CLI of the operator policy cannot be used."+f.because(err))
 	}
 	_, digest, err := def.InputDigest(f.boundPolicy, cli.Digest)
 	return digest, err

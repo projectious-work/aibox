@@ -104,7 +104,7 @@ func newSvc(t *testing.T, source string) *svcFixture {
 	f.cfg = Config{
 		Policy: f.policy, Store: f.store, LockDir: lockd, Events: f.events, Environ: []string{"HOME=/h"}, Home: "/h",
 		Runner: f.box, Sink: sink(true), LoggingRequired: true,
-		Resolve: func(path, _ string) (process.ExecutableIdentity, error) {
+		Resolve: func(path, _ string, _ process.Search) (process.ExecutableIdentity, error) {
 			sum := sha256.Sum256([]byte(path))
 			return process.ExecutableIdentity{Path: path, Digest: "sha256:" + hex.EncodeToString(sum[:])}, nil
 		},

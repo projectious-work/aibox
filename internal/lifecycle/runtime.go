@@ -68,6 +68,8 @@ type ChildEvent struct {
 type Tools struct {
 	Devcontainer string
 	Runtime      string
+	// Script is set where the launcher begins with `#!` (LC-011).
+	Script *process.Script
 	// Compose is policy.executables.compose resolved, "" where the policy has none.
 	Compose string
 	// Root is the canonical project root, the working directory of every child.
@@ -101,7 +103,7 @@ var ErrProbeBound = errors.New("the probe reached its bound")
 // a unix:// value, and TERM only for attach. Nothing else is passed.
 func ChildEnvironment(runtimePath, home string, environ []string, attach bool) []string {
 	env := []string{
-		"PATH=" + filepath.Dir(runtimePath) + ":/usr/local/bin:/usr/bin:/bin",
+		"PATH=" + strings.Join(childPath(runtimePath), ":"),
 		"HOME=" + home,
 		"LANG=C.UTF-8",
 	}
@@ -118,6 +120,36 @@ func ChildEnvironment(runtimePath, home string, environ []string, attach bool) [
 		}
 	}
 	return env
+}
+
+// childPath are the folders of PATH of the child environment.
+func childPath(runtimePath string) []string {
+	return []string{filepath.Dir(runtimePath), "/usr/local/bin", "/usr/bin", "/bin"}
+}
+
+// InterpreterSearch is where the interpreter of an executable of the policy is
+// looked up (OPC-097): in the PATH that the child gets with that runtime, and
+// for the launcher in its own folder first.
+func InterpreterSearch(runtimePath string, launcher bool) process.Search {
+	if resolved, err := filepath.EvalSymlinks(runtimePath); err == nil {
+		runtimePath = resolved
+	}
+	return process.Search{Launcher: launcher, PATH: childPath(runtimePath)}
+}
+
+// request is one child of the operation. A launcher that begins with `#!` is
+// started by its interpreter, never through that line (OPC-098).
+func (rt *Runtime) request(executable string, args []string) process.Request {
+	req := process.Request{Executable: executable, Arguments: args, Directory: rt.Tools.Root, Environment: rt.Tools.Env}
+	if script := rt.Tools.Script; script != nil && executable == rt.Tools.Devcontainer {
+		req.Executable, req.Argument0 = script.Path, script.Arg0
+		req.Arguments = []string{executable}
+		if script.Word != "" {
+			req.Arguments = []string{script.Word, executable}
+		}
+		req.Arguments = append(req.Arguments, args...)
+	}
+	return req
 }
 
 // ExitError is a child that ran and exited with a non-zero status.
@@ -180,9 +212,7 @@ func (rt *Runtime) call(ctx context.Context, executable string, args []string) (
 	if rt.OnChild != nil {
 		rt.OnChild(ChildEvent{Tool: tool, Subcommand: sub})
 	}
-	out, err := rt.Runner.Run(ctx, process.Request{
-		Executable: executable, Arguments: args, Directory: rt.Tools.Root, Environment: rt.Tools.Env,
-	})
+	out, err := rt.Runner.Run(ctx, rt.request(executable, args))
 	result = CallResult{Stdout: out.Stdout, Stderr: out.Stderr, Truncated: out.StdoutTruncated, StderrTruncated: out.StderrTruncated}
 	switch {
 	case err == nil:

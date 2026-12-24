@@ -10,7 +10,7 @@ import (
 	"testing"
 )
 
-const specFixtures = "../../docs/specs/environment-lifecycle/v4/fixtures/definitions"
+const specFixtures = "../../docs/specs/environment-lifecycle/v5/fixtures/definitions"
 
 type expectedCase struct {
 	Name   string `json:"name"`

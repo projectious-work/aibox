@@ -7,6 +7,7 @@ import (
 
 	"github.com/projectious-work/aibox/internal/contract"
 	"github.com/projectious-work/aibox/internal/operation"
+	"github.com/projectious-work/aibox/internal/project"
 	"github.com/projectious-work/aibox/internal/redact"
 )
 
@@ -15,7 +16,7 @@ import (
 func (f *flow) inputFiles() []operation.InputFile {
 	secret := map[string]bool{}
 	mark := func(abs string) {
-		if rel, ok := insideRoot(f.root, resolvedPath(abs)); ok {
+		if rel, ok := insideRoot(project.ComparablePath(f.root), resolvedPath(abs)); ok {
 			secret[filepath.ToSlash(rel)] = true
 		}
 	}

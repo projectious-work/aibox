@@ -62,10 +62,53 @@ func TestComposeLineCharacters(t *testing.T) {
 	}
 }
 
+// A refusal says what the character is and where it stands, never a value.
+func TestComposeCharacterIsNamed(t *testing.T) {
+	const app = "services:\n  app:\n    image: x\n"
+	for name, c := range map[string]struct {
+		files map[string]string
+		want  string
+	}{
+		"colour": {map[string]string{"a.yml": app + "    environment:\n      PS1: \"secretword\\e[0m\"\n"},
+			"the control character U+001B in .devcontainer/a.yml, key services.app.environment.PS1"},
+		"line end": {map[string]string{"a.yml": app + "    working_dir: \"/secretword\\L\"\n"},
+			"the line end U+2028 in .devcontainer/a.yml, key services.app.working_dir"},
+		"escape":       {map[string]string{"a.yml": app, ".env": "A=\"secretword\nB=x\"\nC=\"y\\0z\"\n"}, "escape \\0, which Compose can turn into such a character in a file with a double quote, in .env, key C"},
+		"quoted lines": {map[string]string{"a.yml": app, ".env": "A=\"x\nsecretword=\\b\"\n"}, "in .env, key A;"},
+		"form feed":    {map[string]string{"a.yml": app, ".env": "D=secretword\f\n"}, "the line end U+000C in .env, key D"},
+	} {
+		files := map[string]string{}
+		for file, content := range c.files {
+			files[".devcontainer/"+file] = content
+		}
+		_, compose, _, refused := composeProject(t, files, "a.yml")
+		if refused != nil || compose.unwritable == nil {
+			t.Fatal(name, refused)
+		}
+		if got := compose.unwritable.Error(); !strings.Contains(got, c.want) || strings.Contains(got, "secretword") {
+			t.Error(name, got)
+		}
+	}
+}
+
 // The message names the expression that is not read, never its word.
 func TestComposeImageExpressionIsNamed(t *testing.T) {
 	for _, operator := range []string{":?", ":+"} {
 		files := map[string]string{".devcontainer/a.yml": "services:\n  app:\n    image: \"${IMAGE" + operator + "secretword}\"\n"}
+		_, compose, _, refused := composeProject(t, files, "a.yml")
+		if refused != nil || compose.unwritable == nil {
+			t.Fatal(operator, refused)
+		}
+		message := compose.unwritable.Error()
+		if !strings.Contains(message, "${IMAGE"+operator+"…}") || strings.Contains(message, "secretword") {
+			t.Error(message)
+		}
+	}
+}
+
+func TestComposeUserExpressionIsNamed(t *testing.T) {
+	for _, operator := range []string{":?", ":+"} {
+		files := map[string]string{".devcontainer/a.yml": "services:\n  app:\n    image: x\n    user: \"${IMAGE" + operator + "secretword}\"\n"}
 		_, compose, _, refused := composeProject(t, files, "a.yml")
 		if refused != nil || compose.unwritable == nil {
 			t.Fatal(operator, refused)

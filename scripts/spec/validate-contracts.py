@@ -7,14 +7,15 @@ import copy
 import json
 from jsonschema import Draft202012Validator, FormatChecker
 from referencing import Registry, Resource
-from spec_paths import frozen_path, CREDENTIAL_TRANSFER, CREDENTIAL_TRANSFER_V2, CREDENTIAL_TRANSFER_V3, ENVIRONMENT_LIFECYCLE, ENVIRONMENT_LIFECYCLE_V3, ENVIRONMENT_LIFECYCLE_V4, OPERATION_CORE, SETTINGS_AND_LOGGING, EXAMPLES, NATIVE_STARTERS, ROADMAP, ROADMAP_SCHEMA, TEMPLATES, TOOL_CATALOG, WORKSPACE_CUSTOMIZATION
+import posixpath
+from spec_paths import ENVIRONMENT_LIFECYCLE_V5, frozen_path, CREDENTIAL_TRANSFER, CREDENTIAL_TRANSFER_V2, CREDENTIAL_TRANSFER_V3, ENVIRONMENT_LIFECYCLE, ENVIRONMENT_LIFECYCLE_V3, ENVIRONMENT_LIFECYCLE_V4, OPERATION_CORE, OPERATION_CORE_V2, SETTINGS_AND_LOGGING, EXAMPLES, NATIVE_STARTERS, ROADMAP, ROADMAP_SCHEMA, TEMPLATES, TOOL_CATALOG, WORKSPACE_CUSTOMIZATION
 
 schemas = {p.name: json.loads(p.read_text()) for p in [*OPERATION_CORE.glob("schemas/*.schema.json"), SETTINGS_AND_LOGGING / "schemas/log-event.schema.json", SETTINGS_AND_LOGGING / "schemas/process-settings.schema.json", *TOOL_CATALOG.glob("schemas/*.schema.json"), *WORKSPACE_CUSTOMIZATION.glob("schemas/*.schema.json"), ROADMAP_SCHEMA]}
 CT_VERSIONS = {"v1": CREDENTIAL_TRANSFER, "v2": CREDENTIAL_TRANSFER_V2, "v3": CREDENTIAL_TRANSFER_V3}
 for tag, root in CT_VERSIONS.items():
     schemas.update({f"credential-delivery.{tag}.schema.json": json.loads((root / "schemas/credential-delivery.schema.json").read_text()), f"credential-transfer-result.{tag}.schema.json": json.loads((root / "schemas/operation-result.schema.json").read_text())})
 LC_NAMES = {"lc-result": "operation-result", "lc-record": "operation-record", "lc-scenario": "fake-scenario", "lc-evidence": "host-evidence", "lc-request": "operation-request", "lc-policy": "operator-policy"}
-LC_VERSIONS = {"v2": ("lc", ENVIRONMENT_LIFECYCLE), "v3": ("lc3", ENVIRONMENT_LIFECYCLE_V3), "v4": ("lc4", ENVIRONMENT_LIFECYCLE_V4)}
+LC_VERSIONS = {"v2": ("lc", ENVIRONMENT_LIFECYCLE), "v3": ("lc3", ENVIRONMENT_LIFECYCLE_V3), "v4": ("lc4", ENVIRONMENT_LIFECYCLE_V4), "v5": ("lc5", ENVIRONMENT_LIFECYCLE_V5)}
 for prefix, lc_root in LC_VERSIONS.values():
     for key, fname in LC_NAMES.items():
         schemas[f"{key.replace('lc', prefix, 1)}.schema.json"] = json.loads((lc_root / f"schemas/{fname}.schema.json").read_text())
@@ -192,6 +193,98 @@ for name, entry in core["schemas"].items():
         assert indexed["$id"].endswith("/spec/operation-core/v1/" + entry["path"]), name
         version = indexed["oneOf"][0]["properties"] if "oneOf" in indexed else indexed["properties"]
         assert version["schemaVersion"] == {"const": entry["schemaVersion"]}, name
+
+# operation-core@v2: the schemas of version 1 under new IDs, and the cases of OPC-082 and OPC-083.
+for path_ in sorted(OPERATION_CORE.glob("schemas/*.json")):
+    newer_ = (OPERATION_CORE_V2 / "schemas" / path_.name).read_text()
+    assert newer_ == path_.read_text().replace("spec/operation-core/v1/", "spec/operation-core/v2/"), path_.name
+def executable_accepted(case):
+    """OPC-081 to OPC-083, OPC-086 and OPC-089, from the stated facts."""
+    class Owners:
+        def __contains__(self, uid):
+            return uid in (0, case["effectiveUid"]) or (case["nameService"] != "unavailable" and uid not in case["accounts"])
+    owners = Owners()
+    file_ = case["file"]
+    links = {link["path"]: link for link in case["links"]}
+    inside = lambda path: path == case["projectRoot"] or path.startswith(case["projectRoot"] + "/")
+    looked, rest, here, followed, good = {"/"}, case["configuredPath"].strip("/").split("/"), "/", 0, True
+    while rest:
+        name = rest.pop(0)
+        if name in (".", ".."):
+            looked.add(here)
+            here = posixpath.dirname(here) if name == ".." else here
+            continue
+        looked.add(here)
+        path = posixpath.join(here, name)
+        if path in links:
+            followed += 1
+            assert followed <= 40, case["id"]
+            good = good and links[path]["uid"] in owners and not inside(path)
+            target = links[path]["target"]
+            here = "/" if target.startswith("/") else here
+            rest = target.strip("/").split("/") + rest
+        else:
+            here = path
+    for path in list(looked):
+        while path != "/":
+            path = posixpath.dirname(path)
+            looked.add(path)
+    facts = {directory["path"]: directory for directory in case["directories"]}
+    assert looked == set(facts), (case["id"], sorted(looked ^ set(facts)))
+    for path, directory in facts.items():
+        mode = int(directory["mode"], 8)
+        good = good and directory["uid"] in owners and not inside(path)
+        if mode & 0o022 and not (mode & 0o1000 and directory["uid"] == 0):
+            good = good and case["os"] == "darwin" and not mode & 0o002 and directory["gid"] == 80
+    mode = int(file_["mode"], 8)
+    return bool(good and not inside(here) and not mode & 0o022 and mode & 0o111 and file_["uid"] in owners)
+ancestors = json.loads((OPERATION_CORE_V2 / "fixtures/executable-ancestors.json").read_text())
+for case_ in ancestors["cases"]:
+    assert executable_accepted(case_) == (case_["expect"] == "accepted"), case_["id"]
+for case_ in ancestors["mounts"]:  # OPC-087
+    hit = any(link == case_["source"] or link.startswith(case_["source"].rstrip("/") + "/") for link in case_["links"])
+    assert hit == (case_["expect"] == "refused"), case_["id"]
+def account_exists(answer):  # OPC-089, Linux
+    if answer["inPasswd"] or answer["inSubordinateRange"] or answer["overflowId"]:  # "unreadable" is true too
+        return True
+    if answer["getent"] == "missing":
+        return answer["nsswitch"] not in ("absent", "files")
+    return answer["getent"] != 2
+def interpreter_of(case):  # OPC-097 and OPC-099
+    shim = lambda path: "shims" in path.split("/")[:-1] or posixpath.basename(path) in ("volta-shim", "mise")
+    programs, path, line = case["programs"], case["configuredPath"], case["line"]
+    if shim(path) or (path in programs and shim(programs[path]["resolved"])):
+        return "refused"
+    words = (line or "#!")[2:].split()
+    if not words or not words[0].startswith("/"):
+        return "refused"
+    resolved = programs.get(words[0], {}).get("resolved", words[0])
+    if words[0] == "/usr/bin/env":
+        name = words[1] if len(words) == 2 else ""
+        if not name or "/" in name or "=" in name or name.startswith("-"):
+            return "refused"
+        folders = ([posixpath.dirname(path)] if case["role"] == "launcher" else []) + case["searchPath"]
+        candidates = (programs.get(folder + "/" + name) for folder in folders)
+        found = next((program for program in candidates if program and program["mayExecute"]), None)
+    elif "env" in (posixpath.basename(words[0]), posixpath.basename(resolved)) or len(words) > 2:
+        return "refused"
+    else:
+        found = programs.get(words[0])
+    if found is None or found["script"] or shim(found["resolved"]):
+        return "refused"
+    return found["resolved"]
+for case_ in ancestors["accountAnswers"]:
+    assert account_exists(case_) == case_["accountExists"], case_["id"]
+for case_ in ancestors["interpreters"]:
+    assert interpreter_of(case_) == case_["expect"], (case_["id"], interpreter_of(case_))
+ancestors = ancestors["cases"]
+import re as _re
+for contract_ in sorted(OPERATION_CORE_V2.parents[1].glob("*/v*/requirements.md")):
+    ids_ = _re.findall(r"(?m)^\| ([A-Z]+-\d+) \|", contract_.read_text())
+    twice_ = sorted(i for i in set(ids_) if ids_.count(i) > 1)
+    assert not twice_, (str(contract_), twice_)
+assert len({c["id"] for c in ancestors}) == len(ancestors)
+print(f"Operation-core@v2 executable cases passed: {len(ancestors)}.")
 
 # V1-04 Template metadata and rendered native configuration contracts.
 template_root = TEMPLATES
@@ -909,6 +1002,38 @@ def lifecycle_checks(tag, prefix, root):
     print(f"Environment-lifecycle@{tag} contracts passed: {len(ids)} requirements, {len(jids)} journeys, {len(idx['files'])} fixture files.")
 for tag, (prefix, lc_root) in LC_VERSIONS.items():
     lifecycle_checks(tag, prefix, lc_root)
+# environment-lifecycle@v5: LC-391 over the stated file identities.
+def macos_mount_refused(rules, source, absent=()):
+    import unicodedata as _unicode
+    identity = {path: value for path, value in rules["identity"].items() if path not in absent}
+    def missing(path):  # how many last names lead to no existing path
+        count = 0
+        while path not in identity and path != "/":
+            path, count = posixpath.dirname(path), count + 1
+        return count
+    def same(a, b):
+        count, names = max(missing(a), missing(b)), []
+        for _ in range(count):
+            if "/" in (a, b):
+                return False
+            names.append(tuple(_unicode.normalize("NFD", posixpath.basename(path)).casefold() for path in (a, b)))
+            a, b = posixpath.dirname(a), posixpath.dirname(b)
+        return identity[a] == identity[b] and all(x == y for x, y in names)
+    def chain(path):
+        while True:
+            yield path
+            if path == "/":
+                return
+            path = posixpath.dirname(path)
+    if any(same(source, path) for path in rules["refusedAlways"]):
+        return True
+    if any(same(source, path) for protected in rules["protected"] for path in chain(protected) if path != "/"):
+        return True
+    return any(same(path, inside) for path in chain(source) for inside in rules["protectedDirectories"])
+macos_ = json.loads((ENVIRONMENT_LIFECYCLE_V5 / "fixtures/protected/macos-mounts.json").read_text())
+for case_ in macos_["cases"]:
+    assert macos_mount_refused(macos_, case_["source"], case_.get("absent", ())) == (case_["expect"] == "refused"), case_["id"]
+print(f"Environment-lifecycle@v5 macOS mount cases passed: {len(macos_['cases'])}.")
 # environment-lifecycle@v4 only: attack cases, their engine states and the new record members.
 def lifecycle_v4_checks():
     import re as _re

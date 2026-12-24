@@ -6,7 +6,6 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/projectious-work/aibox/internal/credentialdelivery"
 	"github.com/projectious-work/aibox/internal/operation"
 )
 
@@ -103,7 +102,7 @@ func (f *flow) checkMount(ctx context.Context, m Mount, want expected) error {
 		if f.protected().meets(m.Source) {
 			return errMount
 		}
-		if _, refused := credentialdelivery.RefusedMount(resolvedPath(m.Source), m.Destination); refused {
+		if _, refused := refusedMount(resolvedPath(m.Source), m.Destination); refused {
 			return errMount
 		}
 		if !want.sources[resolvedPath(m.Source)] {
@@ -152,6 +151,14 @@ func (f *flow) memberViolation(ctx context.Context, c *Container, members []*Con
 	return "", "", nil
 }
 
+// after puts a further sentence behind a message, where there is one.
+func after(sentence string) string {
+	if sentence == "" {
+		return ""
+	}
+	return " " + sentence
+}
+
 // checkStopped is LC-365: no stopped member is started that holds what
 // aibox would not create.
 func (f *flow) checkStopped() error {
@@ -162,6 +169,7 @@ func (f *flow) checkStopped() error {
 			continue
 		}
 		property, target, err := f.memberViolation(f.ctx, c, members, want)
+		detail := func() string { return after(violationDetail(f.s.cfg.Redactor, c, want, property, target)) }
 		var link *refusal
 		switch {
 		case f.ctx.Err() != nil:
@@ -171,9 +179,9 @@ func (f *flow) checkStopped() error {
 		case err != nil:
 			return refuse(CodeInternal, "a volume of a stopped container cannot be inspected")
 		case property != "":
-			return refuse(CodeSensitiveRefused, "a stopped container holds "+property+", which aibox does not start; run `aibox rebuild`")
+			return refuse(CodeSensitiveRefused, "a stopped container holds "+property+", which aibox does not start; run `aibox rebuild`."+detail())
 		case target != "":
-			return refuse(CodeSensitiveRefused, "a stopped container holds a mount at "+target+" that the definition does not allow; run `aibox rebuild`")
+			return refuse(CodeSensitiveRefused, "a stopped container holds a mount at "+target+" that the definition does not allow; run `aibox rebuild`."+detail())
 		}
 	}
 	return nil

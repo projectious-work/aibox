@@ -31,6 +31,9 @@ func Interact(req Request, stdin io.Reader, stdout, stderr io.Writer) (int, erro
 	}
 	cmd := exec.Command(req.Executable, req.Arguments...)
 	cmd.Dir = req.Directory
+	if req.Argument0 != "" {
+		cmd.Args[0] = req.Argument0
+	}
 	cmd.Env = make([]string, len(req.Environment))
 	copy(cmd.Env, req.Environment)
 	cmd.Stdin, cmd.Stdout, cmd.Stderr = stdin, stdout, stderr

@@ -1,0 +1,43 @@
+{
+  "schemaVersion": "aibox.operation-record/v1",
+  "operationId": "lc-x-5",
+  "requestFingerprint": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+  "operation": "build_environment",
+  "projectRoot": "/ROOT",
+  "configPath": "/ROOT/.devcontainer/devcontainer.json",
+  "inputDigest": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+  "policyDigest": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "grantId": "cli-lc-x-5",
+  "createdAt": "2026-01-01T00:00:00Z",
+  "updatedAt": "2026-01-01T00:00:00Z",
+  "executor": "aibox",
+  "state": "executing",
+  "lastConfirmedStep": "revalidated",
+  "resources": [],
+  "completedEffects": [],
+  "unknownEffects": [
+    {
+      "resource": "image:unresolved",
+      "action": "build",
+      "status": "unknown"
+    }
+  ],
+  "inputFiles": [
+    {
+      "path": ".devcontainer/devcontainer.json",
+      "sha256": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+    },
+    {
+      "path": ".devcontainer/Dockerfile",
+      "sha256": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+    },
+    {
+      "path": ".devcontainer/.env",
+      "sha256": null
+    }
+  ],
+  "delegatedCall": true,
+  "pausedContainers": [
+    "lc-minimal"
+  ]
+}

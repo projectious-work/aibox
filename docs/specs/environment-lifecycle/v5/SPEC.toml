@@ -1,0 +1,11 @@
+# Frozen 2026-12-23 by the integration owner under the owner's delegated approval of 2026-12-04; the owner may veto.
+# Version 4 plus what operation-core@v2 and macOS need; see CHANGES.md. The independent reviewer agreed to the rules of fe961a47a with three corrections, which this version holds; the agreement given at 8a76ab4e0 was withdrawn. Version 4 stays frozen and unchanged.
+slug = "environment-lifecycle"
+kind = "feature"
+version = 5
+supersedes = "environment-lifecycle@v4"
+basis = ["architecture@v1"]
+status = "frozen"
+roadmap = ["V1-22"]
+issues = []
+decisions = []

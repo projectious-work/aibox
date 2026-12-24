@@ -223,3 +223,13 @@ func TestImageUserOfAnImageWithTriggers(t *testing.T) {
 		}
 	}
 }
+
+// The refusal of an empty USER says what it means.
+func TestImageUserEmptyIsNamed(t *testing.T) {
+	p := primaryService{build: true, file: []byte("FROM x\nARG U=\nUSER $U\n")}
+	_, err := p.imageUser(composeValues{}, func(string) (imageConfig, error) { return imageConfig{user: "app"}, nil })
+	if err == nil || !strings.Contains(err.Error(), "an empty USER means root") || strings.Contains(err.Error(), "heredoc") ||
+		!strings.Contains(err.Error(), "(line 3)") {
+		t.Fatal(err)
+	}
+}

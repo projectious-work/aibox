@@ -1,0 +1,10 @@
+// Credential file bind below HOME, which aibox and the CLI both see: needs approval.
+// Synthetic fixture of environment-lifecycle@v2. Never open it with a container tool.
+{
+  "name": "lc-fixture",
+  "image": "debian:trixie-slim",
+  "mounts": [
+    "source=aibox-home-${devcontainerId},target=/home/aibox,type=volume",
+    "type=bind,source=${localEnv:HOME}/credential,target=/run/secrets/example-credential,readonly"
+  ]
+}

@@ -1,0 +1,7 @@
+# user-owned override; aibox never writes it
+volumes:
+  data:
+    driver_opts:
+      type: none
+      o: bind
+      device: /

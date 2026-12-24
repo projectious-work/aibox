@@ -130,10 +130,9 @@ func (s *Service) Attach(ctx context.Context, req AttachRequest, streams AttachI
 		fmt.Fprintf(streams.Stderr, "aibox attach: container %s (%s) of %s\nrecovery: docker ps; docker logs %s; devcontainer exec --container-id %s\n",
 			primary.ID, primary.State, f.root, primary.ID, primary.ID)
 	}
-	code, runErr := process.Interact(process.Request{
-		Executable: f.tools.Devcontainer, Arguments: argv, Directory: f.root,
-		Environment: ChildEnvironment(f.tools.Runtime, s.cfg.Home, s.cfg.Environ, true),
-	}, streams.Stdin, streams.Stdout, streams.Stderr)
+	child := f.rt.request(f.tools.Devcontainer, argv)
+	child.Environment = ChildEnvironment(f.tools.Runtime, s.cfg.Home, s.cfg.Environ, true)
+	code, runErr := process.Interact(child, streams.Stdin, streams.Stdout, streams.Stderr)
 	if runErr != nil {
 		return 0, attachError(CodeDependencyMissing, contract.Failed, "The Dev Container CLI could not be started.")
 	}
