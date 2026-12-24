@@ -1,0 +1,12 @@
+# Draft of 2026-12-24, not frozen. Complete copy of workspace-review@v2 with the changes listed in CHANGES.md.
+# Ordered by the integration owner on 2026-12-24, not an answer of the owner: RV-018 did not hold (git diff rewrote the target of a linked
+# .git/index on a stat-dirty index). The decisions of versions 1 and 2 still govern (their SPEC.toml).
+slug = "workspace-review"
+kind = "feature"
+basis = ["architecture@v1"]
+version = 3
+status = "draft"
+supersedes = "workspace-review@v2"
+roadmap = ["V1-18"]
+issues = []
+decisions = []

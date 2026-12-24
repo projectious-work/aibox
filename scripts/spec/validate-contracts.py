@@ -1236,6 +1236,7 @@ from spec_paths import TERMINAL_WORKSPACE_V2 as _tw2; terminal_workspace_checks.
 from spec_paths import TERMINAL_WORKSPACE_V3 as _tw3; terminal_workspace_checks.run(_tw3)
 import workspace_review_checks; workspace_review_checks.run()
 from spec_paths import WORKSPACE_REVIEW_V2 as _wr2; workspace_review_checks.run(_wr2)
+from spec_paths import WORKSPACE_REVIEW_V3 as _wr3; workspace_review_checks.run(_wr3)
 from spec_paths import REPO as _repo  # architecture@v1 (draft): the live catalogue agrees with the schema that the specification owns
 _cs = json.loads((_repo / "docs/specs/architecture/v1/schemas/catalog.schema.json").read_text())
 Draft202012Validator.check_schema(_cs)
