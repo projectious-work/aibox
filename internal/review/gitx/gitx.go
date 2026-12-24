@@ -1,4 +1,4 @@
-// Package gitx runs the git, delta, less and tmux children of aibox-review (workspace-review@v2 tasks.gitInvocation):
+// Package gitx runs the git, delta, less and tmux children of aibox-review (workspace-review@v3 tasks.gitInvocation):
 // by argv only and never through a shell, with the argument prefix and the environment allowlist of the contract, with
 // bounded output and a time limit. It reads no variable of the process: the caller passes a lookup function.
 package gitx

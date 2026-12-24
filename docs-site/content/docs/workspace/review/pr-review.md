@@ -6,7 +6,7 @@ weight: 20
 
 # Pull-request review
 
-*Specification: `workspace-review@v2`; Feature `workspace/review` version 1.0.0.*
+*Specification: `workspace-review@v3`; Feature `workspace/review` version 1.0.0.*
 
 The pull-request browser is **optional**. A workspace without a known credential, without `gh` or without gh-dash is reported as working for local diff review. Everything on [the local diff page](local-diff.md) and the [web fallback](web-fallback.md) work without any of them.
 

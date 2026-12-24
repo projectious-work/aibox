@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check the documentation of workspace-review@v2 (RV-100 to RV-104).
+"""Check the documentation of workspace-review@v3 (RV-100 to RV-104).
 
 Usage: check-review-docs.py [<built-site-dir>]
 
@@ -17,7 +17,7 @@ import sys
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
-SPEC = REPO / "docs/specs/workspace-review/v2"
+SPEC = REPO / "docs/specs/workspace-review/v3"
 spec = json.loads((SPEC / "interfaces.json").read_text())
 required = json.loads((SPEC / "fixtures/docs/required.json").read_text())
 site = Path(sys.argv[1]) if len(sys.argv) > 1 else None
