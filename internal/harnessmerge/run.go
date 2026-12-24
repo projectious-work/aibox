@@ -1,13 +1,14 @@
 package harnessmerge
 
 import (
-	"crypto/rand"
 	"errors"
+	"hash/maphash"
 	"io"
 	"io/fs"
 	"os"
 	"path/filepath"
 	"sort"
+	"strconv"
 	"strings"
 	"syscall"
 )
@@ -549,6 +550,12 @@ func (r *runner) pendingStems(directory string) map[string]bool {
 	return stems
 }
 
+// randomName gives the changing part of the name of a temporary file. O_EXCL makes the file safe, not the name; the
+// seed of maphash comes from the runtime, so that the helper stays free of crypto/rand (gate of V1-10, HS-084).
+func randomName() string {
+	return strconv.FormatUint(maphash.String(maphash.MakeSeed(), ""), 36)
+}
+
 // writeAtomic writes through a temporary file in the same directory and a
 // rename (M9). The mode, and where permitted the owner and group, of a
 // replaced file are kept; a new file has mode 0644 and new parent
@@ -564,7 +571,7 @@ func writeAtomic(root *os.Root, relative string, data []byte) error {
 		mode = info.Mode().Perm()
 		owner, _ = info.Sys().(*syscall.Stat_t)
 	}
-	name := filepath.Join(directory, ".aibox-harness-"+rand.Text())
+	name := filepath.Join(directory, ".aibox-harness-"+randomName())
 	temporary, err := root.OpenFile(name, os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0o600)
 	if err != nil {
 		return err
