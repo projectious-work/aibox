@@ -49,8 +49,11 @@ class Client:
                 self._cv.notify_all()
 
     def _send(self, obj: dict) -> None:
-        self.proc.stdin.write((json.dumps(obj) + "\n").encode())
-        self.proc.stdin.flush()
+        try:
+            self.proc.stdin.write((json.dumps(obj) + "\n").encode())
+            self.proc.stdin.flush()
+        except BrokenPipeError as e:  # a server that ends at once can close the pipe before the first message
+            raise McpError(f"the server ended before {obj.get('method')} (exit {self.proc.poll()}, stderr {self.stderr[:300]!r})") from e
 
     def notify(self, method: str, params: dict | None = None) -> None:
         self._send({"jsonrpc": "2.0", "method": method, **({"params": params} if params is not None else {})})
