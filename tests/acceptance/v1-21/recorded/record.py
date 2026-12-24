@@ -288,6 +288,20 @@ CONFIG_CASES = {
 }
 
 
+def with_feature(dockerfile):
+    return composed({"build": {"context": "."}, "volumes": ["..:/w"]},
+                    {".devcontainer/Dockerfile": dockerfile, **LOCAL_FEATURE}, features={"./x": {}})
+
+
+# what the CLI writes for the Dockerfiles that `imageuser-rule-*` of the suite holds against aibox
+F = "FROM registry.example/base"
+for name_, text_ in (("env-same-instruction", F + "\nENV A=app B=$A\nUSER $B\n"),
+                     ("parent-stage-arg", F + " AS a\nARG U=app\nFROM a\nUSER $U\n"),
+                     ("empty-user", F + "\nARG U=\nUSER $U\n"),
+                     ("onbuild", F + " AS a\nUSER app\nONBUILD USER root\nFROM a\n")):
+    GENERATED_CASES["rule-" + name_] = with_feature(text_)
+
+
 def record_generated(a, tmp):
     with tarfile.open(a.cli_archive) as tar:
         tar.extractall(os.path.join(tmp, "cli"), filter="data")
