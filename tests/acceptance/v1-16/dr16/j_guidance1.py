@@ -1,4 +1,4 @@
-"""J-GD-01 to J-GD-05 (guidance@v2, offline)."""
+"""J-GD-01 to J-GD-05 (guidance@v3, offline)."""
 from __future__ import annotations
 
 import json

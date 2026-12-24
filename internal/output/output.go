@@ -55,7 +55,7 @@ func Write(out io.Writer, result contract.Result, options Options) error {
 		// human output shows no control or format character of a value
 		// (textRules.events); the breaks that aibox writes stay
 		clean, cleanEncoded := cleaned(result, encoded)
-		_, err = io.WriteString(out, options.Redactor.Secrets(humanSummary(clean, cleanEncoded, options.Color)+humanDoctor(clean, options)+humanNotes(options.Notes)))
+		_, err = io.WriteString(out, options.Redactor.Secrets(humanSummary(clean, cleanEncoded, options.Color)+humanDoctor(result, cleanEncoded, options)+humanNotes(options.Notes)))
 	}
 	return err
 }
@@ -159,6 +159,7 @@ func humanSummary(result contract.Result, encoded []byte, color bool) string {
 	}
 	writeLifecycle(&b, result, encoded)
 	writeMigration(&b, result, encoded)
+	writeLocal(&b, result, encoded)
 	if len(result.Warnings) > 0 {
 		b.WriteString("  warnings:\n")
 		for _, warning := range result.Warnings {

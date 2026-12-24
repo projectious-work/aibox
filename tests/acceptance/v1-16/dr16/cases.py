@@ -287,7 +287,7 @@ def seed_running_record(box: Box, oid: str) -> None:
 
 
 def current_digest(box: Box) -> str:
-    """The input digest that the lifecycle binds to the environment (environment-lifecycle@v2: the definition files, the policy binding and the
+    """The input digest that the lifecycle binds to the environment (environment-lifecycle@v4: the definition files, the policy binding and the
     launcher), as `aibox status` gives it for the project of the box. The calls of this probe are not those of the run under test."""
     box.write_facts()
     box.write_policy()

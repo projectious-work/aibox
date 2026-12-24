@@ -48,8 +48,12 @@ def violations(log: str, *, allowed_write: list, credentials: list, registry_por
             continue
         pid, name, rest = m.group(1), m.group(2), m.group(3)
         paths = FIRST_PATH.findall(rest)
-        if name in ("execve", "execveat") and helpers and paths and paths[0].startswith(helpers.rstrip("/") + "/"):
-            fakes.add(pid)
+        if name in ("execve", "execveat") and helpers and paths:
+            # started directly, or as the script of the interpreter that aibox starts (environment-lifecycle@v5 LC-011): then
+            # the script is the first argument that is no option
+            script = next((x for x in paths[2:] if not x.startswith("-")), "")
+            if any(x.startswith(helpers.rstrip("/") + "/") for x in (paths[0], script)):
+                fakes.add(pid)
         if pid in fakes:
             continue
         calls += 1

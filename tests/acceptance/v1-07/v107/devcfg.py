@@ -47,6 +47,8 @@ def scope_members(cfg: dict) -> list[tuple[str, object]]:
                     obj("build/args", v)
                 elif sub == "options":
                     arr("build/options", v)
+                elif sub == "cacheFrom":        # credential-transfer@v3: one value or a list
+                    arr("build/cacheFrom", v) if isinstance(v, list) else out.append(("/build/cacheFrom", v))
         elif key == "features" and isinstance(value, dict):
             for fid, opts in value.items():
                 out.append((f"/features/{esc(fid)}", opts))

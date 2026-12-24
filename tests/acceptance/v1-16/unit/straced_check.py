@@ -19,6 +19,10 @@ JOURNAL = '''100 execve("/x/aibox", ["aibox"], 0x0) = 0
 100 openat(AT_FDCWD, "/state/aibox/logs/a.log", O_WRONLY|O_CREAT|O_APPEND, 0600) = 4
 200 execve("/box/fakes/docker", ["docker"], 0x0) = 0
 200 openat(AT_FDCWD, "/box/fake-state/calls.log", O_WRONLY|O_CREAT|O_APPEND, 0666) = 3
+300 execve("/usr/bin/python3", ["/usr/bin/python3", "-I", "/box/fakes/devcontainer", "--version"], 0x0) = 0
+300 openat(AT_FDCWD, "/box/fake-state/calls.log", O_WRONLY|O_CREAT|O_APPEND, 0666) = 3
+400 execve("/usr/bin/python3", ["/usr/bin/python3", "-I", "/x/other", "/box/fakes/devcontainer"], 0x0) = 0
+400 openat(AT_FDCWD, "/p/ROOT/z", O_WRONLY|O_CREAT, 0666) = 3
 '''
 
 
@@ -28,9 +32,9 @@ def main() -> int:
         Path(log).write_text(JOURNAL)
         bad, calls = straced.violations(log, allowed_write=["/state/aibox/logs"], credentials=["/home/u/.config/example/c"], registry_port=4444, helpers="/box/fakes")
         kinds = sorted(b.split(":")[0] for b in bad)
-        want = ["changed the file system", "opened a credential source", "opened for writing", "reached an address that is not the registry fake"]
-        if kinds != want or calls != 7:
-            print(f"straced_check: {kinds} ({calls} calls), want {want} (7 calls)")
+        want = ["changed the file system", "opened a credential source", "opened for writing", "opened for writing", "reached an address that is not the registry fake"]
+        if kinds != want or calls != 9:
+            print(f"straced_check: {kinds} ({calls} calls), want {want} (9 calls)")
             return 1
         Path(log).write_text("100 execve(\"/x/aibox\", [], 0) = 0\n100 openat(AT_FDCWD, \"/etc/hosts\", O_RDONLY) = 3\n")
         bad, _ = straced.violations(log, allowed_write=[], credentials=[], registry_port=None)

@@ -1,4 +1,4 @@
-"""The frozen contract of doctor@v3, guidance@v3 and operator-interface@v5, read from the repository.
+"""The frozen contract of doctor@v3, guidance@v3 and operator-interface@v6, read from the repository.
 
 Nothing here is a reading: values come from the spec files, so a change of the freeze is noticed.
 Readings live in READINGS.md."""
@@ -10,17 +10,17 @@ import re
 from pathlib import Path
 
 REPO = Path(os.environ.get("AIBOX_V116_REPO") or Path(__file__).resolve().parents[4])
-SPECS = {"doctor": REPO / "docs/specs/doctor/v3", "guidance": REPO / "docs/specs/guidance/v3", "oi": REPO / "docs/specs/operator-interface/v5"}
+SPECS = {"doctor": REPO / "docs/specs/doctor/v3", "guidance": REPO / "docs/specs/guidance/v3", "oi": REPO / "docs/specs/operator-interface/v6"}
 DOC, GUI, OI = SPECS["doctor"], SPECS["guidance"], SPECS["oi"]
-LC = REPO / "docs/specs/environment-lifecycle/v2"
+LC = REPO / "docs/specs/environment-lifecycle/v4"
 OC = REPO / "docs/specs/operation-core/v1"
 
 
 def set_repo(repo: Path) -> None:
     global REPO, DOC, GUI, OI, LC, OC
     REPO = Path(repo)
-    DOC, GUI, OI = REPO / "docs/specs/doctor/v3", REPO / "docs/specs/guidance/v3", REPO / "docs/specs/operator-interface/v5"
-    LC, OC = REPO / "docs/specs/environment-lifecycle/v2", REPO / "docs/specs/operation-core/v1"
+    DOC, GUI, OI = REPO / "docs/specs/doctor/v3", REPO / "docs/specs/guidance/v3", REPO / "docs/specs/operator-interface/v6"
+    LC, OC = REPO / "docs/specs/environment-lifecycle/v4", REPO / "docs/specs/operation-core/v1"
     SPECS.update(doctor=DOC, guidance=GUI, oi=OI)
 
 

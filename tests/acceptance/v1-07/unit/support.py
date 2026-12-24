@@ -194,7 +194,7 @@ ref = importlib.util.module_from_spec(spec); spec.loader.exec_module(ref)
 MODE = os.environ.get("FAKE_MODE", "")
 LEAK = {leak!r}
 
-SPEC = os.path.join({repo!r}, "docs", "specs", "credential-transfer", "v2")
+SPEC = {spec!r}
 BASE = ref.load(os.path.join(SPEC, "fixtures", "classification", "devcontainer.json"))
 WANT = json.load(open(os.path.join(SPEC, "fixtures", "classification", "expected.json")))
 WRONG = json.load(open(os.path.join(SPEC, "fixtures", "classification", "wrong-types.json")))
@@ -208,7 +208,7 @@ def esc(k):
 
 
 def classify(doc):
-    """A stand-in for the product: the v2 goldens for the fixtures and their variants, else the v1 reference."""
+    """A stand-in for the product: the goldens of the contract for the fixtures and their variants, else its reference."""
     if json.dumps(doc, sort_keys=True) == json.dumps(BASE, sort_keys=True):
         return WANT, False
     for c in WRONG:
@@ -234,7 +234,7 @@ def classify(doc):
         idx = max(i for i, e in enumerate(WANT) if e["input"].startswith("/containerEnv/"))
         full = WANT[:idx + 1] + entries + WANT[idx + 1:]
         return full[:256], len(full) > 256
-    return ref.classify(doc)
+    return ref.classify(doc, v3=True)
 
 
 def result(project, effective):
@@ -301,6 +301,6 @@ def write_fake_aibox(path: Path) -> str:
     ref = REPO / "scripts" / "spec" / "credential_delivery_reference.py"
     from v107.journeys_inspect import derived_cases
     (path.parent / "derived-cases.json").write_text(json.dumps(derived_cases()))
-    path.write_text(FAKE_AIBOX.format(python=sys.executable, ref=str(ref), leak="", repo=str(REPO), suite=str(SUITE)))
+    path.write_text(FAKE_AIBOX.format(python=sys.executable, ref=str(ref), leak="", spec=str(CONTRACT.spec), suite=str(SUITE)))
     path.chmod(0o755)
     return str(path)
