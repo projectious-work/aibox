@@ -1,0 +1,85 @@
+{
+  "phase": "V1-21",
+  "verification": "offline",
+  "specs": [
+    "trust-boundary@v1",
+    "environment-lifecycle@v4",
+    "credential-transfer@v3",
+    "operator-interface@v6"
+  ],
+  "contractCommit": "af151a546046854a47829c71f2bf349c25ac003c",
+  "sourceCommit": "ab03a496f57589ab66d3b9937e635054ec435c56",
+  "startedAt": "2026-12-24T01:28:47Z",
+  "finishedAt": "2026-12-24T01:42:11Z",
+  "actor": "claude-opus-5-6",
+  "host": {
+    "platform": "linux",
+    "arch": "arm64",
+    "kernel": "7.2.12-orbstack-00394-gbecdd6130068"
+  },
+  "executables": {
+    "aibox": {
+      "reproducible": true,
+      "builds": 2,
+      "digest": "sha256:d00833c6e51479c96c4fbb5d667e3286476bc32d96933e322d3a42a45d861c7a"
+    },
+    "aibox-harness": {
+      "reproducible": true,
+      "builds": 2,
+      "digest": "sha256:71d12acb775e9270c105c3cec66e4b648265aaa1c0c99a776f7dd1b46245c809"
+    }
+  },
+  "demo": {
+    "command": "aibox inspect --context local --project examples/minimal",
+    "resultDigest": "sha256:3a2e6c6a163f013003f5f0459ac990d398d29ee250948d9e3d96c3bac05ac8be"
+  },
+  "documentation": {
+    "command": "./scripts/build-docs.sh",
+    "pages": 234,
+    "result": "passed"
+  },
+  "acceptance": {
+    "runner": "tests/acceptance/v1-21/run.sh",
+    "status": "ran"
+  },
+  "chain": {
+    "gate": "scripts/verify-v1-20.sh",
+    "status": "skipped",
+    "exit": 0
+  },
+  "checks": [
+    "FREEZE.sha256 and no change to the frozen specs of V1-21 since their tags",
+    "standards check and check-specs",
+    "gofmt -l",
+    "go vet ./... and with the tags trtest, mgtest and harnesstest",
+    "go test ./... and with the tag trtest",
+    "go test -race of the lifecycle, harness, redaction and MCP packages",
+    "go mod verify",
+    "reproducible builds of aibox and aibox-harness",
+    "linux/amd64 build and vet",
+    "the release build refuses the trust seam variables",
+    "specification and architecture checks",
+    "embedded knowledge store is current",
+    "roadmap demo (local inspect)",
+    "v1 Hugo build",
+    "git diff --check",
+    "no v0 source change"
+  ],
+  "notRun": [
+    "host journeys of trust-boundary@v1 (a disposable linux/amd64 host with Docker)",
+    "the V1-20 gate (--no-chain)"
+  ],
+  "failed": [],
+  "skipped": [],
+  "artifacts": [
+    "acceptance-controls.txt",
+    "acceptance.txt",
+    "aibox",
+    "aibox-harness",
+    "demo-inspect.json",
+    "hugo-build.txt",
+    "refusal.json",
+    "refusal.stderr",
+    "storegen"
+  ]
+}
