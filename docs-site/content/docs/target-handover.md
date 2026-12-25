@@ -8,14 +8,14 @@ weight: 27
 
 [ainfra](https://github.com/projectious-work/ainfra) creates infrastructure and can export a *handover*: a directory that names the places where a workload can be deployed, and the exact run that created them. `aibox target verify` checks such a directory and lists its targets.
 
-You do not need a handover. aibox works locally, and with every engine that your operator policy names, without ainfra.
+You do not need a handover. aibox works with the local Docker engine that your operator policy names, without ainfra.
 
 Keep this order:
 
 1. **Deploy** the infrastructure with ainfra.
 2. **Export** the targets of that run: `ainfra target export ./deployments/production --run RUN_ID --to ./handover`.
 3. **Verify** the handover where you use it, with aibox.
-4. **Use** a target: enter its address in your own configuration.
+4. **Use** a target with your own tools, such as SSH. aibox itself cannot use it yet: it refuses an engine on another machine (`remote_runtime_unsupported`).
 
 The ID of the infrastructure run and the request ID of aibox are different. Never use one in place of the other.
 
@@ -73,4 +73,4 @@ A target only *names* its credential and its trust anchor, such as an SSH host k
 
 ## Not in this version
 
-aibox does not deploy to a target of a handover by itself, does not resolve the named credentials, and does not check the live infrastructure. There is no MCP tool for a handover: an agent that chooses the policy would decide whom you trust.
+aibox does not deploy to a target of a handover and does not work with an engine on another machine. It does not resolve the named credentials and does not check the live infrastructure. There is no MCP tool for a handover: an agent that chooses the policy would decide whom you trust.
