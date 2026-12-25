@@ -1,0 +1,41 @@
+{
+  "schema_version": "2",
+  "hosts": {
+    "cp-1": {
+      "groups": [
+        "k3s_cluster",
+        "k3s_servers"
+      ],
+      "connection": {
+        "type": "ssh",
+        "address": "10.42.0.10",
+        "user": "ainfra",
+        "port": 22
+      }
+    },
+    "cp-2": {
+      "groups": [
+        "k3s_cluster",
+        "k3s_servers"
+      ],
+      "connection": {
+        "type": "ssh",
+        "address": "10.42.0.11",
+        "user": "ainfra",
+        "port": 22
+      }
+    },
+    "cp-3": {
+      "groups": [
+        "k3s_cluster",
+        "k3s_servers"
+      ],
+      "connection": {
+        "type": "ssh",
+        "address": "10.42.0.12",
+        "user": "ainfra",
+        "port": 22
+      }
+    }
+  }
+}

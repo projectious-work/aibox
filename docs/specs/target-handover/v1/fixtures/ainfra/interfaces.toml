@@ -1,0 +1,205 @@
+# Interface catalog of target-handover v1.
+schema = 1
+
+[targets]
+platforms = ["linux/amd64", "linux/arm64", "darwin/amd64", "darwin/arm64"]
+not_supported = ["windows"]
+
+[[document]]
+path = "OpenTofu output ainfra_inventory"
+schema = "schemas/standard-output.schema.json"
+
+[[document]]
+path = "config.yaml"
+field = "targetHandover"
+schema = "schemas/config.schema.json"
+
+[[document]]
+path = "policy file of the consumer"
+schema = "schemas/target-policy.schema.json"
+
+# The handover directory.
+[[file]]
+name = "result.json"
+schema = "schemas/standard-output.schema.json"
+required = true
+
+[[file]]
+name = "target.json"
+schema = "schemas/target-description.schema.json"
+required = true
+
+[[file]]
+name = "provenance.json"
+schema = "schemas/deployment-provenance.schema.json"
+required = true
+
+[[file]]
+name = "provenance.dsse.json"
+schema = "schemas/provenance-envelope.schema.json"
+required = false
+
+[[command]]
+name = "ainfra target export"
+arguments = ["[DEPLOYMENT]"]
+required_options = ["--run RUN", "--to DIRECTORY"]
+result_command = "target.export"
+schema = "schemas/machine-output.schema.json"
+
+[[command]]
+name = "ainfra target verify"
+arguments = ["DIRECTORY"]
+required_options = ["--policy FILE"]
+result_command = "target.verify"
+schema = "schemas/machine-output.schema.json"
+
+# applicability, reason, uri, and documents are those of the CLI result.
+# target is the content of target.json. All but applicability and reason are
+# missing when the run has no targets.
+[[mcp_tool]]
+name = "ainfra.target.export"
+capability = "planning"
+approval = false
+effect = "private-evidence"
+arguments = ["deployment", "runId"]
+result = ["applicability", "reason", "uri", "documents", "target"]
+
+# retained: result.json is the existing output.json of the run.
+[run_evidence]
+stages = "tools.jsonl"
+retained = ["handover/target.json", "handover/provenance.json", "handover/evidence.sha256"]
+
+[[diagnostic]]
+code = "AINFRA-E7001"
+exit = 1
+meaning = "The run has no complete successful evidence for a handover."
+
+[[diagnostic]]
+code = "AINFRA-E7002"
+exit = 5
+meaning = "A later operation replaced the run, or its retained handover changed."
+
+[[diagnostic]]
+code = "AINFRA-E7003"
+exit = 4
+meaning = "The configured signing key cannot be used."
+
+[[diagnostic]]
+code = "AINFRA-E7004"
+exit = 2
+meaning = "The destination exists, has no parent directory, or is not allowed."
+
+[[diagnostic]]
+code = "AINFRA-E7005"
+exit = 6
+meaning = "The run requires inspection."
+
+[[diagnostic]]
+code = "AINFRA-E7010"
+exit = 2
+meaning = "The policy or a document of the handover is invalid."
+
+[[diagnostic]]
+code = "AINFRA-E7011"
+exit = 4
+meaning = "Digests, documents, or signatures do not satisfy the policy."
+
+[[diagnostic]]
+code = "AINFRA-E7012"
+exit = 5
+meaning = "The handover is too old, or its time lies in the future."
+
+[[diagnostic]]
+code = "AINFRA-E7013"
+exit = 4
+meaning = "The policy does not allow this deployment."
+
+[[diagnostic]]
+code = "AINFRA-E7014"
+exit = 3
+meaning = "No target offers a required capability."
+
+# Verification cases: a handover directory and a policy. "examples" uses
+# examples/handover; other names are directories in fixtures/handover.
+# Policies are in fixtures/policies.
+[[case]]
+handover = "examples"
+policy = "signed"
+expect = "signed"
+signers = ["platform-team"]
+
+[[case]]
+handover = "two-signers"
+policy = "threshold-two"
+expect = "signed"
+signers = ["platform-team", "release-team"]
+
+[[case]]
+handover = "unsigned"
+policy = "unsigned-allowed"
+expect = "unsigned"
+
+[[case]]
+handover = "examples"
+policy = "unsigned-allowed"
+expect = "unsigned"
+
+[[case]]
+handover = "unsigned"
+policy = "signed"
+expect = "AINFRA-E7011"
+
+[[case]]
+handover = "changed-result"
+policy = "signed"
+expect = "AINFRA-E7011"
+
+[[case]]
+handover = "changed-target"
+policy = "signed"
+expect = "AINFRA-E7011"
+
+[[case]]
+handover = "changed-provenance"
+policy = "signed"
+expect = "AINFRA-E7011"
+
+[[case]]
+handover = "untrusted-signer"
+policy = "signed"
+expect = "AINFRA-E7011"
+
+[[case]]
+handover = "broken-signature"
+policy = "signed"
+expect = "AINFRA-E7011"
+
+[[case]]
+handover = "one-signer-twice"
+policy = "threshold-two"
+expect = "AINFRA-E7011"
+
+[[case]]
+handover = "examples"
+policy = "revoked"
+expect = "AINFRA-E7011"
+
+[[case]]
+handover = "examples"
+policy = "expired-signer"
+expect = "AINFRA-E7011"
+
+[[case]]
+handover = "examples"
+policy = "other-deployment"
+expect = "AINFRA-E7013"
+
+[[case]]
+handover = "examples"
+policy = "short-age"
+expect = "AINFRA-E7012"
+
+[[case]]
+handover = "examples"
+policy = "needs-podman"
+expect = "AINFRA-E7014"

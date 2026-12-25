@@ -1,0 +1,52 @@
+{
+  "schema": 1,
+  "producer": {
+    "specification": "target-handover@v1 of projectious-work/ainfra",
+    "commit": "bf8a07a0ca37e70e266e31f72272d07b34bb5bf3",
+    "directory": "fixtures/ainfra",
+    "manifest": "fixtures/ainfra/AINFRA-FREEZE.sha256",
+    "note": "The files are byte-identical. The manifest is the FREEZE.sha256 of ainfra under another name. Files that only concern ainfra itself are left out."
+  },
+  "operation": {"name": "verify_target", "class": "read", "contexts": ["local"], "useCase": "VerifyTarget", "cli": "target verify", "mcp": null},
+  "command": {
+    "name": "target verify",
+    "positional": "DIRECTORY",
+    "required": ["--target-policy FILE"],
+    "selectors": ["--project", "--request-id"],
+    "commonFlags": ["--format", "--color", "--log-level", "--log-format", "--log-file", "--timeout", "--settings-file", "--env-file"],
+    "resultSchema": "schemas/verify-target-result.schema.json"
+  },
+  "files": [
+    {"name": "result.json", "schema": "fixtures/ainfra/schemas/standard-output.schema.json", "required": true},
+    {"name": "target.json", "schema": "fixtures/ainfra/schemas/target-description.schema.json", "required": true},
+    {"name": "provenance.json", "schema": "fixtures/ainfra/schemas/deployment-provenance.schema.json", "required": true},
+    {"name": "provenance.dsse.json", "schema": "fixtures/ainfra/schemas/provenance-envelope.schema.json", "required": false}
+  ],
+  "inputDigest": ["result.json", "target.json", "provenance.json", "provenance.dsse.json", "policy"],
+  "checks": [
+    {"order": 1, "check": "target policy", "requirements": ["TH-040", "TH-041", "TH-042"], "code": "handover_invalid"},
+    {"order": 2, "check": "files and schemas", "requirements": ["TH-021", "TH-022", "TH-023", "TH-024", "TH-025"], "code": "handover_invalid"},
+    {"order": 3, "check": "digests", "requirements": ["TH-026"], "code": "handover_untrusted"},
+    {"order": 4, "check": "agreement of the documents", "requirements": ["TH-026"], "code": "handover_untrusted"},
+    {"order": 5, "check": "signatures", "requirements": ["TH-027", "TH-028"], "code": "handover_untrusted"},
+    {"order": 6, "check": "deployment", "requirements": ["TH-029"], "code": "handover_deployment_not_allowed"},
+    {"order": 7, "check": "age", "requirements": ["TH-029"], "code": "handover_stale"},
+    {"order": 8, "check": "capabilities", "requirements": ["TH-029"], "code": "handover_capability_missing"}
+  ],
+  "errors": {
+    "handover_invalid": {"category": "invalid_input", "outcome": "failed", "exit": 2, "nextAction": "edit_configuration", "retryable": false, "producerCode": "AINFRA-E7010"},
+    "handover_untrusted": {"category": "denied", "outcome": "refused", "exit": 3, "nextAction": "none", "retryable": false, "producerCode": "AINFRA-E7011"},
+    "handover_stale": {"category": "denied", "outcome": "refused", "exit": 3, "nextAction": "none", "retryable": false, "producerCode": "AINFRA-E7012"},
+    "handover_deployment_not_allowed": {"category": "denied", "outcome": "refused", "exit": 3, "nextAction": "edit_configuration", "retryable": false, "producerCode": "AINFRA-E7013"},
+    "handover_capability_missing": {"category": "incompatible", "outcome": "refused", "exit": 4, "nextAction": "edit_configuration", "retryable": false, "producerCode": "AINFRA-E7014"}
+  },
+  "access": [
+    {"protocol": "ssh", "capabilities": ["ssh", "docker", "podman"], "credentials": ["ssh-key", "ssh-certificate"], "trust": ["ssh-known-hosts", "ssh-ca"]},
+    {"protocol": "kubernetes", "capabilities": ["kubernetes"], "credentials": ["kubeconfig", "bearer-token", "client-certificate"], "trust": ["x509-ca"]}
+  ],
+  "secretShapes": {
+    "source": "redaction.secretShapes of settings-and-logging@v2",
+    "additional": ["xox[baprs]-", "eyJ[A-Za-z0-9_-]{10,}\\.[A-Za-z0-9_-]{10,}\\."]
+  },
+  "warnings": {"unsigned": "The handover is unsigned: the target policy allows it, but nothing proves who produced it."}
+}
