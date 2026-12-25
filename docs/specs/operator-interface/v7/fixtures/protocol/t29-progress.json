@@ -1,0 +1,60 @@
+{
+  "id": "t29-progress",
+  "journeys": [
+    "J-OI-19"
+  ],
+  "description": "A call with a progress token receives progress notifications named by the closed step list and none without a token.",
+  "context": "operator",
+  "steps": [
+    {
+      "send": {
+        "jsonrpc": "2.0",
+        "id": 1,
+        "method": "initialize",
+        "params": {
+          "protocolVersion": "2025-11-25",
+          "capabilities": {},
+          "clientInfo": {
+            "name": "transcript",
+            "version": "0"
+          }
+        }
+      }
+    },
+    {
+      "expect": {
+        "id": 1
+      }
+    },
+    {
+      "send": {
+        "jsonrpc": "2.0",
+        "method": "notifications/initialized"
+      }
+    },
+    {
+      "send": {
+        "jsonrpc": "2.0",
+        "id": 2,
+        "method": "tools/call",
+        "params": {
+          "name": "start_environment",
+          "arguments": "$START_ARGUMENTS",
+          "_meta": {
+            "progressToken": "p1"
+          }
+        }
+      }
+    },
+    {
+      "expect": {
+        "method": "notifications/progress"
+      }
+    },
+    {
+      "expect": {
+        "id": 2
+      }
+    }
+  ]
+}

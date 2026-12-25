@@ -1,0 +1,936 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/projectious-work/aibox/blob/main/docs/specs/target-handover/v1/schemas/verify-target-result.schema.json",
+  "title": "aibox verify_target result",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "operation",
+    "requestId",
+    "actors",
+    "outcome",
+    "changedResources",
+    "warnings",
+    "evidence"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": "aibox.operation-result/v1"
+    },
+    "operation": {
+      "const": "verify_target"
+    },
+    "requestId": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+    },
+    "actors": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "initiator": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4096
+        },
+        "executor": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4096
+        }
+      },
+      "required": [
+        "initiator",
+        "executor"
+      ]
+    },
+    "target": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "scope": {
+          "enum": [
+            "local",
+            "operator"
+          ]
+        },
+        "workspaceRoot": {
+          "type": "string",
+          "pattern": "^/",
+          "maxLength": 4096
+        },
+        "runtimeContext": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+        },
+        "resourceId": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+        }
+      },
+      "required": [
+        "scope",
+        "workspaceRoot"
+      ]
+    },
+    "inputDigest": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "outcome": {
+      "enum": [
+        "succeeded",
+        "failed",
+        "refused",
+        "cancelled",
+        "timed_out"
+      ]
+    },
+    "changedResources": {
+      "type": "array",
+      "maxItems": 0
+    },
+    "warnings": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 4096
+      },
+      "maxItems": 1000
+    },
+    "evidence": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 4096
+      },
+      "maxItems": 1000
+    },
+    "data": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "infrastructure",
+        "trust",
+        "signers",
+        "targets",
+        "observedAt"
+      ],
+      "properties": {
+        "infrastructure": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "uri",
+            "deployment",
+            "runId",
+            "completedAt",
+            "resultDigest"
+          ],
+          "properties": {
+            "uri": {
+              "type": "string",
+              "pattern": "^ainfra://[a-z][a-z0-9-]{1,62}/runs/[A-Za-z0-9][A-Za-z0-9._-]{15,127}$"
+            },
+            "deployment": {
+              "$ref": "#/$defs/symbol"
+            },
+            "runId": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{15,127}$"
+            },
+            "completedAt": {
+              "type": "string",
+              "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"
+            },
+            "resultDigest": {
+              "type": "string",
+              "pattern": "^sha256:[0-9a-f]{64}$"
+            }
+          }
+        },
+        "trust": {
+          "enum": [
+            "signed",
+            "unsigned"
+          ]
+        },
+        "signers": {
+          "type": "array",
+          "maxItems": 64,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/symbol"
+          }
+        },
+        "targets": {
+          "type": "object",
+          "minProperties": 1,
+          "maxProperties": 100,
+          "propertyNames": {
+            "$ref": "#/$defs/symbol"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/target"
+          }
+        },
+        "observedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "trust": {
+                "const": "signed"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "signers": {
+                "minItems": 1
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "signers": {
+                "maxItems": 0
+              }
+            }
+          }
+        }
+      ]
+    },
+    "error": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "code": {
+          "enum": [
+            "handover_invalid",
+            "handover_untrusted",
+            "handover_stale",
+            "handover_deployment_not_allowed",
+            "handover_capability_missing",
+            "invalid_input",
+            "operation_timeout",
+            "operation_cancelled",
+            "internal_error"
+          ]
+        },
+        "category": {
+          "enum": [
+            "invalid_input",
+            "denied",
+            "missing_dependency",
+            "incompatible",
+            "timeout",
+            "interrupted",
+            "child_failure",
+            "partial_failure",
+            "internal"
+          ]
+        },
+        "message": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4096
+        },
+        "retryable": {
+          "type": "boolean"
+        },
+        "nextAction": {
+          "enum": [
+            "none",
+            "edit_configuration",
+            "inspect_environment",
+            "inspect_operation",
+            "request_authorization",
+            "install_dependency",
+            "retry_read",
+            "manual_recovery",
+            "rebuild_environment",
+            "restart_session",
+            "read_guide"
+          ]
+        }
+      },
+      "required": [
+        "code",
+        "category",
+        "message",
+        "retryable",
+        "nextAction"
+      ]
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "outcome": {
+            "const": "succeeded"
+          }
+        },
+        "required": [
+          "outcome"
+        ]
+      },
+      "then": {
+        "required": [
+          "target",
+          "inputDigest",
+          "data"
+        ],
+        "not": {
+          "required": [
+            "error"
+          ]
+        }
+      },
+      "else": {
+        "required": [
+          "error"
+        ],
+        "not": {
+          "required": [
+            "data"
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "error"
+        ],
+        "properties": {
+          "error": {
+            "properties": {
+              "code": {
+                "const": "handover_invalid"
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "outcome": {
+            "const": "failed"
+          },
+          "error": {
+            "properties": {
+              "category": {
+                "const": "invalid_input"
+              },
+              "nextAction": {
+                "const": "edit_configuration"
+              },
+              "retryable": {
+                "const": false
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "error"
+        ],
+        "properties": {
+          "error": {
+            "properties": {
+              "code": {
+                "const": "handover_untrusted"
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "outcome": {
+            "const": "refused"
+          },
+          "error": {
+            "properties": {
+              "category": {
+                "const": "denied"
+              },
+              "nextAction": {
+                "const": "none"
+              },
+              "retryable": {
+                "const": false
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "error"
+        ],
+        "properties": {
+          "error": {
+            "properties": {
+              "code": {
+                "const": "handover_stale"
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "outcome": {
+            "const": "refused"
+          },
+          "error": {
+            "properties": {
+              "category": {
+                "const": "denied"
+              },
+              "nextAction": {
+                "const": "none"
+              },
+              "retryable": {
+                "const": false
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "error"
+        ],
+        "properties": {
+          "error": {
+            "properties": {
+              "code": {
+                "const": "handover_deployment_not_allowed"
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "outcome": {
+            "const": "refused"
+          },
+          "error": {
+            "properties": {
+              "category": {
+                "const": "denied"
+              },
+              "nextAction": {
+                "const": "edit_configuration"
+              },
+              "retryable": {
+                "const": false
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "error"
+        ],
+        "properties": {
+          "error": {
+            "properties": {
+              "code": {
+                "const": "handover_capability_missing"
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "outcome": {
+            "const": "refused"
+          },
+          "error": {
+            "properties": {
+              "category": {
+                "const": "incompatible"
+              },
+              "nextAction": {
+                "const": "edit_configuration"
+              },
+              "retryable": {
+                "const": false
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "error"
+        ],
+        "properties": {
+          "error": {
+            "properties": {
+              "code": {
+                "const": "invalid_input"
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "outcome": {
+            "const": "failed"
+          },
+          "error": {
+            "properties": {
+              "category": {
+                "const": "invalid_input"
+              },
+              "nextAction": {
+                "const": "edit_configuration"
+              },
+              "retryable": {
+                "const": false
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "error"
+        ],
+        "properties": {
+          "error": {
+            "properties": {
+              "code": {
+                "const": "operation_timeout"
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "outcome": {
+            "const": "timed_out"
+          },
+          "error": {
+            "properties": {
+              "category": {
+                "const": "timeout"
+              },
+              "nextAction": {
+                "const": "retry_read"
+              },
+              "retryable": {
+                "const": true
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "error"
+        ],
+        "properties": {
+          "error": {
+            "properties": {
+              "code": {
+                "const": "operation_cancelled"
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "outcome": {
+            "const": "cancelled"
+          },
+          "error": {
+            "properties": {
+              "category": {
+                "const": "interrupted"
+              },
+              "nextAction": {
+                "const": "retry_read"
+              },
+              "retryable": {
+                "const": true
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "error"
+        ],
+        "properties": {
+          "error": {
+            "properties": {
+              "code": {
+                "const": "internal_error"
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "outcome": {
+            "const": "failed"
+          },
+          "error": {
+            "properties": {
+              "category": {
+                "const": "internal"
+              },
+              "nextAction": {
+                "const": "manual_recovery"
+              },
+              "retryable": {
+                "const": false
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "outcome": {
+            "const": "refused"
+          }
+        },
+        "required": [
+          "outcome"
+        ]
+      },
+      "then": {
+        "required": [
+          "inputDigest"
+        ]
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "data"
+        ],
+        "properties": {
+          "data": {
+            "properties": {
+              "trust": {
+                "const": "unsigned"
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "warnings": {
+            "minItems": 1
+          }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "symbol": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]{1,62}$"
+    },
+    "address": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 253,
+      "pattern": "^[A-Za-z0-9:][A-Za-z0-9.:-]*$",
+      "description": "Host name, IPv4, or IPv6 address without scheme, port, user, or brackets."
+    },
+    "target": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "capabilities",
+        "platforms",
+        "endpoints",
+        "references"
+      ],
+      "properties": {
+        "capabilities": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "docker",
+              "kubernetes",
+              "podman",
+              "ssh"
+            ]
+          }
+        },
+        "platforms": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 4,
+          "uniqueItems": true,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "os",
+              "architecture"
+            ],
+            "properties": {
+              "os": {
+                "const": "linux"
+              },
+              "architecture": {
+                "enum": [
+                  "amd64",
+                  "arm64"
+                ]
+              }
+            }
+          }
+        },
+        "endpoints": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 16,
+          "uniqueItems": true,
+          "items": {
+            "oneOf": [
+              {
+                "$ref": "#/$defs/sshEndpoint"
+              },
+              {
+                "$ref": "#/$defs/kubernetesEndpoint"
+              }
+            ]
+          }
+        },
+        "references": {
+          "$ref": "#/$defs/references"
+        }
+      }
+    },
+    "sshEndpoint": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "protocol",
+        "network",
+        "address",
+        "port",
+        "credential",
+        "trust",
+        "user"
+      ],
+      "properties": {
+        "protocol": {
+          "const": "ssh"
+        },
+        "network": {
+          "enum": [
+            "public",
+            "private"
+          ]
+        },
+        "address": {
+          "$ref": "#/$defs/address"
+        },
+        "port": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 65535
+        },
+        "user": {
+          "type": "string",
+          "pattern": "^[A-Za-z_][A-Za-z0-9_.-]{0,63}$"
+        },
+        "credential": {
+          "$ref": "#/$defs/symbol"
+        },
+        "trust": {
+          "$ref": "#/$defs/symbol"
+        }
+      }
+    },
+    "kubernetesEndpoint": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "protocol",
+        "network",
+        "address",
+        "port",
+        "credential",
+        "trust"
+      ],
+      "properties": {
+        "protocol": {
+          "const": "kubernetes"
+        },
+        "network": {
+          "enum": [
+            "public",
+            "private"
+          ]
+        },
+        "address": {
+          "$ref": "#/$defs/address"
+        },
+        "port": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 65535
+        },
+        "credential": {
+          "$ref": "#/$defs/symbol"
+        },
+        "trust": {
+          "$ref": "#/$defs/symbol"
+        }
+      }
+    },
+    "references": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "credentials",
+        "trust"
+      ],
+      "properties": {
+        "credentials": {
+          "type": "object",
+          "minProperties": 1,
+          "maxProperties": 16,
+          "propertyNames": {
+            "$ref": "#/$defs/symbol"
+          },
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "type"
+            ],
+            "properties": {
+              "type": {
+                "enum": [
+                  "bearer-token",
+                  "client-certificate",
+                  "kubeconfig",
+                  "ssh-certificate",
+                  "ssh-key"
+                ]
+              },
+              "provider": {
+                "$ref": "#/$defs/symbol"
+              }
+            }
+          }
+        },
+        "trust": {
+          "type": "object",
+          "minProperties": 1,
+          "maxProperties": 16,
+          "propertyNames": {
+            "$ref": "#/$defs/symbol"
+          },
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "type"
+            ],
+            "properties": {
+              "type": {
+                "enum": [
+                  "ssh-ca",
+                  "ssh-known-hosts",
+                  "x509-ca"
+                ]
+              }
+            }
+          }
+        },
+        "providers": {
+          "type": "object",
+          "minProperties": 1,
+          "maxProperties": 8,
+          "propertyNames": {
+            "$ref": "#/$defs/symbol"
+          },
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "type",
+              "address",
+              "auth"
+            ],
+            "properties": {
+              "type": {
+                "const": "openbao"
+              },
+              "address": {
+                "type": "string",
+                "maxLength": 300,
+                "pattern": "^https://(?:[A-Za-z0-9][A-Za-z0-9.-]*|\\[[0-9A-Fa-f:]+\\])(?::[1-9][0-9]{0,4})?$"
+              },
+              "auth": {
+                "type": "array",
+                "minItems": 1,
+                "uniqueItems": true,
+                "items": {
+                  "enum": [
+                    "jwt",
+                    "token"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

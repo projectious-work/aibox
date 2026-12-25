@@ -1,0 +1,7 @@
+apiVersion: ainfra.projectious.work/v1
+kind: TargetPolicy
+deployments: [production]
+maximumAge: 999999h
+signers:
+  - name: platform-team
+    publicKey: MCowBQYDK2VwAyEAU9B33ULPEvWghMwOPnafhNQvzNqu9UmkRqz6XNdq+8Y=

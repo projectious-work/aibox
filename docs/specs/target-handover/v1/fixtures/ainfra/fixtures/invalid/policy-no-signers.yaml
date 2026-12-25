@@ -1,0 +1,4 @@
+apiVersion: ainfra.projectious.work/v1
+kind: TargetPolicy
+deployments: [development]
+maximumAge: 720h

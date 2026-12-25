@@ -1,0 +1,97 @@
+{
+  "apiVersion": "ainfra.target/v1",
+  "uri": "ainfra://development/runs/20261224T200000Z-0123456789abcdef0123456789abcdef",
+  "deployment": {
+    "name": "development",
+    "digest": "sha256:dab83e7def3741767c4db30551966c7457427815f1e9af5882095be450a13087"
+  },
+  "run": {
+    "id": "20261224T200000Z-0123456789abcdef0123456789abcdef",
+    "appliedAt": "2026-12-24T20:05:00Z",
+    "completedAt": "2026-12-24T20:09:00Z"
+  },
+  "result": {
+    "schemaVersion": "2",
+    "digest": "sha256:a42fcb1cb143d2b19a8435404de509388a0d5db5d4b6d119d5c1e2920db130a6"
+  },
+  "targets": {
+    "cluster": {
+      "capabilities": [
+        "kubernetes"
+      ],
+      "platforms": [
+        {
+          "os": "linux",
+          "architecture": "amd64"
+        }
+      ],
+      "endpoints": [
+        {
+          "protocol": "kubernetes",
+          "network": "private",
+          "address": "10.42.0.99",
+          "port": 6443,
+          "credential": "cluster-admin",
+          "trust": "cluster-ca"
+        }
+      ],
+      "references": {
+        "credentials": {
+          "cluster-admin": {
+            "type": "kubeconfig",
+            "provider": "team-vault"
+          }
+        },
+        "trust": {
+          "cluster-ca": {
+            "type": "x509-ca"
+          }
+        },
+        "providers": {
+          "team-vault": {
+            "type": "openbao",
+            "address": "https://bao.example.com:8200",
+            "auth": [
+              "jwt"
+            ]
+          }
+        }
+      }
+    },
+    "runner": {
+      "capabilities": [
+        "docker",
+        "ssh"
+      ],
+      "platforms": [
+        {
+          "os": "linux",
+          "architecture": "amd64"
+        }
+      ],
+      "endpoints": [
+        {
+          "protocol": "ssh",
+          "network": "private",
+          "address": "10.42.0.99",
+          "port": 22,
+          "user": "deployer",
+          "credential": "deployer-key",
+          "trust": "node-host-keys"
+        }
+      ],
+      "references": {
+        "credentials": {
+          "deployer-key": {
+            "type": "ssh-key"
+          }
+        },
+        "trust": {
+          "node-host-keys": {
+            "type": "ssh-known-hosts"
+          }
+        }
+      }
+    }
+  }
+}

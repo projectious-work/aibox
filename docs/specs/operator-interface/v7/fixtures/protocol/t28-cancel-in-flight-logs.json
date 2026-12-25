@@ -1,0 +1,70 @@
+{
+  "id": "t28-cancel-in-flight-logs",
+  "journeys": [
+    "J-OI-16",
+    "J-OI-18"
+  ],
+  "description": "A read_logs call that hangs on the fake runtime is cancelled; the child is terminated and no effect is recorded.",
+  "context": "operator",
+  "steps": [
+    {
+      "send": {
+        "jsonrpc": "2.0",
+        "id": 1,
+        "method": "initialize",
+        "params": {
+          "protocolVersion": "2025-11-25",
+          "capabilities": {},
+          "clientInfo": {
+            "name": "transcript",
+            "version": "0"
+          }
+        }
+      }
+    },
+    {
+      "expect": {
+        "id": 1
+      }
+    },
+    {
+      "send": {
+        "jsonrpc": "2.0",
+        "method": "notifications/initialized"
+      }
+    },
+    {
+      "send": {
+        "jsonrpc": "2.0",
+        "id": 2,
+        "method": "tools/call",
+        "params": {
+          "name": "read_logs",
+          "arguments": "$HANGING_READ_LOGS"
+        }
+      }
+    },
+    {
+      "send": {
+        "jsonrpc": "2.0",
+        "method": "notifications/cancelled",
+        "params": {
+          "requestId": 2
+        }
+      }
+    },
+    {
+      "send": {
+        "jsonrpc": "2.0",
+        "id": 3,
+        "method": "ping"
+      }
+    },
+    {
+      "expect": {
+        "id": 3,
+        "result": {}
+      }
+    }
+  ]
+}
