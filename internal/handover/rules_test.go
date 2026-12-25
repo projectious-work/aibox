@@ -188,6 +188,25 @@ func TestSecretsAreFoundInEveryNameOfATarget(t *testing.T) {
 			t.Errorf("%s: %v", name, err)
 		}
 	}
+	for name, change := range map[string]func(d, s map[string]any){
+		"deployment": func(d, s map[string]any) {
+			name := "sk-" + strings.Repeat("a", 20)
+			d["deployment"].(map[string]any)["name"] = name
+			s["predicate"].(map[string]any)["deployment"].(map[string]any)["name"] = name
+			d["uri"] = "ainfra://" + name + "/runs/" + d["run"].(map[string]any)["id"].(string)
+		},
+		"run ID": func(d, s map[string]any) {
+			id := "ghp_" + strings.Repeat("a", 36)
+			d["run"].(map[string]any)["id"] = id
+			s["predicate"].(map[string]any)["run"].(map[string]any)["id"] = id
+			d["uri"] = "ainfra://development/runs/" + id
+		},
+	} {
+		_, err := Verify(forge(t, exampleResult(t), change), testPolicy(t, ""), clock)
+		if code(err) != CodeInvalid || !strings.Contains(err.Error(), "looks like a secret") {
+			t.Errorf("%s: %v", name, err)
+		}
+	}
 	for _, name := range []string{"task-runner-production-east", "disk-encryption-key-production"} {
 		if _, err := Verify(forge(t, changedResult(t, credential(name)), nil), testPolicy(t, ""), clock); err != nil {
 			t.Errorf("%s: %v", name, err)
@@ -204,6 +223,11 @@ func TestThePolicyLimitsAreExact(t *testing.T) {
 	equal := valid + "    notBefore: 2026-01-01T00:00:00Z\n    notAfter: 2026-01-01T00:00:00Z\n"
 	if _, err := ParsePolicy([]byte(equal)); code(err) != CodeInvalid || !strings.Contains(err.Error(), "notBefore") {
 		t.Errorf("an empty period: %v", err)
+	}
+	// The last sign of the Base64 text has unused bits, so one key has several spellings.
+	twice := valid + "  - name: other\n    publicKey: MCowBQYDK2VwAyEAU9B33ULPEvWghMwOPnafhNQvzNqu9UmkRqz6XNdq+8Z=\n"
+	if _, err := ParsePolicy([]byte(twice)); code(err) != CodeInvalid || !strings.Contains(err.Error(), "twice") {
+		t.Errorf("one key in two spellings: %v", err)
 	}
 	// A list of n texts has n+1 values.
 	for count, accepted := range map[int]bool{maxPolicyNodes - 1: true, maxPolicyNodes: false} {

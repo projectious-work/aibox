@@ -24,7 +24,7 @@ type grammarCase struct {
 
 // TestCLIGrammarGoldens runs every case of fixtures/cli/grammar.json.
 func TestCLIGrammarGoldens(t *testing.T) {
-	raw, err := os.ReadFile("../../docs/specs/operator-interface/v6/fixtures/cli/grammar.json")
+	raw, err := os.ReadFile("../../docs/specs/operator-interface/v7/fixtures/cli/grammar.json")
 	if err != nil {
 		t.Fatal(err)
 	}

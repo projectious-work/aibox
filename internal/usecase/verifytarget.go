@@ -76,6 +76,9 @@ func (t Targets) VerifyTarget(ctx context.Context, resolved *settings.Resolved, 
 	switch result.Outcome {
 	case contract.Succeeded:
 		events.Emit(member("operation.validated", logging.Debug))
+	case contract.Refused:
+		interruption.Name, interruption.Fields = "operation.refused", map[string]string{"code": result.Error.Code}
+		events.Emit(interruption)
 	case contract.TimedOut:
 		interruption.Name = "operation.timed_out"
 		events.Emit(interruption)

@@ -54,7 +54,7 @@ This policy is not the [operator policy](lifecycle/approval.md#policy-file) of `
 aibox target verify ./handover --target-policy ./target-policy.yaml
 ```
 
-The command needs no ainfra, network, container or credential, and it changes nothing. With `--format json`, `data.targets` holds the targets, `data.infrastructure` the exact run, and `data.signers` the signers that counted.
+The command needs no ainfra, network, container or credential, and it changes nothing. Scripts should use `--format json`: the human output may shorten a name that looks like an API key to `[redacted]`. In the JSON, `data.targets` holds the targets, `data.infrastructure` the exact run, and `data.signers` the signers that counted.
 
 **A success confirms what the producer recorded.** It does not prove that the infrastructure still exists unchanged, and it gives no permission. Keep `maximumAge` short, because aibox cannot see that a newer run replaced the handover.
 

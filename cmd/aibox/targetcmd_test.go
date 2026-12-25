@@ -88,6 +88,9 @@ func TestTargetVerifyGivesTheDecisionOfEveryCase(t *testing.T) {
 		}
 		validateTargetResult(t, h.stdout.Bytes())
 		if want, refused := refusals[c.Expect]; refused {
+			if !strings.Contains(h.stderr.String(), "operation.refused") || !strings.Contains(h.stderr.String(), want.code) {
+				t.Errorf("%s/%s: no event of the refusal: %s", c.Handover, c.Policy, h.stderr.String())
+			}
 			if (refusal{got.Error.Code, got.Outcome, exit}) != want || got.Data != nil {
 				t.Errorf("%s/%s: exit %d, %s", c.Handover, c.Policy, exit, h.stdout.String())
 			}

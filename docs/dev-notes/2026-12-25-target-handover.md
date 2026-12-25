@@ -1,7 +1,7 @@
 # Target handover of ainfra
 
 Consumer side of phase 13 of ainfra. Contract: `docs/specs/target-handover/v1`,
-a **draft**. The owner agreed to it for v1.0 on 2026-12-25; it is not frozen yet.
+for roadmap phase V1-24. It is frozen with the merge of pull request 624.
 
 ## 2026-12-25 Trace
 
@@ -69,6 +69,7 @@ The review found no way to get a forged, altered or stale handover accepted.
 | L1 A pipe as the directory blocked until the time limit | fixed |
 | L2, L4 Documentation of `unsigned: allow`, the SSH user in the human output | fixed |
 | L3 Port `22.0` and Base64 without padding are valid in the schema and refused | open, fails closed |
+| Contract review, rounds 1 and 2 | both for the three versions together. Code followed: run ID and deployment name are searched for secrets, a refusal has the event `operation.refused`. |
 | L6 A 16 MiB file can take about 690 MiB of memory | open |
 
 The acceptance suite is `tests/acceptance/target-handover`; its `READINGS.md`
@@ -76,8 +77,8 @@ has the classes of the failures.
 
 ## 2026-12-25 Open
 
-- Approval and freeze of the specification, with `operation-core@v3` and
-  `operator-interface@v7` for the new operation and command.
+- Phase V1-24 is not `done` in `roadmap.yaml`: evidence under `evidence/v1/` and
+  the documentation build of the merged state are missing.
 - Not covered by the suite: the environment lifecycle with an engine (part of
   J-TH-05), interruption, macOS.
 - No handover of a real provider or of real servers was read.

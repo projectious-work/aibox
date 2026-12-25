@@ -89,6 +89,9 @@ func readDocuments(files Files) (documents, error) {
 	if value, err = readDocument(TargetFile, "target-description", files.Target, &d.description); err != nil {
 		return d, err
 	}
+	if looksSecret(d.description.Deployment.Name) || looksSecret(d.description.Run.ID) {
+		return d, refuse(CodeInvalid, "%s is invalid: the deployment name or the run ID looks like a secret.", TargetFile)
+	}
 	d.describedTargets = value.(map[string]any)["targets"]
 	if err := checkTargets(TargetFile, d.description.Targets); err != nil {
 		return d, err
