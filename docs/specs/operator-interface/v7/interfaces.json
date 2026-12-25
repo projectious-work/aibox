@@ -1,6 +1,6 @@
 {
   "catalogVersion": "operator-interface@v7",
-  "status": "draft",
+  "status": "frozen",
   "precedence": "The schemas under schemas/ prevail over this file; this file prevails over requirements.md, journeys.md and the fixtures; overview.md is not normative; the chapters of the v1 product description are provenance. A difference is a specification defect fixed in operator-interface@v8.",
   "baseline": {
     "frozen": [
@@ -2207,7 +2207,7 @@
         }
       }
     ],
-    "reused": "operation.started, operation.validated, operation.authorized, operation.refused, operation.cancelled, operation.timed_out, operation.finished, child.started, child.finished of environment-lifecycle@v3 apply to read_logs; the knowledge reads emit only the events above; operation.started, operation.validated, operation.authorized, operation.refused, operation.cancelled, operation.timed_out, operation.finished, child.started and child.finished apply to check_workspace and check_environment; operation.started, operation.validated, operation.cancelled, operation.timed_out and operation.finished apply to verify_target, and no field holds text of the handover or the target policy",
+    "reused": "operation.started, operation.validated, operation.authorized, operation.refused, operation.cancelled, operation.timed_out, operation.finished, child.started, child.finished of environment-lifecycle@v3 apply to read_logs; the knowledge reads emit only the events above; operation.started, operation.validated, operation.authorized, operation.refused, operation.cancelled, operation.timed_out, operation.finished, child.started and child.finished apply to check_workspace and check_environment; operation.started, operation.validated, operation.refused, operation.cancelled, operation.timed_out and operation.finished apply to verify_target, and no field holds text of the handover or the target policy",
     "requestIdOfKnowledge": "a server-generated identifier knowledge-<UUID> per call; no caller-supplied value is used"
   },
   "redaction": {

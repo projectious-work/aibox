@@ -106,7 +106,7 @@ def interface(catalog):
         assert case["expect"]["exit"] == (0 if "--help" in case["argv"] else 2) and any("target" in arg for arg in case["argv"]), case["id"]
         assert case["expect"].get("reason") == "usage_error" or case["id"] in ("g49-target-verify-help", "g50-target-verify-end-of-options"), case["id"]
     texts = [(root / "requirements.md").read_text() for root in (old, new)]
-    assert changed_rows(*texts, r"^\| (OI-\d{3}) \|([^\n]*)$") == {"OI-001", "OI-009", "OI-211"}
+    assert changed_rows(*texts, r"^\| (OI-\d{3}) \|([^\n]*)$") == {"OI-001", "OI-009", "OI-211", "OI-250"}
     texts = [(old / "journeys.md").read_text(), version_text(new / "journeys.md", "operator-interface", "v6", "v7")]
     assert changed_rows(*texts, r"^### (J-OI-\d{2}):(.*?)(?=^### |\Z)") == {"J-OI-03", "J-OI-08"}
 

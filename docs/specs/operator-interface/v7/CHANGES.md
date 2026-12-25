@@ -9,8 +9,9 @@ in full. Requirement and journey IDs are stable; none is new or retired.
 |---|---|---|---|
 | C-1 | `cli.commands` has `target verify DIRECTORY --target-policy FILE`; `--` may end the options before its operand; its time limit is that of the class read. | OI-211 changed | J-OI-08 |
 | C-2 | `cliOnlyOperations` is new: an operation with a command and no MCP tool. `operations`, the registries and the parity cases stay as they were. The rule A4, the context `local` and the relation to `architecture@v1` say so. | OI-001, OI-009 changed | J-OI-03 |
-| C-4 | `logging.reused` names the events of `verify_target`. | none | none |
 | C-3 | Version, precedence (the next version corrects a defect), `$id` and paths name version 7. | none | J-OI-01 |
+| C-4 | `logging.reused` names the events of `verify_target`. | none | none |
+| C-5 | The redaction leaves `data` of `verify_target` in JSON and YAML as it is, because that operation refuses secret shapes itself. | OI-250 changed | none |
 
 ## Files that differ from v6
 
