@@ -10,7 +10,7 @@ IDs are never reused.
 
 - The four schemas under `schemas/` prevail over `interfaces.json`, and both
   prevail over this file and over `journeys.md`. A difference is a defect fixed
-  in `operation-core@v3`.
+  in `operation-core@v4`.
 - This version is the **base contract**. The result schema has two later
   versions: `settings-and-logging@v1` replaced it for `inspect` and
   `inspect_workspace` (adding `settingsSources` and `overridden`), and
@@ -70,7 +70,7 @@ IDs are never reused.
 |---|---|---|
 | OPC-030 | A request shall be one closed JSON object of the branch of `schemas/operation-request.schema.json` that its `operation` selects; the schema is a union of the operations in `operations`, without `invalid_request`, and a member that is valid for one operation is not valid for another. | J-OC-04 |
 | OPC-031 | Every request shall carry `schemaVersion` `aibox.operation-request/v1`, `operation`, `requestId` (OPC-004) and an absolute `projectRoot` of at most 4096 characters, and the operation-specific required members of `requests`. | J-OC-04 |
-| OPC-032 | A request shall carry no caller-supplied actor, executable path, policy or environment member. | J-OC-04 |
+| OPC-032 | A request shall carry no caller-supplied actor, executable path, operator policy or environment member. The member `targetPolicy` of `verify_target` is the path of a target policy (`target-handover@v1`): it grants no authority, and only the CLI fills it. | J-OC-04 |
 | OPC-033 | `read_logs` shall carry `tailLines` from 1 to 1000 and a `source` of `aibox`, `runtime` or `session`, and an RFC 3339 `since` where it carries one. | J-OC-04 |
 | OPC-034 | `remove_environment` and `rebuild_environment` shall carry `acknowledgeDisruption`, and the schema shall reject `false`. | J-OC-04 |
 | OPC-035 | `check_environment` and `check_workspace` shall accept an optional boolean `offline` and an optional `checks` list of at most 64 identifiers (OPC-004 pattern); `refresh_workspace` shall carry `scope` `all`, `theme` or `tmux` and accept only invocation values `theme`, `mode` (`auto`, `dark`, `light`) and `layout` (`ai`, `dev`, `focus`, `cowork`). | J-OC-04 |

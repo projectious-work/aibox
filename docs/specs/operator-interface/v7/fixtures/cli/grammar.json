@@ -924,5 +924,28 @@
         "--target-policy"
       ]
     }
+  },
+  {
+    "id": "g50-target-verify-end-of-options",
+    "journeys": [
+      "J-OI-08"
+    ],
+    "argv": [
+      "target",
+      "verify",
+      "--target-policy",
+      "policy.yaml",
+      "--format",
+      "json",
+      "--",
+      "handover"
+    ],
+    "expect": {
+      "exit": 2,
+      "stdout": "envelope",
+      "stderr": "events",
+      "operation": "verify_target",
+      "errorCode": "handover_invalid"
+    }
   }
 ]

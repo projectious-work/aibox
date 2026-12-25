@@ -1,7 +1,7 @@
 {
   "catalogVersion": "operator-interface@v7",
   "status": "draft",
-  "precedence": "The schemas under schemas/ prevail over this file; this file prevails over requirements.md, journeys.md and the fixtures; overview.md is not normative; the chapters of the v1 product description are provenance. A difference is a specification defect fixed in operator-interface@v7.",
+  "precedence": "The schemas under schemas/ prevail over this file; this file prevails over requirements.md, journeys.md and the fixtures; overview.md is not normative; the chapters of the v1 product description are provenance. A difference is a specification defect fixed in operator-interface@v8.",
   "baseline": {
     "frozen": [
       "operation-core@v1",
@@ -22,7 +22,8 @@
       "settings-and-logging@v1": "Used unchanged: settings layers, keys, log event schema, redaction, sinks, usage errors (CFG-056), output rules. This version adds commands, events and the context flag values of mcp serve; it adds no settings key. The default of --context of mcp serve changes from local to knowledge (the value local is unchanged). Reading the `aibox` log source (readLogs.sources.aibox) is a new reader of the file sink of LOG-001 to LOG-014; it writes nothing and takes no lock. SUPERSEDED for the command doctor only: CFG-006 (finish all parsing before the operation starts) is replaced by the diagnostic resolution of doctor@v3 DR-062: a rejected setting of a file, of an environment file, of the environment or of the project layer does not abort the run and is reported by the finding settings.resolve; usage errors, the selection of --settings-file and --env-file and no_home still fail the command first. This version adds the command doctor to the commands of settings-and-logging@v1 as v1 to v3 added theirs; it adds no settings key. For a tool call of check_workspace or check_environment the project-layer and per-call resolution of DR-062 applies; the start of mcp serve still follows CFG-006. SUPERSEDED for `mcp serve` only where the layer `user` alone is rejected: the server starts in the reduced form of OI-346 (see `baseline.supersededDeclarations`).",
       "environment-lifecycle@v3": "Used unchanged: the seven operations, identity, input digest, approval, policy and grant shapes, record, replay, cancellation, time limits, exit codes. LC-240 (the context local holds only inspect_workspace) is superseded by `registry`. The policy schema in force is the lifecycle one, with no new member. Version 3 carries the trust boundary (trust-boundary@v1). A host-executed hook runs after the approval of TR-030 (OI-040): in the CLI the confirmation of LC-082, over MCP a grant whose `allowHostHooks` is true; `build` runs none. No snapshot of host-executed code is delivered, and no member is added to the operator policy. `inspect_operation` in the operator context follows LC-088; the local variant (OI-331, owner question Q14) reads only the local record store of terminal-workspace@v2 and takes no policy. The error table of `errors` follows operation-core@v1 `errors.codes` (the convention of a read without a record) and differs from environment-lifecycle@v3 `errors.codes` for five codes, listed in `errors.differsFromLifecycle`.",
       "credential-transfer@v3": "The classification of `data.credentialDelivery` is that of credential-transfer@v3. Its entries are part of the result schema of `inspect_workspace` of this version.",
-      "harness-state@v2": "`data.harnessState` is that of harness-state@v2. Its result schema is no longer the one in force for inspect_workspace: `schemas/inspect-result.schema.json` of this version is that schema with the credentialDelivery entries of credential-transfer@v3, and it differs in nothing else but `$id` and title."
+      "harness-state@v2": "`data.harnessState` is that of harness-state@v2. Its result schema is no longer the one in force for inspect_workspace: `schemas/inspect-result.schema.json` of this version is that schema with the credentialDelivery entries of credential-transfer@v3, and it differs in nothing else but `$id` and title.",
+      "architecture@v1": "AR-024 and AR-028 speak of registered operations, which have a command and an MCP tool. An operation of `cliOnlyOperations` is not registered: only the CLI calls its use case."
     },
     "supersededDeclarations": [
       {
@@ -390,7 +391,7 @@
   ],
   "contexts": {
     "knowledge": "default; reads nothing of a project, a runtime or a policy",
-    "local": "container-local, not a security boundary on a host: the boundary is where the process runs and what it can reach, never a flag (trust-boundary@v1 TR-002) (a host that starts it can read the host aibox log); no runtime client, no policy; one project root per call",
+    "local": "container-local, not a security boundary on a host: the boundary is where the process runs and what it can reach, never a flag (trust-boundary@v1 TR-002) (a host that starts it can read the host aibox log); no runtime client, no operator policy (`target verify` reads a target policy, which grants nothing); one project root per call",
     "operator": "requires --policy ABSOLUTE_PATH; lifecycle and runtime reads under the operator policy"
   },
   "registry": {
@@ -2206,7 +2207,7 @@
         }
       }
     ],
-    "reused": "operation.started, operation.validated, operation.authorized, operation.refused, operation.cancelled, operation.timed_out, operation.finished, child.started, child.finished of environment-lifecycle@v3 apply to read_logs; the knowledge reads emit only the events above; operation.started, operation.validated, operation.authorized, operation.refused, operation.cancelled, operation.timed_out, operation.finished, child.started and child.finished apply to check_workspace and check_environment",
+    "reused": "operation.started, operation.validated, operation.authorized, operation.refused, operation.cancelled, operation.timed_out, operation.finished, child.started, child.finished of environment-lifecycle@v3 apply to read_logs; the knowledge reads emit only the events above; operation.started, operation.validated, operation.authorized, operation.refused, operation.cancelled, operation.timed_out, operation.finished, child.started and child.finished apply to check_workspace and check_environment; operation.started, operation.validated, operation.cancelled, operation.timed_out and operation.finished apply to verify_target, and no field holds text of the handover or the target policy",
     "requestIdOfKnowledge": "a server-generated identifier knowledge-<UUID> per call; no caller-supplied value is used"
   },
   "redaction": {
@@ -2257,7 +2258,7 @@
       },
       {
         "id": "A4",
-        "rule": "each operation of `operations` has exactly one use-case entry point named by useCase, called by both adapters; each resource of `knowledgeSurface` has one entry point (ReadProduct, ReadGuideIndex, ReadGuide, ReadTemplateIndex, ReadTemplate, ReadSchema) called by the MCP adapter only (no CLI command reads a guide, template, schema or the product resource); the MCP adapter dispatches to the named entry points, not to a generic Read(uri)"
+        "rule": "each operation of `operations` has exactly one use-case entry point named by useCase, called by both adapters; each resource of `knowledgeSurface` has one entry point (ReadProduct, ReadGuideIndex, ReadGuide, ReadTemplateIndex, ReadTemplate, ReadSchema) called by the MCP adapter only (no CLI command reads a guide, template, schema or the product resource); the MCP adapter dispatches to the named entry points, not to a generic Read(uri); each operation of `cliOnlyOperations` has one use-case entry point that only the CLI adapter calls"
       },
       {
         "id": "A5",

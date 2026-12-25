@@ -8,13 +8,14 @@ in full. Requirement and journey IDs are stable; none is new or retired.
 | ID | Change | Requirements | Journeys |
 |---|---|---|---|
 | C-1 | `cli.commands` has `target verify DIRECTORY --target-policy FILE`; `--` may end the options before its operand; its time limit is that of the class read. | OI-211 changed | J-OI-08 |
-| C-2 | `cliOnlyOperations` is new: an operation with a command and no MCP tool. `operations`, the registries and the parity cases stay as they were. | none | none |
-| C-3 | Version, `$id` and paths name version 7. | none | J-OI-01 |
+| C-2 | `cliOnlyOperations` is new: an operation with a command and no MCP tool. `operations`, the registries and the parity cases stay as they were. The rule A4, the context `local` and the relation to `architecture@v1` say so. | OI-001, OI-009 changed | J-OI-03 |
+| C-4 | `logging.reused` names the events of `verify_target`. | none | none |
+| C-3 | Version, precedence (the next version corrects a defect), `$id` and paths name version 7. | none | J-OI-01 |
 
 ## Files that differ from v6
 
 - `SPEC.toml`, `CHANGES.md`, `overview.md`, `requirements.md`, `interfaces.json`, `journeys.md`.
-- `fixtures/cli/grammar.json` (g03 names the command; g43 to g49 are new), `fixtures/INDEX.json` (the version it names).
+- `fixtures/cli/grammar.json` (g03 names the command; g43 to g50 are new), `fixtures/INDEX.json` (the version it names).
 - `$id` only (and the version in a title or description where one names it):
   `schemas/cli-case.schema.json`,
   `schemas/guide-index.schema.json`,

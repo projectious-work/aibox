@@ -1903,7 +1903,32 @@
           "type": "string",
           "format": "date-time"
         }
-      }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "trust": {
+                "const": "signed"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "signers": {
+                "minItems": 1
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "signers": {
+                "maxItems": 0
+              }
+            }
+          }
+        }
+      ]
     },
     "verify_target_symbol": {
       "type": "string",
