@@ -25,7 +25,7 @@ its unchanged schemas and cases (freeze commit
   `aibox plan --target` and `aibox apply` that `ainfra@v1` shows as an example
   do not exist.
 
-## Decisions for the owner
+## Decisions
 
 1. **Command line only.** There is no MCP tool. The policy decides whom the
    user trusts; an agent that could name both the handover and the policy would
@@ -34,10 +34,8 @@ its unchanged schemas and cases (freeze commit
    that name always means the operator policy.
 3. **Own error codes.** aibox keeps its error style and exit classes.
    `interfaces.json` maps them to the codes of ainfra.
-4. **Closed lists of earlier versions.** `operation-core@v2` and
-   `operator-interface@v6` list the operations and commands of aibox. This
-   version adds one of each. The recommendation is to freeze this version
-   together with `operation-core@v3` and `operator-interface@v7`, which only add
-   these rows. They are not drafted yet.
-5. **Roadmap.** `roadmap.yaml` of aibox has no phase for this work. The owner
-   decides whether it belongs to v1.0 or to a later version.
+4. **Closed lists of earlier versions.** `operation-core@v3` and
+   `operator-interface@v7` add the operation and the command to the lists of
+   aibox. They are frozen together with this version.
+5. **Roadmap.** The work is phase V1-24 and belongs to v1.0 (owner,
+   2026-12-25).

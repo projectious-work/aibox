@@ -181,7 +181,32 @@
           "type": "string",
           "format": "date-time"
         }
-      }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "trust": {
+                "const": "signed"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "signers": {
+                "minItems": 1
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "signers": {
+                "maxItems": 0
+              }
+            }
+          }
+        }
+      ]
     },
     "error": {
       "type": "object",
@@ -457,6 +482,190 @@
                 "const": false
               }
             }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "error"
+        ],
+        "properties": {
+          "error": {
+            "properties": {
+              "code": {
+                "const": "invalid_input"
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "outcome": {
+            "const": "failed"
+          },
+          "error": {
+            "properties": {
+              "category": {
+                "const": "invalid_input"
+              },
+              "nextAction": {
+                "const": "edit_configuration"
+              },
+              "retryable": {
+                "const": false
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "error"
+        ],
+        "properties": {
+          "error": {
+            "properties": {
+              "code": {
+                "const": "operation_timeout"
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "outcome": {
+            "const": "timed_out"
+          },
+          "error": {
+            "properties": {
+              "category": {
+                "const": "timeout"
+              },
+              "nextAction": {
+                "const": "retry_read"
+              },
+              "retryable": {
+                "const": true
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "error"
+        ],
+        "properties": {
+          "error": {
+            "properties": {
+              "code": {
+                "const": "operation_cancelled"
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "outcome": {
+            "const": "cancelled"
+          },
+          "error": {
+            "properties": {
+              "category": {
+                "const": "interrupted"
+              },
+              "nextAction": {
+                "const": "retry_read"
+              },
+              "retryable": {
+                "const": true
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "error"
+        ],
+        "properties": {
+          "error": {
+            "properties": {
+              "code": {
+                "const": "internal_error"
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "outcome": {
+            "const": "failed"
+          },
+          "error": {
+            "properties": {
+              "category": {
+                "const": "internal"
+              },
+              "nextAction": {
+                "const": "manual_recovery"
+              },
+              "retryable": {
+                "const": false
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "outcome": {
+            "const": "refused"
+          }
+        },
+        "required": [
+          "outcome"
+        ]
+      },
+      "then": {
+        "required": [
+          "inputDigest"
+        ]
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "data"
+        ],
+        "properties": {
+          "data": {
+            "properties": {
+              "trust": {
+                "const": "unsigned"
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "warnings": {
+            "minItems": 1
           }
         }
       }

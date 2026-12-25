@@ -1,0 +1,49 @@
+{
+  "id": "t33-discover-without-meta",
+  "journeys": [
+    "J-OI-20"
+  ],
+  "description": "server/discover without the stateless _meta is -32601.",
+  "context": "knowledge",
+  "steps": [
+    {
+      "send": {
+        "jsonrpc": "2.0",
+        "id": 1,
+        "method": "initialize",
+        "params": {
+          "protocolVersion": "2025-11-25",
+          "capabilities": {},
+          "clientInfo": {
+            "name": "transcript",
+            "version": "0"
+          }
+        }
+      }
+    },
+    {
+      "expect": {
+        "id": 1
+      }
+    },
+    {
+      "send": {
+        "jsonrpc": "2.0",
+        "method": "notifications/initialized"
+      }
+    },
+    {
+      "send": {
+        "jsonrpc": "2.0",
+        "id": 2,
+        "method": "server/discover"
+      }
+    },
+    {
+      "expect": {
+        "id": 2,
+        "errorCode": -32601
+      }
+    }
+  ]
+}

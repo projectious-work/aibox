@@ -1,0 +1,11 @@
+# Frozen with the merge of its pull request, which the owner approves (SPL-037).
+# Two independent review rounds on 2026-12-25; the integration owner applied the corrections of the last one.
+slug = "operator-interface"
+kind = "feature"
+version = 7
+supersedes = "operator-interface@v6"
+basis = ["architecture@v1"]
+status = "frozen"
+roadmap = ["V1-24"]
+issues = []
+decisions = []

@@ -1,0 +1,2444 @@
+{
+  "description": "Facts about the way to an operator executable and whether OPC-081 to OPC-083 and OPC-086 accept it; `mounts` states which mount sources OPC-087 refuses. mode is octal with the sticky bit; directories are every one in which a component is looked up; a link has its owner and target. `accounts` are the user IDs that have an account, `nameService` says whether only /etc/passwd counts (`files`), a further service answers (`answers`) or cannot be asked (`unavailable`). `accountAnswers` states OPC-089 on Linux. `interpreters` states OPC-097 and OPC-099: `programs` are the files that exist by path, with their resolved path, whether they begin with `#!` and whether the effective user may execute them; `expect` is the resolved interpreter or `refused`.",
+  "cases": [
+    {
+      "id": "macos-applications",
+      "rule": "exception (b), owner root",
+      "expect": "accepted",
+      "os": "darwin",
+      "effectiveUid": 501,
+      "directories": [
+        {
+          "path": "/",
+          "mode": "0755",
+          "uid": 0,
+          "gid": 80
+        },
+        {
+          "path": "/Applications",
+          "mode": "0775",
+          "uid": 0,
+          "gid": 80
+        },
+        {
+          "path": "/Applications/Example.app",
+          "mode": "0755",
+          "uid": 501,
+          "gid": 80
+        }
+      ],
+      "file": {
+        "mode": "0755",
+        "uid": 501,
+        "gid": 80
+      },
+      "configuredPath": "/Applications/Example.app/program",
+      "projectRoot": "/home/u/project",
+      "links": [],
+      "accounts": [
+        0,
+        501
+      ],
+      "nameService": "files"
+    },
+    {
+      "id": "macos-homebrew-owner-is-user",
+      "rule": "exception (b), owner the effective user",
+      "expect": "accepted",
+      "os": "darwin",
+      "effectiveUid": 501,
+      "directories": [
+        {
+          "path": "/",
+          "mode": "0755",
+          "uid": 0,
+          "gid": 0
+        },
+        {
+          "path": "/opt",
+          "mode": "0755",
+          "uid": 0,
+          "gid": 0
+        },
+        {
+          "path": "/opt/homebrew",
+          "mode": "0775",
+          "uid": 501,
+          "gid": 80
+        },
+        {
+          "path": "/opt/homebrew/bin",
+          "mode": "0775",
+          "uid": 501,
+          "gid": 80
+        }
+      ],
+      "file": {
+        "mode": "0755",
+        "uid": 501,
+        "gid": 80
+      },
+      "configuredPath": "/opt/homebrew/bin/program",
+      "projectRoot": "/home/u/project",
+      "links": [],
+      "accounts": [
+        0,
+        501
+      ],
+      "nameService": "files"
+    },
+    {
+      "id": "macos-standard-user-root-program",
+      "rule": "exception (b) holds for an account that is not an administrator",
+      "expect": "accepted",
+      "os": "darwin",
+      "effectiveUid": 502,
+      "directories": [
+        {
+          "path": "/",
+          "mode": "0755",
+          "uid": 0,
+          "gid": 80
+        },
+        {
+          "path": "/Applications",
+          "mode": "0775",
+          "uid": 0,
+          "gid": 80
+        },
+        {
+          "path": "/Applications/Example.app",
+          "mode": "0755",
+          "uid": 0,
+          "gid": 80
+        }
+      ],
+      "file": {
+        "mode": "0755",
+        "uid": 0,
+        "gid": 80
+      },
+      "configuredPath": "/Applications/Example.app/program",
+      "projectRoot": "/home/u/project",
+      "links": [],
+      "accounts": [
+        0,
+        502
+      ],
+      "nameService": "files"
+    },
+    {
+      "id": "macos-standard-user-program-of-installer",
+      "rule": "OPC-082: the file of a third user",
+      "expect": "refused",
+      "os": "darwin",
+      "effectiveUid": 502,
+      "directories": [
+        {
+          "path": "/",
+          "mode": "0755",
+          "uid": 0,
+          "gid": 80
+        },
+        {
+          "path": "/Applications",
+          "mode": "0775",
+          "uid": 0,
+          "gid": 80
+        },
+        {
+          "path": "/Applications/Example.app",
+          "mode": "0755",
+          "uid": 501,
+          "gid": 80
+        }
+      ],
+      "file": {
+        "mode": "0755",
+        "uid": 501,
+        "gid": 80
+      },
+      "configuredPath": "/Applications/Example.app/program",
+      "projectRoot": "/home/u/project",
+      "links": [],
+      "accounts": [
+        0,
+        501,
+        502
+      ],
+      "nameService": "files"
+    },
+    {
+      "id": "macos-world-writable",
+      "rule": "others may write",
+      "expect": "refused",
+      "os": "darwin",
+      "effectiveUid": 501,
+      "directories": [
+        {
+          "path": "/",
+          "mode": "0755",
+          "uid": 0,
+          "gid": 80
+        },
+        {
+          "path": "/Applications",
+          "mode": "0775",
+          "uid": 0,
+          "gid": 80
+        },
+        {
+          "path": "/Applications/Example.app",
+          "mode": "0777",
+          "uid": 0,
+          "gid": 80
+        }
+      ],
+      "file": {
+        "mode": "0755",
+        "uid": 501,
+        "gid": 80
+      },
+      "configuredPath": "/Applications/Example.app/program",
+      "projectRoot": "/home/u/project",
+      "links": [],
+      "accounts": [
+        0,
+        501
+      ],
+      "nameService": "files"
+    },
+    {
+      "id": "macos-others-only-writable",
+      "rule": "others may write, the group not",
+      "expect": "refused",
+      "os": "darwin",
+      "effectiveUid": 501,
+      "directories": [
+        {
+          "path": "/",
+          "mode": "0755",
+          "uid": 0,
+          "gid": 80
+        },
+        {
+          "path": "/Applications",
+          "mode": "0775",
+          "uid": 0,
+          "gid": 80
+        },
+        {
+          "path": "/Applications/Example.app",
+          "mode": "0757",
+          "uid": 0,
+          "gid": 80
+        }
+      ],
+      "file": {
+        "mode": "0755",
+        "uid": 501,
+        "gid": 80
+      },
+      "configuredPath": "/Applications/Example.app/program",
+      "projectRoot": "/home/u/project",
+      "links": [],
+      "accounts": [
+        0,
+        501
+      ],
+      "nameService": "files"
+    },
+    {
+      "id": "macos-other-group",
+      "rule": "group is not 80",
+      "expect": "refused",
+      "os": "darwin",
+      "effectiveUid": 501,
+      "directories": [
+        {
+          "path": "/",
+          "mode": "0755",
+          "uid": 0,
+          "gid": 80
+        },
+        {
+          "path": "/Applications",
+          "mode": "0775",
+          "uid": 0,
+          "gid": 80
+        },
+        {
+          "path": "/Applications/Example.app",
+          "mode": "0775",
+          "uid": 0,
+          "gid": 20
+        }
+      ],
+      "file": {
+        "mode": "0755",
+        "uid": 501,
+        "gid": 80
+      },
+      "configuredPath": "/Applications/Example.app/program",
+      "projectRoot": "/home/u/project",
+      "links": [],
+      "accounts": [
+        0,
+        501
+      ],
+      "nameService": "files"
+    },
+    {
+      "id": "macos-other-owner",
+      "rule": "owner neither root nor the effective user",
+      "expect": "refused",
+      "os": "darwin",
+      "effectiveUid": 501,
+      "directories": [
+        {
+          "path": "/",
+          "mode": "0755",
+          "uid": 0,
+          "gid": 80
+        },
+        {
+          "path": "/Applications",
+          "mode": "0775",
+          "uid": 0,
+          "gid": 80
+        },
+        {
+          "path": "/Applications/Example.app",
+          "mode": "0775",
+          "uid": 502,
+          "gid": 80
+        }
+      ],
+      "file": {
+        "mode": "0755",
+        "uid": 501,
+        "gid": 80
+      },
+      "configuredPath": "/Applications/Example.app/program",
+      "projectRoot": "/home/u/project",
+      "links": [],
+      "accounts": [
+        0,
+        501,
+        502
+      ],
+      "nameService": "files"
+    },
+    {
+      "id": "macos-other-group-further-up",
+      "rule": "every directory is examined",
+      "expect": "refused",
+      "os": "darwin",
+      "effectiveUid": 501,
+      "directories": [
+        {
+          "path": "/",
+          "mode": "0755",
+          "uid": 0,
+          "gid": 0
+        },
+        {
+          "path": "/srv",
+          "mode": "0775",
+          "uid": 0,
+          "gid": 20
+        },
+        {
+          "path": "/srv/tools",
+          "mode": "0755",
+          "uid": 0,
+          "gid": 0
+        }
+      ],
+      "file": {
+        "mode": "0755",
+        "uid": 501,
+        "gid": 80
+      },
+      "configuredPath": "/srv/tools/program",
+      "projectRoot": "/home/u/project",
+      "links": [],
+      "accounts": [
+        0,
+        501
+      ],
+      "nameService": "files"
+    },
+    {
+      "id": "macos-sticky-not-root",
+      "rule": "sticky alone is no exception",
+      "expect": "refused",
+      "os": "darwin",
+      "effectiveUid": 501,
+      "directories": [
+        {
+          "path": "/",
+          "mode": "0755",
+          "uid": 0,
+          "gid": 80
+        },
+        {
+          "path": "/Applications",
+          "mode": "0775",
+          "uid": 0,
+          "gid": 80
+        },
+        {
+          "path": "/Applications/Example.app",
+          "mode": "1777",
+          "uid": 501,
+          "gid": 80
+        }
+      ],
+      "file": {
+        "mode": "0755",
+        "uid": 501,
+        "gid": 80
+      },
+      "configuredPath": "/Applications/Example.app/program",
+      "projectRoot": "/home/u/project",
+      "links": [],
+      "accounts": [
+        0,
+        501
+      ],
+      "nameService": "files"
+    },
+    {
+      "id": "macos-admin-writable-file",
+      "rule": "OPC-082: no exception for the file",
+      "expect": "refused",
+      "os": "darwin",
+      "effectiveUid": 501,
+      "directories": [
+        {
+          "path": "/",
+          "mode": "0755",
+          "uid": 0,
+          "gid": 80
+        },
+        {
+          "path": "/Applications",
+          "mode": "0775",
+          "uid": 0,
+          "gid": 80
+        },
+        {
+          "path": "/Applications/Example.app",
+          "mode": "0755",
+          "uid": 501,
+          "gid": 80
+        }
+      ],
+      "file": {
+        "mode": "0775",
+        "uid": 0,
+        "gid": 80
+      },
+      "configuredPath": "/Applications/Example.app/program",
+      "projectRoot": "/home/u/project",
+      "links": [],
+      "accounts": [
+        0,
+        501
+      ],
+      "nameService": "files"
+    },
+    {
+      "id": "linux-plain",
+      "rule": "no group or other write",
+      "expect": "accepted",
+      "os": "linux",
+      "effectiveUid": 1000,
+      "directories": [
+        {
+          "path": "/",
+          "mode": "0755",
+          "uid": 0,
+          "gid": 0
+        },
+        {
+          "path": "/usr",
+          "mode": "0755",
+          "uid": 0,
+          "gid": 0
+        },
+        {
+          "path": "/usr/bin",
+          "mode": "0755",
+          "uid": 0,
+          "gid": 0
+        }
+      ],
+      "file": {
+        "mode": "0755",
+        "uid": 0,
+        "gid": 0
+      },
+      "configuredPath": "/usr/bin/program",
+      "projectRoot": "/home/u/project",
+      "links": [],
+      "accounts": [
+        0,
+        1000
+      ],
+      "nameService": "files"
+    },
+    {
+      "id": "linux-sticky-root",
+      "rule": "exception (a)",
+      "expect": "accepted",
+      "os": "linux",
+      "effectiveUid": 1000,
+      "directories": [
+        {
+          "path": "/",
+          "mode": "0755",
+          "uid": 0,
+          "gid": 0
+        },
+        {
+          "path": "/tmp",
+          "mode": "1777",
+          "uid": 0,
+          "gid": 0
+        },
+        {
+          "path": "/tmp/tools",
+          "mode": "0755",
+          "uid": 1000,
+          "gid": 1000
+        }
+      ],
+      "file": {
+        "mode": "0755",
+        "uid": 0,
+        "gid": 0
+      },
+      "configuredPath": "/tmp/tools/program",
+      "projectRoot": "/home/u/project",
+      "links": [],
+      "accounts": [
+        0,
+        1000
+      ],
+      "nameService": "files"
+    },
+    {
+      "id": "linux-group-80",
+      "rule": "exception (b) is for macOS only",
+      "expect": "refused",
+      "os": "linux",
+      "effectiveUid": 1000,
+      "directories": [
+        {
+          "path": "/",
+          "mode": "0755",
+          "uid": 0,
+          "gid": 0
+        },
+        {
+          "path": "/srv",
+          "mode": "0775",
+          "uid": 0,
+          "gid": 80
+        }
+      ],
+      "file": {
+        "mode": "0755",
+        "uid": 0,
+        "gid": 0
+      },
+      "configuredPath": "/srv/program",
+      "projectRoot": "/home/u/project",
+      "links": [],
+      "accounts": [
+        0,
+        1000
+      ],
+      "nameService": "files"
+    },
+    {
+      "id": "macos-link-usr-local-bin",
+      "rule": "a link of /usr/local/bin into an application",
+      "expect": "accepted",
+      "os": "darwin",
+      "effectiveUid": 501,
+      "configuredPath": "/usr/local/bin/docker",
+      "projectRoot": "/home/u/project",
+      "links": [
+        {
+          "path": "/usr/local/bin/docker",
+          "uid": 0,
+          "target": "/Applications/Example.app/docker"
+        }
+      ],
+      "directories": [
+        {
+          "path": "/",
+          "mode": "0755",
+          "uid": 0,
+          "gid": 80
+        },
+        {
+          "path": "/Applications",
+          "mode": "0775",
+          "uid": 0,
+          "gid": 80
+        },
+        {
+          "path": "/usr",
+          "mode": "0755",
+          "uid": 0,
+          "gid": 0
+        },
+        {
+          "path": "/Applications/Example.app",
+          "mode": "0755",
+          "uid": 501,
+          "gid": 80
+        },
+        {
+          "path": "/usr/local",
+          "mode": "0755",
+          "uid": 0,
+          "gid": 0
+        },
+        {
+          "path": "/usr/local/bin",
+          "mode": "0755",
+          "uid": 0,
+          "gid": 0
+        }
+      ],
+      "file": {
+        "mode": "0755",
+        "uid": 501,
+        "gid": 0
+      },
+      "accounts": [
+        0,
+        501
+      ],
+      "nameService": "files"
+    },
+    {
+      "id": "macos-link-home-bin",
+      "rule": "a link below the home, as ~/.orbstack/bin",
+      "expect": "accepted",
+      "os": "darwin",
+      "effectiveUid": 501,
+      "configuredPath": "/Users/u/.orbstack/bin/docker",
+      "projectRoot": "/Users/u/project",
+      "links": [
+        {
+          "path": "/Users/u/.orbstack/bin/docker",
+          "uid": 501,
+          "target": "/Applications/Example.app/docker"
+        }
+      ],
+      "directories": [
+        {
+          "path": "/",
+          "mode": "0755",
+          "uid": 0,
+          "gid": 0
+        },
+        {
+          "path": "/Applications",
+          "mode": "0775",
+          "uid": 0,
+          "gid": 80
+        },
+        {
+          "path": "/Users",
+          "mode": "0755",
+          "uid": 0,
+          "gid": 0
+        },
+        {
+          "path": "/Applications/Example.app",
+          "mode": "0755",
+          "uid": 501,
+          "gid": 80
+        },
+        {
+          "path": "/Users/u",
+          "mode": "0750",
+          "uid": 501,
+          "gid": 20
+        },
+        {
+          "path": "/Users/u/.orbstack",
+          "mode": "0755",
+          "uid": 501,
+          "gid": 20
+        },
+        {
+          "path": "/Users/u/.orbstack/bin",
+          "mode": "0755",
+          "uid": 501,
+          "gid": 20
+        }
+      ],
+      "file": {
+        "mode": "0755",
+        "uid": 501,
+        "gid": 0
+      },
+      "accounts": [
+        0,
+        501
+      ],
+      "nameService": "files"
+    },
+    {
+      "id": "macos-link-homebrew",
+      "rule": "a relative link of /opt/homebrew/bin",
+      "expect": "accepted",
+      "os": "darwin",
+      "effectiveUid": 501,
+      "configuredPath": "/opt/homebrew/bin/docker",
+      "projectRoot": "/Users/u/project",
+      "links": [
+        {
+          "path": "/opt/homebrew/bin/docker",
+          "uid": 501,
+          "target": "../Cellar/docker/docker"
+        }
+      ],
+      "directories": [
+        {
+          "path": "/",
+          "mode": "0755",
+          "uid": 0,
+          "gid": 0
+        },
+        {
+          "path": "/opt",
+          "mode": "0755",
+          "uid": 0,
+          "gid": 0
+        },
+        {
+          "path": "/opt/homebrew",
+          "mode": "0755",
+          "uid": 501,
+          "gid": 80
+        },
+        {
+          "path": "/opt/homebrew/Cellar",
+          "mode": "0775",
+          "uid": 501,
+          "gid": 80
+        },
+        {
+          "path": "/opt/homebrew/bin",
+          "mode": "0775",
+          "uid": 501,
+          "gid": 80
+        },
+        {
+          "path": "/opt/homebrew/Cellar/docker",
+          "mode": "0755",
+          "uid": 501,
+          "gid": 80
+        }
+      ],
+      "file": {
+        "mode": "0755",
+        "uid": 501,
+        "gid": 0
+      },
+      "accounts": [
+        0,
+        501
+      ],
+      "nameService": "files"
+    },
+    {
+      "id": "linux-link-nix",
+      "rule": "the sticky store of Nix, owned by root",
+      "expect": "accepted",
+      "os": "linux",
+      "effectiveUid": 1000,
+      "configuredPath": "/nix/var/nix/profiles/default/docker",
+      "projectRoot": "/home/u/project",
+      "links": [
+        {
+          "path": "/nix/var/nix/profiles/default",
+          "uid": 0,
+          "target": "default-1-link"
+        },
+        {
+          "path": "/nix/var/nix/profiles/default-1-link/docker",
+          "uid": 0,
+          "target": "/nix/store/abc-docker/bin/docker"
+        }
+      ],
+      "directories": [
+        {
+          "path": "/",
+          "mode": "0755",
+          "uid": 0,
+          "gid": 0
+        },
+        {
+          "path": "/nix",
+          "mode": "0755",
+          "uid": 0,
+          "gid": 0
+        },
+        {
+          "path": "/nix/store",
+          "mode": "1775",
+          "uid": 0,
+          "gid": 30000
+        },
+        {
+          "path": "/nix/var",
+          "mode": "0755",
+          "uid": 0,
+          "gid": 0
+        },
+        {
+          "path": "/nix/store/abc-docker",
+          "mode": "0755",
+          "uid": 0,
+          "gid": 0
+        },
+        {
+          "path": "/nix/var/nix",
+          "mode": "0755",
+          "uid": 0,
+          "gid": 0
+        },
+        {
+          "path": "/nix/store/abc-docker/bin",
+          "mode": "0755",
+          "uid": 0,
+          "gid": 0
+        },
+        {
+          "path": "/nix/var/nix/profiles",
+          "mode": "0755",
+          "uid": 0,
+          "gid": 0
+        },
+        {
+          "path": "/nix/var/nix/profiles/default-1-link",
+          "mode": "0755",
+          "uid": 0,
+          "gid": 0
+        }
+      ],
+      "file": {
+        "mode": "0755",
+        "uid": 0,
+        "gid": 0
+      },
+      "accounts": [
+        0,
+        1000
+      ],
+      "nameService": "files"
+    },
+    {
+      "id": "linux-link-home-tool",
+      "rule": "a tool that a version manager installed below the home, as nvm or asdf",
+      "expect": "accepted",
+      "os": "linux",
+      "effectiveUid": 1000,
+      "configuredPath": "/home/u/.nvm/bin/devcontainer",
+      "projectRoot": "/home/u/project",
+      "links": [
+        {
+          "path": "/home/u/.nvm/bin/devcontainer",
+          "uid": 1000,
+          "target": "../lib/devcontainer.js"
+        }
+      ],
+      "directories": [
+        {
+          "path": "/",
+          "mode": "0755",
+          "uid": 0,
+          "gid": 0
+        },
+        {
+          "path": "/home",
+          "mode": "0755",
+          "uid": 0,
+          "gid": 0
+        },
+        {
+          "path": "/home/u",
+          "mode": "0750",
+          "uid": 1000,
+          "gid": 1000
+        },
+        {
+          "path": "/home/u/.nvm",
+          "mode": "0755",
+          "uid": 1000,
+          "gid": 1000
+        },
+        {
+          "path": "/home/u/.nvm/bin",
+          "mode": "0755",
+          "uid": 1000,
+          "gid": 1000
+        },
+        {
+          "path": "/home/u/.nvm/lib",
+          "mode": "0755",
+          "uid": 1000,
+          "gid": 1000
+        }
+      ],
+      "file": {
+        "mode": "0755",
+        "uid": 1000,
+        "gid": 1000
+      },
+      "accounts": [
+        0,
+        1000
+      ],
+      "nameService": "files"
+    },
+    {
+      "id": "linux-link-folder-world-writable",
+      "rule": "others may write the folder of the link",
+      "expect": "refused",
+      "os": "linux",
+      "effectiveUid": 1000,
+      "configuredPath": "/srv/links/docker",
+      "projectRoot": "/home/u/project",
+      "links": [
+        {
+          "path": "/srv/links/docker",
+          "uid": 1000,
+          "target": "/usr/bin/docker"
+        }
+      ],
+      "directories": [
+        {
+          "path": "/",
+          "mode": "0755",
+          "uid": 0,
+          "gid": 0
+        },
+        {
+          "path": "/srv",
+          "mode": "0755",
+          "uid": 0,
+          "gid": 0
+        },
+        {
+          "path": "/usr",
+          "mode": "0755",
+          "uid": 0,
+          "gid": 0
+        },
+        {
+          "path": "/srv/links",
+          "mode": "0777",
+          "uid": 0,
+          "gid": 0
+        },
+        {
+          "path": "/usr/bin",
+          "mode": "0755",
+          "uid": 0,
+          "gid": 0
+        }
+      ],
+      "file": {
+        "mode": "0755",
+        "uid": 0,
+        "gid": 0
+      },
+      "accounts": [
+        0,
+        1000
+      ],
+      "nameService": "files"
+    },
+    {
+      "id": "linux-link-folder-group-writable",
+      "rule": "the group may write the folder of the link",
+      "expect": "refused",
+      "os": "linux",
+      "effectiveUid": 1000,
+      "configuredPath": "/srv/links/docker",
+      "projectRoot": "/home/u/project",
+      "links": [
+        {
+          "path": "/srv/links/docker",
+          "uid": 1000,
+          "target": "/usr/bin/docker"
+        }
+      ],
+      "directories": [
+        {
+          "path": "/",
+          "mode": "0755",
+          "uid": 0,
+          "gid": 0
+        },
+        {
+          "path": "/srv",
+          "mode": "0755",
+          "uid": 0,
+          "gid": 0
+        },
+        {
+          "path": "/usr",
+          "mode": "0755",
+          "uid": 0,
+          "gid": 0
+        },
+        {
+          "path": "/srv/links",
+          "mode": "0775",
+          "uid": 0,
+          "gid": 50
+        },
+        {
+          "path": "/usr/bin",
+          "mode": "0755",
+          "uid": 0,
+          "gid": 0
+        }
+      ],
+      "file": {
+        "mode": "0755",
+        "uid": 0,
+        "gid": 0
+      },
+      "accounts": [
+        0,
+        1000
+      ],
+      "nameService": "files"
+    },
+    {
+      "id": "linux-link-folder-third-owner",
+      "rule": "the folder of the link belongs to a third user",
+      "expect": "refused",
+      "os": "linux",
+      "effectiveUid": 1000,
+      "configuredPath": "/srv/links/docker",
+      "projectRoot": "/home/u/project",
+      "links": [
+        {
+          "path": "/srv/links/docker",
+          "uid": 1000,
+          "target": "/usr/bin/docker"
+        }
+      ],
+      "directories": [
+        {
+          "path": "/",
+          "mode": "0755",
+          "uid": 0,
+          "gid": 0
+        },
+        {
+          "path": "/srv",
+          "mode": "0755",
+          "uid": 0,
+          "gid": 0
+        },
+        {
+          "path": "/usr",
+          "mode": "0755",
+          "uid": 0,
+          "gid": 0
+        },
+        {
+          "path": "/srv/links",
+          "mode": "0755",
+          "uid": 1001,
+          "gid": 1001
+        },
+        {
+          "path": "/usr/bin",
+          "mode": "0755",
+          "uid": 0,
+          "gid": 0
+        }
+      ],
+      "file": {
+        "mode": "0755",
+        "uid": 0,
+        "gid": 0
+      },
+      "accounts": [
+        0,
+        1000,
+        1001
+      ],
+      "nameService": "files"
+    },
+    {
+      "id": "linux-link-folder-admin-group",
+      "rule": "exception (b) is for macOS only, for the folder of a link too",
+      "expect": "refused",
+      "os": "linux",
+      "effectiveUid": 1000,
+      "configuredPath": "/srv/links/docker",
+      "projectRoot": "/home/u/project",
+      "links": [
+        {
+          "path": "/srv/links/docker",
+          "uid": 1000,
+          "target": "/usr/bin/docker"
+        }
+      ],
+      "directories": [
+        {
+          "path": "/",
+          "mode": "0755",
+          "uid": 0,
+          "gid": 0
+        },
+        {
+          "path": "/srv",
+          "mode": "0755",
+          "uid": 0,
+          "gid": 0
+        },
+        {
+          "path": "/usr",
+          "mode": "0755",
+          "uid": 0,
+          "gid": 0
+        },
+        {
+          "path": "/srv/links",
+          "mode": "0775",
+          "uid": 0,
+          "gid": 80
+        },
+        {
+          "path": "/usr/bin",
+          "mode": "0755",
+          "uid": 0,
+          "gid": 0
+        }
+      ],
+      "file": {
+        "mode": "0755",
+        "uid": 0,
+        "gid": 0
+      },
+      "accounts": [
+        0,
+        1000
+      ],
+      "nameService": "files"
+    },
+    {
+      "id": "linux-link-of-third-user-in-sticky",
+      "rule": "the link itself belongs to a third user",
+      "expect": "refused",
+      "os": "linux",
+      "effectiveUid": 1000,
+      "configuredPath": "/tmp/docker",
+      "projectRoot": "/home/u/project",
+      "links": [
+        {
+          "path": "/tmp/docker",
+          "uid": 1001,
+          "target": "/usr/bin/docker"
+        }
+      ],
+      "directories": [
+        {
+          "path": "/",
+          "mode": "0755",
+          "uid": 0,
+          "gid": 0
+        },
+        {
+          "path": "/tmp",
+          "mode": "1777",
+          "uid": 0,
+          "gid": 0
+        },
+        {
+          "path": "/usr",
+          "mode": "0755",
+          "uid": 0,
+          "gid": 0
+        },
+        {
+          "path": "/usr/bin",
+          "mode": "0755",
+          "uid": 0,
+          "gid": 0
+        }
+      ],
+      "file": {
+        "mode": "0755",
+        "uid": 0,
+        "gid": 0
+      },
+      "accounts": [
+        0,
+        1000,
+        1001
+      ],
+      "nameService": "files"
+    },
+    {
+      "id": "linux-link-inside-project",
+      "rule": "a repository could replace the link",
+      "expect": "refused",
+      "os": "linux",
+      "effectiveUid": 1000,
+      "configuredPath": "/home/u/project/docker",
+      "projectRoot": "/home/u/project",
+      "links": [
+        {
+          "path": "/home/u/project/docker",
+          "uid": 1000,
+          "target": "/usr/bin/docker"
+        }
+      ],
+      "directories": [
+        {
+          "path": "/",
+          "mode": "0755",
+          "uid": 0,
+          "gid": 0
+        },
+        {
+          "path": "/home",
+          "mode": "0755",
+          "uid": 0,
+          "gid": 0
+        },
+        {
+          "path": "/usr",
+          "mode": "0755",
+          "uid": 0,
+          "gid": 0
+        },
+        {
+          "path": "/home/u",
+          "mode": "0750",
+          "uid": 1000,
+          "gid": 1000
+        },
+        {
+          "path": "/usr/bin",
+          "mode": "0755",
+          "uid": 0,
+          "gid": 0
+        },
+        {
+          "path": "/home/u/project",
+          "mode": "0755",
+          "uid": 1000,
+          "gid": 1000
+        }
+      ],
+      "file": {
+        "mode": "0755",
+        "uid": 0,
+        "gid": 0
+      },
+      "accounts": [
+        0,
+        1000
+      ],
+      "nameService": "files"
+    },
+    {
+      "id": "linux-folder-third-owner",
+      "rule": "the owner rule holds without write bits",
+      "expect": "refused",
+      "os": "linux",
+      "effectiveUid": 1000,
+      "configuredPath": "/srv/tool/docker",
+      "projectRoot": "/home/u/project",
+      "links": [],
+      "directories": [
+        {
+          "path": "/",
+          "mode": "0755",
+          "uid": 0,
+          "gid": 0
+        },
+        {
+          "path": "/srv",
+          "mode": "0755",
+          "uid": 0,
+          "gid": 0
+        },
+        {
+          "path": "/srv/tool",
+          "mode": "0755",
+          "uid": 1001,
+          "gid": 1001
+        }
+      ],
+      "file": {
+        "mode": "0755",
+        "uid": 0,
+        "gid": 0
+      },
+      "accounts": [
+        0,
+        1000,
+        1001
+      ],
+      "nameService": "files"
+    },
+    {
+      "id": "linux-directory-inside-project",
+      "rule": "a directory of the project is looked up although the program lies outside",
+      "expect": "refused",
+      "os": "linux",
+      "effectiveUid": 1000,
+      "configuredPath": "/home/u/project/../tools/docker",
+      "projectRoot": "/home/u/project",
+      "links": [],
+      "directories": [
+        {
+          "path": "/",
+          "mode": "0755",
+          "uid": 0,
+          "gid": 0
+        },
+        {
+          "path": "/home",
+          "mode": "0755",
+          "uid": 0,
+          "gid": 0
+        },
+        {
+          "path": "/home/u",
+          "mode": "0750",
+          "uid": 1000,
+          "gid": 1000
+        },
+        {
+          "path": "/home/u/project",
+          "mode": "0755",
+          "uid": 1000,
+          "gid": 1000
+        },
+        {
+          "path": "/home/u/tools",
+          "mode": "0755",
+          "uid": 1000,
+          "gid": 1000
+        }
+      ],
+      "file": {
+        "mode": "0755",
+        "uid": 1000,
+        "gid": 1000
+      },
+      "accounts": [
+        0,
+        1000
+      ],
+      "nameService": "files"
+    },
+    {
+      "id": "linux-root-program-in-bin-of-another-account",
+      "rule": "the folder belongs to another existing account",
+      "expect": "refused",
+      "os": "linux",
+      "effectiveUid": 1000,
+      "configuredPath": "/usr/local/bin/docker",
+      "projectRoot": "/home/u/project",
+      "links": [],
+      "directories": [
+        {
+          "path": "/",
+          "mode": "0755",
+          "uid": 0,
+          "gid": 0
+        },
+        {
+          "path": "/usr",
+          "mode": "0755",
+          "uid": 0,
+          "gid": 0
+        },
+        {
+          "path": "/usr/local",
+          "mode": "0755",
+          "uid": 0,
+          "gid": 0
+        },
+        {
+          "path": "/usr/local/bin",
+          "mode": "0755",
+          "uid": 1001,
+          "gid": 1001
+        }
+      ],
+      "file": {
+        "mode": "0755",
+        "uid": 0,
+        "gid": 0
+      },
+      "accounts": [
+        0,
+        1000,
+        1001
+      ],
+      "nameService": "files"
+    },
+    {
+      "id": "linux-node-of-the-official-archive",
+      "rule": "Node unpacked as root: program and folder belong to a number without account",
+      "expect": "accepted",
+      "os": "linux",
+      "effectiveUid": 1000,
+      "configuredPath": "/usr/local/bin/node",
+      "projectRoot": "/home/u/project",
+      "links": [],
+      "directories": [
+        {
+          "path": "/",
+          "mode": "0755",
+          "uid": 0,
+          "gid": 0
+        },
+        {
+          "path": "/usr",
+          "mode": "0755",
+          "uid": 0,
+          "gid": 0
+        },
+        {
+          "path": "/usr/local",
+          "mode": "0755",
+          "uid": 0,
+          "gid": 0
+        },
+        {
+          "path": "/usr/local/bin",
+          "mode": "0755",
+          "uid": 1001,
+          "gid": 1001
+        }
+      ],
+      "file": {
+        "mode": "0755",
+        "uid": 1001,
+        "gid": 1001
+      },
+      "accounts": [
+        0,
+        1000
+      ],
+      "nameService": "files"
+    },
+    {
+      "id": "linux-node-archive-name-service-answers",
+      "rule": "the same where the name service says not found",
+      "expect": "accepted",
+      "os": "linux",
+      "effectiveUid": 1000,
+      "configuredPath": "/usr/local/bin/node",
+      "projectRoot": "/home/u/project",
+      "links": [],
+      "directories": [
+        {
+          "path": "/",
+          "mode": "0755",
+          "uid": 0,
+          "gid": 0
+        },
+        {
+          "path": "/usr",
+          "mode": "0755",
+          "uid": 0,
+          "gid": 0
+        },
+        {
+          "path": "/usr/local",
+          "mode": "0755",
+          "uid": 0,
+          "gid": 0
+        },
+        {
+          "path": "/usr/local/bin",
+          "mode": "0755",
+          "uid": 1001,
+          "gid": 1001
+        }
+      ],
+      "file": {
+        "mode": "0755",
+        "uid": 1001,
+        "gid": 1001
+      },
+      "accounts": [
+        0,
+        1000
+      ],
+      "nameService": "answers"
+    },
+    {
+      "id": "linux-node-archive-name-service-unavailable",
+      "rule": "a name service that cannot be asked counts as account",
+      "expect": "refused",
+      "os": "linux",
+      "effectiveUid": 1000,
+      "configuredPath": "/usr/local/bin/node",
+      "projectRoot": "/home/u/project",
+      "links": [],
+      "directories": [
+        {
+          "path": "/",
+          "mode": "0755",
+          "uid": 0,
+          "gid": 0
+        },
+        {
+          "path": "/usr",
+          "mode": "0755",
+          "uid": 0,
+          "gid": 0
+        },
+        {
+          "path": "/usr/local",
+          "mode": "0755",
+          "uid": 0,
+          "gid": 0
+        },
+        {
+          "path": "/usr/local/bin",
+          "mode": "0755",
+          "uid": 1001,
+          "gid": 1001
+        }
+      ],
+      "file": {
+        "mode": "0755",
+        "uid": 1001,
+        "gid": 1001
+      },
+      "accounts": [
+        0,
+        1000
+      ],
+      "nameService": "unavailable"
+    },
+    {
+      "id": "linux-node-archive-number-is-an-account",
+      "rule": "the number belongs to another account",
+      "expect": "refused",
+      "os": "linux",
+      "effectiveUid": 1000,
+      "configuredPath": "/usr/local/bin/node",
+      "projectRoot": "/home/u/project",
+      "links": [],
+      "directories": [
+        {
+          "path": "/",
+          "mode": "0755",
+          "uid": 0,
+          "gid": 0
+        },
+        {
+          "path": "/usr",
+          "mode": "0755",
+          "uid": 0,
+          "gid": 0
+        },
+        {
+          "path": "/usr/local",
+          "mode": "0755",
+          "uid": 0,
+          "gid": 0
+        },
+        {
+          "path": "/usr/local/bin",
+          "mode": "0755",
+          "uid": 1001,
+          "gid": 1001
+        }
+      ],
+      "file": {
+        "mode": "0755",
+        "uid": 1001,
+        "gid": 1001
+      },
+      "accounts": [
+        0,
+        1000,
+        1001
+      ],
+      "nameService": "files"
+    },
+    {
+      "id": "linux-owner-without-account-group-writable",
+      "rule": "the write rules hold for every owner",
+      "expect": "refused",
+      "os": "linux",
+      "effectiveUid": 1000,
+      "configuredPath": "/usr/local/bin/node",
+      "projectRoot": "/home/u/project",
+      "links": [],
+      "directories": [
+        {
+          "path": "/",
+          "mode": "0755",
+          "uid": 0,
+          "gid": 0
+        },
+        {
+          "path": "/usr",
+          "mode": "0755",
+          "uid": 0,
+          "gid": 0
+        },
+        {
+          "path": "/usr/local",
+          "mode": "0755",
+          "uid": 0,
+          "gid": 0
+        },
+        {
+          "path": "/usr/local/bin",
+          "mode": "0775",
+          "uid": 1001,
+          "gid": 1001
+        }
+      ],
+      "file": {
+        "mode": "0755",
+        "uid": 1001,
+        "gid": 1001
+      },
+      "accounts": [
+        0,
+        1000
+      ],
+      "nameService": "files"
+    },
+    {
+      "id": "macos-homebrew-node",
+      "rule": "node of Homebrew",
+      "expect": "accepted",
+      "os": "darwin",
+      "effectiveUid": 501,
+      "configuredPath": "/opt/homebrew/bin/node",
+      "projectRoot": "/Users/u/project",
+      "links": [
+        {
+          "path": "/opt/homebrew/bin/node",
+          "uid": 501,
+          "target": "../Cellar/node/1/bin/node"
+        }
+      ],
+      "directories": [
+        {
+          "path": "/",
+          "mode": "0755",
+          "uid": 0,
+          "gid": 80
+        },
+        {
+          "path": "/opt",
+          "mode": "0755",
+          "uid": 0,
+          "gid": 0
+        },
+        {
+          "path": "/opt/homebrew",
+          "mode": "0755",
+          "uid": 501,
+          "gid": 80
+        },
+        {
+          "path": "/opt/homebrew/bin",
+          "mode": "0775",
+          "uid": 501,
+          "gid": 80
+        },
+        {
+          "path": "/opt/homebrew/Cellar",
+          "mode": "0775",
+          "uid": 501,
+          "gid": 80
+        },
+        {
+          "path": "/opt/homebrew/Cellar/node",
+          "mode": "0755",
+          "uid": 501,
+          "gid": 80
+        },
+        {
+          "path": "/opt/homebrew/Cellar/node/1",
+          "mode": "0755",
+          "uid": 501,
+          "gid": 80
+        },
+        {
+          "path": "/opt/homebrew/Cellar/node/1/bin",
+          "mode": "0755",
+          "uid": 501,
+          "gid": 80
+        }
+      ],
+      "file": {
+        "mode": "0755",
+        "uid": 501,
+        "gid": 80
+      },
+      "accounts": [
+        0,
+        501
+      ],
+      "nameService": "files"
+    },
+    {
+      "id": "macos-homebrew-npm-launcher",
+      "rule": "the CLI installed with npm of Homebrew",
+      "expect": "accepted",
+      "os": "darwin",
+      "effectiveUid": 501,
+      "configuredPath": "/opt/homebrew/bin/devcontainer",
+      "projectRoot": "/Users/u/project",
+      "links": [
+        {
+          "path": "/opt/homebrew/bin/devcontainer",
+          "uid": 501,
+          "target": "../lib/node_modules/@devcontainers/cli/devcontainer.js"
+        }
+      ],
+      "directories": [
+        {
+          "path": "/",
+          "mode": "0755",
+          "uid": 0,
+          "gid": 80
+        },
+        {
+          "path": "/opt",
+          "mode": "0755",
+          "uid": 0,
+          "gid": 0
+        },
+        {
+          "path": "/opt/homebrew",
+          "mode": "0755",
+          "uid": 501,
+          "gid": 80
+        },
+        {
+          "path": "/opt/homebrew/bin",
+          "mode": "0775",
+          "uid": 501,
+          "gid": 80
+        },
+        {
+          "path": "/opt/homebrew/lib",
+          "mode": "0755",
+          "uid": 501,
+          "gid": 80
+        },
+        {
+          "path": "/opt/homebrew/lib/node_modules",
+          "mode": "0755",
+          "uid": 501,
+          "gid": 80
+        },
+        {
+          "path": "/opt/homebrew/lib/node_modules/@devcontainers",
+          "mode": "0755",
+          "uid": 501,
+          "gid": 80
+        },
+        {
+          "path": "/opt/homebrew/lib/node_modules/@devcontainers/cli",
+          "mode": "0755",
+          "uid": 501,
+          "gid": 80
+        }
+      ],
+      "file": {
+        "mode": "0755",
+        "uid": 501,
+        "gid": 80
+      },
+      "accounts": [
+        0,
+        501
+      ],
+      "nameService": "files"
+    }
+  ],
+  "mounts": [
+    {
+      "id": "mount-link-folder",
+      "links": [
+        "/usr/local/bin/docker"
+      ],
+      "source": "/usr/local/bin",
+      "expect": "refused"
+    },
+    {
+      "id": "mount-link-itself",
+      "links": [
+        "/usr/local/bin/docker"
+      ],
+      "source": "/usr/local/bin/docker",
+      "expect": "refused"
+    },
+    {
+      "id": "mount-link-parent",
+      "links": [
+        "/usr/local/bin/docker"
+      ],
+      "source": "/usr/local",
+      "expect": "refused"
+    },
+    {
+      "id": "mount-link-neighbour",
+      "links": [
+        "/usr/local/bin/docker"
+      ],
+      "source": "/usr/local/bin/other",
+      "expect": "accepted"
+    },
+    {
+      "id": "mount-elsewhere",
+      "links": [
+        "/usr/local/bin/docker"
+      ],
+      "source": "/usr/local/share",
+      "expect": "accepted"
+    },
+    {
+      "id": "mount-interpreter-link-folder",
+      "links": [
+        "/usr/local/bin/node"
+      ],
+      "source": "/usr/local/bin",
+      "expect": "refused"
+    },
+    {
+      "id": "mount-link-behind-link-folder",
+      "links": [
+        "/usr/local/tools",
+        "/opt/tools/bin/docker"
+      ],
+      "source": "/opt/tools/bin",
+      "expect": "refused"
+    },
+    {
+      "id": "mount-folder-of-the-outer-link",
+      "links": [
+        "/usr/local/tools",
+        "/opt/tools/bin/docker"
+      ],
+      "source": "/usr/local",
+      "expect": "refused"
+    },
+    {
+      "id": "mount-searched-folder",
+      "links": [
+        "/usr/local/bin"
+      ],
+      "source": "/usr/local/bin",
+      "expect": "refused"
+    },
+    {
+      "id": "mount-parent-of-absent-searched-folder",
+      "links": [
+        "/usr/local/bin"
+      ],
+      "source": "/usr/local",
+      "expect": "refused"
+    }
+  ],
+  "accountAnswers": [
+    {
+      "id": "in-passwd",
+      "inPasswd": true,
+      "inSubordinateRange": false,
+      "overflowId": false,
+      "getent": 2,
+      "nsswitch": "files",
+      "accountExists": true
+    },
+    {
+      "id": "subordinate-user-id",
+      "inPasswd": false,
+      "inSubordinateRange": true,
+      "overflowId": false,
+      "getent": 2,
+      "nsswitch": "files",
+      "accountExists": true
+    },
+    {
+      "id": "subordinate-group-id",
+      "inPasswd": false,
+      "inSubordinateRange": true,
+      "overflowId": false,
+      "getent": 2,
+      "nsswitch": "files",
+      "accountExists": true
+    },
+    {
+      "id": "subordinate-ranges-unreadable",
+      "inPasswd": false,
+      "inSubordinateRange": "unreadable",
+      "overflowId": false,
+      "getent": 2,
+      "nsswitch": "files",
+      "accountExists": true
+    },
+    {
+      "id": "overflow-id",
+      "inPasswd": false,
+      "inSubordinateRange": false,
+      "overflowId": true,
+      "getent": 2,
+      "nsswitch": "files",
+      "accountExists": true
+    },
+    {
+      "id": "not-found",
+      "inPasswd": false,
+      "inSubordinateRange": false,
+      "overflowId": false,
+      "getent": 2,
+      "nsswitch": "files",
+      "accountExists": false
+    },
+    {
+      "id": "asked-found",
+      "inPasswd": false,
+      "inSubordinateRange": false,
+      "overflowId": false,
+      "getent": 0,
+      "nsswitch": "files",
+      "accountExists": true
+    },
+    {
+      "id": "asked-fails",
+      "inPasswd": false,
+      "inSubordinateRange": false,
+      "overflowId": false,
+      "getent": 1,
+      "nsswitch": "files",
+      "accountExists": true
+    },
+    {
+      "id": "getent-time-out",
+      "inPasswd": false,
+      "inSubordinateRange": false,
+      "overflowId": false,
+      "getent": "time-out",
+      "nsswitch": "files",
+      "accountExists": true
+    },
+    {
+      "id": "no-getent-files-only",
+      "inPasswd": false,
+      "inSubordinateRange": false,
+      "overflowId": false,
+      "getent": "missing",
+      "nsswitch": "files",
+      "accountExists": false
+    },
+    {
+      "id": "no-getent-no-nsswitch",
+      "inPasswd": false,
+      "inSubordinateRange": false,
+      "overflowId": false,
+      "getent": "missing",
+      "nsswitch": "absent",
+      "accountExists": false
+    },
+    {
+      "id": "no-getent-other-service",
+      "inPasswd": false,
+      "inSubordinateRange": false,
+      "overflowId": false,
+      "getent": "missing",
+      "nsswitch": "other",
+      "accountExists": true
+    },
+    {
+      "id": "no-getent-no-passwd-line",
+      "inPasswd": false,
+      "inSubordinateRange": false,
+      "overflowId": false,
+      "getent": "missing",
+      "nsswitch": "no-passwd-line",
+      "accountExists": true
+    },
+    {
+      "id": "no-getent-nsswitch-unreadable",
+      "inPasswd": false,
+      "inSubordinateRange": false,
+      "overflowId": false,
+      "getent": "missing",
+      "nsswitch": "unreadable",
+      "accountExists": true
+    }
+  ],
+  "interpreters": [
+    {
+      "id": "dev-container-present-state",
+      "role": "launcher",
+      "home": "/home/u",
+      "configuredPath": "/home/u/devcontainer-cli/devcontainer.js",
+      "line": "#!/usr/bin/env node",
+      "searchPath": [
+        "/usr/bin",
+        "/usr/local/bin",
+        "/usr/bin",
+        "/bin"
+      ],
+      "programs": {
+        "/usr/local/bin/node": {
+          "resolved": "/usr/local/bin/node",
+          "script": false,
+          "mayExecute": true
+        }
+      },
+      "expect": "/usr/local/bin/node"
+    },
+    {
+      "id": "macos-homebrew-npm",
+      "role": "launcher",
+      "home": "/home/u",
+      "configuredPath": "/opt/homebrew/bin/devcontainer",
+      "line": "#!/usr/bin/env node",
+      "searchPath": [
+        "/Applications/OrbStack.app/Contents/MacOS/xbin",
+        "/usr/local/bin",
+        "/usr/bin",
+        "/bin"
+      ],
+      "programs": {
+        "/opt/homebrew/bin/node": {
+          "resolved": "/opt/homebrew/Cellar/node/1/bin/node",
+          "script": false,
+          "mayExecute": true
+        }
+      },
+      "expect": "/opt/homebrew/Cellar/node/1/bin/node"
+    },
+    {
+      "id": "macos-homebrew-resolved-path-configured",
+      "role": "launcher",
+      "home": "/home/u",
+      "configuredPath": "/opt/homebrew/lib/node_modules/@devcontainers/cli/devcontainer.js",
+      "line": "#!/usr/bin/env node",
+      "searchPath": [
+        "/Applications/OrbStack.app/Contents/MacOS/xbin",
+        "/usr/local/bin",
+        "/usr/bin",
+        "/bin"
+      ],
+      "programs": {
+        "/opt/homebrew/bin/node": {
+          "resolved": "/opt/homebrew/Cellar/node/1/bin/node",
+          "script": false,
+          "mayExecute": true
+        }
+      },
+      "expect": "refused"
+    },
+    {
+      "id": "nvm",
+      "role": "launcher",
+      "home": "/home/u",
+      "configuredPath": "/home/u/.nvm/versions/node/v1/bin/devcontainer",
+      "line": "#!/usr/bin/env node",
+      "searchPath": [
+        "/usr/bin",
+        "/usr/local/bin",
+        "/usr/bin",
+        "/bin"
+      ],
+      "programs": {
+        "/home/u/.nvm/versions/node/v1/bin/node": {
+          "resolved": "/home/u/.nvm/versions/node/v1/bin/node",
+          "script": false,
+          "mayExecute": true
+        }
+      },
+      "expect": "/home/u/.nvm/versions/node/v1/bin/node"
+    },
+    {
+      "id": "asdf-installed-program",
+      "role": "launcher",
+      "home": "/home/u",
+      "configuredPath": "/home/u/.asdf/installs/nodejs/1/bin/devcontainer",
+      "line": "#!/usr/bin/env node",
+      "searchPath": [
+        "/usr/bin",
+        "/usr/local/bin",
+        "/usr/bin",
+        "/bin"
+      ],
+      "programs": {
+        "/home/u/.asdf/installs/nodejs/1/bin/node": {
+          "resolved": "/home/u/.asdf/installs/nodejs/1/bin/node",
+          "script": false,
+          "mayExecute": true
+        }
+      },
+      "expect": "/home/u/.asdf/installs/nodejs/1/bin/node"
+    },
+    {
+      "id": "asdf-shim",
+      "role": "launcher",
+      "home": "/home/u",
+      "configuredPath": "/home/u/.asdf/shims/devcontainer",
+      "line": "#!/usr/bin/env bash",
+      "searchPath": [
+        "/usr/bin",
+        "/usr/local/bin",
+        "/usr/bin",
+        "/bin"
+      ],
+      "programs": {
+        "/usr/bin/bash": {
+          "resolved": "/usr/bin/bash",
+          "script": false,
+          "mayExecute": true
+        }
+      },
+      "expect": "refused"
+    },
+    {
+      "id": "volta-shim",
+      "role": "launcher",
+      "home": "/home/u",
+      "configuredPath": "/home/u/.volta/bin/devcontainer",
+      "line": null,
+      "searchPath": [
+        "/usr/bin",
+        "/usr/local/bin",
+        "/usr/bin",
+        "/bin"
+      ],
+      "programs": {
+        "/home/u/.volta/bin/devcontainer": {
+          "resolved": "/home/u/.volta/bin/volta-shim",
+          "script": false,
+          "mayExecute": true
+        }
+      },
+      "expect": "refused"
+    },
+    {
+      "id": "volta-folder-of-links",
+      "role": "launcher",
+      "home": "/home/u",
+      "configuredPath": "/home/u/aibox-tools/devcontainer",
+      "line": "#!/usr/bin/env node",
+      "searchPath": [
+        "/usr/bin",
+        "/usr/local/bin",
+        "/usr/bin",
+        "/bin"
+      ],
+      "programs": {
+        "/home/u/aibox-tools/node": {
+          "resolved": "/home/u/.volta/tools/image/node/1/bin/node",
+          "script": false,
+          "mayExecute": true
+        }
+      },
+      "expect": "/home/u/.volta/tools/image/node/1/bin/node"
+    },
+    {
+      "id": "volta-package-without-node",
+      "role": "launcher",
+      "home": "/home/u",
+      "configuredPath": "/home/u/.volta/tools/image/packages/@devcontainers/cli/bin/devcontainer",
+      "line": "#!/usr/bin/env node",
+      "searchPath": [
+        "/usr/bin",
+        "/usr/local/bin",
+        "/usr/bin",
+        "/bin"
+      ],
+      "programs": {},
+      "expect": "refused"
+    },
+    {
+      "id": "node-is-a-shim-script",
+      "role": "launcher",
+      "home": "/home/u",
+      "configuredPath": "/home/u/tools/devcontainer",
+      "line": "#!/usr/bin/env node",
+      "searchPath": [
+        "/usr/bin",
+        "/usr/local/bin",
+        "/usr/bin",
+        "/bin"
+      ],
+      "programs": {
+        "/home/u/tools/node": {
+          "resolved": "/home/u/tools/node",
+          "script": true,
+          "mayExecute": true
+        }
+      },
+      "expect": "refused"
+    },
+    {
+      "id": "env-with-option",
+      "role": "launcher",
+      "home": "/home/u",
+      "configuredPath": "/home/u/tools/devcontainer",
+      "line": "#!/usr/bin/env -S node --no-warnings",
+      "searchPath": [
+        "/usr/bin",
+        "/usr/local/bin",
+        "/usr/bin",
+        "/bin"
+      ],
+      "programs": {
+        "/usr/local/bin/node": {
+          "resolved": "/usr/local/bin/node",
+          "script": false,
+          "mayExecute": true
+        }
+      },
+      "expect": "refused"
+    },
+    {
+      "id": "interpreter-path-of-the-line",
+      "role": "launcher",
+      "home": "/home/u",
+      "configuredPath": "/nix/store/a/bin/devcontainer",
+      "line": "#!/nix/store/b/bin/bash -e",
+      "searchPath": [
+        "/usr/bin",
+        "/usr/local/bin",
+        "/usr/bin",
+        "/bin"
+      ],
+      "programs": {
+        "/nix/store/b/bin/bash": {
+          "resolved": "/nix/store/b/bin/bash",
+          "script": false,
+          "mayExecute": true
+        }
+      },
+      "expect": "/nix/store/b/bin/bash"
+    },
+    {
+      "id": "relative-interpreter",
+      "role": "launcher",
+      "home": "/home/u",
+      "configuredPath": "/home/u/tools/devcontainer",
+      "line": "#!node",
+      "searchPath": [
+        "/usr/bin",
+        "/usr/local/bin",
+        "/usr/bin",
+        "/bin"
+      ],
+      "programs": {},
+      "expect": "refused"
+    },
+    {
+      "id": "runtime-wrapper-searches-path-only",
+      "role": "runtime",
+      "home": "/home/u",
+      "configuredPath": "/home/u/tools/docker",
+      "line": "#!/usr/bin/env node",
+      "searchPath": [
+        "/home/u/tools",
+        "/usr/local/bin",
+        "/usr/bin",
+        "/bin"
+      ],
+      "programs": {
+        "/home/u/tools/node": {
+          "resolved": "/home/u/tools/node",
+          "script": false,
+          "mayExecute": true
+        },
+        "/usr/local/bin/node": {
+          "resolved": "/usr/local/bin/node",
+          "script": false,
+          "mayExecute": true
+        }
+      },
+      "expect": "/home/u/tools/node"
+    },
+    {
+      "id": "env-at-another-path",
+      "role": "launcher",
+      "home": "/home/u",
+      "configuredPath": "/home/u/tools/devcontainer",
+      "line": "#!/bin/env node",
+      "searchPath": [
+        "/usr/bin",
+        "/usr/local/bin",
+        "/bin"
+      ],
+      "programs": {
+        "/bin/env": {
+          "resolved": "/usr/bin/env",
+          "script": false,
+          "mayExecute": true
+        },
+        "/usr/local/bin/node": {
+          "resolved": "/usr/local/bin/node",
+          "script": false,
+          "mayExecute": true
+        }
+      },
+      "expect": "refused"
+    },
+    {
+      "id": "link-to-env",
+      "role": "launcher",
+      "home": "/home/u",
+      "configuredPath": "/home/u/tools/devcontainer",
+      "line": "#!/home/u/tools/run node",
+      "searchPath": [
+        "/usr/bin",
+        "/usr/local/bin",
+        "/bin"
+      ],
+      "programs": {
+        "/home/u/tools/run": {
+          "resolved": "/usr/bin/env",
+          "script": false,
+          "mayExecute": true
+        },
+        "/usr/local/bin/node": {
+          "resolved": "/usr/local/bin/node",
+          "script": false,
+          "mayExecute": true
+        }
+      },
+      "expect": "refused"
+    },
+    {
+      "id": "not-executable-for-this-user-is-skipped",
+      "role": "runtime",
+      "home": "/home/u",
+      "configuredPath": "/home/u/tools/docker",
+      "line": "#!/usr/bin/env node",
+      "searchPath": [
+        "/usr/bin",
+        "/usr/local/bin",
+        "/bin"
+      ],
+      "programs": {
+        "/usr/bin/node": {
+          "resolved": "/usr/bin/node",
+          "script": false,
+          "mayExecute": false
+        },
+        "/usr/local/bin/node": {
+          "resolved": "/usr/local/bin/node",
+          "script": false,
+          "mayExecute": true
+        }
+      },
+      "expect": "/usr/local/bin/node"
+    },
+    {
+      "id": "line-with-two-words",
+      "role": "launcher",
+      "home": "/home/u",
+      "configuredPath": "/home/u/tools/devcontainer",
+      "line": "#!/bin/bash -e -u",
+      "searchPath": [
+        "/usr/bin",
+        "/usr/local/bin",
+        "/bin"
+      ],
+      "programs": {
+        "/bin/bash": {
+          "resolved": "/bin/bash",
+          "script": false,
+          "mayExecute": true
+        }
+      },
+      "expect": "refused"
+    },
+    {
+      "id": "nodenv-shim",
+      "role": "launcher",
+      "home": "/home/u",
+      "configuredPath": "/home/u/.nodenv/shims/devcontainer",
+      "line": "#!/usr/bin/env bash",
+      "searchPath": [
+        "/usr/bin",
+        "/usr/local/bin",
+        "/bin"
+      ],
+      "programs": {
+        "/usr/bin/bash": {
+          "resolved": "/usr/bin/bash",
+          "script": false,
+          "mayExecute": true
+        }
+      },
+      "expect": "refused"
+    },
+    {
+      "id": "asdf-shim-in-another-data-folder",
+      "role": "launcher",
+      "home": "/home/u",
+      "configuredPath": "/home/u/.local/share/asdf/shims/devcontainer",
+      "line": "#!/usr/bin/env bash",
+      "searchPath": [
+        "/usr/bin",
+        "/usr/local/bin",
+        "/bin"
+      ],
+      "programs": {
+        "/usr/bin/bash": {
+          "resolved": "/usr/bin/bash",
+          "script": false,
+          "mayExecute": true
+        }
+      },
+      "expect": "refused"
+    },
+    {
+      "id": "absent-search-folder",
+      "role": "runtime",
+      "home": "/home/u",
+      "configuredPath": "/home/u/tools/docker",
+      "line": "#!/usr/bin/env node",
+      "searchPath": [
+        "/opt/absent",
+        "/usr/local/bin"
+      ],
+      "programs": {
+        "/usr/local/bin/node": {
+          "resolved": "/usr/local/bin/node",
+          "script": false,
+          "mayExecute": true
+        }
+      },
+      "expect": "/usr/local/bin/node"
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "schemaVersion": "aibox.operation-result/v1",
+  "operation": "read_logs",
+  "requestId": "oi-r07",
+  "actors": {
+    "initiator": "cli",
+    "executor": "aibox"
+  },
+  "outcome": "refused",
+  "changedResources": [],
+  "warnings": [],
+  "evidence": [],
+  "target": {
+    "scope": "operator",
+    "workspaceRoot": "/ROOT",
+    "runtimeContext": "fake"
+  },
+  "inputDigest": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+  "error": {
+    "code": "identity_changed",
+    "category": "denied",
+    "message": "The container named by the request is not the container that carries the labels of this workspace; nothing was read.",
+    "retryable": false,
+    "nextAction": "inspect_environment"
+  }
+}

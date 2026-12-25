@@ -1,0 +1,20 @@
+{
+  "schemaVersion": "aibox.operation-result/v1",
+  "operation": "invalid_request",
+  "requestId": "oi-r10",
+  "actors": {
+    "initiator": "cli",
+    "executor": "aibox"
+  },
+  "outcome": "failed",
+  "changedResources": [],
+  "warnings": [],
+  "evidence": [],
+  "error": {
+    "code": "invalid_input",
+    "category": "invalid_input",
+    "message": "The source runtime is not available in the local context; use the operator context or the sources aibox and session.",
+    "retryable": false,
+    "nextAction": "edit_configuration"
+  }
+}
