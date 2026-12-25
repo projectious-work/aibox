@@ -34,6 +34,8 @@ type harness struct {
 	refresh refresh.Port
 	// engine replaces the identity query of the container engine of the migration.
 	engine func(context.Context) (string, error)
+	// now replaces the clock; nil keeps time.Now.
+	now func() time.Time
 }
 
 func newHarness(t *testing.T) *harness {
@@ -73,8 +75,12 @@ func (h *harness) run(args ...string) int {
 		h.refresh = refresh.NewService(refresh.Deps{Home: h.home, ConfigHome: filepath.Join(h.home, ".config"), StateHome: filepath.Join(h.home, ".local", "state"),
 			Marker: filepath.Join(h.home, "no-marker", "feature.json")})
 	}
+	now := h.now
+	if now == nil {
+		now = time.Now
+	}
 	return run(host{args: args, environ: h.environ, workDir: h.work, stdout: &h.stdout, stderr: &h.stderr,
-		stdoutTerminal: h.stdoutTerminal, files: settings.OSFileSystem{}, inspect: h.inspect, now: time.Now,
+		stdoutTerminal: h.stdoutTerminal, files: settings.OSFileSystem{}, inspect: h.inspect, now: now,
 		goos: "linux", serveMCP: mcpserver.Serve, refresh: h.refresh, migrateEngine: h.engine})
 }
 

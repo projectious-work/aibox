@@ -12,7 +12,7 @@ Each operation has one use case that the CLI and the MCP tool both call. Reads: 
 
 ## cli-grammar
 
-Commands are `aibox <command> [<subcommand>] [options]`: `inspect`, `doctor`, `logs`, `refresh`, `build`, `up`, `stop`, `remove`, `rebuild`, `status`, `operation status`, `attach`, `migrate preview|apply|rollback`, `mcp serve`, `version` and `help`. A flag is `--name value` or `--name=value`; `--` ends the options. `-h` and `--help` on any command print help and exit 0, ignoring every other argument. A usage error exits 2 with one bootstrap line; a bad value of a command that returns a result exits 2 with an `invalid_request` result. The decision is recorded in ADR 0005.
+Commands are `aibox <command> [<subcommand>] [options]`: `inspect`, `doctor`, `logs`, `refresh`, `build`, `up`, `stop`, `remove`, `rebuild`, `status`, `operation status`, `attach`, `migrate preview|apply|rollback`, `target verify`, `mcp serve`, `version` and `help`. A flag is `--name value` or `--name=value`; `--` ends the options. `-h` and `--help` on any command print help and exit 0, ignoring every other argument. A usage error exits 2 with one bootstrap line; a bad value of a command that returns a result exits 2 with an `invalid_request` result. The decision is recorded in ADR 0005.
 
 ## mcp-tools
 

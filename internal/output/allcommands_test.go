@@ -11,11 +11,13 @@ import (
 
 	"github.com/projectious-work/aibox/internal/contract"
 	"github.com/projectious-work/aibox/internal/doctor"
+	"github.com/projectious-work/aibox/internal/handover"
 	"github.com/projectious-work/aibox/internal/lifecycle"
 	"github.com/projectious-work/aibox/internal/logread"
 	"github.com/projectious-work/aibox/internal/migrate"
 	"github.com/projectious-work/aibox/internal/output"
 	"github.com/projectious-work/aibox/internal/terminal/refresh"
+	"github.com/projectious-work/aibox/internal/usecase"
 )
 
 // hostile is a value with an escape sequence, a line feed and a format character; cleanText is what a person sees of it.
@@ -95,6 +97,12 @@ func TestHumanOutputOfEveryOperationShowsItsContent(t *testing.T) {
 		contract.InspectOperation: {refresh.OperationData{OperationID: "op-1", OriginalOperation: "refresh_workspace", State: "unknown",
 			LastConfirmedStep: hostile, UnknownEffects: []contract.Effect{{Resource: "r"}}, NextAction: "inspect_operation"},
 			[]string{"refresh_workspace op-1 (unknown)", "last confirmed step: " + cleanText, "unknown effects: 1", "recorded next action: inspect_operation"}},
+		contract.VerifyTarget: {usecase.TargetData{Trust: "signed", Signers: []string{hostile},
+			Infrastructure: usecase.Infrastructure{URI: hostile, CompletedAt: "2026-12-24T20:09:00Z"},
+			Targets: map[string]handover.Target{"cluster": {Capabilities: []string{"kubernetes"},
+				Endpoints: []handover.Endpoint{{Protocol: "kubernetes", Address: hostile, Port: 6443, Network: "private", Credential: "admin", Trust: "ca"}}}}},
+			[]string{"infrastructure run: " + cleanText, "trust: signed by " + cleanText, "target cluster: kubernetes",
+				"kubernetes " + cleanText + " port 6443 (private), credential admin, trust ca", "does not prove that the infrastructure still exists"}},
 		contract.MigratePreview:  {plan, planWant},
 		contract.MigrateApply:    {plan, planWant},
 		contract.MigrateRollback: {plan, planWant},

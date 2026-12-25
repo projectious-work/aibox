@@ -26,7 +26,7 @@ func helpRequest(args []string) (topic string, asked bool) {
 }
 
 func commandTopic(args []string) string {
-	if (args[0] == "mcp" || args[0] == "operation") && len(args) > 1 {
+	if (args[0] == "mcp" || args[0] == "operation" || args[0] == "target") && len(args) > 1 {
 		return args[0] + " " + args[1]
 	}
 	return args[0]
@@ -42,6 +42,7 @@ const helpExamples = `Examples:
   aibox doctor --context local --project examples/minimal --format json
   aibox doctor --context local --project examples/doctor-fault --format json
   aibox status --project examples/minimal --format json
+  aibox target verify ./handover --target-policy ./target-policy.yaml --format json
   aibox mcp serve --context knowledge
   aibox mcp serve --context local
   aibox mcp serve --context operator --policy /etc/aibox/operator-policy.json
@@ -83,6 +84,9 @@ func helpText(topic string) string {
 	}
 	if topic == commandDoctor {
 		return helpExamples + "\n" + doctorHelp
+	}
+	if topic == commandTargetVerify || topic == "target" {
+		return helpExamples + "\n" + targetHelp
 	}
 	return helpExamples + "\n" + usageText
 }
