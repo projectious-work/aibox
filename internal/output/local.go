@@ -126,6 +126,7 @@ func writeTargets(b *strings.Builder, encoded []byte) {
 				Network    string `json:"network"`
 				Address    string `json:"address"`
 				Port       int    `json:"port"`
+				User       string `json:"user"`
 				Credential string `json:"credential"`
 				Trust      string `json:"trust"`
 			} `json:"endpoints"`
@@ -143,7 +144,11 @@ func writeTargets(b *strings.Builder, encoded []byte) {
 		target := data.Targets[name]
 		fmt.Fprintf(b, "  target %s: %s\n", name, strings.Join(target.Capabilities, ", "))
 		for _, e := range target.Endpoints {
-			fmt.Fprintf(b, "    %s %s port %d (%s), credential %s, trust %s\n", e.Protocol, e.Address, e.Port, e.Network, e.Credential, e.Trust)
+			address := e.Address
+			if e.User != "" {
+				address = e.User + "@" + address
+			}
+			fmt.Fprintf(b, "    %s %s port %d (%s), credential %s, trust %s\n", e.Protocol, address, e.Port, e.Network, e.Credential, e.Trust)
 		}
 	}
 	b.WriteString("  This confirms what the producer recorded. It does not prove that the infrastructure still exists unchanged, and it gives no permission.\n")

@@ -83,15 +83,16 @@ func readDocuments(files Files) (documents, error) {
 	if d.resultTargets == nil {
 		return d, refuse(CodeInvalid, "%s has no targets.", ResultFile)
 	}
-	for name, target := range result.Targets {
-		if err := target.check(name); err != nil {
-			return d, refuse(CodeInvalid, "%s is invalid: %s.", ResultFile, err)
-		}
+	if err := checkTargets(ResultFile, result.Targets); err != nil {
+		return d, err
 	}
 	if value, err = readDocument(TargetFile, "target-description", files.Target, &d.description); err != nil {
 		return d, err
 	}
 	d.describedTargets = value.(map[string]any)["targets"]
+	if err := checkTargets(TargetFile, d.description.Targets); err != nil {
+		return d, err
+	}
 	if _, err = readDocument(ProvenanceFile, "deployment-provenance", files.Provenance, &d.statement); err != nil {
 		return d, err
 	}
@@ -112,6 +113,15 @@ func readDocuments(files Files) (documents, error) {
 		}
 	}
 	return d, nil
+}
+
+func checkTargets(file string, targets map[string]Target) error {
+	for name, target := range targets {
+		if err := target.check(name); err != nil {
+			return refuse(CodeInvalid, "%s is invalid: %s.", file, err)
+		}
+	}
+	return nil
 }
 
 // agree checks that all files describe the same result, deployment and run.

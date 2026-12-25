@@ -13,13 +13,13 @@ created the handover.
 
 | ID | Requirement | Verified by |
 |---|---|---|
-| TH-001 | aibox shall offer the command `aibox target verify DIRECTORY --target-policy FILE` with exactly the flags of `interfaces.json` `command`, and shall reject a missing directory, a missing policy and every other argument with `usage_error` and exit 2 before it reads either. | J-TH-02 |
+| TH-001 | aibox shall offer the command `aibox target verify DIRECTORY --target-policy FILE` with exactly the flags of `interfaces.json` `command`, and shall reject a missing directory, a missing policy and every other argument with `usage_error` and exit 2 before it reads either. With `--format json` or `yaml`, the result has `invalid_input` instead, as `settings-and-logging@v2` OUT-006 says. | J-TH-02 |
 | TH-002 | aibox shall resolve a relative directory or policy path against the working directory. | J-TH-02 |
 | TH-003 | aibox shall return the common operation result with the operation `verify_target`, valid against `schemas/verify-target-result.schema.json`, for every verification that starts. | J-TH-01 |
 | TH-004 | When a handover is accepted, aibox shall report the exact infrastructure run under `data.infrastructure`, separate from its own `requestId`, and the targets exactly as the handover states them. | J-TH-01 |
 | TH-005 | When a handover is accepted without a counted signature, aibox shall report `trust` as `unsigned`, no signer, and a warning. | J-TH-01 |
 | TH-006 | If a handover is refused, then aibox shall report the code of the first failed check, no `data`, and no text of the handover or the policy in the message, except a capability name of the policy. | J-TH-01, J-TH-03 |
-| TH-007 | When aibox has read the policy and the handover, it shall report `inputDigest` as SHA-256 over the lines that `sha256sum` prints for the files in the order of `interfaces.json` `inputDigest`. | J-TH-01, J-TH-04 |
+| TH-007 | When aibox has read the policy and the handover, it shall report `inputDigest` as SHA-256 over the lines that `sha256sum` prints for the files in the order of `interfaces.json` `inputDigest`. The lines have the bare names given there, `policy` for the policy whatever its path, and no line for an absent envelope. A refusal with `handover_invalid` may leave `inputDigest` out. | J-TH-01, J-TH-04 |
 | TH-008 | The human output, the help and the documentation shall say that a success confirms what the producer recorded, that it does not prove that the infrastructure still exists unchanged, and that it gives no permission. | J-TH-02 |
 | TH-009 | aibox shall not require a handover, ainfra or a target policy for any other operation. | J-TH-05 |
 
@@ -28,13 +28,13 @@ created the handover.
 | ID | Requirement | Verified by |
 |---|---|---|
 | TH-020 | aibox shall run the checks in the order of `interfaces.json` `checks`, and the first failed check shall decide the code. | J-TH-01 |
-| TH-021 | aibox shall accept a handover directory only with the files of `interfaces.json` `files`, each a regular file of at most 16 MiB, and shall not follow a link inside the directory. | J-TH-03 |
+| TH-021 | aibox shall accept a handover directory only with the files of `interfaces.json` `files`, each a regular file of at most 16 MiB, and shall not follow a link inside the directory. A path that is not a readable directory is `handover_invalid`; a link to a directory is allowed. | J-TH-03 |
 | TH-022 | aibox shall refuse a document that is not one UTF-8 JSON value, that has a member twice, or that is not valid against its schema, and a time that does not exist. | J-TH-03 |
 | TH-023 | aibox shall refuse a result of version 1, because it has no targets. | J-TH-03 |
-| TH-024 | aibox shall refuse a target with a reference that does not resolve, with an unused reference, or with a capability or an endpoint without its counterpart in `interfaces.json` `access`. | J-TH-03 |
-| TH-025 | aibox shall refuse a target with a name or text that has a shape of `interfaces.json` `secretShapes`, and shall not repeat that text. | J-TH-03 |
-| TH-026 | aibox shall require that both digests of the statement match the files, that `target.json` has the targets and the digest of `result.json`, and that it has the deployment, the run and the times of the statement. | J-TH-01, J-TH-03 |
-| TH-027 | While the policy has signers and the handover has an envelope, aibox shall require that the payload equals `provenance.json` and that at least `threshold` different signers have a valid Ed25519 signature over the DSSE v1 encoding. A signer shall count once, and only when it is not revoked and the time is within `notBefore` and `notAfter`, both included. `keyid` shall have no effect. | J-TH-01, J-TH-03 |
+| TH-024 | aibox shall refuse a target, in `result.json` or in `target.json`, with a reference that does not resolve, with an unused reference, or with a capability or an endpoint without its counterpart in `interfaces.json` `access`. | J-TH-03 |
+| TH-025 | aibox shall refuse a target, in `result.json` or in `target.json`, with a name or text that has a shape of `interfaces.json` `secretShapes`, and shall not repeat that text. The shape that starts with `sk-` counts only where no letter or digit stands before it, so that names such as `task-runner-production-east` are allowed. | J-TH-03 |
+| TH-026 | aibox shall require that both digests of the statement match the files, that `target.json` has the targets and the digest of `result.json`, that it has the deployment, the run and the times of the statement, and that its `uri` names that deployment and run. | J-TH-01, J-TH-03 |
+| TH-027 | While the policy has signers and the handover has an envelope, aibox shall require that the payload equals `provenance.json` and that at least `threshold` different signers have a valid Ed25519 signature over the DSSE v1 encoding. A signer shall count once, and only when it is not revoked and the time of the verification, not that of the run, is within `notBefore` and `notAfter`, both included. `keyid` shall have no effect. | J-TH-01, J-TH-03 |
 | TH-028 | If the policy has no signers or the handover has no envelope, then aibox shall refuse the handover unless the policy says `unsigned: allow`. | J-TH-01 |
 | TH-029 | aibox shall refuse a deployment that the policy does not list, a completion time older than `maximumAge` or more than 5 minutes in the future, and a handover in which no target offers a capability that the policy requires. | J-TH-01, J-TH-03 |
 
@@ -42,9 +42,9 @@ created the handover.
 
 | ID | Requirement | Verified by |
 |---|---|---|
-| TH-040 | aibox shall accept a policy only from a regular file, or a link to one, of at most 1 MiB that belongs to the current user or root, that neither group nor others can write, and that lies outside the handover directory. | J-TH-03 |
+| TH-040 | aibox shall accept a policy only from a regular file, or a link to one, of at most 1 MiB that belongs to the current user or root, that neither group nor others can write, and that lies outside the handover directory. Every other policy path, also one that names nothing, is `handover_invalid`. | J-TH-03 |
 | TH-041 | aibox shall refuse a policy that is not one YAML document valid against its schema, that has a member twice, or that expands to more than 20000 values. | J-TH-03 |
-| TH-042 | aibox shall refuse a policy with a signer name or public key that occurs twice, a public key that is not Ed25519, a threshold above the number of signers, or a `notBefore` that is not before `notAfter`. | J-TH-03 |
+| TH-042 | aibox shall refuse a policy with a signer name or public key that occurs twice, a public key that is not Ed25519, a threshold above the number of signers, a time that does not exist, or a `notBefore` that is not before `notAfter`. | J-TH-03 |
 | TH-043 | aibox shall take the policy only from the command line. No setting, environment variable, project file or MCP request shall select it. | J-TH-02 |
 
 ## Effects

@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"reflect"
 	"slices"
 	"strings"
 	"testing"
@@ -47,7 +48,10 @@ func TestTargetVerifyGivesTheDecisionOfEveryCase(t *testing.T) {
 		t.Fatal(err)
 	}
 	var catalog struct {
-		Case []struct{ Handover, Policy, Expect string }
+		Case []struct {
+			Handover, Policy, Expect string
+			Signers                  []string
+		}
 	}
 	if err := toml.Unmarshal(raw, &catalog); err != nil || len(catalog.Case) != 16 {
 		t.Fatalf("%d cases, %v", len(catalog.Case), err)
@@ -70,7 +74,8 @@ func TestTargetVerifyGivesTheDecisionOfEveryCase(t *testing.T) {
 			Warnings                                   []string
 			Data                                       *struct {
 				Trust          string
-				Infrastructure struct{ RunID, URI string }
+				Signers        []string
+				Infrastructure struct{ RunID, URI, Deployment, CompletedAt, ResultDigest string }
 				Targets        map[string]any
 			}
 			Error struct{ Code string }
@@ -92,6 +97,27 @@ func TestTargetVerifyGivesTheDecisionOfEveryCase(t *testing.T) {
 			got.Data.Infrastructure.RunID == got.RequestID || !strings.HasSuffix(got.Data.Infrastructure.URI, got.Data.Infrastructure.RunID) ||
 			slices.ContainsFunc(got.Warnings, func(w string) bool { return strings.Contains(w, "unsigned") }) != (c.Expect == "unsigned") {
 			t.Errorf("%s/%s: exit %d, %s", c.Handover, c.Policy, exit, h.stdout.String())
+			continue
+		}
+		// The facts are exactly those of the producer (TH-004).
+		contents, err := os.ReadFile(filepath.Join(directory, "target.json"))
+		if err != nil {
+			t.Fatal(err)
+		}
+		var described struct {
+			URI        string
+			Deployment struct{ Name string }
+			Run        struct{ ID, CompletedAt string }
+			Result     struct{ Digest string }
+			Targets    map[string]any
+		}
+		if err := json.Unmarshal(contents, &described); err != nil {
+			t.Fatal(err)
+		}
+		if i := got.Data.Infrastructure; i.URI != described.URI || i.Deployment != described.Deployment.Name || i.RunID != described.Run.ID ||
+			i.CompletedAt != described.Run.CompletedAt || i.ResultDigest != described.Result.Digest ||
+			!reflect.DeepEqual(got.Data.Targets, described.Targets) || !slices.Equal(got.Data.Signers, c.Signers) {
+			t.Errorf("%s/%s: not the facts of the handover: %s", c.Handover, c.Policy, h.stdout.String())
 		}
 	}
 }
@@ -177,7 +203,7 @@ func TestTargetVerifyGrammar(t *testing.T) {
 		}
 	}
 	if exit := h.run("target", "verify", "--target-policy", "signed.yaml", "--", directory); exit != 0 || !strings.Contains(h.stdout.String(), "does not prove") ||
-		!strings.Contains(h.stdout.String(), "target cluster: kubernetes") {
+		!strings.Contains(h.stdout.String(), "target cluster: kubernetes") || !strings.Contains(h.stdout.String(), "deployer@") {
 		t.Errorf("human: exit %d, %s%s", exit, h.stdout.String(), h.stderr.String())
 	}
 	if exit := h.run("target", "verify", "none", "--target-policy", policy, "--format", "json"); exit != 2 || !strings.Contains(h.stdout.String(), `"outcome":"failed"`) {

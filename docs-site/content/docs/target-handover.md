@@ -44,7 +44,7 @@ Get the public key from the producer on a way that you already trust, not togeth
 | `signers` | Trusted Ed25519 keys. Optional for each: `notBefore`, `notAfter` and `revoked: true`. |
 | `threshold` | How many different signers must have signed. The default is 1. |
 | `capabilities` | What at least one target must offer: `docker`, `kubernetes`, `podman` or `ssh`. |
-| `unsigned: allow` | Accepts a handover without a signature. Use it only for tests or on a protected way. |
+| `unsigned: allow` | Accepts a handover without a signature, **also when `signers` are listed**: anybody can delete the signature file. Use it only for tests or on a protected way, and let scripts check that `data.trust` is `signed`. |
 
 This policy is not the [operator policy](lifecycle/approval.md#policy-file) of `--policy`. It has the same format as the policy of `ainfra target verify`, so one file works for both.
 
@@ -69,6 +69,7 @@ A target only *names* its credential and its trust anchor, such as an SSH host k
 | `handover_deployment_not_allowed` | 3 | The policy does not list the deployment. | Check that you have the right handover, then review the policy. |
 | `handover_stale` | 3 | The handover is too old or lies in the future. | Ask the producer for a current one. |
 | `handover_capability_missing` | 4 | No target offers a required capability. | Choose another handover. |
+| `operation_timeout` | 124 | Reading took longer than `--timeout`. | Check the storage of the files, then try again. |
 
 ## Not in this version
 

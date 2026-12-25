@@ -24,11 +24,13 @@ type targetArgs struct{ directory, policy string }
 const targetHelp = `aibox target verify: check a target handover of ainfra before you use a target.
 
 Usage: aibox target verify DIRECTORY --target-policy FILE [--project PATH] [--request-id ID]
-                           [--format human|json|yaml] [--log-file PATH] [--timeout SECONDS]
+                           [--format human|json|yaml] [--color auto|always|never]
+                           [--log-level trace|debug|info|warn|error|off] [--log-format plain|jsonl]
+                           [--log-file PATH] [--timeout SECONDS] [--settings-file PATH] [--env-file PATH]...
 
   DIRECTORY        the directory that ainfra target export wrote.
   --target-policy  your policy: trusted signers, allowed deployments and the maximum age. Required. Keep it outside
-                   the handover. It is not the operator policy of --policy.
+                   the handover. It is not the operator policy of the other commands.
 The command needs no ainfra, network, container or credential, and it changes nothing.
 A success confirms what the producer recorded. It does not prove that the infrastructure still exists unchanged, and
 it gives no permission.

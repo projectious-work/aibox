@@ -4,6 +4,7 @@ import (
 	"errors"
 	"regexp"
 	"slices"
+	"strings"
 
 	"github.com/projectious-work/aibox/internal/redact"
 )
@@ -19,12 +20,22 @@ var accessRules = map[string]access{
 		[]string{"x509-ca"}},
 }
 
-// tokenShapes adds the shapes of access tokens that the redaction of aibox
-// does not list: a Slack token and a JSON Web Token.
-var tokenShapes = regexp.MustCompile(`xox[baprs]-|eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.`)
+// secretShapes are the shapes that the redaction of aibox knows, and those of
+// a Slack token and a JSON Web Token (target-handover@v1 TH-025).
+var secretShapes = func() []*regexp.Regexp {
+	shapes := []*regexp.Regexp{regexp.MustCompile(`xox[baprs]-`), regexp.MustCompile(`eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.`)}
+	for _, shape := range redact.SecretShapes {
+		if strings.HasPrefix(shape, "sk-") {
+			// In a name such as "task-runner-production-east", "sk-" ends a word.
+			shape = `(?:^|[^A-Za-z0-9])` + shape
+		}
+		shapes = append(shapes, regexp.MustCompile(shape))
+	}
+	return shapes
+}()
 
 func looksSecret(text string) bool {
-	return (*redact.Redactor)(nil).Secrets(text) != text || tokenShapes.MatchString(text)
+	return slices.ContainsFunc(secretShapes, func(shape *regexp.Regexp) bool { return shape.MatchString(text) })
 }
 
 // check applies the rules that the schema cannot express: every reference

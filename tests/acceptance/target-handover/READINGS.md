@@ -58,3 +58,15 @@ decide, not this suite.
 - A file that changes during the verification. J-TH-04 shows with strace that each file is read once (TH-061), which leaves no second read to disagree.
 - macOS. Without `strace`, the checks of system calls are skipped; unchanged files and the digest are still checked.
 - The sentence "The documentation shall not claim support" for the features of "Not supported in this version".
+
+## Integration loop, 2026-12-25
+
+The suite was written from the contract at `519c23b6`. The first run against the product gave 368 of 370 checks.
+
+| Check | Class | Result |
+|---|---|---|
+| J-TH-02 help, flags missing in the help, `--policy` named | implementation defect | The help lists exactly the flags of `command`. |
+| J-TH-02 help, `--context` in the help | test defect | `operator-interface@v6` OI-212 lets every help open with examples of other commands. The check reads the flags from "Usage:" on. Corrected by the integration owner. |
+| Defects 1 to 6 above | contract defect | Settled in the draft: the cases hold at every later time; TH-027 means the time of the verification; TH-007 names the lines; TH-021 and TH-040 give a path that names nothing `handover_invalid`; TH-026 names `uri`; TH-042 names impossible times. |
+
+The checks still accept both readings where a reading above says so; the tests inside the package pin the settled one.

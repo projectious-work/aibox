@@ -24,6 +24,10 @@ const (
 // contract, all of them regular files, and follows no link inside it.
 func ReadFiles(directory string) (Files, error) {
 	var files Files
+	// Opening a pipe would block, so look at the path first.
+	if info, err := os.Stat(directory); err != nil || !info.IsDir() {
+		return files, refuse(CodeInvalid, "The handover directory cannot be read.")
+	}
 	root, err := os.OpenRoot(directory)
 	if err != nil {
 		return files, refuse(CodeInvalid, "The handover directory cannot be read.")

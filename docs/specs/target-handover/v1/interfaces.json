@@ -46,7 +46,8 @@
   ],
   "secretShapes": {
     "source": "redaction.secretShapes of settings-and-logging@v2",
-    "additional": ["xox[baprs]-", "eyJ[A-Za-z0-9_-]{10,}\\.[A-Za-z0-9_-]{10,}\\."]
+    "additional": ["xox[baprs]-", "eyJ[A-Za-z0-9_-]{10,}\\.[A-Za-z0-9_-]{10,}\\."],
+    "notAfterLetterOrDigit": ["sk-[A-Za-z0-9_-]{20,}"]
   },
   "warnings": {"unsigned": "The handover is unsigned: the target policy allows it, but nothing proves who produced it."}
 }

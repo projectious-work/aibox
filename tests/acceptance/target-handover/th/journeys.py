@@ -221,7 +221,8 @@ def j_th_02(box: Box, rec: Recorder, contract: Contract) -> None:
     for args in (["target", "verify", "--help"], ["help", "target", "verify"]):
         answer = box.run(*args)
         text = answer.stdout.decode(errors="replace")
-        shown = set(re.findall(r"(?<![\w-])--[a-z][a-z-]*", text)) - {"--help"}
+        # OI-212: every help opens with examples of all commands; the flags of this command follow at "Usage:".
+        shown = set(re.findall(r"(?<![\w-])--[a-z][a-z-]*", text.split("Usage:", 1)[-1])) - {"--help"}
         problems = [] if answer.exit == 0 else [f"exit is {answer.exit}"]
         problems += judge.statement(text)
         problems += [f"{flag} is not in the help" for flag in sorted(listed - shown)] + [f"the help names {flag}" for flag in sorted(shown - listed)]

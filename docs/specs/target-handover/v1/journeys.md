@@ -1,7 +1,9 @@
 # Target handover: acceptance journeys
 
 Normative. Every journey runs offline with the built `aibox` and without ainfra.
-The clock is 2026-12-24T21:00:00Z where a journey uses a case of ainfra.
+The cases of ainfra are written for 2026-12-24T21:00:00Z and give the same answer
+at every later time, so the built `aibox` needs no way to set a clock. Exact
+limits of times are proven by tests inside the package.
 Policies are copied to a private folder first (TH-040).
 
 | ID | Journey | Covers |
