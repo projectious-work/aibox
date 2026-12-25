@@ -41,9 +41,17 @@ For the next version of its specification:
 - The look-ahead in the pattern of `inputs[].path` excludes validators that
   use RE2.
 
+## 2026-12-25 Check against ainfra
+
+ainfra `v1.x-dev` at `3080f7e` exported signed handovers in its test
+`TestSignedExport` (keys from the environment and from the simulated OpenBao;
+simulated OpenTofu). The built aibox accepted each with the right policy and
+refused each with the key of somebody else as `handover_untrusted`. This was
+run by hand and is not part of a test suite.
+
 ## 2026-12-25 Open
 
 - Approval and freeze of the specification, with `operation-core@v3` and
   `operator-interface@v7` for the new operation and command.
 - Independent review and a separate acceptance suite (R-REVIEW, R-CYCLE).
-- No run against a handover that a real ainfra run exported.
+- No handover of a real provider or of real servers was read.

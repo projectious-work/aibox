@@ -250,6 +250,12 @@ func TestInvalidResultsAreRefusedEvenWhenSigned(t *testing.T) {
 			}
 		}
 	}
+	unused := object(t, exampleResult(t))
+	references := unused["targets"].(map[string]any)["cluster"].(map[string]any)["references"].(map[string]any)
+	delete(references["credentials"].(map[string]any)["cluster-admin"].(map[string]any), "provider")
+	if _, err := Verify(forge(t, encode(t, unused), nil), testPolicy(t, ""), clock); code(err) != CodeInvalid {
+		t.Errorf("an unused provider: %v", err)
+	}
 	version1 := []byte(`{"schema_version":"1","hosts":{"a":{"groups":["g"],"connection":{"type":"local"}}}}`)
 	if _, err := Verify(forge(t, version1, nil), testPolicy(t, ""), clock); code(err) != CodeInvalid {
 		t.Errorf("a result without targets: %v", err)
@@ -321,10 +327,21 @@ func TestInvalidPoliciesAreRefused(t *testing.T) {
 		"threshold": valid + "threshold: 2\n", "null": valid + "capabilities:\n", "two documents": valid + "---\n" + valid,
 		"duplicate member": valid + "kind: TargetPolicy\n", "not a map": "- a\n", "empty": "", "no text": "\x00",
 		"threshold without signers": "apiVersion: ainfra.projectious.work/v1\nkind: TargetPolicy\ndeployments: [a1]\nmaximumAge: 1h\nunsigned: allow\nthreshold: 1\n",
-		"aliases":                   "a: &a [x,x,x,x,x,x,x,x,x,x]\nb: &b [*a,*a,*a,*a,*a,*a,*a,*a,*a,*a]\nc: &c [*b,*b,*b,*b,*b,*b,*b,*b,*b,*b]\nd: &d [*c,*c,*c,*c,*c,*c,*c,*c,*c,*c]\ne: [*d,*d,*d,*d,*d,*d,*d,*d,*d,*d]\n",
 	}
 	signer := valid[strings.Index(valid, "  - name:"):]
 	policies["double key"] = valid + strings.Replace(signer, "platform-team", "other-team", 1)
+	otherKey, err := x509.MarshalPKIXPublicKey(testKey.Public())
+	if err != nil {
+		t.Fatal(err)
+	}
+	policies["double name"] = valid + "  - name: platform-team\n    publicKey: " + base64.StdEncoding.EncodeToString(otherKey) + "\n"
+	// Without the limit, these aliases expand to 10^12 values.
+	var bomb strings.Builder
+	bomb.WriteString("a0: &a0 [x]\n")
+	for level := 1; level <= 12; level++ {
+		fmt.Fprintf(&bomb, "a%d: &a%d [%s]\n", level, level, strings.TrimSuffix(strings.Repeat(fmt.Sprintf("*a%d,", level-1), 10), ","))
+	}
+	policies["aliases"] = bomb.String()
 	policies["reversed period"] = valid + "    notBefore: 2027-01-01T00:00:00Z\n    notAfter: 2026-01-01T00:00:00Z\n"
 	policies["impossible time"] = valid + "    notAfter: 2026-13-01T00:00:00Z\n"
 	paths, _ := filepath.Glob(filepath.Join(contract, "fixtures/invalid/policy-*.yaml"))
