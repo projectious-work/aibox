@@ -152,6 +152,11 @@
       ]
     },
     {
+      "path": "internal/handover",
+      "role": "core",
+      "owns": "Reads and verifies a target handover of ainfra against the target policy (target-handover@v1)"
+    },
+    {
       "path": "internal/harnesslaunch",
       "role": "helper-lib",
       "owns": "Launch decision and exec of a harness"
@@ -388,7 +393,7 @@
     {
       "path": "internal/usecase",
       "role": "core",
-      "owns": "InspectWorkspace and the shared Execute wrapper (time limit, cancellation, required-sink rule)"
+      "owns": "InspectWorkspace, VerifyTarget and the shared Execute wrapper (time limit, cancellation, required-sink rule)"
     }
   ],
   "executables": [
@@ -563,8 +568,9 @@
     },
     {
       "module": "github.com/google/jsonschema-go",
-      "purpose": "JSON Schema of MCP tool inputs and test validation",
+      "purpose": "JSON Schema of MCP tool inputs, of the documents of a target handover and test validation",
       "usedBy": [
+        "internal/handover",
         "internal/mcpserver",
         "internal/review/reviewtest"
       ],
@@ -599,8 +605,9 @@
     },
     {
       "module": "go.yaml.in/yaml/v3",
-      "purpose": "reads Compose files",
+      "purpose": "reads Compose files and the target policy",
       "usedBy": [
+        "internal/handover",
         "internal/lifecycle",
         "internal/tex"
       ],

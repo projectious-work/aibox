@@ -66,6 +66,8 @@ Usage: aibox inspect [--context local] [--project PATH] [--effective-config]
                      [--request-id ID] [--format human|json|yaml] [--timeout SECONDS]
        aibox migrate rollback --plan-id ID --digest DIGEST --yes [--project PATH] [--request-id ID]
                      [--format human|json|yaml] [--timeout SECONDS]
+       aibox target verify DIRECTORY --target-policy FILE [--project PATH] [--request-id ID]
+                     [--format human|json|yaml] [--timeout SECONDS]
        aibox attach  [--resource-id ID] [--harness NAME] [SELECTORS]
          SELECTORS: [--project PATH] [--config PATH] [--runtime-context NAME] [--policy ABSOLUTE_PATH]
                     [--request-id ID] [--no-input] [--format human|json|yaml] [--timeout SECONDS]
@@ -174,6 +176,8 @@ func run(h host) int {
 	switch {
 	case isMigrate(line.command):
 		return h.runMigrate(line, requestID, loaded, redactor)
+	case line.command == commandTargetVerify:
+		return h.runTargetVerify(line, requestID, loaded, redactor)
 	case line.command == commandRefresh:
 		return h.runRefresh(line, requestID, loaded, redactor)
 	case line.command == commandOperationStatus && line.opContext == "local":
@@ -202,7 +206,7 @@ func (h host) reject(line commandLine, requestID string, rejection *settings.Rej
 	if !line.logLevelOff {
 		logging.WriteRejection(h.stderr, format, requestID, rejection.Fields(), redactor, h.now())
 	}
-	if (line.command == commandInspect || line.command == commandDoctor || line.command == commandLogs || isMigrate(line.command) || (isLifecycle(line.command) && line.command != commandAttach)) && (line.envelopeFormat != "" || line.valueError) {
+	if (line.command == commandInspect || line.command == commandDoctor || line.command == commandLogs || line.command == commandTargetVerify || isMigrate(line.command) || (isLifecycle(line.command) && line.command != commandAttach)) && (line.envelopeFormat != "" || line.valueError) {
 		format := line.envelopeFormat
 		if format == "" {
 			format = output.Human

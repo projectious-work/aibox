@@ -81,6 +81,7 @@ type commandLine struct {
 	doctor   doctorArgs
 	refresh  refreshArgs
 	migrate  migrateArgs
+	target   targetArgs
 	// opContext is the --context of operation status: local or operator.
 	opContext string
 	// valueError marks a well-formed command line whose value the operation
@@ -126,6 +127,14 @@ func parseCommandLine(args []string) commandLine {
 			return line
 		}
 		line.command, rest = "migrate "+args[1], args[2:]
+	case "target":
+		if len(args) < 2 || args[1] != "verify" {
+			line.command = commandTargetVerify
+			line.usage = settings.Usage("the only target command is target verify")
+			line.collectHints(args[1:])
+			return line
+		}
+		line.command, rest = commandTargetVerify, args[2:]
 	case "doctor":
 		line.command, rest = commandDoctor, args[1:]
 	case "version", "--version":
@@ -174,6 +183,10 @@ func (line *commandLine) parseFlags(rest []string) *settings.Rejection {
 		if token == "--" {
 			// end of options: the remaining arguments are positional
 			operands := rest[index+1:]
+			if line.command == commandTargetVerify && len(operands) == 1 && line.target.directory == "" {
+				line.target.directory = operands[0]
+				break
+			}
 			if line.command == commandOperationStatus && len(operands) == 1 && line.life.operationID == "" {
 				line.life.operationID = operands[0]
 				break
@@ -183,6 +196,10 @@ func (line *commandLine) parseFlags(rest []string) *settings.Rejection {
 		if !strings.HasPrefix(token, "--") {
 			if line.command == commandOperationStatus && token != "--" && !strings.HasPrefix(token, "-") && line.life.operationID == "" {
 				line.life.operationID = token
+				continue
+			}
+			if line.command == commandTargetVerify && !strings.HasPrefix(token, "-") && line.target.directory == "" {
+				line.target.directory = token
 				continue
 			}
 			return settings.Usage(fmt.Sprintf("positional argument %q is not allowed", token))
@@ -234,6 +251,9 @@ func (line *commandLine) parseFlags(rest []string) *settings.Rejection {
 	}
 	if isMigrate(line.command) {
 		return line.checkMigrate()
+	}
+	if line.command == commandTargetVerify {
+		return line.checkTarget()
 	}
 	if line.command == commandDoctor {
 		return line.checkDoctor()

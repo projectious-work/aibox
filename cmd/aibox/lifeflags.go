@@ -136,6 +136,8 @@ func (line *commandLine) applyExtra(name, value string) *settings.Rejection {
 		l.homeVolume = value
 	case "--harness":
 		l.harness = value
+	case "--target-policy":
+		line.target.policy = value
 	case "--check":
 		line.doctor.checks = append(line.doctor.checks, value)
 	case "--online":

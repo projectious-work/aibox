@@ -47,6 +47,8 @@ const (
 	MigrateApply Operation = "migrate_apply"
 	// MigrateRollback rolls back an explicitly selected migration plan.
 	MigrateRollback Operation = "migrate_rollback"
+	// VerifyTarget verifies a target handover of ainfra (target-handover@v1).
+	VerifyTarget Operation = "verify_target"
 	// InvalidRequest represents a request rejected before its operation is known.
 	InvalidRequest Operation = "invalid_request"
 )
@@ -234,7 +236,7 @@ func validOperation(o Operation) bool {
 	case BuildEnvironment, StartEnvironment, StopEnvironment, RemoveEnvironment,
 		RebuildEnvironment, InspectEnvironment, CheckEnvironment, InspectWorkspace,
 		CheckWorkspace, RefreshWorkspace, ReadLogs, InspectOperation, MigratePreview,
-		MigrateApply, MigrateRollback, InvalidRequest:
+		MigrateApply, MigrateRollback, VerifyTarget, InvalidRequest:
 		return true
 	default:
 		return false

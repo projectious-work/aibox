@@ -1,0 +1,410 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.projectious.work/ainfra/v1/standard-output.schema.json",
+  "title": "ainfra v1 standardized OpenTofu output",
+  "type": "object",
+  "oneOf": [
+    {
+      "$ref": "#/$defs/version1"
+    },
+    {
+      "$ref": "#/$defs/version2"
+    }
+  ],
+  "$defs": {
+    "inventoryName": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]*$"
+    },
+    "host": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "groups",
+        "connection"
+      ],
+      "properties": {
+        "groups": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 256,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/inventoryName"
+          }
+        },
+        "connection": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/localConnection"
+            },
+            {
+              "$ref": "#/$defs/sshConnection"
+            }
+          ]
+        }
+      }
+    },
+    "localConnection": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type"
+      ],
+      "properties": {
+        "type": {
+          "const": "local"
+        }
+      }
+    },
+    "sshConnection": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type",
+        "address",
+        "user",
+        "port"
+      ],
+      "properties": {
+        "type": {
+          "const": "ssh"
+        },
+        "address": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 253,
+          "pattern": "^[^-\\s][^\\s]*$"
+        },
+        "user": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[A-Za-z_][A-Za-z0-9_.-]*$"
+        },
+        "port": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 65535
+        }
+      }
+    },
+    "hosts": {
+      "type": "object",
+      "minProperties": 1,
+      "maxProperties": 10000,
+      "propertyNames": {
+        "$ref": "#/$defs/inventoryName"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/host"
+      }
+    },
+    "version1": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "hosts"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": "1"
+        },
+        "hosts": {
+          "$ref": "#/$defs/hosts"
+        }
+      }
+    },
+    "version2": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "hosts",
+        "targets"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": "2"
+        },
+        "hosts": {
+          "$ref": "#/$defs/hosts"
+        },
+        "targets": {
+          "type": "object",
+          "minProperties": 1,
+          "maxProperties": 100,
+          "propertyNames": {
+            "$ref": "#/$defs/symbol"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/target"
+          }
+        }
+      }
+    },
+    "symbol": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]{1,62}$"
+    },
+    "address": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 253,
+      "pattern": "^[A-Za-z0-9:][A-Za-z0-9.:-]*$",
+      "description": "Host name, IPv4, or IPv6 address without scheme, port, user, or brackets."
+    },
+    "target": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "capabilities",
+        "platforms",
+        "endpoints",
+        "references"
+      ],
+      "properties": {
+        "capabilities": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "docker",
+              "kubernetes",
+              "podman",
+              "ssh"
+            ]
+          }
+        },
+        "platforms": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 4,
+          "uniqueItems": true,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "os",
+              "architecture"
+            ],
+            "properties": {
+              "os": {
+                "const": "linux"
+              },
+              "architecture": {
+                "enum": [
+                  "amd64",
+                  "arm64"
+                ]
+              }
+            }
+          }
+        },
+        "endpoints": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 16,
+          "uniqueItems": true,
+          "items": {
+            "oneOf": [
+              {
+                "$ref": "#/$defs/sshEndpoint"
+              },
+              {
+                "$ref": "#/$defs/kubernetesEndpoint"
+              }
+            ]
+          }
+        },
+        "references": {
+          "$ref": "#/$defs/references"
+        }
+      }
+    },
+    "sshEndpoint": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "protocol",
+        "network",
+        "address",
+        "port",
+        "credential",
+        "trust",
+        "user"
+      ],
+      "properties": {
+        "protocol": {
+          "const": "ssh"
+        },
+        "network": {
+          "enum": [
+            "public",
+            "private"
+          ]
+        },
+        "address": {
+          "$ref": "#/$defs/address"
+        },
+        "port": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 65535
+        },
+        "user": {
+          "type": "string",
+          "pattern": "^[A-Za-z_][A-Za-z0-9_.-]{0,63}$"
+        },
+        "credential": {
+          "$ref": "#/$defs/symbol"
+        },
+        "trust": {
+          "$ref": "#/$defs/symbol"
+        }
+      }
+    },
+    "kubernetesEndpoint": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "protocol",
+        "network",
+        "address",
+        "port",
+        "credential",
+        "trust"
+      ],
+      "properties": {
+        "protocol": {
+          "const": "kubernetes"
+        },
+        "network": {
+          "enum": [
+            "public",
+            "private"
+          ]
+        },
+        "address": {
+          "$ref": "#/$defs/address"
+        },
+        "port": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 65535
+        },
+        "credential": {
+          "$ref": "#/$defs/symbol"
+        },
+        "trust": {
+          "$ref": "#/$defs/symbol"
+        }
+      }
+    },
+    "references": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "credentials",
+        "trust"
+      ],
+      "properties": {
+        "credentials": {
+          "type": "object",
+          "minProperties": 1,
+          "maxProperties": 16,
+          "propertyNames": {
+            "$ref": "#/$defs/symbol"
+          },
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "type"
+            ],
+            "properties": {
+              "type": {
+                "enum": [
+                  "bearer-token",
+                  "client-certificate",
+                  "kubeconfig",
+                  "ssh-certificate",
+                  "ssh-key"
+                ]
+              },
+              "provider": {
+                "$ref": "#/$defs/symbol"
+              }
+            }
+          }
+        },
+        "trust": {
+          "type": "object",
+          "minProperties": 1,
+          "maxProperties": 16,
+          "propertyNames": {
+            "$ref": "#/$defs/symbol"
+          },
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "type"
+            ],
+            "properties": {
+              "type": {
+                "enum": [
+                  "ssh-ca",
+                  "ssh-known-hosts",
+                  "x509-ca"
+                ]
+              }
+            }
+          }
+        },
+        "providers": {
+          "type": "object",
+          "minProperties": 1,
+          "maxProperties": 8,
+          "propertyNames": {
+            "$ref": "#/$defs/symbol"
+          },
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "type",
+              "address",
+              "auth"
+            ],
+            "properties": {
+              "type": {
+                "const": "openbao"
+              },
+              "address": {
+                "type": "string",
+                "maxLength": 300,
+                "pattern": "^https://(?:[A-Za-z0-9][A-Za-z0-9.-]*|\\[[0-9A-Fa-f:]+\\])(?::[1-9][0-9]{0,4})?$"
+              },
+              "auth": {
+                "type": "array",
+                "minItems": 1,
+                "uniqueItems": true,
+                "items": {
+                  "enum": [
+                    "jwt",
+                    "token"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
