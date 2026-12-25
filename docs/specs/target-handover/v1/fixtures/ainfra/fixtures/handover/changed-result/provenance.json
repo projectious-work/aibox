@@ -1,0 +1,132 @@
+{
+  "_type": "https://in-toto.io/Statement/v1",
+  "subject": [
+    {
+      "name": "result.json",
+      "digest": {
+        "sha256": "a42fcb1cb143d2b19a8435404de509388a0d5db5d4b6d119d5c1e2920db130a6"
+      }
+    },
+    {
+      "name": "target.json",
+      "digest": {
+        "sha256": "ffa1e51fec134f8692acf4c815d935a83c7de508c76e4d14ca1219e40674821f"
+      }
+    }
+  ],
+  "predicateType": "https://schemas.projectious.work/ainfra/deployment-provenance/v1",
+  "predicate": {
+    "deployment": {
+      "name": "development",
+      "digest": "sha256:dab83e7def3741767c4db30551966c7457427815f1e9af5882095be450a13087"
+    },
+    "lock": {
+      "digest": "sha256:44042606a218a0bc3999b38f3f65da80813b7d556465dd6141053ef5ede12944"
+    },
+    "template": {
+      "source": "git::https://git.example.com/templates.git//k3s",
+      "commit": "0123456789abcdef0123456789abcdef01234567",
+      "digest": "sha256:5cde0f1298f41f7d1c8b907a36992a7a513225a2615bd6e307bf1a9149b06b40"
+    },
+    "inputs": [
+      {
+        "path": "backend.hcl",
+        "digest": "sha256:10e08a419e850eba1ebba18fdd28eb7ec1b7e8baa9bcc3b973e2b8891ec726be"
+      },
+      {
+        "path": "terraform.tfvars",
+        "digest": "sha256:67d6db37e657c2993b0018a4d8f44b27db319500a6203a90fc82e52b0af00acf"
+      }
+    ],
+    "plan": {
+      "id": "20261224T200000Z-0123456789abcdef0123456789abcdef",
+      "intent": "apply",
+      "digest": "sha256:64879f7d6b960a01909762d911a32d4582c20010c5641ee90278b644a9e3b525",
+      "recordDigest": "sha256:70ce871f8a3d3fb449bc3c3ace6547cef02dfc74ffe48d912532a724bfdbe5b9"
+    },
+    "run": {
+      "id": "20261224T200000Z-0123456789abcdef0123456789abcdef",
+      "operation": "apply",
+      "state": "succeeded",
+      "plannedAt": "2026-12-24T20:00:00Z",
+      "appliedAt": "2026-12-24T20:05:00Z",
+      "completedAt": "2026-12-24T20:09:00Z"
+    },
+    "stages": [
+      {
+        "operation": "apply",
+        "state": "succeeded",
+        "startedAt": "2026-12-24T20:01:00Z",
+        "finishedAt": "2026-12-24T20:05:00Z",
+        "ainfra": {
+          "version": "1.0.0-beta.1",
+          "executableDigest": "sha256:f867409f49e61e5ebc904c3641c309ff7998467005022f2373b9ed655edc0b9f"
+        },
+        "engine": {
+          "name": "opentofu",
+          "version": "1.10.6",
+          "executableDigest": "sha256:cc52e9ceb39eabd803ce34abace35a582f9869d00844af61740120b0f42bdc81"
+        }
+      },
+      {
+        "operation": "output",
+        "state": "succeeded",
+        "startedAt": "2026-12-24T20:05:01Z",
+        "finishedAt": "2026-12-24T20:05:03Z",
+        "ainfra": {
+          "version": "1.0.0-beta.1",
+          "executableDigest": "sha256:f867409f49e61e5ebc904c3641c309ff7998467005022f2373b9ed655edc0b9f"
+        },
+        "engine": {
+          "name": "opentofu",
+          "version": "1.10.6",
+          "executableDigest": "sha256:cc52e9ceb39eabd803ce34abace35a582f9869d00844af61740120b0f42bdc81"
+        }
+      },
+      {
+        "operation": "inventory",
+        "state": "succeeded",
+        "startedAt": "2026-12-24T20:05:04Z",
+        "finishedAt": "2026-12-24T20:05:04Z",
+        "ainfra": {
+          "version": "1.0.0-beta.1",
+          "executableDigest": "sha256:f867409f49e61e5ebc904c3641c309ff7998467005022f2373b9ed655edc0b9f"
+        }
+      },
+      {
+        "operation": "configure",
+        "state": "succeeded",
+        "startedAt": "2026-12-24T20:05:05Z",
+        "finishedAt": "2026-12-24T20:08:00Z",
+        "ainfra": {
+          "version": "1.0.0-beta.1",
+          "executableDigest": "sha256:f867409f49e61e5ebc904c3641c309ff7998467005022f2373b9ed655edc0b9f"
+        },
+        "engine": {
+          "name": "ansible-runner",
+          "version": "2.4.1",
+          "executableDigest": "sha256:31d1ff96c36bd8d53ac78b9b2b933671429ae84278f39f77cd56bb72485121e3"
+        }
+      },
+      {
+        "operation": "configure-check",
+        "state": "succeeded",
+        "startedAt": "2026-12-24T20:08:01Z",
+        "finishedAt": "2026-12-24T20:09:00Z",
+        "ainfra": {
+          "version": "1.0.0-beta.1",
+          "executableDigest": "sha256:f867409f49e61e5ebc904c3641c309ff7998467005022f2373b9ed655edc0b9f"
+        },
+        "engine": {
+          "name": "ansible-runner",
+          "version": "2.4.1",
+          "executableDigest": "sha256:31d1ff96c36bd8d53ac78b9b2b933671429ae84278f39f77cd56bb72485121e3"
+        }
+      }
+    ],
+    "evidence": {
+      "files": 14,
+      "digest": "sha256:ee8250fb76e094b34b471f13a73dbbe51d1ae142e9df59d7c0d31ec20f0a0a8e"
+    }
+  }
+}

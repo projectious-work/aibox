@@ -1,0 +1,9 @@
+# Draft. Freezing needs the owner's approval (SPL-037).
+slug = "target-handover"
+kind = "feature"
+version = 1
+status = "draft"
+basis = ["architecture@v1"]
+roadmap = ["V1-24"]
+issues = []
+decisions = []

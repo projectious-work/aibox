@@ -1,0 +1,38 @@
+{
+  "schemaVersion": "aibox.guide-index/v1",
+  "storeVersion": "v1",
+  "product": {
+    "name": "aibox",
+    "version": "1.0.0-fixture"
+  },
+  "topics": [
+    {
+      "id": "alpha",
+      "title": "Alpha",
+      "summary": "Fixture guide alpha.",
+      "uri": "aibox://guides/v1/alpha",
+      "appliesTo": ">=1.0.0-0 <2.0.0",
+      "sourcePath": "docs-site/content/docs/alpha.md",
+      "sourceDigest": "sha256:9112e7dcdee56a603def123393bb413ee0dbf3f5f3b68ed4049ebd3213fe6837",
+      "bytes": 166,
+      "publicPath": "/docs/alpha/",
+      "related": [
+        "beta"
+      ]
+    },
+    {
+      "id": "beta",
+      "title": "Beta",
+      "summary": "Fixture guide beta.",
+      "uri": "aibox://guides/v1/beta",
+      "appliesTo": ">=1.0.0-0 <2.0.0",
+      "sourcePath": "docs-site/content/docs/beta.md",
+      "sourceDigest": "sha256:c459c63a8633a5e04a747b3f9763f8722cc6f2c2319a308c86d6d4545bbca39d",
+      "bytes": 166,
+      "publicPath": "/docs/beta/",
+      "related": [
+        "alpha"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+# Draft. Freezing needs the owner's approval (SPL-037).
+slug = "operation-core"
+kind = "feature"
+version = 3
+supersedes = "operation-core@v2"
+basis = ["architecture@v1"]
+status = "draft"
+roadmap = ["V1-24"]
+issues = []
+decisions = []
