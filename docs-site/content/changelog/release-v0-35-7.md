@@ -57,7 +57,7 @@ does not expand.
   input behaves as before. A background shell that never ends (a development
   server) keeps the pane `working`; stopping the last task by hand sends no
   signal, so the pane stays `working` until the next prompt or
-  `aibox-agent-signal clear`. Details: [Agent attention titles](../../docs/customization/agent-attention-titles/).
+  `aibox-agent-signal clear`. Details: [Agent attention titles](/docs/customization/agent-attention-titles/).
   Run `aibox apply` to install the new helper.
 - **Vim ignores modelines.** The vimrc that aibox writes now has
   `set nomodeline`, so a comment in the first or last lines of a file that you

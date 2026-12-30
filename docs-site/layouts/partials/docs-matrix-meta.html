@@ -1,0 +1,6 @@
+{{- /* Page metadata that names the candidate of an archive or preview root (DM-023). The names come from the profile. */ -}}
+{{- $dm := site.Params.docsmatrix -}}
+{{- with $dm }}{{ if .candidateid -}}
+<meta name="{{ .metaprefix }}-candidate" content="{{ .candidateid }}">
+<meta name="{{ .metaprefix }}-version" content="{{ .version }}">
+{{ end }}{{ end -}}

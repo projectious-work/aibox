@@ -1,0 +1,19 @@
+{{- /* The theme search index with one change (DM-025): the page text goes through docs-matrix-md.html (archives only). */ -}}
+{{- $out := slice -}}
+{{- $pages := where site.RegularPages "Params.private" "!=" true -}}
+{{- range $i, $p := $pages -}}
+  {{- $crumb := slice -}}
+  {{- range $p.Ancestors.Reverse -}}{{- if not .IsHome -}}{{- $crumb = $crumb | append .LinkTitle -}}{{- end -}}{{- end -}}
+  {{- $headings := partial "headings-flat.html" (dict "headings" $p.Fragments.Headings) -}}
+  {{- $out = $out | append (dict
+      "id" $i
+      "title" $p.LinkTitle
+      "href" $p.RelPermalink
+      "crumb" (delimit $crumb " \u00b7 ")
+      "section" $p.Section
+      "description" (or $p.Description "")
+      "tags" (or $p.Params.tags slice)
+      "headings" $headings
+      "content" (partial "docs-matrix-md.html" (dict "text" ($p.Plain | truncate 2000 "") "raw" $p.RawContent))) -}}
+{{- end -}}
+{{- $out | jsonify -}}

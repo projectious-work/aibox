@@ -12,6 +12,8 @@ module:
       target: assets
     - source: node_modules/@tabler/icons/icons/outline
       target: assets/tabler-icons/outline
+    - source: static
+      target: static
 build:
   buildStats:
     enable: true
@@ -78,7 +80,7 @@ menu:
       weight: 50
 params:
   description: "Reproducible AI workspaces from one aibox.toml."
-  github: "https://github.com/projectious-work/aibox"
+  github: "https://github.com/projectious-work/aibox/"
   version: "v0.35.1"
   versionMenuLabel: "Releases"
   codeTheme: adaptive
