@@ -50,7 +50,7 @@ for contract in workspace-theme/v1 terminal-workspace/v3 operator-interface/v3; 
 done
 # settings-and-logging@v2 (CFG-045, registered by V1-12) has no tag: the commit that last changed it is its contract commit.
 (cd docs/specs/settings-and-logging/v2 && sha256sum --quiet -c FREEZE.sha256)
-frozen_spec_unchanged 9b052b60a9ec7a79266f9fcc20b3ba944dd3c5c5 settings-and-logging/v2 || exit 1
+frozen_spec_unchanged b6bc09262f59ea604750cc3d88dabf71e2606576 settings-and-logging/v2 || exit 1
 contract_commit="$(git rev-parse "spec/terminal-workspace/v3^{commit}")"  # standards-v3-paths: keep (git tag)
 theme_commit="$(git rev-parse "spec/workspace-theme/v1^{commit}")"  # standards-v3-paths: keep (git tag)
 oi_commit="$(git rev-parse "spec/operator-interface/v3^{commit}")"  # standards-v3-paths: keep (git tag)

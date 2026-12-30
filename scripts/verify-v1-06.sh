@@ -37,7 +37,7 @@ contract_commit=7c2d4b89566d1869d720cd8b23a5afaae90ce68f
 # changed it is the contract commit; the suite of this phase runs the journeys of v2).
 (cd docs/specs/settings-and-logging/v1 && sha256sum --quiet -c FREEZE.sha256)
 frozen_spec_unchanged "$contract_commit" settings-and-logging/v1 || exit 1
-contract_v2_commit=9b052b60a9ec7a79266f9fcc20b3ba944dd3c5c5
+contract_v2_commit=b6bc09262f59ea604750cc3d88dabf71e2606576
 (cd docs/specs/settings-and-logging/v2 && sha256sum --quiet -c FREEZE.sha256)
 frozen_spec_unchanged "$contract_v2_commit" settings-and-logging/v2 || exit 1
 
