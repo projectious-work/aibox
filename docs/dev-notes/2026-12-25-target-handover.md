@@ -82,3 +82,8 @@ has the classes of the failures.
 - Not covered by the suite: the environment lifecycle with an engine (part of
   J-TH-05), interruption, macOS.
 - No handover of a real provider or of real servers was read.
+- `ainfra@v2` asks for more in its phase 13: an environment result of aibox next
+  to the ainfra result, and use of an independently configured existing target.
+  aibox reports only a verification, and `environment-lifecycle@v5` LC-047 refuses
+  every endpoint that is not `unix://`. The overview of `target-handover@v1`
+  says "any existing engine"; read it with that limit.
