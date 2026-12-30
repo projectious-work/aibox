@@ -9,8 +9,8 @@
       "status": "verified",
       "check": "by build: sha256 of the built executable per architecture; the gate (scripts/verify-v1-13.sh) rebuilds twice and compares with this entry at every run",
       "sha256": {
-        "amd64": "167424af441bc1585ae7efe82eccc0a0f0c4da2eed690dc375babe0cb04e1b66",
-        "arm64": "b874b25aabfe1f3babf80a9dbb249c114ab43443bbef79d60c89d920257ea4c9"
+        "amd64": "18d163a2b426f90809e84f7babf971d778372b5a6a759918121f064d6563c492",
+        "arm64": "9bd58c85fb60b470d1f8dbc8d0f4b46eb918591987e2fb12f7da00032dc1975d"
       },
       "checkedArchitectures": [
         "amd64",
@@ -25,8 +25,8 @@
       "status": "verified",
       "check": "by build: sha256 of the built executable per architecture; the gate (scripts/verify-v1-13.sh) rebuilds twice and compares with this entry at every run",
       "sha256": {
-        "amd64": "43c6873d87ccc99f0ce2328595ca659a2d95cab5259de03b43001ea580b8f842",
-        "arm64": "4e5b0b84e57027c6984181c15bf25d43cfea11fc588999fe6e3a44982f956dc2"
+        "amd64": "258b7cb8977aeff96f67cc2463bc9160afcdb24a78d627bbc11e8f44091d8b7a",
+        "arm64": "e40f2f5d46df9caff371f10e1c657fece3da6f3737fec4171809475191cc2c02"
       },
       "checkedArchitectures": [
         "amd64",
@@ -41,8 +41,8 @@
       "status": "verified",
       "check": "by build: sha256 of the built executable per architecture; the gate (scripts/verify-v1-13.sh) rebuilds twice and compares with this entry at every run",
       "sha256": {
-        "amd64": "cb6216a4346fae38d463017f18a0cd144ea8b34f755aff94146b6a0b0dec7b9e",
-        "arm64": "48eca7a7e5c174852d1100f843fa64e491c38ac12c76271b39cf0b2e0fa63621"
+        "amd64": "b3f0a7c9164f819b241da4b4a6ac4367a797755ab70a75b5086b0a1ffa72ac9f",
+        "arm64": "fd4b6e5ad7b2520f716b6924d27c5b02a5674aafeaa4daac1379b3bf01d4b989"
       },
       "checkedArchitectures": [
         "amd64",
@@ -57,8 +57,8 @@
       "status": "verified",
       "check": "by build: sha256 of the built executable per architecture; the gate (scripts/verify-v1-13.sh) rebuilds twice and compares with this entry at every run",
       "sha256": {
-        "amd64": "0a9d1366844f814b970255aff8ef8a77d9e3e39010236c024f1d2d97993782a8",
-        "arm64": "da1797d811892fd8957b74ce47d46282dd9c5c37f93e0a007667c46b7eebc185"
+        "amd64": "da66f1e395fba5d8d4aa06137e6da4f9b5d442f474e1ec9c38706b1d627b9595",
+        "arm64": "f44cf4f3a843e756db1007b2084f43175598568db4d3f30e118843dd22faf150"
       },
       "checkedArchitectures": [
         "amd64",
@@ -96,7 +96,7 @@
       "status": "verified",
       "check": "digest of the image index (linux/amd64 and linux/arm64) that the gate builds twice with SOURCE_DATE_EPOCH=0 (scripts/preview-image.py), pushes to a throwaway registry on loopback and reads back; the gate compares with this entry at every run",
       "sha256": {
-        "any": "dee42263db8aff4d2476c06320b7fd844f14bae2c2c906d11b9fafb814274e1f"
+        "any": "802f84c57ca6c2cb9b294d3f41d8ece622e79fd22d3982e5cf29689a64a831c6"
       },
       "checkedArchitectures": [
         "amd64",
