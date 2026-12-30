@@ -36,7 +36,7 @@ does not contact Docker or claim a running container. It makes no project
 changes; remove `/tmp/aibox-v1-preview` to clean up the locally built binary.
 Run `go test ./...` to check the executable and core packages offline.
 
-There is no installable release yet. The current runner is not safe
+To install a release instead, see [Install, update and uninstall aibox](installation.md). The V1-03 runner is not safe
 for mutating lifecycle calls: policy-owned executable resolution, input
 binding, post-cancellation effect inspection, operation records and operation-specific
 schema validation remain to be implemented. The

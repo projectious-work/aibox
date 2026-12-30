@@ -74,17 +74,16 @@ curl -fsSL https://raw.githubusercontent.com/projectious-work/aibox/main/scripts
 aibox --version
 ```
 
-This branch documents the v1 preview. After `v1.0.0-alpha.1` is published,
-install that exact prerelease instead of relying on the stable channel:
+To evaluate the v1 beta, use its own installer. It does not replace an
+installed v0 unless you ask for it:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/projectious-work/aibox/main/scripts/install.sh |
-  VERSION=1.0.0-alpha.1 bash
-aibox --version
+curl -fsSLO https://github.com/projectious-work/aibox/releases/download/v1.0.0-beta.1/aibox-install.sh
+bash aibox-install.sh install --version 1.0.0-beta.1
 ```
 
-Prerelease installation and rollback are covered in the
-[v1 installation guide](https://projectious-work.github.io/aibox/v1.x/docs/getting-started/installation/).
+Update, verification and removal are covered in the
+[v1 installation guide](https://projectious-work.github.io/aibox/v1.x/docs/installation/).
 
 ## Quick Start
 

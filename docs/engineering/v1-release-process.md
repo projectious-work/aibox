@@ -1,0 +1,73 @@
+# Release process of the v1 line
+
+`scripts/release-v1` builds one candidate from a clean commit, checks it, and later publishes exactly those bytes. It needs Python 3.9, Go (it fetches the pinned toolchain itself), Node, `gh` and `ssh-keygen`; the documentation also needs Hugo Extended and `jq`. It runs on Linux and macOS, without a container engine. `scripts/maintain.sh` is the v0 tool and has no part in this.
+
+Nothing before step 6 leaves the machine, except the push of the release branch and of the tag.
+
+## Before the first v1 publication (once)
+
+1. Apply `docs/dev-notes/V1-19-lts-v0-port.patch` on a branch of `lts/v0` and merge it. Otherwise the v0 line cannot publish documentation after step 2.
+2. Migrate the documentation site: `scripts/deploy-docs.sh --line v1.x --migrate --dry-run`, then without `--dry-run`.
+
+## Release
+
+Set the version: `V=1.0.0-beta.1`.
+
+1. Prepare `release/v$V` from `main`. The commit `chore(release): v$V` holds `release-notes/v$V.md`, the changelog page `docs-site/content/changelog/release-v<version with dashes>.md`, and the generated files that moved:
+
+   ```sh
+   scripts/release-v1 notices --write
+   scripts/release-v1 pins --write
+   ```
+
+2. Build the candidate from the committed release branch, and run the gates:
+
+   ```sh
+   scripts/release-v1 build $V
+   scripts/release-v1 rehearse $V
+   scripts/release-v1 scan $V
+   scripts/release-v1 sign $V --key ~/.ssh/id_ed25519
+   ```
+
+3. Rehearse the documentation with the candidate record:
+
+   ```sh
+   scripts/deploy-docs.sh --line v1.x --version v$V --candidate dist/release/v$V/candidate-v$V.json --dry-run
+   ```
+
+4. Merge the pull request of the release branch (squash). The tree of the squash commit must equal the tree of the candidate. If `main` moved in between, update the release branch and build again.
+5. Tag the squash commit: `git tag -a v$V -m "aibox v$V" <commit> && git push origin v$V`.
+6. Publish the OCI artifacts. Log in with a token that may write packages (`docker login ghcr.io`, or `AIBOX_REGISTRY_USER` and `AIBOX_REGISTRY_TOKEN`):
+
+   ```sh
+   scripts/release-v1 publish-oci $V --dry-run
+   scripts/release-v1 publish-oci $V
+   ```
+
+7. Make the new packages public. GitHub creates every package as private, also when its repository is public, and a public package can never become private again. `scripts/release-v1 visibility $V` prints the settings page of every package that is still private. All of them have to be public: a Feature names others in `installsAfter`, and the Dev Container CLI stops the build when it cannot read one of those, even if the project did not select it.
+8. Publish the GitHub release: `scripts/release-v1 publish-github $V`.
+9. Verify what was published, without credentials: `scripts/release-v1 verify-published $V`.
+10. Publish the documentation: the command of step 3 without `--dry-run`.
+
+## What the candidate holds
+
+`dist/release/v$V/` is not committed. Keep it: the publication needs it and it is the evidence of the release.
+
+| Path | Content |
+|---|---|
+| `assets/` | The files of the GitHub release: four archives (executable, completions, licence, notices), an SBOM (SPDX 2.3) per archive and one for all OCI artifacts, the provenance, the installer, `SHA256SUMS` and its signature |
+| `oci/` | The exact manifests and blobs of the Features, the Templates and the preview image |
+| `candidate-v$V.json` | The candidate record of the documentation |
+| `release-record.json` | Source, tools, digests, and every step with its real outcome |
+
+## Rules that the tool enforces
+
+- One toolchain (`GO_TOOLCHAIN` in `scripts/release_v1/core.py`). The gate image and the digests in `features/src/workspace/preview/pins.json` belong to it; change them together.
+- A published full version is immutable. When a Feature changed, raise its `featureVersion`; `publish-oci` refuses another content under a published version. Feature versions are independent of the version of aibox.
+- `aibox version` of the archives prints the version of the release. The `aibox` in the Feature `workspace/terminal` prints the version of that Feature (`terminal-workspace@v3`).
+- A gate that has not passed stops the publication. `--waive GATE=REASON` goes on and writes the reason into the release record.
+- No v1 release is marked "latest" on GitHub, not even a stable one. The installer and the updater of v0 follow that mark and know only v0 archives. Moving it is part of the decision to replace v0.
+
+## When something fails
+
+`publish-oci` can be repeated: what is there already is skipped. `publish-github` leaves a draft when the uploaded bytes differ; delete the draft and repeat. A faulty published release is never rebuilt: withdraw its documentation (`scripts/deploy-docs.sh --line v1.x --withdraw v$V`) and release the next version.
