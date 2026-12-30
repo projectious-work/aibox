@@ -112,6 +112,9 @@ it into `lts/v0`. Then, on `lts/v0` at exactly `origin/lts/v0`, run
 `./scripts/maintain.sh release X.Y.Z` in the container. It validates that
 commit, refuses any other, and creates the annotated tag on it; it moves no
 branch. Published tags stay immutable. Keep v1 changes on `main`.
+Before the tag, the release needs the candidate record
+`dist/candidate-vX.Y.Z.json`; `docs-site/README.md` ("The candidate record")
+gives the commands.
 
 The container-side release prepares an immutable host handover. On macOS,
 run the version-bound command printed in `dist/RELEASE-PROMPT.md`.

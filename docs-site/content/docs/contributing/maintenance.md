@@ -42,16 +42,16 @@ The maintenance script also exposes:
 
 ```bash
 ./scripts/maintain.sh docs-serve
-./scripts/maintain.sh docs-deploy --dry-run
-./scripts/maintain.sh docs-deploy
+./scripts/maintain.sh docs-deploy --line v0.x --version vX.Y.Z \
+  --candidate dist/candidate-vX.Y.Z.json --dry-run
 ```
 
-`docs-deploy` builds the site and pushes the static output to the `gh-pages`
-branch from the local checkout. It does not use GitHub Actions. Use
-`--dry-run` to validate the production build without pushing; use the command
-without that flag only when the current checkout is the source that should be
-published. The release script runs the same deployment as part of the
-container-side release phase.
+`docs-deploy` publishes the documentation of a release from its candidate
+record. Without `--dry-run` it adds one fast-forward commit to the `gh-pages`
+branch from the local checkout. It does not use GitHub Actions. The release
+script demands the record and a passing dry run before it creates the tag, and
+runs the same deployment afterwards. `docs-site/README.md` in the repository
+describes the record.
 
 Use the repository maintenance command for publication rather than
 `npm run deploy`. The maintenance command preserves the project's local-only
