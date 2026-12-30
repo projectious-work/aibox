@@ -145,7 +145,7 @@ class Host:
         return dst
 
     def policy(self, runtime_ctx):
-        base = json.loads(next((self.repo / "spec").glob("environment-lifecycle/v*/fixtures/policy/operator-policy.valid.json")).read_text()) if list((self.repo / "spec").glob("environment-lifecycle/v*/fixtures/policy/operator-policy.valid.json")) else {"schemaVersion": "aibox.operator-policy/v1", "grants": []}
+        base = json.loads(next((self.repo / "docs/specs").glob("environment-lifecycle/v*/fixtures/policy/operator-policy.valid.json")).read_text()) if list((self.repo / "docs/specs").glob("environment-lifecycle/v*/fixtures/policy/operator-policy.valid.json")) else {"schemaVersion": "aibox.operator-policy/v1", "grants": []}
         eid = self.run([self.docker, "info", "--format", "{{.ID}}"]).stdout.strip()
         if not eid:
             raise Gap("the engine does not answer `info --format {{.ID}}`: no policy fingerprint")
@@ -545,7 +545,7 @@ def run_host(a) -> int:
                 continue
             d["canaryAbsent"] = not any(h.canary in t for t in h.texts)
             ok_all &= d["canaryAbsent"]
-            sch = json.loads((h.repo / "spec" / ("doctor" if k == "DR" else "guidance") / "v1/schemas/host-evidence.schema.json").read_text())
+            sch = json.loads((h.repo / "docs/specs" / ("doctor/v3" if k == "DR" else "guidance/v2") / "schemas/host-evidence.schema.json").read_text())
             errs = validate(d, sch)
             if errs:
                 ok_all = False

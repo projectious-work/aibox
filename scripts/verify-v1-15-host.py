@@ -816,6 +816,8 @@ def sub(cmd, cid):
     c = state["containers"][cid]
     r = c["root"]
     cmd = cmd.replace("/usr/local/", r + "/usr/local/").replace(c["wd"], c["project"])
+    # a container has its own /run: without this, the runtime socket of this machine fails no_runtime_socket
+    cmd = cmd.replace(" /var/run/", " " + r + "/var/run/").replace(" /run/", " " + r + "/run/")
     return cmd
 
 def docker():
