@@ -18,6 +18,9 @@ container runtime; it is not yet an installable release. See the
 The [tool catalog](tool-catalog.md) lists the optional tool Features, their
 versions, removals and v0 compatibility notes.
 
+[Supported targets](supported-targets.md) lists the host, runtime and architecture
+combinations and what was tested on each.
+
 Maintainers can read the [architecture](architecture/_index.md) of the v1
 implementation: context, building blocks, crosscutting concepts, decisions
 and risks.
