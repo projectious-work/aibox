@@ -37,7 +37,7 @@ The recorded Linux amd64 runs used an amd64 machine that was translated on Apple
 | Previews and LaTeX | J-PV-30 to J-PV-38 | not run |
 | Audio | J-AU-30 to J-AU-35, J-AU-37 | not run |
 | Third-party content Features | J-PK-06, J-PK-07 | not run |
-| Harness sidebar | J-SB-19, J-SB-20 | not run |
+| Harness sidebar | J-SB-18 to J-SB-20 | not run |
 | Diff review | J-RV-18 to J-RV-20 | not run |
 
 A journey that was not run says nothing about the function: the offline tests of each area, with stand-ins for the container engine, are recorded separately.
