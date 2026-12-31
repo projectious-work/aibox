@@ -147,8 +147,11 @@ def strip_comments(text: str) -> str:
 
 def adapt_definition(text: str, registry: str, features: dict, aibox: dict) -> str:
     """The copy of examples/customized for this run: the Features of `features` (id -> options, under the
-    test registry) replace its own, and customizations.aibox is `aibox`."""
+    test registry) replace its own, and customizations.aibox is `aibox`. The build argument HARNESS is none: the native
+    codex of the starter would collide with the Feature ai/codex (as in verify-v1-10-host.py)."""
     doc = json.loads(strip_comments(text))
+    if "build" in doc:
+        doc["build"].setdefault("args", {})["HARNESS"] = "none"
     doc["features"] = {f"{registry}/{k}:1": v for k, v in features.items()}
     doc["customizations"] = {"aibox": {"schemaVersion": "1", **aibox}}
     return json.dumps(doc, indent=2) + "\n"
