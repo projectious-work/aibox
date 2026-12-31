@@ -1,0 +1,39 @@
+{
+  "schemaVersion": "aibox.terminal-workspace-evidence/v1",
+  "journey": "J-TW-26",
+  "commit": "c53e375ecd51b2b2a5383dafc9547a44ce09aed0",
+  "host": {
+    "os": "linux",
+    "arch": "amd64",
+    "engine": "docker",
+    "tmuxVersion": "3.5a",
+    "disposable": true
+  },
+  "results": {
+    "hooksMerged": true,
+    "refreshDoesNotMerge": true,
+    "sessionStarted": true,
+    "claudeEventsMatchWiring": true,
+    "claudeStatesFollowEvents": false,
+    "codexEventsMatchWiring": true,
+    "codexStatesFollowEvents": true,
+    "geminiEventsMatchWiring": true,
+    "geminiStatesFollowEvents": true,
+    "hookBackgroundShellWorking": true,
+    "hookIdleReminderIgnored": true,
+    "hookDoneAfterBackground": true,
+    "codexStaysWorkingWithoutStop": true,
+    "realClaudeWorking": false,
+    "realClaudeQuestion": false,
+    "realClaudeDone": false,
+    "backgroundShellWorking": false,
+    "backgroundSubagentWorking": false,
+    "idleReminderIgnored": false,
+    "doneAfterBackground": false
+  },
+  "counts": {
+    "claudeEventsSeen": 3,
+    "codexEventsSeen": 2,
+    "geminiEventsSeen": 3
+  }
+}

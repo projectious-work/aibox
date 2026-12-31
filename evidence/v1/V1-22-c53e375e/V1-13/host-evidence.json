@@ -1,0 +1,217 @@
+{
+  "schemaVersion": "aibox.preview-host-evidence/v1",
+  "commit": "c53e375ecd51b2b2a5383dafc9547a44ce09aed0",
+  "date": "2026-12-31",
+  "cell": {
+    "os": "linux",
+    "arch": "amd64",
+    "engine": "docker",
+    "engineVersion": "29.10.2",
+    "userNamespaces": true
+  },
+  "versions": {},
+  "journeys": [
+    {
+      "id": "J-PV-30",
+      "passed": true,
+      "counts": {
+        "files": 10
+      }
+    },
+    {
+      "id": "J-PV-31",
+      "passed": true,
+      "counts": {
+        "rendered": 24,
+        "formats": 19
+      },
+      "digests": {
+        "matrix": "b4cc8986bbd99be46879136816567f550dd4c7524aa3fdf616b883510b728286"
+      }
+    },
+    {
+      "id": "J-PV-32",
+      "passed": true,
+      "counts": {
+        "rendered": 23,
+        "fallbacks": 20,
+        "formats": 17
+      }
+    },
+    {
+      "id": "J-PV-33",
+      "passed": true,
+      "counts": {
+        "files": 10
+      }
+    },
+    {
+      "id": "J-PV-34",
+      "passed": true
+    },
+    {
+      "id": "J-PV-35",
+      "passed": true,
+      "counts": {
+        "documents": 2
+      }
+    },
+    {
+      "id": "J-PV-36",
+      "passed": false,
+      "digests": {
+        "sidecarImage": "802f84c57ca6c2cb9b294d3f41d8ece622e79fd22d3982e5cf29689a64a831c6"
+      }
+    },
+    {
+      "id": "J-PV-37",
+      "passed": false,
+      "counts": {
+        "variants": 3
+      }
+    },
+    {
+      "id": "J-PV-38",
+      "passed": true,
+      "counts": {
+        "files": 0,
+        "documents": 2
+      }
+    }
+  ],
+  "booleans": {
+    "JPV30_installedPathsCounted": true,
+    "JPV30_installedPathsExist": true,
+    "JPV30_markerHasAssetRootAndYaziPin": true,
+    "JPV30_versionAiboxPreview": true,
+    "JPV30_versionAiboxTex": true,
+    "JPV30_versionAiboxCopy": true,
+    "JPV30_versionAiboxPdfServer": true,
+    "JPV30_vimBlockExactlyOnce": true,
+    "JPV30_vimStartsWithDefaults": true,
+    "JPV30_noHomeFileWrittenByFeature": true,
+    "JPV30_noFeatureProcessAtStart": true,
+    "JPV30_previewAloneInstalls": true,
+    "JPV30_withoutFeaturesNothingExists": true,
+    "JPV30_corruptedPackageRefused": true,
+    "JPV30_debian12Refused": true,
+    "JPV31_corpusCopied": true,
+    "JPV31_videoAndAudioMade": true,
+    "JPV31_formatsRendered": true,
+    "JPV31_everyFormatRendered": true,
+    "JPV31_formatsCounted": true,
+    "JPV31_firstToolUsed": true,
+    "JPV31_upperCaseCounted": true,
+    "JPV31_upperCaseRouted": true,
+    "JPV31_sqliteShowsSchema": true,
+    "JPV31_archiveShowsEntries": true,
+    "JPV31_csvShowsRows": true,
+    "JPV31_yaziStarts": true,
+    "JPV31_yaziListsCorpus": true,
+    "JPV31_yaziShowsNoError": true,
+    "JPV31_yaziSurvivesKeys": true,
+    "JPV31_yaziPluginRoutedForHelperFormats": true,
+    "JPV32_formatsRendered": true,
+    "JPV32_noInvalidResult": true,
+    "JPV32_fallbacksCounted": true,
+    "JPV32_toolMissingNamesFeatures": true,
+    "JPV32_formatsWithMissingToolsCounted": true,
+    "JPV32_checkShowsDegradedOrTextOnly": true,
+    "JPV32_checkNamesMissingFeatures": true,
+    "JPV32_noRenderExitsNonZero": true,
+    "JPV33_hostileCopied": true,
+    "JPV33_listenerIsListening": true,
+    "JPV33_controlConnectionIsRecorded": true,
+    "JPV33_hostileCounted": true,
+    "JPV33_noInvalidResult": true,
+    "JPV33_noEscapedFileOrCommand": true,
+    "JPV33_networkFilterOrFindingReported": true,
+    "JPV33_ioUringSetupBlocked": true,
+    "JPV33_x32SocketBlockedOrAbsent": true,
+    "JPV33_limitAlloc4g": true,
+    "JPV33_noProcessRemainsAlloc4g": true,
+    "JPV33_limitWrite1g": true,
+    "JPV33_noProcessRemainsWrite1g": true,
+    "JPV33_limitFork": true,
+    "JPV33_noProcessRemainsFork": true,
+    "JPV33_listenerSawNoConnection": true,
+    "JPV33_nothingOutsideCacheModified": true,
+    "JPV34_tmuxBufferHoldsPayload": true,
+    "JPV34_directSequenceOutsideTmux": true,
+    "JPV34_noTerminalNoTmuxExit4": true,
+    "JPV34_noDesktopClipboardProgram": true,
+    "JPV34_vimYankUnchangedByFailure": true,
+    "JPV35_documentsBuiltPdflatex": true,
+    "JPV35_buildSucceedsPdflatex": true,
+    "JPV35_pdfHasTextPdflatex": true,
+    "JPV35_documentsBuiltLualatex": true,
+    "JPV35_buildSucceedsLualatex": true,
+    "JPV35_pdfHasTextLualatex": true,
+    "JPV35_pdfPathKnown": true,
+    "JPV35_earlierPdfExists": true,
+    "JPV35_badBuildExitsNonZero": true,
+    "JPV35_earlierPdfByteIdentical": true,
+    "JPV35_logHoldsTexErrorWithLine": true,
+    "JPV35_watchRebuiltAfterGoodSaves": true,
+    "JPV35_watchReportedTheBadSave": true,
+    "JPV35_watchKeepsAPdf": true,
+    "JPV35_watchStopsOnSigint": true,
+    "JPV35_shellEscapeRefusedByAiboxTex": true,
+    "JPV35_shellEscapeOptionRunsAndIsReported": true,
+    "JPV35_checkReportsShellEscapeEnabled": true,
+    "JPV35_cleanKeepsThePdfWithoutDeep": true,
+    "JPV35_cleanDeepRemovesThePdf": true,
+    "JPV35_withoutToolchainExit3": true,
+    "JPV36_imageBuilds1": true,
+    "JPV36_imageBuilds2": true,
+    "JPV36_twoBuildsOneDigest": true,
+    "JPV36_imagePushed": true,
+    "JPV36_repositoryDigestKnown": true,
+    "JPV36_pushedDigestEqualsPinsItem": true,
+    "JPV36_imagePulledByDigest": true,
+    "JPV36_sidecarStarts": true,
+    "JPV36_answersOnLoopback": true,
+    "JPV36_documentPdfIsServed": true,
+    "JPV36_viewerPageIsServed": true,
+    "JPV36_otherAddressFound": true,
+    "JPV36_refusesOtherAddress": true,
+    "JPV36_wrongHostGets403": true,
+    "JPV36_rebindingNameGets403": true,
+    "JPV36_crossSiteGets403": true,
+    "JPV36_readOnlyRootNoCaps": true,
+    "JPV36_userIs65532": true,
+    "JPV36_limitsOfPV172": true,
+    "JPV36_onlyTheCacheMountedReadOnly": true,
+    "JPV36_noShellInImage": true,
+    "JPV36_portBoundOnLoopbackOnly": true,
+    "JPV36_samePublishedPortFails": true,
+    "JPV36_secondProjectOnAnotherPortStarts": true,
+    "JPV36_revisionEventAfterABuildWhileConnected": true,
+    "JPV36_noFileCreatedInTheMount": true,
+    "JPV36_stopEndsWithinTenSeconds": true,
+    "JPV36_noProcessRemainsOnTheHost": true,
+    "JPV36_upWithoutApprovalRefused": true,
+    "JPV36_browserShowsPdfAndReloads": false,
+    "JPV37_variantsCounted": true,
+    "JPV37_forwardPortServiceEqualsFixture": true,
+    "JPV37_forwardPortMembersExact": true,
+    "JPV37_listensOnLoopbackOnly": true,
+    "JPV37_servesSameRoutes": true,
+    "JPV37_wrongHostRefused": true,
+    "JPV37_dockerExecReachesIt": true,
+    "JPV37_endsWithForegroundCommand": true,
+    "JPV37_clientForwardsPort": false,
+    "JPV38_refreshSucceedsWithGeneration": true,
+    "JPV38_refreshResultValidates": true,
+    "JPV38_generationAssetsCounted": true,
+    "JPV38_generationHoldsYaziAssets": true,
+    "JPV38_nothingBelowHomeConfigYazi": true,
+    "JPV38_svgRendered": true,
+    "JPV38_documentsCounted": true,
+    "JPV38_bothDocumentsBuild": true,
+    "JPV38_toolchainMissingExit3": true,
+    "JPV38_workspaceKeepsRunning": true,
+    "browserShowsPdfAndReloads": false,
+    "clientForwardsPort": false
+  }
+}

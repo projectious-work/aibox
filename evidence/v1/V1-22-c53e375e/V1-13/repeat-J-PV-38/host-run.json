@@ -1,0 +1,104 @@
+{
+  "schemaVersion": "aibox.preview-host-run/v1",
+  "commit": "c53e375ecd51b2b2a5383dafc9547a44ce09aed0",
+  "journeys": [
+    {
+      "id": "J-PV-30",
+      "result": "not_run",
+      "checks": []
+    },
+    {
+      "id": "J-PV-31",
+      "result": "not_run",
+      "checks": []
+    },
+    {
+      "id": "J-PV-32",
+      "result": "not_run",
+      "checks": []
+    },
+    {
+      "id": "J-PV-33",
+      "result": "not_run",
+      "checks": []
+    },
+    {
+      "id": "J-PV-34",
+      "result": "not_run",
+      "checks": []
+    },
+    {
+      "id": "J-PV-35",
+      "result": "not_run",
+      "checks": []
+    },
+    {
+      "id": "J-PV-36",
+      "result": "not_run",
+      "checks": []
+    },
+    {
+      "id": "J-PV-37",
+      "result": "not_run",
+      "checks": []
+    },
+    {
+      "id": "J-PV-38",
+      "result": "pass",
+      "checks": [
+        {
+          "id": "refreshSucceedsWithGeneration",
+          "ok": true
+        },
+        {
+          "id": "refreshResultValidates",
+          "ok": true
+        },
+        {
+          "id": "generationAssetsCounted",
+          "ok": true
+        },
+        {
+          "id": "generationHoldsYaziAssets",
+          "ok": true
+        },
+        {
+          "id": "nothingBelowHomeConfigYazi",
+          "ok": true
+        },
+        {
+          "id": "svgRendered",
+          "ok": true
+        },
+        {
+          "id": "documentsCounted",
+          "ok": true
+        },
+        {
+          "id": "bothDocumentsBuild",
+          "ok": true
+        },
+        {
+          "id": "toolchainMissingExit3",
+          "ok": true
+        },
+        {
+          "id": "workspaceKeepsRunning",
+          "ok": true
+        },
+        {
+          "id": "missingMarkerRebuildRequired",
+          "ok": true
+        }
+      ]
+    }
+  ],
+  "missingInputs": [],
+  "cleanup": {
+    "containersRemoved": 4,
+    "imagesRemoved": 8,
+    "volumesRemoved": 4,
+    "refusedForeign": 0,
+    "leftover": 0
+  }
+}

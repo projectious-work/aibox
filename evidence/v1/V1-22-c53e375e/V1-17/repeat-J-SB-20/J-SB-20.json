@@ -1,0 +1,36 @@
+{
+  "schemaVersion": "aibox.sidebar-evidence/v1",
+  "journey": "J-SB-20",
+  "commit": "c53e375ecd51b2b2a5383dafc9547a44ce09aed0",
+  "host": {
+    "os": "linux",
+    "arch": "amd64",
+    "engine": "docker",
+    "disposable": true,
+    "tmuxVersion": "3.5a"
+  },
+  "results": [
+    {
+      "check": "sidebar_opens_on_attach",
+      "passed": true
+    },
+    {
+      "check": "shell_unblocked_with_sidebar_stopped",
+      "passed": true
+    },
+    {
+      "check": "demo_once_json",
+      "passed": true
+    },
+    {
+      "check": "hidden_stops_polling",
+      "passed": true
+    }
+  ],
+  "canaryFound": false,
+  "measurements": {
+    "collectionWallMillisecondsP95": 16,
+    "rssMiB": 9,
+    "tmuxCallsPerSecondMax": 1
+  }
+}

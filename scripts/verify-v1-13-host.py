@@ -886,13 +886,13 @@ def run_all(rec, args, selected: list[str], out: Path, aibox: Path, *, publisher
             try:
                 getattr(host, JOURNEY_METHODS[jid])()
             except (v11.Infrastructure, v11.MissingInput) as exc:
+                ev.fail(jid)  # first: the lines below can fail too, for example on a full disk
                 print(f"{jid}: {exc}", file=sys.stderr)
                 host.diag(jid, f"EXCEPTION {exc}")
-                ev.fail(jid)
             except Exception as exc:  # noqa: BLE001
+                ev.fail(jid)
                 print(f"{jid}: {type(exc).__name__}: {exc}", file=sys.stderr)
                 host.diag(jid, f"EXCEPTION {type(exc).__name__}: {exc}")
-                ev.fail(jid)
             if not ev.journeys.get(jid, {}).get("checks"):
                 ev.check(jid, "noCheckRan", False)
         for tool, cmd in (("tmux", "tmux -V"), ("vim", "vim --version | head -1"), ("yazi", "yazi --version")):

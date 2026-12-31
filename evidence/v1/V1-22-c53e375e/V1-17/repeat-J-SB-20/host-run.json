@@ -1,0 +1,10 @@
+{
+  "spec": "harness-sidebar@v2",
+  "journeys": {
+    "J-SB-20": {
+      "passed": true,
+      "checks": 4,
+      "failed": []
+    }
+  }
+}
