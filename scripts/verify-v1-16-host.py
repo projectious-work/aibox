@@ -10,7 +10,7 @@ Run it only on a disposable Docker host (a throwaway VM or a CI runner), as a us
     python3 scripts/verify-v1-16-host.py --selftest
 
 Facts that this script takes from the contract, literally: the commands `aibox doctor --context operator|local --project P --format json`
-(+ `--policy`, `--runtime-context`), `aibox up|build --yes`, `aibox mcp serve --context knowledge|local|operator`, the tools
+(+ `--policy`, `--runtime-context`), `aibox up|build`, `aibox mcp serve --context knowledge|local|operator`, the tools
 `check_workspace` and `check_environment`, the resources `aibox://guides/v1/...` and `aibox://templates/v1/feature`, the Dev Container CLI 0.89.0,
 the example projects `examples/minimal`, `examples/customized`, `examples/doctor-fault`, the evidence schemas of doctor@v3 and guidance@v2
 (`aibox.doctor-host-evidence/v1`, `aibox.guidance-host-evidence/v1`) and the six probe argument vectors of the operator context.
@@ -126,7 +126,9 @@ class Host:
     def _wrap_docker(self):
         w = self.work / "bin" / "docker"
         w.parent.mkdir(exist_ok=True)
-        w.write_text(f'#!/bin/sh\nprintf "%s\\n" "$*" >> "{self.calls}"\nexec "{self.a.docker}" "$@"\n')
+        # an absolute path: aibox puts the directory of this wrapper first on the PATH of its children, where a bare `docker` is the wrapper itself
+        real = shutil.which(self.a.docker) or self.a.docker
+        w.write_text(f'#!/bin/sh\nprintf "%s\\n" "$*" >> "{self.calls}"\nexec "{real}" "$@"\n')
         w.chmod(0o755)
         return str(w)
 
@@ -199,7 +201,17 @@ def j_dr30(h: Host):
     calls1 = [l for l in h.calls.read_text().splitlines() if l.strip()]
     checks += [("first run exits 0", p1.returncode == 0), ("complete is true", bool(d1 and d1["data"]["complete"] is True))]
     f1 = (d1 or {}).get("data", {}).get("findings", [])
-    checks.append(("feature.lock layout matches (passed)", any(f["code"] == "feature.lock" and f["status"] == "passed" for f in f1)))
+    # examples/minimal selects no Feature and has no lockfile: the layout is compared on a copy with one Feature and the lockfile of the pinned CLI
+    lockproj = h.copy_project("minimal", "minimal30-lock")
+    dl = load_def(lockproj / ".devcontainer/devcontainer.json")
+    cat = json.loads((REPO / "docs/specs/tool-catalog/v1/catalog/v1-05-features.json").read_text())
+    up = next(f for f in cat["features"] if f["id"] == "git-ui/gh")["upstream"]
+    dl.setdefault("features", {})[up["ref"]] = up["options"]
+    (lockproj / ".devcontainer/devcontainer.json").write_text(json.dumps(dl, indent=2))
+    lk = h.run([h.a.devcontainer, "upgrade", "--workspace-folder", str(lockproj)], timeout=600)
+    _, dk = h.doctor(lockproj, "operator", policy=pol, home=home, env={"XDG_STATE_HOME": str(state)})
+    fk = (dk or {}).get("data", {}).get("findings", [])
+    checks.append(("feature.lock layout matches (passed)", lk.returncode == 0 and any(f["code"] == "feature.lock" and f["status"] == "passed" for f in fk)))
     checks.append(("only the permitted probes ran", bool(calls1) and all(any(re.search(r, c) for r in PROBE_FORMS) for c in calls1)))
     checks.append(("a credential source with the canary was examined", any(f["code"] == "credential.source" for f in f1)))
     if not (h.a.strace and shutil.which(h.a.strace)):
@@ -282,7 +294,7 @@ def j_dr32(h: Host):
     home.mkdir(exist_ok=True)
     state.mkdir(exist_ok=True)
     env = {"HOME": str(home), "XDG_STATE_HOME": str(state)}
-    up = h.aibox(["up", "--context", "operator", "--project", str(proj), "--runtime-context", h.a.runtime_context, "--policy", pol, "--yes", "--format", "json"], env=env, timeout=1800)
+    up = h.aibox(["up", "--project", str(proj), "--runtime-context", h.a.runtime_context, "--policy", pol, "--format", "json"], env=env, timeout=1800)
     checks.append(("up succeeded", up.returncode == 0))
     d = load_def(proj / ".devcontainer/devcontainer.json")
     d.setdefault("containerEnv", {})["AIBOX_DRIFT_PROBE"] = "changed"
@@ -295,7 +307,7 @@ def j_dr32(h: Host):
         h.ledger.append(("container", c))
     checks.append(("the environment is still running", len(ps) >= 1))
     # interrupt a build and run again
-    b = subprocess.Popen([h.a.aibox, "build", "--context", "operator", "--project", str(proj), "--runtime-context", h.a.runtime_context, "--policy", pol, "--no-cache", "--yes", "--format", "json"],
+    b = subprocess.Popen([h.a.aibox, "build", "--project", str(proj), "--runtime-context", h.a.runtime_context, "--policy", pol, "--no-cache", "--format", "json"],
                          env={**os.environ, **env}, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, start_new_session=True)
     time.sleep(h.a.interrupt_after)
     b.send_signal(signal.SIGINT)
@@ -357,7 +369,7 @@ def j_dr33(h: Host):
         res = r.get("result") or {}
         st = res.get("structuredContent") or {}
         checks += [(f"{ex}/local: findings equal the CLI findings", (st.get("data") or {}).get("findings") == (dcli or {}).get("data", {}).get("findings") and bool(dcli)),
-                   (f"{ex}/local: isError is false", res.get("isError") is False)]
+                   (f"{ex}/local: isError is false", bool(st) and res.get("isError", False) is False)]
         count += len((dcli or {}).get("data", {}).get("findings", []))
         results.append(cli.stdout)
         cli2, d2 = h.doctor(proj, "operator", policy=pol, home=home)
@@ -367,7 +379,7 @@ def j_dr33(h: Host):
         res = r.get("result") or {}
         st = res.get("structuredContent") or {}
         checks += [(f"{ex}/operator: findings equal the CLI findings", (st.get("data") or {}).get("findings") == (d2 or {}).get("data", {}).get("findings") and bool(d2)),
-                   (f"{ex}/operator: isError is false", res.get("isError") is False)]
+                   (f"{ex}/operator: isError is false", bool(st) and res.get("isError", False) is False)]
     return {"exitCode": 0, "findingCount": count, "treeUnchanged": True, "resultSha256": "sha256:" + hashlib.sha256("".join(results).encode()).hexdigest()}, checks
 
 

@@ -61,11 +61,11 @@ REPO = v11.REPO
 SPEC = REPO / "docs/specs/workspace-theme/v1"
 TW_SPEC = REPO / "docs/specs/terminal-workspace/v3"
 ALL_JOURNEYS = ["J-TH-30", "J-TH-31", "J-TH-32", "J-TH-33", "J-TH-34", "J-TH-35", "J-TH-36"]
-FEATURE_IDS = ["workspace/runtime", "workspace/terminal", "workspace/theme", "ai/claude", "ai/codex", "git-ui/lazygit"]
+FEATURE_IDS = ["workspace/runtime", "workspace/terminal", "workspace/theme", "ai/claude", "node/node", "ai/codex", "git-ui/lazygit"]
 HUMAN_REQUIRED = {"J-TH-33": ["legibleStatusLine", "legibleSelection", "legibleGitStates", "legiblePrompt", "legibleFileTypes", "distinguishableByDecoration"],
                   "J-TH-34": ["shapeAsDocumented", "legibleWithoutNerdFont"]}
 DOCUMENTED = {"theme": "projectious", "mode": "dark", "variant": "deep", "prompt": "powerline-pastel"}
-FEATURES = {"workspace/runtime": {}, "workspace/terminal": {}, "workspace/theme": {}, "ai/claude": {}, "ai/codex": {}, "git-ui/lazygit": {}}
+FEATURES = {"workspace/runtime": {}, "workspace/terminal": {}, "workspace/theme": {}, "ai/claude": {}, "node/node": {}, "ai/codex": {}, "git-ui/lazygit": {}}
 
 
 def load_human(path: str | None, jid: str) -> tuple[dict | None, list[str]]:

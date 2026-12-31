@@ -69,7 +69,7 @@ ALL_JOURNEYS = ["J-TW-24", "J-TW-25", "J-TW-26"]
 LAYOUTS = ["dev", "ai", "focus", "cowork"]
 TMUX_PINNED = "3.5a"
 SOCK = "$HOME/.tmux/aibox.sock"
-FEATURE_IDS = ["workspace/runtime", "workspace/terminal", "ai/claude", "ai/codex", "git-ui/lazygit"]
+FEATURE_IDS = ["workspace/runtime", "workspace/terminal", "ai/claude", "node/node", "ai/codex", "git-ui/lazygit"]
 FEATURE_SRC = REPO / "features/src/workspace/terminal"
 # a call that forces, prunes or removes volumes with the container is never made (and is found in the log)
 REGRESSION = ""  # a defect that the selftest plants in this harness to see that its checks catch it
@@ -733,7 +733,7 @@ class Host:
         a = ["up", "--workspace-folder", str(p), "--id-label", f"aibox.verify.run={self.rec.run_id}", "--id-label", f"aibox.verify.project={p.name}"]
         cp = self.dc(*a)
         if cp.returncode != 0:
-            print(f"devcontainer up of {p.name} failed: " + cp.stdout.decode(errors="replace").strip()[-600:], file=sys.stderr)
+            print(f"devcontainer up of {p.name} failed: " + cp.stdout.decode(errors="replace").strip()[-300:] + "\n" + cp.stderr.decode(errors="replace").strip()[-3000:], file=sys.stderr)
             return False
         try:
             doc = json.loads(cp.stdout.decode().strip().splitlines()[-1])
@@ -766,7 +766,7 @@ class Host:
             return True
         if not self.ensure_publish():
             return False
-        p = self.project_dir("main", {"workspace/runtime": {}, "workspace/terminal": {}, "ai/claude": {}, "ai/codex": {}, "git-ui/lazygit": {}},
+        p = self.project_dir("main", {"workspace/runtime": {}, "workspace/terminal": {}, "ai/claude": {}, "node/node": {}, "ai/codex": {}, "git-ui/lazygit": {}},
                              workspace_settings(notifications=True))
         return self.up(p)
 
@@ -852,7 +852,7 @@ class Host:
         ev.check(J, "publishedFeatures", True)
         run = self.rec.run_id
         # (a) conformance
-        p = self.project_dir("a", {"workspace/runtime": {}, "workspace/terminal": {}, "ai/claude": {}, "ai/codex": {}, "git-ui/lazygit": {}}, workspace_settings())
+        p = self.project_dir("a", {"workspace/runtime": {}, "workspace/terminal": {}, "ai/claude": {}, "node/node": {}, "ai/codex": {}, "git-ui/lazygit": {}}, workspace_settings())
         built = self.build(p, f"aibox-verify/{run}-a:latest")
         ev.check(J, "buildOk", built.returncode == 0)
         if built.returncode != 0 or not self.up(p):
@@ -889,7 +889,7 @@ class Host:
         ev.check(J, "noTpmResurrectContinuum", self.out("not_installed", "find / -xdev \\( -name tpm -o -name 'tmux-resurrect*' -o -name 'tmux-continuum*' \\) 2>/dev/null | head -1") == "")
         # (c) first, the baseline image without the Feature, to compare the added files
         # H-3: image c is image a without workspace/terminal only (a lazygit file would else count as added by the Feature)
-        pc = self.project_dir("c", {"workspace/runtime": {}, "ai/claude": {}, "ai/codex": {}, "git-ui/lazygit": {}}, workspace_settings())
+        pc = self.project_dir("c", {"workspace/runtime": {}, "ai/claude": {}, "node/node": {}, "ai/codex": {}, "git-ui/lazygit": {}}, workspace_settings())
         bc = self.build(pc, f"aibox-verify/{run}-c:latest")
         ev.check(J, "buildWithoutFeatureOk", bc.returncode == 0)
         if bc.returncode == 0:

@@ -715,6 +715,7 @@ class PvHost(v11.Host):
         # the approval: aibox up without the approval is refused (checked on the example's definition)
         ex = self.rec.work / "project-example-preview"       # a copy: the policy of the run allows the run directory only
         shutil.copytree(REPO / "examples/preview", ex)
+        (ex / ".latex-cache").mkdir(exist_ok=True)           # the source of the bind mount, which `aibox-tex build` makes for a user
         self.ensure_policy()
         cp = self.rec.run([str(self.aibox), "up", "--project", str(ex), "--format", "json"], timeout=120)
         self.check(J, "upWithoutApprovalRefused", cp.returncode != 0 and ("approval" in cp.stdout.decode(errors="replace").lower() or "bind_mount" in cp.stdout.decode(errors="replace")), cp.stdout.decode(errors="replace")[-300:])

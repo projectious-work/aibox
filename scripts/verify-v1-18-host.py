@@ -423,6 +423,11 @@ class ReviewHost(v11.Host):
         subprocess.run(["git", "init", "-q", str(dst)], env=self.rec.env(), check=True, timeout=60)
         # a repository with a remote, as every real project has one: doctor reports no_remote for one without (J-RV-18 doctor_fallback_available)
         subprocess.run(["git", "-C", str(dst), "remote", "add", "origin", "git@github.com:o/r.git"], env=self.rec.env(), check=True, timeout=60)
+        # aibox starts a definition with Features only with a frozen lockfile (LC-016), which the user makes with the pinned CLI
+        if features and "AIBOX_FAKE_STATE" not in self.rec.fixed_env:
+            cp = self.rec.run(["devcontainer", "upgrade", "--workspace-folder", str(dst)], timeout=600)
+            if cp.returncode != 0 or not (dst / ".devcontainer/devcontainer-lock.json").is_file():
+                raise v11.Infrastructure(f"the lockfile of {name} was not written: " + cp.stderr.decode(errors="replace").strip()[-600:])
         return dst
 
     def aibox_json(self, argv: list[str], *, env: dict | None = None, stdin: bytes | None = None, timeout=1800) -> dict | None:
