@@ -25,6 +25,10 @@ GO_SUMS = {"amd64": "h1:sPYjVmg/vHAi/rEghTfQ5CSKqd8QbAv6L5gH4KGPkms=", "arm64": 
 HUGO_VERSION = "0.167.0"
 HUGO_SHA256 = {"amd64": "0163f5c3deddac1f494a1629ddc40c65d18de9d5794facd98f7f96ac2c7d8957",
                "arm64": "c73eaba13738754b50de4d07606670d5c0cd2eaaf2057af657cec9efd3b01876"}
+# The first gh with `release verify` is 2.81; the dev container of the v0 line has 2.46.
+GH_VERSION = "2.89.0"
+GH_SHA256 = {"amd64": "d0422caade520530e76c1c558da47daebaa8e1203d6b7ff10ad7d6faba3490d8",
+             "arm64": "9e64a623dfc242990aa5d9b3f507111149c4282f66b68eaad1dc79eeb13b9ce5"}
 BREW = {"node": "node", "jq": "jq", "gh": "gh", "go": "go", "hugo": "hugo", "npm": "node", "git": "git"}
 
 
@@ -62,31 +66,34 @@ def unpack_go(data, expected, target):
             path.chmod(0o755)
 
 
-def unpack_hugo(data, expected, target):
+def unpack_binary(name, member, data, expected, target):
     if hashlib.sha256(data).hexdigest() != expected:
-        raise Refused("the downloaded Hugo does not have the expected checksum")
+        raise Refused(f"the downloaded {name} does not have the expected checksum")
     with tarfile.open(fileobj=io.BytesIO(data)) as tar:
         (target / "bin").mkdir(parents=True)
-        (target / "bin/hugo").write_bytes(tar.extractfile("hugo").read())
-        (target / "bin/hugo").chmod(0o755)
+        (target / "bin" / name).write_bytes(tar.extractfile(member).read())
+        (target / "bin" / name).chmod(0o755)
 
 
 def provide(name, store, say):
     """The bin directory of a downloaded tool. The directory gets its name only when it is complete."""
     arch = architecture()
     if platform.system() != "Linux" or arch not in GO_SUMS:
-        raise Refused(f"{name} is missing or too old. On macOS: brew install {BREW[name]}")
-    version = GO_TOOLCHAIN if name == "go" else f"hugo{HUGO_VERSION}"
+        raise Refused(f"{name} is missing or too old. On macOS: brew install {BREW[name]}, or brew upgrade {BREW[name]}")
+    version = {"go": GO_TOOLCHAIN, "hugo": f"hugo{HUGO_VERSION}", "gh": f"gh{GH_VERSION}"}[name]
     target = store / f"{version}-linux-{arch}"
     if not target.is_dir():
-        say(f"{name} is missing: downloading {version} for linux/{arch} into {store.relative_to(ROOT) if store.is_relative_to(ROOT) else store}")
+        say(f"{name} is missing or too old: downloading {version} for linux/{arch} into {store.relative_to(ROOT) if store.is_relative_to(ROOT) else store}")
         store.mkdir(parents=True, exist_ok=True)
         with tempfile.TemporaryDirectory(dir=store) as tmp:
             stage = Path(tmp) / "stage"
             if name == "go":
                 unpack_go(fetch(f"https://proxy.golang.org/golang.org/toolchain/@v/v0.0.1-{GO_TOOLCHAIN}.linux-{arch}.zip"), GO_SUMS[arch], stage)
+            elif name == "gh":
+                unpack_binary("gh", f"gh_{GH_VERSION}_linux_{arch}/bin/gh",
+                              fetch(f"https://github.com/cli/cli/releases/download/v{GH_VERSION}/gh_{GH_VERSION}_linux_{arch}.tar.gz"), GH_SHA256[arch], stage)
             else:
-                unpack_hugo(fetch(f"https://github.com/gohugoio/hugo/releases/download/v{HUGO_VERSION}/hugo_extended_{HUGO_VERSION}_linux-{arch}.tar.gz"),
+                unpack_binary("hugo", "hugo", fetch(f"https://github.com/gohugoio/hugo/releases/download/v{HUGO_VERSION}/hugo_extended_{HUGO_VERSION}_linux-{arch}.tar.gz"),
                             HUGO_SHA256[arch], stage)
             stage.rename(target)
     return target / "bin"
@@ -100,7 +107,18 @@ def usable(name):
         return cp.returncode == 0 and cp.stdout.split()[2:3] == [GO_TOOLCHAIN]
     if name == "hugo":
         return "extended" in run(["hugo", "version"], check=False).stdout
+    if name == "gh":
+        return "gh release verify " in run(["gh", "release", "verify", "--help"], check=False).stdout
     return True
+
+
+def require(name, say, store=None):
+    """Puts a tool on PATH that can do what the release needs."""
+    if usable(name):
+        return
+    os.environ["PATH"] = f"{provide(name, store or ROOT / 'dist/release-tools', say)}{os.pathsep}{os.environ['PATH']}"
+    if not usable(name):
+        raise Refused(f"the downloaded {name} does not run here")
 
 
 def ensure(say, store=None):
@@ -110,7 +128,4 @@ def ensure(say, store=None):
         names = " ".join(sorted({BREW[n] for n in missing}))
         raise Refused(f"not installed: {', '.join(missing)}. On macOS: brew install {names}. In the dev container: sudo apt-get install the same tools")
     for name in ("go", "hugo"):
-        if not usable(name):
-            os.environ["PATH"] = f"{provide(name, store or ROOT / 'dist/release-tools', say)}{os.pathsep}{os.environ['PATH']}"
-            if not usable(name):
-                raise Refused(f"the downloaded {name} does not run here")
+        require(name, say, store)

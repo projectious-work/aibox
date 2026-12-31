@@ -58,3 +58,9 @@ The owner decided that v1 releases are not signed, like the releases of v0. The 
 - The tools of the release commit `78a9361c` still know the gate. The release file of v1.0.0-beta.1 waives it, so a candidate that is already built stays valid.
 - The installer and the installation page of v1.0.0-beta.1 come from that commit and still name `--allowed-signers`. It has no use there.
 - `prepare` ran completely in the real v0 dev container on linux/arm64, up to the signature.
+
+## 2026-12-31 Token check and attestation
+
+The first real publication stopped after the tag: ghcr.io answered 403, because the token had the wrong kind or scope. `publish` now finds that before its first change. The started publication goes on with the same candidate.
+
+The owner wants to try immutable releases of GitHub instead of a key. `publish` checks the setting before the release and verifies the attestation after it. The exception to `SSC-013` stays until v1.0.0-beta.1 has a verified attestation.

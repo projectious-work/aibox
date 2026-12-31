@@ -288,6 +288,11 @@ class Client:
             return None
         raise Refused(f"{self.host}/{repository}:{reference}: HTTP {status}")
 
+    def may_push(self, repository):
+        """Asks for an upload and sends nothing: (allowed, answer of the registry). The registry forgets an unused upload."""
+        status, _, body = self.request("POST", repository, "blobs/uploads/", data=b"", write=True)
+        return status == 202, f"HTTP {status} {body[:200].decode(errors='replace').strip()}"
+
     def push_blob(self, repository, bundle, digest):
         if self.request("HEAD", repository, f"blobs/{digest}", write=True)[0] == 200:
             return

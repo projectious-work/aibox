@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import argparse
 import io
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -55,7 +56,8 @@ class Guided(Temporary):
                 self.release.record().step(name, "passed")
         with mock.patch.multiple(guided.Release, checkout=lambda _: None, tool=tool, pages_schema=lambda _: schema, tag_commit=lambda _: tag,
                                  login=lambda _: calls.append("login"), push_tag=lambda _: calls.append("tag"),
-                                 wait_until_public=lambda _: calls.append("public")), mock.patch.object(toolbox, "ensure", lambda *_: None):
+                                 wait_until_public=lambda _: calls.append("public"),
+                                 wait_until_immutable=lambda _: calls.append("immutable"), verify_attestation=lambda _: calls.append("attestation")), mock.patch.object(toolbox, "ensure", lambda *_: None):
             try:
                 guided.publish(argparse.Namespace(version="1.9.0-beta.1", commit=COMMIT, dry_run=dry_run))
             except core.Refused:
@@ -73,8 +75,8 @@ class Guided(Temporary):
         for gate in GATES:
             self.record.step(gate, "passed")
         self.assertEqual(self.publish(fail="publish-github"),
-                         ["login", "deploy-docs --migrate", "tag", "publish-oci", "public", "publish-github", "refused"])
-        self.assertEqual(self.publish(tag=COMMIT, schema=2), ["login", "tag", "public", "publish-github", "verify-published", "deploy-docs --version"])
+                         ["login", "deploy-docs --migrate", "tag", "publish-oci", "public", "immutable", "publish-github", "refused"])
+        self.assertEqual(self.publish(tag=COMMIT, schema=2), ["login", "tag", "public", "immutable", "publish-github", "attestation", "verify-published", "deploy-docs --version"])
 
     def test_a_dry_run_changes_nothing(self):
         for gate in GATES:
@@ -85,7 +87,7 @@ class Guided(Temporary):
         for gate in GATES:
             self.record.step(gate, "passed")
         core.write_json(self.tmp / "v1.9.0-beta.1.json", {"commit": COMMIT, "waive": {"sign": "not signed"}})
-        self.assertEqual(self.publish()[3:6], ["publish-oci --waive", "public", "publish-github --waive"])
+        self.assertEqual(self.publish()[3:7], ["publish-oci --waive", "public", "immutable", "publish-github --waive"])
 
     def test_a_candidate_of_another_commit_or_with_other_archives_is_refused(self):
         self.patch(guided.Release, "tool", lambda *_, **__: 0)
@@ -96,6 +98,68 @@ class Guided(Temporary):
         self.release.commit = "b" * 40
         with self.assertRaisesRegex(core.Refused, "holds a candidate of"):
             self.release.check_candidate()
+
+    def registry_login(self, token, scopes, allowed=True, own=False):
+        environment = {"AIBOX_REGISTRY_TOKEN": token} if own else {}
+        with mock.patch.dict(guided.os.environ, environment), mock.patch.object(guided, "account_of", lambda t: ("owner", scopes)), \
+                mock.patch.object(guided.oci.Client, "may_push", lambda *_: (allowed, "HTTP 403")):
+            if not own:
+                guided.os.environ.pop("AIBOX_REGISTRY_TOKEN", None)
+            guided.os.environ.pop("AIBOX_REGISTRY_USER", None)
+            self.release.registry_login("gho_x" if own else token)
+            return guided.os.environ["AIBOX_REGISTRY_USER"], guided.os.environ["AIBOX_REGISTRY_TOKEN"]
+
+    def test_a_token_that_the_registry_refuses_is_found_before_the_publication(self):
+        packages = ["repo", "write:packages"]
+        self.assertEqual(self.registry_login("gho_a", packages), ("owner", "gho_a"))
+        self.assertEqual(self.registry_login("ghp_a", ["write:packages"], own=True), ("owner", "ghp_a"))
+        for token, scopes, allowed, own, says in (("github_pat_a", None, True, False, "fine-grained"), ("github_pat_a", packages, True, True, "fine-grained"),
+                                                  ("ghx_a", None, True, True, "fine-grained"), ("gho_a", ["repo"], True, False, "gh auth refresh"),
+                                                  ("ghp_a", ["repo", "read:packages"], True, True, "no scope write:packages"), ("ghp_a", packages, False, True, "HTTP 403")):
+            with self.assertRaisesRegex(core.Refused, says) as caught:
+                self.registry_login(token, scopes, allowed, own)
+            self.assertNotIn(token, str(caught.exception))
+
+    def immutable(self, states, answers):
+        states, answers = iter(states), iter(answers)
+
+        def api(*_, **__):
+            state = next(states)
+            return subprocess.CompletedProcess([], 0 if state else 1, state or "", "")
+        with mock.patch.object(guided, "run", api), mock.patch.object(guided, "ask", lambda _: next(answers)):
+            self.release.wait_until_immutable()
+        self.assertEqual((list(states), list(answers)), ([], []))
+        return self.release.record().last("immutable-releases")
+
+    def test_the_release_waits_for_immutability_or_for_a_waiver(self):
+        self.assertIsNone(self.immutable(["true"], []))
+        self.assertIsNone(self.immutable(["false", "false", "true"], ["", "on"]))
+        self.assertIsNone(self.immutable([None], ["on"]))
+        self.assertEqual(self.immutable(["false"], ["without"])["outcome"], "waived")
+
+    def attestation(self, immutable, failures=0, foreign=False):
+        calls = []
+
+        def gh(args, **_):
+            calls.append(args[2])
+            code = 0
+            if args[2] == "verify" and calls.count("verify") <= failures:
+                code = 1
+            if args[2] == "verify-asset" and foreign:
+                raise core.Refused("no match")
+            return subprocess.CompletedProcess(args, code, immutable, "not found")
+        with mock.patch.object(guided, "run", gh), mock.patch.object(toolbox, "require", lambda *_: None), mock.patch.object(guided.time, "sleep", lambda _: None):
+            self.release.verify_attestation()
+        return calls, self.release.record().last("attestation")["outcome"]
+
+    def test_the_attestation_is_verified_for_every_file(self):
+        self.assertEqual(self.attestation("true", failures=2)[1], "passed")
+        self.assertEqual(self.attestation("true")[0][1:], ["verify", "verify-asset"])
+        self.assertEqual(self.attestation("false")[1], "skipped")
+        with self.assertRaisesRegex(core.Refused, "cannot be verified"):
+            self.attestation("true", failures=9)
+        with self.assertRaises(core.Refused):
+            self.attestation("true", foreign=True)
 
     def test_a_tag_on_another_commit_stops(self):
         with mock.patch.object(guided.Release, "tag_commit", lambda _: "b" * 40), self.assertRaisesRegex(core.Refused, "nothing was published"):
