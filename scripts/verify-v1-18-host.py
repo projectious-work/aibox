@@ -747,6 +747,9 @@ def lazygit_rounds(h, ev: Evidence18, J: str, gen: str, repo: str) -> None:
     a plain lazygit in a login shell, the render afterwards, each golden lazygit.yml of the specification, and the missing listed file."""
     problems: list[str] = []
     env_problems: list[str] = []
+    # the workspace started before and wrote the theme selection, so the generation may be stale; the hook of a login shell renders it again (RV-087).
+    # That render comes first, so that a difference below comes from lazygit (RV-125)
+    h.sh("lg_render_if_stale", "aibox-review render --if-stale")
     h.sh("lg_native_clear", "rm -rf ~/.config/lazygit")
     login = f"bash -lic {shlex.quote(f'cd {repo} && lazygit')}"
     lazygit_round(h, "native-absent", login, f"{gen}/lazygit.yml", problems, env_problems, expect_env=f"{gen}/lazygit.yml".replace("$HOME", "/home/aibox"), stay=5)
