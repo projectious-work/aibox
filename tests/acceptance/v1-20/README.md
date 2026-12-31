@@ -1,6 +1,6 @@
-# V1-20 acceptance suite: migration v0 to v1 (`v0-migration@v1`)
+# V1-20 acceptance suite: migration v0 to v1 (`v0-migration@v2`)
 
-Black-box tests of the `aibox` binary, written from the frozen specification only (`docs/specs/v0-migration/v1`, `operator-interface@v5`
+Black-box tests of the `aibox` binary, written from the frozen specification only (`docs/specs/v0-migration/v2`, `operator-interface@v5`
 for the CLI grammar and envelope). No test reads the implementation.
 
 ## Run

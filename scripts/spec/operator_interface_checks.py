@@ -357,8 +357,8 @@ def run(root=root, v2=False):
     for c in ("knowledge", "local", "operator"): assert (root / iface["registry"][c]["fixture"]).is_file()
     for g in sh["guides"].values(): assert g in iface["docs"]["pages"], g
     if ver in ("v5", "v6", "v7"):
-        # gap G1 and G2 of v0-migration@v1, F23 and the V1-16 triage items, checked against the frozen specifications they cite
-        mg = load(REPO / "docs/specs/v0-migration/v1/interfaces.json")
+        # gap G1 and G2 of v0-migration@v2, F23 and the V1-16 triage items, checked against the frozen specifications they cite
+        mg = load(REPO / "docs/specs/v0-migration/v2/interfaces.json")
         g1 = mg["gaps"][0]; assert g1["id"] == "G1" and mg["gaps"][1]["id"] == "G2"
         want = {"migrate_apply", "migrate_preview", "migrate_rollback"}
         assert want == set(mg["mcp"]["tools"]) and mg["mcp"]["contexts"] == ["operator"]

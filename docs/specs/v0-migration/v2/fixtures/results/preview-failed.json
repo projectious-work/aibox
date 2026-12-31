@@ -1,0 +1,20 @@
+{
+  "schemaVersion": "aibox.operation-result/v1",
+  "operation": "migrate_preview",
+  "requestId": "req-1",
+  "actors": {
+    "initiator": "cli",
+    "executor": "operator"
+  },
+  "outcome": "failed",
+  "changedResources": [],
+  "warnings": [],
+  "evidence": [],
+  "error": {
+    "code": "not_a_v0_project",
+    "category": "invalid_input",
+    "message": "The project root has no aibox.toml.",
+    "retryable": false,
+    "nextAction": "edit_configuration"
+  }
+}

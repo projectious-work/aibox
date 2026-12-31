@@ -308,3 +308,6 @@ Open before the first beta: the version of Feature `workspace/review` is still 1
 package 1.0.0 that was built before this change gets the old `aibox-review`, whose `diff` can rewrite the target of a linked `.git/index`,
 and publishing does not replace a version that exists. Whether such a package is in a registry was not checked.
 
+## 2026-12-31 Third-party pins checked again (still unverified)
+
+The four artifacts of delta 0.23.0 and gh-dash 4.27.0 were downloaded again and equal the pinned SHA-256; gh-dash also equals the producer's `checksums.txt`. A candidate copy of the Feature with `verified` pins installs on linux/amd64 (Docker), and both tools print the pinned version; the packaged Feature is refused as RV-003 requires. The entries stay `unverified`: RV-003 takes them from the release host run of J-RV-19, and the arm64 binary of delta has not run on an arm64 host.

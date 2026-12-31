@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""V1-20 black-box acceptance suite for v0-migration@v1 (offline journeys J-MG-01 to J-MG-29, pending and host journeys).
+"""V1-20 black-box acceptance suite for v0-migration@v2 (offline journeys J-MG-01 to J-MG-29, pending and host journeys).
 
 Usage:
   tests/acceptance/v1-20/run.sh --aibox PATH --aibox-mgtest PATH --evidence DIR

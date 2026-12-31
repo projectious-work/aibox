@@ -44,7 +44,7 @@ var migrationProps = map[string]string{
 	"expectedInputDigest": memberSchemas["expectedInputDigest"],
 }
 
-// migrationTools are the three tools of v0-migration@v1 MG-112; only the operator context registers them.
+// migrationTools are the three tools of v0-migration@v2 MG-112; only the operator context registers them.
 func (s *Server) migrationTools() []*toolDef {
 	approved := []string{"requestId", "projectRoot", "planId", "expectedInputDigest"}
 	def := func(op contract.Operation, class string, a *mcp.ToolAnnotations, required, optional []string) *toolDef {

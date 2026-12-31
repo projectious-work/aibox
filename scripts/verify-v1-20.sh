@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Verify V1-20's offline gate (v0-migration@v1, operator-interface@v5 and guidance@v3): the frozen contracts are unchanged, Go
+# Verify V1-20's offline gate (v0-migration@v2, operator-interface@v5 and guidance@v3): the frozen contracts are unchanged, Go
 # format/vet/tests (also -race and with the tag mgtest), the reproducible static builds of the executable (the release build and
 # the seam build), the refusal of the seam variables by the release build, the specification, migration, guidance and architecture
 # checks, the embedded knowledge store, the roadmap demo (preview, apply and rollback of a v0 project), the documentation (the v1
@@ -9,7 +9,7 @@
 #
 # The V1-20 acceptance suite is called as
 #   tests/acceptance/v1-20/run.sh --aibox BIN --aibox-mgtest BIN_MGTEST --evidence DIR
-# where BIN is the release build and BIN_MGTEST is the build with the tag mgtest (the seams of v0-migration@v1 testSeams).
+# where BIN is the release build and BIN_MGTEST is the build with the tag mgtest (the seams of v0-migration@v2 testSeams).
 # The host journeys J-MG-30 to J-MG-34 run separately on a disposable linux/amd64 host.
 # Prerequisites: uv with the pinned package jsonschema 4.23.0 (the uv script headers; a warm uv cache for an offline run),
 # node, python3, git. In a fresh worktree run `python3 .standards/standards.py sync` first: without the generated views
@@ -39,12 +39,12 @@ tmp="$(mktemp -d "${TMPDIR:-/tmp}/aibox-v1-20.XXXXXX")"
 trap 'rm -rf "$tmp"' EXIT
 
 # The frozen contracts are unchanged: their checksum lists and their freeze tags.
-for contract in operation-core/v1 v0-migration/v1 operator-interface/v5 guidance/v3; do
+for contract in operation-core/v1 v0-migration/v2 operator-interface/v5 guidance/v3; do
   (cd "docs/specs/$contract" && sha256sum --quiet -c FREEZE.sha256)
   tag="spec/${contract%/*}/${contract#*/}"
   tag_commit="$(git rev-parse -q --verify "$tag^{commit}")" || { printf 'The freeze tag %s is missing in this checkout.\n' "$tag" >&2; exit 1; }
   frozen_spec_unchanged "$tag_commit" "$contract" || exit 1
-  if [[ "$contract" == v0-migration/v1 ]]; then contract_commit="$tag_commit"; fi
+  if [[ "$contract" == v0-migration/v2 ]]; then contract_commit="$tag_commit"; fi
 done
 
 python3 .standards/standards.py check
@@ -70,7 +70,7 @@ go test -p 4 -tags mgtest ./internal/migrate/... ./internal/mcpserver/... ./inte
 go test -p 4 -race ./internal/migrate/... ./internal/mcpserver/... ./internal/knowledge/...
 go mod verify
 
-# The executable: the release build twice (reproducible) and the build with the seams of v0-migration@v1 testSeams.
+# The executable: the release build twice (reproducible) and the build with the seams of v0-migration@v2 testSeams.
 for run in 1 2; do
   CGO_ENABLED=0 go build -trimpath -buildvcs=false -ldflags "-s -w -buildid=" -o "$evidence_dir/aibox.$run" ./cmd/aibox
 done
@@ -176,7 +176,7 @@ const text = name => readFileSync(join(directory, name), 'utf8');
 const pages = Number((text('hugo-build.txt').match(/Pages\s*\│?\s*(\d+)/) || [])[1]);
 const demo = name => JSON.parse(text(name));
 const evidence = {
-  phase: 'V1-20', verification: 'offline', specs: ['v0-migration@v1', 'operator-interface@v5', 'guidance@v3'], contractCommit,
+  phase: 'V1-20', verification: 'offline', specs: ['v0-migration@v2', 'operator-interface@v5', 'guidance@v3'], contractCommit,
   sourceCommit, startedAt, finishedAt, actor: process.env.AIBOX_VERIFY_ACTOR || 'local-verifier',
   host: {platform: process.platform, arch: process.arch, kernel: os.release()},
   executables: {aibox: {reproducible: true, builds: 2, digest: digest('aibox')}},

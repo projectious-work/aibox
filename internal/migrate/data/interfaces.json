@@ -42,7 +42,7 @@
         },
         {
           "target": "OI-006",
-          "change": "Replace the sentence that forbids registering the migration tools by: aibox shall register `migrate_preview`, `migrate_apply` and `migrate_rollback` in the context operator only, as v0-migration@v1 states."
+          "change": "Replace the sentence that forbids registering the migration tools by: aibox shall register `migrate_preview`, `migrate_apply` and `migrate_rollback` in the context operator only, as v0-migration@v2 states."
         },
         {
           "target": "OI-062 and `store.reserved`",
@@ -102,7 +102,7 @@
       "id": "G4",
       "spec": "roadmap.yaml V1-20",
       "problem": "V1-20 has no `specs` entry (harness-state D21 assigns the first spec to it).",
-      "text": "specs: [v0-migration@v1]",
+      "text": "specs: [v0-migration@v2]",
       "scope": "roadmap"
     },
     {

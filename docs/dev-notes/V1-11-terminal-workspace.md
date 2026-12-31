@@ -5,7 +5,7 @@ V1-11 implements the frozen specifications `terminal-workspace@v1` and
 Implementation commits never change `spec/`. Status: merged on `feat/v1-11-terminal-workspace` (implementation, acceptance tests
 `tests/acceptance/v1-11`, the migration of `tests/acceptance/v1-09` to operator-interface@v2);
 verification round 1 fixed (B-1..B-3, W-1..W-6, H-1..H-7). The host run (J-TW-24 to J-TW-26)
-is a human phase and waits for the pins (H-8, "Unverified pins").
+is a human phase; the pins it waited for are verified (H-8, "Verified pins").
 
 ## 2026-12-15 Plan
 
@@ -325,7 +325,7 @@ operator-interface@v3: SD-55 (define the seams of steps C-2..C-8 and C-11).
 
 ### Unverified pins
 
-H-8 (open, a prerequisite of the host session): every item of `features/src/workspace/terminal/pins.json` is `unverified` with null values, so every image build with the Feature fails (TW-022, correctly) and J-TW-24 and J-TW-25 cannot run; `corrupt_pins("checksum")` finds nothing to corrupt. A named owner verifies the seven pins (SD-27) and commits them before the host session.
+**Closed on 2026-12-31, see "Verified pins" at the end.** H-8 (was open, a prerequisite of the host session): every item of `features/src/workspace/terminal/pins.json` is `unverified` with null values, so every image build with the Feature fails (TW-022, correctly) and J-TW-24 and J-TW-25 cannot run; `corrupt_pins("checksum")` finds nothing to corrupt. A named owner verifies the seven pins (SD-27) and commits them before the host session.
 
 tmux (3.5a-3, apt-cache policy), yazi, lnav, powerkit, vim-tmux-navigator, tmux-sensible, tmux-yank: status unverified, version/commit/sha256 null, check steps as in the draft.
 
@@ -347,3 +347,22 @@ tmux (3.5a-3, apt-cache policy), yazi, lnav, powerkit, vim-tmux-navigator, tmux-
 - Open, before the host session: W-9 (human evidence not tied to the run, no pause, terminals not validated), W-10 (checks asserted, not observed: `refreshDoesNotMerge`, `codexStaysWorkingWithoutStop`, the `titleFollowsState` tautology, `recorderNoForcingCall`), W-11 (`pkill -f`, the `res["data"]` TypeError, the a/c image comparison, `volume rm` against harness-state@v2 `hostIsolation`). Owner: tests.
 - Open, before the host session and before any release: H-8 (the seven pins are unverified; `verify-v1-11.sh --require-verified-pins`).
 - N-7: `status-format[0]` has a different shape from the v2 golden (the right block is one conditional); V1-12 reshapes it to the v2 golden.
+
+## 2026-12-31 Verified pins (H-8 closed)
+
+All seven entries of `features/src/workspace/terminal/pins.json` are `verified`; `check-terminal-feature.py --require-verified` passes.
+
+| Item | Pin | Evidence |
+|---|---|---|
+| tmux | 3.5a-3 | candidate of `apt-cache policy` for amd64 and arm64 on the starter base with the starter snapshot 20261230T000000Z (and the earlier 20261028T000000Z) |
+| yazi | 26.9.1 (equals `yaziPin` of `workspace/preview`; a component test compares them) | both archives hashed, equal to the digest GitHub lists for the release asset |
+| lnav | 0.14.1 | as Yazi |
+| powerkit | v7.7.3, `87446e4b` | v7.8.0 and v7.9.0 were less than 14 days old |
+| vim-tmux-navigator | `fb217852` (branch head) | the only tag is v1.0 of 2015, before `@vim_navigator_mapping_down` |
+| tmux-sensible, tmux-yank | `25cb91f4`, `acfd36e4` (branch heads) | the commits of the v0 image; the tags are of 2015 and 2018 |
+
+- The producers of Yazi and lnav publish no checksum file; the second source is the asset digest that GitHub computes. The two digests were read from the public release pages, the archives were downloaded separately.
+- Each commit archive was fetched twice with equal SHA-256 and equals the tree of a git clone.
+- `workspace/terminal` with the packaged pins installs on linux/amd64 (Docker, starter base and snapshot). tmux 3.5a, Yazi and lnav start, and the four plugin entry points exit 0. The bindings of vim-tmux-navigator and tmux-sensible (`C-p`, `C-n`, and `R` and the prefix letter where unbound) equal `plugin-owned.json`. tmux-yank bound only its error message for `y`, `Y` and `M-y`, because the bare image has no clipboard command; its normal bindings were not observed.
+- Not run: the arm64 binaries, the host journeys J-TW-24 to J-TW-26.
+- The build container took the snapshot over HTTPS with the CA of the build machine, because its network allows no plain HTTP; the starters use HTTP.

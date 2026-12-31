@@ -25,13 +25,13 @@
     ]
   },
   "debian": {
-    "snapshot": "https://snapshot.debian.org/archive/debian/20261028T000000Z/",
+    "snapshot": "https://snapshot.debian.org/archive/debian/20261230T000000Z/",
     "suites": [
-      "http://snapshot.debian.org/archive/debian/20261028T000000Z/ trixie main",
-      "http://snapshot.debian.org/archive/debian/20261028T000000Z/ trixie-updates main",
-      "http://snapshot.debian.org/archive/debian-security/20261028T000000Z/ trixie-security main"
+      "http://snapshot.debian.org/archive/debian/20261230T000000Z/ trixie main",
+      "http://snapshot.debian.org/archive/debian/20261230T000000Z/ trixie-updates main",
+      "http://snapshot.debian.org/archive/debian-security/20261230T000000Z/ trixie-security main"
     ],
-    "verification": "APT archive signatures and fixed snapshot; explicit top-level package versions",
+    "verification": "APT archive signatures and fixed snapshot; explicit top-level package versions; versions and SHA-256 compared with the snapshot indexes on 2026-12-31",
     "packages": {
       "amd64": {
         "bash": {

@@ -15,7 +15,7 @@ import (
 	"github.com/projectious-work/aibox/internal/migrate"
 )
 
-// migrationSeams reads the test seams of v0-migration@v1 testSeams; they exist only in a build with the tag mgtest.
+// migrationSeams reads the test seams of v0-migration@v2 testSeams; they exist only in a build with the tag mgtest.
 //
 //	AIBOX_TEST_STATE_ROOT       replaces ${XDG_STATE_HOME:-$HOME/.local/state}
 //	AIBOX_TEST_CLOCK            RFC 3339 instant for observedAt and the journal times

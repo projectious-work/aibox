@@ -1,0 +1,13 @@
+{
+  "schemaVersion": "aibox.managed-entries/v1",
+  "owner": "migration",
+  "mcpServers": [
+    {
+      "name": "ops",
+      "command": "ops-mcp",
+      "envPassthrough": [
+        "OPS_KEY"
+      ]
+    }
+  ]
+}

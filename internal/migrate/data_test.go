@@ -11,9 +11,9 @@ import (
 // they stand for; a frozen directory is never changed, so a difference means that a copy drifted.
 func TestEmbeddedDataEqualsTheSources(t *testing.T) {
 	pairs := map[string]string{
-		"data/v0-mapping.json":           "../../docs/specs/v0-migration/v1/catalog/v0-mapping.json",
-		"data/v0-derived.json":           "../../docs/specs/v0-migration/v1/catalog/v0-derived.json",
-		"data/interfaces.json":           "../../docs/specs/v0-migration/v1/interfaces.json",
+		"data/v0-mapping.json":           "../../docs/specs/v0-migration/v2/catalog/v0-mapping.json",
+		"data/v0-derived.json":           "../../docs/specs/v0-migration/v2/catalog/v0-derived.json",
+		"data/interfaces.json":           "../../docs/specs/v0-migration/v2/interfaces.json",
 		"data/customization.schema.json": "../../docs/specs/workspace-customization/v1/schemas/customization.schema.json",
 		"data/template-Dockerfile":       "../../templates/src/minimal/.devcontainer/Dockerfile",
 		"data/template-install-tools.sh": "../../templates/src/minimal/.devcontainer/install-tools.sh",
