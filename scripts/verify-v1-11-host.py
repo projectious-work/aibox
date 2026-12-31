@@ -242,6 +242,7 @@ def unexpected_files(added: list[str], dpkg_files: set, installs: list[str], roo
     """Files that the Feature added and that no row of delivery.feature.installs, no apt package and no
     package bookkeeping explains."""
     exact = {p.split(" ")[0] for p in installs if p.startswith("/") and "<" not in p and "**" not in p}
+    exact.add("/var/lib/aibox-features/workspace/terminal/version")  # the marker that the shared Feature library writes for every Feature (as HS-118 and SB-005)
     bookkeeping = ("/var/lib/dpkg/", "/var/cache/", "/var/lib/apt/", "/var/log/", "/etc/ld.so.cache", "/usr/share/doc/", "/usr/share/man/", "/etc/alternatives/", "/var/lib/systemd/")
     out = []
     for f in added:
@@ -774,7 +775,9 @@ class Host:
         return self.up(p)
 
     def kill_driver(self):
-        self.probe("drv_kill", f"tmux -L drv kill-server 2>/dev/null; tmux -S {SOCK} kill-server 2>/dev/null; rm -f /tmp/ts-*.bin; true")
+        self.probe("drv_kill", f"tmux -L drv kill-server 2>/dev/null; tmux -S {SOCK} kill-server 2>/dev/null; rm -f /tmp/ts-*.bin; "
+                   # a server that is stopped while its plugins still load ends some seconds later and refuses a new client until then
+                   f"for i in $(seq 1 40); do pgrep -f \"[t]mux .*-S {SOCK} \" >/dev/null || break; sleep 0.5; done; true")
 
     def drive(self, name: str, inner: str, *, term="xterm-256color", cols=120, rows=36) -> bool:
         """Start `inner` in a pty (a window of the driver tmux server); True when it was started."""
@@ -817,11 +820,13 @@ class Host:
 
     def shell_pane(self) -> str:
         """H-5: window 1 pane 1 of the dev and cowork plans is `files` (yazi); keys typed there reach no shell. The target is the
-        first pane that runs a shell (the plan's shell-side), the pane id of tmux; "1.1" where none is found."""
-        rows = self.inner("shell_pane", "list-panes -s -F '#{pane_id}|#{pane_current_command}'").splitlines()
+        first pane that runs a shell (the plan's shell-side), the pane id of tmux; "1.1" where none is found. The panes of yazi and
+        lazygit are started by `bash -c ...` and show `bash` as their command too: a shell pane was started with a shell and no argument."""
+        rows = self.inner("shell_pane", "list-panes -s -F '#{pane_id}|#{pane_current_command}|#{pane_start_command}'").splitlines()
         for r in rows:
-            pid, _, cmd = r.partition("|")
-            if cmd in ("bash", "sh", "zsh", "dash", "fish") and pid.startswith("%"):
+            pid, _, rest = r.partition("|")
+            cmd, _, start = rest.partition("|")
+            if cmd in ("bash", "sh", "zsh", "dash", "fish") and pid.startswith("%") and len(start.split()) <= 1:
                 return pid
         return "1.1"
 
@@ -909,10 +914,10 @@ class Host:
         # (c) a container without the Feature
         if bc.returncode == 0 and self.up(pc):
             gone = all(self.probe("absent_path", f"test ! -e {pth}", path=pth).returncode == 0 for pth in
-                       ("/usr/local/bin/aibox-tmux", "/usr/local/bin/aibox-agent-signal", "/usr/local/bin/aibox-status", "/usr/local/bin/yazi", "/usr/local/bin/lnav",
+                       ("/usr/local/bin/aibox-tmux", "/usr/local/bin/aibox-agent-signal", "/usr/local/bin/aibox-status", "/usr/local/bin/lnav",
                         "/etc/profile.d/aibox-tmux.sh", "/usr/local/share/aibox/terminal/feature.json", self.asset_root))
             # H-4 (SD-54 of the dev note): examples/customized installs tmux 3.5a and /etc/tmux.conf itself, so /usr/bin/tmux is not a
-            # file that "not selected" removes; the paths above are those that only the Feature owns.
+            # file that "not selected" removes, and its install-tools.sh installs /usr/local/bin/yazi; the paths above are those that only the Feature owns.
             ev.check(J, "notSelectedLeavesNoFile", gone)
             ev.check(J, "notSelectedHarnessWorks", self.probe("harness_v", "aibox-harness --version").returncode == 0)
             ev.check(J, "notSelectedAttachBash", self.attach_probe() == (True, False))
@@ -943,15 +948,12 @@ class Host:
         for mode, check in (("checksum", "corruptChecksumFails"), ("unverified", "unverifiedEntryFails")):
             root = self.rec.work / f"features-bad-{mode}"
             dst = root / "workspace" / "terminal"
-            shutil.copytree(FEATURE_SRC, dst)
+            shutil.copytree(REPO / "features/src", root)  # the publish step refuses a tree without the generated Features
             try:
                 (dst / "pins.json").write_text(corrupt_pins((FEATURE_SRC / "pins.json").read_text(), mode))
             except (MissingInput, OSError, ValueError):
                 self.ev.need(J, "a pins.json entry to corrupt", check)
                 continue
-            # H-2: the bad namespace also holds workspace/runtime (project d selects it), unchanged
-            if (FEATURE_SRC.parent / "runtime").is_dir():
-                shutil.copytree(FEATURE_SRC.parent / "runtime", root / "workspace" / "runtime", dirs_exist_ok=True)
             ok_pub = self.publisher(self.registry_bad, ["workspace/runtime", "workspace/terminal"], root)
             pd = self.project_dir(f"d-{mode}", {"workspace/runtime": {}, "workspace/terminal": {}}, workspace_settings(), registry=self.registry_bad)
             tag = f"aibox-verify/{run}-d-{mode}:latest"
