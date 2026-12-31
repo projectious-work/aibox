@@ -1,0 +1,114 @@
+{
+  "schemaVersion": "aibox.review-evidence/v1",
+  "journey": "J-RV-19",
+  "commit": "c55a370e0af2aaf14d06ab884492a6695ad3cde1",
+  "host": {
+    "os": "linux",
+    "arch": "amd64",
+    "engine": "docker",
+    "disposable": true,
+    "networkDisconnected": true
+  },
+  "tools": [
+    {
+      "name": "delta",
+      "version": "0.23.0",
+      "matchesPin": true
+    },
+    {
+      "name": "gh-dash",
+      "version": "4.27.0",
+      "matchesPin": true
+    },
+    {
+      "name": "lazygit",
+      "version": "0.66.2",
+      "matchesPin": false
+    },
+    {
+      "name": "gh",
+      "version": "2.103.3",
+      "matchesPin": false
+    },
+    {
+      "name": "git",
+      "version": "2.47.3",
+      "matchesPin": false
+    }
+  ],
+  "results": [
+    {
+      "check": "pins_candidate_qualified",
+      "passed": true
+    },
+    {
+      "check": "pins_match",
+      "passed": true
+    },
+    {
+      "check": "delta_renders",
+      "passed": true
+    },
+    {
+      "check": "lazygit_starts",
+      "passed": true
+    },
+    {
+      "check": "lazygit_uses_generated_config",
+      "passed": true
+    },
+    {
+      "check": "gh_dash_starts_without_network",
+      "passed": true
+    },
+    {
+      "check": "gh_dash_quits",
+      "passed": true
+    },
+    {
+      "check": "gh_dash_refuses_without_tty",
+      "passed": true
+    },
+    {
+      "check": "web_url_printed",
+      "passed": true
+    },
+    {
+      "check": "canary_absent_in_generated",
+      "passed": true
+    },
+    {
+      "check": "canary_absent_in_outputs",
+      "passed": true
+    },
+    {
+      "check": "pins_checksums_compared",
+      "passed": true
+    },
+    {
+      "check": "delta_config_flag_ignores_repository",
+      "passed": true
+    },
+    {
+      "check": "lazygit_update_check_off",
+      "passed": true
+    },
+    {
+      "check": "lazygit_tolerates_missing_listed_file",
+      "passed": false
+    },
+    {
+      "check": "lazygit_config_reaches_tmux_panes",
+      "passed": false
+    },
+    {
+      "check": "gh_dash_config_precedence",
+      "passed": true
+    },
+    {
+      "check": "github_hosts_option_read",
+      "passed": true
+    }
+  ],
+  "realForgeContacted": false
+}

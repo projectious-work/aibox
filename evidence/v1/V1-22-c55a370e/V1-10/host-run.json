@@ -1,0 +1,330 @@
+{
+  "schemaVersion": "aibox.harness-evidence/v1",
+  "run": {
+    "commit": "c55a370e0af2aaf14d06ab884492a6695ad3cde1",
+    "target": "linux/amd64+docker",
+    "engineKind": "docker",
+    "engineVersion": "29.10.2",
+    "rootless": false,
+    "devcontainerCliVersion": "0.89.0",
+    "hostUid": 30033,
+    "containerUid": 30033
+  },
+  "journeys": [
+    {
+      "id": "J-HS-10",
+      "result": "pass",
+      "checks": [
+        {
+          "id": "example_six_feature_keys",
+          "ok": true,
+          "count": 6
+        },
+        {
+          "id": "read_configuration",
+          "ok": true
+        },
+        {
+          "id": "devcontainer_build",
+          "ok": true
+        },
+        {
+          "id": "devcontainer_up",
+          "ok": true
+        },
+        {
+          "id": "pinned_version_ok",
+          "ok": true
+        },
+        {
+          "id": "binary_in_usr_local_bin",
+          "ok": true
+        },
+        {
+          "id": "binary_not_in_home",
+          "ok": true,
+          "names": [
+            ".bashrc",
+            ".cache",
+            ".codex",
+            ".config",
+            ".local",
+            ".profile"
+          ],
+          "otherCount": 2
+        },
+        {
+          "id": "plan_equals_inspect",
+          "ok": true
+        },
+        {
+          "id": "runtime_digest_matches_build",
+          "ok": true,
+          "sha256": "21dcf09d4ab46599a0cd5331a749857c08e35e5eb998aec553157dc053cdacd3"
+        },
+        {
+          "id": "pi_tree_matches_lockfile",
+          "ok": true,
+          "count": 0
+        },
+        {
+          "id": "pi_provenance_recorded",
+          "ok": true,
+          "count": 0
+        }
+      ]
+    },
+    {
+      "id": "J-HS-11",
+      "result": "pass",
+      "checks": [
+        {
+          "id": "surrogates_written",
+          "ok": true
+        },
+        {
+          "id": "state_survives_stop",
+          "ok": true
+        },
+        {
+          "id": "state_survives_remove",
+          "ok": true
+        },
+        {
+          "id": "state_survives_rebuild",
+          "ok": true
+        },
+        {
+          "id": "state_survives_disable",
+          "ok": true
+        },
+        {
+          "id": "owner_mode_preserved",
+          "ok": true
+        },
+        {
+          "id": "no_canary_outside_home",
+          "ok": true
+        },
+        {
+          "id": "home_names_recorded",
+          "ok": true,
+          "names": [
+            ".bashrc",
+            ".cache",
+            ".claude",
+            ".codex",
+            ".config",
+            ".local",
+            ".pi",
+            ".profile"
+          ],
+          "otherCount": 2
+        }
+      ]
+    },
+    {
+      "id": "J-HS-12",
+      "result": "pass",
+      "checks": [
+        {
+          "id": "bind-home_inspect_home",
+          "ok": true
+        },
+        {
+          "id": "bind-home_state_survives",
+          "ok": true,
+          "count": 2
+        },
+        {
+          "id": "custom-user_inspect_home",
+          "ok": true
+        },
+        {
+          "id": "custom-user_state_survives",
+          "ok": true,
+          "count": 2
+        }
+      ]
+    },
+    {
+      "id": "J-HS-13",
+      "result": "pass",
+      "checks": [
+        {
+          "id": "merge_user_entries_preserved",
+          "ok": true
+        },
+        {
+          "id": "merge_idempotent",
+          "ok": true
+        },
+        {
+          "id": "merge_user_edit_kept",
+          "ok": true
+        },
+        {
+          "id": "merge_survives_remove",
+          "ok": true
+        },
+        {
+          "id": "merge_home_untouched",
+          "ok": true,
+          "count": 0
+        }
+      ]
+    },
+    {
+      "id": "J-HS-14",
+      "result": "pass",
+      "checks": [
+        {
+          "id": "launch_runs_usr_local_bin",
+          "ok": true
+        },
+        {
+          "id": "fallback_shell_reached",
+          "ok": true
+        },
+        {
+          "id": "shipped_ignores_env",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "J-HS-15",
+      "result": "pass",
+      "checks": [
+        {
+          "id": "mounts_expected",
+          "ok": true
+        },
+        {
+          "id": "no_runtime_socket",
+          "ok": true
+        },
+        {
+          "id": "no_runtime_executable",
+          "ok": true
+        },
+        {
+          "id": "no_runtime_env",
+          "ok": true
+        },
+        {
+          "id": "no_aibox_lifecycle",
+          "ok": true
+        },
+        {
+          "id": "no_canary_outside_home_j15",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "J-HS-16",
+      "result": "pass",
+      "checks": [
+        {
+          "id": "unsupported_version_codex",
+          "ok": true
+        },
+        {
+          "id": "no_bad_image_codex",
+          "ok": true
+        },
+        {
+          "id": "unsupported_version_pi",
+          "ok": true
+        },
+        {
+          "id": "no_bad_image_pi",
+          "ok": true
+        },
+        {
+          "id": "volume_state_after_failed_build",
+          "ok": true
+        },
+        {
+          "id": "home_copy_present_not_used",
+          "ok": true
+        },
+        {
+          "id": "binary_version_mismatch_reported",
+          "ok": true
+        },
+        {
+          "id": "pinned_executable_after_recreate",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "J-HS-17",
+      "result": "pass",
+      "checks": [
+        {
+          "id": "plan_equals_inspect",
+          "ok": true
+        },
+        {
+          "id": "volume_retained",
+          "ok": true
+        },
+        {
+          "id": "recorder_clean",
+          "ok": true
+        }
+      ]
+    }
+  ],
+  "scan": [
+    {
+      "location": "container_env",
+      "scanned": true,
+      "matches": 0
+    },
+    {
+      "location": "container_inspect",
+      "scanned": true,
+      "matches": 0
+    },
+    {
+      "location": "git",
+      "scanned": true,
+      "matches": 0
+    },
+    {
+      "location": "home_volume",
+      "scanned": true,
+      "matches": 4
+    },
+    {
+      "location": "image_history",
+      "scanned": true,
+      "matches": 0
+    },
+    {
+      "location": "image_layers",
+      "scanned": true,
+      "matches": 0
+    },
+    {
+      "location": "logs",
+      "scanned": true,
+      "matches": 0
+    },
+    {
+      "location": "project_files",
+      "scanned": true,
+      "matches": 0
+    }
+  ],
+  "cleanup": {
+    "containersRemoved": 14,
+    "imagesRemoved": 14,
+    "volumesRemoved": 3,
+    "homeVolumeRetainedUntilCleanup": true
+  }
+}
