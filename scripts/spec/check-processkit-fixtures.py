@@ -345,7 +345,10 @@ def check_feature():
         if re.search(r"processkit", text, re.I):
             problems.append(f"{d}: the definition names processkit; the fixtures use the test product pkfix")
         for f in ("Dockerfile", "install-tools.sh"):
-            if (FIX / d / ".devcontainer" / f).read_bytes() != (REPO / "examples/harnesses/.devcontainer" / f).read_bytes():
+            # The fixtures are frozen; the date of the Debian snapshot of the examples moves on with security updates.
+            snapshot = re.compile(rb"(http://snapshot\.debian\.org/archive/debian(?:-security)?)/[0-9]{8}T[0-9]{6}Z/")
+            fixture, example = (snapshot.sub(rb"\1/DATE/", path.read_bytes()) for path in (FIX / d / ".devcontainer" / f, REPO / "examples/harnesses/.devcontainer" / f))
+            if fixture != example:
                 problems.append(f"{d}/{f}: differs from examples/harnesses (R1: the shape of native-starters@v1)")
         defn = load_jsonc(FIX / d / ".devcontainer/devcontainer.json")
         if defn.get("build", {}).get("dockerfile") != "Dockerfile" or "image" in defn:

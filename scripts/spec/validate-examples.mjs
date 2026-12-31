@@ -97,14 +97,18 @@ for (const name of exampleNames) {
     assert(extension !== undefined, 'customized: expected optional customizations.aibox example');
     checkSchema(extension, customizationSchema, '$.customizations.aibox');
     // terminal-workspace@v3 and workspace-theme@v1 (TH-106): the reviewed native selection, then workspace/runtime, workspace/terminal and workspace/theme (aibox Features).
-    // workspace-review@v1 (RV-095) and harness-sidebar@v2 (SB-106): then workspace/sidebar, workspace/review, git-ui/lazygit and git-ui/gh; workspace.review set (inert).
-    const terminalRefs = Object.keys(example.features).filter((ref) => /\/(workspace\/(runtime|terminal|theme|sidebar|review)|git-ui\/(lazygit|gh)):1$/.test(ref));
-    assert(JSON.stringify(terminalRefs.map((ref) => ref.split('/aibox-features/')[1])) === JSON.stringify(['workspace/runtime:1', 'workspace/terminal:1', 'workspace/theme:1', 'workspace/sidebar:1', 'workspace/review:1', 'git-ui/lazygit:1', 'git-ui/gh:1']),
-      'customized: must select workspace/runtime, workspace/terminal, workspace/theme, workspace/sidebar, workspace/review, git-ui/lazygit and git-ui/gh');
+    // workspace-review@v1 (RV-095) and harness-sidebar@v2 (SB-106): then workspace/sidebar, workspace/review, git-ui/lazygit and the upstream github-cli (git-ui/gh); workspace.review set (inert).
+    const terminalRefs = Object.keys(example.features).filter((ref) => /\/(workspace\/(runtime|terminal|theme|sidebar|review)|git-ui\/lazygit):1$/.test(ref));
+    assert(JSON.stringify(terminalRefs.map((ref) => ref.split('/aibox-features/')[1])) === JSON.stringify(['workspace/runtime:1', 'workspace/terminal:1', 'workspace/theme:1', 'workspace/sidebar:1', 'workspace/review:1', 'git-ui/lazygit:1']),
+      'customized: must select workspace/runtime, workspace/terminal, workspace/theme, workspace/sidebar, workspace/review and git-ui/lazygit');
+    // git-ui/gh is owned upstream (tool-catalog@v1): aibox publishes no Feature of that name, so the example selects exactly the catalog's reference and options.
+    const gh = JSON.parse(readFileSync(path.join(at.toolCatalog, 'catalog/v1-05-features.json'), 'utf8')).features.find(({ id }) => id === 'git-ui/gh').upstream;
+    assert(JSON.stringify(example.features[gh.ref]) === JSON.stringify(gh.options),
+      'customized: must select git-ui/gh as the upstream Feature of tool-catalog@v1 (RV-095)');
     assert(extension.workspace?.sidebar?.enabled === true, 'customized: must set workspace.sidebar.enabled (SB-106)');
     assert(extension.workspace?.review?.enabled === true && extension.workspace?.review?.githubTui === 'gh-dash',
       'customized: must set workspace.review.enabled true and githubTui gh-dash (RV-095)');
-    const native = Object.fromEntries(Object.entries(example.features).filter(([ref]) => !terminalRefs.includes(ref)));
+    const native = Object.fromEntries(Object.entries(example.features).filter(([ref]) => !terminalRefs.includes(ref) && ref !== gh.ref));
     assert(JSON.stringify(native) === JSON.stringify(nativeFeatures.selected),
       'customized: native Feature selection must match the reviewed fixture');
     const tmux = extension.workspace?.tmux;
