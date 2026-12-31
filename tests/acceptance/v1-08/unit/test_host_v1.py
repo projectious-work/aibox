@@ -54,7 +54,7 @@ class HostCase(unittest.TestCase):
         return self.h.build_parser().parse_args(["--confirm-disposable", "--devcontainer", "/bin/true", "--work-dir", str(self.tmp / "w"), *extra])
 
     def schema(self):
-        return json.loads((SPEC / "schemas" / "host-evidence.schema.json").read_text())
+        return json.loads((self.h.SPEC / "schemas" / "host-evidence.schema.json").read_text())
 
 
 class EvidenceTests(HostCase):

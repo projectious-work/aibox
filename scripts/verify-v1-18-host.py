@@ -30,7 +30,6 @@ import importlib.util
 import hashlib
 import json
 import os
-import pwd
 import re
 import shlex
 import shutil
@@ -424,6 +423,11 @@ class ReviewHost(v11.Host):
         subprocess.run(["git", "init", "-q", str(dst)], env=self.rec.env(), check=True, timeout=60)
         # a repository with a remote, as every real project has one: doctor reports no_remote for one without (J-RV-18 doctor_fallback_available)
         subprocess.run(["git", "-C", str(dst), "remote", "add", "origin", "git@github.com:o/r.git"], env=self.rec.env(), check=True, timeout=60)
+        # aibox starts a definition with Features only with a frozen lockfile (LC-016), which the user makes with the pinned CLI
+        if features and "AIBOX_FAKE_STATE" not in self.rec.fixed_env:
+            cp = self.rec.run(["devcontainer", "upgrade", "--workspace-folder", str(dst)], timeout=600)
+            if cp.returncode != 0 or not (dst / ".devcontainer/devcontainer-lock.json").is_file():
+                raise v11.Infrastructure(f"the lockfile of {name} was not written: " + cp.stderr.decode(errors="replace").strip()[-600:])
         return dst
 
     def aibox_json(self, argv: list[str], *, env: dict | None = None, stdin: bytes | None = None, timeout=1800) -> dict | None:
@@ -470,31 +474,6 @@ class ReviewHost(v11.Host):
                 proc.kill()
                 proc.wait()
         return None
-
-    def ensure_policy(self) -> Path:
-        """The operator policy of this run, at policy.defaultPath below the HOME of the run (LC-080): without it aibox refuses every operation.
-        It names the pinned Dev Container CLI, the docker shim of the run and the engine of this disposable host, and allows only the run directory."""
-        f = self.rec.home / ".config" / "aibox" / "operator-policy.json"
-        if f.exists():
-            return f
-        engine = self.docker("info", "--format", "{{.ID}}", check=True).stdout.decode().strip()
-        if not engine:
-            raise v11.Infrastructure("the engine ID is empty")
-        # aibox gives its children no proxy variable (LC-018); on a host behind a proxy the launcher, a program of the operator, delivers them
-        tools = self.rec.work / "operator-bin"
-        tools.mkdir(mode=0o700)
-        launcher = tools / "devcontainer"
-        exports = "".join(f"export {k}={shlex.quote(v)}\n" for k, v in v11.proxy_env(os.environ).items())
-        launcher.write_text(f'#!/bin/sh\n{exports}exec "{self.rec.bin / "node"}" "{self.rec.work / "cli/package/devcontainer.js"}" "$@"\n')
-        launcher.chmod(0o700)
-        doc = {"schemaVersion": "aibox.operator-policy/v1", "principal": pwd.getpwuid(os.geteuid()).pw_name, "allowedRoots": [str(self.rec.work)],
-               "executables": {"devcontainer": str(launcher), "runtime": str(self.rec.bin / "docker")},
-               "runtimeContexts": [{"name": "disposable", "kind": "docker", "endpointFingerprint": "sha256:" + hashlib.sha256(f"docker\n{engine}\n".encode()).hexdigest()}],
-               "operations": ["start_environment", "inspect_environment"], "grants": []}
-        f.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
-        f.write_text(json.dumps(doc, indent=2) + "\n")
-        f.chmod(0o600)
-        return f
 
     def record_start(self, doc: dict | None) -> None:
         cid = container_of(doc)

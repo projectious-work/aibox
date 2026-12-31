@@ -38,6 +38,7 @@ import base64
 import hashlib
 import json
 import os
+import pwd
 import platform
 import re
 import shlex
@@ -68,7 +69,7 @@ ALL_JOURNEYS = ["J-TW-24", "J-TW-25", "J-TW-26"]
 LAYOUTS = ["dev", "ai", "focus", "cowork"]
 TMUX_PINNED = "3.5a"
 SOCK = "$HOME/.tmux/aibox.sock"
-FEATURE_IDS = ["workspace/runtime", "workspace/terminal", "ai/claude", "ai/codex", "git-ui/lazygit"]
+FEATURE_IDS = ["workspace/runtime", "workspace/terminal", "ai/claude", "node/node", "ai/codex", "git-ui/lazygit"]
 FEATURE_SRC = REPO / "features/src/workspace/terminal"
 # a call that forces, prunes or removes volumes with the container is never made (and is found in the log)
 REGRESSION = ""  # a defect that the selftest plants in this harness to see that its checks catch it
@@ -575,6 +576,21 @@ def prepare_cli(rec: Recorder) -> None:
     shim.chmod(0o755)
 
 
+def with_references(features: list[str], src: Path) -> list[str]:
+    """`features` and every aibox Feature that their dependsOn and installsAfter name: the Dev Container CLI reads the manifest of each of them,
+    and it fails where one is not in the registry, as it cannot be for a user of the released Features."""
+    out, queue = [], list(features)
+    while queue:
+        f = queue.pop(0)
+        manifest = src / f / "devcontainer-feature.json"
+        if f in out or (f not in features and not manifest.is_file()):
+            continue
+        out.append(f)
+        doc = json.loads(manifest.read_text()) if manifest.is_file() else {}
+        queue += [m.group(1) for ref in [*doc.get("dependsOn", {}), *doc.get("installsAfter", [])] if (m := re.search(r"/aibox-features/([a-z0-9/-]+)", ref))]
+    return out
+
+
 # --------------------------------------------------------------------------- the run
 class Host:
     """All container steps. A probe is `sh -c ': NAME k=v; command'`: the label makes every observation
@@ -654,7 +670,7 @@ class Host:
 
     def publish_real(self, registry: str, features: list[str], features_dir: Path | None = None) -> bool:
         cmd = ["bash", str(REPO / "scripts/v1-05-features.sh"), "publish", "--registry", registry]
-        for f in features:
+        for f in with_references(features, features_dir or REPO / "features/src"):
             cmd += ["--feature", f]
         if features_dir:
             cmd += ["--features-dir", str(features_dir), "--runtime-bin-dir", str(self.runtime_bins())]
@@ -662,6 +678,34 @@ class Host:
         if cp.returncode != 0:
             print("publish of the Features failed: " + cp.stderr.decode(errors="replace").strip()[-600:], file=sys.stderr)
         return cp.returncode == 0
+
+    def ensure_policy(self, operations=("start_environment", "inspect_environment")) -> Path:
+        """The operator policy of this run, at policy.defaultPath below the HOME of the run (LC-080): without it aibox refuses every operation.
+        It names the pinned Dev Container CLI, the docker shim of the run and the engine of this disposable host, and allows only the run directory."""
+        f = self.rec.home / ".config" / "aibox" / "operator-policy.json"
+        if f.exists():
+            return f
+        engine = self.docker("info", "--format", "{{.ID}}", check=True).stdout.decode().strip()
+        if not engine:
+            raise Infrastructure("the engine ID is empty")
+        # aibox gives its children no proxy variable (LC-018); on a host behind a proxy the launcher, a program of the operator, delivers them
+        tools = self.rec.work / "operator-bin"
+        tools.mkdir(mode=0o700)
+        launcher = tools / "devcontainer"
+        exports = "".join(f"export {k}={shlex.quote(v)}\n" for k, v in proxy_env(os.environ).items())
+        launcher.write_text(f'#!/bin/sh\n{exports}exec "{self.rec.bin / "node"}" "{self.rec.work / "cli/package/devcontainer.js"}" "$@"\n')
+        launcher.chmod(0o700)
+        executables = {"devcontainer": str(launcher), "runtime": str(self.rec.bin / "docker")}
+        compose = next((p for d in ("/usr/local/lib", "/usr/local/libexec", "/usr/lib", "/usr/libexec") if (p := Path(d, "docker/cli-plugins/docker-compose")).is_file()), None)
+        if compose:
+            executables["compose"] = str(compose.resolve())
+        doc = {"schemaVersion": "aibox.operator-policy/v1", "principal": pwd.getpwuid(os.geteuid()).pw_name, "allowedRoots": [str(self.rec.work)], "executables": executables,
+               "runtimeContexts": [{"name": "disposable", "kind": "docker", "endpointFingerprint": "sha256:" + hashlib.sha256(f"docker\n{engine}\n".encode()).hexdigest()}],
+               "operations": list(operations), "grants": []}
+        f.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
+        f.write_text(json.dumps(doc, indent=2) + "\n")
+        f.chmod(0o600)
+        return f
 
     def project_dir(self, name: str, features: dict, aibox: dict, registry: str | None = None) -> Path:
         dst = self.rec.work / f"project-{name}"
@@ -689,6 +733,7 @@ class Host:
         a = ["up", "--workspace-folder", str(p), "--id-label", f"aibox.verify.run={self.rec.run_id}", "--id-label", f"aibox.verify.project={p.name}"]
         cp = self.dc(*a)
         if cp.returncode != 0:
+            print(f"devcontainer up of {p.name} failed: " + cp.stdout.decode(errors="replace").strip()[-300:] + "\n" + cp.stderr.decode(errors="replace").strip()[-3000:], file=sys.stderr)
             return False
         try:
             doc = json.loads(cp.stdout.decode().strip().splitlines()[-1])
@@ -721,7 +766,7 @@ class Host:
             return True
         if not self.ensure_publish():
             return False
-        p = self.project_dir("main", {"workspace/runtime": {}, "workspace/terminal": {}, "ai/claude": {}, "ai/codex": {}, "git-ui/lazygit": {}},
+        p = self.project_dir("main", {"workspace/runtime": {}, "workspace/terminal": {}, "ai/claude": {}, "node/node": {}, "ai/codex": {}, "git-ui/lazygit": {}},
                              workspace_settings(notifications=True))
         return self.up(p)
 
@@ -807,7 +852,7 @@ class Host:
         ev.check(J, "publishedFeatures", True)
         run = self.rec.run_id
         # (a) conformance
-        p = self.project_dir("a", {"workspace/runtime": {}, "workspace/terminal": {}, "ai/claude": {}, "ai/codex": {}, "git-ui/lazygit": {}}, workspace_settings())
+        p = self.project_dir("a", {"workspace/runtime": {}, "workspace/terminal": {}, "ai/claude": {}, "node/node": {}, "ai/codex": {}, "git-ui/lazygit": {}}, workspace_settings())
         built = self.build(p, f"aibox-verify/{run}-a:latest")
         ev.check(J, "buildOk", built.returncode == 0)
         if built.returncode != 0 or not self.up(p):
@@ -844,7 +889,7 @@ class Host:
         ev.check(J, "noTpmResurrectContinuum", self.out("not_installed", "find / -xdev \\( -name tpm -o -name 'tmux-resurrect*' -o -name 'tmux-continuum*' \\) 2>/dev/null | head -1") == "")
         # (c) first, the baseline image without the Feature, to compare the added files
         # H-3: image c is image a without workspace/terminal only (a lazygit file would else count as added by the Feature)
-        pc = self.project_dir("c", {"workspace/runtime": {}, "ai/claude": {}, "ai/codex": {}, "git-ui/lazygit": {}}, workspace_settings())
+        pc = self.project_dir("c", {"workspace/runtime": {}, "ai/claude": {}, "node/node": {}, "ai/codex": {}, "git-ui/lazygit": {}}, workspace_settings())
         bc = self.build(pc, f"aibox-verify/{run}-c:latest")
         ev.check(J, "buildWithoutFeatureOk", bc.returncode == 0)
         if bc.returncode == 0:

@@ -772,10 +772,12 @@ class Host:
         self.ev.check(J, "mounts_expected", len([m for m in mounts.split() if m not in ("/",)]) <= 3 and "docker.sock" not in mounts)
         socks = self.out_of("find / -xdev -type s 2>/dev/null; grep -c docker /proc/net/unix || true")
         self.ev.check(J, "no_runtime_socket", "docker" not in socks.replace("\n0", "") and "podman" not in socks)
-        self.ev.check(J, "no_runtime_executable", not self.out_of("command -v docker podman nerdctl; find / -xdev \\( -name docker -o -name podman -o -name nerdctl \\) -type f 2>/dev/null | head -1"))
+        self.ev.check(J, "no_runtime_executable", not self.out_of("command -v docker podman nerdctl; find / -xdev \\( -name docker -o -name podman -o -name nerdctl \\) -type f -perm /111 2>/dev/null | head -1"))
         envs = self.out_of("cat /proc/1/environ | tr '\\0' '\\n'; env") + self.out_of("env", "root")
         self.ev.check(J, "no_runtime_env", not re.search(r"^(DOCKER_HOST|CONTAINER_HOST|DOCKER_CONFIG)=", envs, re.M) and self.exec("test -e $HOME/.docker/config.json").returncode != 0)
-        gw = self.docker("inspect", "-f", "{{.NetworkSettings.Gateway}}", self.cid).stdout.decode().strip()
+        # the gateway of the network of the container: Docker 29 has no NetworkSettings.Gateway any more
+        gw = self.docker("inspect", "-f", "{{range .NetworkSettings.Networks}}{{.Gateway}} {{end}}", self.cid).stdout.decode().split()
+        gw = gw[0] if gw else ""
         conn = [False, False]
         control = False
         if gw:  # W-3: bash, and a positive control against a listener on the host that must succeed
