@@ -74,7 +74,7 @@ The definition keys `customizations.aibox.workspace.review.enabled` and `githubT
 | `linux/arm64` | offered, not qualified |
 | macOS, Podman, Windows | untested |
 
-A pin of `delta` or `gh-dash` is `unverified` until the release host run has set it to `verified`; the build refuses an unverified pin with `AIBOX_FEATURE_VERIFICATION_FAILED` before it installs a file. Until then the packaged Feature does not install; the offline gate builds with a test pins file.
+The pins of `delta` 0.23.0 and `gh-dash` 4.27.0 are `verified` by a host run on `linux/amd64`, which compared the checksums for both architectures. The arm64 executables of both tools have not run on an arm64 host yet. The build refuses an unverified pin or a different artifact with `AIBOX_FEATURE_VERIFICATION_FAILED` before it installs a file.
 
 ## Premises and their status
 
