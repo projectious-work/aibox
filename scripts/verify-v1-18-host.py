@@ -484,14 +484,21 @@ class ReviewHost(v11.Host):
         info = json.loads(self.docker("inspect", cid, check=True).stdout)[0]
         self.image = info["Image"]
         self.ledger.add("images", self.image)
-        self.wd = info["Config"].get("WorkingDir") or self.wd
+        # the project folder in the container: where the project is mounted (the image has no working directory, and doctor in / finds no repository)
+        folder = (info["Config"].get("Labels") or {}).get("devcontainer.local_folder")
+        self.wd = next((m["Destination"] for m in info.get("Mounts", []) if folder and m.get("Source") == folder), None) or info["Config"].get("WorkingDir") or self.wd
         for m in info.get("Mounts", []):
             if m.get("Type") == "volume":
                 self.ledger.add("volumes", m["Name"])
 
-    def aibox_up(self, p: Path, *, env: dict | None = None) -> dict | None:
+    def aibox_up(self, p: Path, *, env: dict | None = None, confirm: bool = False) -> dict | None:
+        """`confirm`: the project of the run delivers a credential variable, so `aibox up` asks for a confirmation bound to the input digest (LC-076, LC-082)."""
         self.ensure_policy()
-        doc = self.aibox_json(["up", "--project", str(p), "--format", "json"], env=env)
+        argv = ["up", "--project", str(p), "--format", "json"]
+        if confirm:
+            digest = (self.aibox_json(["status", "--project", str(p), "--format", "json"], env=env) or {}).get("inputDigest")
+            argv += ["--yes", "--expected-input-digest", str(digest)]
+        doc = self.aibox_json(argv, env=env)
         self.record_start(doc)
         return doc
 
@@ -812,7 +819,7 @@ def run_j20(h, ev: Evidence18) -> None:
     p = h.project("rv20", "credential-env", {k: v for k, v in FEATURES.items() if k in ("workspace/runtime", "workspace/review", "git-ui/gh")}, aibox,
                   remote_env={"GH_TOKEN": "${localEnv:GH_TOKEN}"})
     h.dc_project = p
-    a = h.aibox_up(p, env={"GH_TOKEN": CANARY})
+    a = h.aibox_up(p, env={"GH_TOKEN": CANARY}, confirm=True)
     if not a or not h.cid:
         ev.need(J, "a started container of examples/credential-env with the Feature workspace/review", "credential_category_reported")
         return
@@ -972,7 +979,7 @@ class FixtureHost:
     def project(self, name, *a, **k):
         return Path("/p-plain" if "plain" in name else "/p")
 
-    def aibox_up(self, p, env=None):
+    def aibox_up(self, p, env=None, confirm=False):
         base = {"outcome": "succeeded", "requestId": "a", "target": {"resourceId": "ab" * 32}, "data": {"status": "running"}, "actors": {"initiator": "cli"}}
         if self.mut == "up-refused":
             base["outcome"] = "refused"

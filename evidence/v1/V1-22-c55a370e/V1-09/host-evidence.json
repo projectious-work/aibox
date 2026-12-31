@@ -1,0 +1,75 @@
+{
+  "journeys": [
+    {
+      "checks": 6,
+      "durationSeconds": 1.0,
+      "failures": 0,
+      "id": "J-OI-30",
+      "passed": true
+    },
+    {
+      "checks": 13,
+      "durationSeconds": 1.0,
+      "failures": 0,
+      "id": "J-OI-31",
+      "passed": true
+    },
+    {
+      "checks": 1,
+      "durationSeconds": 0.0,
+      "failures": 1,
+      "id": "J-OI-32",
+      "passed": false
+    },
+    {
+      "checks": 1,
+      "durationSeconds": 0.0,
+      "failures": 1,
+      "id": "J-OI-33",
+      "passed": false
+    },
+    {
+      "checks": 26,
+      "durationSeconds": 40.0,
+      "failures": 0,
+      "id": "J-OI-34",
+      "passed": true
+    },
+    {
+      "checks": 8,
+      "durationSeconds": 15.0,
+      "failures": 0,
+      "id": "J-OI-35",
+      "passed": true
+    },
+    {
+      "checks": 4,
+      "durationSeconds": 0.0,
+      "failures": 0,
+      "id": "J-OI-36",
+      "passed": true
+    }
+  ],
+  "latency": {
+    "p95Millis": 42.5,
+    "passed": true,
+    "samples": 30
+  },
+  "parity": {
+    "cases": 3,
+    "mismatches": 0
+  },
+  "recorder": {
+    "childCalls": 191,
+    "decoyContainersTouched": 0,
+    "leftovers": 0
+  },
+  "run": {
+    "aiboxDigest": "sha256:d7c20f7acb27b67852ff86eb70ae72284fbc9b4b2ae28dbd7bdad76cb024b0c5",
+    "aiboxVersion": "1.1.0",
+    "goSdkVersion": "v1.8.0",
+    "operatorConfirmedDisposable": true,
+    "target": "linux/amd64+docker"
+  },
+  "schemaVersion": "aibox.operator-interface-host-evidence/v1"
+}

@@ -114,7 +114,16 @@ def write_corpus(d: Path) -> list[str]:
         (d / "tmp.txt").write_text("t\n"); t.add(d / "tmp.txt", arcname="tmp.txt")
     (d / "tmp.txt").unlink()
     with zipfile.ZipFile(d / "sheet.xlsx", "w") as z:
-        z.writestr("[Content_Types].xml", '<?xml version="1.0"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="xml" ContentType="application/xml"/></Types>')
+        ns, od = "http://schemas.openxmlformats.org", "http://schemas.openxmlformats.org/officeDocument/2006/relationships"
+        ct = "application/vnd.openxmlformats-officedocument.spreadsheetml"
+        head = '<?xml version="1.0" encoding="UTF-8"?>'
+        z.writestr("[Content_Types].xml", f'{head}<Types xmlns="{ns}/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>'
+                   f'<Override PartName="/xl/workbook.xml" ContentType="{ct}.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="{ct}.worksheet+xml"/></Types>')
+        z.writestr("_rels/.rels", f'{head}<Relationships xmlns="{ns}/package/2006/relationships"><Relationship Id="rId1" Type="{od}/officeDocument" Target="xl/workbook.xml"/></Relationships>')
+        z.writestr("xl/workbook.xml", f'{head}<workbook xmlns="{ns}/spreadsheetml/2006/main" xmlns:r="{od}"><sheets><sheet name="s" sheetId="1" r:id="rId1"/></sheets></workbook>')
+        z.writestr("xl/_rels/workbook.xml.rels", f'{head}<Relationships xmlns="{ns}/package/2006/relationships"><Relationship Id="rId1" Type="{od}/worksheet" Target="worksheets/sheet1.xml"/></Relationships>')
+        z.writestr("xl/worksheets/sheet1.xml", f'{head}<worksheet xmlns="{ns}/spreadsheetml/2006/main"><sheetData><row r="1"><c r="A1"><v>1</v></c><c r="B1"><v>2</v></c></row>'
+                   '<row r="2"><c r="A2"><v>3</v></c><c r="B2"><v>4</v></c></row></sheetData></worksheet>')
     con = sqlite3.connect(d / "db.sqlite3"); con.execute("create table t(a integer, b text)"); con.execute("insert into t values (1,'x'),(2,'y')"); con.commit(); con.close()
     (d / "dir").mkdir(exist_ok=True); (d / "dir" / "f.txt").write_text("f\n")
     return sorted(p.name for p in d.iterdir())
@@ -334,16 +343,18 @@ class PvHost(v11.Host):
         names = write_corpus(corpus)
         self.check(J, "corpusCopied", self.copy_in(corpus, "/tmp/corpus"))
         # video and audio where ffmpeg is present
-        rc, out = self.sh(J, "media", "cd /tmp/corpus && ffmpeg -loglevel error -f lavfi -i testsrc=d=1:s=64x64:r=5 clip.mp4 && ffmpeg -loglevel error -f lavfi -i sine=d=1 tone.mp3 && ls clip.mp4 tone.mp3", timeout=120)
+        rc, out = self.sh(J, "media", "cd /tmp/corpus && ffmpeg -loglevel error -f lavfi -i testsrc=d=3:s=64x64:r=5 clip.mp4 && ffmpeg -loglevel error -f lavfi -i sine=d=1 tone.mp3 && ls clip.mp4 tone.mp3", timeout=120)
         have_media = rc == 0
         self.check(J, "videoAndAudioMade", have_media, out)
         if have_media:
             names += ["clip.mp4", "tone.mp3"]
         got = self.render_all(J, "/tmp/corpus", names)
         self.ev.at_least(J, "formatsRendered", len(got), rendered=sum(1 for r in got.values() if r.get("status") == "rendered"))
-        bad = {n: r.get("status") for n, r in got.items() if r.get("status") != "rendered"}
-        self.check(J, "everyFormatRendered", not bad, json.dumps(bad)[:400])
         fm = self.formats_doc(J)
+        # the card is the only step of `binary` (formats.golden.json), so its result is a card (PV-034); every other format is rendered by its first tool
+        bad = {n: r.get("status") for n, r in got.items()
+               if r.get("status") != ("card" if (fm.get(r.get("format")) or {}).get("chain") == ["card"] else "rendered")}
+        self.check(J, "everyFormatRendered", bool(fm) and not bad, json.dumps(bad)[:400])
         self.ev.at_least(J, "formatsCounted", len(fm), formats=len(fm))
         if fm:
             self.ev.digests.setdefault(J, {})["matrix"] = v11.sha(json.dumps(fm, sort_keys=True).encode())
@@ -426,6 +437,8 @@ class PvHost(v11.Host):
         J = "J-PV-33"
         if not self.container("iso", {**BASE, **TOOLS}):
             self.ev.need(J, "a built container with the tools", "containerUp"); return
+        # the hostile renderers and the listener are Python programs of this script; the workspace has no /usr/bin/python3, so the test adds it
+        self.docker("exec", "-u", "root", self.cid, "sh", "-c", "test -x /usr/bin/python3 || { apt-get update -qq && apt-get install -y -qq --no-install-recommends python3-minimal libpython3-stdlib; }", timeout=300)
         host = self.rec.work / "hostile"
         names = write_hostile(host)
         self.check(J, "hostileCopied", self.copy_in(host, "/tmp/hostile"))
@@ -664,7 +677,7 @@ class PvHost(v11.Host):
             self.check(J, "documentPdfIsServed", b" 200" in body.split(b"\r\n", 1)[0] + b" " and b"%PDF-" in body and b"application/pdf" in body.lower(), body[:200].decode(errors="replace"))
             self.check(J, "viewerPageIsServed", curl(f"http://127.0.0.1:{port}/") == "200")
             # from another address of the engine host: the published port is bound to loopback only
-            other = self.out("other_addr", "hostname -I 2>/dev/null | tr ' ' '\\n' | grep -v '^127\\.' | grep -E '^[0-9]+\\.' | head -1").strip()
+            other = self.rec.run(["sh", "-c", "hostname -I 2>/dev/null | tr ' ' '\\n' | grep -v '^127\\.' | grep -E '^[0-9]+\\.' | head -1"]).stdout.decode().strip()
             self.ev.at_least(J, "otherAddressFound", 1 if other else 0)
             if other:
                 self.check(J, "refusesOtherAddress", curl(f"http://{other}:{port}/health") in ("000", ""), other)
@@ -716,6 +729,10 @@ class PvHost(v11.Host):
         ex = self.rec.work / "project-example-preview"       # a copy: the policy of the run allows the run directory only
         shutil.copytree(REPO / "examples/preview", ex)
         (ex / ".latex-cache").mkdir(exist_ok=True)           # the source of the bind mount, which `aibox-tex build` makes for a user
+        # a candidate's Features are in the registry of the run only; aibox refuses a definition with Features and no lockfile (LC-016) before it asks for an approval
+        dj = ex / ".devcontainer/devcontainer.json"
+        dj.write_text(dj.read_text().replace("ghcr.io/projectious-work/aibox-features", self.registry))
+        self.rec.run(["devcontainer", "upgrade", "--workspace-folder", str(ex)], timeout=300)
         self.ensure_policy()
         cp = self.rec.run([str(self.aibox), "up", "--project", str(ex), "--format", "json"], timeout=120)
         self.check(J, "upWithoutApprovalRefused", cp.returncode != 0 and ("approval" in cp.stdout.decode(errors="replace").lower() or "bind_mount" in cp.stdout.decode(errors="replace")), cp.stdout.decode(errors="replace")[-300:])

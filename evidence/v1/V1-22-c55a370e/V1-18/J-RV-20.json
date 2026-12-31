@@ -1,0 +1,44 @@
+{
+  "schemaVersion": "aibox.review-evidence/v1",
+  "journey": "J-RV-20",
+  "commit": "c55a370e0af2aaf14d06ab884492a6695ad3cde1",
+  "host": {
+    "os": "linux",
+    "arch": "amd64",
+    "engine": "docker",
+    "disposable": true,
+    "networkDisconnected": false
+  },
+  "tools": [],
+  "results": [
+    {
+      "check": "credential_category_reported",
+      "passed": false
+    },
+    {
+      "check": "canary_absent_in_image",
+      "passed": false
+    },
+    {
+      "check": "canary_absent_in_generated",
+      "passed": false
+    },
+    {
+      "check": "canary_absent_in_logs",
+      "passed": false
+    },
+    {
+      "check": "canary_absent_in_outputs",
+      "passed": false
+    },
+    {
+      "check": "gh_dash_refuses_without_tty",
+      "passed": false
+    },
+    {
+      "check": "no_real_forge_contacted",
+      "passed": false
+    }
+  ],
+  "realForgeContacted": false
+}

@@ -1,0 +1,14 @@
+date: 2026-12-31T11:20:43Z
+uname: Linux 6.18.44-fc-v5796 x86_64
+docker: Docker version 29.10.2, build 57d3ebd
+docker server: 29.10.2
+compose (pinned, 5.8.1): 5.8.1
+buildx (pinned, 0.39.1): 0.39.1
+buildx (system, not used by the run): github.com/docker/buildx v0.39.1 334b63fe2bb0f0e89a8fd067704a0d113f57ec25
+node (pinned): v20.19.5
+devcontainer: 0.89.0
+devcontainer archive sha256: 49c7d71d40058f89e1fd8b019a193ed4215b7fc773c0f6273f7032a46cd33f4b
+aibox sha256: d7c20f7acb27b67852ff86eb70ae72284fbc9b4b2ae28dbd7bdad76cb024b0c5
+aibox build flags: -trimpath -buildvcs=false -ldflags '-s -w -buildid=' CGO_ENABLED=0 (not the gate's flags: this digest is comparable to no gate digest)
+python: Python 3.13.18
+git commit: c55a370e0af2aaf14d06ab884492a6695ad3cde1
