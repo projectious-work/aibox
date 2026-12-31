@@ -31,8 +31,6 @@ from .core import (
 
 ORIGIN = f"https://github.com/{REPOSITORY}"
 RELEASES = Path(__file__).resolve().parent / "releases"
-SIGNATURE_NAMESPACE = "aibox-release"
-KEYS = ("id_ed25519", "id_ecdsa", "id_rsa")
 
 
 def say(text=""):
@@ -136,36 +134,6 @@ class Release:
             partial.rename(self.directory)
         self.check_candidate()
 
-    # ---------------------------------------------------------- the signature
-    def sign(self, key, unsigned):
-        """Signs with a key of this machine, or takes over a signature that was made elsewhere, for example on the host."""
-        record, sums = self.record(), self.directory / "assets/SHA256SUMS"
-        signature = sums.with_name("SHA256SUMS.sig")
-        if self.passed("sign"):
-            return
-        if signature.exists():
-            cp = subprocess.run(["ssh-keygen", "-Y", "check-novalidate", "-n", SIGNATURE_NAMESPACE, "-s", str(signature)],
-                                input=sums.read_bytes(), capture_output=True, check=False)
-            if cp.returncode != 0:
-                raise Refused(f"{signature} is not a signature over SHA256SUMS: {cp.stderr.decode(errors='replace').strip()}")
-            fingerprint = re.search(rb"SHA256:\S+", cp.stdout)
-            record.step("sign", "passed", key=fingerprint[0].decode() if fingerprint else "unknown", made="elsewhere")
-            return say("took over the existing signature")
-        if unsigned:
-            record.step("sign", "skipped", reason=unsigned)
-            return say("the release stays unsigned, the reason is in the release record")
-        key = key or next((p for p in (Path.home() / ".ssh" / k for k in KEYS) if p.is_file()), None)
-        if key:
-            return self.step("sign", "--key", Path(key).expanduser().resolve())
-        raise Refused("no SSH key found here. Choose one:\n"
-                      "  - name a key: --key PATH\n"
-                      f"  - sign on the host, in the root of this repository, then repeat the command:\n      ssh-keygen -Y sign -f ~/.ssh/id_ed25519 -n {SIGNATURE_NAMESPACE} {sums.relative_to(ROOT)}\n"
-                      "  - publish without a signature: --unsigned REASON")
-
-    def unsigned_reason(self):
-        last = self.record().last("sign")
-        return last.get("reason") if last and last["outcome"] == "skipped" else None
-
     # ---------------------------------------------------------- the documentation
     def pages_schema(self):
         self.git("fetch", "-q", "origin", "+refs/heads/gh-pages:refs/remotes/origin/gh-pages")
@@ -262,25 +230,23 @@ class Release:
 
 def prepare(a):
     release = Release(a.version, a.commit)
-    say("1/6 tools")
+    say("1/5 tools")
     toolbox.ensure(say)
-    say(f"2/6 source: {release.commit}")
+    say(f"2/5 source: {release.commit}")
     release.checkout()
-    say("3/6 candidate")
+    say("3/5 candidate")
     release.build()
-    say("4/6 gates")
+    say("4/5 gates")
     for gate in ("rehearse", "scan"):
         if release.passed(gate):
             say(f"{gate} has already passed")
         else:
             release.step(gate)
-    say("5/6 documentation")
+    say("5/5 documentation")
     if release.passed("docs-rehearsal"):
         say("the rehearsal has already passed")
     else:
         release.rehearse_docs()
-    say("6/6 signature")
-    release.sign(a.key, a.unsigned)
     say(f"\n{release.tag} is ready in {release.directory.relative_to(ROOT)}. Nothing was published.\nNext: scripts/release-v1 publish {release.version}")
 
 
@@ -291,11 +257,11 @@ def publish(a):
     toolbox.ensure(say)
     release.checkout()
     release.check_candidate()
-    reason = release.unsigned_reason()
-    for gate in ("rehearse", "scan", "docs-rehearsal", "sign"):
-        if not release.passed(gate) and not (gate == "sign" and reason):
+    for gate in ("rehearse", "scan", "docs-rehearsal"):
+        if not release.passed(gate):
             raise Refused(f"{gate} has not passed: run scripts/release-v1 prepare {release.version} first")
-    waive = ("--waive", f"sign={reason}") if reason else ()
+    # Gates that the tools of an older release commit ask for and that no longer exist.
+    waive = tuple(x for gate, reason in release.plan.get("waive", {}).items() for x in ("--waive", f"{gate}={reason}"))
     if not a.dry_run:
         release.login()
     migrated, there = release.pages_schema() != 1, release.tag_commit()

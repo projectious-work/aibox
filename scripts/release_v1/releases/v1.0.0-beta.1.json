@@ -1,5 +1,8 @@
 {
   "commit": "78a9361cbab8f0d16056c6e923907111490bb7ba",
+  "waive": {
+    "sign": "aibox releases are not signed"
+  },
   "sha256": {
     "aibox-v1.0.0-beta.1-darwin-amd64.tar.gz": "c15f7b496aef3b332776bf9b1d300742f1369a08cb2323c39e667929757f61aa",
     "aibox-v1.0.0-beta.1-darwin-arm64.tar.gz": "72bae2de669282b4303baa2b422d9d0aa0c67e9f8a4f5cb90ba8933f79211477",

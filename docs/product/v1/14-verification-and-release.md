@@ -61,7 +61,7 @@ named release and conformance evidence support that status.
 | Disposable integration | Pinned Dev Container CLI, selected runtime, Features, Templates, image, local UX assets | Direct upstream and wrapped lifecycle, exact stop/remove, persisted home |
 | User journey | Chapter 20's human and agent stories: fresh minimal project, complex migrated v0 project, local agent customization, operator lifecycle and recovery, sidebar/review | Actual v0 parity and new feature usability |
 | Security/fault injection | Host hook denial, symlinks, token leaks, race/restart/partial failure | Boundary holds under hostile and interrupted inputs |
-| Published-artifact | Download exact candidate binary/image/Feature/Template, verify hashes/signatures/SBOM, run fresh journey | Source-tree success cannot substitute for release evidence |
+| Published-artifact | Download exact candidate binary/image/Feature/Template, verify hashes/provenance/SBOM, run fresh journey | Source-tree success cannot substitute for release evidence |
 
 The v1 test gate uses Go tests, race detection, vet, contract/schema checks,
 CLI/MCP binary journeys and documentation builds. Rust `cargo test`, Clippy,

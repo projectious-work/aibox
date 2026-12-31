@@ -1,6 +1,6 @@
 """Tools of a guided release: checks what is there, and on Linux fetches Go and Hugo Extended into dist/ when they are missing.
 
-The dev container of the v0 line has Node, git, gh, jq and ssh-keygen, but neither Go nor Hugo. Nothing is installed into the system.
+The dev container of the v0 line has Node, git, gh and jq, but neither Go nor Hugo. Nothing is installed into the system.
 """
 from __future__ import annotations
 
@@ -25,7 +25,7 @@ GO_SUMS = {"amd64": "h1:sPYjVmg/vHAi/rEghTfQ5CSKqd8QbAv6L5gH4KGPkms=", "arm64": 
 HUGO_VERSION = "0.167.0"
 HUGO_SHA256 = {"amd64": "0163f5c3deddac1f494a1629ddc40c65d18de9d5794facd98f7f96ac2c7d8957",
                "arm64": "c73eaba13738754b50de4d07606670d5c0cd2eaaf2057af657cec9efd3b01876"}
-BREW = {"node": "node", "jq": "jq", "gh": "gh", "go": "go", "hugo": "hugo", "npm": "node", "git": "git", "ssh-keygen": "openssh"}
+BREW = {"node": "node", "jq": "jq", "gh": "gh", "go": "go", "hugo": "hugo", "npm": "node", "git": "git"}
 
 
 def architecture():
@@ -105,7 +105,7 @@ def usable(name):
 
 def ensure(say, store=None):
     """Puts every tool on PATH, or says what to install."""
-    missing = [n for n in ("git", "node", "npm", "jq", "ssh-keygen") if not shutil.which(n)]
+    missing = [n for n in ("git", "node", "npm", "jq") if not shutil.which(n)]
     if missing:
         names = " ".join(sorted({BREW[n] for n in missing}))
         raise Refused(f"not installed: {', '.join(missing)}. On macOS: brew install {names}. In the dev container: sudo apt-get install the same tools")

@@ -111,19 +111,6 @@ class Installer(Temporary):
         self.assertIn("unexpected path", self.call("uninstall", code=1))
         self.assertTrue(victim.exists())
 
-    def test_a_signature_is_checked_against_the_allowed_signers(self):
-        self.publish("1.0.0")
-        for name in ("owner", "stranger"):
-            subprocess.run(["ssh-keygen", "-q", "-t", "ed25519", "-N", "", "-f", self.tmp / name], check=True)
-        signers = self.tmp / "allowed"
-        signers.write_text("owner " + (self.tmp / "owner.pub").read_text())
-        for name, code in (("stranger", 1), ("owner", 0)):
-            subprocess.run(["ssh-keygen", "-q", "-Y", "sign", "-f", self.tmp / name, "-n", cli.SIGNATURE_NAMESPACE, self.release / "SHA256SUMS"],
-                           check=True, capture_output=True, input="y\n", text=True)
-            self.call("install", "--allowed-signers", signers, code=code)
-        (self.release / "SHA256SUMS").write_text((self.release / "SHA256SUMS").read_text() + "\n")
-        self.call("install", "--allowed-signers", signers, code=1)
-
 
 def package(bundle, repository, tag, files):
     """A package as the Dev Container CLI writes it."""
@@ -194,15 +181,14 @@ class Rules(Temporary):
                 core.version_of(bad)
 
     def test_an_open_gate_stops_the_publication_and_a_waiver_is_recorded(self):
-        cli.require_gates(self.record(rehearse="passed", scan="passed", sign="passed"), None)
+        cli.require_gates(self.record(rehearse="passed", scan="passed"), None)
         r = self.record(rehearse="passed", scan="error")
-        with self.assertRaisesRegex(core.Refused, "gate scan"):
-            cli.require_gates(r, ["sign=no key today"])
-        with self.assertRaisesRegex(core.Refused, "gate scan"):
-            cli.require_gates(r, ["sign=no key today", "scan="])
-        cli.require_gates(r, ["sign=no key today", "scan=host blocked"])
-        self.assertEqual({(s["step"], s.get("reason"), s.get("state")) for s in core.Record(self.tmp).doc["steps"] if s["outcome"] == "waived"},
-                         {("waive-sign", "no key today", "not run"), ("waive-scan", "host blocked", "error")})
+        for waive in (None, ["rehearse=no time"], ["scan="]):
+            with self.assertRaisesRegex(core.Refused, "gate scan"):
+                cli.require_gates(r, waive)
+        cli.require_gates(r, ["scan=host blocked"])
+        self.assertEqual([(s["step"], s["reason"], s["state"]) for s in core.Record(self.tmp).doc["steps"] if s["outcome"] == "waived"],
+                         [("waive-scan", "host blocked", "error")])
 
     def test_completions_come_from_the_usage_text(self):
         usage = ("Usage: aibox inspect [--project PATH]\n                     [--format F]\n       aibox mcp serve [--context C]\n"

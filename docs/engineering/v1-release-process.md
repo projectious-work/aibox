@@ -1,24 +1,23 @@
 # Release process of the v1 line
 
-`scripts/release-v1` builds one candidate from a clean commit, checks it, and later publishes exactly those bytes. It needs Python 3.9, Go (it fetches the pinned toolchain itself), Node, `gh` and `ssh-keygen`; the documentation also needs Hugo Extended and `jq`. It runs on Linux and macOS, without a container engine. `scripts/maintain.sh` is the v0 tool and has no part in this.
+`scripts/release-v1` builds one candidate from a clean commit, checks it, and later publishes exactly those bytes. It needs Python 3.9, Go (it fetches the pinned toolchain itself), Node and `gh`; the documentation also needs Hugo Extended and `jq`. It runs on Linux and macOS, without a container engine. `scripts/maintain.sh` is the v0 tool and has no part in this.
 
 ## Two commands
 
 From any clone of this repository, on macOS or inside the dev container that the v0 line builds:
 
 ```sh
-scripts/release-v1 prepare $V   # tools, candidate, gates, documentation rehearsal, signature; publishes nothing
+scripts/release-v1 prepare $V   # tools, candidate, gates, documentation rehearsal; publishes nothing
 scripts/release-v1 publish $V   # every publication step in order, each with a question
 ```
 
 They run the steps 2, 3 and 5 to 10 below. Steps 1 and 4 come first: the release commit is on `main`.
 
-- `scripts/release_v1/releases/v$V.json` names the release commit and the checksums of the four tested archives. It lands on `main` after the release commit. Without that file, pass `--commit`.
+- `scripts/release_v1/releases/v$V.json` names the release commit, the checksums of the four tested archives, and gates that the tools of that commit still ask for although they were dropped (`waive`). It lands on `main` after the release commit. Without that file, pass `--commit`.
 - The release is built and published from a clean clone in `dist/release-source/`, with the scripts of the release commit. The branch and the local changes of your checkout do not matter.
 - Both commands can be repeated. What is done is skipped, also after a stop in the middle.
 - On Linux, a missing Go or Hugo Extended is downloaded into `dist/release-tools/` and checked against a fixed checksum. The v0 dev container has neither. On macOS the command names the `brew` package.
 - One GitHub login is enough: `gh auth login --hostname github.com --git-protocol https --web --scopes write:packages`. The commands hand it to git and to the registry without storing it. `AIBOX_REGISTRY_USER` and `AIBOX_REGISTRY_TOKEN` replace it for the registry.
-- Without an SSH key in the container, `prepare` prints the command that signs on the host. Repeat `prepare` afterwards: it checks and takes over the signature.
 
 The rest of this page explains the single steps. Nothing before step 6 leaves the machine, except the push of the release branch and of the tag.
 
@@ -44,7 +43,6 @@ Set the version: `V=1.0.0-beta.1`.
    scripts/release-v1 build $V
    scripts/release-v1 rehearse $V
    scripts/release-v1 scan $V
-   scripts/release-v1 sign $V --key ~/.ssh/id_ed25519
    ```
 
 3. Rehearse the documentation with the candidate record:
@@ -73,13 +71,14 @@ Set the version: `V=1.0.0-beta.1`.
 
 | Path | Content |
 |---|---|
-| `assets/` | The files of the GitHub release: four archives (executable, completions, licence, notices), an SBOM (SPDX 2.3) per archive and one for all OCI artifacts, the provenance, the installer, `SHA256SUMS` and its signature |
+| `assets/` | The files of the GitHub release: four archives (executable, completions, licence, notices), an SBOM (SPDX 2.3) per archive and one for all OCI artifacts, the provenance, the installer, `SHA256SUMS` |
 | `oci/` | The exact manifests and blobs of the Features, the Templates and the preview image |
 | `candidate-v$V.json` | The candidate record of the documentation |
 | `release-record.json` | Source, tools, digests, and every step with its real outcome |
 
 ## Rules that the tool enforces
 
+- Releases are not signed, like those of v0. `SHA256SUMS`, the SBOMs and the provenance describe the files, they do not prove who made them (exception to `SSC-013` in `standards.toml`).
 - One toolchain (`GO_TOOLCHAIN` in `scripts/release_v1/core.py`). The gate image and the digests in `features/src/workspace/preview/pins.json` belong to it; change them together.
 - A published full version is immutable. When a Feature changed, raise its `featureVersion`; `publish-oci` refuses another content under a published version. Feature versions are independent of the version of aibox.
 - `aibox version` of the archives prints the version of the release. The `aibox` in the Feature `workspace/terminal` prints the version of that Feature (`terminal-workspace@v3`).

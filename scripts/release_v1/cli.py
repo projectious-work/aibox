@@ -25,7 +25,6 @@ from .core import (
 )
 
 GOVULNCHECK = "golang.org/x/vuln/cmd/govulncheck@v1.11.0"
-SIGNATURE_NAMESPACE = "aibox-release"
 
 
 def say(text):
@@ -62,7 +61,7 @@ def require_tag(version, record):
 def require_gates(record, waive):
     """Every gate passed, or a person gave the reason why not (VER-041). A waiver is recorded with its reason."""
     waivers = dict(w.partition("=")[::2] for w in waive or [])
-    for gate in ("rehearse", "scan", "sign"):
+    for gate in ("rehearse", "scan"):
         last = record.last(gate)
         if last and last["outcome"] == "passed":
             continue
@@ -210,21 +209,6 @@ def cmd_scan(a):
     raise Refused(f"govulncheck {'found reachable vulnerabilities' if found else 'could not run'}: read {evidence}")
 
 
-def cmd_sign(a):
-    _, directory, _, record = load(a)
-    sums = directory / "assets/SHA256SUMS"
-    signature = sums.with_name("SHA256SUMS.sig")
-    if signature.exists():
-        raise Refused(f"{signature} exists")
-    # ssh-keygen asks for the passphrase or the touch itself, so it keeps the terminal.
-    import subprocess
-    if subprocess.run(["ssh-keygen", "-Y", "sign", "-f", str(a.key), "-n", SIGNATURE_NAMESPACE, str(sums)], check=False).returncode != 0:
-        raise Refused("ssh-keygen did not sign")
-    fingerprint = run(["ssh-keygen", "-l", "-f", a.key]).stdout.split()[1]
-    record.step("sign", "passed", key=fingerprint)
-    say(f"signed with {fingerprint}")
-
-
 # ------------------------------------------------------------------ publication
 def cmd_publish_oci(a):
     version, _, bundle, record = load(a)
@@ -340,9 +324,7 @@ def parser():
             s.add_argument("--dir", help="candidate directory (default: dist/release/v<version>)")
         s.set_defaults(func=func)
         return s
-    s = add("prepare", guided.prepare, "guided: tools, clean clone, candidate, gates, documentation rehearsal, signature; publishes nothing", directory=False)
-    s.add_argument("--key", help="SSH key for the signature (default: the first of id_ed25519, id_ecdsa, id_rsa in ~/.ssh)")
-    s.add_argument("--unsigned", metavar="REASON", help="release without a signature; recorded")
+    s = add("prepare", guided.prepare, "guided: tools, clean clone, candidate, gates, documentation rehearsal; publishes nothing", directory=False)
     g = add("publish", guided.publish, "guided: every publication step in order, each with a question; can be repeated", directory=False)
     g.add_argument("--dry-run", action="store_true", help="only show which steps are open")
     for q in (s, g):
@@ -353,14 +335,13 @@ def parser():
     add("verify", cmd_verify, "check a candidate against itself, offline")
     add("rehearse", cmd_rehearse, "gate: installer on a disposable prefix, publication to a loopback registry")
     add("scan", cmd_scan, "gate: govulncheck over the source of the candidate (needs vuln.go.dev)")
-    add("sign", cmd_sign, "gate: sign SHA256SUMS with an SSH key").add_argument("--key", required=True, type=Path)
     s = add("publish-oci", cmd_publish_oci, "copy Features, Templates and the preview image to the registry")
     s.add_argument("--registry", help="another registry host (default ghcr.io)")
     g = add("publish-github", cmd_publish_github, "create the GitHub release from the tag and the candidate files")
     for q in (s, g):
         q.add_argument("--dry-run", action="store_true")
         q.add_argument("--yes", action="store_true", help="do not ask")
-        q.add_argument("--waive", action="append", metavar="GATE=REASON", help="publish without a passed gate (rehearse, scan, sign); recorded")
+        q.add_argument("--waive", action="append", metavar="GATE=REASON", help="publish without a passed gate (rehearse, scan); recorded")
     add("visibility", cmd_visibility, "list the packages that are still private")
     add("verify-published", cmd_verify_published, "download everything without credentials and compare it")
     return p

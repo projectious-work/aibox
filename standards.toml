@@ -11,6 +11,12 @@ classification = "public"
 # and gates) and Dockerfile (images, devcontainers).
 languages = ["go", "rust", "python", "typescript", "shell", "dockerfile"]
 
+[[repository.exceptions]]
+rule = "SSC-013"
+reason = "Releases are not signed, like the releases of v0. Checksums, SBOMs and provenance are published; all other parts of the rule apply."
+approved_by = "projectious"
+expires = "2027-12-31"
+
 [writing]
 language = "en"
 
