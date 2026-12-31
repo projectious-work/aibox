@@ -896,8 +896,9 @@ class Host:
         self.pactl("load-module", "module-native-protocol-tcp", f"port={PORT}", f"listen={self.gateway}", f"auth-ip-acl={self.subnet}")
 
     def snapshot(self, with_server=True) -> dict:
-        ps = self.rec.run(["ps", "-eo", "pid,args"], timeout=10).stdout.decode(errors="replace").splitlines()
-        procs = sorted(ln.split(None, 1)[1] for ln in ps if "pulseaudio" in ln and "grep" not in ln)
+        ps = self.rec.run(["ps", "-eo", "comm,args"], timeout=10).stdout.decode(errors="replace").splitlines()
+        # by the name of the process: the arguments of `docker run -e AUDIODRIVER=pulseaudio` name no server
+        procs = sorted(ln for ln in ps if ln.split(None, 1)[0] in ("pulseaudio", "pipewire-pulse"))
         mods = self.pactl("list", "short", "modules").stdout.decode() if with_server and self.server_running() else "(server stopped)"
         h = hashlib.sha256()
         for p in sorted(self.priv_home.rglob("*")):
@@ -919,6 +920,9 @@ class Host:
         self.ev.begin(J)
         unchanged, procs_ok = True, True
         changed = False
+        # J-AU-34 leaves a server whose start file holds no TCP module; "ready" needs the module in that file (check `persistence`)
+        self.stop_server()
+        self.start_server([self.tcp_module()])
 
         def run_check(label, verdict, cls):
             nonlocal unchanged, procs_ok

@@ -477,6 +477,9 @@ class Host:
         shutil.copytree(FIX / ("project" if with_feature else "project-harness-only"), dst)
         dj = dst / ".devcontainer" / "devcontainer.json"
         dj.write_text(prefix_replaced(dj.read_text()))
+        feature = dst / ".devcontainer" / "pkfix" / "devcontainer-feature.json"
+        if feature.is_file():  # its installsAfter names an aibox Feature; the CLI resolves that reference too
+            feature.write_text(prefix_replaced(feature.read_text()))
         self.projects[name] = dst
         return dst
 
