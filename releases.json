@@ -1,184 +1,363 @@
 {
-  "schemaVersion": 1,
-  "siteBase": "https://projectious-work.github.io/aibox/",
   "lines": [
     {
-      "line": "v0.x",
+      "archivePath": "v0.x/",
+      "channels": [
+        "stable"
+      ],
       "current": {
-        "version": "v0.35.10",
-        "url": "https://projectious-work.github.io/aibox/"
+        "label": "Current: v0.x",
+        "release": "v0.35.10",
+        "url": "https://projectious-work.github.io/aibox/",
+        "version": "v0.35.10"
       },
+      "currentPath": "",
+      "hidden": [],
+      "line": "v0.x",
       "releases": [
         {
-          "version": "v0.35.10",
-          "url": "https://projectious-work.github.io/aibox/v0.x/v0.35.10/"
+          "channel": "stable",
+          "docsTreeSha256": "0fad0b03d7675125a404d26635d9e2d0509dc2ee08226279c972fe50b6fc80c4",
+          "identity": "legacy",
+          "status": "published",
+          "url": "https://projectious-work.github.io/aibox/v0.x/v0.35.10/",
+          "version": "v0.35.10"
         },
         {
-          "version": "v0.35.9",
-          "url": "https://projectious-work.github.io/aibox/v0.x/v0.35.9/"
+          "channel": "stable",
+          "docsTreeSha256": "326ca66e6a4bb74e533d47373ab044f766903f9ba22495da431bd466cdffed03",
+          "identity": "legacy",
+          "status": "published",
+          "url": "https://projectious-work.github.io/aibox/v0.x/v0.35.9/",
+          "version": "v0.35.9"
         },
         {
-          "version": "v0.35.8",
-          "url": "https://projectious-work.github.io/aibox/v0.x/v0.35.8/"
+          "channel": "stable",
+          "docsTreeSha256": "c3fa504c16165102a3933cadd9d3cd0db33e98be4f5f9be88fea89c692d96005",
+          "identity": "legacy",
+          "status": "published",
+          "url": "https://projectious-work.github.io/aibox/v0.x/v0.35.8/",
+          "version": "v0.35.8"
         },
         {
-          "version": "v0.35.7",
-          "url": "https://projectious-work.github.io/aibox/v0.x/v0.35.7/"
+          "channel": "stable",
+          "docsTreeSha256": "2723d75543352e7166d2e58bf24c49a39a054e8c5ec16e161a3f6bd5c44e98c3",
+          "identity": "legacy",
+          "status": "published",
+          "url": "https://projectious-work.github.io/aibox/v0.x/v0.35.7/",
+          "version": "v0.35.7"
         },
         {
-          "version": "v0.35.6",
-          "url": "https://projectious-work.github.io/aibox/v0.x/v0.35.6/"
+          "channel": "stable",
+          "docsTreeSha256": "c0427dbfb4ed93b8bb8b2d8646dd8ab60b9d5eb8bc61177b857d9f451a3992a5",
+          "identity": "legacy",
+          "status": "published",
+          "url": "https://projectious-work.github.io/aibox/v0.x/v0.35.6/",
+          "version": "v0.35.6"
         },
         {
-          "version": "v0.35.5",
-          "url": "https://projectious-work.github.io/aibox/v0.x/v0.35.5/"
+          "channel": "stable",
+          "docsTreeSha256": "ebe790c2d5cebfafe48fb99991590dd46f91d10574ad566bbc571628d6e06713",
+          "identity": "legacy",
+          "status": "published",
+          "url": "https://projectious-work.github.io/aibox/v0.x/v0.35.5/",
+          "version": "v0.35.5"
         },
         {
-          "version": "v0.35.4",
-          "url": "https://projectious-work.github.io/aibox/v0.x/v0.35.4/"
+          "channel": "stable",
+          "docsTreeSha256": "cafe2473110a945646ddfc377c75e259e5513cd9df519a0b5e5f8380dbb4c298",
+          "identity": "legacy",
+          "status": "published",
+          "url": "https://projectious-work.github.io/aibox/v0.x/v0.35.4/",
+          "version": "v0.35.4"
         },
         {
-          "version": "v0.35.3",
-          "url": "https://projectious-work.github.io/aibox/v0.x/v0.35.3/"
+          "channel": "stable",
+          "docsTreeSha256": "bde17132c9e9b2ce793c4436be2f982668ae665194ac117e549a65e52252e188",
+          "identity": "legacy",
+          "status": "published",
+          "url": "https://projectious-work.github.io/aibox/v0.x/v0.35.3/",
+          "version": "v0.35.3"
         },
         {
-          "version": "v0.35.2",
-          "url": "https://projectious-work.github.io/aibox/v0.x/v0.35.2/"
+          "channel": "stable",
+          "docsTreeSha256": "b338369ee3b544cec097161c89e3b2f982a0cb716a36045255995ec2ddf8bc52",
+          "identity": "legacy",
+          "status": "published",
+          "url": "https://projectious-work.github.io/aibox/v0.x/v0.35.2/",
+          "version": "v0.35.2"
         },
         {
-          "version": "v0.35.1",
-          "url": "https://projectious-work.github.io/aibox/v0.x/v0.35.1/"
+          "channel": "stable",
+          "docsTreeSha256": "28ec7eef3681e307b3cac424cb286ac4a230f6b02e168cbd6f3eb98d57d43a4f",
+          "identity": "legacy",
+          "status": "published",
+          "url": "https://projectious-work.github.io/aibox/v0.x/v0.35.1/",
+          "version": "v0.35.1"
         },
         {
-          "version": "v0.35.0",
-          "url": "https://projectious-work.github.io/aibox/v0.x/v0.35.0/"
+          "channel": "stable",
+          "docsTreeSha256": "83e648a75b4b7ca61b0d3457cfd0df9f1dc8f415074bd672eb20eab4f4d00ab2",
+          "identity": "legacy",
+          "status": "published",
+          "url": "https://projectious-work.github.io/aibox/v0.x/v0.35.0/",
+          "version": "v0.35.0"
         },
         {
-          "version": "v0.34.7",
-          "url": "https://projectious-work.github.io/aibox/v0.x/v0.34.7/"
+          "channel": "stable",
+          "docsTreeSha256": "f8a58868083f5aaf872faa85d697422a9f9933a64aa4340747db7a5fc07ed0c4",
+          "identity": "legacy",
+          "status": "published",
+          "url": "https://projectious-work.github.io/aibox/v0.x/v0.34.7/",
+          "version": "v0.34.7"
         },
         {
-          "version": "v0.34.6",
-          "url": "https://projectious-work.github.io/aibox/v0.x/v0.34.6/"
+          "channel": "stable",
+          "docsTreeSha256": "00a5e41dba6bc8ef4e8c784ef9b9fa4999248a008a8543a3799694b15f2fc3c6",
+          "identity": "legacy",
+          "status": "published",
+          "url": "https://projectious-work.github.io/aibox/v0.x/v0.34.6/",
+          "version": "v0.34.6"
         },
         {
-          "version": "v0.34.4",
-          "url": "https://projectious-work.github.io/aibox/v0.x/v0.34.4/"
+          "channel": "stable",
+          "docsTreeSha256": "07b0d21046afb90a0fd480c0d785a8272ea2e1ac7c54a0747885c2f375e928ea",
+          "identity": "legacy",
+          "status": "published",
+          "url": "https://projectious-work.github.io/aibox/v0.x/v0.34.4/",
+          "version": "v0.34.4"
         },
         {
-          "version": "v0.34.3",
-          "url": "https://projectious-work.github.io/aibox/v0.x/v0.34.3/"
+          "channel": "stable",
+          "docsTreeSha256": "90b467a0e7f2600890dd1276b86926d63fd92e4e72fe37f3e07b9bfeff15eeed",
+          "identity": "legacy",
+          "status": "published",
+          "url": "https://projectious-work.github.io/aibox/v0.x/v0.34.3/",
+          "version": "v0.34.3"
         },
         {
-          "version": "v0.34.2",
-          "url": "https://projectious-work.github.io/aibox/v0.x/v0.34.2/"
+          "channel": "stable",
+          "docsTreeSha256": "48973394aa56bcf7bf5f6b97b33ddd9c1b519658be2e1da901bdd5ab68d0a8d8",
+          "identity": "legacy",
+          "status": "published",
+          "url": "https://projectious-work.github.io/aibox/v0.x/v0.34.2/",
+          "version": "v0.34.2"
         },
         {
-          "version": "v0.34.1",
-          "url": "https://projectious-work.github.io/aibox/v0.x/v0.34.1/"
+          "channel": "stable",
+          "docsTreeSha256": "50c0b8196221f607b842fbb2e4c81cff8cc20e85a79681f83bb42799f9f45501",
+          "identity": "legacy",
+          "status": "published",
+          "url": "https://projectious-work.github.io/aibox/v0.x/v0.34.1/",
+          "version": "v0.34.1"
         },
         {
-          "version": "v0.34.0",
-          "url": "https://projectious-work.github.io/aibox/v0.x/v0.34.0/"
+          "channel": "stable",
+          "docsTreeSha256": "9a6c391d8ed2ec43de2deccc1d3589ee6da728a77185961abd7e3287da042fab",
+          "identity": "legacy",
+          "status": "published",
+          "url": "https://projectious-work.github.io/aibox/v0.x/v0.34.0/",
+          "version": "v0.34.0"
         },
         {
-          "version": "v0.33.2",
-          "url": "https://projectious-work.github.io/aibox/v0.x/v0.33.2/"
+          "channel": "stable",
+          "docsTreeSha256": "c1b96f8dcb266dbb0c98e5b2c819f01bb43b7aa202984aae56e29f3e97be9460",
+          "identity": "legacy",
+          "status": "published",
+          "url": "https://projectious-work.github.io/aibox/v0.x/v0.33.2/",
+          "version": "v0.33.2"
         },
         {
-          "version": "v0.33.1",
-          "url": "https://projectious-work.github.io/aibox/v0.x/v0.33.1/"
+          "channel": "stable",
+          "docsTreeSha256": "c7c6fc161279e27e3dac4e830e63264e64e758d2e22de85bd0f5a80645942efb",
+          "identity": "legacy",
+          "status": "published",
+          "url": "https://projectious-work.github.io/aibox/v0.x/v0.33.1/",
+          "version": "v0.33.1"
         },
         {
-          "version": "v0.33.0",
-          "url": "https://projectious-work.github.io/aibox/v0.x/v0.33.0/"
+          "channel": "stable",
+          "docsTreeSha256": "feaae96148798a55299f7f5c001763f21be712df131afd686513b09ea86d6e66",
+          "identity": "legacy",
+          "status": "published",
+          "url": "https://projectious-work.github.io/aibox/v0.x/v0.33.0/",
+          "version": "v0.33.0"
         },
         {
-          "version": "v0.32.6",
-          "url": "https://projectious-work.github.io/aibox/v0.x/v0.32.6/"
+          "channel": "stable",
+          "docsTreeSha256": "eff944457b1d429dc985c36c99f17af1f67b99de2e3dddb3d616f6c8846322a5",
+          "identity": "legacy",
+          "status": "published",
+          "url": "https://projectious-work.github.io/aibox/v0.x/v0.32.6/",
+          "version": "v0.32.6"
         },
         {
-          "version": "v0.32.5",
-          "url": "https://projectious-work.github.io/aibox/v0.x/v0.32.5/"
+          "channel": "stable",
+          "docsTreeSha256": "7c78467eb3ab8d9d574ed130fc435c1c93052b0cf74475e6390db69d4f18fa57",
+          "identity": "legacy",
+          "status": "published",
+          "url": "https://projectious-work.github.io/aibox/v0.x/v0.32.5/",
+          "version": "v0.32.5"
         },
         {
-          "version": "v0.32.4",
-          "url": "https://projectious-work.github.io/aibox/v0.x/v0.32.4/"
+          "channel": "stable",
+          "docsTreeSha256": "829e629ed5f161c9a569fc85e54fab42fe42f1fb9fdac24dbd38bcb480554aee",
+          "identity": "legacy",
+          "status": "published",
+          "url": "https://projectious-work.github.io/aibox/v0.x/v0.32.4/",
+          "version": "v0.32.4"
         },
         {
-          "version": "v0.32.3",
-          "url": "https://projectious-work.github.io/aibox/v0.x/v0.32.3/"
+          "channel": "stable",
+          "docsTreeSha256": "d385de69dd51ea43fe1902966124a6e904d169808b480e96631f37c3e7e601ad",
+          "identity": "legacy",
+          "status": "published",
+          "url": "https://projectious-work.github.io/aibox/v0.x/v0.32.3/",
+          "version": "v0.32.3"
         },
         {
-          "version": "v0.32.2",
-          "url": "https://projectious-work.github.io/aibox/v0.x/v0.32.2/"
+          "channel": "stable",
+          "docsTreeSha256": "57dcdce5fa5600ee4fd063e477ef8a1e348cc3b5dd21e6fabb5493246d5ce431",
+          "identity": "legacy",
+          "status": "published",
+          "url": "https://projectious-work.github.io/aibox/v0.x/v0.32.2/",
+          "version": "v0.32.2"
         },
         {
-          "version": "v0.32.1",
-          "url": "https://projectious-work.github.io/aibox/v0.x/v0.32.1/"
+          "channel": "stable",
+          "docsTreeSha256": "0903f24961874fcb20fb3b6db6ac567e4700fddb70df784387bd19b739bb2ba8",
+          "identity": "legacy",
+          "status": "published",
+          "url": "https://projectious-work.github.io/aibox/v0.x/v0.32.1/",
+          "version": "v0.32.1"
         },
         {
-          "version": "v0.32.0",
-          "url": "https://projectious-work.github.io/aibox/v0.x/v0.32.0/"
+          "channel": "stable",
+          "docsTreeSha256": "9b777a9c2f0c47ca928c06fc41089b7e1c68d144469cda32a560ab32b29b6327",
+          "identity": "legacy",
+          "status": "published",
+          "url": "https://projectious-work.github.io/aibox/v0.x/v0.32.0/",
+          "version": "v0.32.0"
         },
         {
-          "version": "v0.31.5",
-          "url": "https://projectious-work.github.io/aibox/v0.x/v0.31.5/"
+          "channel": "stable",
+          "docsTreeSha256": "8341b66e64bde9b016867b20154ba594f556586e94deb0e3757041765a7ecb0d",
+          "identity": "legacy",
+          "status": "published",
+          "url": "https://projectious-work.github.io/aibox/v0.x/v0.31.5/",
+          "version": "v0.31.5"
         },
         {
-          "version": "v0.31.4",
-          "url": "https://projectious-work.github.io/aibox/v0.x/v0.31.4/"
+          "channel": "stable",
+          "docsTreeSha256": "e826b2005759ee70352fcbaa887ba8087473269fb5c256a4a67ddcfe34218cfe",
+          "identity": "legacy",
+          "status": "published",
+          "url": "https://projectious-work.github.io/aibox/v0.x/v0.31.4/",
+          "version": "v0.31.4"
         },
         {
-          "version": "v0.31.3",
-          "url": "https://projectious-work.github.io/aibox/v0.x/v0.31.3/"
+          "channel": "stable",
+          "docsTreeSha256": "2eb7db49179420be7d05fb2e267a1d66d818ddb05085e8608a39a1033468c969",
+          "identity": "legacy",
+          "status": "published",
+          "url": "https://projectious-work.github.io/aibox/v0.x/v0.31.3/",
+          "version": "v0.31.3"
         },
         {
-          "version": "v0.31.2",
-          "url": "https://projectious-work.github.io/aibox/v0.x/v0.31.2/"
+          "channel": "stable",
+          "docsTreeSha256": "e4d7ab7daf156b5f703f15459343a822d5345e2cf222eaa1ef43dbed5a9659f3",
+          "identity": "legacy",
+          "status": "published",
+          "url": "https://projectious-work.github.io/aibox/v0.x/v0.31.2/",
+          "version": "v0.31.2"
         },
         {
-          "version": "v0.31.1",
-          "url": "https://projectious-work.github.io/aibox/v0.x/v0.31.1/"
+          "channel": "stable",
+          "docsTreeSha256": "19c2cccbf19ddb4a381e398a52b24371f3e143c44b0fed4105429e315aa9da2a",
+          "identity": "legacy",
+          "status": "published",
+          "url": "https://projectious-work.github.io/aibox/v0.x/v0.31.1/",
+          "version": "v0.31.1"
         },
         {
-          "version": "v0.31.0",
-          "url": "https://projectious-work.github.io/aibox/v0.x/v0.31.0/"
+          "channel": "stable",
+          "docsTreeSha256": "47a3781deec06379ed7d9f4c0f8b998ced348b7d4f70cda7281db5250dbe1c13",
+          "identity": "legacy",
+          "status": "published",
+          "url": "https://projectious-work.github.io/aibox/v0.x/v0.31.0/",
+          "version": "v0.31.0"
         },
         {
-          "version": "v0.30.1",
-          "url": "https://projectious-work.github.io/aibox/v0.x/v0.30.1/"
+          "channel": "stable",
+          "docsTreeSha256": "67c9afc0b03a43d6229ce63066192f38b25ac940aefccc6162ca08b01b73a9b0",
+          "identity": "legacy",
+          "status": "published",
+          "url": "https://projectious-work.github.io/aibox/v0.x/v0.30.1/",
+          "version": "v0.30.1"
         },
         {
-          "version": "v0.30.0",
-          "url": "https://projectious-work.github.io/aibox/v0.x/v0.30.0/"
+          "channel": "stable",
+          "docsTreeSha256": "bd705720918a0545bd582076523ab7d67d404c5c63551bb557746b82e36f4f63",
+          "identity": "legacy",
+          "status": "published",
+          "url": "https://projectious-work.github.io/aibox/v0.x/v0.30.0/",
+          "version": "v0.30.0"
         },
         {
-          "version": "v0.29.0",
-          "url": "https://projectious-work.github.io/aibox/v0.x/v0.29.0/"
+          "channel": "stable",
+          "docsTreeSha256": "14d79cccd916a6f0563d4750c6f8a67fbc040448d1281b5772210ef2f24c43b4",
+          "identity": "legacy",
+          "status": "published",
+          "url": "https://projectious-work.github.io/aibox/v0.x/v0.29.0/",
+          "version": "v0.29.0"
         },
         {
-          "version": "v0.28.19",
-          "url": "https://projectious-work.github.io/aibox/v0.x/v0.28.19/"
+          "channel": "stable",
+          "docsTreeSha256": "55b53f4ced3854a1ccde68335f09da63a358d8eda6f877df9458a922e38781a4",
+          "identity": "legacy",
+          "status": "published",
+          "url": "https://projectious-work.github.io/aibox/v0.x/v0.28.19/",
+          "version": "v0.28.19"
         },
         {
-          "version": "v0.28.18",
-          "url": "https://projectious-work.github.io/aibox/v0.x/v0.28.18/"
+          "channel": "stable",
+          "docsTreeSha256": "7eacb3a3423f78fbd35480aba0fe24dfed84fdd2212bf75c76872bd845d3e1a1",
+          "identity": "legacy",
+          "status": "published",
+          "url": "https://projectious-work.github.io/aibox/v0.x/v0.28.18/",
+          "version": "v0.28.18"
         }
-      ]
+      ],
+      "role": "stable"
     },
     {
-      "line": "v1.x",
+      "archivePath": "v1.x/",
+      "channels": [
+        "alpha",
+        "beta"
+      ],
       "current": {
-        "version": "preview",
-        "url": "https://projectious-work.github.io/aibox/v1.x/"
+        "label": "v1.x preview",
+        "release": null,
+        "url": "https://projectious-work.github.io/aibox/v1.x/",
+        "version": "preview"
       },
-      "releases": [
+      "currentPath": "v1.x/",
+      "hidden": [
         {
-          "version": "v1.0.0-alpha.1",
-          "url": "https://projectious-work.github.io/aibox/v1.x/v1.0.0-alpha.1/"
+          "channel": "alpha",
+          "docsTreeSha256": "ca03a3ec69b13a6a4d7185420db99d044f888b7d8a55ef40bcc181e8c71f74c1",
+          "identity": "legacy",
+          "status": "withdrawn",
+          "url": "https://projectious-work.github.io/aibox/v1.x/v1.0.0-alpha.1/",
+          "version": "v1.0.0-alpha.1"
         }
-      ]
+      ],
+      "line": "v1.x",
+      "releases": [],
+      "role": "preview"
     }
-  ]
+  ],
+  "schemaVersion": 2,
+  "siteBase": "https://projectious-work.github.io/aibox/"
 }
