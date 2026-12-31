@@ -255,6 +255,12 @@ class PvHost(v11.Host):
         except (ValueError, KeyError, TypeError):
             return {}
 
+    def test_tools(self, jid: str, command: str, *packages: str) -> None:
+        """A tool that only the checks of this script use and that the workspace does not have: Debian packages, added as root to the container of the run."""
+        cp = self.docker("exec", "-u", "root", self.cid, "sh", "-c", f"command -v {command} >/dev/null || {{ apt-get update -qq && apt-get install -y -qq --no-install-recommends {' '.join(packages)}; }}", timeout=300)
+        if cp.returncode != 0:
+            print(f"{jid}: test tool {command} was not installed: {cp.stderr.decode(errors='replace')[-300:]}", file=sys.stderr)
+
     def copy_in(self, src: Path, dest: str) -> bool:
         cp = self.docker("cp", str(src), f"{self.cid}:{dest}")
         return cp.returncode == 0
@@ -437,8 +443,9 @@ class PvHost(v11.Host):
         J = "J-PV-33"
         if not self.container("iso", {**BASE, **TOOLS}):
             self.ev.need(J, "a built container with the tools", "containerUp"); return
-        # the hostile renderers and the listener are Python programs of this script; the workspace has no /usr/bin/python3, so the test adds it
-        self.docker("exec", "-u", "root", self.cid, "sh", "-c", "test -x /usr/bin/python3 || { apt-get update -qq && apt-get install -y -qq --no-install-recommends python3-minimal libpython3-stdlib; }", timeout=300)
+        # the hostile renderers and the listener are Python programs of this script
+        self.test_tools(J, "/usr/bin/python3", "python3-minimal", "libpython3-stdlib")
+        self.test_tools(J, "ss", "iproute2")
         host = self.rec.work / "hostile"
         names = write_hostile(host)
         self.check(J, "hostileCopied", self.copy_in(host, "/tmp/hostile"))
@@ -522,6 +529,7 @@ class PvHost(v11.Host):
         J = "J-PV-35"
         if not self.container("latex", {**BASE, **LATEX}):
             self.ev.need(J, "a built container with latex/recommended and latex/fonts", "containerUp"); return
+        self.test_tools(J, "pdftotext", "poppler-utils")
         proj = SPEC / "fixtures/project"
         self.copy_in(proj / "docs", "/tmp/proj-docs")
         cfg = json.loads((SPEC / "fixtures/latex/valid/two-documents.json").read_text())
@@ -735,7 +743,7 @@ class PvHost(v11.Host):
         self.rec.run(["devcontainer", "upgrade", "--workspace-folder", str(ex)], timeout=300)
         self.ensure_policy()
         cp = self.rec.run([str(self.aibox), "up", "--project", str(ex), "--format", "json"], timeout=120)
-        self.check(J, "upWithoutApprovalRefused", cp.returncode != 0 and ("approval" in cp.stdout.decode(errors="replace").lower() or "bind_mount" in cp.stdout.decode(errors="replace")), cp.stdout.decode(errors="replace")[-300:])
+        self.check(J, "upWithoutApprovalRefused", cp.returncode != 0 and '"code":"not_authorized"' in cp.stdout.decode(errors="replace") and '"nextAction":"request_authorization"' in cp.stdout.decode(errors="replace"), cp.stdout.decode(errors="replace")[-300:])
         self.check(J, "browserShowsPdfAndReloads", bool((self.human or {}).get("results", {}).get("browserShowsPdfAndReloads")), "needs human: a headless browser chosen by the operator")
 
     # ---- J-PV-37
@@ -753,6 +761,7 @@ class PvHost(v11.Host):
         self.check(J, "forwardPortMembersExact", fwd.get("forwardPorts") == ["latex-preview:8765"] and "ports" not in shipped, json.dumps(fwd)[:300])
         if not self.container("incontainer", {**BASE, **LATEX}):
             self.ev.need(J, "a built container", "containerUp"); return
+        self.test_tools(J, "ss", "iproute2")
         # a definition without Compose in a project directory; the server is started by `aibox-tex preview` and stops with it
         proj = {"name": "pv37", "image": "debian:13", "customizations": {"aibox": {"schemaVersion": "1", "latex": {"engine": "pdflatex", "documents": [{"name": "a", "source": "a.tex"}]}}}}
         self.sh(J, "project", f"mkdir -p /tmp/pv37/.devcontainer && printf %s {shlex.quote(json.dumps(proj))} > /tmp/pv37/.devcontainer/devcontainer.json && printf '%s\\n' '\\documentclass{{article}}' > /tmp/pv37/a.tex")

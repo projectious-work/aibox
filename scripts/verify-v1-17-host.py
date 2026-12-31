@@ -576,7 +576,8 @@ VARYING = ("requestId", "evidence", "actors", "observedAt", "inputDigest", "oper
 
 
 def _norm(doc, root: str, names=()):
-    text = json.dumps(doc).replace(root, "/ROOT")
+    text = json.dumps(doc).replace(root, "/ROOT").replace(f"/workspaces/{os.path.basename(root)}", "/workspaces/ROOT")
+    text = re.sub(r"aibox-home-[0-9a-v]{52}", "aibox-home-ID", text)  # derived from the project path, as J-LC-38 of verify-v1-08-host.py treats it
     for n in names:
         text = text.replace(n, "NAME")
     text = re.sub(r"sha256:[0-9a-f]{64}", "sha256:DIGEST", text)
@@ -662,9 +663,9 @@ def _up_equal(args) -> tuple[bool, str]:
             return False, f"start_environment gave no result document: {json.dumps(reply)[:300]}"
         na, nb, nm = (_norm(x, str(r)) for x, r in ((a, roots["cli"]), (b, roots["without"]), (doc, roots["mcp"])))
         if na != nm:
-            return False, "aibox up and start_environment differ"
+            return False, f"aibox up and start_environment differ in {[k for k in {**na, **nm} if na.get(k) != nm.get(k)]}: {json.dumps(na)[:900]} | {json.dumps(nm)[:900]}"
         if na != nb:
-            return False, "the result with the Feature differs from the result without it"
+            return False, f"the result with the Feature differs from the result without it in {[k for k in {**na, **nb} if na.get(k) != nb.get(k)]}"
         return True, ""
     except (OSError, ValueError, subprocess.TimeoutExpired, mcp.McpError) as exc:
         return False, f"{type(exc).__name__}: {exc}"
