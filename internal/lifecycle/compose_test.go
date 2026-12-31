@@ -294,6 +294,8 @@ func TestComposeMemberLabels(t *testing.T) {
 		files: true,
 		files + ",/tmp/x/docker-compose.devcontainer.build-1700000000.yml":    true,
 		files + ",/tmp/x/docker-compose.devcontainer.containerFeatures-1.yml": true,
+		files + ",/tmp/devcontainercli-x/docker-compose/docker-compose.devcontainer.build-1798712123452.yml,/tmp/devcontainercli-x/docker-compose/docker-compose.devcontainer.containerFeatures-1798712124150-546db1ea-19a8-446f-9095-671488d62a9c.yml": true,
+		files + ",/tmp/x/docker-compose.devcontainer.containerFeatures-1-other.yml": false,
 		files + ",/tmp/x/other.yml": false,
 		files + "," + filepath.Join(dir, "docker-compose.devcontainer.build-1.yml"):         false,
 		filepath.Join(dir, "compose.yaml"):                                                  false,

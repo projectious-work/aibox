@@ -74,7 +74,8 @@ CONTENT = ["AGENTS.md", "context/NOTES.md"]
 PKFIX_HOME = "/usr/local/share/pkfix"
 REFUSAL_LINE = "pkfix: aibox-harness merge exited"
 HEX64 = re.compile(r"^[0-9a-f]{64}$")
-PROXY_VARS = ("HTTP_PROXY", "HTTPS_PROXY", "NO_PROXY", "http_proxy", "https_proxy", "no_proxy")
+# NODE_EXTRA_CA_CERTS: the CA of a proxy that inspects TLS, without which the Dev Container CLI (Node.js) reaches no registry
+PROXY_VARS = ("HTTP_PROXY", "HTTPS_PROXY", "NO_PROXY", "http_proxy", "https_proxy", "no_proxy", "NODE_EXTRA_CA_CERTS")
 SELFTEST_ENV = ("V115_FAKE_STATE", "V115_FAKE_CASE", "V115_FAKE_REPO", "V115_FAKE_PY")
 # calls that are never made by this script, or by anything on this run, outside the final cleanup (the evidence list)
 FORBIDDEN_ANY = re.compile(r"\b(volume prune|system prune|container prune|image prune|network prune|builder prune|buildx prune)\b|\brm\b.*\s(-[a-z]*v[a-z]*|--volumes)(\s|$)")
@@ -415,6 +416,9 @@ class Host:
         info = self.inspect(cid)
         if info and info.get("Image") and info["Image"] not in self.rec.images:
             self.rec.images.append(info["Image"])
+        for m in (info or {}).get("Mounts") or []:  # the anonymous volume of the registry image
+            if m.get("Type") == "volume" and m.get("Name") and m["Name"] not in self.rec.volumes:
+                self.rec.volumes.append(m["Name"])
         if self.fake:
             return
         for _ in range(30):
@@ -816,6 +820,8 @@ def sub(cmd, cid):
     c = state["containers"][cid]
     r = c["root"]
     cmd = cmd.replace("/usr/local/", r + "/usr/local/").replace(c["wd"], c["project"])
+    # a container has its own /run: without this, the runtime socket of this machine fails no_runtime_socket
+    cmd = cmd.replace(" /var/run/", " " + r + "/var/run/").replace(" /run/", " " + r + "/run/")
     return cmd
 
 def docker():
