@@ -28,8 +28,11 @@ First part of roadmap phase V1-23: the local flow that builds, rehearses and pub
 - The digest of `aibox-tex` in `pins.json` was stale on `main`.
 - The CLI resolves every reference in `installsAfter`, also those that a project does not select. A Feature that names a private or missing package breaks the build, so all packages have to be public before the release is announced.
 
+## 2026-12-31 Vulnerability scan
+
+`scan` passed on commit `05007ec0` with go1.27.5: `govulncheck` v1.11.0 found nothing that aibox reaches. It names two vulnerabilities in required modules whose code aibox does not call.
+
 ## Open
 
-- `govulncheck` has not run: `vuln.go.dev` was not reachable from the build machine. `scan` records that as an error, not as a pass.
 - Not tried: a push to ghcr.io, the GitHub release, `verify-published`, and the flow on macOS.
 - `preview-sidecar-image-release` in `pins.json` stays unverified until the image is published.
