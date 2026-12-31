@@ -289,12 +289,12 @@ def j20(env: Env, env_without, ctx) -> Results:
     pid = sidebar_process(env, sb[0]["pid"])
     rss = lambda: int(re.search(r"VmRSS:\s+(\d+)", env.sh(f"cat /proc/{pid}/status")[1] or "VmRSS: 0").group(1)) // 1024
     r0 = rss()
-    times = []
-    for _ in range(30):
-        t0 = time.monotonic()
-        once(env, tenv, pl[0]["id"])
-        times.append(int((time.monotonic() - t0) * 1000))
-    times.sort()
+    # timed in the container: `docker exec` alone takes 120 to 150 ms on the host of the first run, more than the bound
+    loop = 'for i in $(seq 30); do s=$(date +%s%N); aibox-sidebar once --format json >/dev/null || echo failed; echo $((($(date +%s%N) - s) / 1000000)); done'
+    timed = env.run(["sh", "-c", loop], env={**tenv, "TMUX_PANE": pl[0]["id"]})[1].split()
+    times = sorted(int(t) for t in timed if t.isdigit())
+    if len(times) != 30 or "failed" in timed:
+        times = [10 ** 6] * 30  # a run that failed has no time, and the check fails
     p95 = times[-(-95 * len(times) // 100) - 1]  # nearest rank: the 29th of 30
     env.run(["kill", "-STOP", pid])
     try:
