@@ -733,7 +733,7 @@ class Host:
         a = ["up", "--workspace-folder", str(p), "--id-label", f"aibox.verify.run={self.rec.run_id}", "--id-label", f"aibox.verify.project={p.name}"]
         cp = self.dc(*a)
         if cp.returncode != 0:
-            print(f"devcontainer up of {p.name} failed: " + cp.stdout.decode(errors="replace").strip()[-300:] + "\n" + cp.stderr.decode(errors="replace").strip()[-3000:], file=sys.stderr)
+            print(f"devcontainer up of {p.name} failed: " + cp.stdout.decode(errors="replace").strip()[-300:] + "\n" + "\n".join(ln for ln in cp.stderr.decode(errors="replace").splitlines() if not ln.startswith("    at "))[-7000:], file=sys.stderr)
             return False
         try:
             doc = json.loads(cp.stdout.decode().strip().splitlines()[-1])

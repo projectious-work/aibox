@@ -844,7 +844,7 @@ class Host:
         vol = self.home_volume
         self.remove_container()
         self.docker("rmi", self.image)
-        left = self.docker("ps", "-a", "--filter", f"label=aibox.verify.run={self.rec.run_id}", "-q").stdout.split()
+        left = self.docker("ps", "-a", "--filter", f"label=aibox.verify.run={self.rec.run_id}", "-q", "--no-trunc").stdout.split()
         vols = self.docker("volume", "ls", "-q").stdout.decode().split()
         self.ev.check(J, "volume_retained", vol in vols and not [x for x in left if x.decode() not in self.rec.extra_containers])
         self.ev.cleanup["homeVolumeRetainedUntilCleanup"] = vol in vols
