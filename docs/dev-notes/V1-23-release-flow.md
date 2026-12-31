@@ -39,3 +39,13 @@ First part of roadmap phase V1-23: the local flow that builds, rehearses and pub
 
 The release notes and the changelog page call no platform qualified. Add a platform there only with recorded evidence of
 the host test.
+
+## 2026-12-31 Two guided commands
+
+`prepare` and `publish` (`scripts/release_v1/guided.py`, `toolbox.py`) run the whole release from any clone. The release commit of v1.0.0-beta.1 stays `78a9361c`; the newer checkout only drives.
+
+- Tried on linux/amd64 in a stand-in for the v0 dev container: Debian trixie, Node 26, Python 3.14 of uv, gh 2.46, no Go and no Hugo. The published v0 base image exists only for arm64, so it could not run there.
+- `prepare` ran completely against GitHub; the four archives had the checksums of the tested candidate.
+- `publish` ran completely against a local origin, a loopback registry and a stand-in for `gh`, with a stop in between and a repeat. `verify-published` and the visibility check on ghcr.io were not part of that run.
+- Two builds with different Node versions differ in one Template package, `curated`: the CLI packs its files in the order of the directory. The content is the same. Publish one candidate; do not build again in between.
+- Not tried: macOS, arm64, a real login, a real push.

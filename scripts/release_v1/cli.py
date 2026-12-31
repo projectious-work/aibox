@@ -9,8 +9,20 @@ import tempfile
 from pathlib import Path
 
 from . import build as candidate
-from . import notices, oci, pins
-from .core import REPOSITORY, ROOT, Record, Refused, git, go_env, is_prerelease, release_dir, run, sha256_file, version_of
+from . import guided, notices, oci, pins
+from .core import (
+    REPOSITORY,
+    ROOT,
+    Record,
+    Refused,
+    git,
+    go_env,
+    is_prerelease,
+    release_dir,
+    run,
+    sha256_file,
+    version_of,
+)
 
 GOVULNCHECK = "golang.org/x/vuln/cmd/govulncheck@v1.11.0"
 SIGNATURE_NAMESPACE = "aibox-release"
@@ -320,13 +332,21 @@ def parser():
     p = argparse.ArgumentParser(prog="release-v1", description="Local release flow of the aibox v1 line. Read docs/engineering/v1-release-process.md first.")
     sub = p.add_subparsers(dest="command", required=True)
 
-    def add(name, func, text, version=True):
+    def add(name, func, text, version=True, directory=True):
         s = sub.add_parser(name, help=text, description=text)
         if version:
             s.add_argument("version")
+        if version and directory:
             s.add_argument("--dir", help="candidate directory (default: dist/release/v<version>)")
         s.set_defaults(func=func)
         return s
+    s = add("prepare", guided.prepare, "guided: tools, clean clone, candidate, gates, documentation rehearsal, signature; publishes nothing", directory=False)
+    s.add_argument("--key", help="SSH key for the signature (default: the first of id_ed25519, id_ecdsa, id_rsa in ~/.ssh)")
+    s.add_argument("--unsigned", metavar="REASON", help="release without a signature; recorded")
+    g = add("publish", guided.publish, "guided: every publication step in order, each with a question; can be repeated", directory=False)
+    g.add_argument("--dry-run", action="store_true", help="only show which steps are open")
+    for q in (s, g):
+        q.add_argument("--commit", help="release commit, when scripts/release_v1/releases/ has no file for the version")
     for name, func, text in (("notices", cmd_notices, "check or write THIRD-PARTY-NOTICES.md"), ("pins", cmd_pins, "check or write the digests of workspace/preview")):
         add(name, func, text, version=False).add_argument("--write", action="store_true")
     add("build", cmd_build, "build the candidate from the clean HEAD; publishes nothing")
@@ -353,4 +373,7 @@ def main(argv=None):
         return 0
     except Refused as exc:
         print(f"release-v1: {exc}", file=sys.stderr)
+        return 1
+    except (KeyboardInterrupt, EOFError):
+        print("\nrelease-v1: interrupted", file=sys.stderr)
         return 1
