@@ -271,6 +271,8 @@ def j_dr31(h: Host):
         return {}, [("the container started", False)]
     h.run([h.docker, "cp", h.a.aibox, f"{cid}:/usr/local/bin/aibox"])
     ws = f"/workspaces/{proj.name}"
+    # DR-101 speaks of the healthy project: the first session renders the managed files, and this journey opens none
+    h.run([h.docker, "exec", "-w", ws, cid, "aibox", "refresh", "--project", ws, "--format", "json"])
     def inside():
         q = h.run([h.docker, "exec", "-w", ws, cid, "aibox", "doctor", "--context", "local", "--format", "json"])
         try:
@@ -301,6 +303,7 @@ def j_dr32(h: Host):
     env = {"HOME": str(home), "XDG_STATE_HOME": str(state)}
     up = h.aibox(["up", "--project", str(proj), "--runtime-context", h.a.runtime_context, "--policy", pol, "--format", "json"], env=env, timeout=1800)
     checks.append(("up succeeded", up.returncode == 0))
+    original = (proj / ".devcontainer/devcontainer.json").read_text()
     d = load_def(proj / ".devcontainer/devcontainer.json")
     d.setdefault("containerEnv", {})["AIBOX_DRIFT_PROBE"] = "changed"
     (proj / ".devcontainer/devcontainer.json").write_text(json.dumps(d, indent=2))
@@ -312,6 +315,8 @@ def j_dr32(h: Host):
         h.ledger.append(("container", c))
     checks.append(("the environment is still running", len(ps) >= 1))
     # interrupt a build and run again
+    # with the definition of the first run: a build of a changed input asks for a confirmation and is refused before it starts
+    (proj / ".devcontainer/devcontainer.json").write_text(original)
     b = subprocess.Popen([h.a.aibox, "build", "--project", str(proj), "--runtime-context", h.a.runtime_context, "--policy", pol, "--no-cache", "--format", "json"],
                          env={**os.environ, **env}, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, start_new_session=True)
     time.sleep(h.a.interrupt_after)

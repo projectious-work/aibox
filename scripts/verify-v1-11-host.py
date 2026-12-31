@@ -1022,12 +1022,14 @@ class Host:
             pause(3)
             cap = [ln.rstrip() for ln in self.capture()] if started else []
             sess = self.inner("session_name", "display-message -p '#S'") if started else ""
-            body = [ln for ln in cap if ln.strip()]
             legible = bool(sess) and any(sess in ln for ln in cap) and "unknown terminal" not in "\n".join(cap).lower()
+            # the header has two rows, the first with the session name; PowerKit puts it at the top (status-position)
+            at = next((i for i, ln in enumerate(cap) if sess and sess in ln), len(cap))
+            header = (cap[at:at + 2] + ["", ""])[:2]
             if name == "narrow":
-                legible = legible and cols < 60 and (not cap or cap[-1].strip() == "" or sess not in cap[-1])
+                legible = legible and cols < 60 and header[1].strip() == ""
             if name == "wide":
-                legible = legible and bool(re.search(r"\b\d\d:\d\d\b", "\n".join(body[-3:])))
+                legible = legible and header[1].strip() != "" and bool(re.search(r"\b\d\d:\d\d\b", "\n".join(header)))
             ev.check(J, check, legible)
         # live refresh: header mode, title, prefix; pane ids kept
         self.kill_driver()
