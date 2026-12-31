@@ -160,11 +160,12 @@ if cmd == "up":
     json.dump({"folder": flags["--project"]}, open(os.path.join(F, "containers", cid), "w")); print(json.dumps({"outcome": "succeeded"})); sys.exit(0)
 if cmd == "build":
     def onint(*_):
-        open(os.path.join(F, "interrupted"), "w").write("1"); sys.exit(130)
+        os.remove(os.path.join(F, "interrupted")); sys.exit(130)  # an orderly end: the record is cancelled
+    open(os.path.join(F, "interrupted"), "w").write("1")  # the record stays open until the run ends
     signal.signal(signal.SIGINT, onint); time.sleep(300); sys.exit(0)
 if cmd == "mcp":
     ctx = flags.get("--context")
-    cat = json.load(open(os.path.join(REPO, "docs/specs/guidance/v2/fixtures/catalog.golden.json")))
+    cat = json.load(open(os.path.join(REPO, "docs/specs/guidance/v3/fixtures/catalog.golden.json")))
     def body(g):
         t = open(os.path.join(REPO, g["source"])).read(); return t.split("\n---\n", 1)[1].lstrip("\n") if t.startswith("---\n") else t
     for line in sys.stdin:
@@ -173,7 +174,7 @@ if cmd == "mcp":
         meth, p = m["method"], m.get("params", {}); res = {}
         if meth == "initialize": res = {"protocolVersion": "2025-06-18", "capabilities": {"tools": {}, "resources": {}}, "serverInfo": {"name": "aibox", "version": "1.0.0"}}
         elif meth == "resources/list":
-            gs = cat["guides"][:13] if B == "g32_count" else cat["guides"]
+            gs = cat["guides"][:-1] if B == "g32_count" else cat["guides"]
             res = {"resources": [{"uri": "aibox://guides/v1/" + g["id"], "name": g["id"]} for g in gs] + [{"uri": "aibox://guides/v1/index", "name": "index"}]}
         elif meth == "resources/read":
             u = p["uri"]
