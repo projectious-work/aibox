@@ -640,8 +640,12 @@ class Host:
         d = self.rec.work / "runtime-bin"
         if not d.is_dir() and "AIBOX_FAKE_STATE" not in self.rec.fixed_env:
             d.mkdir(parents=True)
+            # the list of the publish step itself, so that a binary added there is built here too
+            names = re.search(r"for binary in ([a-z -]+); do", (REPO / "scripts/v1-05-features.sh").read_text())
+            if not names:
+                raise Infrastructure("scripts/v1-05-features.sh names no binaries to build")
             for arch in ("amd64", "arm64"):
-                for b in ("aibox-harness", "aibox-audio", "aibox", "aibox-tmux", "aibox-agent-signal", "aibox-status"):
+                for b in names.group(1).split():
                     cp = self.rec.run(["go", "build", "-trimpath", "-buildvcs=false", "-ldflags", "-s -w -buildid=", "-o", str(d / f"{b}-linux-{arch}"), f"./cmd/{b}"],
                                       cwd=REPO, timeout=900, extra_env={"CGO_ENABLED": "0", "GOOS": "linux", "GOARCH": arch})
                     if cp.returncode != 0:
@@ -654,7 +658,10 @@ class Host:
             cmd += ["--feature", f]
         if features_dir:
             cmd += ["--features-dir", str(features_dir), "--runtime-bin-dir", str(self.runtime_bins())]
-        return self.rec.run(cmd, cwd=REPO, timeout=3000).returncode == 0
+        cp = self.rec.run(cmd, cwd=REPO, timeout=3000)
+        if cp.returncode != 0:
+            print("publish of the Features failed: " + cp.stderr.decode(errors="replace").strip()[-600:], file=sys.stderr)
+        return cp.returncode == 0
 
     def project_dir(self, name: str, features: dict, aibox: dict, registry: str | None = None) -> Path:
         dst = self.rec.work / f"project-{name}"
