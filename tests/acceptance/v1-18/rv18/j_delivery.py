@@ -188,8 +188,12 @@ def j15(t: T) -> None:
             raw = dj.read_text()
             doc = jsonc.loads(raw)
             feats = " ".join(doc.get("features", {}))
-            for f in ("workspace/review", "git-ui/lazygit", "git-ui/gh"):
+            for f in ("workspace/review", "git-ui/lazygit"):
                 t.check(f in feats, f"the example selects {f}", reqs="RV-095")
+            # tool-catalog@v1: git-ui/gh is owned upstream, so the example selects the pinned upstream reference
+            catalog = json.loads((repo / "docs/specs/tool-catalog/v1/catalog/v1-05-features.json").read_text())
+            gh = next(f for f in catalog["features"] if f["id"] == "git-ui/gh")["upstream"]
+            t.eq((doc.get("features") or {}).get(gh["ref"]), gh["options"], "the example selects git-ui/gh as the upstream Feature of the catalog", reqs="RV-095")
             aibox = (doc.get("customizations") or {}).get("aibox") or {}
             rev = ((aibox.get("workspace") or {}).get("review")) or {}
             t.eq(rev, {"enabled": True, "githubTui": "gh-dash"}, "customizations.aibox.workspace.review is enabled true and githubTui gh-dash", reqs="RV-095")
