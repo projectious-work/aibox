@@ -39,8 +39,8 @@ configuration or commands applies to this release.
 
 ## Limits of this beta
 
-- Lifecycle operations were qualified on Linux amd64 with Docker. macOS, Linux
-  arm64 and Podman are not qualified. Remote container engines are refused.
+- No platform is qualified for lifecycle operations yet. Remote container
+  engines are refused.
 - The Features carry their own versions, not the version of aibox. The `aibox`
   inside a workspace reports the version of the Feature `workspace/terminal`.
 - The documentation of the current v0 release stays at the root of the site.
