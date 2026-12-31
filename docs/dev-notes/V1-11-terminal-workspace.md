@@ -347,3 +347,10 @@ tmux (3.5a-3, apt-cache policy), yazi, lnav, powerkit, vim-tmux-navigator, tmux-
 - Open, before the host session: W-9 (human evidence not tied to the run, no pause, terminals not validated), W-10 (checks asserted, not observed: `refreshDoesNotMerge`, `codexStaysWorkingWithoutStop`, the `titleFollowsState` tautology, `recorderNoForcingCall`), W-11 (`pkill -f`, the `res["data"]` TypeError, the a/c image comparison, `volume rm` against harness-state@v2 `hostIsolation`). Owner: tests.
 - Open, before the host session and before any release: H-8 (the seven pins are unverified; `verify-v1-11.sh --require-verified-pins`).
 - N-7: `status-format[0]` has a different shape from the v2 golden (the right block is one conditional); V1-12 reshapes it to the v2 golden.
+
+## 2026-12-31 Known limitation: start of the tmux workspace near the 5 second limit (V1-22 host runs)
+
+- Measured on linux/amd64 (cloud VM, 4 CPUs, Docker 29.10.2) with the generated `tmux.conf` of `examples/customized`, `start-server` to `new-session`: 3.6, 3.6 and 3.7 s at a load of 1.6; 3.4, 3.6 and 5.0 s at a load of 3.4 to 5. The time goes to the four plugins, which run while tmux loads the configuration.
+- `aibox-tmux` stops every tmux call after 5 s (`ChildLimit` in `internal/terminal/session/tmux.go`, TW-271). Seen once in about ten starts under load: `tmux start-server: timed out`, the documented fallback to the shell (TW-021), and a tmux server without a session that still hung 24 s later. No data is lost; the next start may find the hanging server.
+- A server that is killed while its plugins still load needs about 3 s to end. A start in that time fails with `server exited unexpectedly` and falls back to the shell.
+- Proposed for stable, a change of TW-271 first: a longer limit for the first start only, removal of a server that `aibox-tmux` started and that has no session after a timeout, and one retry after `server exited unexpectedly`.
