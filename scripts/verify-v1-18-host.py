@@ -30,12 +30,14 @@ import importlib.util
 import hashlib
 import json
 import os
+import pwd
 import re
 import shlex
 import shutil
 import subprocess
 import sys
 import tempfile
+import threading
 import uuid
 from pathlib import Path
 
@@ -75,23 +77,35 @@ assert all(i in EVIDENCE_CHECKS for p in PLAN.values() for i in p["required"] + 
 
 def normal(doc: dict | None) -> dict | None:
     """environment-lifecycle@v2 equality of two results: equal in every member except the request, the actor, the evidence and the identifiers of
-    the environment (container, image, workspace root and any 12-or-more hexadecimal identifier)."""
+    the environment (container, image, workspace root, the names derived from the project folder, the home volume and any 12-or-more
+    hexadecimal identifier); the same normalization as J-LC-38 of verify-v1-08-host.py."""
     if not isinstance(doc, dict):
         return None
-    d = json.loads(json.dumps(doc))
+    text = re.sub(r'[^\s"=,]*project-rv18[a-z]*', "<project>", json.dumps(doc))
+    d = json.loads(re.sub(r"aibox-home-[0-9a-v]{52}", "aibox-home-<id>", text))
     for k in ("requestId", "evidence", "durationMs", "timestamp"):
         d.pop(k, None)
     (d.get("actors") or {}).pop("initiator", None)
 
     def scrub(v):
         if isinstance(v, dict):
-            return {k: scrub(x) for k, x in v.items() if k not in ("containerId", "imageId", "image", "workspaceRoot", "workspaceFolder", "startedAt")}
+            return {k: scrub(x) for k, x in v.items() if k not in ("containerId", "imageId", "image", "workspaceRoot", "workspaceFolder", "startedAt", "observedAt", "inputDigest", "operationId", "names")}
         if isinstance(v, list):
             return [scrub(x) for x in v]
         if isinstance(v, str):
             return re.sub(r"[0-9a-f]{12,64}", "<id>", v)
         return v
     return scrub(d)
+
+
+def container_of(doc: dict | None) -> str | None:
+    """The container ID of an operation result (environment-lifecycle: target.resourceId)."""
+    return ((doc or {}).get("target") or {}).get("resourceId")
+
+
+def succeeded(*docs) -> bool:
+    """Two refused operations are equal too: a comparison of results counts only where every operation succeeded."""
+    return all(isinstance(d, dict) and d.get("outcome") == "succeeded" for d in docs)
 
 
 def doctor_problems(doc: dict | None, ids: dict[str, list[str]]) -> dict[str, list[str]]:
@@ -388,18 +402,9 @@ class ReviewHost(v11.Host):
 
     def registry_snapshot(self, p: Path) -> dict[str, str]:
         """The registry of operations as the project sees it: the tool list of the MCP server and the command list of the CLI, as bytes."""
-        init = {"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {"protocolVersion": "2025-06-18", "capabilities": {}, "clientInfo": {"name": "aibox-v118-host", "version": "1"}}}
-        lst = {"jsonrpc": "2.0", "id": 2, "method": "tools/list", "params": {}}
-        payload = "\n".join([json.dumps(init), json.dumps({"jsonrpc": "2.0", "method": "notifications/initialized"}), json.dumps(lst)]) + "\n"
-        cp = self.rec.run([str(self.aibox), "mcp", "serve", "--context", "local"], cwd=p, stdin=payload.encode(), timeout=300)
-        tools = ""
-        for ln in cp.stdout.decode(errors="replace").splitlines():
-            try:
-                msg = json.loads(ln)
-            except ValueError:
-                continue
-            if msg.get("id") == 2:
-                tools = json.dumps((msg.get("result") or {}).get("tools"), sort_keys=True)
+        answer = self.mcp_request(p, ["--context", "local"], "tools/list", {}, 300)
+        found = ((answer or {}).get("result") or {}).get("tools")
+        tools = json.dumps(found, sort_keys=True) if found else ""
         cli = self.rec.run([str(self.aibox), "--help"], cwd=p, timeout=120).stdout.decode(errors="replace")
         return {"tools": tools, "cli": cli}
 
@@ -432,35 +437,99 @@ class ReviewHost(v11.Host):
                 return doc
         return None
 
+    def mcp_request(self, p: Path, options: list[str], method: str, params: dict, timeout: int) -> dict | None:
+        """One request to `aibox mcp serve`. Standard input stays open until the answer is there: the server cancels a running call when
+        its input ends."""
+        init = {"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {"protocolVersion": "2025-06-18", "capabilities": {}, "clientInfo": {"name": "aibox-v118-host", "version": "1"}}}
+        messages = [init, {"jsonrpc": "2.0", "method": "notifications/initialized"}, {"jsonrpc": "2.0", "id": 2, "method": method, "params": params}]
+        proc = subprocess.Popen([str(self.aibox), "mcp", "serve", *options], env=self.rec.env(), cwd=str(p), stdin=subprocess.PIPE,
+                                stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
+        timer = threading.Timer(timeout, proc.kill)
+        timer.start()
+        try:
+            proc.stdin.write("".join(json.dumps(m) + "\n" for m in messages).encode())
+            proc.stdin.flush()
+            for ln in proc.stdout:
+                try:
+                    msg = json.loads(ln)
+                except ValueError:
+                    continue
+                if msg.get("id") == 2:
+                    return msg
+        except BrokenPipeError:
+            pass
+        finally:
+            timer.cancel()
+            try:
+                proc.stdin.close()
+            except BrokenPipeError:
+                pass
+            try:
+                proc.wait(20)
+            except subprocess.TimeoutExpired:
+                proc.kill()
+                proc.wait()
+        return None
+
+    def ensure_policy(self) -> Path:
+        """The operator policy of this run, at policy.defaultPath below the HOME of the run (LC-080): without it aibox refuses every operation.
+        It names the pinned Dev Container CLI, the docker shim of the run and the engine of this disposable host, and allows only the run directory."""
+        f = self.rec.home / ".config" / "aibox" / "operator-policy.json"
+        if f.exists():
+            return f
+        engine = self.docker("info", "--format", "{{.ID}}", check=True).stdout.decode().strip()
+        if not engine:
+            raise v11.Infrastructure("the engine ID is empty")
+        # aibox gives its children no proxy variable (LC-018); on a host behind a proxy the launcher, a program of the operator, delivers them
+        tools = self.rec.work / "operator-bin"
+        tools.mkdir(mode=0o700)
+        launcher = tools / "devcontainer"
+        exports = "".join(f"export {k}={shlex.quote(v)}\n" for k, v in v11.proxy_env(os.environ).items())
+        launcher.write_text(f'#!/bin/sh\n{exports}exec "{self.rec.bin / "node"}" "{self.rec.work / "cli/package/devcontainer.js"}" "$@"\n')
+        launcher.chmod(0o700)
+        doc = {"schemaVersion": "aibox.operator-policy/v1", "principal": pwd.getpwuid(os.geteuid()).pw_name, "allowedRoots": [str(self.rec.work)],
+               "executables": {"devcontainer": str(launcher), "runtime": str(self.rec.bin / "docker")},
+               "runtimeContexts": [{"name": "disposable", "kind": "docker", "endpointFingerprint": "sha256:" + hashlib.sha256(f"docker\n{engine}\n".encode()).hexdigest()}],
+               "operations": ["start_environment", "inspect_environment"], "grants": []}
+        f.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
+        f.write_text(json.dumps(doc, indent=2) + "\n")
+        f.chmod(0o600)
+        return f
+
+    def record_start(self, doc: dict | None) -> None:
+        cid = container_of(doc)
+        if not cid:
+            return
+        self.cid = cid
+        self.ledger.add("containers", cid)
+        info = json.loads(self.docker("inspect", cid, check=True).stdout)[0]
+        self.image = info["Image"]
+        self.ledger.add("images", self.image)
+        self.wd = info["Config"].get("WorkingDir") or self.wd
+        for m in info.get("Mounts", []):
+            if m.get("Type") == "volume":
+                self.ledger.add("volumes", m["Name"])
+
     def aibox_up(self, p: Path, *, env: dict | None = None) -> dict | None:
+        self.ensure_policy()
         doc = self.aibox_json(["up", "--project", str(p), "--format", "json"], env=env)
-        if doc:
-            cid = ((doc.get("data") or {}).get("containerId")) or doc.get("containerId")
-            if cid:
-                self.cid = cid
-                self.ledger.add("containers", cid)
-                info = json.loads(self.docker("inspect", cid, check=True).stdout)[0]
-                self.image = info["Image"]
-                self.ledger.add("images", self.image)
-                self.wd = info["Config"].get("WorkingDir") or self.wd
-                for m in info.get("Mounts", []):
-                    if m.get("Type") == "volume":
-                        self.ledger.add("volumes", m["Name"])
+        self.record_start(doc)
         return doc
 
     def mcp_start(self, p: Path) -> dict | None:
-        init = {"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {"protocolVersion": "2025-06-18", "capabilities": {}, "clientInfo": {"name": "aibox-v118-host", "version": "1"}}}
-        call = {"jsonrpc": "2.0", "id": 2, "method": "tools/call", "params": {"name": "start_environment", "arguments": {"requestId": "host-rv18", "projectRoot": str(p)}}}
-        payload = "\n".join([json.dumps(init), json.dumps({"jsonrpc": "2.0", "method": "notifications/initialized"}), json.dumps(call)]) + "\n"
-        cp = self.hostcmd([str(self.aibox), "mcp", "serve", "--context", "local"], stdin=payload.encode(), timeout=1800)
-        for ln in cp.stdout.decode(errors="replace").splitlines():
-            try:
-                msg = json.loads(ln)
-            except ValueError:
-                continue
-            if msg.get("id") == 2:
-                return (msg.get("result") or {}).get("structuredContent")
-        return None
+        """The MCP twin of `aibox up`, in the operator context with one grant for exactly this project and its input digest (LC-084)."""
+        policy = json.loads(self.ensure_policy().read_text())
+        digest = (self.aibox_json(["status", "--project", str(p), "--format", "json"]) or {}).get("inputDigest")
+        policy["grants"] = [{"id": "g-start", "requester": "host-agent", "operation": "start_environment", "projectRoot": str(p), "inputDigest": digest,
+                             "configPath": str(p / ".devcontainer" / "devcontainer.json"), "runtimeContext": "disposable", "expiresAt": "2099-01-01T00:00:00Z"}]
+        f = self.rec.work / "mcp-policy.json"
+        f.write_text(json.dumps(policy, indent=2) + "\n")
+        f.chmod(0o600)
+        answer = self.mcp_request(p, ["--context", "operator", "--policy", str(f), "--requester", "host-agent"], "tools/call",
+                                  {"name": "start_environment", "arguments": {"requestId": "host-rv18", "projectRoot": str(p), "runtimeContext": "disposable", "expectedInputDigest": digest}}, 1800)
+        doc = ((answer or {}).get("result") or {}).get("structuredContent")
+        self.record_start(doc)
+        return doc
 
     def disconnect(self) -> bool:
         """Disconnect the container from every network; True when `ls /sys/class/net` then shows only lo."""
@@ -515,20 +584,20 @@ def run_j18(h, ev: Evidence18) -> None:
     aibox = {"workspace": {"review": {"enabled": True, "githubTui": "gh-dash"}}}
     p = h.project("rv18", "customized", FEATURES, aibox)
     a = h.aibox_up(p)
-    m = h.mcp_start(p)
+    # a second copy of the same project: the first one is running, and a start of a running environment is a different result
+    m = h.mcp_start(h.project("rv18mcp", "customized", FEATURES, aibox)) if a else None
     plain = h.project("rv18plain", "customized", {k: v for k, v in FEATURES.items() if k not in ("workspace/review",)}, aibox)
     b = h.aibox_up(plain) if a else None
-    h.cid = h.cid if a is None else h.cid
-    ev.check(J, "up_result_unchanged", bool(a) and bool(b) and normal(a) == normal(b), f"with {normal(a)} / without {normal(b)}")
-    ev.check(J, "mcp_twin_equal", bool(a) and bool(m) and normal(a) == normal(m), f"cli {normal(a)} / mcp {normal(m)}")
+    ev.check(J, "up_result_unchanged", succeeded(a, b) and normal(a) == normal(b), f"with {normal(a)} / without {normal(b)}")
+    ev.check(J, "mcp_twin_equal", succeeded(a, m) and normal(a) == normal(m), f"cli {normal(a)} / mcp {normal(m)}")
     # RV-041, RV-R7: the registry of operations (MCP tool list, CLI command list) of the environment with the Feature and of the one without it, byte for byte
     with_feature, without = h.registry_snapshot(p), h.registry_snapshot(plain)
     same = bool(with_feature.get("tools")) and bool(with_feature.get("cli")) and with_feature == without
     ev.check(J, "registry_equal_with_and_without_feature", same, f"tools {len(with_feature.get('tools', ''))}/{len(without.get('tools', ''))} bytes, cli {len(with_feature.get('cli', ''))}/{len(without.get('cli', ''))} bytes")
-    if not a or not h.cid:
+    if not succeeded(a) or not container_of(a):
         return
     # the container of the example with the Feature is the one that `aibox up` of `p` reported
-    h.cid = (a.get("data") or {}).get("containerId") or a.get("containerId") or h.cid
+    h.cid = container_of(a)
     doc = doctor_json(h, "doctor_online")
     for cid, why in doctor_problems(doc, ids).items():
         ev.check(J, cid, False, "; ".join(why))
@@ -925,7 +994,9 @@ class FixtureHost:
         return Path("/p-plain" if "plain" in name else "/p")
 
     def aibox_up(self, p, env=None):
-        base = {"outcome": "succeeded", "requestId": "a", "data": {"containerId": "ab" * 8, "status": "running"}, "actors": {"initiator": "cli"}}
+        base = {"outcome": "succeeded", "requestId": "a", "target": {"resourceId": "ab" * 32}, "data": {"status": "running"}, "actors": {"initiator": "cli"}}
+        if self.mut == "up-refused":
+            base["outcome"] = "refused"
         if self.mut == "up-differs" and "plain" in str(p):
             base["data"]["status"] = "other"
         if "plain" in str(p):
@@ -1075,7 +1146,7 @@ def fixture_run(jid: str, mut: str = "") -> Evidence18:
 
 # journey -> mutation -> the check id that must fail
 MUTATIONS = {
-    "J-RV-18": {"up-differs": "up_result_unchanged", "mcp-differs": "mcp_twin_equal", "doctor-not-ready": "doctor_ready", "doctor-boundary": "doctor_boundary_listed",
+    "J-RV-18": {"up-differs": "up_result_unchanged", "up-refused": "up_result_unchanged", "mcp-differs": "mcp_twin_equal", "doctor-not-ready": "doctor_ready", "doctor-boundary": "doctor_boundary_listed",
                 "doctor-fallback": "doctor_fallback_available", "doctor-scope": "doctor_boundary_listed", "network-stays": "doctor_ready", "offline-fails": "doctor_ready",
                 "web-wrong": "web_url_printed", "not-published": "up_result_unchanged", "registry-differs": "registry_equal_with_and_without_feature"},
     "J-RV-19": {"pin-mismatch": "pins_match", "pins-not-qualified": "pins_candidate_qualified", "delta-plain": "delta_renders", "diff-colour-without-tty": "delta_renders", "theme-missing": "delta_renders", "lazygit-unknown-key": "lazygit_starts", "lg-env-missing": "lazygit_uses_generated_config",
