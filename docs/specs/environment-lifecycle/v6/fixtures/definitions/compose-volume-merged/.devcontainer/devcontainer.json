@@ -1,0 +1,11 @@
+// Compose: the service mounts `data`, which only the second file defines, as a bind (driver_opts): named_volume_mount sensitive (EL-8).
+// Synthetic fixture of environment-lifecycle@v2. Never open it with a container tool.
+{
+  "name": "lc-compose-volume-merged",
+  "dockerComposeFile": [
+    "compose.yaml",
+    "compose.local.yaml"
+  ],
+  "service": "app",
+  "workspaceFolder": "/workspaces/compose-volume-merged"
+}

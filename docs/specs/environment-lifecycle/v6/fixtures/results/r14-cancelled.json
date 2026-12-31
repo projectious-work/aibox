@@ -1,0 +1,28 @@
+{
+  "schemaVersion": "aibox.operation-result/v1",
+  "operation": "start_environment",
+  "requestId": "lc-s13-1",
+  "actors": {
+    "initiator": "cli",
+    "executor": "aibox"
+  },
+  "outcome": "cancelled",
+  "changedResources": [],
+  "warnings": [],
+  "evidence": [
+    "operation-record:lc-s13-1"
+  ],
+  "target": {
+    "scope": "operator",
+    "workspaceRoot": "/ROOT",
+    "runtimeContext": "fake"
+  },
+  "inputDigest": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+  "error": {
+    "code": "operation_cancelled",
+    "category": "interrupted",
+    "message": "The operation was cancelled before any effect.",
+    "retryable": false,
+    "nextAction": "none"
+  }
+}

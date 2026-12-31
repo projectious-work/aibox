@@ -1,0 +1,38 @@
+{
+  "schemaVersion": "aibox.operation-result/v1",
+  "operation": "build_environment",
+  "requestId": "lc-s27-1",
+  "actors": {
+    "initiator": "cli",
+    "executor": "aibox"
+  },
+  "outcome": "partial",
+  "changedResources": [
+    "image:sha256:e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1"
+  ],
+  "warnings": [],
+  "evidence": [
+    "operation-record:lc-s27-1"
+  ],
+  "target": {
+    "scope": "operator",
+    "workspaceRoot": "/ROOT",
+    "runtimeContext": "fake"
+  },
+  "inputDigest": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+  "completedEffects": [
+    {
+      "resource": "image:sha256:e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1",
+      "action": "build",
+      "status": "confirmed"
+    }
+  ],
+  "unknownEffects": [],
+  "error": {
+    "code": "postcondition_failed",
+    "category": "partial_failure",
+    "message": "The container c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1 could not be unpaused. Run: <RUNTIME> unpause c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1",
+    "retryable": false,
+    "nextAction": "inspect_operation"
+  }
+}

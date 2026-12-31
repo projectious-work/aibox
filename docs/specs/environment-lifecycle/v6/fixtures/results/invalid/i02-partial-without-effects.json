@@ -1,0 +1,28 @@
+{
+  "schemaVersion": "aibox.operation-result/v1",
+  "operation": "start_environment",
+  "requestId": "lc-s09-1",
+  "actors": {
+    "initiator": "cli",
+    "executor": "aibox"
+  },
+  "outcome": "partial",
+  "changedResources": [],
+  "warnings": [],
+  "evidence": [
+    "operation-record:lc-s09-1"
+  ],
+  "target": {
+    "scope": "operator",
+    "workspaceRoot": "/ROOT",
+    "runtimeContext": "fake"
+  },
+  "inputDigest": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+  "error": {
+    "code": "postcondition_failed",
+    "category": "partial_failure",
+    "message": "devcontainer up exited 0 but no container with the labels of this workspace was found.",
+    "retryable": false,
+    "nextAction": "inspect_operation"
+  }
+}

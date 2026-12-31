@@ -1,0 +1,11 @@
+// Compose: the secret `s` is a host file in the first file and external in the second; file wins over the other definitions: bind_mount sensitive (EL-8).
+// Synthetic fixture of environment-lifecycle@v2. Never open it with a container tool.
+{
+  "name": "lc-compose-secret-stricter",
+  "dockerComposeFile": [
+    "compose.yaml",
+    "compose.local.yaml"
+  ],
+  "service": "app",
+  "workspaceFolder": "/workspaces/compose-secret-stricter"
+}

@@ -1,0 +1,8 @@
+// Compose: the service mounts `data`, which no Compose file defines: unsupported_definition (EL-8).
+// Synthetic fixture of environment-lifecycle@v2. Never open it with a container tool.
+{
+  "name": "lc-compose-volume-unresolved",
+  "dockerComposeFile": "compose.yaml",
+  "service": "app",
+  "workspaceFolder": "/workspaces/compose-volume-unresolved"
+}

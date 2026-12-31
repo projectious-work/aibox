@@ -1,0 +1,8 @@
+// Compose: the volume `data` has a name: member that can select another environment's volume: named_volume_mount sensitive (EL-8).
+// Synthetic fixture of environment-lifecycle@v2. Never open it with a container tool.
+{
+  "name": "lc-compose-volume-name",
+  "dockerComposeFile": "compose.yaml",
+  "service": "app",
+  "workspaceFolder": "/workspaces/compose-volume-name"
+}

@@ -1,0 +1,11 @@
+// Compose: the service uses secret `s`, which only the second file defines, from a host file: bind_mount sensitive (EL-8).
+// Synthetic fixture of environment-lifecycle@v2. Never open it with a container tool.
+{
+  "name": "lc-compose-secret-merged",
+  "dockerComposeFile": [
+    "compose.yaml",
+    "compose.local.yaml"
+  ],
+  "service": "app",
+  "workspaceFolder": "/workspaces/compose-secret-merged"
+}

@@ -1,0 +1,26 @@
+{
+  "schemaVersion": "aibox.operation-result/v1",
+  "operation": "stop_environment",
+  "requestId": "lc-s26-2",
+  "actors": {
+    "initiator": "cli",
+    "executor": "aibox"
+  },
+  "outcome": "refused",
+  "changedResources": [],
+  "warnings": [],
+  "evidence": [],
+  "target": {
+    "scope": "operator",
+    "workspaceRoot": "/ROOT",
+    "runtimeContext": "fake"
+  },
+  "inputDigest": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+  "error": {
+    "code": "identity_changed",
+    "category": "denied",
+    "message": "No container of this environment was found.",
+    "retryable": false,
+    "nextAction": "inspect_environment"
+  }
+}

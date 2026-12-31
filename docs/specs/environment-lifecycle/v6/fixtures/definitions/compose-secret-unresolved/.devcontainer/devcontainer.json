@@ -1,0 +1,8 @@
+// Compose: the service uses secret `s`, which no Compose file defines: unsupported_definition (EL-8).
+// Synthetic fixture of environment-lifecycle@v2. Never open it with a container tool.
+{
+  "name": "lc-compose-secret-unresolved",
+  "dockerComposeFile": "compose.yaml",
+  "service": "app",
+  "workspaceFolder": "/workspaces/compose-secret-unresolved"
+}

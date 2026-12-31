@@ -1,0 +1,44 @@
+{
+  "schemaVersion": "aibox.operation-result/v1",
+  "operation": "start_environment",
+  "requestId": "lc-s25-1",
+  "actors": {
+    "initiator": "cli",
+    "executor": "aibox"
+  },
+  "outcome": "partial",
+  "changedResources": [
+    "container:c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1"
+  ],
+  "warnings": [],
+  "evidence": [
+    "operation-record:lc-s25-1"
+  ],
+  "target": {
+    "scope": "operator",
+    "workspaceRoot": "/ROOT",
+    "runtimeContext": "fake",
+    "resourceId": "c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1"
+  },
+  "inputDigest": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+  "completedEffects": [
+    {
+      "resource": "container:c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1",
+      "action": "up",
+      "status": "confirmed"
+    },
+    {
+      "resource": "container:c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1",
+      "action": "stop",
+      "status": "confirmed"
+    }
+  ],
+  "unknownEffects": [],
+  "error": {
+    "code": "postcondition_failed",
+    "category": "partial_failure",
+    "message": "The created container has the forbidden property Privileged; it was stopped and kept.",
+    "retryable": false,
+    "nextAction": "inspect_operation"
+  }
+}

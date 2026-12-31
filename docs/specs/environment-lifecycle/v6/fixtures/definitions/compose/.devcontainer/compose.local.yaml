@@ -1,0 +1,5 @@
+# user-owned override; aibox never writes it
+services:
+  db:
+    environment:
+      POSTGRES_HOST_AUTH_METHOD: trust
