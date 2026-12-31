@@ -47,9 +47,11 @@ Exit codes: `0` success, `1` failure (`fetch_failed`, `internal`), `2` usage err
 "features": {
   "ghcr.io/projectious-work/aibox-features/workspace/review:1": { "sshAliases": "work=github.com" },
   "ghcr.io/projectious-work/aibox-features/git-ui/lazygit:1": {},
-  "ghcr.io/projectious-work/aibox-features/git-ui/gh:1": {}
+  "ghcr.io/devcontainers/features/github-cli@sha256:bd7ab48a832228f633239277552c30b353867fef2e5b037e064b4e64f0b843f2": { "version": "2.103.3" }
 }
 ```
+
+The last entry is `git-ui/gh` of the [tool catalog](../../tool-catalog.md): the GitHub CLI comes from its upstream Feature, so aibox publishes none of its own.
 
 | Option | Values | Default |
 |---|---|---|

@@ -49,7 +49,9 @@ REPO = v11.REPO
 SPEC = REPO / "docs/specs/workspace-review/v3"
 IFACE = json.loads((SPEC / "interfaces.json").read_text())
 ALL_JOURNEYS = ["J-RV-18", "J-RV-19", "J-RV-20"]
-FEATURE_IDS = ["workspace/runtime", "workspace/terminal", "workspace/theme", "workspace/review", "git-ui/lazygit", "git-ui/gh"]
+FEATURE_IDS = ["workspace/runtime", "workspace/terminal", "workspace/theme", "workspace/review", "git-ui/lazygit"]
+# git-ui/gh is owned upstream (tool-catalog@v1): it is never published by aibox and keeps its own reference and options
+GH = next(f for f in json.loads((REPO / "docs/specs/tool-catalog/v1/catalog/v1-05-features.json").read_text())["features"] if f["id"] == "git-ui/gh")["upstream"]
 FEATURES = {"workspace/runtime": {}, "workspace/terminal": {}, "workspace/theme": {}, "workspace/review": {}, "git-ui/lazygit": {}, "git-ui/gh": {}}
 CANARY = "AIBOX-CANARY-0123456789abcdef0123456789abcdef"
 EVIDENCE_CHECKS = json.loads((SPEC / "schemas/host-evidence.schema.json").read_text())["properties"]["results"]["items"]["properties"]["check"]["enum"]
@@ -409,7 +411,7 @@ class ReviewHost(v11.Host):
         shutil.copytree(src, dst)
         dj = dst / ".devcontainer" / "devcontainer.json"
         doc = json.loads(v11.strip_comments(dj.read_text()))
-        doc["features"] = {f"{self.registry}/{k}:1": v for k, v in features.items()}
+        doc["features"] = {GH["ref"] if k == "git-ui/gh" else f"{self.registry}/{k}:1": GH["options"] if k == "git-ui/gh" else v for k, v in features.items()}
         doc["customizations"] = {"aibox": {"schemaVersion": "1", **aibox}}
         if remote_env is not None:
             doc["remoteEnv"] = remote_env

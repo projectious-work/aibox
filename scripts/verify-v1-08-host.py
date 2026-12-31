@@ -501,6 +501,9 @@ class Run:
                 self.track(info["Id"])
                 if info.get("Image"):
                     self.ledger["images"].add(info["Image"])   # built or pulled for this run; kept if present before it
+                for m in info.get("Mounts", []):               # `remove` keeps the home volume, so it is recorded while the container exists
+                    if m.get("Type") == "volume":
+                        self.ledger["volumes"].add(m["Name"])
                 proj = (info["Config"].get("Labels") or {}).get("com.docker.compose.project")
                 if proj:
                     self.compose_projects.add(proj)
