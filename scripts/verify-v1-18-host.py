@@ -903,6 +903,8 @@ def run_all(rec, args, selected: list[str], out: Path, aibox: Path, *, publisher
                 print(f"{jid}: {type(exc).__name__}: {exc}", file=sys.stderr)
                 host.note(jid, f"EXCEPTION {type(exc).__name__}: {exc}")
                 ev.fail(jid)
+            for line in ev.diag.get(jid, []):  # the reason of each failed check, next to the evidence and never in it
+                host.note(jid, line)
             ev.finish(jid)
         code = 0 if all(ev.journeys.get(j, {}).get("result") == "pass" for j in selected) else 1
     except (v11.Infrastructure, v11.Refusal) as exc:
