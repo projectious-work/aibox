@@ -1,0 +1,31 @@
+{
+  "schemaVersion": "aibox.workspace-theme-evidence/v1",
+  "journey": "J-TH-31",
+  "commit": "773e0902a94789b2f30d84912135d33ecc7304f4",
+  "host": {
+    "os": "linux",
+    "arch": "amd64",
+    "engine": "docker",
+    "tmuxVersion": "0.0",
+    "disposable": true
+  },
+  "results": {
+    "refreshSucceeds": true,
+    "rebuildNotRequired": true,
+    "tmuxRecolouredAtOnce": true,
+    "noPaneKilled": true,
+    "statusReportedLiveAndNextPrompt": true,
+    "newLoginShellPromptDiffers": true,
+    "openShellFollowsAtNextPrompt": true,
+    "yaziConfigHomeExportedToGenerated": true,
+    "lnavFunctionAndThemeFilePresent": true,
+    "incompatibleMarkerEverySurfaceRebuild": true,
+    "removedFeatureRefreshWorks": true,
+    "paletteResetAfterRemoval": true,
+    "featureBackWithoutRebuild": true,
+    "journeyComplete": false
+  },
+  "counts": {
+    "panes": 9
+  }
+}
