@@ -6,7 +6,8 @@ draft: false
 
 # Changelog
 
-No aibox v1 release has been published. The changelog will be updated from
-the exact candidate release notes when the first prerelease is available.
-Until then, the [release list](https://github.com/projectious-work/aibox/releases)
-is authoritative.
+- [v1.0.0-beta.1](release-v1-0-0-beta-1.md): the first beta of the Go line.
+
+`v1.0.0-alpha.1` came from an earlier design; nothing of it applies to later
+releases. The [release list](https://github.com/projectious-work/aibox/releases)
+shows what is published.

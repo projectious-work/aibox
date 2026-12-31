@@ -11,12 +11,11 @@ ordinary project-owned files under `.devcontainer/`; the Dev Container CLI and
 the selected Features own build and container lifecycle. aibox does not
 translate native image, Dockerfile, Compose, mount, or lifecycle settings.
 
-> **Preview status:** v1 has no published release or Template registry
-> references yet. The source templates and rendered examples are for checkout
-> testing. `aibox` currently provides read-only `inspect` in its Go CLI and
-> local MCP server. It does not build, start, or exec into containers. Direct
-> Dev Container CLI build/up/exec passed two macOS arm64 Docker host runs.
-> Other host/runtime targets remain unqualified.
+> **Preview status:** the Templates are published with the aibox v1 releases
+> as `ghcr.io/projectious-work/aibox-templates/minimal:1` and `curated:1`.
+> Direct Dev Container CLI build/up/exec passed two macOS arm64 Docker host
+> runs; [Environment lifecycle](lifecycle/_index.md) names the hosts on which
+> the commands of aibox were qualified.
 
 ## Choose a starter
 
@@ -32,8 +31,15 @@ Rendered candidate examples are available for [minimal](https://github.com/proje
 [custom users](https://github.com/projectious-work/aibox/tree/main/examples/custom-user),
 and [bind-mounted home](https://github.com/projectious-work/aibox/tree/main/examples/bind-home).
 
-The source templates have no published registry references. In a source
-checkout, render a starter into a new, empty project directory. The helper
+Apply a published Template to your project with the Dev Container CLI:
+
+```sh
+devcontainer templates apply --workspace-folder . \
+  --template-id ghcr.io/projectious-work/aibox-templates/minimal:1 \
+  --template-args '{"harness": "codex"}'
+```
+
+In a source checkout, render a starter into a new, empty project directory. The helper
 copies native files and substitutes the selected harness; it does not run
 container lifecycle commands.
 
