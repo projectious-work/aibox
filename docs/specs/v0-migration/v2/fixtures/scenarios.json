@@ -1,0 +1,585 @@
+{
+  "sequence/c01-minimal": {
+    "planId": "mg-7284d89a7b27c054a6d4",
+    "wrongDigest": [
+      "refused",
+      "input_changed",
+      2
+    ],
+    "apply": [
+      "succeeded",
+      0,
+      true
+    ],
+    "repeat": [
+      "no_change",
+      0,
+      true
+    ],
+    "rollback": [
+      "succeeded",
+      true,
+      [
+        "rolled-back rolled-back/2026-12-20T120027Z"
+      ]
+    ],
+    "repeatRollback": "no_change",
+    "reapply": [
+      "succeeded",
+      true
+    ],
+    "treeAfterApply": "9f9d8d6ce8e08e15e27f48e22cf963dfde7d4b0da9675026eec4a181618d0c31"
+  },
+  "sequence/c02-full": {
+    "planId": "mg-855eb9e5117546200d41",
+    "wrongDigest": [
+      "refused",
+      "input_changed",
+      2
+    ],
+    "apply": [
+      "succeeded",
+      0,
+      true
+    ],
+    "repeat": [
+      "no_change",
+      0,
+      true
+    ],
+    "rollback": [
+      "succeeded",
+      true,
+      [
+        "rolled-back rolled-back/2026-12-20T120030Z"
+      ]
+    ],
+    "repeatRollback": "no_change",
+    "reapply": [
+      "succeeded",
+      true
+    ],
+    "treeAfterApply": "3bf35e2272c0b2271d9fbe08cba23e1c38190a2b48f77ee1ac3bf14842a0956d"
+  },
+  "sequence/c05-local-overrides": {
+    "planId": "mg-153b5273c18e424a4fa5",
+    "wrongDigest": [
+      "refused",
+      "input_changed",
+      2
+    ],
+    "apply": [
+      "succeeded",
+      0,
+      true
+    ],
+    "repeat": [
+      "no_change",
+      0,
+      true
+    ],
+    "rollback": [
+      "succeeded",
+      true,
+      [
+        "rolled-back rolled-back/2026-12-20T120029Z"
+      ]
+    ],
+    "repeatRollback": "no_change",
+    "reapply": [
+      "succeeded",
+      true
+    ],
+    "treeAfterApply": "3b45d36a87a88513ea85f5c51f2c3052752476e1d3141f9dbde5ebc50c4851b2"
+  },
+  "sequence/c06-modified-generated": {
+    "planId": "mg-0ab48b07870ec720fb19",
+    "wrongDigest": [
+      "refused",
+      "input_changed",
+      2
+    ],
+    "apply": [
+      "succeeded",
+      0,
+      true
+    ],
+    "repeat": [
+      "no_change",
+      0,
+      true
+    ],
+    "rollback": [
+      "succeeded",
+      true,
+      [
+        "rolled-back rolled-back/2026-12-20T120027Z"
+      ]
+    ],
+    "repeatRollback": "no_change",
+    "reapply": [
+      "succeeded",
+      true
+    ],
+    "treeAfterApply": "d0a29fea0c468cdc44abc95aef6a0d9840f845150f743d971c869066c806340f"
+  },
+  "sequence/c07-named-environments": {
+    "planId": "mg-3c4567d496fece69d7c6",
+    "wrongDigest": [
+      "refused",
+      "input_changed",
+      2
+    ],
+    "apply": [
+      "succeeded",
+      0,
+      true
+    ],
+    "repeat": [
+      "no_change",
+      0,
+      true
+    ],
+    "rollback": [
+      "succeeded",
+      true,
+      [
+        "rolled-back rolled-back/2026-12-20T120035Z"
+      ]
+    ],
+    "repeatRollback": "no_change",
+    "reapply": [
+      "succeeded",
+      true
+    ],
+    "treeAfterApply": "571d4367ec5e42d00bd38c595fce1450f801bbb6ad8b3323bf9f64a8fc305434"
+  },
+  "sequence/c08-audio-latex": {
+    "planId": "mg-a8f5cb8b801e2e25e219",
+    "wrongDigest": [
+      "refused",
+      "input_changed",
+      2
+    ],
+    "apply": [
+      "succeeded",
+      0,
+      true
+    ],
+    "repeat": [
+      "no_change",
+      0,
+      true
+    ],
+    "rollback": [
+      "succeeded",
+      true,
+      [
+        "rolled-back rolled-back/2026-12-20T120030Z"
+      ]
+    ],
+    "repeatRollback": "no_change",
+    "reapply": [
+      "succeeded",
+      true
+    ],
+    "treeAfterApply": "acbf34e74afc2dea9481797c351561446f0841771f035fd3cf6ba8df8e3d7eda"
+  },
+  "sequence/c22-personal-override-wins": {
+    "planId": "mg-b0e1c5580b45b3aa6faf",
+    "wrongDigest": [
+      "refused",
+      "input_changed",
+      2
+    ],
+    "apply": [
+      "succeeded",
+      0,
+      true
+    ],
+    "repeat": [
+      "no_change",
+      0,
+      true
+    ],
+    "rollback": [
+      "succeeded",
+      true,
+      [
+        "rolled-back rolled-back/2026-12-20T120027Z"
+      ]
+    ],
+    "repeatRollback": "no_change",
+    "reapply": [
+      "succeeded",
+      true
+    ],
+    "treeAfterApply": "899c379b03eacf846a4025a4f43c34dae1354c8487ba1a0cd84e3c97096808e9"
+  },
+  "sequence/c23-root-user-and-layers": {
+    "planId": "mg-4983be11f61c54920d1f",
+    "wrongDigest": [
+      "refused",
+      "input_changed",
+      2
+    ],
+    "apply": [
+      "succeeded",
+      0,
+      true
+    ],
+    "repeat": [
+      "no_change",
+      0,
+      true
+    ],
+    "rollback": [
+      "succeeded",
+      true,
+      [
+        "rolled-back rolled-back/2026-12-20T120027Z"
+      ]
+    ],
+    "repeatRollback": "no_change",
+    "reapply": [
+      "succeeded",
+      true
+    ],
+    "treeAfterApply": "d03e202a6b593392cd5d543061976128b16437ee95a938cdfe6257b6c7a22915"
+  },
+  "sequence/c31-real-init-rich": {
+    "planId": "mg-4e0d8e929072e987bffe",
+    "wrongDigest": [
+      "refused",
+      "input_changed",
+      2
+    ],
+    "apply": [
+      "succeeded",
+      0,
+      true
+    ],
+    "repeat": [
+      "no_change",
+      0,
+      true
+    ],
+    "rollback": [
+      "succeeded",
+      true,
+      [
+        "rolled-back rolled-back/2026-12-20T120027Z"
+      ]
+    ],
+    "repeatRollback": "no_change",
+    "reapply": [
+      "succeeded",
+      true
+    ],
+    "treeAfterApply": "c9479c1e164c0514f832d98d45aca3874f0d569bbc01d5f486be1c112c53fb06"
+  },
+  "rollback-after-edit": {
+    "outcome": "succeeded",
+    "exit": 0,
+    "treeEqualsOriginal": true,
+    "editKept": true,
+    "keptStates": [
+      "edited",
+      "planned",
+      "planned"
+    ]
+  },
+  "rollback-refusals": {
+    "wrongPlanId": [
+      "failed",
+      "plan_not_found",
+      2,
+      true
+    ],
+    "wrongRoot": [
+      "failed",
+      "plan_not_found",
+      2,
+      true
+    ],
+    "wrongDigest": [
+      "refused",
+      "input_changed",
+      2,
+      true
+    ],
+    "truncatedBackup": [
+      "refused",
+      "recovery_required",
+      6,
+      true
+    ]
+  },
+  "edit-before-rename": {
+    "outcome": "refused",
+    "error": "migration_conflict",
+    "exit": 6,
+    "editSurvives": true,
+    "temporaryFilesLeft": [],
+    "rollbackOutcome": "succeeded",
+    "editKeptByRollback": true,
+    "unchangedByRollbackExceptRestore": true
+  },
+  "user-files-with-our-looking-names": {
+    "allUntouched": true
+  },
+  "lock": {
+    "apply": [
+      "refused",
+      "busy",
+      5
+    ],
+    "rollback": [
+      "refused",
+      "busy"
+    ],
+    "treeUnchanged": true
+  },
+  "foreign-open-journal": {
+    "previewOutcome": "refused",
+    "error": "recovery_required",
+    "exit": 6,
+    "blocker": true,
+    "applyOther": [
+      "refused",
+      "recovery_required"
+    ]
+  },
+  "damaged-journal": {
+    "outcome": "refused",
+    "error": "recovery_required",
+    "exit": 6
+  },
+  "no-space-before-first-change": {
+    "outcome": "failed",
+    "error": "no_space",
+    "exit": 5,
+    "treeUnchanged": true,
+    "stateCreated": false
+  },
+  "io-error-during-apply": {
+    "effects": 46,
+    "outcome": "partial",
+    "error": "no_space",
+    "exit": 5,
+    "completed": 4,
+    "unknown": 0,
+    "changedResources": 4,
+    "resumeOutcome": "succeeded",
+    "resumeEqualsUninterrupted": true,
+    "midDiffersFromFinal": true
+  },
+  "clock-independent-digest": {
+    "planEqual": true,
+    "digestEqual": true,
+    "envelopeTimeDiffers": true,
+    "planHasNoTimeMember": true,
+    "excludedMembers": [
+      "planId",
+      "confirmation.digest"
+    ]
+  },
+  "engine-unreachable": {
+    "apply": [
+      "failed",
+      "dependency_missing",
+      "missing_dependency",
+      4,
+      true
+    ],
+    "applyCreatedNoState": true,
+    "previewOutcome": "succeeded",
+    "rollback": [
+      "failed",
+      "dependency_missing",
+      4,
+      true
+    ]
+  },
+  "rollback-interrupted-keeps-every-edit": {
+    "points": 47,
+    "editOneLost": 0,
+    "editTwoLost": 0,
+    "notSucceeded": 0,
+    "keptNotNamed": 0,
+    "editTwoWritten": 8
+  },
+  "rollback-leaves-the-users-file": {
+    "apply": [
+      "refused",
+      "migration_conflict"
+    ],
+    "rollback": "succeeded",
+    "userFileStays": true,
+    "keptNothingOfIt": true
+  },
+  "rollback-through-linked-parent": {
+    "outcome": "refused",
+    "error": "migration_conflict",
+    "exit": 6,
+    "outsideUnchanged": true,
+    "linkStays": true
+  },
+  "apply-through-linked-parent": {
+    "outcome": "refused",
+    "error": "migration_conflict",
+    "exit": 6,
+    "finding": [
+      "changed_during_apply"
+    ],
+    "outsideUnchanged": true
+  },
+  "journal-of-another-project": {
+    "samePlanPreview": "succeeded",
+    "ownOtherPlanPreview": [
+      "refused",
+      "recovery_required"
+    ],
+    "otherPreview": "succeeded",
+    "otherBlocker": false,
+    "otherApply": "succeeded"
+  },
+  "journal-without-manifest": {
+    "1": {
+      "manifestExists": false,
+      "newPreview": "succeeded",
+      "newApply": "succeeded",
+      "oldRollback": [
+        "failed",
+        "plan_not_found"
+      ]
+    },
+    "2": {
+      "manifestExists": false,
+      "newPreview": "succeeded",
+      "newApply": "succeeded",
+      "oldRollback": [
+        "failed",
+        "plan_not_found"
+      ]
+    },
+    "3": {
+      "manifestExists": false,
+      "newPreview": "succeeded",
+      "newApply": "succeeded",
+      "oldRollback": [
+        "failed",
+        "plan_not_found"
+      ]
+    }
+  },
+  "edit-of-an-activated-output": {
+    "outcome": "refused",
+    "error": "migration_conflict",
+    "exit": 6,
+    "finding": [
+      "changed_during_apply"
+    ],
+    "editSurvives": true,
+    "journal": "in_progress"
+  },
+  "invalid-value-stops-the-plan": {
+    "blockers": [
+      "invalid_value"
+    ],
+    "apply": [
+      "refused",
+      "migration_conflict",
+      6
+    ],
+    "treeUnchanged": true,
+    "stateCreated": false
+  },
+  "home-names-are-not-in-the-plan": {
+    "planHasEntries": false,
+    "apply": [
+      "succeeded",
+      0
+    ],
+    "digestStable": true
+  },
+  "journal-tail": {
+    "two damaged lines": {
+      "outcome": "succeeded",
+      "journalValid": true,
+      "seqContinuous": true
+    },
+    "zero bytes": {
+      "outcome": "succeeded",
+      "journalValid": true,
+      "seqContinuous": true
+    },
+    "half a line": {
+      "outcome": "succeeded",
+      "journalValid": true,
+      "seqContinuous": true
+    }
+  },
+  "create-without-replace": {
+    "rename": {
+      "outcome": "succeeded",
+      "error": null,
+      "exit": 0,
+      "effects": 46,
+      "rollbackRestores": [
+        "succeeded",
+        true
+      ]
+    },
+    "link": {
+      "outcome": "succeeded",
+      "error": null,
+      "exit": 0,
+      "effects": 48,
+      "rollbackRestores": [
+        "succeeded",
+        true
+      ]
+    },
+    "both": {
+      "outcome": "succeeded",
+      "error": null,
+      "exit": 0,
+      "effects": 46,
+      "rollbackRestores": [
+        "succeeded",
+        true
+      ]
+    },
+    "neither": {
+      "outcome": "failed",
+      "error": "io_error",
+      "exit": 5,
+      "effects": 0,
+      "treeUnchanged": true,
+      "stateCreated": false
+    }
+  },
+  "link-only-interruptions": {
+    "points": 48,
+    "differ": 0
+  },
+  "private-outputs-migrate-once": {
+    "repeat": [
+      "no_change",
+      0
+    ],
+    "treeUnchanged": true,
+    "migrations": 1,
+    "privateOutputs": 2
+  },
+  "replaced-file-keeps-its-mode": {
+    "planMode": "0600",
+    "afterApply": "0o600",
+    "rollback": [
+      "succeeded",
+      true,
+      "0o600"
+    ]
+  }
+}

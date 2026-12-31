@@ -23,7 +23,7 @@ import (
 	"github.com/projectious-work/aibox/internal/settings"
 )
 
-// The commands of the migration (operator-interface@v5 cli.commands, v0-migration@v1).
+// The commands of the migration (operator-interface@v5 cli.commands, v0-migration@v2).
 const (
 	commandMigratePreview  = "migrate preview"
 	commandMigrateApply    = "migrate apply"

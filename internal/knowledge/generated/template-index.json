@@ -13,7 +13,7 @@
       "uri": "aibox://templates/v1/curated",
       "appliesTo": ">=1.0.0-0 <2.0.0",
       "sourcePath": "templates/src/curated",
-      "sourceDigest": "sha256:4b262a884adc4f566a31d23b1b91ce441ca96a3243363988aedca972d5d9402d",
+      "sourceDigest": "sha256:73de8dccc3df807be6e1200790bfd653c0e62c2733012966666b1f6987b4938f",
       "bytes": 4795,
       "files": [
         {
@@ -24,7 +24,7 @@
         {
           "path": ".devcontainer/Dockerfile",
           "bytes": 1478,
-          "sha256": "sha256:5c0cb2201f2dc4f92464c30833c9232f058e399c9b77d4416ad85d0258e42451"
+          "sha256": "sha256:7c20957fedc28e14d799714bc02bce9b52dd7ae96674b72735a5c12566874b0f"
         },
         {
           "path": ".devcontainer/devcontainer.json",
@@ -107,7 +107,7 @@
       "uri": "aibox://templates/v1/minimal",
       "appliesTo": ">=1.0.0-0 <2.0.0",
       "sourcePath": "templates/src/minimal",
-      "sourceDigest": "sha256:070d518cb96ec04420cd309f321817acd540d2e2e3d537c0ee5f68f5d14db1ef",
+      "sourceDigest": "sha256:3aef4396f86d408b2d8405f4b6dd50ac384ced177cbe03d93e73a92d3d60c862",
       "bytes": 4429,
       "files": [
         {
@@ -118,7 +118,7 @@
         {
           "path": ".devcontainer/Dockerfile",
           "bytes": 1448,
-          "sha256": "sha256:9669613995a9143586a259ff92ed362e9ae669dc8ba035117137c387d7649fac"
+          "sha256": "sha256:90f0ece6255eb826baa51468a1b37441dfe2f217ae8cbc773cc251058ab434e8"
         },
         {
           "path": ".devcontainer/devcontainer.json",

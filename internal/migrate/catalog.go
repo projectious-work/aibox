@@ -33,10 +33,10 @@ var templateGitignore string
 //go:embed data/asound.conf
 var asoundConf string
 
-// Constants of the contract v0-migration@v1.
+// Constants of the contract v0-migration@v2.
 const (
 	// Contract names the specification that this package implements.
-	Contract = "v0-migration@v1"
+	Contract = "v0-migration@v2"
 	// V0Commit is the recorded commit of the v0 source that the catalogue was derived from.
 	V0Commit = "7d5b9310d4448785498742d53f30759afda61573"
 	// ObservedAt is the instant that the reference model gives the findings of the envelope; a real run uses its clock.

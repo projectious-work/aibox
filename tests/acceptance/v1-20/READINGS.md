@@ -1,6 +1,6 @@
 # V1-20 acceptance: ambiguities of the frozen specification and the reading that each test uses
 
-The suite is written from `docs/specs/v0-migration/v1` (frozen, `Spec: v0-migration@v1`) and `operator-interface@v5` only. Where the
+The suite is written from `docs/specs/v0-migration/v2` (frozen, `Spec: v0-migration@v2`) and `operator-interface@v5` only. Where the
 text allows two readings, the test uses the reading below and says so in its evidence (`readings`). A failure that rests on one of
 these readings has to be classified by the spec owner (reading wrong, product wrong, or spec to be clarified). Nothing here changes
 the frozen specification.

@@ -12,7 +12,7 @@ import (
 	"github.com/projectious-work/aibox/internal/contract"
 )
 
-// v0Project writes the project of a case of v0-migration@v1 that the case file generates.
+// v0Project writes the project of a case of v0-migration@v2 that the case file generates.
 func v0Project(t *testing.T, h *harness, id string) string {
 	t.Helper()
 	raw, err := os.ReadFile("../../internal/migrate/testdata/projects.json")

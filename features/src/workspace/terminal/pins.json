@@ -7,7 +7,7 @@
       "source": "package tmux of the base snapshot (tool-catalog TOOL-024)",
       "version": "3.5a-3",
       "status": "verified",
-      "check": "2026-12-31: on the starter base (debian:trixie-slim at the digest of the starters) with the starter snapshot 20261028T000000Z for trixie, trixie-updates and trixie-security, apt-cache policy names the candidate 3.5a-3 for amd64 and arm64; the installed amd64 package printed `tmux 3.5a`, the arm64 package was not run. A new snapshot needs this check again"
+      "check": "2026-12-31: on the starter base (debian:trixie-slim at the digest of the starters) with the starter snapshot 20261230T000000Z for trixie, trixie-updates and trixie-security, apt-cache policy names the candidate 3.5a-3 for amd64 and arm64; the installed amd64 package printed `tmux 3.5a`, the arm64 package was not run. A new snapshot needs this check again"
     },
     {
       "name": "yazi",

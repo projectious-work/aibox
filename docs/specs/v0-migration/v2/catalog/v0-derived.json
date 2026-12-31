@@ -1,0 +1,1395 @@
+{
+ "addons": {
+  "ai-aider": {
+   "file": "addons/ai/ai-aider.yaml",
+   "groups": {},
+   "requires": [],
+   "tools": [
+    [
+     "aider",
+     true,
+     "",
+     []
+    ]
+   ]
+  },
+  "ai-claude": {
+   "file": "addons/ai/ai-claude.yaml",
+   "groups": {},
+   "requires": [],
+   "tools": [
+    [
+     "claude",
+     true,
+     "",
+     []
+    ]
+   ]
+  },
+  "ai-codex": {
+   "file": "addons/ai/ai-codex.yaml",
+   "groups": {},
+   "requires": [
+    "node"
+   ],
+   "tools": [
+    [
+     "codex",
+     true,
+     "",
+     []
+    ]
+   ]
+  },
+  "ai-continue": {
+   "file": "addons/ai/ai-continue.yaml",
+   "groups": {},
+   "requires": [],
+   "tools": [
+    [
+     "cn",
+     true,
+     "",
+     []
+    ]
+   ]
+  },
+  "ai-copilot": {
+   "file": "addons/ai/ai-copilot.yaml",
+   "groups": {},
+   "requires": [],
+   "tools": [
+    [
+     "copilot",
+     true,
+     "",
+     []
+    ]
+   ]
+  },
+  "ai-gemini": {
+   "file": "addons/ai/ai-gemini.yaml",
+   "groups": {},
+   "requires": [],
+   "tools": [
+    [
+     "gemini",
+     true,
+     "",
+     []
+    ]
+   ]
+  },
+  "ai-hermes": {
+   "file": "addons/ai/ai-hermes.yaml",
+   "groups": {},
+   "requires": [],
+   "tools": [
+    [
+     "hermes",
+     true,
+     "0.19.0",
+     [
+      "0.16.0",
+      "0.18.0",
+      "0.19.0"
+     ]
+    ]
+   ]
+  },
+  "ai-mistral": {
+   "file": "addons/ai/ai-mistral.yaml",
+   "groups": {},
+   "requires": [],
+   "tools": [
+    [
+     "mistral",
+     true,
+     "",
+     []
+    ]
+   ]
+  },
+  "ai-opencode": {
+   "file": "addons/ai/ai-opencode.yaml",
+   "groups": {},
+   "requires": [],
+   "tools": [
+    [
+     "opencode",
+     true,
+     "0.0.55",
+     [
+      "0.0.55"
+     ]
+    ]
+   ]
+  },
+  "ai-tau": {
+   "file": "addons/ai/ai-tau.yaml",
+   "groups": {},
+   "requires": [],
+   "tools": [
+    [
+     "tau",
+     true,
+     "0.4.8",
+     [
+      "0.3.5",
+      "0.3.7",
+      "0.3.10",
+      "0.3.11",
+      "0.3.13",
+      "0.4.5",
+      "0.4.6",
+      "0.4.8"
+     ]
+    ]
+   ]
+  },
+  "audio-voice": {
+   "file": "addons/tools/audio-voice.yaml",
+   "groups": {},
+   "requires": [],
+   "tools": [
+    [
+     "sox",
+     true,
+     "",
+     []
+    ],
+    [
+     "sox-pulse",
+     true,
+     "",
+     []
+    ],
+    [
+     "pulseaudio-utils",
+     true,
+     "",
+     []
+    ],
+    [
+     "alsa-pulse",
+     true,
+     "",
+     []
+    ]
+   ]
+  },
+  "browser-testing": {
+   "file": "addons/tools/browser-testing.yaml",
+   "groups": {},
+   "requires": [
+    "node"
+   ],
+   "tools": [
+    [
+     "playwright",
+     true,
+     "1.63.0",
+     [
+      "1.62.1",
+      "1.63.0"
+     ]
+    ],
+    [
+     "axe-playwright",
+     true,
+     "4.13.0",
+     [
+      "4.13.0"
+     ]
+    ],
+    [
+     "chromium",
+     true,
+     "",
+     []
+    ],
+    [
+     "firefox",
+     false,
+     "",
+     []
+    ],
+    [
+     "webkit",
+     false,
+     "",
+     []
+    ]
+   ]
+  },
+  "cloud-aws": {
+   "file": "addons/tools/cloud-aws.yaml",
+   "groups": {},
+   "requires": [],
+   "tools": [
+    [
+     "aws-cli",
+     true,
+     "",
+     []
+    ]
+   ]
+  },
+  "cloud-azure": {
+   "file": "addons/tools/cloud-azure.yaml",
+   "groups": {},
+   "requires": [],
+   "tools": [
+    [
+     "azure-cli",
+     true,
+     "",
+     []
+    ]
+   ]
+  },
+  "cloud-gcp": {
+   "file": "addons/tools/cloud-gcp.yaml",
+   "groups": {},
+   "requires": [],
+   "tools": [
+    [
+     "gcloud-cli",
+     true,
+     "",
+     []
+    ]
+   ]
+  },
+  "cloudflare": {
+   "file": "addons/tools/cloudflare.yaml",
+   "groups": {},
+   "requires": [],
+   "tools": [
+    [
+     "cloudflared",
+     true,
+     "",
+     []
+    ]
+   ]
+  },
+  "data-preview": {
+   "file": "addons/tools/data-preview.yaml",
+   "groups": {},
+   "requires": [],
+   "tools": [
+    [
+     "sqlite3",
+     true,
+     "",
+     []
+    ],
+    [
+     "csvkit",
+     true,
+     "",
+     []
+    ]
+   ]
+  },
+  "data-visualization": {
+   "file": "addons/tools/data-visualization.yaml",
+   "groups": {},
+   "requires": [
+    "node"
+   ],
+   "tools": [
+    [
+     "vega-cli",
+     true,
+     "6.4.0",
+     [
+      "6.4.0"
+     ]
+    ],
+    [
+     "vega-lite",
+     true,
+     "6.4.3",
+     [
+      "6.4.3"
+     ]
+    ]
+   ]
+  },
+  "diagramming": {
+   "file": "addons/tools/diagramming.yaml",
+   "groups": {},
+   "requires": [],
+   "tools": [
+    [
+     "d2",
+     true,
+     "0.9.0",
+     [
+      "0.7.1",
+      "0.9.0"
+     ]
+    ],
+    [
+     "graphviz",
+     true,
+     "",
+     []
+    ]
+   ]
+  },
+  "docs-docusaurus": {
+   "file": "addons/docs/docs-docusaurus.yaml",
+   "groups": {},
+   "requires": [
+    "node"
+   ],
+   "tools": [
+    [
+     "docusaurus",
+     true,
+     "3.10.2",
+     [
+      "3.7.0",
+      "3.8",
+      "3.9.2",
+      "3.10.1",
+      "3.10.2"
+     ]
+    ]
+   ]
+  },
+  "docs-hugo": {
+   "file": "addons/docs/docs-hugo.yaml",
+   "groups": {},
+   "requires": [],
+   "tools": [
+    [
+     "hugo",
+     false,
+     "",
+     []
+    ]
+   ]
+  },
+  "docs-mdbook": {
+   "file": "addons/docs/docs-mdbook.yaml",
+   "groups": {},
+   "requires": [],
+   "tools": [
+    [
+     "mdbook",
+     true,
+     "",
+     []
+    ]
+   ]
+  },
+  "docs-mkdocs": {
+   "file": "addons/docs/docs-mkdocs.yaml",
+   "groups": {},
+   "requires": [
+    "python"
+   ],
+   "tools": [
+    [
+     "mkdocs",
+     true,
+     "1.6.1",
+     [
+      "1.6.1"
+     ]
+    ]
+   ]
+  },
+  "docs-starlight": {
+   "file": "addons/docs/docs-starlight.yaml",
+   "groups": {},
+   "requires": [
+    "node"
+   ],
+   "tools": [
+    [
+     "starlight",
+     true,
+     "",
+     []
+    ]
+   ]
+  },
+  "docs-zensical": {
+   "file": "addons/docs/docs-zensical.yaml",
+   "groups": {},
+   "requires": [
+    "python"
+   ],
+   "tools": [
+    [
+     "zensical",
+     true,
+     "0.0.72",
+     [
+      "0.0.43",
+      "0.0.44",
+      "0.0.47",
+      "0.0.51",
+      "0.0.52",
+      "0.0.53",
+      "0.0.55",
+      "0.0.56",
+      "0.0.57",
+      "0.0.66",
+      "0.0.72"
+     ]
+    ]
+   ]
+  },
+  "git-ui": {
+   "file": "addons/tools/git-ui.yaml",
+   "groups": {},
+   "requires": [],
+   "tools": [
+    [
+     "gh",
+     true,
+     "",
+     []
+    ],
+    [
+     "lazygit",
+     true,
+     "",
+     []
+    ]
+   ]
+  },
+  "go": {
+   "file": "addons/languages/go.yaml",
+   "groups": {
+    "infrastructure": "infrastructure",
+    "lint": "go-quality",
+    "quality": "go-quality",
+    "release": "go-release",
+    "security": "supply-chain",
+    "supply-chain": "supply-chain"
+   },
+   "requires": [],
+   "tools": [
+    [
+     "go",
+     true,
+     "1.27.3",
+     [
+      "1.25.12",
+      "1.26.3",
+      "1.26.4",
+      "1.26.5",
+      "1.26.6",
+      "1.27.0",
+      "1.27.1",
+      "1.27.3"
+     ]
+    ]
+   ]
+  },
+  "go-quality": {
+   "file": "addons/languages/go-quality.yaml",
+   "groups": {},
+   "requires": [
+    "go"
+   ],
+   "tools": [
+    [
+     "goimports",
+     true,
+     "v0.50.0",
+     [
+      "v0.48.0",
+      "v0.50.0"
+     ]
+    ],
+    [
+     "staticcheck",
+     true,
+     "v0.8.1",
+     [
+      "v0.7.0",
+      "v0.8.1"
+     ]
+    ],
+    [
+     "golangci-lint",
+     true,
+     "v2.14.0",
+     [
+      "v2.12.2",
+      "v2.14.0"
+     ]
+    ],
+    [
+     "govulncheck",
+     true,
+     "v1.8.0",
+     [
+      "v1.6.0",
+      "v1.8.0"
+     ]
+    ],
+    [
+     "gosec",
+     true,
+     "v2.29.0",
+     [
+      "v2.28.0",
+      "v2.29.0"
+     ]
+    ]
+   ]
+  },
+  "go-release": {
+   "file": "addons/tools/go-release.yaml",
+   "groups": {},
+   "requires": [
+    "go",
+    "release"
+   ],
+   "tools": [
+    [
+     "goreleaser",
+     true,
+     "2.18.2",
+     [
+      "2.17.1",
+      "2.18.2"
+     ]
+    ]
+   ]
+  },
+  "infrastructure": {
+   "file": "addons/tools/infrastructure.yaml",
+   "groups": {},
+   "requires": [],
+   "tools": [
+    [
+     "opentofu",
+     true,
+     "1.13.2",
+     [
+      "1.9.0",
+      "1.12.0",
+      "1.12.1",
+      "1.12.3",
+      "1.12.5",
+      "1.12.6",
+      "1.13.2"
+     ]
+    ],
+    [
+     "ansible",
+     true,
+     "14.5.0",
+     [
+      "13.7.0",
+      "14.0.0",
+      "14.1.0",
+      "14.2.0",
+      "14.3.1",
+      "14.4.0",
+      "14.5.0"
+     ]
+    ],
+    [
+     "packer",
+     true,
+     "1.16.2",
+     [
+      "1.11.2",
+      "1.15.3",
+      "1.15.4",
+      "1.16.0",
+      "1.16.1",
+      "1.16.2"
+     ]
+    ],
+    [
+     "podman",
+     false,
+     "",
+     []
+    ]
+   ]
+  },
+  "kubernetes": {
+   "file": "addons/tools/kubernetes.yaml",
+   "groups": {},
+   "requires": [],
+   "tools": [
+    [
+     "kubectl",
+     true,
+     "1.37.1",
+     [
+      "1.36.1",
+      "1.36.2",
+      "1.36.3",
+      "1.36.4",
+      "1.37.1"
+     ]
+    ],
+    [
+     "helm",
+     true,
+     "4.3.1",
+     [
+      "3.17.2",
+      "4.2.0",
+      "4.2.2",
+      "4.2.3",
+      "4.2.4",
+      "4.3.0",
+      "4.3.1"
+     ]
+    ],
+    [
+     "kustomize",
+     true,
+     "5.8.3",
+     [
+      "5.6.0",
+      "5.8.1",
+      "5.8.3"
+     ]
+    ],
+    [
+     "k9s",
+     false,
+     "0.51.0",
+     [
+      "0.50.18",
+      "0.51.0"
+     ]
+    ]
+   ]
+  },
+  "latex": {
+   "file": "addons/languages/latex.yaml",
+   "groups": {
+    "infrastructure": "infrastructure",
+    "release": "release",
+    "security": "supply-chain",
+    "supply-chain": "supply-chain"
+   },
+   "requires": [],
+   "tools": [
+    [
+     "texlive-core",
+     true,
+     "",
+     []
+    ],
+    [
+     "texlive-recommended",
+     true,
+     "",
+     []
+    ],
+    [
+     "texlive-fonts",
+     true,
+     "",
+     []
+    ],
+    [
+     "texlive-biber",
+     true,
+     "",
+     []
+    ],
+    [
+     "texlive-code",
+     true,
+     "",
+     []
+    ],
+    [
+     "texlive-diagrams",
+     true,
+     "",
+     []
+    ],
+    [
+     "texlive-math",
+     true,
+     "",
+     []
+    ],
+    [
+     "texlive-music",
+     false,
+     "",
+     []
+    ],
+    [
+     "texlive-chemistry",
+     false,
+     "",
+     []
+    ],
+    [
+     "texlive-linguistics",
+     false,
+     "",
+     []
+    ],
+    [
+     "svg-inkscape",
+     true,
+     "",
+     []
+    ]
+   ]
+  },
+  "mermaid": {
+   "file": "addons/tools/mermaid.yaml",
+   "groups": {},
+   "requires": [
+    "node"
+   ],
+   "tools": [
+    [
+     "mermaid-cli",
+     true,
+     "12.0.0",
+     [
+      "11.16.0",
+      "12.0.0"
+     ]
+    ],
+    [
+     "puppeteer",
+     true,
+     "25.12.0",
+     [
+      "25.9.0",
+      "25.12.0"
+     ]
+    ]
+   ]
+  },
+  "node": {
+   "file": "addons/languages/node.yaml",
+   "groups": {
+    "infrastructure": "infrastructure",
+    "release": "release",
+    "security": "supply-chain",
+    "supply-chain": "supply-chain"
+   },
+   "requires": [],
+   "tools": [
+    [
+     "node",
+     true,
+     "26",
+     [
+      "20",
+      "22",
+      "24",
+      "26"
+     ]
+    ],
+    [
+     "pnpm",
+     true,
+     "12.15.0",
+     [
+      "9",
+      "10",
+      "11.1.3",
+      "11.5.2",
+      "11.10.0",
+      "11.18.0",
+      "11.20.0",
+      "11.21.0",
+      "11.22.0",
+      "12.6.0",
+      "12.8.1",
+      "12.15.0"
+     ]
+    ],
+    [
+     "yarn",
+     false,
+     "4.18.1",
+     [
+      "4",
+      "4.16.0",
+      "4.17.0",
+      "4.18.1"
+     ]
+    ],
+    [
+     "bun",
+     false,
+     "1.4.4",
+     [
+      "1.2",
+      "1.3.14",
+      "1.4.0",
+      "1.4.2",
+      "1.4.4"
+     ]
+    ]
+   ]
+  },
+  "preview-archive": {
+   "file": "addons/tools/preview-archive.yaml",
+   "groups": {},
+   "requires": [],
+   "tools": [
+    [
+     "chafa",
+     true,
+     "",
+     []
+    ],
+    [
+     "librsvg",
+     true,
+     "",
+     []
+    ],
+    [
+     "poppler",
+     true,
+     "",
+     []
+    ],
+    [
+     "timg",
+     true,
+     "",
+     []
+    ],
+    [
+     "mupdf",
+     true,
+     "",
+     []
+    ],
+    [
+     "entr",
+     true,
+     "",
+     []
+    ],
+    [
+     "p7zip",
+     true,
+     "",
+     []
+    ],
+    [
+     "resvg",
+     true,
+     "0.48.1",
+     [
+      "0.47.0",
+      "0.48.1"
+     ]
+    ]
+   ]
+  },
+  "preview-enhanced": {
+   "file": "addons/tools/preview-enhanced.yaml",
+   "groups": {},
+   "requires": [
+    "preview-archive"
+   ],
+   "tools": [
+    [
+     "ffmpeg",
+     true,
+     "",
+     []
+    ],
+    [
+     "ghostscript",
+     true,
+     "",
+     []
+    ],
+    [
+     "rich",
+     true,
+     "",
+     []
+    ]
+   ]
+  },
+  "python": {
+   "file": "addons/languages/python.yaml",
+   "groups": {
+    "infrastructure": "infrastructure",
+    "release": "release",
+    "security": "supply-chain",
+    "supply-chain": "supply-chain"
+   },
+   "requires": [],
+   "tools": [
+    [
+     "python",
+     true,
+     "3.14",
+     [
+      "3.12",
+      "3.13",
+      "3.14"
+     ]
+    ],
+    [
+     "uv",
+     true,
+     "0.13.5",
+     [
+      "0.7",
+      "0.11.10",
+      "0.11.11",
+      "0.11.15",
+      "0.11.19",
+      "0.11.26",
+      "0.12.0",
+      "0.12.5",
+      "0.12.20",
+      "0.13.5"
+     ]
+    ],
+    [
+     "pip",
+     false,
+     "",
+     []
+    ],
+    [
+     "poetry",
+     false,
+     "2.5.1",
+     [
+      "1.8",
+      "2.0",
+      "2.4.1",
+      "2.5.1"
+     ]
+    ],
+    [
+     "pdm",
+     false,
+     "2.29.3",
+     [
+      "2.22",
+      "2.26.9",
+      "2.27.0",
+      "2.28.0",
+      "2.28.1",
+      "2.28.2",
+      "2.29.2",
+      "2.29.3"
+     ]
+    ]
+   ]
+  },
+  "release": {
+   "file": "addons/tools/release.yaml",
+   "groups": {},
+   "requires": [],
+   "tools": [
+    [
+     "shellcheck",
+     true,
+     "0.11.0",
+     [
+      "0.11.0"
+     ]
+    ],
+    [
+     "hadolint",
+     true,
+     "2.15.1",
+     [
+      "2.15.1"
+     ]
+    ]
+   ]
+  },
+  "rust": {
+   "file": "addons/languages/rust.yaml",
+   "groups": {
+    "infrastructure": "infrastructure",
+    "release": "release",
+    "security": "supply-chain",
+    "supply-chain": "supply-chain"
+   },
+   "requires": [],
+   "tools": [
+    [
+     "rustc",
+     true,
+     "1.99.1",
+     [
+      "1.90",
+      "1.91",
+      "1.92",
+      "1.93",
+      "1.94",
+      "1.94.1",
+      "1.96.0",
+      "1.96.1",
+      "1.97.1",
+      "1.98.0",
+      "1.98.1",
+      "1.99.1"
+     ]
+    ],
+    [
+     "clippy",
+     true,
+     "",
+     []
+    ],
+    [
+     "rustfmt",
+     true,
+     "",
+     []
+    ],
+    [
+     "cargo-audit",
+     true,
+     "",
+     []
+    ],
+    [
+     "x86_64-cross",
+     true,
+     "",
+     []
+    ]
+   ]
+  },
+  "supply-chain": {
+   "file": "addons/tools/supply-chain.yaml",
+   "groups": {},
+   "requires": [],
+   "tools": [
+    [
+     "gitleaks",
+     true,
+     "8.30.1",
+     [
+      "8.30.1"
+     ]
+    ],
+    [
+     "osv-scanner",
+     true,
+     "2.6.0",
+     [
+      "2.4.0",
+      "2.6.0"
+     ]
+    ],
+    [
+     "syft",
+     true,
+     "1.52.0",
+     [
+      "1.50.0",
+      "1.52.0"
+     ]
+    ],
+    [
+     "grype",
+     true,
+     "0.119.0",
+     [
+      "0.116.1",
+      "0.119.0"
+     ]
+    ],
+    [
+     "cosign",
+     true,
+     "3.1.3",
+     [
+      "3.1.2",
+      "3.1.3"
+     ]
+    ]
+   ]
+  },
+  "typst": {
+   "file": "addons/languages/typst.yaml",
+   "groups": {
+    "infrastructure": "infrastructure",
+    "release": "release",
+    "security": "supply-chain",
+    "supply-chain": "supply-chain"
+   },
+   "requires": [],
+   "tools": [
+    [
+     "typst",
+     true,
+     "0.15.1",
+     [
+      "0.13.1",
+      "0.14.2",
+      "0.15.0",
+      "0.15.1"
+     ]
+    ]
+   ]
+  }
+ },
+ "compat": {
+  "commit": "805e51811476f2659a179faf9b3c05080bf993af",
+  "files": {
+   "cli/src/config.rs": {
+    "baseline": "f88d6a5197e0b7c08ada0182ab53d14356321210",
+    "recorded": "f88d6a5197e0b7c08ada0182ab53d14356321210",
+    "tag": "f88d6a5197e0b7c08ada0182ab53d14356321210"
+   },
+   "cli/src/env.rs": {
+    "baseline": "7cbb942f3ad3690e7e35a77f11271253033d3038",
+    "recorded": "7cbb942f3ad3690e7e35a77f11271253033d3038",
+    "tag": "7cbb942f3ad3690e7e35a77f11271253033d3038"
+   },
+   "cli/src/lock.rs": {
+    "baseline": "386ca6711089ad78ac98c3e4f7930be3c4aa1139",
+    "recorded": "386ca6711089ad78ac98c3e4f7930be3c4aa1139",
+    "tag": "386ca6711089ad78ac98c3e4f7930be3c4aa1139"
+   },
+   "cli/src/runtime_home.rs": {
+    "baseline": "02a2e8962d067c601d7bcd657596ad1d29f0f672",
+    "recorded": "02a2e8962d067c601d7bcd657596ad1d29f0f672",
+    "tag": "02a2e8962d067c601d7bcd657596ad1d29f0f672"
+   }
+  },
+  "tag": "v0.35.7"
+ },
+ "configLines": 9101,
+ "env": {
+  "dir": ".aibox-env",
+  "files": "\"aibox.toml\", AGENTS_FILENAME, \"CLAUDE.md\"",
+  "shared": "shared",
+  "state": "state.toml"
+ },
+ "home": {
+  "dirs": [
+   ".aider",
+   ".claude",
+   ".codex",
+   ".continue",
+   ".copilot",
+   ".cursor",
+   ".gemini",
+   ".hermes",
+   ".opencode",
+   ".tau"
+  ],
+  "lit": [
+   ".asoundrc",
+   ".cache",
+   ".cargo/git",
+   ".cargo/registry",
+   ".claude.json",
+   ".config",
+   ".inputrc",
+   ".local",
+   ".ssh",
+   ".tmux",
+   ".vim"
+  ]
+ },
+ "lockFields": {
+  "AddonsLockSection": [
+   "resolved_at",
+   "tools",
+   "previous_selection"
+  ],
+  "AiboxLock": [
+   "aibox",
+   "processkit",
+   "addons",
+   "runtime_home",
+   "harnesses"
+  ],
+  "AiboxLockSection": [
+   "cli_version",
+   "synced_at"
+  ],
+  "HarnessLockSection": [
+   "recorded_at",
+   "previous_selection"
+  ],
+  "ProcessKitLockSection": [
+   "source",
+   "version",
+   "src_path",
+   "branch",
+   "resolved_commit",
+   "release_asset_sha256",
+   "installed_at",
+   "processkit_install_hash",
+   "mcp_config_hash"
+  ],
+  "RuntimeHomeLockSection": [
+   "generated_at",
+   "files"
+  ]
+ },
+ "pathsInSource": [
+  ".aibox-local.env",
+  ".aibox-local.toml",
+  ".aibox-version",
+  ".claude/settings.local.json",
+  ".codex/config.toml",
+  ".codex/hooks.json",
+  ".continue/mcpServers",
+  ".cursor/mcp.json",
+  ".devcontainer/Dockerfile",
+  ".devcontainer/Dockerfile.local",
+  ".devcontainer/devcontainer.json",
+  ".devcontainer/docker-compose.override.yml",
+  ".devcontainer/docker-compose.yml",
+  ".gemini/settings.json",
+  ".mcp.json",
+  "AGENTS.md",
+  "CLAUDE.md",
+  "context"
+ ],
+ "schemaVersion": "aibox.v0-derived/v1",
+ "styles": {
+  "aliases": [
+   "openai",
+   "openai",
+   "pastel-powerline",
+   "pastel-powerline"
+  ],
+  "harnesses": [
+   "claude",
+   "aider",
+   "gemini",
+   "cursor",
+   "continue",
+   "copilot",
+   "codex",
+   "open-code",
+   "hermes",
+   "tau",
+   "mistral"
+  ],
+  "layouts": [
+   "dev",
+   "focus",
+   "cowork",
+   "ai"
+  ],
+  "prompts": [
+   "default",
+   "plain",
+   "minimal",
+   "nerd-font",
+   "pastel",
+   "pastel-powerline",
+   "bracketed",
+   "arrow"
+  ]
+ },
+ "themes": [
+  "andromeeda",
+  "aurora-x",
+  "ayu-dark",
+  "ayu-light",
+  "ayu-mirage",
+  "borland-classic",
+  "borland-optimized",
+  "catppuccin-frappe",
+  "catppuccin-latte",
+  "catppuccin-macchiato",
+  "catppuccin-mocha",
+  "contrast-dark",
+  "contrast-dark-max",
+  "contrast-light",
+  "contrast-light-max",
+  "contrast-mono-dark",
+  "contrast-mono-dark-max",
+  "contrast-mono-light",
+  "contrast-mono-light-max",
+  "dracula",
+  "dracula-soft",
+  "everforest-dark",
+  "everforest-light",
+  "github-dark",
+  "github-dark-dimmed",
+  "github-dark-high-contrast",
+  "github-light",
+  "github-light-high-contrast",
+  "gruvbox-dark",
+  "gruvbox-light",
+  "houston",
+  "kanagawa-dragon",
+  "kanagawa-lotus",
+  "kanagawa-wave",
+  "laserwave",
+  "material",
+  "material-darker",
+  "material-lighter",
+  "material-ocean",
+  "material-palenight",
+  "min-dark",
+  "min-light",
+  "mono-dark",
+  "mono-light",
+  "monokai",
+  "moonlight",
+  "night-owl",
+  "night-owl-light",
+  "nord",
+  "norton-classic",
+  "norton-optimized",
+  "one-dark-pro",
+  "one-light",
+  "phosphor-classic",
+  "phosphor-optimized",
+  "plastic",
+  "poimandres",
+  "projectious",
+  "projectious-deep",
+  "projectious-hc-dark",
+  "projectious-hc-light",
+  "projectious-light",
+  "projectious-navy",
+  "red",
+  "rose-pine",
+  "rose-pine-dawn",
+  "rose-pine-moon",
+  "slack-dark",
+  "slack-ochin",
+  "snazzy-light",
+  "solarized-dark",
+  "solarized-light",
+  "synthwave-84",
+  "tokyo-night",
+  "tokyo-night-day",
+  "tokyo-night-storm",
+  "vesper",
+  "vitesse-black",
+  "vitesse-dark",
+  "vitesse-light",
+  "vscode-dark-plus",
+  "vscode-light-plus"
+ ],
+ "v0Commit": "7d5b9310d4448785498742d53f30759afda61573"
+}

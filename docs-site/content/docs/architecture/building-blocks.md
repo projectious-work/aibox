@@ -146,7 +146,7 @@ with the call's request ID. It emits `process.finished` when stdin closes.
 ### Runtime view: migrate a v0 project
 
 `aibox migrate preview|apply|rollback` moves a v0 project to the v1 layout in
-place (`docs/specs/v0-migration/v1`). The three commands call one use case
+place (`docs/specs/v0-migration/v2`). The three commands call one use case
 each in `internal/migrate`. The MCP tools `migrate_preview`,
 `migrate_apply` and `migrate_rollback` of the operator context call the same
 three use cases; apply and rollback need a policy grant for the plan digest

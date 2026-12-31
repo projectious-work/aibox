@@ -1,0 +1,11 @@
+# Frozen by the owner's approval of pull request 629, which adds this version. Complete copy of v0-migration@v1 with the changes listed in CHANGES.md:
+# the starter that MG-043 copies uses the Debian snapshot 20261230T000000Z. The decisions D1 to D16 of version 1 still govern (overview.md).
+slug = "v0-migration"
+kind = "feature"
+version = 2
+basis = ["architecture@v1"]
+status = "frozen"
+supersedes = "v0-migration@v1"
+roadmap = ["V1-20"]
+issues = []
+decisions = []

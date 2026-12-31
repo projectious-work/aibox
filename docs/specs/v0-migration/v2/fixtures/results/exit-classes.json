@@ -1,0 +1,22 @@
+{
+  "succeeded:ok": 0,
+  "no_change:ok": 0,
+  "refused:migration_conflict": 6,
+  "refused:recovery_required": 6,
+  "refused:busy": 5,
+  "failed:not_a_v0_project": 2,
+  "failed:unsupported_v0_version": 4,
+  "failed:plan_not_found": 2,
+  "refused:input_changed": 2,
+  "refused:not_authorized": 3,
+  "failed:invalid_input": 2,
+  "partial:no_space": 5,
+  "partial:operation_timeout": 124,
+  "partial:operation_cancelled": 130,
+  "failed:no_space": 5,
+  "failed:io_error": 5,
+  "partial:io_error": 5,
+  "failed:postcondition_failed": 5,
+  "timed_out:operation_timeout": 124,
+  "cancelled:operation_cancelled": 130
+}

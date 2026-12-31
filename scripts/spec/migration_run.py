@@ -1,4 +1,4 @@
-"""Reference model of the apply and the rollback of v0-migration@v1 (the operations behind `migrate_apply` and `migrate_rollback`).
+"""Reference model of the apply and the rollback of v0-migration@v2 (the operations behind `migrate_apply` and `migrate_rollback`).
 
 Both run over real directories (the project and the operator state). Every durable effect is counted so that the checker can stop the model after any of
 them (`crash_after`), with a torn write (`torn`), or fail it with an I/O error (`io_error`), and then resume or roll back.

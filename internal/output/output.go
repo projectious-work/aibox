@@ -287,7 +287,7 @@ func writeLifecycle(b *strings.Builder, result contract.Result, encoded []byte) 
 	}
 }
 
-// writeMigration adds what a person needs of a v0-migration@v1 result: the plan identifier and digest to confirm with,
+// writeMigration adds what a person needs of a v0-migration@v2 result: the plan identifier and digest to confirm with,
 // the manifest, and each finding with its class, code, path and message. Its wording is not a contract (D6).
 func writeMigration(b *strings.Builder, result contract.Result, encoded []byte) {
 	switch result.Operation {

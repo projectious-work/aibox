@@ -354,7 +354,7 @@ All seven entries of `features/src/workspace/terminal/pins.json` are `verified`;
 
 | Item | Pin | Evidence |
 |---|---|---|
-| tmux | 3.5a-3 | candidate of `apt-cache policy` for amd64 and arm64 on the starter base with the starter snapshot 20261028T000000Z |
+| tmux | 3.5a-3 | candidate of `apt-cache policy` for amd64 and arm64 on the starter base with the starter snapshot 20261230T000000Z (and the earlier 20261028T000000Z) |
 | yazi | 26.9.1 (equals `yaziPin` of `workspace/preview`; a component test compares them) | both archives hashed, equal to the digest GitHub lists for the release asset |
 | lnav | 0.14.1 | as Yazi |
 | powerkit | v7.7.3, `87446e4b` | v7.8.0 and v7.9.0 were less than 14 days old |

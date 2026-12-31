@@ -1,0 +1,38 @@
+{
+  "name": "rooty",
+  "build": {
+    "dockerfile": "Dockerfile",
+    "context": ".",
+    "args": {
+      "HARNESS": "none",
+      "USERNAME": "aibox"
+    }
+  },
+  "containerUser": "aibox",
+  "remoteUser": "aibox",
+  "workspaceFolder": "/workspace",
+  "workspaceMount": "source=${localWorkspaceFolder},target=/workspace,type=bind",
+  "mounts": [],
+  "features": {
+    "ghcr.io/projectious-work/aibox-features/ai/claude:1": {},
+    "ghcr.io/projectious-work/aibox-features/workspace/preview:1": {},
+    "ghcr.io/projectious-work/aibox-features/workspace/runtime:1": {},
+    "ghcr.io/projectious-work/aibox-features/workspace/terminal:1": {},
+    "ghcr.io/projectious-work/aibox-features/workspace/theme:1": {}
+  },
+  "customizations": {
+    "aibox": {
+      "schemaVersion": "1",
+      "harnesses": {
+        "order": [
+          "claude"
+        ],
+        "launch": {
+          "claude": {
+            "enabled": true
+          }
+        }
+      }
+    }
+  }
+}
