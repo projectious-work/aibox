@@ -195,3 +195,9 @@ Source: `reviews/v113-verify-r2.md` (F1 to F19). The specification question of t
 - A SIGKILL of `aibox-preview` or `aibox-tex` cannot clean up: a descendant that started its own session may survive (documented).
 - `aibox-tex` text output of `check` and `list` is a plain listing; the suite may pin more of its wording.
 - The third-party pins of `workspace/terminal` stay unverified (not this phase).
+
+## 2026-12-31 Digest of aibox-tex, vim on the starter snapshot, sidecar
+
+- **aibox-tex.** The pinned digests were stale: later commits changed the executable (last pin commit a6e5da56), so the installer refused the Feature with `sha256-differs-from-the-shipped-executable`. The entry now holds the digests of two equal builds with Go 1.27.0, written with `scripts/preview-pins.py write --digests`. The other three executables and the test sidecar image kept their digests.
+- **Open: vim.** The pin `2:9.1.1230-2+deb13u2` is not in the starter snapshot 20261028T000000Z, whose candidate is `2:9.1.1230-2`. On the starters the Feature therefore stops with `AIBOX_FEATURE_PACKAGE_UNAVAILABLE`; on the current Debian indexes it installs (linux/amd64). Either the starters move to a newer snapshot (this keeps the Debian update of vim, and needs the tmux check again) or the pin goes back.
+- **Sidecar.** `preview-sidecar-image-release` stays `unverified` until the image is published. The image index built twice from the current tree has the digest `sha256:dee42263db8aff4d2476c06320b7fd844f14bae2c2c906d11b9fafb814274e1f`, equal to the test pin. After the publication read the digest back from ghcr.io, compare it, then set the entry and replace the zero digest of the Compose recipe.
