@@ -67,7 +67,7 @@ touch) and uses no part of `operator-interface` (gap G4).
 - **R-DOCTOR-VERSIONS**: `expected` is `0.66.2` for lazygit and `2.103.3` for gh (tool-catalog), the pinned delta version from the marker (`deltaPinned`), `null` for git and gh-dash.
 - **R-INCLUDE** (RV-082): `include_path_mismatch` is reported only when an include naming `aibox/review/current/gitconfig` exists in `/etc/gitconfig` and expands to a path other than the one of this `HOME`.
 - **R-FILTER**: repository filter drivers are not neutralized; the notice `repository_filter_driver` names them (a known limit of the contract). A test with a hostile filter would start the program by design and is therefore a notice test only.
-- **R-PINS** (RV-003): the packaged `pins.json` records version and both checksums but keeps `status: "unverified"`, because RV-003 sets `verified` only by the release host run. The installer refuses it before any change (asserted offline). Component tests use a test pins file through `AIBOX_REVIEW_PINS_FILE` under a test root.
+- **R-PINS** (RV-003; superseded on 2026-12-31, see the last section): the packaged `pins.json` records version and both checksums but keeps `status: "unverified"`, because RV-003 sets `verified` only by the release host run. The installer refuses it before any change (asserted offline). Component tests use a test pins file through `AIBOX_REVIEW_PINS_FILE` under a test root.
 - **R-PROFILE**: the hook is `profile.d/aibox-review.sh`; it exports `LG_CONFIG_FILE` only where unset and runs `render --if-stale` through `timeout 2`; it is silent and returns 0. Where `timeout` is missing it does not render (no background process).
 - **R-BUILD**: `aibox-review` is a separate executable (`cmd/aibox-review`), not a build of `cmd/aibox`; the contract text "a build of the aibox executable" (executables) is read as the Go build of this repository (RV-001 forbids a new command of `aibox`).
 
@@ -311,3 +311,11 @@ and publishing does not replace a version that exists. Whether such a package is
 ## 2026-12-31 Third-party pins checked again (still unverified)
 
 The four artifacts of delta 0.23.0 and gh-dash 4.27.0 were downloaded again and equal the pinned SHA-256; gh-dash also equals the producer's `checksums.txt`. A candidate copy of the Feature with `verified` pins installs on linux/amd64 (Docker), and both tools print the pinned version; the packaged Feature is refused as RV-003 requires. The entries stay `unverified`: RV-003 takes them from the release host run of J-RV-19, and the arm64 binary of delta has not run on an arm64 host.
+
+## 2026-12-31 Review pins verified from J-RV-19
+
+J-RV-19 passed at c55a370e on linux/amd64 with Docker (`evidence/v1/V1-22-c55a370e/V1-18/J-RV-19.json`): `pins_checksums_compared` (both tools, amd64 and arm64), `pins_candidate_qualified` and `pins_match` are true. The packaged pins of delta 0.23.0 and gh-dash 4.27.0 are therefore `verified`, and the packaged Feature installs. A further download of the four artifacts gave the same SHA-256 values.
+
+- Kept versions: delta 0.25.0 and later and gh-dash 4.28.0 and later were less than 14 days old, delta 0.24.0 exactly 14 days.
+- Open: the arm64 binaries on an arm64 host. This belongs to the Mac tests before the stable release. Under qemu-user emulation (10.0.13, on amd64) both print the pinned version; that is not a native run.
+- The component test and J-RV-15 now assert that the shipped pins are verified and that a copy with one unverified entry is refused.

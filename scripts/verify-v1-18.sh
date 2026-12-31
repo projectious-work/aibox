@@ -2,14 +2,14 @@
 # Verify V1-18's offline gate (workspace-review@v3): the frozen contract is unchanged, Go format/vet/tests (also -race and
 # the test build with the tag rvtest), the dependency families of aibox-review, the reproducible static builds of the
 # executable, the specification and fixture checks, the Feature workspace/review (static checks, component tests with a TEST
-# pins file, the staged packages and their SHA256SUMS, the refusal of the packaged pins while they are unverified), the
+# pins file, the staged packages and their SHA256SUMS, the packaged pins, which must be verified), the
 # documentation (generated parts, the check against fixtures/docs/required.json, the Hugo build), the example, the
 # embedded knowledge store, the acceptance suite of tests/acceptance/v1-18 when it exists, then the V1-12 gate (which chains
 # V1-10, V1-06 and V1-07). It runs in localhost/aibox-docs-build:go1.27.0 as the gate user.
 #
-# RV-003: the third-party pins of the Feature are verified by the release host run (J-RV-19), not offline: the offline gate
-# builds with a test pins file, asserts that the real file is refused while it is unverified and lists its unverified entries
-# in the evidence; --require-verified-pins (the release gate) fails on any of them.
+# RV-003: the third-party pins of the Feature are verified from the release host run (J-RV-19), not offline: the offline gate
+# builds with a test pins file, asserts that a copy of the packaged file with an unverified entry is refused and prints the
+# unverified entries of the packaged file; --require-verified-pins (the release gate) fails on any of them.
 # The V1-18 acceptance suite is called as
 #   tests/acceptance/v1-18/run.sh --aibox-review <rvtest build> --aibox-review-release <release build> --repo <root> [--evidence <dir>]
 # The host journeys J-RV-18 to J-RV-20 run separately on a disposable host.
@@ -122,7 +122,7 @@ for arch in amd64 arm64; do
   grep -q "^$(sha256sum "$evidence_dir/aibox-review-linux-$arch" | cut -d ' ' -f 1)  bin/aibox-review-linux-$arch\$" "$review_package/SHA256SUMS"
 done
 (cd "$review_package" && sha256sum --quiet -c SHA256SUMS)
-# The packaged pins are refused while an entry is unverified (RV-003): assert it with the fake root of the component test.
+# The packaged pins are complete and their status is printed (RV-003); the component test asserts the refusal of an unverified entry.
 python3 -I - features/src/workspace/review/pins.json "$require_verified_pins" <<'PY'
 import json, re, sys
 pins = json.load(open(sys.argv[1]))
@@ -222,7 +222,7 @@ const evidence = {
   host: {platform: process.platform, arch: process.arch, kernel: os.release()},
   executables: {'aibox-review': {reproducible: true, builds: 2, amd64Digest: digest('aibox-review-linux-amd64'), arm64Digest: digest('aibox-review-linux-arm64')}},
   feature: {id: 'workspace/review', componentTests: 'features/test/review.test.mjs', testPinsFile: true, packageSums: 'verified',
-    packagedPinsRefusedWhileUnverified: true, note: 'third-party pins are verified at the release host run (RV-003); the offline gate builds with a test pins file'},
+    unverifiedPinRefused: true, note: 'third-party pins are verified at the release host run (RV-003); the offline gate builds with a test pins file'},
   demo: {command: 'aibox-review doctor --format json', localDiffReady: demo.localDiff.ready, prReviewOptional: demo.prReview.optional,
     fallbackAvailable: demo.fallback.available, result: 'doctor-demo.json', resultDigest: digest('doctor-demo.json')},
   documentation: {command: './scripts/build-docs.sh', pages, result: 'passed', check: 'scripts/spec/check-review-docs.py'},

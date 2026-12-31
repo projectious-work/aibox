@@ -345,8 +345,8 @@ class ReviewHost(v11.Host):
 
     def ensure_publish(self) -> bool:
         """Publish the Features to the loopback registry of this disposable host. The Feature workspace/review is the CANDIDATE copy of
-        pinsQualification: the packaged pins.json stays `unverified` (RV-003) and the installer refuses it, so the pinned artifacts are
-        qualified first (qualify_pins) and the copy that carries `verified` exists only in a throwaway directory."""
+        pinsQualification: the pinned artifacts are qualified first (qualify_pins), whatever status the packaged pins.json has, and the
+        copy that sets every entry `verified` exists only in a throwaway directory (RV-003)."""
         if self.published:
             return True
         self.start_registry()
@@ -355,7 +355,7 @@ class ReviewHost(v11.Host):
         self.qualified, self.qualify_note = self.qualify_pins()
         if not self.qualified:
             self.note("J-RV-19", f"pins not qualified: {self.qualify_note}")
-            self.published = bool(self.publisher(self.registry, FEATURE_IDS))   # the packaged Feature: its installer refuses the unverified pins
+            self.published = bool(self.publisher(self.registry, FEATURE_IDS))   # the packaged Feature: its installer refuses an unverified pin or a different artifact
             return self.published
         features = self.candidate_features()
         self.published = bool(self.publisher(self.registry, FEATURE_IDS, features))

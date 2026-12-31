@@ -1,6 +1,6 @@
 ---
 title: "Pull-request review"
-description: "Browse pull requests with gh-dash behind a typed acknowledgement, read what aibox-review doctor reports, and what stays unverified until the host run."
+description: "Browse pull requests with gh-dash behind a typed acknowledgement, read what aibox-review doctor reports, and what the host run verified."
 weight: 20
 ---
 
@@ -61,4 +61,4 @@ The JSON form is `aibox.review-status/v1`: the tools `git`, `delta`, `lazygit`, 
 
 ## What is verified, and what is not
 
-The Feature builds only with verified pins; the packaged pins of `delta` 0.23.0 and `gh-dash` 4.27.0 carry the checksums that were compared with the producers' release assets during development and stay `unverified` until the release host run of journey J-RV-19, which also runs the qualification of gh-dash with a canary token and no network (it must start, stay alive for 3 seconds and quit on `q` within 5 seconds, and write no canary into any file). Premises U1 to U12 are listed with their status on the [overview](_index.md#premises-and-their-status).
+The Feature builds only with verified pins. The host run of journey J-RV-19 on `linux/amd64` compared the checksums of `delta` 0.23.0 and `gh-dash` 4.27.0 for amd64 and arm64. It also ran gh-dash with a canary token and no network: gh-dash started, stayed alive for 3 seconds and quit on `q` within 5 seconds; the canary was in no generated file and in no output. The arm64 executables have not run on an arm64 host yet. Premises U1 to U12 are listed with their status on the [overview](_index.md#premises-and-their-status).

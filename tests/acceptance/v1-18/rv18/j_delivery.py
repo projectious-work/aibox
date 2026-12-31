@@ -94,7 +94,7 @@ def j15(t: T) -> None:
         if (base / "pins.json").exists():
             pins = json.loads((base / "pins.json").read_text())
             t.eq(c.validate("pins", pins), [], "pins.json is valid against pins.schema.json", reqs="RV-003")
-            t.check(any(i["status"] == "unverified" or i.get("version") is None for i in pins["items"]), "the shipped pins are unverified (the host run sets them verified); the build must refuse them", reqs="RV-003")
+            t.check(all(i["status"] == "verified" for i in pins["items"]), "the shipped pins are verified (integration owner, from the evidence of J-RV-19)", reqs="RV-003")
         for p in sorted((c.spec / "fixtures/delivery/invalid").glob("*.json")):
             t.check(bool(c.validate("pins", json.loads(p.read_text()))), f"{p.name} is rejected by pins.schema.json", reqs="RV-003")
     with t.case("the frozen Features are unchanged"):
@@ -105,22 +105,35 @@ def j15(t: T) -> None:
             for f in FROZEN_FEATURES:
                 r = sh(t, ["git", "diff", "--stat", ref, "--", f])
                 t.check(r.exit == 0 and r.out.strip() == "", f"{f} is byte-equal to its frozen version at {ref}", reqs="RV-002", result=r)
-    with t.case("install with the real, unverified pins file"):
+    with t.case("install with a copy of the real pins file that has an unverified entry"):
         pkg = base
         if not (pkg / "install.sh").exists():
             t.missing(f"{FEATURE}/install.sh", reqs="RV-003")
         else:
-            for arch in ("amd64", "arm64"):
-                root = t.tmp(f"root-{arch}")
+            for arch, name in (("amd64", "delta"), ("amd64", "gh-dash"), ("arm64", "delta"), ("arm64", "gh-dash")):
+                root = t.tmp(f"root-{arch}-{name}")
                 state = t.tmp("state")
+                # a package as the publisher stages it: the source folder holds no executables and no SHA256SUMS, without which
+                # install.sh stops before it reads pins.json
+                copy = t.tmp(f"package-{arch}-{name}") / "review"
+                shutil.copytree(base, copy)
+                for a in ("amd64", "arm64"):
+                    write(copy / "bin" / f"aibox-review-linux-{a}", "#!/bin/sh\n")
+                doc = json.loads((copy / "pins.json").read_text())
+                for i in doc["items"]:
+                    if i["name"] == name:
+                        i["status"] = "unverified"
+                write(copy / "pins.json", json.dumps(doc, indent=2, ensure_ascii=False) + "\n")
+                write(copy / "SHA256SUMS", "".join(f"{sha256_file(copy / f)}  {f}\n" for f in
+                                                   ("bin/aibox-review-linux-amd64", "bin/aibox-review-linux-arm64", "pins.json", "profile.d/aibox-review.sh")))
                 write(root / "etc" / "os-release", 'PRETTY_NAME="Debian GNU/Linux 13 (trixie)"\nID=debian\nVERSION_ID="13"\nVERSION_CODENAME=trixie\n')
                 write(state / "arch", arch + "\n")
                 before = sorted(str(p.relative_to(root)) for p in root.rglob("*"))
                 fakes = repo / "features/test/fakes"
-                r = run([str(pkg / "install.sh")], env={"PATH": f"{fakes}:/usr/bin:/bin", "HOME": str(state), "TMPDIR": str(state), "AIBOX_FEATURE_ROOT": str(root), "FAKE_STATE": str(state)},
-                        cwd=pkg, timeout=120)
-                t.check(r.exit != 0 and "AIBOX_FEATURE_VERIFICATION_FAILED" in r.out + r.err, f"{arch}: the real pins file is refused with AIBOX_FEATURE_VERIFICATION_FAILED", reqs=["RV-003", "RV-004"], result=r)
-                t.eq(sorted(str(p.relative_to(root)) for p in root.rglob("*")), before, f"{arch}: no file was installed before the refusal", reqs="RV-003")
+                r = run([str(copy / "install.sh")], env={"PATH": f"{fakes}:/usr/bin:/bin", "HOME": str(state), "TMPDIR": str(state), "AIBOX_FEATURE_ROOT": str(root), "FAKE_STATE": str(state)},
+                        cwd=copy, timeout=120)
+                t.check(r.exit != 0 and re.search(rf"AIBOX_FEATURE_VERIFICATION_FAILED .*item={name} reason=status-is-not-verified", r.out + r.err) is not None, f"{arch}: an unverified {name} is refused with AIBOX_FEATURE_VERIFICATION_FAILED", reqs=["RV-003", "RV-004"], result=r)
+                t.eq(sorted(str(p.relative_to(root)) for p in root.rglob("*")), before, f"{arch}: no file was installed before the refusal of {name}", reqs="RV-003")
             for label, opt in (("nine pairs", ",".join(f"a{i}=h{i}.example.org" for i in range(9))), ("a bad alias", "bad alias=github.com"), ("a bad host", "ok=Not_A_Host"),
                                ("no equals", "justalias"), ("an alias of 65 characters", "a" * 65 + "=github.com")):
                 root = t.tmp("root-opt")

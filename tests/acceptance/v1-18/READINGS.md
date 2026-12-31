@@ -14,7 +14,7 @@ Written from `docs/specs/workspace-review/v1` only; moved to `docs/specs/workspa
 * **RV-R8** The invalid theme inputs `colour-*` and `bold-not-boolean` cannot be reached through `selection.json` (colours and bold flags come from the embedded catalog); only `id-injection` and `mode-auto` are driven.
 * **RV-R9** The recovery shell is a non-login interactive bash; the profile hook is read by login shells only.
 * **RV-R10** The gate image runs as root: mode-0000 and read-only proofs are weak there; they are recorded, not relied on. `unshare -n` is used only if it works.
-* **RV-R11** The installation seams of J-RV-15 are not named by the contract. The suite follows V1-12: `AIBOX_FEATURE_ROOT` and the fakes of `features/test/fakes`; the pins file is the shipped (unverified) one, which must be refused with `AIBOX_FEATURE_VERIFICATION_FAILED`.
+* **RV-R11** The installation seams of J-RV-15 are not named by the contract. The suite follows V1-12: `AIBOX_FEATURE_ROOT` and the fakes of `features/test/fakes`; the Feature is a staged copy whose `pins.json` is the shipped one with one entry set to `unverified`, which must be refused with `AIBOX_FEATURE_VERIFICATION_FAILED`. The shipped pins are `verified` since the host run J-RV-19 at c55a370e.
 * **RV-R12** The profile hook is found as `aibox-review.sh` below `features/src/workspace/review`.
 * **RV-R13** Repositories without a remote get `remote.origin.url = http://127.0.0.1:1/o/r.git`, so that no test can reach a real host.
 * **RV-R14** `--format json` is probed on `pr fetch` and `dash` only opportunistically (see SD-1).
