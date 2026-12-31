@@ -1217,7 +1217,9 @@ class Host:
         d, L, ev = self.docker, self.ledger, self.ev
         for c in list(L.containers):
             lab = d("inspect", "-f", '{{index .Config.Labels "aibox.verify.run"}}', c).stdout.decode().strip()
-            if lab != self.rec.run_id:
+            # `aibox up` sets no label of the run; the folder that the Dev Container CLI records proves the ownership: only this run has projects below its own work directory
+            folder = "" if lab == self.rec.run_id else d("inspect", "-f", '{{index .Config.Labels "devcontainer.local_folder"}}', c).stdout.decode().strip()
+            if lab != self.rec.run_id and not folder.startswith(str(self.rec.work) + "/"):
                 if d("inspect", c).returncode == 0:
                     ev.cleanup["refusedForeign"] += 1
                 continue
