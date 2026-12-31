@@ -1,0 +1,9 @@
+{
+  "commit": "78a9361cbab8f0d16056c6e923907111490bb7ba",
+  "sha256": {
+    "aibox-v1.0.0-beta.1-darwin-amd64.tar.gz": "c15f7b496aef3b332776bf9b1d300742f1369a08cb2323c39e667929757f61aa",
+    "aibox-v1.0.0-beta.1-darwin-arm64.tar.gz": "72bae2de669282b4303baa2b422d9d0aa0c67e9f8a4f5cb90ba8933f79211477",
+    "aibox-v1.0.0-beta.1-linux-amd64.tar.gz": "3f92352b2dd6873b6ac66fab361305d82b11b2717c90085d53732ee8a8551529",
+    "aibox-v1.0.0-beta.1-linux-arm64.tar.gz": "4618adb00ecd0c1348c2cebc856fa68f087d9bb1c982adff7cb28046510137d6"
+  }
+}

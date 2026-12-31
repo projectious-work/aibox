@@ -2,12 +2,30 @@
 
 `scripts/release-v1` builds one candidate from a clean commit, checks it, and later publishes exactly those bytes. It needs Python 3.9, Go (it fetches the pinned toolchain itself), Node, `gh` and `ssh-keygen`; the documentation also needs Hugo Extended and `jq`. It runs on Linux and macOS, without a container engine. `scripts/maintain.sh` is the v0 tool and has no part in this.
 
-Nothing before step 6 leaves the machine, except the push of the release branch and of the tag.
+## Two commands
+
+From any clone of this repository, on macOS or inside the dev container that the v0 line builds:
+
+```sh
+scripts/release-v1 prepare $V   # tools, candidate, gates, documentation rehearsal, signature; publishes nothing
+scripts/release-v1 publish $V   # every publication step in order, each with a question
+```
+
+They run the steps 2, 3 and 5 to 10 below. Steps 1 and 4 come first: the release commit is on `main`.
+
+- `scripts/release_v1/releases/v$V.json` names the release commit and the checksums of the four tested archives. It lands on `main` after the release commit. Without that file, pass `--commit`.
+- The release is built and published from a clean clone in `dist/release-source/`, with the scripts of the release commit. The branch and the local changes of your checkout do not matter.
+- Both commands can be repeated. What is done is skipped, also after a stop in the middle.
+- On Linux, a missing Go or Hugo Extended is downloaded into `dist/release-tools/` and checked against a fixed checksum. The v0 dev container has neither. On macOS the command names the `brew` package.
+- One GitHub login is enough: `gh auth login --hostname github.com --git-protocol https --web --scopes write:packages`. The commands hand it to git and to the registry without storing it. `AIBOX_REGISTRY_USER` and `AIBOX_REGISTRY_TOKEN` replace it for the registry.
+- Without an SSH key in the container, `prepare` prints the command that signs on the host. Repeat `prepare` afterwards: it checks and takes over the signature.
+
+The rest of this page explains the single steps. Nothing before step 6 leaves the machine, except the push of the release branch and of the tag.
 
 ## Before the first v1 publication (once)
 
-1. Apply `docs/dev-notes/V1-19-lts-v0-port.patch` on a branch of `lts/v0` and merge it. Otherwise the v0 line cannot publish documentation after step 2.
-2. Migrate the documentation site: `scripts/deploy-docs.sh --line v1.x --migrate --dry-run`, then without `--dry-run`.
+1. Apply `docs/dev-notes/V1-19-lts-v0-port.patch` on a branch of `lts/v0` and merge it (done with pull request 628). Otherwise the v0 line cannot publish documentation after step 2.
+2. Migrate the documentation site (`publish` does it when it is open): `scripts/deploy-docs.sh --line v1.x --migrate --dry-run`, then without `--dry-run`.
 
 ## Release
 
