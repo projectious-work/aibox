@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""V1-16 host gate: journeys J-DR-30 to J-DR-33 of doctor@v3 and J-GD-30 to J-GD-32 of guidance@v2 (linux/amd64 + Docker).
+"""V1-16 host gate: journeys J-DR-30 to J-DR-33 of doctor@v3 and J-GD-30 to J-GD-32 of guidance@v3 (linux/amd64 + Docker).
 The journeys of operator-interface@v4 that this phase changed are all offline: no host journey of that contract changed.
 
 Run it only on a disposable Docker host (a throwaway VM or a CI runner), as a user that may run docker:
@@ -12,7 +12,7 @@ Run it only on a disposable Docker host (a throwaway VM or a CI runner), as a us
 Facts that this script takes from the contract, literally: the commands `aibox doctor --context operator|local --project P --format json`
 (+ `--policy`, `--runtime-context`), `aibox up|build`, `aibox mcp serve --context knowledge|local|operator`, the tools
 `check_workspace` and `check_environment`, the resources `aibox://guides/v1/...` and `aibox://templates/v1/feature`, the Dev Container CLI 0.89.0,
-the example projects `examples/minimal`, `examples/customized`, `examples/doctor-fault`, the evidence schemas of doctor@v3 and guidance@v2
+the example projects `examples/minimal`, `examples/customized`, `examples/doctor-fault`, the evidence schemas of doctor@v3 and guidance@v3
 (`aibox.doctor-host-evidence/v1`, `aibox.guidance-host-evidence/v1`) and the six probe argument vectors of the operator context.
 Rules: everything it starts is recorded in a ledger and removed by name at the end (no prune, no force on anything it did not create); a step it
 cannot make is a named gap and the journey fails (a gap is never a pass); a journey without a check fails; evidence holds booleans, counts and
@@ -242,6 +242,9 @@ def load_def(path):
     return json.loads(re.sub(r"^\s*//.*$", "", Path(path).read_text(), flags=re.M))
 
 
+FEATURES = "ghcr.io/projectious-work/aibox-features/"
+
+
 def devcontainer_up(h, proj):
     p = h.run([h.a.devcontainer, "up", "--workspace-folder", str(proj), "--docker-path", h.docker], timeout=1800)
     try:
@@ -258,6 +261,8 @@ def j_dr31(h: Host):
     checks = []
     proj = h.copy_project("customized")
     d = load_def(proj / ".devcontainer/devcontainer.json")
+    if h.a.feature_registry:
+        d["features"] = {k.replace(FEATURES, h.a.feature_registry.rstrip("/") + "/"): v for k, v in d.get("features", {}).items()}
     aibox = d.setdefault("customizations", {}).setdefault("aibox", {})
     aibox["diagnostics"] = {"process_count_warn": 12}
     (proj / ".devcontainer/devcontainer.json").write_text(json.dumps(d, indent=2))
@@ -310,7 +315,8 @@ def j_dr32(h: Host):
     b = subprocess.Popen([h.a.aibox, "build", "--project", str(proj), "--runtime-context", h.a.runtime_context, "--policy", pol, "--no-cache", "--format", "json"],
                          env={**os.environ, **env}, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, start_new_session=True)
     time.sleep(h.a.interrupt_after)
-    b.send_signal(signal.SIGINT)
+    # SIGKILL: after SIGINT aibox closes its record as cancelled; only a killed run leaves the interrupted operation doctor reports
+    os.killpg(b.pid, signal.SIGKILL)
     try:
         b.communicate(timeout=120)
     except subprocess.TimeoutExpired:
@@ -354,6 +360,11 @@ class MCP:
             self.p.kill()
 
 
+def comparable(doc):
+    """The findings without observedAt: two runs one after the other may fall into two different seconds."""
+    return [{k: v for k, v in f.items() if k != "observedAt"} for f in ((doc or {}).get("data") or {}).get("findings") or []]
+
+
 def j_dr33(h: Host):
     checks = []
     home = h.work / "home33"
@@ -368,7 +379,7 @@ def j_dr33(h: Host):
         m.close()
         res = r.get("result") or {}
         st = res.get("structuredContent") or {}
-        checks += [(f"{ex}/local: findings equal the CLI findings", (st.get("data") or {}).get("findings") == (dcli or {}).get("data", {}).get("findings") and bool(dcli)),
+        checks += [(f"{ex}/local: findings equal the CLI findings", comparable(st) == comparable(dcli) and bool(dcli)),
                    (f"{ex}/local: isError is false", bool(st) and res.get("isError", False) is False)]
         count += len((dcli or {}).get("data", {}).get("findings", []))
         results.append(cli.stdout)
@@ -378,7 +389,7 @@ def j_dr33(h: Host):
         m.close()
         res = r.get("result") or {}
         st = res.get("structuredContent") or {}
-        checks += [(f"{ex}/operator: findings equal the CLI findings", (st.get("data") or {}).get("findings") == (d2 or {}).get("data", {}).get("findings") and bool(d2)),
+        checks += [(f"{ex}/operator: findings equal the CLI findings", comparable(st) == comparable(d2) and bool(d2)),
                    (f"{ex}/operator: isError is false", bool(st) and res.get("isError", False) is False)]
     return {"exitCode": 0, "findingCount": count, "treeUnchanged": True, "resultSha256": "sha256:" + hashlib.sha256("".join(results).encode()).hexdigest()}, checks
 
@@ -474,7 +485,7 @@ def j_gd32(h: Host):
     checks = []
     home = h.work / "home-gd32"
     home.mkdir(exist_ok=True)
-    cat = json.loads((h.repo / "docs/specs/guidance/v2/fixtures/catalog.golden.json").read_text())
+    cat = json.loads((h.repo / "docs/specs/guidance/v3/fixtures/catalog.golden.json").read_text())
     m = MCP([h.a.aibox, "mcp", "serve", "--context", "knowledge"], {"HOME": str(home)})
     rl = m.rpc("resources/list", {}).get("result", {}).get("resources", [])
     guides = [r for r in rl if re.fullmatch(r"aibox://guides/v1/(?!index$)[a-z0-9-]+", r["uri"])]
@@ -492,7 +503,7 @@ def j_gd32(h: Host):
     got = {c["uri"].split("aibox://templates/v1/feature/", 1)[-1]: c["text"] for c in tpl}
     eq &= got == want
     m.close()
-    checks += [("the 14 guides are listed", len(guides) == 14), ("texts and digests equal the pages and sources of the candidate", eq)]
+    checks += [(f"the {len(cat['guides'])} guides are listed", sorted(r["uri"] for r in guides) == sorted(f"aibox://guides/v1/{g['id']}" for g in cat["guides"])), ("texts and digests equal the pages and sources of the candidate", eq)]
     return {"guideCount": len(guides), "digestsEqual": eq}, checks
 
 
@@ -557,7 +568,7 @@ def run_host(a) -> int:
                 continue
             d["canaryAbsent"] = not any(h.canary in t for t in h.texts)
             ok_all &= d["canaryAbsent"]
-            sch = json.loads((h.repo / "docs/specs" / ("doctor/v3" if k == "DR" else "guidance/v2") / "schemas/host-evidence.schema.json").read_text())
+            sch = json.loads((h.repo / "docs/specs" / ("doctor/v3" if k == "DR" else "guidance/v3") / "schemas/host-evidence.schema.json").read_text())
             errs = validate(d, sch)
             if errs:
                 ok_all = False
@@ -588,6 +599,7 @@ def parser():
     ap.add_argument("--archive-dir")
     ap.add_argument("--strace")
     ap.add_argument("--interrupt-after", type=float, default=20.0)
+    ap.add_argument("--feature-registry", help="HOST/PATH that holds the aibox Features of this commit, for a candidate whose Features are not on ghcr.io yet (scripts/v1-05-features.sh publish)")
     return ap
 
 
