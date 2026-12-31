@@ -445,7 +445,7 @@ class HostHarnessTests(Base):
 
     def test_clean_evidence_validates_against_the_schema(self):
         _, rep = self.selftest("clean")
-        sch = json.loads((C.SPEC / "schemas" / "host-evidence.schema.json").read_text())
+        sch = json.loads((self.h.SPEC / "schemas" / "host-evidence.schema.json").read_text())
         self.assertEqual(self.h.validate(rep["evidence"], sch), [])
 
     def test_forbidden_calls_fail_the_run(self):

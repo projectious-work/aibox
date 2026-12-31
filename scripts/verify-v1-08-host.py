@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Host journeys J-LC-30..42 of environment-lifecycle@v2 on a disposable linux/amd64 Docker host.
+"""Host journeys J-LC-30..42 of environment-lifecycle on a disposable linux/amd64 Docker host.
 
     python3 -I scripts/verify-v1-08-host.py --confirm-disposable --devcontainer LAUNCHER --aibox PATH \
         --compose PATH --cli-archive PATH [--journey ID ...]
@@ -21,9 +21,10 @@ from __future__ import annotations
 import argparse, hashlib, json, os, pwd, queue, re, secrets, shutil, signal, subprocess, sys, tempfile, threading, time
 from pathlib import Path
 
-SPEC_ID = "environment-lifecycle@v2"
 REPO = Path(__file__).resolve().parent.parent
-SPEC = REPO / "docs" / "specs" / "environment-lifecycle" / "v2"
+# the newest version of the contract in the checkout: J-LC-30..42 are the same since v2, and the evidence names the version that its schema fixes
+SPEC = max((REPO / "docs" / "specs" / "environment-lifecycle").glob("v[0-9]*"), key=lambda p: int(p.name[1:]))
+SPEC_ID = f"environment-lifecycle@{SPEC.name}"
 SUITE = REPO / "tests" / "acceptance" / "v1-08"
 TOOLS_LOCK = SUITE / "host-tools.lock"
 JOURNEYS = {f"J-LC-{n}": t for n, t in {
