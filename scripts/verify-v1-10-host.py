@@ -198,7 +198,8 @@ def unique_names(entries: list[str], allowed: list[str]) -> tuple[list[str], int
     return names, len({e for e in entries if e not in allowed})
 
 
-PROXY_VARS = ("HTTP_PROXY", "HTTPS_PROXY", "NO_PROXY", "http_proxy", "https_proxy", "no_proxy")
+# NODE_EXTRA_CA_CERTS: the CA of a proxy that inspects TLS, without which the Dev Container CLI (Node.js) reaches no registry
+PROXY_VARS = ("HTTP_PROXY", "HTTPS_PROXY", "NO_PROXY", "http_proxy", "https_proxy", "no_proxy", "NODE_EXTRA_CA_CERTS")
 
 
 def proxy_env(environ) -> dict:
@@ -395,6 +396,9 @@ class Host:
     def start_registry(self):
         cp = self.docker("run", "-d", "--label", f"aibox.verify.run={self.rec.run_id}", "-p", "127.0.0.1:5000:5000", self.registry_image, check=True)
         self.rec.extra_containers.append(cp.stdout.decode().strip())
+        for m in json.loads(self.docker("inspect", self.rec.extra_containers[-1], check=True).stdout)[0].get("Mounts") or []:
+            if m.get("Type") == "volume" and m["Name"] not in self.rec.volumes:  # the anonymous volume of the registry image
+                self.rec.volumes.append(m["Name"])
         for _ in range(30):
             if self.rec.run(["sh", "-c", "wget -q -O- http://127.0.0.1:5000/v2/ >/dev/null 2>&1 || curl -fsS http://127.0.0.1:5000/v2/ >/dev/null"], timeout=10).returncode == 0:
                 return
