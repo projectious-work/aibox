@@ -39,8 +39,12 @@ configuration or commands applies to this release.
 
 ## Limits of this beta
 
-- No platform is qualified for lifecycle operations yet. Remote container
-  engines are refused.
+- Operations with containers were tested on Linux on amd64 with Docker Engine
+  only. macOS and Linux on arm64 have no such test yet. The page "Supported
+  targets" of the documentation lists what was tested. Remote container engines
+  are refused.
+- The tmux workspace needs about 4 seconds to start. When a loaded machine needs
+  more than 5 seconds, aibox opens a plain shell instead.
 - The Features carry their own versions, not the version of aibox. The `aibox`
   inside a workspace reports the version of the Feature `workspace/terminal`.
 - The documentation of the current v0 release stays at the root of the site.
