@@ -1,0 +1,3395 @@
+{
+  "suite": "target-handover",
+  "specification": "target-handover@v1",
+  "binarySha256": "b295e1f3d68ebca72ea6866a3245a85762e119c6f2e4df6bba963dacabb5f7d7",
+  "partial": false,
+  "exit": 0,
+  "counts": {
+    "passed": 370,
+    "failed": 0,
+    "skipped": 0
+  },
+  "journeys": [
+    {
+      "journey": "J-TH-01",
+      "outcome": "passed",
+      "passed": 24,
+      "failed": 0,
+      "skipped": 0,
+      "notes": [],
+      "checks": [
+        {
+          "requirements": [
+            "TH-003",
+            "TH-006",
+            "TH-007",
+            "TH-020",
+            "TH-026",
+            "TH-027",
+            "TH-028",
+            "TH-029",
+            "TH-004",
+            "TH-005"
+          ],
+          "check": "ainfra case 1: handover examples, policy signed, expected signed",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-003",
+            "TH-006",
+            "TH-007",
+            "TH-020",
+            "TH-026",
+            "TH-027",
+            "TH-028",
+            "TH-029",
+            "TH-004",
+            "TH-005"
+          ],
+          "check": "ainfra case 2: handover two-signers, policy threshold-two, expected signed",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-003",
+            "TH-006",
+            "TH-007",
+            "TH-020",
+            "TH-026",
+            "TH-027",
+            "TH-028",
+            "TH-029",
+            "TH-004",
+            "TH-005"
+          ],
+          "check": "ainfra case 3: handover unsigned, policy unsigned-allowed, expected unsigned",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-003",
+            "TH-006",
+            "TH-007",
+            "TH-020",
+            "TH-026",
+            "TH-027",
+            "TH-028",
+            "TH-029",
+            "TH-004",
+            "TH-005"
+          ],
+          "check": "ainfra case 4: handover examples, policy unsigned-allowed, expected unsigned",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-003",
+            "TH-006",
+            "TH-007",
+            "TH-020",
+            "TH-026",
+            "TH-027",
+            "TH-028",
+            "TH-029"
+          ],
+          "check": "ainfra case 5: handover unsigned, policy signed, expected AINFRA-E7011",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-003",
+            "TH-006",
+            "TH-007",
+            "TH-020",
+            "TH-026",
+            "TH-027",
+            "TH-028",
+            "TH-029"
+          ],
+          "check": "ainfra case 6: handover changed-result, policy signed, expected AINFRA-E7011",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-003",
+            "TH-006",
+            "TH-007",
+            "TH-020",
+            "TH-026",
+            "TH-027",
+            "TH-028",
+            "TH-029"
+          ],
+          "check": "ainfra case 7: handover changed-target, policy signed, expected AINFRA-E7011",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-003",
+            "TH-006",
+            "TH-007",
+            "TH-020",
+            "TH-026",
+            "TH-027",
+            "TH-028",
+            "TH-029"
+          ],
+          "check": "ainfra case 8: handover changed-provenance, policy signed, expected AINFRA-E7011",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-003",
+            "TH-006",
+            "TH-007",
+            "TH-020",
+            "TH-026",
+            "TH-027",
+            "TH-028",
+            "TH-029"
+          ],
+          "check": "ainfra case 9: handover untrusted-signer, policy signed, expected AINFRA-E7011",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-003",
+            "TH-006",
+            "TH-007",
+            "TH-020",
+            "TH-026",
+            "TH-027",
+            "TH-028",
+            "TH-029"
+          ],
+          "check": "ainfra case 10: handover broken-signature, policy signed, expected AINFRA-E7011",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-003",
+            "TH-006",
+            "TH-007",
+            "TH-020",
+            "TH-026",
+            "TH-027",
+            "TH-028",
+            "TH-029"
+          ],
+          "check": "ainfra case 11: handover one-signer-twice, policy threshold-two, expected AINFRA-E7011",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-003",
+            "TH-006",
+            "TH-007",
+            "TH-020",
+            "TH-026",
+            "TH-027",
+            "TH-028",
+            "TH-029"
+          ],
+          "check": "ainfra case 12: handover examples, policy revoked, expected AINFRA-E7011",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-003",
+            "TH-006",
+            "TH-007",
+            "TH-020",
+            "TH-026",
+            "TH-027",
+            "TH-028",
+            "TH-029"
+          ],
+          "check": "ainfra case 13: handover examples, policy expired-signer, expected AINFRA-E7011",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-003",
+            "TH-006",
+            "TH-007",
+            "TH-020",
+            "TH-026",
+            "TH-027",
+            "TH-028",
+            "TH-029"
+          ],
+          "check": "ainfra case 14: handover examples, policy other-deployment, expected AINFRA-E7013",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-003",
+            "TH-006",
+            "TH-007",
+            "TH-020",
+            "TH-026",
+            "TH-027",
+            "TH-028",
+            "TH-029"
+          ],
+          "check": "ainfra case 15: handover examples, policy short-age, expected AINFRA-E7012",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-003",
+            "TH-006",
+            "TH-007",
+            "TH-020",
+            "TH-026",
+            "TH-027",
+            "TH-028",
+            "TH-029"
+          ],
+          "check": "ainfra case 16: handover examples, policy needs-podman, expected AINFRA-E7014",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-003",
+            "TH-006",
+            "TH-020"
+          ],
+          "check": "refused: order of checks: the policy before the digests",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-003",
+            "TH-006",
+            "TH-020"
+          ],
+          "check": "refused: order of checks: a schema before the digests",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-003",
+            "TH-006",
+            "TH-020"
+          ],
+          "check": "refused: order of checks: a digest before the deployment",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-003",
+            "TH-006",
+            "TH-020"
+          ],
+          "check": "refused: order of checks: a document that disagrees before the deployment",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-003",
+            "TH-006",
+            "TH-020"
+          ],
+          "check": "refused: order of checks: a signature before the deployment",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-003",
+            "TH-006",
+            "TH-020"
+          ],
+          "check": "refused: order of checks: the deployment before the age",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-003",
+            "TH-006",
+            "TH-020"
+          ],
+          "check": "refused: order of checks: the age before the capabilities",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-003",
+            "TH-004",
+            "TH-007",
+            "TH-020"
+          ],
+          "check": "accepted: the forged handover without a defect (control of the order of checks)",
+          "status": "passed"
+        }
+      ],
+      "seconds": 1.0
+    },
+    {
+      "journey": "J-TH-02",
+      "outcome": "passed",
+      "passed": 65,
+      "failed": 0,
+      "skipped": 0,
+      "notes": [],
+      "checks": [
+        {
+          "requirements": [
+            "TH-001"
+          ],
+          "check": "usage_error: no directory",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-001"
+          ],
+          "check": "usage_error: no policy",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-001"
+          ],
+          "check": "usage_error: neither directory nor policy",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-001"
+          ],
+          "check": "usage_error: two directories",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-001"
+          ],
+          "check": "usage_error: --policy in place of --target-policy",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-001"
+          ],
+          "check": "usage_error: --policy next to --target-policy",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-001"
+          ],
+          "check": "usage_error: --target-policy without a value",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-001"
+          ],
+          "check": "usage_error: --target-policy twice",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-001"
+          ],
+          "check": "usage_error: an unknown subcommand",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-001"
+          ],
+          "check": "usage_error: no subcommand",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-001"
+          ],
+          "check": "usage_error: an unknown flag",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-001"
+          ],
+          "check": "usage_error: no policy, and a directory that does not exist",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-001"
+          ],
+          "check": "usage_error: two directories that do not exist",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-001"
+          ],
+          "check": "usage_error: --config, a flag of other commands",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-001"
+          ],
+          "check": "usage_error: --runtime-context, a flag of other commands",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-001"
+          ],
+          "check": "usage_error: --context, a flag of other commands",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-001"
+          ],
+          "check": "usage_error: --no-input, a flag of other commands",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-001"
+          ],
+          "check": "usage_error: --yes, a flag of other commands",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-001"
+          ],
+          "check": "usage_error: --expected-input-digest, a flag of other commands",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-001"
+          ],
+          "check": "with --format json a missing policy gives the envelope of settings-and-logging@v2 OUT-006",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-003",
+            "TH-004",
+            "TH-007",
+            "TH-001"
+          ],
+          "check": "accepted: the same command line without a mistake (control)",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-003",
+            "TH-004",
+            "TH-007",
+            "TH-001"
+          ],
+          "check": "accepted: --request-id",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-003",
+            "TH-004",
+            "TH-007",
+            "TH-001"
+          ],
+          "check": "accepted: --color is a flag of the command",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-003",
+            "TH-004",
+            "TH-007",
+            "TH-001"
+          ],
+          "check": "accepted: --log-level is a flag of the command",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-003",
+            "TH-004",
+            "TH-007",
+            "TH-001"
+          ],
+          "check": "accepted: --log-format is a flag of the command",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-003",
+            "TH-004",
+            "TH-007",
+            "TH-001"
+          ],
+          "check": "accepted: --log-file is a flag of the command",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-003",
+            "TH-004",
+            "TH-007",
+            "TH-001"
+          ],
+          "check": "accepted: --timeout is a flag of the command",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-003",
+            "TH-004",
+            "TH-007",
+            "TH-001"
+          ],
+          "check": "accepted: --settings-file is a flag of the command",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-003",
+            "TH-004",
+            "TH-007",
+            "TH-001"
+          ],
+          "check": "accepted: --env-file is a flag of the command",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-003",
+            "TH-004",
+            "TH-007",
+            "TH-001"
+          ],
+          "check": "accepted: --project is a flag of the command",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-001",
+            "TH-003"
+          ],
+          "check": "--format yaml gives the same result form",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-002"
+          ],
+          "check": "accepted: a relative directory and policy, resolved against the working directory and not against --project",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-002"
+          ],
+          "check": "accepted: paths with .., resolved against the working directory and not against --project",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-002"
+          ],
+          "check": "refused: relative paths that exist only below --project",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-008"
+          ],
+          "check": "the human output of a success has the statement",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-005",
+            "TH-008"
+          ],
+          "check": "the human output of an unsigned success has the statement and the word unsigned",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-001",
+            "TH-008"
+          ],
+          "check": "`aibox target verify --help` has the statement and exactly the flags of the contract",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-001",
+            "TH-008"
+          ],
+          "check": "`aibox help target verify` has the statement and exactly the flags of the contract",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-001"
+          ],
+          "check": "`aibox help` names `aibox target verify`",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-008"
+          ],
+          "check": "a page of the documentation that names the command has the statement (R-DOCS)",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-043"
+          ],
+          "check": "`aibox version` rejects --target-policy",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-043"
+          ],
+          "check": "`aibox inspect` rejects --target-policy",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-043"
+          ],
+          "check": "`aibox doctor` rejects --target-policy",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-043"
+          ],
+          "check": "`aibox logs` rejects --target-policy",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-043"
+          ],
+          "check": "`aibox refresh` rejects --target-policy",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-043"
+          ],
+          "check": "`aibox build` rejects --target-policy",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-043"
+          ],
+          "check": "`aibox up` rejects --target-policy",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-043"
+          ],
+          "check": "`aibox stop` rejects --target-policy",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-043"
+          ],
+          "check": "`aibox remove` rejects --target-policy",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-043"
+          ],
+          "check": "`aibox rebuild` rejects --target-policy",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-043"
+          ],
+          "check": "`aibox migrate preview` rejects --target-policy",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-043"
+          ],
+          "check": "`aibox migrate apply` rejects --target-policy",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-043"
+          ],
+          "check": "`aibox migrate rollback` rejects --target-policy",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-043"
+          ],
+          "check": "`aibox status` rejects --target-policy",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-043"
+          ],
+          "check": "`aibox operation status` rejects --target-policy",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-043"
+          ],
+          "check": "`aibox attach` rejects --target-policy",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-043"
+          ],
+          "check": "`aibox mcp serve` rejects --target-policy",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-043"
+          ],
+          "check": "the environment variable TARGET_POLICY selects no policy",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-043"
+          ],
+          "check": "the environment variable AINFRA_TARGET_POLICY selects no policy",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-043"
+          ],
+          "check": "the environment variable AIBOX_TARGET_POLICY selects no policy",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-043"
+          ],
+          "check": "a settings file selects no policy",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-043"
+          ],
+          "check": "a file of the project selects no policy",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-043"
+          ],
+          "check": "the MCP context knowledge lists no tool for a handover",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-043"
+          ],
+          "check": "the MCP context local lists no tool for a handover",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-043"
+          ],
+          "check": "the MCP context operator lists no tool for a handover",
+          "status": "passed"
+        }
+      ],
+      "seconds": 1.9
+    },
+    {
+      "journey": "J-TH-03",
+      "outcome": "passed",
+      "passed": 254,
+      "failed": 0,
+      "skipped": 0,
+      "notes": [
+        "R-SIGNER-TIME: the product compares the period of a signer with the present; whether the ends are included cannot be seen from outside"
+      ],
+      "checks": [
+        {
+          "requirements": [
+            "TH-003",
+            "TH-004",
+            "TH-007",
+            "TH-021",
+            "TH-022",
+            "TH-024",
+            "TH-026",
+            "TH-027"
+          ],
+          "check": "accepted: the forged handover without a defect (control of every case below)",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-003",
+            "TH-006",
+            "TH-022"
+          ],
+          "check": "refused: ainfra invalid/result-address-with-scheme.json, in result.json",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-003",
+            "TH-006",
+            "TH-022"
+          ],
+          "check": "refused: ainfra invalid/result-address-with-scheme.json, in both documents",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-003",
+            "TH-006",
+            "TH-022"
+          ],
+          "check": "refused: ainfra invalid/result-credential-value.json, in result.json",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-003",
+            "TH-006",
+            "TH-022"
+          ],
+          "check": "refused: ainfra invalid/result-credential-value.json, in both documents",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-003",
+            "TH-006",
+            "TH-022"
+          ],
+          "check": "refused: ainfra invalid/result-provider-with-user.json, in result.json",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-003",
+            "TH-006",
+            "TH-022"
+          ],
+          "check": "refused: ainfra invalid/result-provider-with-user.json, in both documents",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-003",
+            "TH-006",
+            "TH-022"
+          ],
+          "check": "refused: ainfra invalid/result-unknown-capability.json, in result.json",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-003",
+            "TH-006",
+            "TH-022"
+          ],
+          "check": "refused: ainfra invalid/result-unknown-capability.json, in both documents",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-003",
+            "TH-006",
+            "TH-022"
+          ],
+          "check": "refused: ainfra invalid/result-unknown-field.json, in result.json",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-003",
+            "TH-006",
+            "TH-022"
+          ],
+          "check": "refused: ainfra invalid/result-unknown-field.json, in both documents",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-003",
+            "TH-006",
+            "TH-022"
+          ],
+          "check": "refused: ainfra invalid/result-unknown-version.json, in result.json",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-003",
+            "TH-006",
+            "TH-022"
+          ],
+          "check": "refused: ainfra invalid/result-unknown-version.json, in both documents",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-003",
+            "TH-006",
+            "TH-022"
+          ],
+          "check": "refused: ainfra invalid/result-version-1-with-targets.json, in result.json",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-003",
+            "TH-006",
+            "TH-022"
+          ],
+          "check": "refused: ainfra invalid/result-version-1-with-targets.json, in both documents",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-003",
+            "TH-006",
+            "TH-022"
+          ],
+          "check": "refused: ainfra invalid/result-without-targets.json, in result.json",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-003",
+            "TH-006",
+            "TH-024"
+          ],
+          "check": "refused: ainfra refused/result-capability-without-endpoint.json, in result.json",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-003",
+            "TH-006",
+            "TH-024"
+          ],
+          "check": "refused: ainfra refused/result-capability-without-endpoint.json, in both documents",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-003",
+            "TH-006",
+            "TH-024"
+          ],
+          "check": "refused: ainfra refused/result-credential-type.json, in result.json",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-003",
+            "TH-006",
+            "TH-024"
+          ],
+          "check": "refused: ainfra refused/result-credential-type.json, in both documents",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-003",
+            "TH-006",
+            "TH-024"
+          ],
+          "check": "refused: ainfra refused/result-trust-type.json, in result.json",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-003",
+            "TH-006",
+            "TH-024"
+          ],
+          "check": "refused: ainfra refused/result-trust-type.json, in both documents",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-003",
+            "TH-006",
+            "TH-024"
+          ],
+          "check": "refused: ainfra refused/result-unknown-credential.json, in result.json",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-003",
+            "TH-006",
+            "TH-024"
+          ],
+          "check": "refused: ainfra refused/result-unknown-credential.json, in both documents",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-003",
+            "TH-006",
+            "TH-024"
+          ],
+          "check": "refused: ainfra refused/result-unknown-provider.json, in result.json",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-003",
+            "TH-006",
+            "TH-024"
+          ],
+          "check": "refused: ainfra refused/result-unknown-provider.json, in both documents",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-003",
+            "TH-006",
+            "TH-024"
+          ],
+          "check": "refused: ainfra refused/result-unknown-trust.json, in result.json",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-003",
+            "TH-006",
+            "TH-024"
+          ],
+          "check": "refused: ainfra refused/result-unknown-trust.json, in both documents",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-003",
+            "TH-006",
+            "TH-024"
+          ],
+          "check": "refused: ainfra refused/result-unused-reference.json, in result.json",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-003",
+            "TH-006",
+            "TH-024"
+          ],
+          "check": "refused: ainfra refused/result-unused-reference.json, in both documents",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-003",
+            "TH-004",
+            "TH-007",
+            "TH-022",
+            "TH-024"
+          ],
+          "check": "accepted: the result of ainfra without a change (control of invalid/ and refused/)",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-003",
+            "TH-006",
+            "TH-023"
+          ],
+          "check": "refused: a valid result of version 1",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-003",
+            "TH-006",
+            "TH-022"
+          ],
+          "check": "refused: a member twice with the same value, in result.json",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-003",
+            "TH-006",
+            "TH-022"
+          ],
+          "check": "refused: a member twice with the same value, in target.json",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-003",
+            "TH-006",
+            "TH-022"
+          ],
+          "check": "refused: a member twice with the same value, in provenance.json",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-003",
+            "TH-006",
+            "TH-022"
+          ],
+          "check": "refused: a member twice with the same value, in provenance.dsse.json",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-003",
+            "TH-006",
+            "TH-022"
+          ],
+          "check": "refused: a member twice in a nested object, in result.json",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-003",
+            "TH-006",
+            "TH-022"
+          ],
+          "check": "refused: a member twice in a nested object, in target.json",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-003",
+            "TH-006",
+            "TH-022"
+          ],
+          "check": "refused: a member twice in a nested object, in provenance.json",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-003",
+            "TH-006",
+            "TH-022"
+          ],
+          "check": "refused: a member twice in a nested object, in provenance.dsse.json",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-003",
+            "TH-006",
+            "TH-022"
+          ],
+          "check": "refused: a member twice, once written with an escape, in result.json",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-003",
+            "TH-006",
+            "TH-022"
+          ],
+          "check": "refused: a member twice, once written with an escape, in target.json",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-003",
+            "TH-006",
+            "TH-022"
+          ],
+          "check": "refused: a member twice, once written with an escape, in provenance.json",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-003",
+            "TH-006",
+            "TH-022"
+          ],
+          "check": "refused: a member twice, once written with an escape, in provenance.dsse.json",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-003",
+            "TH-006",
+            "TH-022"
+          ],
+          "check": "refused: data after the document, in result.json",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-003",
+            "TH-006",
+            "TH-022"
+          ],
+          "check": "refused: data after the document, in target.json",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-003",
+            "TH-006",
+            "TH-022"
+          ],
+          "check": "refused: data after the document, in provenance.json",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-003",
+            "TH-006",
+            "TH-022"
+          ],
+          "check": "refused: data after the document, in provenance.dsse.json",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-003",
+            "TH-006",
+            "TH-022"
+          ],
+          "check": "refused: an incomplete document, in result.json",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-003",
+            "TH-006",
+            "TH-022"
+          ],
+          "check": "refused: an incomplete document, in target.json",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-003",
+            "TH-006",
+            "TH-022"
+          ],
+          "check": "refused: an incomplete document, in provenance.json",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-003",
+            "TH-006",
+            "TH-022"
+          ],
+          "check": "refused: an incomplete document, in provenance.dsse.json",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-003",
+            "TH-006",
+            "TH-022"
+          ],
+          "check": "refused: an empty file, in result.json",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-003",
+            "TH-006",
+            "TH-022"
+          ],
+          "check": "refused: an empty file, in target.json",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-003",
+            "TH-006",
+            "TH-022"
+          ],
+          "check": "refused: an empty file, in provenance.json",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-003",
+            "TH-006",
+            "TH-022"
+          ],
+          "check": "refused: an empty file, in provenance.dsse.json",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-003",
+            "TH-006",
+            "TH-022"
+          ],
+          "check": "refused: a list around the document, in result.json",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-003",
+            "TH-006",
+            "TH-022"
+          ],
+          "check": "refused: a list around the document, in target.json",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-003",
+            "TH-006",
+            "TH-022"
+          ],
+          "check": "refused: a list around the document, in provenance.json",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-003",
+            "TH-006",
+            "TH-022"
+          ],
+          "check": "refused: a list around the document, in provenance.dsse.json",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-003",
+            "TH-006",
+            "TH-022"
+          ],
+          "check": "refused: an unknown member, in result.json",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-003",
+            "TH-006",
+            "TH-022"
+          ],
+          "check": "refused: an unknown member, in target.json",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-003",
+            "TH-006",
+            "TH-022"
+          ],
+          "check": "refused: an unknown member, in provenance.json",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-003",
+            "TH-006",
+            "TH-022"
+          ],
+          "check": "refused: an unknown member, in provenance.dsse.json",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-003",
+            "TH-006",
+            "TH-022"
+          ],
+          "check": "refused: a member name in capitals, in result.json",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-003",
+            "TH-006",
+            "TH-022"
+          ],
+          "check": "refused: a member name in capitals, in target.json",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-003",
+            "TH-006",
+            "TH-022"
+          ],
+          "check": "refused: a member name in capitals, in provenance.json",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-003",
+            "TH-006",
+            "TH-022"
+          ],
+          "check": "refused: a member name in capitals, in provenance.dsse.json",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-003",
+            "TH-006",
+            "TH-022"
+          ],
+          "check": "refused: UTF-16 text, in result.json",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-003",
+            "TH-006",
+            "TH-022"
+          ],
+          "check": "refused: UTF-16 text, in target.json",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-003",
+            "TH-006",
+            "TH-022"
+          ],
+          "check": "refused: UTF-16 text, in provenance.json",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-003",
+            "TH-006",
+            "TH-022"
+          ],
+          "check": "refused: UTF-16 text, in provenance.dsse.json",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-003",
+            "TH-006",
+            "TH-022"
+          ],
+          "check": "refused: a byte that is not UTF-8, in a text of provenance.json",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-003",
+            "TH-004",
+            "TH-007",
+            "TH-022"
+          ],
+          "check": "accepted: text outside ASCII in provenance.json (control of UTF-8)",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-003",
+            "TH-004",
+            "TH-007",
+            "TH-022",
+            "TH-026"
+          ],
+          "check": "accepted: another member order and other white space with right digests",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-003",
+            "TH-006",
+            "TH-022"
+          ],
+          "check": "refused: the time 2026-02-30T10:00:00Z as appliedAt in both documents",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-003",
+            "TH-006",
+            "TH-022"
+          ],
+          "check": "refused: the time 2026-13-01T10:00:00Z as appliedAt in both documents",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-003",
+            "TH-006",
+            "TH-022"
+          ],
+          "check": "refused: the time 2026-06-15T25:00:00Z as appliedAt in both documents",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-003",
+            "TH-006",
+            "TH-022"
+          ],
+          "check": "refused: the time 2026-06-15T10:60:00Z as appliedAt in both documents",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-003",
+            "TH-006",
+            "TH-022"
+          ],
+          "check": "refused: the time 2026-02-30T10:00:00Z as plannedAt of the statement",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-003",
+            "TH-006",
+            "TH-022"
+          ],
+          "check": "refused: the time 2026-02-30T10:00:00Z as startedAt of a stage",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-003",
+            "TH-006",
+            "TH-022"
+          ],
+          "check": "refused: the time 2026-02-30T10:00:00Z as completedAt in both documents",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-003",
+            "TH-004",
+            "TH-007",
+            "TH-022"
+          ],
+          "check": "accepted: a leap day that exists as plannedAt (control)",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-003",
+            "TH-006",
+            "TH-024"
+          ],
+          "check": "refused: a credential that does not resolve",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-003",
+            "TH-006",
+            "TH-024"
+          ],
+          "check": "refused: a trust anchor that does not resolve",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-003",
+            "TH-006",
+            "TH-024"
+          ],
+          "check": "refused: a provider that does not resolve",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-003",
+            "TH-006",
+            "TH-024"
+          ],
+          "check": "refused: a credential that only another target has",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-003",
+            "TH-006",
+            "TH-024"
+          ],
+          "check": "refused: an unused credential",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-003",
+            "TH-006",
+            "TH-024"
+          ],
+          "check": "refused: an unused trust anchor",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-003",
+            "TH-006",
+            "TH-024"
+          ],
+          "check": "refused: an unused provider",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-003",
+            "TH-006",
+            "TH-024"
+          ],
+          "check": "refused: the capability docker without an ssh endpoint",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-003",
+            "TH-006",
+            "TH-024"
+          ],
+          "check": "refused: the capability podman without an ssh endpoint",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-003",
+            "TH-006",
+            "TH-024"
+          ],
+          "check": "refused: the capability ssh without an ssh endpoint",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-003",
+            "TH-006",
+            "TH-024"
+          ],
+          "check": "refused: the capability kubernetes without a kubernetes endpoint",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-003",
+            "TH-006",
+            "TH-024"
+          ],
+          "check": "refused: a kubernetes endpoint without its capability",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-003",
+            "TH-006",
+            "TH-024"
+          ],
+          "check": "refused: the credential type kubeconfig at an ssh endpoint",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-003",
+            "TH-006",
+            "TH-024"
+          ],
+          "check": "refused: the credential type bearer-token at an ssh endpoint",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-003",
+            "TH-006",
+            "TH-024"
+          ],
+          "check": "refused: the credential type client-certificate at an ssh endpoint",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-003",
+            "TH-006",
+            "TH-024"
+          ],
+          "check": "refused: the trust type x509-ca at an ssh endpoint",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-003",
+            "TH-004",
+            "TH-007",
+            "TH-024"
+          ],
+          "check": "accepted: credential type ssh-key with trust type ssh-known-hosts at an ssh endpoint (control)",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-003",
+            "TH-004",
+            "TH-007",
+            "TH-024"
+          ],
+          "check": "accepted: credential type ssh-key with trust type ssh-ca at an ssh endpoint (control)",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-003",
+            "TH-004",
+            "TH-007",
+            "TH-024"
+          ],
+          "check": "accepted: credential type ssh-certificate with trust type ssh-known-hosts at an ssh endpoint (control)",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-003",
+            "TH-004",
+            "TH-007",
+            "TH-024"
+          ],
+          "check": "accepted: credential type ssh-certificate with trust type ssh-ca at an ssh endpoint (control)",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-003",
+            "TH-004",
+            "TH-007",
+            "TH-024"
+          ],
+          "check": "accepted: the capability ssh with an ssh endpoint (control)",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-003",
+            "TH-004",
+            "TH-007",
+            "TH-024"
+          ],
+          "check": "accepted: the capability docker with an ssh endpoint (control)",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-003",
+            "TH-004",
+            "TH-007",
+            "TH-024"
+          ],
+          "check": "accepted: the capability podman with an ssh endpoint (control)",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-003",
+            "TH-006",
+            "TH-024"
+          ],
+          "check": "refused: the credential type ssh-key at an kubernetes endpoint",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-003",
+            "TH-006",
+            "TH-024"
+          ],
+          "check": "refused: the credential type ssh-certificate at an kubernetes endpoint",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-003",
+            "TH-006",
+            "TH-024"
+          ],
+          "check": "refused: the trust type ssh-known-hosts at an kubernetes endpoint",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-003",
+            "TH-006",
+            "TH-024"
+          ],
+          "check": "refused: the trust type ssh-ca at an kubernetes endpoint",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-003",
+            "TH-004",
+            "TH-007",
+            "TH-024"
+          ],
+          "check": "accepted: credential type kubeconfig with trust type x509-ca at an kubernetes endpoint (control)",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-003",
+            "TH-004",
+            "TH-007",
+            "TH-024"
+          ],
+          "check": "accepted: credential type bearer-token with trust type x509-ca at an kubernetes endpoint (control)",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-003",
+            "TH-004",
+            "TH-007",
+            "TH-024"
+          ],
+          "check": "accepted: credential type client-certificate with trust type x509-ca at an kubernetes endpoint (control)",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-003",
+            "TH-004",
+            "TH-007",
+            "TH-024"
+          ],
+          "check": "accepted: the capability kubernetes with an kubernetes endpoint (control)",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-003",
+            "TH-006",
+            "TH-025"
+          ],
+          "check": "refused: secret-shaped text (ghp) as the user of an endpoint",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-003",
+            "TH-006",
+            "TH-025"
+          ],
+          "check": "refused: secret-shaped text (gho) as the user of an endpoint",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-003",
+            "TH-006",
+            "TH-025"
+          ],
+          "check": "refused: secret-shaped text (github_pat) as the user of an endpoint",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-003",
+            "TH-006",
+            "TH-025"
+          ],
+          "check": "refused: secret-shaped text (sk) as the user of an endpoint",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-003",
+            "TH-006",
+            "TH-025"
+          ],
+          "check": "refused: secret-shaped text (sk) as an address",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-003",
+            "TH-006",
+            "TH-025"
+          ],
+          "check": "refused: secret-shaped text (xoxb) as the user of an endpoint",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-003",
+            "TH-006",
+            "TH-025"
+          ],
+          "check": "refused: secret-shaped text (xoxb) as an address",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-003",
+            "TH-006",
+            "TH-025"
+          ],
+          "check": "refused: secret-shaped text (jwt) as the user of an endpoint",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-003",
+            "TH-006",
+            "TH-025"
+          ],
+          "check": "refused: secret-shaped text (jwt) as an address",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-003",
+            "TH-006",
+            "TH-025"
+          ],
+          "check": "refused: secret-shaped text (AKIA) as the user of an endpoint",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-003",
+            "TH-006",
+            "TH-025"
+          ],
+          "check": "refused: secret-shaped text (AKIA) as an address",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-003",
+            "TH-006",
+            "TH-025"
+          ],
+          "check": "refused: secret-shaped text (sk) as the name of a target",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-003",
+            "TH-006",
+            "TH-025"
+          ],
+          "check": "refused: secret-shaped text (sk) as the name of a credential",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-003",
+            "TH-006",
+            "TH-025"
+          ],
+          "check": "refused: secret-shaped text (sk) as the name of a trust anchor",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-003",
+            "TH-006",
+            "TH-025"
+          ],
+          "check": "refused: secret-shaped text (sk) as the name of a provider",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-003",
+            "TH-006",
+            "TH-025"
+          ],
+          "check": "refused: secret-shaped text (xoxb) as the name of a target",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-003",
+            "TH-006",
+            "TH-025"
+          ],
+          "check": "refused: secret-shaped text (xoxb) as the name of a credential",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-003",
+            "TH-006",
+            "TH-025"
+          ],
+          "check": "refused: secret-shaped text (xoxb) as the name of a trust anchor",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-003",
+            "TH-006",
+            "TH-025"
+          ],
+          "check": "refused: secret-shaped text (xoxb) as the name of a provider",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-003",
+            "TH-006",
+            "TH-025"
+          ],
+          "check": "refused: secret-shaped text (sk) in the address of a provider",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-003",
+            "TH-004",
+            "TH-007",
+            "TH-025"
+          ],
+          "check": "accepted: text that is too short for a secret shape (control)",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-003",
+            "TH-006",
+            "TH-026"
+          ],
+          "check": "refused: the statement has another digest of result.json, signed",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-003",
+            "TH-006",
+            "TH-026"
+          ],
+          "check": "refused: the statement has another digest of target.json, signed",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-003",
+            "TH-006",
+            "TH-026"
+          ],
+          "check": "refused: another address in the targets of target.json, signed",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-003",
+            "TH-006",
+            "TH-026"
+          ],
+          "check": "refused: a target less in target.json, signed",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-003",
+            "TH-006",
+            "TH-026"
+          ],
+          "check": "refused: another digest of result.json in target.json, signed",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-003",
+            "TH-006",
+            "TH-026"
+          ],
+          "check": "refused: another digest of the deployment, signed",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-003",
+            "TH-006",
+            "TH-026"
+          ],
+          "check": "refused: another appliedAt, signed",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-003",
+            "TH-006",
+            "TH-026"
+          ],
+          "check": "refused: another deployment name in target.json, both allowed by the policy",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-003",
+            "TH-006",
+            "TH-026"
+          ],
+          "check": "refused: another run in target.json",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-003",
+            "TH-006",
+            "TH-026"
+          ],
+          "check": "refused: another completedAt in target.json",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-003",
+            "TH-006",
+            "TH-026"
+          ],
+          "check": "refused: the URI of target.json names another deployment (R-URI)",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-003",
+            "TH-006",
+            "TH-026"
+          ],
+          "check": "refused: the URI of target.json names another run (R-URI)",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-003",
+            "TH-006",
+            "TH-027"
+          ],
+          "check": "refused: the payload differs from provenance.json by a space at the end and is signed",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-003",
+            "TH-006",
+            "TH-021"
+          ],
+          "check": "refused: an additional file README.md",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-003",
+            "TH-006",
+            "TH-021"
+          ],
+          "check": "refused: an additional file .hidden",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-003",
+            "TH-006",
+            "TH-021"
+          ],
+          "check": "refused: an additional file policy.yaml",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-003",
+            "TH-006",
+            "TH-021"
+          ],
+          "check": "refused: an additional file result.json.sig",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-003",
+            "TH-006",
+            "TH-021"
+          ],
+          "check": "refused: an additional file Result.json",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-003",
+            "TH-006",
+            "TH-021"
+          ],
+          "check": "refused: an additional empty folder",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-003",
+            "TH-006",
+            "TH-021"
+          ],
+          "check": "refused: result.json is missing",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-003",
+            "TH-006",
+            "TH-021"
+          ],
+          "check": "refused: result.json is a link to the right content",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-003",
+            "TH-006",
+            "TH-021"
+          ],
+          "check": "refused: result.json is a folder",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-003",
+            "TH-006",
+            "TH-021"
+          ],
+          "check": "refused: result.json is a pipe that nobody writes",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-003",
+            "TH-006",
+            "TH-021"
+          ],
+          "check": "refused: target.json is missing",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-003",
+            "TH-006",
+            "TH-021"
+          ],
+          "check": "refused: target.json is a link to the right content",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-003",
+            "TH-006",
+            "TH-021"
+          ],
+          "check": "refused: target.json is a folder",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-003",
+            "TH-006",
+            "TH-021"
+          ],
+          "check": "refused: target.json is a pipe that nobody writes",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-003",
+            "TH-006",
+            "TH-021"
+          ],
+          "check": "refused: provenance.json is missing",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-003",
+            "TH-006",
+            "TH-021"
+          ],
+          "check": "refused: provenance.json is a link to the right content",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-003",
+            "TH-006",
+            "TH-021"
+          ],
+          "check": "refused: provenance.json is a folder",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-003",
+            "TH-006",
+            "TH-021"
+          ],
+          "check": "refused: provenance.json is a pipe that nobody writes",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-003",
+            "TH-006",
+            "TH-021"
+          ],
+          "check": "refused: provenance.dsse.json is a link to the right content",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-003",
+            "TH-006",
+            "TH-021"
+          ],
+          "check": "refused: provenance.dsse.json is a folder",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-003",
+            "TH-006",
+            "TH-021"
+          ],
+          "check": "refused: provenance.dsse.json is a pipe that nobody writes",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-003",
+            "TH-006",
+            "TH-021"
+          ],
+          "check": "refused: result.json of 16 MiB and one byte, white space at the end",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-003",
+            "TH-006",
+            "TH-021"
+          ],
+          "check": "refused: target.json of 16 MiB and one byte, white space at the end",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-003",
+            "TH-006",
+            "TH-021"
+          ],
+          "check": "refused: provenance.json of 16 MiB and one byte, white space at the end",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-003",
+            "TH-006",
+            "TH-021"
+          ],
+          "check": "refused: provenance.dsse.json of 16 MiB and one byte, white space at the end",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-003",
+            "TH-004",
+            "TH-007",
+            "TH-021"
+          ],
+          "check": "accepted: result.json of exactly 16 MiB (control)",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-003",
+            "TH-006",
+            "TH-021"
+          ],
+          "check": "refused: a handover directory that does not exist",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-003",
+            "TH-006",
+            "TH-021"
+          ],
+          "check": "refused: a file as the handover directory",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-003",
+            "TH-006",
+            "TH-027"
+          ],
+          "check": "refused: a signature over the payload without the DSSE encoding",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-003",
+            "TH-006",
+            "TH-027"
+          ],
+          "check": "refused: a signature over another payload type",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-003",
+            "TH-006",
+            "TH-027"
+          ],
+          "check": "refused: a signature over the Base64 text of the payload",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-003",
+            "TH-006",
+            "TH-027"
+          ],
+          "check": "refused: a signature that is one byte short",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-003",
+            "TH-006",
+            "TH-027"
+          ],
+          "check": "refused: a signature with one byte more",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-003",
+            "TH-006",
+            "TH-027"
+          ],
+          "check": "refused: a signature of a key that the policy does not have, with the keyid of one that it has",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-003",
+            "TH-004",
+            "TH-007",
+            "TH-027"
+          ],
+          "check": "accepted: a valid signature with no keyid",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-003",
+            "TH-004",
+            "TH-007",
+            "TH-027"
+          ],
+          "check": "accepted: a valid signature with an empty keyid",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-003",
+            "TH-004",
+            "TH-007",
+            "TH-027"
+          ],
+          "check": "accepted: a valid signature with the keyid of another key",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-003",
+            "TH-004",
+            "TH-007",
+            "TH-027"
+          ],
+          "check": "accepted: a valid signature after an unknown one",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-003",
+            "TH-004",
+            "TH-007",
+            "TH-027"
+          ],
+          "check": "accepted: two signers at the threshold 2 (control)",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-003",
+            "TH-004",
+            "TH-007",
+            "TH-027"
+          ],
+          "check": "accepted: two signatures in the other order at the threshold 2",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-003",
+            "TH-004",
+            "TH-007",
+            "TH-027"
+          ],
+          "check": "accepted: two signers at the threshold 1 (R-SIGNERS)",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-003",
+            "TH-006",
+            "TH-027"
+          ],
+          "check": "refused: one signer at the threshold 2",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-003",
+            "TH-006",
+            "TH-027"
+          ],
+          "check": "refused: one known and one unknown signer at the threshold 2",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-003",
+            "TH-006",
+            "TH-027"
+          ],
+          "check": "refused: one signer twice with different keyids at the threshold 2",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-003",
+            "TH-006",
+            "TH-027"
+          ],
+          "check": "refused: one of two signers is revoked at the threshold 2",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-003",
+            "TH-004",
+            "TH-007",
+            "TH-027"
+          ],
+          "check": "accepted: one of two signers is revoked at the threshold 1",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-003",
+            "TH-004",
+            "TH-007",
+            "TH-027"
+          ],
+          "check": "accepted: revoked: false",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-003",
+            "TH-004",
+            "TH-007",
+            "TH-027"
+          ],
+          "check": "accepted: a signer whose period covers the run and the present (control)",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-003",
+            "TH-006",
+            "TH-027"
+          ],
+          "check": "refused: a signer whose period ended before the run",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-003",
+            "TH-006",
+            "TH-027"
+          ],
+          "check": "refused: a signer whose period has not begun",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-027"
+          ],
+          "check": "of two periods, one with only completedAt and one with only the present, exactly one is accepted",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-003",
+            "TH-006",
+            "TH-028"
+          ],
+          "check": "refused: no envelope and unsigned: refuse",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-003",
+            "TH-004",
+            "TH-007",
+            "TH-005",
+            "TH-028"
+          ],
+          "check": "accepted: no envelope, signers in the policy and unsigned: allow",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-003",
+            "TH-004",
+            "TH-007",
+            "TH-027",
+            "TH-028"
+          ],
+          "check": "accepted: a valid signature and unsigned: allow",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-003",
+            "TH-006",
+            "TH-027",
+            "TH-028"
+          ],
+          "check": "refused: a signature of an unknown key, although unsigned: allow",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-003",
+            "TH-006",
+            "TH-029"
+          ],
+          "check": "refused: completedAt a second or two more than 5 minutes in the future",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-003",
+            "TH-004",
+            "TH-007",
+            "TH-029"
+          ],
+          "check": "accepted: completedAt 5 minutes in the future",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-003",
+            "TH-006",
+            "TH-029"
+          ],
+          "check": "refused: completedAt a day in the future",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-003",
+            "TH-006",
+            "TH-029"
+          ],
+          "check": "refused: completedAt two seconds older than maximumAge 1h",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-003",
+            "TH-004",
+            "TH-007",
+            "TH-029"
+          ],
+          "check": "accepted: completedAt a minute younger than maximumAge 1h (control)",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-003",
+            "TH-006",
+            "TH-029"
+          ],
+          "check": "refused: completedAt two seconds older than maximumAge 90m",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-003",
+            "TH-004",
+            "TH-007",
+            "TH-029"
+          ],
+          "check": "accepted: completedAt a minute younger than maximumAge 90m (control)",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-003",
+            "TH-006",
+            "TH-029"
+          ],
+          "check": "refused: a deployment that the policy does not list",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-003",
+            "TH-004",
+            "TH-007",
+            "TH-029"
+          ],
+          "check": "accepted: a deployment that the policy lists among others",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-003",
+            "TH-006",
+            "TH-029"
+          ],
+          "check": "refused: one required capability is missing",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-003",
+            "TH-004",
+            "TH-007",
+            "TH-029"
+          ],
+          "check": "accepted: every required capability, at different targets (R-CAPABILITIES)",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-003",
+            "TH-006",
+            "TH-041"
+          ],
+          "check": "refused: ainfra invalid/policy-no-age.yaml",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-003",
+            "TH-006",
+            "TH-041"
+          ],
+          "check": "refused: ainfra invalid/policy-no-signers.yaml",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-003",
+            "TH-006",
+            "TH-041"
+          ],
+          "check": "refused: ainfra invalid/policy-other-key.yaml",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-003",
+            "TH-006",
+            "TH-041"
+          ],
+          "check": "refused: the policy has an unknown member",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-003",
+            "TH-006",
+            "TH-041"
+          ],
+          "check": "refused: the policy has a member twice",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-003",
+            "TH-006",
+            "TH-041"
+          ],
+          "check": "refused: the policy has a member of a signer twice",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-003",
+            "TH-006",
+            "TH-041"
+          ],
+          "check": "refused: the policy is two YAML documents",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-003",
+            "TH-006",
+            "TH-041"
+          ],
+          "check": "refused: the policy is no YAML",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-003",
+            "TH-006",
+            "TH-041"
+          ],
+          "check": "refused: the policy is empty",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-003",
+            "TH-006",
+            "TH-041"
+          ],
+          "check": "refused: the policy is a list",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-003",
+            "TH-006",
+            "TH-041"
+          ],
+          "check": "refused: the policy has another kind",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-003",
+            "TH-006",
+            "TH-041"
+          ],
+          "check": "refused: the policy has a file name in place of a key",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-003",
+            "TH-006",
+            "TH-041"
+          ],
+          "check": "refused: the policy expands to thousands of millions of values (it also breaks the schema, R-SINGLE-CAUSE)",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-003",
+            "TH-004",
+            "TH-007",
+            "TH-041"
+          ],
+          "check": "accepted: a policy written as JSON, which is YAML too",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-003",
+            "TH-004",
+            "TH-007",
+            "TH-041"
+          ],
+          "check": "accepted: a policy with 1000 deployments (control)",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-003",
+            "TH-006",
+            "TH-042"
+          ],
+          "check": "refused: the policy has a signer name twice",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-003",
+            "TH-006",
+            "TH-042"
+          ],
+          "check": "refused: the policy has a public key twice",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-003",
+            "TH-006",
+            "TH-042"
+          ],
+          "check": "refused: the policy has a threshold above the number of signers",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-003",
+            "TH-006",
+            "TH-042"
+          ],
+          "check": "refused: the policy has notBefore equal to notAfter",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-003",
+            "TH-006",
+            "TH-042"
+          ],
+          "check": "refused: the policy has notBefore after notAfter",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-003",
+            "TH-006",
+            "TH-042"
+          ],
+          "check": "refused: the policy has a time that does not exist (R-POLICY-TIME)",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-003",
+            "TH-006",
+            "TH-042"
+          ],
+          "check": "refused: the policy has a public key of X25519",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-003",
+            "TH-004",
+            "TH-007",
+            "TH-042"
+          ],
+          "check": "accepted: a policy with two signers and a period (control)",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-003",
+            "TH-006",
+            "TH-040"
+          ],
+          "check": "refused: the policy has the mode 0664",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-003",
+            "TH-006",
+            "TH-040"
+          ],
+          "check": "refused: the policy has the mode 0646",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-003",
+            "TH-006",
+            "TH-040"
+          ],
+          "check": "refused: the policy has the mode 0620",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-003",
+            "TH-006",
+            "TH-040"
+          ],
+          "check": "refused: the policy has the mode 0602",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-003",
+            "TH-004",
+            "TH-007",
+            "TH-040"
+          ],
+          "check": "accepted: the policy has the mode 0600 (control)",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-003",
+            "TH-004",
+            "TH-007",
+            "TH-040"
+          ],
+          "check": "accepted: the policy has the mode 0444 (control)",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-003",
+            "TH-004",
+            "TH-007",
+            "TH-040"
+          ],
+          "check": "accepted: the policy is a link to a regular file",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-003",
+            "TH-006",
+            "TH-040"
+          ],
+          "check": "refused: the policy is a link to a file that others can write",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-003",
+            "TH-006",
+            "TH-040"
+          ],
+          "check": "refused: the policy is a link into the handover directory (R-SINGLE-CAUSE)",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-003",
+            "TH-006",
+            "TH-040"
+          ],
+          "check": "refused: the policy is a pipe that nobody writes",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-003",
+            "TH-006",
+            "TH-040"
+          ],
+          "check": "refused: the policy is a folder",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-003",
+            "TH-006",
+            "TH-040"
+          ],
+          "check": "refused: the policy has 1 MiB and one byte",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-003",
+            "TH-004",
+            "TH-007",
+            "TH-040"
+          ],
+          "check": "accepted: the policy has exactly 1 MiB (control)",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-003",
+            "TH-006",
+            "TH-040"
+          ],
+          "check": "refused: the policy lies inside the handover directory (R-SINGLE-CAUSE)",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-003",
+            "TH-006",
+            "TH-040"
+          ],
+          "check": "refused: a policy that does not exist (R-ABSENT)",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-003",
+            "TH-006",
+            "TH-040"
+          ],
+          "check": "refused: the policy belongs to a user who is neither the current one nor root",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-003",
+            "TH-004",
+            "TH-007",
+            "TH-040"
+          ],
+          "check": "accepted: the policy belongs to root (control)",
+          "status": "passed"
+        }
+      ],
+      "seconds": 10.0
+    },
+    {
+      "journey": "J-TH-04",
+      "outcome": "passed",
+      "passed": 21,
+      "failed": 0,
+      "skipped": 0,
+      "notes": [],
+      "checks": [
+        {
+          "requirements": [
+            "TH-060"
+          ],
+          "check": "an accepted handover: the handover, the policy and the project are unchanged",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-007"
+          ],
+          "check": "an accepted handover: sha256sum gives inputDigest",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-060"
+          ],
+          "check": "an accepted handover: starts no process",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-060"
+          ],
+          "check": "an accepted handover: opens no connection",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-060"
+          ],
+          "check": "an accepted handover: changes no file, seen from the system calls",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-060"
+          ],
+          "check": "an accepted handover: opens no credential file of the home folder",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-061"
+          ],
+          "check": "an accepted handover: reads each file of the handover and the policy exactly once",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-060"
+          ],
+          "check": "an unsigned handover: the handover, the policy and the project are unchanged",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-007"
+          ],
+          "check": "an unsigned handover: sha256sum gives inputDigest",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-060"
+          ],
+          "check": "an unsigned handover: starts no process",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-060"
+          ],
+          "check": "an unsigned handover: opens no connection",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-060"
+          ],
+          "check": "an unsigned handover: changes no file, seen from the system calls",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-060"
+          ],
+          "check": "an unsigned handover: opens no credential file of the home folder",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-061"
+          ],
+          "check": "an unsigned handover: reads each file of the handover and the policy exactly once",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-060"
+          ],
+          "check": "a refused handover: the handover, the policy and the project are unchanged",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-007"
+          ],
+          "check": "a refused handover: sha256sum gives inputDigest",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-060"
+          ],
+          "check": "a refused handover: starts no process",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-060"
+          ],
+          "check": "a refused handover: opens no connection",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-060"
+          ],
+          "check": "a refused handover: changes no file, seen from the system calls",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-060"
+          ],
+          "check": "a refused handover: opens no credential file of the home folder",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-061"
+          ],
+          "check": "a refused handover: reads each file of the handover and the policy exactly once",
+          "status": "passed"
+        }
+      ],
+      "seconds": 0.5
+    },
+    {
+      "journey": "J-TH-05",
+      "outcome": "passed",
+      "passed": 6,
+      "failed": 0,
+      "skipped": 0,
+      "notes": [
+        "Not run here: the lifecycle with an engine and an engine that only the operator policy names. See READINGS.md, J-TH-05."
+      ],
+      "checks": [
+        {
+          "requirements": [
+            "TH-009"
+          ],
+          "check": "`aibox inspect` works without a handover, a policy and ainfra, and asks for none",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-009"
+          ],
+          "check": "`aibox doctor` works without a handover, a policy and ainfra, and asks for none",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-003",
+            "TH-004",
+            "TH-007",
+            "TH-009"
+          ],
+          "check": "accepted: a handover on the same machine (control)",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-009"
+          ],
+          "check": "`aibox inspect` gives the same answer after a handover was verified",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-009"
+          ],
+          "check": "`aibox doctor` gives the same answer after a handover was verified",
+          "status": "passed"
+        },
+        {
+          "requirements": [
+            "TH-009"
+          ],
+          "check": "`aibox status` without an engine fails for its own reason and asks for no handover",
+          "status": "passed"
+        }
+      ],
+      "seconds": 0.3
+    }
+  ]
+}

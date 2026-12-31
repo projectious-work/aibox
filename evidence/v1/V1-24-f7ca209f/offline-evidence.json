@@ -1,0 +1,63 @@
+{
+  "phase": "V1-24",
+  "verification": "offline",
+  "specs": [
+    "target-handover@v1",
+    "operation-core@v3",
+    "operator-interface@v7"
+  ],
+  "contractCommit": "3a4e3d2b86df348da551a7a75457628e462dafa2",
+  "sourceCommit": "f7ca209f6d72cd8682b519a2c3b3d86db71055be",
+  "startedAt": "2026-12-31T10:20:18Z",
+  "finishedAt": "2026-12-31T10:31:17Z",
+  "actor": "claude-opus-5-6",
+  "host": {
+    "platform": "linux",
+    "arch": "x64",
+    "kernel": "6.18.44-fc-v5796"
+  },
+  "executables": {
+    "aibox": {
+      "reproducible": true,
+      "builds": 2,
+      "digest": "sha256:b295e1f3d68ebca72ea6866a3245a85762e119c6f2e4df6bba963dacabb5f7d7"
+    }
+  },
+  "documentation": {
+    "command": "./scripts/build-docs.sh",
+    "pages": 236,
+    "result": "passed"
+  },
+  "acceptance": {
+    "runner": "tests/acceptance/target-handover/run.sh",
+    "status": "ran",
+    "counts": {
+      "passed": 368,
+      "failed": 0,
+      "skipped": 2
+    }
+  },
+  "checks": [
+    "FREEZE.sha256 and no change to the frozen specs of V1-24 since their tags",
+    "standards check and check-specs",
+    "gofmt -l",
+    "go vet ./...",
+    "go test ./...",
+    "go test -race of the handover, use case, output and command packages",
+    "go mod verify",
+    "reproducible build of aibox",
+    "specification and architecture checks",
+    "embedded knowledge store is current",
+    "v1 Hugo build",
+    "controls of the acceptance suite",
+    "git diff --check"
+  ],
+  "notRun": [
+    "the environment lifecycle with an engine and without a handover (part of J-TH-05): host journeys of V1-08",
+    "macOS"
+  ],
+  "failed": [],
+  "skipped": [
+    "2 check(s) of the acceptance suite that need root"
+  ]
+}

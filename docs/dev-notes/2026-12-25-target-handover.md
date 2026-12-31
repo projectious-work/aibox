@@ -87,3 +87,11 @@ has the classes of the failures.
   aibox reports only a verification, and `environment-lifecycle@v5` LC-047 refuses
   every endpoint that is not `unix://`. The overview of `target-handover@v1`
   says "any existing engine"; read it with that limit.
+
+## 2026-12-31 Phase V1-24 done
+
+`scripts/verify-v1-24.sh` is the offline gate of the phase. It passed at
+`f7ca209f` on linux/amd64 with Go 1.27.5. As an ordinary user the suite skips
+the two checks that need root; a separate run as root with the same executable
+passed all 370. Both results are in `evidence/v1/V1-24-f7ca209f/`. The other
+points of the entry "Open" above still hold.
