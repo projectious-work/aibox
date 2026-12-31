@@ -315,14 +315,14 @@ class PvHost(v11.Host):
         ok_pub = self.publish_real(self.registry_bad, ["workspace/preview"], features_dir=bad)
         p = self.project_dir("corrupt", {"workspace/preview": {}}, {"harnesses": {"order": ["claude"]}}, registry=self.registry_bad)
         cp = self.build(p, "aibox-verify-pv30-bad:latest")
-        text = cp.stdout.decode(errors="replace")
+        text = (cp.stdout + cp.stderr).decode(errors="replace")     # the build log, which holds the code, goes to the standard error
         self.check(J, "corruptedPackageRefused", ok_pub and cp.returncode != 0 and "AIBOX_FEATURE_VERIFICATION_FAILED" in text, text[-400:])
         p = self.project_dir("debian12", {"workspace/preview": {}}, {"harnesses": {"order": ["claude"]}})
         dj = p / ".devcontainer" / "devcontainer.json"
         doc = json.loads(dj.read_text()); doc.pop("build", None); doc["image"] = "debian:12"
         dj.write_text(json.dumps(doc, indent=2) + "\n")
         cp = self.build(p, "aibox-verify-pv30-d12:latest")
-        text = cp.stdout.decode(errors="replace")
+        text = (cp.stdout + cp.stderr).decode(errors="replace")
         self.check(J, "debian12Refused", cp.returncode != 0 and "AIBOX_FEATURE_UNSUPPORTED_TARGET" in text, text[-400:])
 
     # ---- J-PV-31
@@ -694,14 +694,16 @@ class PvHost(v11.Host):
             v11.pause(2)
             self.check(J, "secondProjectOnAnotherPortStarts", cp2.returncode == 0 and curl("http://127.0.0.1:18765/health") == "200", cp2.stdout.decode(errors="replace")[-200:])
             self.docker("stop", "-t", "10", name + "-b")
+            # one event for the change and none on connecting (previewSite.server: `event: revision` when it changes, and no other event).
             # a build while connected: a viewer holds the event stream, the host replaces the PDF (the mount is read-only for the service, not for the host)
             stream = self.rec.work / "events.out"
             self.rec.run(["sh", "-c", f"(curl -sN --max-time 12 http://127.0.0.1:{port}/events > {shlex.quote(str(stream))} 2>/dev/null &) ; sleep 1; true"])
+            early = stream.read_text(errors="replace") if stream.exists() else ""
             (cache / "x" / "x.pdf.new").write_bytes(minimal_pdf("rebuilt while connected"))
             (cache / "x" / "x.pdf.new").replace(cache / "x" / "x.pdf")
             v11.pause(4)
             events = stream.read_text(errors="replace") if stream.exists() else ""
-            self.check(J, "revisionEventAfterABuildWhileConnected", events.count("event: revision") >= 2, events[-300:])
+            self.check(J, "revisionEventAfterABuildWhileConnected", "event: revision" not in early and events.count("event: revision") == 1, events[-300:])
             self.gap(J, "a write through the mount from the service: the image holds no shell and no program that writes, so the service cannot be asked to try; the read-only mount flag and `noFileCreatedInTheMount` are the evidence")
             self.gap(J, "a request from inside the workspace container: the sidecar here is started by `docker run`, not by the example's Compose network, which the container would use")
             after = v11.sha(json.dumps(sorted(str(p.relative_to(cache)) for p in cache.rglob("*"))).encode())
@@ -711,7 +713,9 @@ class PvHost(v11.Host):
             rest = self.rec.run(["sh", "-c", "ps -eo args | grep -c '[a]ibox-pdf-server serve --root /preview' || true"]).stdout.decode().strip()  # on the host, not in a container
             self.check(J, "noProcessRemainsOnTheHost", rest == "0", rest)
         # the approval: aibox up without the approval is refused (checked on the example's definition)
-        ex = REPO / "examples/preview"
+        ex = self.rec.work / "project-example-preview"       # a copy: the policy of the run allows the run directory only
+        shutil.copytree(REPO / "examples/preview", ex)
+        self.ensure_policy()
         cp = self.rec.run([str(self.aibox), "up", "--project", str(ex), "--format", "json"], timeout=120)
         self.check(J, "upWithoutApprovalRefused", cp.returncode != 0 and ("approval" in cp.stdout.decode(errors="replace").lower() or "bind_mount" in cp.stdout.decode(errors="replace")), cp.stdout.decode(errors="replace")[-300:])
         self.check(J, "browserShowsPdfAndReloads", bool((self.human or {}).get("results", {}).get("browserShowsPdfAndReloads")), "needs human: a headless browser chosen by the operator")
