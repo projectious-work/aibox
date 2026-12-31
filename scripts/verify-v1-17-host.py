@@ -510,6 +510,8 @@ def main(argv=None) -> int:
     ap.add_argument("--mcp-policy", help="operator policy for the MCP half of the demo (see verify-v1-08-host.py)")
     ap.add_argument("--journey", action="append", default=[])
     ap.add_argument("--human-evidence")
+    ap.add_argument("--feature-registry", help="HOST/PATH that holds the aibox Features of this commit, for a candidate whose Features are not on ghcr.io yet; needs --devcontainer")
+    ap.add_argument("--devcontainer", help="the pinned Dev Container CLI, which writes the lockfile of the copies of examples/customized")
     ap.add_argument("--terminal-evidence")
     ap.add_argument("--soak-seconds", type=int, default=600)
     args = ap.parse_args(argv)
@@ -541,7 +543,7 @@ def main(argv=None) -> int:
               sock=f"{facts['home']}/.tmux/aibox.sock", strace="strace")
     env_without = None
     if args.container_without:
-        f2, _ = discover(args.container_without, args.workdir)
+        f2, _ = discover(args.container_without, None)  # its project folder has a name of its own
         env_without = Env([], {"HOME": (f2 or facts)["home"]}, strace=None, docker={"container": args.container_without, "user": (f2 or facts)["user"], "workdir": (f2 or facts)["workdir"]})
     tmux_v = (env.run(["tmux", "-V"])[1].split() or ["tmux", "0.0"])[-1]
     return run_all(env, env_without, Ctx(args), args.journey or ALL, Path(args.output), tmux_v)
@@ -560,7 +562,9 @@ def discover(container: str, workdir: str | None):
     if not home.startswith("/"):
         return None, f"the container user {user} has no absolute HOME ({home!r})"
     wi = subprocess.run(["docker", "inspect", "-f", "{{.Config.WorkingDir}}", container], capture_output=True, text=True).stdout.strip()
-    for cand in [c for c in (workdir, wi, "/workspace") if c]:
+    # the project folder that the Dev Container CLI mounted; the image of the example names no working directory
+    mounted = subprocess.run(["docker", "inspect", "-f", '{{range .Mounts}}{{if eq .Type "bind"}}{{println .Destination}}{{end}}{{end}}', container], capture_output=True, text=True).stdout.split()
+    for cand in [c for c in (workdir, wi, *mounted, "/workspace") if c]:
         if d("test", "-f", f"{cand}/.devcontainer/devcontainer.json")[0] == 0 or d("test", "-f", f"{cand}/.devcontainer.json")[0] == 0:
             return {"user": user, "home": home, "path": path, "workdir": cand}, ""
     return None, f"no project folder with a .devcontainer definition in {container} (give --workdir)"
@@ -607,12 +611,23 @@ def _up_equal(args) -> tuple[bool, str]:
         for label in ("cli", "mcp", "without"):
             roots[label] = tmp / label
             shutil.copytree(src, roots[label])
+        prefix = "ghcr.io/projectious-work/aibox-features"
+        if args.feature_registry:
+            for root in roots.values():
+                f = root / ".devcontainer/devcontainer.json"
+                f.write_text(f.read_text().replace(prefix, args.feature_registry.rstrip("/")))
+            prefix = args.feature_registry.rstrip("/")
         dc = roots["without"] / ".devcontainer/devcontainer.json"
         text = dc.read_text()
-        stripped = re.sub(r'"ghcr\.io/projectious-work/aibox-features/workspace/sidebar:1":\{\},?', "", text)
+        stripped = re.sub(re.escape(f'"{prefix}/workspace/sidebar:1"') + r':\{\},?', "", text)
         if stripped == text:
             return False, "the Feature is not in examples/customized, so there is nothing to remove for the comparison"
         dc.write_text(stripped)
+        if args.devcontainer:  # aibox starts a definition with Features only with a frozen lockfile (LC-016)
+            for root in roots.values():
+                w = subprocess.run([args.devcontainer, "upgrade", "--workspace-folder", str(root)], capture_output=True, text=True, timeout=600)
+                if w.returncode != 0:
+                    return False, f"the lockfile was not written: {w.stderr[-300:]}"
 
         def cli_up(root):
             p = subprocess.run([args.aibox, "up", "--project", str(root), "--format", "json"], capture_output=True, text=True, timeout=1800)
