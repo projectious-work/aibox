@@ -6,7 +6,7 @@
 # tmux comes from Debian trixie (3.5a); the build fails if that version changes (V1-11 offline-tmux journeys).
 # vim, lua5.4, less, p7zip-full and sqlite3 (Debian trixie) run the Vim configuration, the Yazi plugin harness and the preview renderers of the V1-13 offline journeys.
 # docker-registry (Debian trixie) is the throwaway registry on loopback in which the V1-13 gate pushes the preview sidecar image (PV-007).
-FROM docker.io/library/golang:1.27.0-trixie
+FROM docker.io/library/golang:1.27.5-trixie
 
 ARG NODE_VERSION=26.13.0
 ARG HUGO_VERSION=0.167.0
