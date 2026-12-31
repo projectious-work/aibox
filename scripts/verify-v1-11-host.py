@@ -785,7 +785,9 @@ class Host:
         return self.out("drv_start", cmd, entry=name, term=term, cols=cols) == "started"
 
     def wait_inner(self, timeout=40) -> bool:
-        cmd = f"for i in $(seq 1 {timeout * 2}); do tmux -S {SOCK} list-sessions >/dev/null 2>&1 && echo up && exit 0; sleep 0.5; done; echo down"
+        # the server answers list-sessions with success before it has a session, and the windows follow one by one;
+        # `aibox-tmux session` attaches its client last
+        cmd = f"for i in $(seq 1 {timeout * 2}); do tmux -S {SOCK} list-clients 2>/dev/null | grep -q . && echo up && exit 0; sleep 0.5; done; echo down"
         return self.out("wait_inner", cmd, timeout=timeout + 30) == "up"
 
     def inner(self, name: str, tmux_cmd: str, /, **kv) -> str:
@@ -1095,7 +1097,7 @@ class Host:
             pause(1)
             self.out("drv_yes", "tmux -L drv send-keys -t drv y")
         else:
-            self.out("kill_session_proc", "pkill -TERM -f 'aibox-tmux session' ; true")
+            self.out("kill_session_proc", "pkill -TERM -f '^([^ ]*/)?aibox-tmux session' ; true")  # not the script(1) that records it
         for _ in range(30):
             if self.out("gone", f"tmux -S {SOCK} list-sessions >/dev/null 2>&1 && echo yes || echo no") == "no" and mode == "quit":
                 break
