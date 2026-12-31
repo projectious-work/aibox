@@ -291,7 +291,7 @@ def write_sboms(version, out, host, feature_bin, bundle, mods, epoch):
 
 
 def write_provenance(version, out, bundle, source, mods):
-    """An in-toto statement with SLSA provenance v1. A local build: it is only as trustworthy as the signature over SHA256SUMS."""
+    """An in-toto statement with SLSA provenance v1. An unsigned statement of a local build."""
     subjects = [{"name": p.name, "digest": {"sha256": sha256_file(p)}} for p in sorted(out.iterdir()) if p.is_file()]
     subjects += [{"name": f"{REGISTRY}/{r}:{t}", "digest": {"sha256": d[7:]}} for r, tags in sorted(bundle.tags.items()) for t, d in sorted(tags.items())]
     dependencies = [{"uri": f"git+https://github.com/{REPOSITORY}", "digest": {"gitCommit": source["commit"], "gitTree": source["tree"]}},

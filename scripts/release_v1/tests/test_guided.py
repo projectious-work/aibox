@@ -3,7 +3,6 @@ from __future__ import annotations
 
 import argparse
 import io
-import subprocess
 import sys
 import tempfile
 import unittest
@@ -16,7 +15,7 @@ sys.path.insert(0, str(ROOT / "scripts"))
 from release_v1 import core, guided, toolbox
 
 COMMIT = "a" * 40
-GATES = ("rehearse", "scan", "docs-rehearsal", "sign")
+GATES = ("rehearse", "scan", "docs-rehearsal")
 
 
 class Temporary(unittest.TestCase):
@@ -82,12 +81,11 @@ class Guided(Temporary):
             self.record.step(gate, "passed")
         self.assertEqual(self.publish(dry_run=True), [])
 
-    def test_an_unsigned_release_needs_a_reason_and_waives_only_the_signature(self):
-        for gate in GATES[:3]:
+    def test_the_release_file_waives_a_gate_of_the_older_tools(self):
+        for gate in GATES:
             self.record.step(gate, "passed")
-        self.assertEqual(self.publish(), ["refused"])
-        self.release.sign(None, "a test")
-        self.assertIn("publish-oci --waive", self.publish())
+        core.write_json(self.tmp / "v1.9.0-beta.1.json", {"commit": COMMIT, "waive": {"sign": "not signed"}})
+        self.assertEqual(self.publish()[3:6], ["publish-oci --waive", "public", "publish-github --waive"])
 
     def test_a_candidate_of_another_commit_or_with_other_archives_is_refused(self):
         self.patch(guided.Release, "tool", lambda *_, **__: 0)
@@ -98,22 +96,6 @@ class Guided(Temporary):
         self.release.commit = "b" * 40
         with self.assertRaisesRegex(core.Refused, "holds a candidate of"):
             self.release.check_candidate()
-
-    def test_a_signature_from_elsewhere_is_taken_over_only_when_it_fits(self):
-        sums, key = self.release.directory / "assets/SHA256SUMS", self.tmp / "key"
-        self.patch(guided.Path, "home", lambda: self.tmp)
-        with self.assertRaisesRegex(core.Refused, "no SSH key"):
-            self.release.sign(None, None)
-        subprocess.run(["ssh-keygen", "-q", "-t", "ed25519", "-N", "", "-f", key], check=True)
-        subprocess.run(["ssh-keygen", "-q", "-Y", "sign", "-f", key, "-n", guided.SIGNATURE_NAMESPACE, sums], check=True, capture_output=True)
-        good = sums.read_text()
-        sums.write_text("other\n")
-        with self.assertRaisesRegex(core.Refused, "is not a signature"):
-            self.release.sign(None, None)
-        sums.write_text(good)
-        self.release.sign(None, None)
-        self.assertTrue(self.release.passed("sign"))
-        self.assertRegex(self.release.record().last("sign")["key"], "^SHA256:")
 
     def test_a_tag_on_another_commit_stops(self):
         with mock.patch.object(guided.Release, "tag_commit", lambda _: "b" * 40), self.assertRaisesRegex(core.Refused, "nothing was published"):

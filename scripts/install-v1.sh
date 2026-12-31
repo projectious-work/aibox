@@ -12,7 +12,6 @@
 #   --replace-other         allow install to replace an aibox that this script did not install (for example v0);
 #                           the old file is kept as DIR/bin/aibox.before-v1
 #   --from DIR              use the release files in a local directory instead of GitHub
-#   --allowed-signers FILE  also verify SHA256SUMS.sig with ssh-keygen against this allowed-signers file
 #
 # The newest release is the newest stable v1 release, or the newest prerelease while no stable one exists.
 # Every download is checked against SHA256SUMS. Exit: 0 done, 1 refused or failed, 2 usage error.
@@ -22,7 +21,6 @@ REPO="projectious-work/aibox"
 PREFIX="${HOME:?HOME is not set}/.local"
 VERSION=""
 FROM=""
-SIGNERS=""
 DRY_RUN=0
 REPLACE_OTHER=0
 WORK=""
@@ -91,16 +89,6 @@ completions/aibox.bash:share/bash-completion/completions/aibox
 completions/_aibox:share/zsh/site-functions/_aibox
 completions/aibox.fish:share/fish/vendor_completions.d/aibox.fish"
 
-verify_signature() {
-  local who
-  fetch SHA256SUMS.sig
-  who="$(ssh-keygen -Y find-principals -s "$WORK/SHA256SUMS.sig" -f "$SIGNERS" 2>/dev/null | head -n 1)" || true
-  [ -n "$who" ] || die "SHA256SUMS is not signed by a key of $SIGNERS"
-  ssh-keygen -Y verify -f "$SIGNERS" -I "$who" -n aibox-release -s "$WORK/SHA256SUMS.sig" < "$WORK/SHA256SUMS" >/dev/null 2>&1 \
-    || die "the signature of SHA256SUMS is not valid"
-  say "Signature of $who verified."
-}
-
 put_version() {
   local top archive want src dest entry printed other=0
   top="aibox-v${VERSION}-$(platform)"
@@ -118,7 +106,6 @@ put_version() {
   fi
   WORK="$(mktemp -d "${TMPDIR:-/tmp}/aibox-install.XXXXXX")"
   fetch SHA256SUMS
-  [ -z "$SIGNERS" ] || verify_signature
   fetch "$archive"
   want="$(awk -v name="$archive" '$2 == name { print $1 }' "$WORK/SHA256SUMS")"
   [ -n "$want" ] || die "SHA256SUMS does not name $archive"
@@ -197,9 +184,9 @@ cmd_uninstall() {
 command="$1"; shift
 while [ "$#" -gt 0 ]; do
   case "$1" in
-    --version|--prefix|--from|--allowed-signers)
+    --version|--prefix|--from)
       { [ "$#" -ge 2 ] && [ -n "$2" ]; } || usage "$1 needs a value"
-      case "$1" in --version) VERSION="${2#v}" ;; --prefix) PREFIX="$2" ;; --from) FROM="$2" ;; --allowed-signers) SIGNERS="$2" ;; esac
+      case "$1" in --version) VERSION="${2#v}" ;; --prefix) PREFIX="$2" ;; --from) FROM="$2" ;; esac
       shift 2 ;;
     --dry-run) DRY_RUN=1; shift ;;
     --replace-other) REPLACE_OTHER=1; shift ;;

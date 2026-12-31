@@ -49,3 +49,12 @@ the host test.
 - `publish` ran completely against a local origin, a loopback registry and a stand-in for `gh`, with a stop in between and a repeat. `verify-published` and the visibility check on ghcr.io were not part of that run.
 - Two builds with different Node versions differ in one Template package, `curated`: the CLI packs its files in the order of the directory. The content is the same. Publish one candidate; do not build again in between.
 - Not tried: macOS, arm64, a real login, a real push.
+
+## 2026-12-31 No signature
+
+The owner decided that v1 releases are not signed, like the releases of v0. The decision replaces "Signature by SSH key" above and the word "signs" in Q14 of `audio-bridge` (frozen, unchanged).
+
+- Removed: the command and gate `sign`, the signature step of `prepare`, and `--allowed-signers` of the installer. `standards.toml` holds the exception to `SSC-013`.
+- The tools of the release commit `78a9361c` still know the gate. The release file of v1.0.0-beta.1 waives it, so a candidate that is already built stays valid.
+- The installer and the installation page of v1.0.0-beta.1 come from that commit and still name `--allowed-signers`. It has no use there.
+- `prepare` ran completely in the real v0 dev container on linux/arm64, up to the signature.

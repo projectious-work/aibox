@@ -41,11 +41,7 @@ v0 uses the same path. The installer refuses to replace a file that it did not i
 
 ## Verify
 
-The installer stops when the archive does not match `SHA256SUMS`. To check who made the checksums, use a release that has `SHA256SUMS.sig` and a file of allowed signers that you trust, in the format of `ssh-keygen`:
-
-```sh
-bash aibox-install.sh install --version 1.0.0-beta.1 --allowed-signers ./allowed_signers
-```
+The installer stops when the archive does not match `SHA256SUMS`.
 
 Each archive has an SBOM in SPDX format beside it. The file `aibox-v1.0.0-beta.1.provenance.json` names the source commit, the toolchain and the digest of every published file, Feature, Template and image.
 

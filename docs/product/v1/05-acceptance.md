@@ -412,7 +412,7 @@ Container CLI without the aibox binary, and observe the added version.
 ### AC-RELEASE — delivery and exact evidence
 
 Validate Go binary targets, OCI/Feature/Template artifacts, checksums, SBOM,
-scanning, signing/provenance and clean-room published-artifact installation.
+scanning, provenance and clean-room published-artifact installation.
 Use candidate-bound evidence with no unexplained skips; independently verify
 published artifacts. Local docs build/deploy, no project-authored GitHub
 Actions. Release notes, compatibility matrix, roadmap and migration guide
