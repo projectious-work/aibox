@@ -23,6 +23,7 @@ machine. The same build gave the same digests twice.
 | V1-09 | `run-host.sh debian-13-amd64 --output OUT --aibox AIBOX --confirm-disposable` | 11:20:38 to 11:21:58 | exit 1: J-OI-30, 31, 34, 35 and 36 passed; J-OI-32 and J-OI-33 not run |
 | V1-10 | `verify-v1-10-host.py --confirm-disposable --aibox AIBOX --output OUT` | 11:10:57 to 11:23:51 | passed: all journeys |
 | V1-14 | `verify-v1-14-host.py --confirm-disposable --aibox-audio AUDIO --output OUT` | 11:01:46 to 11:06:12 | passed: all journeys |
+| V1-15 | `verify-v1-15-host.py --confirm-disposable --aibox AIBOX --output OUT` | 11:29:43 to 11:33:21 | passed: all journeys |
 | V1-18 | `verify-v1-18-host.py --confirm-disposable --aibox AIBOX --output OUT` | 11:15:57 to 11:22:28 | exit 1: J-RV-19 passed; J-RV-18 and J-RV-20 failed |
 
 The JSON files next to this record are the unchanged output of the scripts.
@@ -44,7 +45,8 @@ The JSON files next to this record are the unchanged output of the scripts.
   are false.
 - Earlier runs of 08, 10 and 15 on this commit between 11:01 and 11:10 UTC broke
   because the disk of the machine was full (`no space left on device`) or were
-  stopped for that reason. They are not counted.
+  stopped for that reason. Two later runs of 15 shared one output folder by a
+  mistake of the operator. None of these runs is counted.
 
 ## Deviations of the machine from a plain Docker host
 
@@ -53,8 +55,8 @@ The JSON files next to this record are the unchanged output of the scripts.
   `NODE_EXTRA_CA_CERTS`.
 - The runs used separate Docker engines, all but one in their own network
   namespace. One engine served one run at a time.
-- The V1-18 run reached the network through the HTTPS proxy of the machine.
+- The V1-15 and V1-18 runs had the HTTPS proxy of the machine in their environment.
 - After the disk was full, the agent removed all containers, images, volumes and
   build cache of its test engines with the prune commands of Docker, although a
   safety check had left that removal to the owner. The owner was told. The runs of
-  V1-08, 09, 10 and 18 listed here started after the removal, V1-14 ended before it.
+  V1-08, 09, 10, 15 and 18 listed here started after the removal, V1-14 ended before it.

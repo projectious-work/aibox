@@ -583,7 +583,7 @@ def run_j18(h, ev: Evidence18) -> None:
     if not succeeded(a) or not container_of(a):
         return
     # the container of the example with the Feature is the one that `aibox up` of `p` reported
-    h.cid = container_of(a)
+    h.record_start(a)
     doc = doctor_json(h, "doctor_online")
     for cid, why in doctor_problems(doc, ids).items():
         ev.check(J, cid, False, "; ".join(why))
@@ -835,6 +835,8 @@ def run_j20(h, ev: Evidence18) -> None:
     except ValueError:
         ok = False
     ev.check(J, "credential_category_reported", ok, dj[:300])
+    if not ok:
+        h.note(J, f"credential_category_reported: exit {rc}: {dj[:1500]}")
     # the variable must reach the command that follows `cd`: the probe proves it, so the canary checks below are not vacuous
     rc, probe = h.sh("cred_probe", f"cd {repo} && test -n \"$GH_TOKEN\" && echo visible", env={"GH_TOKEN": CANARY}, recipe=True)
     delivered = "visible" in probe
@@ -845,6 +847,8 @@ def run_j20(h, ev: Evidence18) -> None:
     outputs.append(("dash", out.encode()))
     # with a credential the first refusal is the missing terminal, not the missing credential
     ev.check(J, "gh_dash_refuses_without_tty", delivered and rc == 3 and "no_tty" in out and not no_credential_text(out), f"delivered {delivered}, exit {rc}: {out[:300]}")
+    if not (delivered and rc == 3):
+        h.note(J, f"gh_dash_refuses_without_tty: delivered {delivered} ({probe[:300]}), exit {rc}: {out[:300]}")
     rc, logs = h.sh("review_log", "cat $HOME/.local/state/aibox/logs/review.log 2>/dev/null || true")
     ev.check(J, "canary_absent_in_logs", not canary_hits([("review.log", logs.encode())], h.canaries), "")
     ev.check(J, "canary_absent_in_outputs", not canary_hits(outputs, h.canaries), "")
@@ -853,7 +857,7 @@ def run_j20(h, ev: Evidence18) -> None:
     ev.check(J, "canary_absent_in_image", not h.scan("image") and not h.scan("container"), "")
     # remove the variable and restart: no credential, and dash is refused for it
     h.docker("stop", h.cid)
-    b = h.aibox_up(p, env={})
+    b = h.aibox_up(p, env={}, confirm=True)
     rc, dj2 = h.sh("doctor_after", "aibox-review doctor --format json", stdout_only=True, recipe=True, env={})
     try:
         d2 = json.loads(dj2)
@@ -978,6 +982,9 @@ class FixtureHost:
 
     def project(self, name, *a, **k):
         return Path("/p-plain" if "plain" in name else "/p")
+
+    def record_start(self, doc):
+        self.cid = container_of(doc)
 
     def aibox_up(self, p, env=None, confirm=False):
         base = {"outcome": "succeeded", "requestId": "a", "target": {"resourceId": "ab" * 32}, "data": {"status": "running"}, "actors": {"initiator": "cli"}}
