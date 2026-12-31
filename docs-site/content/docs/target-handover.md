@@ -6,7 +6,7 @@ weight: 27
 
 # Target handover
 
-ainfra (github.com/projectious-work/ainfra) creates infrastructure and can export a *handover*: a directory that names the places where a workload can be deployed, and the exact run that created them. `aibox target verify` checks such a directory and lists its targets.
+ainfra (`projectious-work/ainfra` on GitHub) creates infrastructure and can export a *handover*: a directory that names the places where a workload can be deployed, and the exact run that created them. `aibox target verify` checks such a directory and lists its targets.
 
 You do not need a handover. aibox works with the local Docker engine that your operator policy names, without ainfra.
 
