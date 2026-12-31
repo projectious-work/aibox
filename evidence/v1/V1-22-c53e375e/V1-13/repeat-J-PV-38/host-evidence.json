@@ -1,0 +1,42 @@
+{
+  "schemaVersion": "aibox.preview-host-evidence/v1",
+  "commit": "c53e375ecd51b2b2a5383dafc9547a44ce09aed0",
+  "date": "2026-12-31",
+  "cell": {
+    "os": "linux",
+    "arch": "amd64",
+    "engine": "docker",
+    "engineVersion": "29.10.2",
+    "userNamespaces": false
+  },
+  "versions": {
+    "tmux": "3.5a",
+    "vim": "unknown",
+    "yazi": "Version: 26.9.1 (8dd895c 2026-09-01)\n    Debug  : false\n    Trip"
+  },
+  "journeys": [
+    {
+      "id": "J-PV-38",
+      "passed": true,
+      "counts": {
+        "files": 0,
+        "documents": 2
+      }
+    }
+  ],
+  "booleans": {
+    "JPV38_refreshSucceedsWithGeneration": true,
+    "JPV38_refreshResultValidates": true,
+    "JPV38_generationAssetsCounted": true,
+    "JPV38_generationHoldsYaziAssets": true,
+    "JPV38_nothingBelowHomeConfigYazi": true,
+    "JPV38_svgRendered": true,
+    "JPV38_documentsCounted": true,
+    "JPV38_bothDocumentsBuild": true,
+    "JPV38_toolchainMissingExit3": true,
+    "JPV38_workspaceKeepsRunning": true,
+    "JPV38_missingMarkerRebuildRequired": true,
+    "browserShowsPdfAndReloads": false,
+    "clientForwardsPort": false
+  }
+}

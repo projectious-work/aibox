@@ -1,0 +1,214 @@
+{
+  "schemaVersion": "aibox.terminal-workspace-host-run/v1",
+  "commit": "c53e375ecd51b2b2a5383dafc9547a44ce09aed0",
+  "journeys": [
+    {
+      "id": "J-TW-24",
+      "result": "not_run",
+      "checks": []
+    },
+    {
+      "id": "J-TW-25",
+      "result": "pass",
+      "checks": [
+        {
+          "id": "featurePresent",
+          "ok": true
+        },
+        {
+          "id": "pinsValid",
+          "ok": true
+        },
+        {
+          "id": "pinsAllVerified",
+          "ok": true
+        },
+        {
+          "id": "publishedFeatures",
+          "ok": true
+        },
+        {
+          "id": "buildOk",
+          "ok": true
+        },
+        {
+          "id": "upOk",
+          "ok": true
+        },
+        {
+          "id": "tmuxVersionIsPinned",
+          "ok": true
+        },
+        {
+          "id": "markerPresent",
+          "ok": true
+        },
+        {
+          "id": "pinsEqualMarkerAndObserved",
+          "ok": true
+        },
+        {
+          "id": "executablesRootMode0755",
+          "ok": true
+        },
+        {
+          "id": "profileEntryRootMode0644",
+          "ok": true
+        },
+        {
+          "id": "tmuxFromApt",
+          "ok": true
+        },
+        {
+          "id": "noTpmResurrectContinuum",
+          "ok": true
+        },
+        {
+          "id": "buildWithoutFeatureOk",
+          "ok": true
+        },
+        {
+          "id": "installedFilesEqualInstalls",
+          "ok": true
+        },
+        {
+          "id": "notSelectedLeavesNoFile",
+          "ok": true
+        },
+        {
+          "id": "notSelectedHarnessWorks",
+          "ok": true
+        },
+        {
+          "id": "notSelectedAttachBash",
+          "ok": true
+        },
+        {
+          "id": "unsupportedVersionFails",
+          "ok": true
+        },
+        {
+          "id": "unsupportedVersionNoImage",
+          "ok": true
+        },
+        {
+          "id": "corruptChecksumFails",
+          "ok": true
+        },
+        {
+          "id": "unverifiedEntryFails",
+          "ok": true
+        },
+        {
+          "id": "layoutDevLoginOk",
+          "ok": true
+        },
+        {
+          "id": "layoutAiLoginOk",
+          "ok": true
+        },
+        {
+          "id": "layoutFocusLoginOk",
+          "ok": true
+        },
+        {
+          "id": "layoutCoworkLoginOk",
+          "ok": true
+        },
+        {
+          "id": "layoutDevSessionOk",
+          "ok": true
+        },
+        {
+          "id": "layoutAiSessionOk",
+          "ok": true
+        },
+        {
+          "id": "layoutFocusSessionOk",
+          "ok": true
+        },
+        {
+          "id": "layoutCoworkSessionOk",
+          "ok": true
+        },
+        {
+          "id": "keymapPrefixAndRefresh",
+          "ok": true
+        },
+        {
+          "id": "helpListsBindings",
+          "ok": true
+        },
+        {
+          "id": "headerExtended",
+          "ok": true
+        },
+        {
+          "id": "headerPlain",
+          "ok": true
+        },
+        {
+          "id": "headerDisabled",
+          "ok": true
+        },
+        {
+          "id": "narrowTerminalLegible",
+          "ok": true
+        },
+        {
+          "id": "lowColourTerminalLegible",
+          "ok": true
+        },
+        {
+          "id": "wideTerminalBothRows",
+          "ok": true
+        },
+        {
+          "id": "refreshLiveKeepsPanes",
+          "ok": true
+        },
+        {
+          "id": "refreshLiveApplied",
+          "ok": true
+        },
+        {
+          "id": "layoutRefreshNeedsRestartKeepsPanes",
+          "ok": true
+        },
+        {
+          "id": "switchLayoutNoChangesNothing",
+          "ok": true
+        },
+        {
+          "id": "switchLayoutYesSwitches",
+          "ok": true
+        },
+        {
+          "id": "autostartZeroStaysInShell",
+          "ok": true
+        },
+        {
+          "id": "attachOpensPlainBash",
+          "ok": true
+        },
+        {
+          "id": "recorderNoForcingCall",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "J-TW-26",
+      "result": "not_run",
+      "checks": []
+    }
+  ],
+  "missingInputs": [],
+  "cleanup": {
+    "containersRemoved": 3,
+    "imagesRemoved": 8,
+    "volumesRemoved": 3,
+    "refusedForeign": 0,
+    "leftover": 0
+  }
+}

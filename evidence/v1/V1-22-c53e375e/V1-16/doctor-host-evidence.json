@@ -1,0 +1,48 @@
+{
+  "schemaVersion": "aibox.doctor-host-evidence/v1",
+  "candidate": {
+    "commit": "c53e375ecd51b2b2a5383dafc9547a44ce09aed0",
+    "binarySha256": "sha256:d7c20f7acb27b67852ff86eb70ae72284fbc9b4b2ae28dbd7bdad76cb024b0c5"
+  },
+  "host": {
+    "os": "linux",
+    "arch": "amd64",
+    "engine": "docker",
+    "disposable": true
+  },
+  "journeys": [
+    {
+      "id": "J-DR-30",
+      "passed": true,
+      "exitCode": 0,
+      "findingCount": 36,
+      "treeUnchanged": true,
+      "resultSha256": "sha256:5cded348c456047f537f2cdf1b5e751969f87de363aef538f0c1461d630dd6b7"
+    },
+    {
+      "id": "J-DR-31",
+      "passed": false,
+      "exitCode": 0,
+      "findingCount": 38,
+      "treeUnchanged": true,
+      "resultSha256": "sha256:a42eb2c04bdb0dd6235814f4233fbab4530379ff552ae44c455f2e1f76ede49e"
+    },
+    {
+      "id": "J-DR-32",
+      "passed": false,
+      "exitCode": 6,
+      "findingCount": 36,
+      "treeUnchanged": true,
+      "resultSha256": "sha256:e543f87112d16ecd6b31aad82dd2e11c9afbbc7d89fa8ae6cc1465fa86ccf631"
+    },
+    {
+      "id": "J-DR-33",
+      "passed": true,
+      "exitCode": 0,
+      "findingCount": 76,
+      "treeUnchanged": true,
+      "resultSha256": "sha256:5392012974199be2880acac7830cb1d599a360acba8f1a2ec8ff277be282a265"
+    }
+  ],
+  "canaryAbsent": true
+}

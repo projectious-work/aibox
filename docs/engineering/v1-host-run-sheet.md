@@ -143,7 +143,9 @@ Afterwards: `orb delete aibox-v1-arm64`.
 
 ## Fallback: the linux/amd64 journeys on the Mac
 
-Only if the cloud run of T04 stays incomplete. Each phase creates a disposable
+The cloud run of 2026-12-31 passed V1-08, V1-10, V1-14 and V1-15, so this part is
+only for a repeat. See
+[the record](../../evidence/v1/V1-22-c53e375e/README.md). Each phase creates a disposable
 amd64 machine in OrbStack, asks you to authorize it, and deletes it at the end.
 Allow several hours per phase, because amd64 is translated on Apple silicon.
 From the top folder of a checkout:
@@ -161,3 +163,20 @@ terminal with both clients signed in:
 ```sh
 tests/acceptance/run-mac-amd64.sh V1-09 --branch main --interactive -- --confirm-disposable --operator-is-human
 ```
+
+## Steps on linux/amd64 that still need a person
+
+The cloud run could not do these. The scripts take the results from a file,
+`--human-evidence FILE`; the head of each script names its format.
+
+| Phase | Journeys and checks | What you need |
+|---|---|---|
+| V1-09 | J-OI-32, J-OI-33 | Codex and Claude Code, signed in (command above) |
+| V1-11 | J-TW-24 `ghosttyTabTitle`, `ghosttyRestored` | Ghostty |
+| V1-11 | J-TW-26, the seven checks with a real Claude session | Claude Code, signed in |
+| V1-12 | J-TH-33, J-TH-34, and the open steps of J-TH-31 and J-TH-36 | a terminal in which you judge the colours |
+| V1-13 | J-PV-36 `browserShowsPdfAndReloads` | a browser |
+| V1-13 | J-PV-37 `clientForwardsPort` | an editor that forwards ports |
+| V1-17 | J-SB-19; J-SB-18 after V1-11 and V1-12 are complete | a terminal |
+
+J-DR-31 of V1-16 needs no person but a host with cgroup v2.

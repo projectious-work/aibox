@@ -1,0 +1,24 @@
+{
+  "schemaVersion": "aibox.doctor-host-evidence/v1",
+  "candidate": {
+    "commit": "c53e375ecd51b2b2a5383dafc9547a44ce09aed0",
+    "binarySha256": "sha256:d7c20f7acb27b67852ff86eb70ae72284fbc9b4b2ae28dbd7bdad76cb024b0c5"
+  },
+  "host": {
+    "os": "linux",
+    "arch": "amd64",
+    "engine": "docker",
+    "disposable": true
+  },
+  "journeys": [
+    {
+      "id": "J-DR-32",
+      "passed": true,
+      "exitCode": 6,
+      "findingCount": 36,
+      "treeUnchanged": true,
+      "resultSha256": "sha256:4e02efedb0a1700598b6ff454ced82e9a8c0131d35048442e3b6f4380f03a7dd"
+    }
+  ],
+  "canaryAbsent": true
+}

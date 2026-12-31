@@ -1,0 +1,592 @@
+{
+  "schemaVersion": "aibox.preview-host-run/v1",
+  "commit": "c53e375ecd51b2b2a5383dafc9547a44ce09aed0",
+  "journeys": [
+    {
+      "id": "J-PV-30",
+      "result": "pass",
+      "checks": [
+        {
+          "id": "installedPathsCounted",
+          "ok": true
+        },
+        {
+          "id": "installedPathsExist",
+          "ok": true
+        },
+        {
+          "id": "markerHasAssetRootAndYaziPin",
+          "ok": true
+        },
+        {
+          "id": "versionAiboxPreview",
+          "ok": true
+        },
+        {
+          "id": "versionAiboxTex",
+          "ok": true
+        },
+        {
+          "id": "versionAiboxCopy",
+          "ok": true
+        },
+        {
+          "id": "versionAiboxPdfServer",
+          "ok": true
+        },
+        {
+          "id": "vimBlockExactlyOnce",
+          "ok": true
+        },
+        {
+          "id": "vimStartsWithDefaults",
+          "ok": true
+        },
+        {
+          "id": "noHomeFileWrittenByFeature",
+          "ok": true
+        },
+        {
+          "id": "noFeatureProcessAtStart",
+          "ok": true
+        },
+        {
+          "id": "previewAloneInstalls",
+          "ok": true
+        },
+        {
+          "id": "withoutFeaturesNothingExists",
+          "ok": true
+        },
+        {
+          "id": "corruptedPackageRefused",
+          "ok": true
+        },
+        {
+          "id": "debian12Refused",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "J-PV-31",
+      "result": "pass",
+      "checks": [
+        {
+          "id": "corpusCopied",
+          "ok": true
+        },
+        {
+          "id": "videoAndAudioMade",
+          "ok": true
+        },
+        {
+          "id": "formatsRendered",
+          "ok": true
+        },
+        {
+          "id": "everyFormatRendered",
+          "ok": true
+        },
+        {
+          "id": "formatsCounted",
+          "ok": true
+        },
+        {
+          "id": "firstToolUsed",
+          "ok": true
+        },
+        {
+          "id": "upperCaseCounted",
+          "ok": true
+        },
+        {
+          "id": "upperCaseRouted",
+          "ok": true
+        },
+        {
+          "id": "sqliteShowsSchema",
+          "ok": true
+        },
+        {
+          "id": "archiveShowsEntries",
+          "ok": true
+        },
+        {
+          "id": "csvShowsRows",
+          "ok": true
+        },
+        {
+          "id": "yaziStarts",
+          "ok": true
+        },
+        {
+          "id": "yaziListsCorpus",
+          "ok": true
+        },
+        {
+          "id": "yaziShowsNoError",
+          "ok": true
+        },
+        {
+          "id": "yaziSurvivesKeys",
+          "ok": true
+        },
+        {
+          "id": "yaziPluginRoutedForHelperFormats",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "J-PV-32",
+      "result": "pass",
+      "checks": [
+        {
+          "id": "formatsRendered",
+          "ok": true
+        },
+        {
+          "id": "noInvalidResult",
+          "ok": true
+        },
+        {
+          "id": "fallbacksCounted",
+          "ok": true
+        },
+        {
+          "id": "toolMissingNamesFeatures",
+          "ok": true
+        },
+        {
+          "id": "formatsWithMissingToolsCounted",
+          "ok": true
+        },
+        {
+          "id": "checkShowsDegradedOrTextOnly",
+          "ok": true
+        },
+        {
+          "id": "checkNamesMissingFeatures",
+          "ok": true
+        },
+        {
+          "id": "noRenderExitsNonZero",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "J-PV-33",
+      "result": "pass",
+      "checks": [
+        {
+          "id": "hostileCopied",
+          "ok": true
+        },
+        {
+          "id": "listenerIsListening",
+          "ok": true
+        },
+        {
+          "id": "controlConnectionIsRecorded",
+          "ok": true
+        },
+        {
+          "id": "hostileCounted",
+          "ok": true
+        },
+        {
+          "id": "noInvalidResult",
+          "ok": true
+        },
+        {
+          "id": "noEscapedFileOrCommand",
+          "ok": true
+        },
+        {
+          "id": "networkFilterOrFindingReported",
+          "ok": true
+        },
+        {
+          "id": "ioUringSetupBlocked",
+          "ok": true
+        },
+        {
+          "id": "x32SocketBlockedOrAbsent",
+          "ok": true
+        },
+        {
+          "id": "limitAlloc4g",
+          "ok": true
+        },
+        {
+          "id": "noProcessRemainsAlloc4g",
+          "ok": true
+        },
+        {
+          "id": "limitWrite1g",
+          "ok": true
+        },
+        {
+          "id": "noProcessRemainsWrite1g",
+          "ok": true
+        },
+        {
+          "id": "limitFork",
+          "ok": true
+        },
+        {
+          "id": "noProcessRemainsFork",
+          "ok": true
+        },
+        {
+          "id": "listenerSawNoConnection",
+          "ok": true
+        },
+        {
+          "id": "nothingOutsideCacheModified",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "J-PV-34",
+      "result": "pass",
+      "checks": [
+        {
+          "id": "tmuxBufferHoldsPayload",
+          "ok": true
+        },
+        {
+          "id": "directSequenceOutsideTmux",
+          "ok": true
+        },
+        {
+          "id": "noTerminalNoTmuxExit4",
+          "ok": true
+        },
+        {
+          "id": "noDesktopClipboardProgram",
+          "ok": true
+        },
+        {
+          "id": "vimYankUnchangedByFailure",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "J-PV-35",
+      "result": "pass",
+      "checks": [
+        {
+          "id": "documentsBuiltPdflatex",
+          "ok": true
+        },
+        {
+          "id": "buildSucceedsPdflatex",
+          "ok": true
+        },
+        {
+          "id": "pdfHasTextPdflatex",
+          "ok": true
+        },
+        {
+          "id": "documentsBuiltLualatex",
+          "ok": true
+        },
+        {
+          "id": "buildSucceedsLualatex",
+          "ok": true
+        },
+        {
+          "id": "pdfHasTextLualatex",
+          "ok": true
+        },
+        {
+          "id": "pdfPathKnown",
+          "ok": true
+        },
+        {
+          "id": "earlierPdfExists",
+          "ok": true
+        },
+        {
+          "id": "badBuildExitsNonZero",
+          "ok": true
+        },
+        {
+          "id": "earlierPdfByteIdentical",
+          "ok": true
+        },
+        {
+          "id": "logHoldsTexErrorWithLine",
+          "ok": true
+        },
+        {
+          "id": "watchRebuiltAfterGoodSaves",
+          "ok": true
+        },
+        {
+          "id": "watchReportedTheBadSave",
+          "ok": true
+        },
+        {
+          "id": "watchKeepsAPdf",
+          "ok": true
+        },
+        {
+          "id": "watchStopsOnSigint",
+          "ok": true
+        },
+        {
+          "id": "shellEscapeRefusedByAiboxTex",
+          "ok": true
+        },
+        {
+          "id": "shellEscapeOptionRunsAndIsReported",
+          "ok": true
+        },
+        {
+          "id": "checkReportsShellEscapeEnabled",
+          "ok": true
+        },
+        {
+          "id": "cleanKeepsThePdfWithoutDeep",
+          "ok": true
+        },
+        {
+          "id": "cleanDeepRemovesThePdf",
+          "ok": true
+        },
+        {
+          "id": "withoutToolchainExit3",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "J-PV-36",
+      "result": "fail",
+      "checks": [
+        {
+          "id": "imageBuilds1",
+          "ok": true
+        },
+        {
+          "id": "imageBuilds2",
+          "ok": true
+        },
+        {
+          "id": "twoBuildsOneDigest",
+          "ok": true
+        },
+        {
+          "id": "imagePushed",
+          "ok": true
+        },
+        {
+          "id": "repositoryDigestKnown",
+          "ok": true
+        },
+        {
+          "id": "pushedDigestEqualsPinsItem",
+          "ok": true
+        },
+        {
+          "id": "imagePulledByDigest",
+          "ok": true
+        },
+        {
+          "id": "sidecarStarts",
+          "ok": true
+        },
+        {
+          "id": "answersOnLoopback",
+          "ok": true
+        },
+        {
+          "id": "documentPdfIsServed",
+          "ok": true
+        },
+        {
+          "id": "viewerPageIsServed",
+          "ok": true
+        },
+        {
+          "id": "otherAddressFound",
+          "ok": true
+        },
+        {
+          "id": "refusesOtherAddress",
+          "ok": true
+        },
+        {
+          "id": "wrongHostGets403",
+          "ok": true
+        },
+        {
+          "id": "rebindingNameGets403",
+          "ok": true
+        },
+        {
+          "id": "crossSiteGets403",
+          "ok": true
+        },
+        {
+          "id": "readOnlyRootNoCaps",
+          "ok": true
+        },
+        {
+          "id": "userIs65532",
+          "ok": true
+        },
+        {
+          "id": "limitsOfPV172",
+          "ok": true
+        },
+        {
+          "id": "onlyTheCacheMountedReadOnly",
+          "ok": true
+        },
+        {
+          "id": "noShellInImage",
+          "ok": true
+        },
+        {
+          "id": "portBoundOnLoopbackOnly",
+          "ok": true
+        },
+        {
+          "id": "samePublishedPortFails",
+          "ok": true
+        },
+        {
+          "id": "secondProjectOnAnotherPortStarts",
+          "ok": true
+        },
+        {
+          "id": "revisionEventAfterABuildWhileConnected",
+          "ok": true
+        },
+        {
+          "id": "noFileCreatedInTheMount",
+          "ok": true
+        },
+        {
+          "id": "stopEndsWithinTenSeconds",
+          "ok": true
+        },
+        {
+          "id": "noProcessRemainsOnTheHost",
+          "ok": true
+        },
+        {
+          "id": "upWithoutApprovalRefused",
+          "ok": true
+        },
+        {
+          "id": "browserShowsPdfAndReloads",
+          "ok": false
+        }
+      ]
+    },
+    {
+      "id": "J-PV-37",
+      "result": "fail",
+      "checks": [
+        {
+          "id": "variantsCounted",
+          "ok": true
+        },
+        {
+          "id": "forwardPortServiceEqualsFixture",
+          "ok": true
+        },
+        {
+          "id": "forwardPortMembersExact",
+          "ok": true
+        },
+        {
+          "id": "listensOnLoopbackOnly",
+          "ok": true
+        },
+        {
+          "id": "servesSameRoutes",
+          "ok": true
+        },
+        {
+          "id": "wrongHostRefused",
+          "ok": true
+        },
+        {
+          "id": "dockerExecReachesIt",
+          "ok": true
+        },
+        {
+          "id": "endsWithForegroundCommand",
+          "ok": true
+        },
+        {
+          "id": "clientForwardsPort",
+          "ok": false
+        }
+      ]
+    },
+    {
+      "id": "J-PV-38",
+      "result": "pass",
+      "checks": [
+        {
+          "id": "refreshSucceedsWithGeneration",
+          "ok": true
+        },
+        {
+          "id": "refreshResultValidates",
+          "ok": true
+        },
+        {
+          "id": "generationAssetsCounted",
+          "ok": true
+        },
+        {
+          "id": "generationHoldsYaziAssets",
+          "ok": true
+        },
+        {
+          "id": "nothingBelowHomeConfigYazi",
+          "ok": true
+        },
+        {
+          "id": "svgRendered",
+          "ok": true
+        },
+        {
+          "id": "documentsCounted",
+          "ok": true
+        },
+        {
+          "id": "bothDocumentsBuild",
+          "ok": true
+        },
+        {
+          "id": "toolchainMissingExit3",
+          "ok": true
+        },
+        {
+          "id": "workspaceKeepsRunning",
+          "ok": true
+        }
+      ]
+    }
+  ],
+  "missingInputs": [],
+  "cleanup": {
+    "containersRemoved": 15,
+    "imagesRemoved": 27,
+    "volumesRemoved": 13,
+    "refusedForeign": 0,
+    "leftover": 0
+  }
+}

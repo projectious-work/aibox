@@ -1,0 +1,347 @@
+{
+  "schemaVersion": "aibox.terminal-workspace-host-run/v1",
+  "commit": "c53e375ecd51b2b2a5383dafc9547a44ce09aed0",
+  "journeys": [
+    {
+      "id": "J-TW-24",
+      "result": "fail",
+      "checks": [
+        {
+          "id": "sessionStarted",
+          "ok": true
+        },
+        {
+          "id": "pushOnce",
+          "ok": true
+        },
+        {
+          "id": "titleFollowsState",
+          "ok": true
+        },
+        {
+          "id": "titleStablePrefix",
+          "ok": true
+        },
+        {
+          "id": "titleNoPathOrToken",
+          "ok": true
+        },
+        {
+          "id": "titleRestoredOnQuit",
+          "ok": true
+        },
+        {
+          "id": "popLast",
+          "ok": true
+        },
+        {
+          "id": "notifyOncePerTransition",
+          "ok": true
+        },
+        {
+          "id": "noNotifyOnDone",
+          "ok": true
+        },
+        {
+          "id": "popOnceWhenKilled",
+          "ok": false
+        },
+        {
+          "id": "ghosttyTabTitle",
+          "ok": false
+        },
+        {
+          "id": "ghosttyRestored",
+          "ok": false
+        }
+      ]
+    },
+    {
+      "id": "J-TW-25",
+      "result": "fail",
+      "checks": [
+        {
+          "id": "featurePresent",
+          "ok": true
+        },
+        {
+          "id": "pinsValid",
+          "ok": true
+        },
+        {
+          "id": "pinsAllVerified",
+          "ok": true
+        },
+        {
+          "id": "publishedFeatures",
+          "ok": true
+        },
+        {
+          "id": "buildOk",
+          "ok": true
+        },
+        {
+          "id": "upOk",
+          "ok": true
+        },
+        {
+          "id": "tmuxVersionIsPinned",
+          "ok": true
+        },
+        {
+          "id": "markerPresent",
+          "ok": true
+        },
+        {
+          "id": "pinsEqualMarkerAndObserved",
+          "ok": true
+        },
+        {
+          "id": "executablesRootMode0755",
+          "ok": true
+        },
+        {
+          "id": "profileEntryRootMode0644",
+          "ok": true
+        },
+        {
+          "id": "tmuxFromApt",
+          "ok": true
+        },
+        {
+          "id": "noTpmResurrectContinuum",
+          "ok": true
+        },
+        {
+          "id": "buildWithoutFeatureOk",
+          "ok": true
+        },
+        {
+          "id": "installedFilesEqualInstalls",
+          "ok": true
+        },
+        {
+          "id": "notSelectedLeavesNoFile",
+          "ok": true
+        },
+        {
+          "id": "notSelectedHarnessWorks",
+          "ok": true
+        },
+        {
+          "id": "notSelectedAttachBash",
+          "ok": true
+        },
+        {
+          "id": "unsupportedVersionFails",
+          "ok": true
+        },
+        {
+          "id": "unsupportedVersionNoImage",
+          "ok": true
+        },
+        {
+          "id": "corruptChecksumFails",
+          "ok": true
+        },
+        {
+          "id": "unverifiedEntryFails",
+          "ok": true
+        },
+        {
+          "id": "layoutDevLoginOk",
+          "ok": false
+        },
+        {
+          "id": "layoutAiLoginOk",
+          "ok": false
+        },
+        {
+          "id": "layoutFocusLoginOk",
+          "ok": false
+        },
+        {
+          "id": "layoutCoworkLoginOk",
+          "ok": false
+        },
+        {
+          "id": "layoutDevSessionOk",
+          "ok": false
+        },
+        {
+          "id": "layoutAiSessionOk",
+          "ok": false
+        },
+        {
+          "id": "layoutFocusSessionOk",
+          "ok": false
+        },
+        {
+          "id": "layoutCoworkSessionOk",
+          "ok": false
+        },
+        {
+          "id": "keymapPrefixAndRefresh",
+          "ok": false
+        },
+        {
+          "id": "helpListsBindings",
+          "ok": true
+        },
+        {
+          "id": "headerExtended",
+          "ok": false
+        },
+        {
+          "id": "headerPlain",
+          "ok": true
+        },
+        {
+          "id": "headerDisabled",
+          "ok": false
+        },
+        {
+          "id": "narrowTerminalLegible",
+          "ok": false
+        },
+        {
+          "id": "lowColourTerminalLegible",
+          "ok": false
+        },
+        {
+          "id": "wideTerminalBothRows",
+          "ok": false
+        },
+        {
+          "id": "refreshLiveKeepsPanes",
+          "ok": false
+        },
+        {
+          "id": "refreshLiveApplied",
+          "ok": true
+        },
+        {
+          "id": "layoutRefreshNeedsRestartKeepsPanes",
+          "ok": false
+        },
+        {
+          "id": "switchLayoutNoChangesNothing",
+          "ok": false
+        },
+        {
+          "id": "switchLayoutYesSwitches",
+          "ok": true
+        },
+        {
+          "id": "autostartZeroStaysInShell",
+          "ok": true
+        },
+        {
+          "id": "attachOpensPlainBash",
+          "ok": true
+        },
+        {
+          "id": "recorderNoForcingCall",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "J-TW-26",
+      "result": "fail",
+      "checks": [
+        {
+          "id": "hooksMerged",
+          "ok": true
+        },
+        {
+          "id": "refreshDoesNotMerge",
+          "ok": true
+        },
+        {
+          "id": "sessionStarted",
+          "ok": true
+        },
+        {
+          "id": "claudeEventsMatchWiring",
+          "ok": true
+        },
+        {
+          "id": "claudeStatesFollowEvents",
+          "ok": false
+        },
+        {
+          "id": "codexEventsMatchWiring",
+          "ok": true
+        },
+        {
+          "id": "codexStatesFollowEvents",
+          "ok": true
+        },
+        {
+          "id": "geminiEventsMatchWiring",
+          "ok": true
+        },
+        {
+          "id": "geminiStatesFollowEvents",
+          "ok": true
+        },
+        {
+          "id": "hookBackgroundShellWorking",
+          "ok": true
+        },
+        {
+          "id": "hookIdleReminderIgnored",
+          "ok": true
+        },
+        {
+          "id": "hookDoneAfterBackground",
+          "ok": true
+        },
+        {
+          "id": "codexStaysWorkingWithoutStop",
+          "ok": true
+        },
+        {
+          "id": "realClaudeWorking",
+          "ok": false
+        },
+        {
+          "id": "realClaudeQuestion",
+          "ok": false
+        },
+        {
+          "id": "realClaudeDone",
+          "ok": false
+        },
+        {
+          "id": "backgroundShellWorking",
+          "ok": false
+        },
+        {
+          "id": "backgroundSubagentWorking",
+          "ok": false
+        },
+        {
+          "id": "idleReminderIgnored",
+          "ok": false
+        },
+        {
+          "id": "doneAfterBackground",
+          "ok": false
+        }
+      ]
+    }
+  ],
+  "missingInputs": [
+    "needs-human:J-TW-24",
+    "needs-human:J-TW-26"
+  ],
+  "cleanup": {
+    "containersRemoved": 4,
+    "imagesRemoved": 8,
+    "volumesRemoved": 4,
+    "refusedForeign": 0,
+    "leftover": 0
+  }
+}

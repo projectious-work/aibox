@@ -1,0 +1,34 @@
+{
+  "schemaVersion": "aibox.guidance-host-evidence/v1",
+  "candidate": {
+    "commit": "c53e375ecd51b2b2a5383dafc9547a44ce09aed0",
+    "binarySha256": "sha256:d7c20f7acb27b67852ff86eb70ae72284fbc9b4b2ae28dbd7bdad76cb024b0c5"
+  },
+  "host": {
+    "os": "linux",
+    "arch": "amd64",
+    "engine": "docker",
+    "disposable": true,
+    "devcontainerCli": "0.89.0"
+  },
+  "journeys": [
+    {
+      "id": "J-GD-30",
+      "passed": true,
+      "installedVersionMatches": true,
+      "treeUnchanged": true
+    },
+    {
+      "id": "J-GD-31",
+      "passed": false,
+      "dependsOnLocalKeyResolved": true
+    },
+    {
+      "id": "J-GD-32",
+      "passed": true,
+      "guideCount": 15,
+      "digestsEqual": true
+    }
+  ],
+  "canaryAbsent": true
+}
