@@ -8,6 +8,7 @@ import (
 	"sort"
 	"strings"
 	"testing"
+	"time"
 )
 
 type fakeInfo struct {
@@ -143,8 +144,16 @@ func markerRepo(t *testing.T, vector string) (dir, marker string) {
 	}
 	run("init", "-q")
 	os.WriteFile(filepath.Join(dir, "a.txt"), []byte("one\n"), 0o644)
-	run("add", "a.txt")
+	touched := filepath.Join(dir, "c.txt")
+	os.WriteFile(touched, []byte("same\n"), 0o644)
+	run("add", "a.txt", "c.txt")
 	run("commit", "-q", "-m", "x")
+	// Only the time of c.txt changes: plain git status then always refreshes and writes the index, which is what runs
+	// the post-index-change hook. Without it the hook ran only when all files fell into one clock tick.
+	past := time.Now().Add(-time.Hour)
+	if err := os.Chtimes(touched, past, past); err != nil {
+		t.Fatal(err)
+	}
 	os.WriteFile(filepath.Join(dir, "a.txt"), []byte("two\n"), 0o644) // stat-dirty, so that filters and fsmonitor are consulted
 	os.WriteFile(filepath.Join(dir, "b.txt"), []byte("new\n"), 0o644)
 	cmd := "touch " + marker

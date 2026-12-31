@@ -219,3 +219,11 @@ J-LC-10 step 1 compared the operator and local tool lists with environment-lifec
 (frozen later, V1-09) adds `get_guide`, `get_template` and `read_logs` to those registries and freezes them in
 `docs/specs/operator-interface/v1/fixtures/registry/*.json`. Step 1 now compares with those fixtures and still requires the seven
 environment-lifecycle@v2 operator tools and no lifecycle tool in the local context.
+
+## First full host run (2026-12-31, linux/amd64, Docker 29.10.2 with the containerd image store)
+
+- **LC-351, real product defect.** The pinned CLI 0.89.0 names its second Compose override `docker-compose.devcontainer.containerFeatures-<ms>-<uuid>.yml`. LC-351 (`interfaces.json` `config_files`, versions 1 to 5) allows digits only, so every sidecar failed the rule, was counted as shared (LC-338) and `stop`, a second `up` and `remove` of a Compose environment with a sidecar ended with `ambiguous_environment`. The product now accepts the UUID after the time, for this file only. The frozen text still holds the narrower pattern; a new version of the specification has to correct it.
+- **J-LC-32, "the built image still exists".** `up` builds again and moves the tag; the containerd image store then drops the untagged image of the first `build` with no call of aibox. The premise is now the image list directly before `remove`: the image of the removed container and every other image must exist after it.
+- **J-LC-39, mounts.** The workspaces are named `<run dir>-<name>`, so a substring test for the run directory matched the workspace itself. Paths are now compared by components.
+- **J-LC-41 step 5.** (a) The purge of `aibox-home-shared` by its own name is `failed` with `invalid_input`: the closed request schema of LC-318 rejects the name before the proofs of LC-312 (`volume_not_proven` for the exact home name of that environment is still required). (b) `up` with the home volume of another environment needs the approval of LC-073; the harness now gives it.
+- **Leftover home volumes.** `remove` keeps the home volume. The harness had recorded it only in some journeys, so the inventory after the run differed. It now records the volumes of every container that it proves its own.

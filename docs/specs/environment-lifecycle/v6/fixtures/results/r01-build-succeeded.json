@@ -1,0 +1,39 @@
+{
+  "schemaVersion": "aibox.operation-result/v1",
+  "operation": "build_environment",
+  "requestId": "lc-s01-1",
+  "actors": {
+    "initiator": "cli",
+    "executor": "aibox"
+  },
+  "outcome": "succeeded",
+  "changedResources": [
+    "image:sha256:e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1"
+  ],
+  "warnings": [],
+  "evidence": [
+    "operation-record:lc-s01-1"
+  ],
+  "target": {
+    "scope": "operator",
+    "workspaceRoot": "/ROOT",
+    "runtimeContext": "fake"
+  },
+  "inputDigest": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+  "data": {
+    "images": [
+      {
+        "kind": "image",
+        "id": "sha256:e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1",
+        "role": "artifact",
+        "state": "built",
+        "owned": false,
+        "names": [
+          "vsc-lc-minimal-0a1b2c:latest"
+        ],
+        "architecture": "amd64",
+        "os": "linux"
+      }
+    ]
+  }
+}

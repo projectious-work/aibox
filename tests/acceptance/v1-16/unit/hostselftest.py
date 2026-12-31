@@ -62,6 +62,9 @@ F = os.environ["FAKE_STATE"]; B = os.environ.get("FAKE_BREAK", "")
 a = sys.argv[1:]
 def opt(n): return a[a.index(n) + 1] if n in a else None
 if a[:1] == ["--version"]: print("0.88.0" if B == "g30_cli" else "0.89.0"); sys.exit(0)
+if a[:1] == ["upgrade"]:
+    if B != "d30_nolock": open(os.path.join(a[a.index("--workspace-folder") + 1], ".devcontainer/devcontainer-lock.json"), "w").write("{}")
+    sys.exit(0)
 if a[:1] == ["up"]:
     p = opt("--workspace-folder"); os.makedirs(os.path.join(F, "containers"), exist_ok=True)
     cid = hashlib.sha256(p.encode()).hexdigest()
@@ -125,7 +128,8 @@ def doctor(ctx, proj):
         cred = os.path.expanduser("~/.config/example/cred")
         if "example/cred" in dev:
             os.stat(cred); fs.append(fnd("credential.source", "passed", "[ok] The check found no problem." if B != "d30_leak" else open(cred).read()))
-        fs.append(fnd("feature.lock", "passed", "[ok] The check found no problem."))
+        locked = os.path.exists(os.path.join(proj, ".devcontainer/devcontainer-lock.json"))
+        fs.append(fnd("feature.lock", "passed" if locked else "skipped", "[ok] The check found no problem." if locked else "[not_applicable] This check does not apply to the project."))
         if "AIBOX_DRIFT_PROBE" in dev and B != "d32_nodrift": fs.append(fnd("environment.drift", "failed", "[input_changed] The environment was built from other inputs.", "warning")); code = 6
         else: fs.append(fnd("environment.drift", "passed", "[ok] The check found no problem."))
         if has("interrupted") and B != "d32_noop":
@@ -156,11 +160,12 @@ if cmd == "up":
     json.dump({"folder": flags["--project"]}, open(os.path.join(F, "containers", cid), "w")); print(json.dumps({"outcome": "succeeded"})); sys.exit(0)
 if cmd == "build":
     def onint(*_):
-        open(os.path.join(F, "interrupted"), "w").write("1"); sys.exit(130)
+        os.remove(os.path.join(F, "interrupted")); sys.exit(130)  # an orderly end: the record is cancelled
+    open(os.path.join(F, "interrupted"), "w").write("1")  # the record stays open until the run ends
     signal.signal(signal.SIGINT, onint); time.sleep(300); sys.exit(0)
 if cmd == "mcp":
     ctx = flags.get("--context")
-    cat = json.load(open(os.path.join(REPO, "docs/specs/guidance/v2/fixtures/catalog.golden.json")))
+    cat = json.load(open(os.path.join(REPO, "docs/specs/guidance/v3/fixtures/catalog.golden.json")))
     def body(g):
         t = open(os.path.join(REPO, g["source"])).read(); return t.split("\n---\n", 1)[1].lstrip("\n") if t.startswith("---\n") else t
     for line in sys.stdin:
@@ -169,7 +174,7 @@ if cmd == "mcp":
         meth, p = m["method"], m.get("params", {}); res = {}
         if meth == "initialize": res = {"protocolVersion": "2025-06-18", "capabilities": {"tools": {}, "resources": {}}, "serverInfo": {"name": "aibox", "version": "1.0.0"}}
         elif meth == "resources/list":
-            gs = cat["guides"][:13] if B == "g32_count" else cat["guides"]
+            gs = cat["guides"][:-1] if B == "g32_count" else cat["guides"]
             res = {"resources": [{"uri": "aibox://guides/v1/" + g["id"], "name": g["id"]} for g in gs] + [{"uri": "aibox://guides/v1/index", "name": "index"}]}
         elif meth == "resources/read":
             u = p["uri"]
@@ -206,7 +211,7 @@ open(log, "w").write('openat(AT_FDCWD, "/etc/hosts", O_RDONLY) = 3\n' + ('openat
 
 # variant -> journey that must fail
 VARIANTS = {
-    "d30_probe": "J-DR-30", "d30_open": "J-DR-30", "d30_write": "J-DR-30", "d30_noskip": "J-DR-30",
+    "d30_probe": "J-DR-30", "d30_open": "J-DR-30", "d30_write": "J-DR-30", "d30_noskip": "J-DR-30", "d30_nolock": "J-DR-30",
     "d31_nopressure": "J-DR-31", "d31_exit": "J-DR-31", "d31_markerwrite": "J-DR-31",
     "d32_nodrift": "J-DR-32", "d32_noop": "J-DR-32", "d32_noguide": "J-DR-32", "d32_statechange": "J-DR-32",
     "d33_iserror": "J-DR-33", "d33_differs": "J-DR-33",

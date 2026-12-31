@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Host journeys J-LC-30..42 of environment-lifecycle@v2 on a disposable linux/amd64 Docker host.
+"""Host journeys J-LC-30..42 of environment-lifecycle on a disposable linux/amd64 Docker host.
 
     python3 -I scripts/verify-v1-08-host.py --confirm-disposable --devcontainer LAUNCHER --aibox PATH \
         --compose PATH --cli-archive PATH [--journey ID ...]
@@ -21,9 +21,10 @@ from __future__ import annotations
 import argparse, hashlib, json, os, pwd, queue, re, secrets, shutil, signal, subprocess, sys, tempfile, threading, time
 from pathlib import Path
 
-SPEC_ID = "environment-lifecycle@v2"
 REPO = Path(__file__).resolve().parent.parent
-SPEC = REPO / "docs" / "specs" / "environment-lifecycle" / "v2"
+# the newest version of the contract in the checkout: J-LC-30..42 are the same since v2, and the evidence names the version that its schema fixes
+SPEC = max((REPO / "docs" / "specs" / "environment-lifecycle").glob("v[0-9]*"), key=lambda p: int(p.name[1:]))
+SPEC_ID = f"environment-lifecycle@{SPEC.name}"
 SUITE = REPO / "tests" / "acceptance" / "v1-08"
 TOOLS_LOCK = SUITE / "host-tools.lock"
 JOURNEYS = {f"J-LC-{n}": t for n, t in {
@@ -501,6 +502,9 @@ class Run:
                 self.track(info["Id"])
                 if info.get("Image"):
                     self.ledger["images"].add(info["Image"])   # built or pulled for this run; kept if present before it
+                for m in info.get("Mounts", []):               # `remove` keeps the home volume, so it is recorded while the container exists
+                    if m.get("Type") == "volume":
+                        self.ledger["volumes"].add(m["Name"])
                 proj = (info["Config"].get("Labels") or {}).get("com.docker.compose.project")
                 if proj:
                     self.compose_projects.add(proj)
@@ -1230,6 +1234,9 @@ def j32(j):
     j.ok(e and e["outcome"] == "no_change", "second stop no_change")
     e, _ = j.op("up", w)
     j.ok(e and e["outcome"] == "succeeded" and cid_of(e) == c1 and r.state(c1) == "running", "up restarts the same container")
+    # `up` builds again under the same tag; the containerd image store then drops the untagged result of `build`, with no call of
+    # aibox. The premise is therefore taken directly before the remove: no image that exists there may be gone after it.
+    images_before_remove, own_image = image_ids(r), info.get("Image", "")
     e, _ = j.op("remove", w, "--resource-id", c1, "--expected-input-digest", d, "--yes")
     j.ok(e and e["outcome"] == "succeeded" and c1 not in r.ids(), "remove: docker ps -a lists no C1")
     e, _ = j.op("remove", w, "--resource-id", c1, "--expected-input-digest", d, "--yes")
@@ -1245,7 +1252,7 @@ def j32(j):
     j.ok(not any(c["forbidden"] for c in log), "no forbidden argument")
     recs = records(r)
     j.ok(len(recs) >= 7 and all(x.get("state") not in NON_TERMINAL and x.get("schemaVersion") == "aibox.operation-record/v1" for x in recs), "every record is terminal")
-    j.ok(built and all(r.inspect("image", i) for i in built), "the built image still exists")
+    j.ok(built and own_image in images_before_remove and images_before_remove <= image_ids(r) and r.inspect("image", own_image), "the image of the removed container and every other image still exist")
     j.obs["secondRemoveNoChange"] = bool(e and e["outcome"] == "no_change")
     j.obs["recordsTerminal"] = all(x.get("state") not in NON_TERMINAL for x in recs) and bool(recs)
 
@@ -1666,8 +1673,10 @@ def j39(j):
     r.scan_matches += matches
     mounts = insp.get("Mounts", [])
     vol = home_volume(w)
+    # the workspaces are siblings of r.dir with its name as a prefix (`<r.dir>-<name>`), so a path is compared by its components
+    inside_run = lambda src: bool(src) and (Path(src) == r.dir or r.dir in Path(src).parents)
     only = bool(mounts) and all((m.get("Type") == "bind" and m.get("Source") == str(w)) or (m.get("Type") == "volume" and m.get("Name") == vol) for m in mounts) \
-        and not any("docker.sock" in (m.get("Source") or "") or str(r.dir) in (m.get("Source") or "") or "operations" in (m.get("Source") or "") for m in mounts)
+        and not any("docker.sock" in (m.get("Source") or "") or inside_run(m.get("Source")) or "operations" in (m.get("Source") or "") for m in mounts)
     j.ok(only, "only the workspace bind and the home volume")
     j.obs.update(noCanaryMatches=matches == 0, onlyWorkspaceAndHomeMounts=only, noRuntimeSocketMount=not any("docker.sock" in (m.get("Source") or "") for m in mounts))
 
@@ -1763,13 +1772,15 @@ def j41(j):
     e, _ = j.op("remove", ws, "--resource-id", need(cs, "cs"), "--expected-input-digest", need(ds, "ds"), *purge_args(ws, own))
     r5a = bool(e and e["outcome"] == "refused" and ecode(e) == "volume_not_proven")
     e, _ = j.op("remove", ws, "--resource-id", need(cs, "cs"), "--expected-input-digest", need(ds, "ds"), *purge_args(ws, shared))
-    r5a = r5a and bool(e and e["outcome"] == "refused")
-    j.ok(r5a and r.inspect("volume", shared) is not None, "hard-coded aibox-home-shared: refused, the volume is present")
+    # that name is not `aibox-home-` and 52 characters: the closed request schema (LC-318) rejects it before any proof of LC-312
+    r5a = r5a and bool(e and e["outcome"] == "failed" and ecode(e) == "invalid_input")
+    j.ok(r5a and r.inspect("volume", shared) is not None and r.state(cs) is not None, "hard-coded aibox-home-shared: refused, the volume is present")
     wb = j.work("purge-second")
     with_mount(wb, vol)
-    eb, _ = j.op("up", wb)
-    cb = cid_of(eb)
     db = j.digest(wb)
+    # the home volume of another environment is a sensitive entry (LC-073), so this `up` needs the approval
+    eb, _ = j.op("up", wb, "--yes", "--expected-input-digest", need(db, "db"))
+    cb = cid_of(eb)
     j.op("stop", wb, "--resource-id", need(cb, "cb"), "--expected-input-digest", need(db, "db"))
     e, _ = j.op("remove", wb, "--resource-id", need(cb, "cb"), "--expected-input-digest", need(db, "db"), *purge_args(wb, vol))
     r5b = bool(e and e["outcome"] == "refused" and ecode(e) == "volume_not_proven")

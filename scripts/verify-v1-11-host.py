@@ -38,6 +38,7 @@ import base64
 import hashlib
 import json
 import os
+import pwd
 import platform
 import re
 import shlex
@@ -68,7 +69,7 @@ ALL_JOURNEYS = ["J-TW-24", "J-TW-25", "J-TW-26"]
 LAYOUTS = ["dev", "ai", "focus", "cowork"]
 TMUX_PINNED = "3.5a"
 SOCK = "$HOME/.tmux/aibox.sock"
-FEATURE_IDS = ["workspace/runtime", "workspace/terminal", "ai/claude", "ai/codex", "git-ui/lazygit"]
+FEATURE_IDS = ["workspace/runtime", "workspace/terminal", "ai/claude", "node/node", "ai/codex", "git-ui/lazygit"]
 FEATURE_SRC = REPO / "features/src/workspace/terminal"
 # a call that forces, prunes or removes volumes with the container is never made (and is found in the log)
 REGRESSION = ""  # a defect that the selftest plants in this harness to see that its checks catch it
@@ -146,8 +147,11 @@ def strip_comments(text: str) -> str:
 
 def adapt_definition(text: str, registry: str, features: dict, aibox: dict) -> str:
     """The copy of examples/customized for this run: the Features of `features` (id -> options, under the
-    test registry) replace its own, and customizations.aibox is `aibox`."""
+    test registry) replace its own, and customizations.aibox is `aibox`. The build argument HARNESS is none: the native
+    codex of the starter would collide with the Feature ai/codex (as in verify-v1-10-host.py)."""
     doc = json.loads(strip_comments(text))
+    if "build" in doc:
+        doc["build"].setdefault("args", {})["HARNESS"] = "none"
     doc["features"] = {f"{registry}/{k}:1": v for k, v in features.items()}
     doc["customizations"] = {"aibox": {"schemaVersion": "1", **aibox}}
     return json.dumps(doc, indent=2) + "\n"
@@ -238,6 +242,7 @@ def unexpected_files(added: list[str], dpkg_files: set, installs: list[str], roo
     """Files that the Feature added and that no row of delivery.feature.installs, no apt package and no
     package bookkeeping explains."""
     exact = {p.split(" ")[0] for p in installs if p.startswith("/") and "<" not in p and "**" not in p}
+    exact.add("/var/lib/aibox-features/workspace/terminal/version")  # the marker that the shared Feature library writes for every Feature (as HS-118 and SB-005)
     bookkeeping = ("/var/lib/dpkg/", "/var/cache/", "/var/lib/apt/", "/var/log/", "/etc/ld.so.cache", "/usr/share/doc/", "/usr/share/man/", "/etc/alternatives/", "/var/lib/systemd/")
     out = []
     for f in added:
@@ -337,7 +342,8 @@ def load_human(path: str | None, journey: str) -> tuple[dict | None, list[str]]:
     return doc, probs
 
 
-PROXY_VARS = ("HTTP_PROXY", "HTTPS_PROXY", "NO_PROXY", "http_proxy", "https_proxy", "no_proxy")
+# NODE_EXTRA_CA_CERTS: the CA of a proxy that inspects TLS, without which the Dev Container CLI (Node.js) reaches no registry
+PROXY_VARS = ("HTTP_PROXY", "HTTPS_PROXY", "NO_PROXY", "http_proxy", "https_proxy", "no_proxy", "NODE_EXTRA_CA_CERTS")
 
 
 def proxy_env(environ) -> dict:
@@ -574,6 +580,21 @@ def prepare_cli(rec: Recorder) -> None:
     shim.chmod(0o755)
 
 
+def with_references(features: list[str], src: Path) -> list[str]:
+    """`features` and every aibox Feature that their dependsOn and installsAfter name: the Dev Container CLI reads the manifest of each of them,
+    and it fails where one is not in the registry, as it cannot be for a user of the released Features."""
+    out, queue = [], list(features)
+    while queue:
+        f = queue.pop(0)
+        manifest = src / f / "devcontainer-feature.json"
+        if f in out or (f not in features and not manifest.is_file()):
+            continue
+        out.append(f)
+        doc = json.loads(manifest.read_text()) if manifest.is_file() else {}
+        queue += [m.group(1) for ref in [*doc.get("dependsOn", {}), *doc.get("installsAfter", [])] if (m := re.search(r"/aibox-features/([a-z0-9/-]+)", ref))]
+    return out
+
+
 # --------------------------------------------------------------------------- the run
 class Host:
     """All container steps. A probe is `sh -c ': NAME k=v; command'`: the label makes every observation
@@ -639,8 +660,12 @@ class Host:
         d = self.rec.work / "runtime-bin"
         if not d.is_dir() and "AIBOX_FAKE_STATE" not in self.rec.fixed_env:
             d.mkdir(parents=True)
+            # the list of the publish step itself, so that a binary added there is built here too
+            names = re.search(r"for binary in ([a-z -]+); do", (REPO / "scripts/v1-05-features.sh").read_text())
+            if not names:
+                raise Infrastructure("scripts/v1-05-features.sh names no binaries to build")
             for arch in ("amd64", "arm64"):
-                for b in ("aibox-harness", "aibox-audio", "aibox", "aibox-tmux", "aibox-agent-signal", "aibox-status"):
+                for b in names.group(1).split():
                     cp = self.rec.run(["go", "build", "-trimpath", "-buildvcs=false", "-ldflags", "-s -w -buildid=", "-o", str(d / f"{b}-linux-{arch}"), f"./cmd/{b}"],
                                       cwd=REPO, timeout=900, extra_env={"CGO_ENABLED": "0", "GOOS": "linux", "GOARCH": arch})
                     if cp.returncode != 0:
@@ -649,11 +674,42 @@ class Host:
 
     def publish_real(self, registry: str, features: list[str], features_dir: Path | None = None) -> bool:
         cmd = ["bash", str(REPO / "scripts/v1-05-features.sh"), "publish", "--registry", registry]
-        for f in features:
+        for f in with_references(features, features_dir or REPO / "features/src"):
             cmd += ["--feature", f]
         if features_dir:
             cmd += ["--features-dir", str(features_dir), "--runtime-bin-dir", str(self.runtime_bins())]
-        return self.rec.run(cmd, cwd=REPO, timeout=3000).returncode == 0
+        cp = self.rec.run(cmd, cwd=REPO, timeout=3000)
+        if cp.returncode != 0:
+            print("publish of the Features failed: " + cp.stderr.decode(errors="replace").strip()[-600:], file=sys.stderr)
+        return cp.returncode == 0
+
+    def ensure_policy(self, operations=("start_environment", "inspect_environment")) -> Path:
+        """The operator policy of this run, at policy.defaultPath below the HOME of the run (LC-080): without it aibox refuses every operation.
+        It names the pinned Dev Container CLI, the docker shim of the run and the engine of this disposable host, and allows only the run directory."""
+        f = self.rec.home / ".config" / "aibox" / "operator-policy.json"
+        if f.exists():
+            return f
+        engine = self.docker("info", "--format", "{{.ID}}", check=True).stdout.decode().strip()
+        if not engine:
+            raise Infrastructure("the engine ID is empty")
+        # aibox gives its children no proxy variable (LC-018); on a host behind a proxy the launcher, a program of the operator, delivers them
+        tools = self.rec.work / "operator-bin"
+        tools.mkdir(mode=0o700)
+        launcher = tools / "devcontainer"
+        exports = "".join(f"export {k}={shlex.quote(v)}\n" for k, v in proxy_env(os.environ).items())
+        launcher.write_text(f'#!/bin/sh\n{exports}exec "{self.rec.bin / "node"}" "{self.rec.work / "cli/package/devcontainer.js"}" "$@"\n')
+        launcher.chmod(0o700)
+        executables = {"devcontainer": str(launcher), "runtime": str(self.rec.bin / "docker")}
+        compose = next((p for d in ("/usr/local/lib", "/usr/local/libexec", "/usr/lib", "/usr/libexec") if (p := Path(d, "docker/cli-plugins/docker-compose")).is_file()), None)
+        if compose:
+            executables["compose"] = str(compose.resolve())
+        doc = {"schemaVersion": "aibox.operator-policy/v1", "principal": pwd.getpwuid(os.geteuid()).pw_name, "allowedRoots": [str(self.rec.work)], "executables": executables,
+               "runtimeContexts": [{"name": "disposable", "kind": "docker", "endpointFingerprint": "sha256:" + hashlib.sha256(f"docker\n{engine}\n".encode()).hexdigest()}],
+               "operations": list(operations), "grants": []}
+        f.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
+        f.write_text(json.dumps(doc, indent=2) + "\n")
+        f.chmod(0o600)
+        return f
 
     def project_dir(self, name: str, features: dict, aibox: dict, registry: str | None = None) -> Path:
         dst = self.rec.work / f"project-{name}"
@@ -681,6 +737,7 @@ class Host:
         a = ["up", "--workspace-folder", str(p), "--id-label", f"aibox.verify.run={self.rec.run_id}", "--id-label", f"aibox.verify.project={p.name}"]
         cp = self.dc(*a)
         if cp.returncode != 0:
+            print(f"devcontainer up of {p.name} failed: " + cp.stdout.decode(errors="replace").strip()[-300:] + "\n" + "\n".join(ln for ln in cp.stderr.decode(errors="replace").splitlines() if not ln.startswith("    at "))[-7000:], file=sys.stderr)
             return False
         try:
             doc = json.loads(cp.stdout.decode().strip().splitlines()[-1])
@@ -713,12 +770,14 @@ class Host:
             return True
         if not self.ensure_publish():
             return False
-        p = self.project_dir("main", {"workspace/runtime": {}, "workspace/terminal": {}, "ai/claude": {}, "ai/codex": {}, "git-ui/lazygit": {}},
+        p = self.project_dir("main", {"workspace/runtime": {}, "workspace/terminal": {}, "ai/claude": {}, "node/node": {}, "ai/codex": {}, "git-ui/lazygit": {}},
                              workspace_settings(notifications=True))
         return self.up(p)
 
     def kill_driver(self):
-        self.probe("drv_kill", f"tmux -L drv kill-server 2>/dev/null; tmux -S {SOCK} kill-server 2>/dev/null; rm -f /tmp/ts-*.bin; true")
+        self.probe("drv_kill", f"tmux -L drv kill-server 2>/dev/null; tmux -S {SOCK} kill-server 2>/dev/null; rm -f /tmp/ts-*.bin; "
+                   # a server that is stopped while its plugins still load ends some seconds later and refuses a new client until then
+                   f"for i in $(seq 1 40); do pgrep -f \"[t]mux .*-S {SOCK} \" >/dev/null || break; sleep 0.5; done; true")
 
     def drive(self, name: str, inner: str, *, term="xterm-256color", cols=120, rows=36) -> bool:
         """Start `inner` in a pty (a window of the driver tmux server); True when it was started."""
@@ -726,7 +785,9 @@ class Host:
         return self.out("drv_start", cmd, entry=name, term=term, cols=cols) == "started"
 
     def wait_inner(self, timeout=40) -> bool:
-        cmd = f"for i in $(seq 1 {timeout * 2}); do tmux -S {SOCK} list-sessions >/dev/null 2>&1 && echo up && exit 0; sleep 0.5; done; echo down"
+        # the server answers list-sessions with success before it has a session, and the windows follow one by one;
+        # `aibox-tmux session` attaches its client last
+        cmd = f"for i in $(seq 1 {timeout * 2}); do tmux -S {SOCK} list-clients 2>/dev/null | grep -q . && echo up && exit 0; sleep 0.5; done; echo down"
         return self.out("wait_inner", cmd, timeout=timeout + 30) == "up"
 
     def inner(self, name: str, tmux_cmd: str, /, **kv) -> str:
@@ -761,11 +822,13 @@ class Host:
 
     def shell_pane(self) -> str:
         """H-5: window 1 pane 1 of the dev and cowork plans is `files` (yazi); keys typed there reach no shell. The target is the
-        first pane that runs a shell (the plan's shell-side), the pane id of tmux; "1.1" where none is found."""
-        rows = self.inner("shell_pane", "list-panes -s -F '#{pane_id}|#{pane_current_command}'").splitlines()
+        first pane that runs a shell (the plan's shell-side), the pane id of tmux; "1.1" where none is found. The panes of yazi and
+        lazygit are started by `bash -c ...` and show `bash` as their command too: a shell pane was started with a shell and no argument."""
+        rows = self.inner("shell_pane", "list-panes -s -F '#{pane_id}|#{pane_current_command}|#{pane_start_command}'").splitlines()
         for r in rows:
-            pid, _, cmd = r.partition("|")
-            if cmd in ("bash", "sh", "zsh", "dash", "fish") and pid.startswith("%"):
+            pid, _, rest = r.partition("|")
+            cmd, _, start = rest.partition("|")
+            if cmd in ("bash", "sh", "zsh", "dash", "fish") and pid.startswith("%") and len(start.split()) <= 1:
                 return pid
         return "1.1"
 
@@ -799,7 +862,7 @@ class Host:
         ev.check(J, "publishedFeatures", True)
         run = self.rec.run_id
         # (a) conformance
-        p = self.project_dir("a", {"workspace/runtime": {}, "workspace/terminal": {}, "ai/claude": {}, "ai/codex": {}, "git-ui/lazygit": {}}, workspace_settings())
+        p = self.project_dir("a", {"workspace/runtime": {}, "workspace/terminal": {}, "ai/claude": {}, "node/node": {}, "ai/codex": {}, "git-ui/lazygit": {}}, workspace_settings())
         built = self.build(p, f"aibox-verify/{run}-a:latest")
         ev.check(J, "buildOk", built.returncode == 0)
         if built.returncode != 0 or not self.up(p):
@@ -836,7 +899,7 @@ class Host:
         ev.check(J, "noTpmResurrectContinuum", self.out("not_installed", "find / -xdev \\( -name tpm -o -name 'tmux-resurrect*' -o -name 'tmux-continuum*' \\) 2>/dev/null | head -1") == "")
         # (c) first, the baseline image without the Feature, to compare the added files
         # H-3: image c is image a without workspace/terminal only (a lazygit file would else count as added by the Feature)
-        pc = self.project_dir("c", {"workspace/runtime": {}, "ai/claude": {}, "ai/codex": {}, "git-ui/lazygit": {}}, workspace_settings())
+        pc = self.project_dir("c", {"workspace/runtime": {}, "ai/claude": {}, "node/node": {}, "ai/codex": {}, "git-ui/lazygit": {}}, workspace_settings())
         bc = self.build(pc, f"aibox-verify/{run}-c:latest")
         ev.check(J, "buildWithoutFeatureOk", bc.returncode == 0)
         if bc.returncode == 0:
@@ -853,10 +916,10 @@ class Host:
         # (c) a container without the Feature
         if bc.returncode == 0 and self.up(pc):
             gone = all(self.probe("absent_path", f"test ! -e {pth}", path=pth).returncode == 0 for pth in
-                       ("/usr/local/bin/aibox-tmux", "/usr/local/bin/aibox-agent-signal", "/usr/local/bin/aibox-status", "/usr/local/bin/yazi", "/usr/local/bin/lnav",
+                       ("/usr/local/bin/aibox-tmux", "/usr/local/bin/aibox-agent-signal", "/usr/local/bin/aibox-status", "/usr/local/bin/lnav",
                         "/etc/profile.d/aibox-tmux.sh", "/usr/local/share/aibox/terminal/feature.json", self.asset_root))
             # H-4 (SD-54 of the dev note): examples/customized installs tmux 3.5a and /etc/tmux.conf itself, so /usr/bin/tmux is not a
-            # file that "not selected" removes; the paths above are those that only the Feature owns.
+            # file that "not selected" removes, and its install-tools.sh installs /usr/local/bin/yazi; the paths above are those that only the Feature owns.
             ev.check(J, "notSelectedLeavesNoFile", gone)
             ev.check(J, "notSelectedHarnessWorks", self.probe("harness_v", "aibox-harness --version").returncode == 0)
             ev.check(J, "notSelectedAttachBash", self.attach_probe() == (True, False))
@@ -887,15 +950,12 @@ class Host:
         for mode, check in (("checksum", "corruptChecksumFails"), ("unverified", "unverifiedEntryFails")):
             root = self.rec.work / f"features-bad-{mode}"
             dst = root / "workspace" / "terminal"
-            shutil.copytree(FEATURE_SRC, dst)
+            shutil.copytree(REPO / "features/src", root)  # the publish step refuses a tree without the generated Features
             try:
                 (dst / "pins.json").write_text(corrupt_pins((FEATURE_SRC / "pins.json").read_text(), mode))
             except (MissingInput, OSError, ValueError):
                 self.ev.need(J, "a pins.json entry to corrupt", check)
                 continue
-            # H-2: the bad namespace also holds workspace/runtime (project d selects it), unchanged
-            if (FEATURE_SRC.parent / "runtime").is_dir():
-                shutil.copytree(FEATURE_SRC.parent / "runtime", root / "workspace" / "runtime", dirs_exist_ok=True)
             ok_pub = self.publisher(self.registry_bad, ["workspace/runtime", "workspace/terminal"], root)
             pd = self.project_dir(f"d-{mode}", {"workspace/runtime": {}, "workspace/terminal": {}}, workspace_settings(), registry=self.registry_bad)
             tag = f"aibox-verify/{run}-d-{mode}:latest"
@@ -962,12 +1022,14 @@ class Host:
             pause(3)
             cap = [ln.rstrip() for ln in self.capture()] if started else []
             sess = self.inner("session_name", "display-message -p '#S'") if started else ""
-            body = [ln for ln in cap if ln.strip()]
             legible = bool(sess) and any(sess in ln for ln in cap) and "unknown terminal" not in "\n".join(cap).lower()
+            # the header has two rows, the first with the session name; PowerKit puts it at the top (status-position)
+            at = next((i for i, ln in enumerate(cap) if sess and sess in ln), len(cap))
+            header = (cap[at:at + 2] + ["", ""])[:2]
             if name == "narrow":
-                legible = legible and cols < 60 and (not cap or cap[-1].strip() == "" or sess not in cap[-1])
+                legible = legible and cols < 60 and header[1].strip() == ""
             if name == "wide":
-                legible = legible and bool(re.search(r"\b\d\d:\d\d\b", "\n".join(body[-3:])))
+                legible = legible and header[1].strip() != "" and bool(re.search(r"\b\d\d:\d\d\b", "\n".join(header)))
             ev.check(J, check, legible)
         # live refresh: header mode, title, prefix; pane ids kept
         self.kill_driver()
@@ -1037,7 +1099,7 @@ class Host:
             pause(1)
             self.out("drv_yes", "tmux -L drv send-keys -t drv y")
         else:
-            self.out("kill_session_proc", "pkill -TERM -f 'aibox-tmux session' ; true")
+            self.out("kill_session_proc", "pkill -TERM -f '^([^ ]*/)?aibox-tmux session' ; true")  # not the script(1) that records it
         for _ in range(30):
             if self.out("gone", f"tmux -S {SOCK} list-sessions >/dev/null 2>&1 && echo yes || echo no") == "no" and mode == "quit":
                 break
@@ -1161,7 +1223,9 @@ class Host:
         d, L, ev = self.docker, self.ledger, self.ev
         for c in list(L.containers):
             lab = d("inspect", "-f", '{{index .Config.Labels "aibox.verify.run"}}', c).stdout.decode().strip()
-            if lab != self.rec.run_id:
+            # `aibox up` sets no label of the run; the folder that the Dev Container CLI records proves the ownership: only this run has projects below its own work directory
+            folder = "" if lab == self.rec.run_id else d("inspect", "-f", '{{index .Config.Labels "devcontainer.local_folder"}}', c).stdout.decode().strip()
+            if lab != self.rec.run_id and not folder.startswith(str(self.rec.work) + "/"):
                 if d("inspect", c).returncode == 0:
                     ev.cleanup["refusedForeign"] += 1
                 continue

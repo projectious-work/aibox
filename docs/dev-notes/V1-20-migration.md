@@ -183,3 +183,9 @@ Known limits, not fixed:
 - A rollback without recorded state can create an empty lock folder in a project that holds the state directory. The same happens with an apply where `<state>/aibox` is a link into the project.
 - A token-shaped file name in `docker_compose_override` is written to the plan and the operation record.
 - For `v0-migration@v2`: the remediation of `conflicting_alias` does not fit the audio conflict; a code of its own is needed.
+
+## 2026-12-31 v0-migration@v2: newer Debian snapshot of the Template
+
+The starters move to the Debian snapshot 20261230T000000Z (reason: V1-13, vim). MG-043 copies the Template `minimal` byte for byte and the goldens of `v0-migration@v1` hold it, so version 2 is version 1 with regenerated goldens and the new version name; `CHANGES.md` lists the files. No requirement changes. The product, the reference model, the acceptance suite and the gate read version 2.
+
+The points noted above as defects for `v0-migration@v2` are not part of it; they wait for the next version. The tag `spec/v0-migration/v2` is set on the merge commit after the approval; before that the gate needs a local tag.

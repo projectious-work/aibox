@@ -112,7 +112,8 @@ def refusals(args, *, system=None, machine=None, euid=None) -> list[str]:
     return out
 
 
-PROXY_VARS = ("HTTP_PROXY", "HTTPS_PROXY", "NO_PROXY", "http_proxy", "https_proxy", "no_proxy")
+# NODE_EXTRA_CA_CERTS: the CA of a proxy that inspects TLS, without which the Dev Container CLI (Node.js) reaches no registry
+PROXY_VARS = ("HTTP_PROXY", "HTTPS_PROXY", "NO_PROXY", "http_proxy", "https_proxy", "no_proxy", "NODE_EXTRA_CA_CERTS")
 
 
 def proxy_env(environ) -> dict:
@@ -493,8 +494,7 @@ class Host:
             d.mkdir(parents=True, exist_ok=True)
         os.chmod(self.priv_run, 0o700)
         fifo = self.priv / "source.fifo"
-        if not fifo.exists():
-            os.mkfifo(fifo)
+        fifo.unlink(missing_ok=True)  # module-pipe-source makes the FIFO itself and fails to load where the path exists
         (self.priv_cfg / "pulse" / "client.conf").write_text("autospawn = yes\n")  # J-AU-35: the user's autospawn setting is on
         lines = ["load-module module-native-protocol-unix",
                  "load-module module-null-sink sink_name=aibox_null sink_properties=device.description=aibox_null",
@@ -575,6 +575,9 @@ class Host:
     def start_registry(self):
         cp = self.docker("run", "-d", "--label", f"aibox.verify.run={self.rec.run_id}", "-p", "127.0.0.1:5000:5000", self.registry_image, check=True)
         self.rec.extra_containers.append(cp.stdout.decode().strip())
+        for m in json.loads(self.docker("inspect", self.rec.extra_containers[-1], check=True).stdout)[0].get("Mounts") or []:
+            if m.get("Type") == "volume" and m["Name"] not in self.rec.volumes:  # the anonymous volume of the registry image
+                self.rec.volumes.append(m["Name"])
         for _ in range(30):
             if self.rec.run(["sh", "-c", "wget -q -O- http://127.0.0.1:5000/v2/ >/dev/null 2>&1 || curl -fsS http://127.0.0.1:5000/v2/ >/dev/null"], timeout=10).returncode == 0:
                 return
@@ -893,8 +896,9 @@ class Host:
         self.pactl("load-module", "module-native-protocol-tcp", f"port={PORT}", f"listen={self.gateway}", f"auth-ip-acl={self.subnet}")
 
     def snapshot(self, with_server=True) -> dict:
-        ps = self.rec.run(["ps", "-eo", "pid,args"], timeout=10).stdout.decode(errors="replace").splitlines()
-        procs = sorted(ln.split(None, 1)[1] for ln in ps if "pulseaudio" in ln and "grep" not in ln)
+        ps = self.rec.run(["ps", "-eo", "comm,args"], timeout=10).stdout.decode(errors="replace").splitlines()
+        # by the name of the process: the arguments of `docker run -e AUDIODRIVER=pulseaudio` name no server
+        procs = sorted(ln for ln in ps if ln.split(None, 1)[0] in ("pulseaudio", "pipewire-pulse"))
         mods = self.pactl("list", "short", "modules").stdout.decode() if with_server and self.server_running() else "(server stopped)"
         h = hashlib.sha256()
         for p in sorted(self.priv_home.rglob("*")):
@@ -916,6 +920,9 @@ class Host:
         self.ev.begin(J)
         unchanged, procs_ok = True, True
         changed = False
+        # J-AU-34 leaves a server whose start file holds no TCP module; "ready" needs the module in that file (check `persistence`)
+        self.stop_server()
+        self.start_server([self.tcp_module()])
 
         def run_check(label, verdict, cls):
             nonlocal unchanged, procs_ok

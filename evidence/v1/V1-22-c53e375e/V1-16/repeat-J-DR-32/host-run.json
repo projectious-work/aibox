@@ -1,0 +1,34 @@
+{
+  "journeys": {
+    "J-DR-32": [
+      {
+        "check": "up succeeded",
+        "ok": true
+      },
+      {
+        "check": "exit 6",
+        "ok": true
+      },
+      {
+        "check": "environment.drift failed",
+        "ok": true
+      },
+      {
+        "check": "the environment is still running",
+        "ok": true
+      },
+      {
+        "check": "operation.records failed and names an interrupted operation",
+        "ok": true
+      },
+      {
+        "check": "its remediation names the lifecycle guide",
+        "ok": true
+      },
+      {
+        "check": "no state changed by doctor",
+        "ok": true
+      }
+    ]
+  }
+}

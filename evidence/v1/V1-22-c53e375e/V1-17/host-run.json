@@ -1,0 +1,19 @@
+{
+  "spec": "harness-sidebar@v2",
+  "journeys": {
+    "J-SB-18": {
+      "passed": false,
+      "checks": 10,
+      "failed": [
+        "terminal_journeys_unchanged"
+      ]
+    },
+    "J-SB-20": {
+      "passed": false,
+      "checks": 4,
+      "failed": [
+        "demo_once_json"
+      ]
+    }
+  }
+}

@@ -1,0 +1,83 @@
+{
+  "description": "A Compose configuration without workspaceFolder, where the CLI takes / and an empty base name.",
+  "cli": "@devcontainers/cli 0.89.0",
+  "command": [
+    "read-configuration",
+    "--mount-workspace-git-root",
+    "false",
+    "--id-label",
+    "aibox.preflight=op-1",
+    "--workspace-folder",
+    "/projects/demo",
+    "--config",
+    "/projects/demo/.devcontainer/devcontainer.json",
+    "--docker-path",
+    "<false docker>",
+    "--docker-compose-path",
+    "<false docker>"
+  ],
+  "environment": {
+    "HOME": "/home/user",
+    "LANG": "C.UTF-8",
+    "AB_EMPTY": "",
+    "AB_SELF": "${localWorkspaceFolder}"
+  },
+  "root": "/projects/demo",
+  "files": {
+    ".devcontainer/devcontainer.json": {
+      "dockerComposeFile": [
+        "compose.yaml",
+        "${localWorkspaceFolder}/.devcontainer/b.yaml"
+      ],
+      "service": "app",
+      "runServices": [
+        "db"
+      ],
+      "initializeCommand": [
+        "echo",
+        "${localWorkspaceFolder}",
+        "[${containerWorkspaceFolder}|${containerWorkspaceFolderBasename}]"
+      ],
+      "containerEnv": {
+        "A": "${localEnv:HOME}"
+      },
+      "mounts": [
+        "source=v-${devcontainerId},target=/h,type=volume"
+      ],
+      "remoteUser": "aibox",
+      "overrideCommand": true
+    },
+    ".devcontainer/compose.yaml": "services:\n  app:\n    image: registry.example/base:1\n",
+    ".devcontainer/b.yaml": "services:\n  db:\n    image: registry.example/base:1\n"
+  },
+  "override": null,
+  "exitCode": 0,
+  "configuration": {
+    "dockerComposeFile": [
+      "compose.yaml",
+      "/projects/demo/.devcontainer/b.yaml"
+    ],
+    "service": "app",
+    "runServices": [
+      "db"
+    ],
+    "initializeCommand": [
+      "echo",
+      "/projects/demo",
+      "[/|]"
+    ],
+    "containerEnv": {
+      "A": "/home/user"
+    },
+    "mounts": [
+      "source=v-${devcontainerId},target=/h,type=volume"
+    ],
+    "remoteUser": "aibox",
+    "overrideCommand": true
+  },
+  "workspace": {
+    "workspaceFolder": "/"
+  },
+  "expect": "equal",
+  "differingMembers": []
+}

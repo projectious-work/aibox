@@ -47,9 +47,11 @@ Exit codes: `0` success, `1` failure (`fetch_failed`, `internal`), `2` usage err
 "features": {
   "ghcr.io/projectious-work/aibox-features/workspace/review:1": { "sshAliases": "work=github.com" },
   "ghcr.io/projectious-work/aibox-features/git-ui/lazygit:1": {},
-  "ghcr.io/projectious-work/aibox-features/git-ui/gh:1": {}
+  "ghcr.io/devcontainers/features/github-cli@sha256:bd7ab48a832228f633239277552c30b353867fef2e5b037e064b4e64f0b843f2": { "version": "2.103.3" }
 }
 ```
+
+The last entry is `git-ui/gh` of the [tool catalog](../../tool-catalog.md): the GitHub CLI comes from its upstream Feature, so aibox publishes none of its own.
 
 | Option | Values | Default |
 |---|---|---|
@@ -72,7 +74,7 @@ The definition keys `customizations.aibox.workspace.review.enabled` and `githubT
 | `linux/arm64` | offered, not qualified |
 | macOS, Podman, Windows | untested |
 
-A pin of `delta` or `gh-dash` is `unverified` until the release host run has set it to `verified`; the build refuses an unverified pin with `AIBOX_FEATURE_VERIFICATION_FAILED` before it installs a file. Until then the packaged Feature does not install; the offline gate builds with a test pins file.
+The pins of `delta` 0.23.0 and `gh-dash` 4.27.0 are `verified` by a host run on `linux/amd64`, which compared the checksums for both architectures. The arm64 executables of both tools have not run on an arm64 host yet. The build refuses an unverified pin or a different artifact with `AIBOX_FEATURE_VERIFICATION_FAILED` before it installs a file.
 
 ## Premises and their status
 

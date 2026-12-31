@@ -1,0 +1,10 @@
+x-base: &base
+  build:
+    context: .
+    dockerfile: Dockerfile
+  command: sleep infinity
+services:
+  app:
+    <<: *base
+volumes:
+  aibox-home-lc:

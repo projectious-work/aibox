@@ -22,9 +22,9 @@ from . import schema as jschema
 
 SUITE = Path(__file__).resolve().parent.parent
 DEFAULT_REPO = SUITE.parent.parent.parent
-SPEC_REL = "docs/specs/v0-migration/v1"
+SPEC_REL = "docs/specs/v0-migration/v2"
 TIMEOUT = 120
-SPEC_ID = "v0-migration@v1"
+SPEC_ID = "v0-migration@v2"
 
 
 class InfrastructureError(Exception):

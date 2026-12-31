@@ -1,0 +1,66 @@
+{
+  "schemaVersion": "aibox.migration-host-evidence/v1",
+  "journey": "J-MG-34",
+  "aiboxVersion": "1.0.0",
+  "v0Version": "0.35.6",
+  "platform": "linux/amd64",
+  "engine": {
+    "name": "docker",
+    "version": "29.0.0"
+  },
+  "devcontainerCli": "0.80.0",
+  "project": {
+    "treeSha256Before": "0000000000000000000000000000000000000000000000000000000000000000",
+    "homeSha256Before": "0000000000000000000000000000000000000000000000000000000000000000"
+  },
+  "steps": [
+    {
+      "id": "env-definition",
+      "command": "devcontainer read-configuration --config .devcontainer/environments/<name>/devcontainer.json",
+      "exit": 0,
+      "outcome": "succeeded",
+      "treeSha256After": "0000000000000000000000000000000000000000000000000000000000000000"
+    },
+    {
+      "id": "export-list",
+      "command": "cat <state>/aibox/migrations/<planId>/private/export/<name>.json",
+      "exit": 0,
+      "outcome": "succeeded",
+      "treeSha256After": "0000000000000000000000000000000000000000000000000000000000000000"
+    },
+    {
+      "id": "home-backup",
+      "command": "tar -C <project>/.aibox-home -czf <backup>.tar.gz .",
+      "exit": 0,
+      "outcome": "succeeded",
+      "treeSha256After": "0000000000000000000000000000000000000000000000000000000000000000"
+    },
+    {
+      "id": "volume-remove",
+      "command": "docker volume rm <project>_<volume>",
+      "exit": 0,
+      "outcome": "succeeded",
+      "treeSha256After": "0000000000000000000000000000000000000000000000000000000000000000"
+    },
+    {
+      "id": "state-remove",
+      "command": "rm -r <state>/aibox/migrations/<planId>",
+      "exit": 0,
+      "outcome": "succeeded",
+      "treeSha256After": "0000000000000000000000000000000000000000000000000000000000000000"
+    }
+  ],
+  "assertions": [
+    {
+      "id": "guide-commands-exit-zero",
+      "holds": true
+    },
+    {
+      "id": "only-the-named-volume-removed",
+      "holds": true
+    }
+  ],
+  "redaction": {
+    "secretsFound": 0
+  }
+}

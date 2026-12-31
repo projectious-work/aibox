@@ -1,0 +1,344 @@
+{
+  "schemaVersion": "aibox.workspace-theme-host-run/v1",
+  "commit": "773e0902a94789b2f30d84912135d33ecc7304f4",
+  "journeys": [
+    {
+      "id": "J-TH-30",
+      "result": "pass",
+      "checks": [
+        {
+          "id": "refreshSucceeds",
+          "ok": true
+        },
+        {
+          "id": "refreshResultValidates",
+          "ok": true
+        },
+        {
+          "id": "cliMcpEqual",
+          "ok": true
+        },
+        {
+          "id": "workspaceStarted",
+          "ok": true
+        },
+        {
+          "id": "statusValidates",
+          "ok": true
+        },
+        {
+          "id": "rebuildTruthful",
+          "ok": true
+        },
+        {
+          "id": "statusSurfacesAsDocumented",
+          "ok": true
+        },
+        {
+          "id": "selectionIsDocumentedChoice",
+          "ok": true
+        },
+        {
+          "id": "paletteVisible",
+          "ok": true
+        },
+        {
+          "id": "paneColoursFromPalette",
+          "ok": true
+        },
+        {
+          "id": "starshipConfigIsGenerated",
+          "ok": true
+        },
+        {
+          "id": "promptChanged",
+          "ok": true
+        },
+        {
+          "id": "fzfEzaColoured",
+          "ok": true
+        },
+        {
+          "id": "keymapHasChooser",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "J-TH-31",
+      "result": "incomplete",
+      "checks": [
+        {
+          "id": "refreshSucceeds",
+          "ok": true
+        },
+        {
+          "id": "rebuildNotRequired",
+          "ok": true
+        },
+        {
+          "id": "tmuxRecolouredAtOnce",
+          "ok": true
+        },
+        {
+          "id": "noPaneKilled",
+          "ok": true
+        },
+        {
+          "id": "statusReportedLiveAndNextPrompt",
+          "ok": true
+        },
+        {
+          "id": "newLoginShellPromptDiffers",
+          "ok": true
+        },
+        {
+          "id": "openShellFollowsAtNextPrompt",
+          "ok": true
+        },
+        {
+          "id": "yaziConfigHomeExportedToGenerated",
+          "ok": true
+        },
+        {
+          "id": "lnavFunctionAndThemeFilePresent",
+          "ok": true
+        },
+        {
+          "id": "incompatibleMarkerEverySurfaceRebuild",
+          "ok": true
+        },
+        {
+          "id": "removedFeatureRefreshWorks",
+          "ok": true
+        },
+        {
+          "id": "paletteResetAfterRemoval",
+          "ok": true
+        },
+        {
+          "id": "featureBackWithoutRebuild",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "J-TH-32",
+      "result": "pass",
+      "checks": [
+        {
+          "id": "chooseSucceeds",
+          "ok": true
+        },
+        {
+          "id": "hashesEqualAfterRefreshes",
+          "ok": true
+        },
+        {
+          "id": "workspaceStarted",
+          "ok": true
+        },
+        {
+          "id": "userConfAppliedAfterPalette",
+          "ok": true
+        },
+        {
+          "id": "statusNativeOverride",
+          "ok": true
+        },
+        {
+          "id": "selectionFromChoice",
+          "ok": true
+        },
+        {
+          "id": "promptIsTheUsersOwnConfiguration",
+          "ok": true
+        },
+        {
+          "id": "rebuildSucceeds",
+          "ok": true
+        },
+        {
+          "id": "containerUpAfterRebuild",
+          "ok": true
+        },
+        {
+          "id": "themeAppliesAfterRebuild",
+          "ok": true
+        },
+        {
+          "id": "overridesEqualOrGoneAsDocumented",
+          "ok": true
+        },
+        {
+          "id": "documentationNamesPersistentHome",
+          "ok": true
+        },
+        {
+          "id": "choiceSurvivesRebuild",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "J-TH-33",
+      "result": "fail",
+      "checks": [
+        {
+          "id": "legibleStatusLine",
+          "ok": false
+        },
+        {
+          "id": "legibleSelection",
+          "ok": false
+        },
+        {
+          "id": "legibleGitStates",
+          "ok": false
+        },
+        {
+          "id": "legiblePrompt",
+          "ok": false
+        },
+        {
+          "id": "legibleFileTypes",
+          "ok": false
+        },
+        {
+          "id": "distinguishableByDecoration",
+          "ok": false
+        }
+      ]
+    },
+    {
+      "id": "J-TH-34",
+      "result": "fail",
+      "checks": [
+        {
+          "id": "shapeAsDocumented",
+          "ok": false
+        },
+        {
+          "id": "legibleWithoutNerdFont",
+          "ok": false
+        }
+      ]
+    },
+    {
+      "id": "J-TH-35",
+      "result": "pass",
+      "checks": [
+        {
+          "id": "sameRequestEqual",
+          "ok": true
+        },
+        {
+          "id": "changedThemeApplied",
+          "ok": true
+        },
+        {
+          "id": "changedThemeIsTheLiveSelection",
+          "ok": true
+        },
+        {
+          "id": "missingMarkerRebuildRequired",
+          "ok": true
+        },
+        {
+          "id": "missingMarkerWritesNoTheme",
+          "ok": true
+        },
+        {
+          "id": "scopeTmuxAccepted",
+          "ok": true
+        },
+        {
+          "id": "scopeThemeRefused32602",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "J-TH-36",
+      "result": "incomplete",
+      "checks": [
+        {
+          "id": "healthyGenerationHasTheme",
+          "ok": true
+        },
+        {
+          "id": "recoveryShellQuietHealthy",
+          "ok": true
+        },
+        {
+          "id": "noStarshipRunningHealthy",
+          "ok": true
+        },
+        {
+          "id": "attachStartedNoTmuxHealthy",
+          "ok": true
+        },
+        {
+          "id": "recoveryShellQuietDangling",
+          "ok": true
+        },
+        {
+          "id": "loginShellQuietDangling",
+          "ok": true
+        },
+        {
+          "id": "noStarshipRunningDangling",
+          "ok": true
+        },
+        {
+          "id": "attachStartedNoTmuxDangling",
+          "ok": true
+        },
+        {
+          "id": "recoveryShellQuietBrokenenv",
+          "ok": true
+        },
+        {
+          "id": "loginShellQuietBrokenenv",
+          "ok": true
+        },
+        {
+          "id": "noStarshipRunningBrokenenv",
+          "ok": true
+        },
+        {
+          "id": "attachStartedNoTmuxBrokenenv",
+          "ok": true
+        },
+        {
+          "id": "refreshRepairs",
+          "ok": true
+        },
+        {
+          "id": "currentIsAGenerationAgain",
+          "ok": true
+        },
+        {
+          "id": "themeInitWorksAgain",
+          "ok": true
+        }
+      ]
+    }
+  ],
+  "missingInputs": [
+    "gap:J-TH-31:a Yazi and an lnav started after the change show the new colours: needs the pinned Yazi and lnav on a terminal and a human",
+    "gap:J-TH-31:premise U1: that Yazi reads the generated directory and ignores a yazi.toml of ~/.config/yazi needs the pinned Yazi; only the exported variable was read",
+    "gap:J-TH-31:premise U2: that lnav loads the generated theme and the precedence of a user ui.theme need the pinned lnav on a terminal and a human; only the function and the file were looked at",
+    "gap:J-TH-31:the rebuild with the dev container CLI and the refresh after it are made once per run, by J-TH-32",
+    "gap:J-TH-36:`aibox attach` and `aibox attach --harness NAME` themselves: they need a V1-08 policy file and an aibox-labelled container; the delegated `docker exec -it CONTAINER bash` of LC-147 is run instead",
+    "needs-human:J-TH-33",
+    "needs-human:J-TH-34"
+  ],
+  "cleanup": {
+    "containersRemoved": 2,
+    "imagesRemoved": 5,
+    "volumesRemoved": 2,
+    "refusedForeign": 0,
+    "leftover": 0
+  }
+}

@@ -1,0 +1,42 @@
+{
+  "description": "A __proto__ key: the CLI takes workspaceMount and workspaceFolder from it, and configuration does not show them.",
+  "cli": "@devcontainers/cli 0.89.0",
+  "command": [
+    "read-configuration",
+    "--mount-workspace-git-root",
+    "false",
+    "--id-label",
+    "aibox.preflight=op-1",
+    "--workspace-folder",
+    "/projects/demo",
+    "--config",
+    "/projects/demo/.devcontainer/devcontainer.json",
+    "--docker-path",
+    "<false docker>"
+  ],
+  "environment": {
+    "HOME": "/home/user",
+    "LANG": "C.UTF-8",
+    "AB_EMPTY": "",
+    "AB_SELF": "${localWorkspaceFolder}"
+  },
+  "root": "/projects/demo",
+  "files": {
+    ".devcontainer/devcontainer.json": "{\"image\":\"registry.example/base:1\",\"__proto__\":{\"workspaceMount\":\"type=bind,source=/,target=/w\",\"workspaceFolder\":\"/w\"}}"
+  },
+  "override": null,
+  "exitCode": 0,
+  "configuration": {
+    "image": "registry.example/base:1"
+  },
+  "workspace": {
+    "workspaceFolder": "/w",
+    "workspaceMount": "type=bind,source=/,target=/w"
+  },
+  "expect": "differs",
+  "differingMembers": [
+    "__proto__",
+    "workspace.workspaceFolder",
+    "workspace.workspaceMount"
+  ]
+}

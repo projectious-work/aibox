@@ -130,10 +130,18 @@ describe('workspace/terminal', () => {
   });
 
   it('refuses the packaged pins.json while any entry is unverified', () => {
+    const packaged = JSON.parse(readFileSync(join(process.cwd(), 'features/src/workspace/terminal/pins.json'), 'utf8'));
+    const open = packaged.items.find((item) => item.status !== 'verified');
+    if (!open) return; // every pin is verified: the refusal of an unverified pin is tested above
     const s = scenario();
     const result = runFeature(s.feature, s.container, {});
     assert.notEqual(result.status, 0);
-    assert.match(errorLines(result.output).join('\n'), /AIBOX_FEATURE_VERIFICATION_FAILED .*item=tmux reason=status-is-not-verified/);
+    assert.match(errorLines(result.output).join('\n'), new RegExp(`AIBOX_FEATURE_VERIFICATION_FAILED .*item=${open.name} reason=status-is-not-verified`));
+  });
+
+  it('pins the Yazi version that workspace/preview expects (yaziPin)', () => {
+    const items = (feature) => JSON.parse(readFileSync(join(process.cwd(), `features/src/workspace/${feature}/pins.json`), 'utf8')).items;
+    assert.equal(items('terminal').find((item) => item.name === 'yazi').version, items('preview').find((item) => item.name === 'yazi-assets').yaziPin);
   });
 
   it('ignores the test pins seam in a real build (empty root)', () => {

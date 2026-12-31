@@ -1,0 +1,29 @@
+{
+  "schemaVersion": "aibox.operation-result/v1",
+  "operation": "rebuild_environment",
+  "requestId": "lc-s10-1",
+  "actors": {
+    "initiator": "cli",
+    "executor": "aibox"
+  },
+  "outcome": "failed",
+  "changedResources": [],
+  "warnings": [],
+  "evidence": [
+    "operation-record:lc-s10-1"
+  ],
+  "target": {
+    "scope": "operator",
+    "workspaceRoot": "/ROOT",
+    "runtimeContext": "fake",
+    "resourceId": "c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1"
+  },
+  "inputDigest": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+  "error": {
+    "code": "child_failed",
+    "category": "child_failure",
+    "message": "devcontainer build (preflight) exited with status 1; the old container was not touched.",
+    "retryable": false,
+    "nextAction": "inspect_operation"
+  }
+}

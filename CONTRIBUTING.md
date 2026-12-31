@@ -123,6 +123,10 @@ Include `Cargo.lock` in version bump commits.
 
 ## Release
 
+The v1 line is released with `scripts/release-v1`; follow
+[the v1 release process](docs/engineering/v1-release-process.md). The rest of
+this section describes v0, except for the branches and the documentation.
+
 See `archive/processkit/notes/NOTE-20260411_0000-LoyalSpruce-aibox-release-process.md` for the full v0 release process (archived record).
 Branches follow GitHub Flow (`.standards/git-branching-and-releases.md`):
 short-lived `feat/`, `fix/`, `chore/` and `spec/` branches from `main`,

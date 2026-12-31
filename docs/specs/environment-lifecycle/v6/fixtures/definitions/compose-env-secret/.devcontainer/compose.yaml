@@ -1,0 +1,14 @@
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    volumes:
+      - aibox-home-lc:/home/aibox
+    command: sleep infinity
+    environment:
+      - GH_TOKEN
+    env_file:
+      - .env.app
+volumes:
+  aibox-home-lc:

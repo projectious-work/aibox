@@ -1,0 +1,13 @@
+{
+  "schemaVersion": "aibox.managed-entries/v1",
+  "owner": "migration",
+  "mcpServers": [
+    {
+      "name": "journal",
+      "command": "journal-mcp",
+      "envPassthrough": [
+        "JOURNAL_TOKEN"
+      ]
+    }
+  ]
+}

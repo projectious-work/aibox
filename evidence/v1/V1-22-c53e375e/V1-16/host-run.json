@@ -1,0 +1,174 @@
+{
+  "journeys": {
+    "J-DR-30": [
+      {
+        "check": "first run exits 0",
+        "ok": true
+      },
+      {
+        "check": "complete is true",
+        "ok": true
+      },
+      {
+        "check": "feature.lock layout matches (passed)",
+        "ok": true
+      },
+      {
+        "check": "only the permitted probes ran",
+        "ok": true
+      },
+      {
+        "check": "a credential source with the canary was examined",
+        "ok": true
+      },
+      {
+        "check": "the credential source is never opened",
+        "ok": true
+      },
+      {
+        "check": "second run exits 4",
+        "ok": true
+      },
+      {
+        "check": "runtime.engine is failed",
+        "ok": true
+      },
+      {
+        "check": "the dependent checks are skipped",
+        "ok": true
+      },
+      {
+        "check": "project, home and state hashes are equal",
+        "ok": true
+      }
+    ],
+    "J-DR-31": [
+      {
+        "check": "first run exits 0",
+        "ok": true
+      },
+      {
+        "check": "complete true",
+        "ok": false
+      },
+      {
+        "check": "second run exits 6",
+        "ok": false
+      },
+      {
+        "check": "diagnostics.resource-pressure failed",
+        "ok": false
+      },
+      {
+        "check": "its source is layer:project",
+        "ok": false
+      },
+      {
+        "check": "markers and install markers are unchanged",
+        "ok": true
+      }
+    ],
+    "J-DR-32": [
+      {
+        "check": "up succeeded",
+        "ok": true
+      },
+      {
+        "check": "exit 6",
+        "ok": true
+      },
+      {
+        "check": "environment.drift failed",
+        "ok": true
+      },
+      {
+        "check": "the environment is still running",
+        "ok": true
+      },
+      {
+        "check": "operation.records failed and names an interrupted operation",
+        "ok": false
+      },
+      {
+        "check": "its remediation names the lifecycle guide",
+        "ok": true
+      },
+      {
+        "check": "no state changed by doctor",
+        "ok": true
+      }
+    ],
+    "J-DR-33": [
+      {
+        "check": "minimal/local: findings equal the CLI findings",
+        "ok": true
+      },
+      {
+        "check": "minimal/local: isError is false",
+        "ok": true
+      },
+      {
+        "check": "minimal/operator: findings equal the CLI findings",
+        "ok": true
+      },
+      {
+        "check": "minimal/operator: isError is false",
+        "ok": true
+      },
+      {
+        "check": "doctor-fault/local: findings equal the CLI findings",
+        "ok": true
+      },
+      {
+        "check": "doctor-fault/local: isError is false",
+        "ok": true
+      },
+      {
+        "check": "doctor-fault/operator: findings equal the CLI findings",
+        "ok": true
+      },
+      {
+        "check": "doctor-fault/operator: isError is false",
+        "ok": true
+      }
+    ],
+    "J-GD-30": [
+      {
+        "check": "the Dev Container CLI is 0.89.0",
+        "ok": true
+      },
+      {
+        "check": "no aibox executable is on the path of the build",
+        "ok": true
+      },
+      {
+        "check": "the build succeeds",
+        "ok": true
+      },
+      {
+        "check": "the tool reports the added version",
+        "ok": true
+      }
+    ],
+    "J-GD-31": [
+      {
+        "check": "the build produced a recorded outcome",
+        "ok": true
+      },
+      {
+        "check": "the guide states a result for dependsOn with a local key",
+        "ok": false
+      }
+    ],
+    "J-GD-32": [
+      {
+        "check": "the 15 guides are listed",
+        "ok": true
+      },
+      {
+        "check": "texts and digests equal the pages and sources of the candidate",
+        "ok": true
+      }
+    ]
+  }
+}

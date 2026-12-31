@@ -46,8 +46,10 @@ var (
 		"privileged", "entitlements", "cache_from")
 	ordinaryBuildKeys = set("target", "shm_size", "labels", "platforms", "tags", "pull", "isolation",
 		"extra_hosts", "ulimits", "no_cache", "dockerfile_inline")
-	topKeys         = set("services", "volumes", "networks", "secrets", "configs", "name", "version")
-	extraConfigFile = regexp.MustCompile(`^docker-compose\.devcontainer\.(build|containerFeatures)-[0-9]+\.yml$`)
+	topKeys = set("services", "volumes", "networks", "secrets", "configs", "name", "version")
+	// The pinned CLI 0.89.0 (function eW) names the build file by the time alone and the containerFeatures file by the
+	// time and a random UUID.
+	extraConfigFile = regexp.MustCompile(`^docker-compose\.devcontainer\.(build-[0-9]+|containerFeatures-[0-9]+(-[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12})?)\.yml$`)
 	projectNameLine = regexp.MustCompile(`^COMPOSE_PROJECT_NAME=(.+)$`)
 	nameNormalizer  = regexp.MustCompile(`[^-_a-z0-9]`)
 )

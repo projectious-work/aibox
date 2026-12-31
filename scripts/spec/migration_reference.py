@@ -1,9 +1,9 @@
-"""Reference model of v0-migration@v1 (roadmap V1-20).
+"""Reference model of v0-migration@v2 (roadmap V1-20).
 
 A model of the preview (the plan), of the apply with its journal, of the interruption at every effect and of the rollback.
 The plan is a pure function of the v0 project files, the decisions and injected facts; it reads files only (lstat, read),
 starts no child process, uses no network and writes nothing. The apply model writes into a temporary directory that the
-caller owns. The goldens of docs/specs/v0-migration/v1/fixtures are produced by this module
+caller owns. The goldens of docs/specs/v0-migration/v2/fixtures are produced by this module
 (scripts/spec/check-v0-migration-fixtures.py goldens). It holds no product-specific name beyond the contract.
 """
 import copy
@@ -24,7 +24,7 @@ import migration_catalog as K
 from spec_paths import AUDIO_BRIDGE, REPO, V0_MIGRATION, WORKSPACE_CUSTOMIZATION
 
 OBSERVED_AT = "2026-12-20T12:00:00Z"
-CONTRACT = "v0-migration@v1"
+CONTRACT = "v0-migration@v2"
 REGISTRY = "ghcr.io/projectious-work/aibox-features"
 UX_FEATURES = ["workspace/runtime", "workspace/terminal", "workspace/theme", "workspace/preview"]
 SUPPORTED_V0 = "0.35"

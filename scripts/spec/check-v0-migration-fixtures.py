@@ -3,7 +3,7 @@
 # requires-python = ">=3.11"
 # dependencies = ["jsonschema[format]==4.23.0", "referencing==0.35.1"]
 # ///
-"""Check the contract of v0-migration@v1 (roadmap V1-20): schemas, v0 mapping, generated fixture projects, goldens, interruption, rollback and traceability.
+"""Check the contract of v0-migration@v2 (roadmap V1-20): schemas, v0 mapping, generated fixture projects, goldens, interruption, rollback and traceability.
 
 Usage: check-v0-migration-fixtures.py [check|goldens]
 
@@ -39,7 +39,7 @@ import spec_check_common as C0
 
 FX = ROOT / "fixtures"
 problems: list[str] = []
-SCHEMA_ID = "https://github.com/projectious-work/aibox/blob/main/docs/specs/v0-migration/v1/schemas/%s"
+SCHEMA_ID = "https://github.com/projectious-work/aibox/blob/main/docs/specs/v0-migration/v2/schemas/%s"
 
 
 def fail(msg):
@@ -88,27 +88,27 @@ def schemas():
         "activation": obj({"steps": {"const": R.STEPS}}),
         "confirmation": obj({"acknowledges": {"type": "array", "items": {"enum": sorted(c for c, (k, _) in R.FINDINGS.items() if k == "acknowledge")}, "uniqueItems": True}, "digest": SHA}),
     }
-    s["plan"] = {"title": "v0-migration@v1 plan of migrate_preview (the document that the digest binds)", **obj(plan_props), "$defs": {"finding": PLAN_FINDING}}
+    s["plan"] = {"title": "v0-migration@v2 plan of migrate_preview (the document that the digest binds)", **obj(plan_props), "$defs": {"finding": PLAN_FINDING}}
     rows = {"type": "array", "minItems": 1, "items": {"type": "object", "additionalProperties": True, "required": ["id", "kind", "class", "path", "source", "disposition", "target", "transform", "reason"],
             "properties": {"id": {"type": "string", "pattern": "^(CFG|LOCK|ADDON|THEME|PROMPT|LAYOUT|HARNESS|HOME|ENV|GEN|LOCAL):.+$"}, "kind": {"enum": sorted({r['kind'] for r in K.build()['rows']})},
                            "class": STR, "path": STR, "source": {"type": "object", "required": ["file"], "properties": {"file": STR, "line": {"type": "integer"}}}, "disposition": {"enum": list(K.DISPOSITIONS)},
                            "target": STR, "transform": STR, "reason": STR}}}
-    s["v0-mapping"] = {"title": "v0-migration@v1 catalogue: one disposition per v0 field", **obj({"schemaVersion": {"const": "aibox.v0-mapping/v1"}, "v0Commit": {"const": K.COMMIT}, "ledgerBaseline": STR, "ledgerConfigFields": {"type": "integer"},
+    s["v0-mapping"] = {"title": "v0-migration@v2 catalogue: one disposition per v0 field", **obj({"schemaVersion": {"const": "aibox.v0-mapping/v1"}, "v0Commit": {"const": K.COMMIT}, "ledgerBaseline": STR, "ledgerConfigFields": {"type": "integer"},
                                                                                              "counts": {"type": "object", "additionalProperties": {"type": "integer"}}, "rows": rows})}
-    s["decisions"] = {"title": "v0-migration@v1 decisions file (operator-owned, outside the project; no rollback choice, no copy mode)", **obj({"schemaVersion": {"const": "aibox.migration-decisions/v1"},
+    s["decisions"] = {"title": "v0-migration@v2 decisions file (operator-owned, outside the project; no rollback choice, no copy mode)", **obj({"schemaVersion": {"const": "aibox.migration-decisions/v1"},
                       "home": obj({"mode": {"enum": ["retain", "new-home"]}}, []),
                       "processkitFeature": {"type": "string", "pattern": "^[a-z0-9.-]+(:[0-9]+)?/[a-z0-9._/-]+([:@][A-Za-z0-9._:-]+)?$"}}, ["schemaVersion"])}
-    s["journal"] = {"title": "v0-migration@v1 journal record (the JSON part of one line `<byte length> <crc32 hex> <json>`; non-secret)", **obj({"seq": {"type": "integer", "minimum": 1},
+    s["journal"] = {"title": "v0-migration@v2 journal record (the JSON part of one line `<byte length> <crc32 hex> <json>`; non-secret)", **obj({"seq": {"type": "integer", "minimum": 1},
                     "event": {"enum": ["begin", "tmp", "backup", "staged", "validated", "activated", "verified", "committed", "rollback_begin", "rb_kept", "rb_moved", "rb_restored", "rollback_done"]},
                     "at": {"type": "string", "format": "date-time"}, "path": STR, "scope": {"enum": ["project", "state"]}, "sha256": SHA, "mode": {"type": "string", "pattern": "^0[0-7]{3}$"}, "planDigest": SHA, "folder": STR, "to": STR}, ["seq", "event", "at"])}
-    s["case"] = {"title": "v0-migration@v1 fixture case (the project is generated from the case definition by the checker)", **obj({"id": STR, "decisions": {"type": ["object", "null"]}, "facts": {"type": "object"}, "journeys": {"type": "array", "minItems": 1, "items": {"type": "string", "pattern": "^J-MG-[0-9]{2}$"}},
+    s["case"] = {"title": "v0-migration@v2 fixture case (the project is generated from the case definition by the checker)", **obj({"id": STR, "decisions": {"type": ["object", "null"]}, "facts": {"type": "object"}, "journeys": {"type": "array", "minItems": 1, "items": {"type": "string", "pattern": "^J-MG-[0-9]{2}$"}},
                     "expect": {"type": "object", "required": ["outcome"], "properties": {"outcome": {"enum": ["succeeded", "refused", "failed", "any"]}, "codes": {"type": "array", "items": {"enum": sorted(R.FINDINGS)}}, "error": STR}, "additionalProperties": False},
                     "note": {"type": "string"}})}
-    s["interrupts"] = {"title": "v0-migration@v1 interruption table: every durable effect of apply and of rollback, clean and torn", **obj({"schemaVersion": {"const": "aibox.migration-interrupts/v1"}, "cases": {"type": "object", "additionalProperties": obj({
+    s["interrupts"] = {"title": "v0-migration@v2 interruption table: every durable effect of apply and of rollback, clean and torn", **obj({"schemaVersion": {"const": "aibox.migration-interrupts/v1"}, "cases": {"type": "object", "additionalProperties": obj({
         "effects": {"type": "integer", "minimum": 1}, "points": {"type": "integer", "minimum": 2}, "resumeEqualsUninterrupted": {"const": True}, "tornResumeEqualsUninterrupted": {"const": True},
         "rollbackAfterCrashEqualsOriginal": {"const": True}, "rollbackAfterTornResumeEqualsOriginal": {"const": True}, "rollbackEffects": {"type": "integer", "minimum": 0}, "rollbackResumeEqualsUninterrupted": {"const": True},
         "partialFiles": {"const": 0}, "userFilesUntouched": {"const": True}, "afterApplyTree": {"type": "string", "pattern": "^[0-9a-f]{64}$"}, "originalTree": {"type": "string", "pattern": "^[0-9a-f]{64}$"}})}})}
-    s["host-evidence"] = {"title": "v0-migration@v1 evidence of a host journey J-MG-30..34 (a real v0.35 project, a real container engine)", **obj({
+    s["host-evidence"] = {"title": "v0-migration@v2 evidence of a host journey J-MG-30..34 (a real v0.35 project, a real container engine)", **obj({
         "schemaVersion": {"const": "aibox.migration-host-evidence/v1"}, "journey": {"type": "string", "pattern": "^J-MG-3[0-4]$"}, "aiboxVersion": STR, "v0Version": {"type": "string", "pattern": "^0\\.35\\.[0-9]+$"}, "platform": STR,
         "engine": obj({"name": STR, "version": STR}), "devcontainerCli": STR, "project": obj({"treeSha256Before": {"type": "string", "pattern": "^[0-9a-f]{64}$"}, "homeSha256Before": {"type": "string", "pattern": "^[0-9a-f]{64}$"}}),
         "steps": {"type": "array", "minItems": 1, "items": obj({"id": STR, "command": STR, "exit": {"type": "integer"}, "outcome": {"enum": ["succeeded", "no_change", "refused", "failed", "partial", "cancelled", "timed_out"]}, "planId": STR,
@@ -1250,7 +1250,7 @@ def main(mode):
         C0.write_index(FX, "check-v0-migration-fixtures.py")
         print("goldens written")
         return 0
-    validators = C0.load_schemas(ROOT, "v0-migration", 1, fail)
+    validators = C0.load_schemas(ROOT, "v0-migration", 2, fail)
     for n, s in sch.items():
         if not (ROOT / "schemas" / f"{n}.schema.json").is_file() or json.loads((ROOT / "schemas" / f"{n}.schema.json").read_text()) != s:
             fail(f"schemas/{n}.schema.json differs from the generated schema (run goldens)")
@@ -1384,4 +1384,4 @@ if __name__ == "__main__":
             print("FAIL:", p)
         print(f"{len(problems)} problem(s)")
         sys.exit(1)
-    print("v0-migration@v1 fixtures: ok")
+    print("v0-migration@v2 fixtures: ok")

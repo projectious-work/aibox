@@ -1,7 +1,7 @@
 // Component tests for the Feature workspace/review (workspace-review@v3 RV-003, RV-009, RV-082, RV-087).
 // Ports replaced with Test Doubles as in theme.test.mjs: the filesystem root and curl (features/test/fakes).
 // The pins file of the scenarios is a test pins file (the seam of install.sh); the packaged pins.json is checked as
-// a document, and the offline refusal for the real file (status unverified) is asserted.
+// a document; the packaged file is verified, and a copy of it with one unverified entry is refused.
 import assert from 'node:assert/strict';
 import {spawnSync} from 'node:child_process';
 import {createHash} from 'node:crypto';
@@ -122,15 +122,19 @@ describe('workspace/review', () => {
     }
   });
 
-  it('refuses the packaged pins.json while it is unverified (RV-003, offline gate)', () => {
-    const s = scenario();
+  it('ships verified pins, and refuses the packaged pins.json when one entry is unverified (RV-003)', () => {
     const real = JSON.parse(readFileSync(join(sourceDir, 'pins.json'), 'utf8'));
-    if (real.items.every((item) => item.status === 'verified')) return; // the release host run has set them
-    const container = s.container;
-    const result = runFeature(s.feature, container, {});
-    assert.notEqual(result.status, 0);
-    assert.match(errorLines(result.output).join('\n'), /AIBOX_FEATURE_VERIFICATION_FAILED feature=workspace\/review file=pins\.json item=(delta|gh-dash) reason=status-is-not-verified/);
-    assert.equal(existsSync(at(s, 'usr/local/bin/aibox-review')), false);
+    assert.deepEqual(real.items.map((item) => item.status), ['verified', 'verified']);
+    for (const index of [0, 1]) {
+      const s = scenario();
+      const copy = structuredClone(real);
+      copy.items[index].status = 'unverified';
+      writeFileSync(s.pinsFile, `${JSON.stringify(copy, null, 2)}\n`);
+      const result = run(s);
+      assert.notEqual(result.status, 0);
+      assert.match(errorLines(result.output).join('\n'), new RegExp(`AIBOX_FEATURE_VERIFICATION_FAILED feature=workspace/review file=pins\\.json item=${copy.items[index].name} reason=status-is-not-verified`));
+      assert.equal(existsSync(at(s, 'usr/local/bin/aibox-review')), false);
+    }
   });
 
   it('fails when a fetched artifact differs from its pinned checksum or the package from SHA256SUMS', () => {

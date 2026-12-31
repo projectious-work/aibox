@@ -18,7 +18,7 @@ type identified struct {
 
 // LC-391, every case of the fixture, from injected identities.
 func TestMacOSMountFixture(t *testing.T) {
-	raw, err := os.ReadFile("../../docs/specs/environment-lifecycle/v5/fixtures/protected/macos-mounts.json")
+	raw, err := os.ReadFile("../../docs/specs/environment-lifecycle/v6/fixtures/protected/macos-mounts.json")
 	if err != nil {
 		t.Fatal(err)
 	}

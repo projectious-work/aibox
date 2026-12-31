@@ -94,7 +94,7 @@ func TestSequenceMatchesTheScenarioGoldens(t *testing.T) {
 	var want map[string]struct {
 		TreeAfterApply string `json:"treeAfterApply"`
 	}
-	readJSONFile(t, "../../docs/specs/v0-migration/v1/fixtures/scenarios.json", &want)
+	readJSONFile(t, "../../docs/specs/v0-migration/v2/fixtures/scenarios.json", &want)
 	for _, cid := range sequenceCases {
 		e := newEnv(t, cid)
 		if r := e.apply(e.svc, e.digest); r.Outcome != contract.Succeeded || r.ExitCode() != 0 {
@@ -449,7 +449,7 @@ func TestRollbackInterruptedKeepsEveryEdit(t *testing.T) {
 		Points      int `json:"points"`
 		EditTwoWrit int `json:"editTwoWritten"`
 	}
-	readJSONFile(t, "../../docs/specs/v0-migration/v1/fixtures/scenarios.json", &want)
+	readJSONFile(t, "../../docs/specs/v0-migration/v2/fixtures/scenarios.json", &want)
 	w := want["rollback-interrupted-keeps-every-edit"]
 	if n != w.Points || twoWritten != w.EditTwoWrit {
 		t.Errorf("points %d (model %d), edit two written %d (model %d)", n, w.Points, twoWritten, w.EditTwoWrit)

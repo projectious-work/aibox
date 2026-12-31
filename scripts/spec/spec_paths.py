@@ -28,7 +28,8 @@ ENVIRONMENT_LIFECYCLE_V1 = REPO / "docs/specs/environment-lifecycle/v1"
 ENVIRONMENT_LIFECYCLE = REPO / "docs/specs/environment-lifecycle/v2"  # still version 2: the product and operator-interface checks read it
 ENVIRONMENT_LIFECYCLE_V3 = REPO / "docs/specs/environment-lifecycle/v3"
 ENVIRONMENT_LIFECYCLE_V4 = REPO / "docs/specs/environment-lifecycle/v4"  # what the product implements
-ENVIRONMENT_LIFECYCLE_V5 = REPO / "docs/specs/environment-lifecycle/v5"  # the current version
+ENVIRONMENT_LIFECYCLE_V5 = REPO / "docs/specs/environment-lifecycle/v5"
+ENVIRONMENT_LIFECYCLE_V6 = REPO / "docs/specs/environment-lifecycle/v6"  # the current version
 HARNESS_STATE_V1 = REPO / "docs/specs/harness-state/v1"
 HARNESS_STATE = REPO / "docs/specs/harness-state/v2"
 OPERATOR_INTERFACE = REPO / "docs/specs/operator-interface/v1"
@@ -63,7 +64,7 @@ HARNESS_SIDEBAR = HARNESS_SIDEBAR_V2
 WORKSPACE_REVIEW_V1 = REPO / "docs/specs/workspace-review/v1"
 WORKSPACE_REVIEW_V2 = REPO / "docs/specs/workspace-review/v2"
 WORKSPACE_REVIEW_V3 = REPO / "docs/specs/workspace-review/v3"
-V0_MIGRATION = REPO / "docs/specs/v0-migration/v1"
+V0_MIGRATION = REPO / "docs/specs/v0-migration/v2"
 
 
 def frozen_path(path):

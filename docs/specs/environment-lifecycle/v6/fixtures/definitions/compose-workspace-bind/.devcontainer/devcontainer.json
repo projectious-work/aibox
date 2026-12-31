@@ -1,0 +1,8 @@
+// Compose: the workspace bind `..` from .devcontainer resolves to the root (v2 rule 6, ordinary).
+// Synthetic fixture of environment-lifecycle@v2. Never open it with a container tool.
+{
+  "name": "lc-compose-workspace-bind",
+  "dockerComposeFile": "compose.yaml",
+  "service": "app",
+  "workspaceFolder": "/workspaces/compose-workspace-bind"
+}

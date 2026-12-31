@@ -1,0 +1,44 @@
+{
+  "schemaVersion": "aibox.review-evidence/v1",
+  "journey": "J-RV-18",
+  "commit": "c53e375ecd51b2b2a5383dafc9547a44ce09aed0",
+  "host": {
+    "os": "linux",
+    "arch": "amd64",
+    "engine": "docker",
+    "disposable": true,
+    "networkDisconnected": true
+  },
+  "tools": [],
+  "results": [
+    {
+      "check": "up_result_unchanged",
+      "passed": true
+    },
+    {
+      "check": "mcp_twin_equal",
+      "passed": true
+    },
+    {
+      "check": "registry_equal_with_and_without_feature",
+      "passed": true
+    },
+    {
+      "check": "doctor_ready",
+      "passed": true
+    },
+    {
+      "check": "doctor_boundary_listed",
+      "passed": true
+    },
+    {
+      "check": "doctor_fallback_available",
+      "passed": true
+    },
+    {
+      "check": "web_url_printed",
+      "passed": true
+    }
+  ],
+  "realForgeContacted": false
+}

@@ -458,7 +458,7 @@ func (p *Policy) MatchGrant(q GrantQuery) (grant *Grant, expiredOnly bool) {
 }
 
 // MatchDigestGrant is the grant of an operation whose request has neither a configuration path nor a runtime context
-// (migrate_apply and migrate_rollback, v0-migration@v1 MG-081, MG-112): requester, root, operation, input digest and expiry
+// (migrate_apply and migrate_rollback, v0-migration@v2 MG-081, MG-112): requester, root, operation, input digest and expiry
 // must match. A grant that names a resource or a purge is a grant for another kind of request.
 func (p *Policy) MatchDigestGrant(q GrantQuery) *Grant {
 	for index := range p.Grants {

@@ -44,6 +44,8 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
 SPEC = REPO / "docs" / "specs" / "operator-interface" / "v1"
+# The tool registry in force: version 4 added check_environment and version 5 the migrate operations.
+REGISTRY_SPEC = REPO / "docs" / "specs" / "operator-interface" / "v7"
 SUITE = REPO / "tests" / "acceptance" / "v1-09"
 V108_SCRIPT = REPO / "scripts" / "verify-v1-08-host.py"
 SPEC_ID = "operator-interface@v1"
@@ -569,7 +571,7 @@ def j31(j, st):
         c.start()
         tl = c.request("tools/list", {}, 30)
         names = sorted(t["name"] for t in ((tl or {}).get("result") or {}).get("tools", []))
-        want = sorted(json.loads((SPEC / "interfaces.json").read_text())["registry"]["operator"]["tools"])
+        want = sorted(json.loads((REGISTRY_SPEC / "interfaces.json").read_text())["registry"]["operator"]["tools"])
         j.ok(names == want, "the operator server lists the tools of the operator registry")
         mid = f"h{secrets.token_hex(6)}"
         sdoc, err = H.mcp_result(c.call("inspect_environment", {"requestId": mid, "projectRoot": root, "runtimeContext": "disposable"}))

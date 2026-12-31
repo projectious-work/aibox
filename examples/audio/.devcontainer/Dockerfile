@@ -7,9 +7,9 @@ ARG HARNESS=none
 # One immutable Debian snapshot pins package versions and their transitive
 # repository for the trixie, trixie-updates and trixie-security suites.
 RUN printf '%s\n' \
-       'deb [check-valid-until=no] http://snapshot.debian.org/archive/debian/20261028T000000Z/ trixie main' \
-       'deb [check-valid-until=no] http://snapshot.debian.org/archive/debian/20261028T000000Z/ trixie-updates main' \
-       'deb [check-valid-until=no] http://snapshot.debian.org/archive/debian-security/20261028T000000Z/ trixie-security main' \
+       'deb [check-valid-until=no] http://snapshot.debian.org/archive/debian/20261230T000000Z/ trixie main' \
+       'deb [check-valid-until=no] http://snapshot.debian.org/archive/debian/20261230T000000Z/ trixie-updates main' \
+       'deb [check-valid-until=no] http://snapshot.debian.org/archive/debian-security/20261230T000000Z/ trixie-security main' \
        > /etc/apt/sources.list \
     && rm -f /etc/apt/sources.list.d/debian.sources \
     && apt-get -o Acquire::https::Verify-Peer=true update \

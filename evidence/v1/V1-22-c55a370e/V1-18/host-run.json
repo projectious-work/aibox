@@ -1,0 +1,145 @@
+{
+  "schemaVersion": "aibox.review-host-run/v1",
+  "commit": "c55a370e0af2aaf14d06ab884492a6695ad3cde1",
+  "journeys": [
+    {
+      "id": "J-RV-18",
+      "result": "fail",
+      "checks": [
+        {
+          "id": "up_result_unchanged",
+          "ok": true
+        },
+        {
+          "id": "mcp_twin_equal",
+          "ok": true
+        },
+        {
+          "id": "registry_equal_with_and_without_feature",
+          "ok": true
+        },
+        {
+          "id": "doctor_fallback_available",
+          "ok": false
+        },
+        {
+          "id": "doctor_ready",
+          "ok": true
+        },
+        {
+          "id": "doctor_boundary_listed",
+          "ok": true
+        },
+        {
+          "id": "web_url_printed",
+          "ok": true
+        }
+      ],
+      "observed": {}
+    },
+    {
+      "id": "J-RV-19",
+      "result": "pass",
+      "checks": [
+        {
+          "id": "pins_candidate_qualified",
+          "ok": true
+        },
+        {
+          "id": "pins_match",
+          "ok": true
+        },
+        {
+          "id": "delta_renders",
+          "ok": true
+        },
+        {
+          "id": "lazygit_starts",
+          "ok": true
+        },
+        {
+          "id": "lazygit_uses_generated_config",
+          "ok": true
+        },
+        {
+          "id": "gh_dash_starts_without_network",
+          "ok": true
+        },
+        {
+          "id": "gh_dash_quits",
+          "ok": true
+        },
+        {
+          "id": "gh_dash_refuses_without_tty",
+          "ok": true
+        },
+        {
+          "id": "web_url_printed",
+          "ok": true
+        },
+        {
+          "id": "canary_absent_in_generated",
+          "ok": true
+        },
+        {
+          "id": "canary_absent_in_outputs",
+          "ok": true
+        }
+      ],
+      "observed": {
+        "pins_checksums_compared": true,
+        "delta_config_flag_ignores_repository": true,
+        "lazygit_update_check_off": true,
+        "lazygit_tolerates_missing_listed_file": false,
+        "lazygit_config_reaches_tmux_panes": false,
+        "gh_dash_config_precedence": true,
+        "github_hosts_option_read": true
+      }
+    },
+    {
+      "id": "J-RV-20",
+      "result": "fail",
+      "checks": [
+        {
+          "id": "credential_category_reported",
+          "ok": false
+        },
+        {
+          "id": "canary_absent_in_image",
+          "ok": false
+        },
+        {
+          "id": "canary_absent_in_generated",
+          "ok": false
+        },
+        {
+          "id": "canary_absent_in_logs",
+          "ok": false
+        },
+        {
+          "id": "canary_absent_in_outputs",
+          "ok": false
+        },
+        {
+          "id": "gh_dash_refuses_without_tty",
+          "ok": false
+        },
+        {
+          "id": "no_real_forge_contacted",
+          "ok": false
+        }
+      ],
+      "observed": {}
+    }
+  ],
+  "missingInputs": [
+    "a started container of examples/credential-env with the Feature workspace/review"
+  ],
+  "cleanup": {
+    "containersRemoved": 1,
+    "imagesRemoved": 6,
+    "volumesRemoved": 1,
+    "refusedForeign": 4,
+    "leftover": 12
+  }
+}

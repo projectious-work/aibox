@@ -333,10 +333,11 @@ def j22(t: T) -> None:
         if g.exit != 0:
             t.missing("origin/main", "the comparison of roadmap.yaml with main needs the ref (READINGS PV-R12)", "PV-222")
         else:
-            d = run(["git", "diff", "-U0", "origin/main", "--", "roadmap.yaml"], env={"PATH": "/usr/bin:/bin", "HOME": "/tmp"}, cwd=repo).out
-            changed = [ln for ln in d.splitlines() if ln[:1] in "+-" and not ln.startswith(("+++", "---"))]
-            ok = all(re.search(r"workspace-preview@v3|examples/preview|examples/customized|specs|^[+-]\s*-\s*workspace", ln) for ln in changed)
-            t.check(ok, "no field of V1-13 other than specs and the demo path differs from main", reqs="PV-222", actual=changed[:6])
+            # other phases move on with their own work: only the entry of V1-13 is compared
+            main_text = run(["git", "show", "origin/main:roadmap.yaml"], env={"PATH": "/usr/bin:/bin", "HOME": "/tmp"}, cwd=repo).out
+            entries = [[ln for ln in text.splitlines() if re.search(r"""["']id["']\s*:\s*["']V1-13["']""", ln)] for text in (rm, main_text)]
+            fields = [{k: v for k, v in json.loads(found[0].strip().rstrip(",")).items() if k != "specs"} if len(found) == 1 else None for found in entries]
+            t.check(fields[0] is not None and fields[0] == fields[1], "no field of V1-13 other than specs and the demo path differs from main", reqs="PV-222", actual=fields)
     with t.case("examples"):
         ex = repo / "examples" / "preview"
         if t.check(ex.is_dir(), "examples/preview exists", reqs="PV-223"):

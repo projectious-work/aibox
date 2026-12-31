@@ -1,0 +1,4 @@
+# user-owned override; aibox never writes it
+secrets:
+  s:
+    file: /etc/shadow

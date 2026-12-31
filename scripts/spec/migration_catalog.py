@@ -1,4 +1,4 @@
-"""The v0 mapping catalogue of v0-migration@v1 (roadmap V1-20) and its derivation from the v0 source.
+"""The v0 mapping catalogue of v0-migration@v2 (roadmap V1-20) and its derivation from the v0 source.
 
 Every v0 input that a migration can meet is one row with exactly one disposition: converted, kept, manual or dropped.
 The rows come from two places only: the ledger of the v0 parity inventory (`ledger/v0-parity`, 265 configuration rows

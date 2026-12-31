@@ -38,6 +38,7 @@ import subprocess
 import sys
 import tarfile
 import tempfile
+import threading
 import time
 import uuid
 from datetime import datetime, timezone
@@ -198,7 +199,8 @@ def unique_names(entries: list[str], allowed: list[str]) -> tuple[list[str], int
     return names, len({e for e in entries if e not in allowed})
 
 
-PROXY_VARS = ("HTTP_PROXY", "HTTPS_PROXY", "NO_PROXY", "http_proxy", "https_proxy", "no_proxy")
+# NODE_EXTRA_CA_CERTS: the CA of a proxy that inspects TLS, without which the Dev Container CLI (Node.js) reaches no registry
+PROXY_VARS = ("HTTP_PROXY", "HTTPS_PROXY", "NO_PROXY", "http_proxy", "https_proxy", "no_proxy", "NODE_EXTRA_CA_CERTS")
 
 
 def proxy_env(environ) -> dict:
@@ -395,6 +397,9 @@ class Host:
     def start_registry(self):
         cp = self.docker("run", "-d", "--label", f"aibox.verify.run={self.rec.run_id}", "-p", "127.0.0.1:5000:5000", self.registry_image, check=True)
         self.rec.extra_containers.append(cp.stdout.decode().strip())
+        for m in json.loads(self.docker("inspect", self.rec.extra_containers[-1], check=True).stdout)[0].get("Mounts") or []:
+            if m.get("Type") == "volume" and m["Name"] not in self.rec.volumes:  # the anonymous volume of the registry image
+                self.rec.volumes.append(m["Name"])
         for _ in range(30):
             if self.rec.run(["sh", "-c", "wget -q -O- http://127.0.0.1:5000/v2/ >/dev/null 2>&1 || curl -fsS http://127.0.0.1:5000/v2/ >/dev/null"], timeout=10).returncode == 0:
                 return
@@ -767,10 +772,12 @@ class Host:
         self.ev.check(J, "mounts_expected", len([m for m in mounts.split() if m not in ("/",)]) <= 3 and "docker.sock" not in mounts)
         socks = self.out_of("find / -xdev -type s 2>/dev/null; grep -c docker /proc/net/unix || true")
         self.ev.check(J, "no_runtime_socket", "docker" not in socks.replace("\n0", "") and "podman" not in socks)
-        self.ev.check(J, "no_runtime_executable", not self.out_of("command -v docker podman nerdctl; find / -xdev \\( -name docker -o -name podman -o -name nerdctl \\) -type f 2>/dev/null | head -1"))
+        self.ev.check(J, "no_runtime_executable", not self.out_of("command -v docker podman nerdctl; find / -xdev \\( -name docker -o -name podman -o -name nerdctl \\) -type f -perm /111 2>/dev/null | head -1"))
         envs = self.out_of("cat /proc/1/environ | tr '\\0' '\\n'; env") + self.out_of("env", "root")
         self.ev.check(J, "no_runtime_env", not re.search(r"^(DOCKER_HOST|CONTAINER_HOST|DOCKER_CONFIG)=", envs, re.M) and self.exec("test -e $HOME/.docker/config.json").returncode != 0)
-        gw = self.docker("inspect", "-f", "{{.NetworkSettings.Gateway}}", self.cid).stdout.decode().strip()
+        # the gateway of the network of the container: Docker 29 has no NetworkSettings.Gateway any more
+        gw = self.docker("inspect", "-f", "{{range .NetworkSettings.Networks}}{{.Gateway}} {{end}}", self.cid).stdout.decode().split()
+        gw = gw[0] if gw else ""
         conn = [False, False]
         control = False
         if gw:  # W-3: bash, and a positive control against a listener on the host that must succeed
@@ -837,7 +844,7 @@ class Host:
         vol = self.home_volume
         self.remove_container()
         self.docker("rmi", self.image)
-        left = self.docker("ps", "-a", "--filter", f"label=aibox.verify.run={self.rec.run_id}", "-q").stdout.split()
+        left = self.docker("ps", "-a", "--filter", f"label=aibox.verify.run={self.rec.run_id}", "-q", "--no-trunc").stdout.split()
         vols = self.docker("volume", "ls", "-q").stdout.decode().split()
         self.ev.check(J, "volume_retained", vol in vols and not [x for x in left if x.decode() not in self.rec.extra_containers])
         self.ev.cleanup["homeVolumeRetainedUntilCleanup"] = vol in vols
@@ -848,14 +855,29 @@ class Host:
         req = [{"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {"protocolVersion": "2025-06-18", "capabilities": {}, "clientInfo": {"name": "v1-10", "version": "1"}}},
                {"jsonrpc": "2.0", "method": "notifications/initialized"},
                {"jsonrpc": "2.0", "id": 2, "method": "tools/call", "params": {"name": "inspect_workspace", "arguments": {"requestId": "v110", "projectRoot": str(project), "effectiveConfig": False}}}]
-        cp = self.rec.run([self.aibox, "mcp", "serve"], stdin=("\n".join(json.dumps(r) for r in req) + "\n").encode(), timeout=60)
-        for ln in cp.stdout.decode().splitlines():
+        # standard input stays open until the answer is there: the server cancels a running call when its input ends
+        p = subprocess.Popen([str(self.aibox), "mcp", "serve", "--context", "local"], env=self.rec.env(), cwd=str(self.rec.work),
+                             stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
+        timer = threading.Timer(60, p.kill)
+        timer.start()
+        try:
+            p.stdin.write(("\n".join(json.dumps(r) for r in req) + "\n").encode())
+            p.stdin.flush()
+            for ln in p.stdout:
+                try:
+                    m = json.loads(ln)
+                except ValueError:
+                    continue
+                if m.get("id") == 2:
+                    return (((m.get("result") or {}).get("structuredContent") or {}).get("data") or {}).get("harnessState")
+        finally:
+            timer.cancel()
+            p.stdin.close()
             try:
-                m = json.loads(ln)
-            except ValueError:
-                continue
-            if m.get("id") == 2:
-                return m["result"]["structuredContent"]["data"]["harnessState"]
+                p.wait(20)
+            except subprocess.TimeoutExpired:
+                p.kill()
+                p.wait()
         return None
 
     # -- cleanup of exactly this run's resources

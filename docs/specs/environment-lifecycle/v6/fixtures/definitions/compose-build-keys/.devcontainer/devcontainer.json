@@ -1,0 +1,8 @@
+// Compose: ordinary build keys and an ordinary build arg (accepted).
+// Synthetic fixture of environment-lifecycle@v2. Never open it with a container tool.
+{
+  "name": "lc-compose-build-keys",
+  "dockerComposeFile": "compose.yaml",
+  "service": "app",
+  "workspaceFolder": "/workspaces/compose-build-keys"
+}

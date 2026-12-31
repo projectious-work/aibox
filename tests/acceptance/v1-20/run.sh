@@ -1,5 +1,5 @@
 #!/usr/bin/env sh
-# V1-20 acceptance suite (v0-migration@v1): journeys J-MG-01 to J-MG-29 against the aibox binary (and the seam build).
+# V1-20 acceptance suite (v0-migration@v2): journeys J-MG-01 to J-MG-29 against the aibox binary (and the seam build).
 #   run.sh --aibox PATH --aibox-mgtest PATH --evidence DIR [--journey ID ...] [--stride N] [--run-pending] [--list] [--coverage]
 # Exit 0: no journey failed; 1: a journey failed (a missing input fails the journey and is named: `missing input: <what>`);
 # 2: usage or infrastructure error. Pending journeys (none now) and host journeys are reported, never counted as passed.

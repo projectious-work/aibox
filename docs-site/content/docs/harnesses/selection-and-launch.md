@@ -23,7 +23,7 @@ Select the Feature of the harness in `features`. The Feature installs the pinned
 
 `ai/codex` and `ai/pi` require `node/node`, so select it too; without it the build fails with `DEPENDENCY_MISSING`. The example `examples/harnesses` selects `ai/claude`, `ai/opencode`, `ai/codex`, `ai/pi`, `node/node` and `workspace/runtime`, and its starter image installs no harness itself (`HARNESS=none`).
 
-The Features are not published to the registry yet; the example marks them unpublished.
+The Features are published with the aibox v1 releases. The example in the repository was made before the first one and still marks them unpublished.
 
 ## Launch {#launch}
 

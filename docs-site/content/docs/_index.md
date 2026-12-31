@@ -1,22 +1,20 @@
 ---
 title: Documentation
-description: "v1 implementation status and the planned documentation surface."
+description: "Install and use the aibox v1 preview."
 weight: 10
 ---
 
 # v1 documentation
 
-The v1 lifecycle and MCP interfaces are not implemented yet. The former
-v1-alpha how-to pages are withheld from the public site because they describe
-an earlier design and contain instructions that do not work against the
-current specification.
-
-The source-built Go preview can already inspect a native project without a
-container runtime; it is not yet an installable release. See the
-[runnable preview and current limits](core-status.md) for the exact command.
+Start with [Install, update and uninstall aibox](installation.md), then choose
+a [starter](native-starters.md) and run the
+[environment lifecycle](lifecycle/_index.md).
 
 The [tool catalog](tool-catalog.md) lists the optional tool Features, their
 versions, removals and v0 compatibility notes.
+
+[Supported targets](supported-targets.md) lists the host, runtime and architecture
+combinations and what was tested on each.
 
 Maintainers can read the [architecture](architecture/_index.md) of the v1
 implementation: context, building blocks, crosscutting concepts, decisions

@@ -183,7 +183,7 @@ func TestEveryDurableEffectIsAnInterruptionPoint(t *testing.T) {
 			OriginalTree    string `json:"originalTree"`
 		} `json:"cases"`
 	}
-	readJSONFile(t, "../../docs/specs/v0-migration/v1/fixtures/interrupts.json", &want)
+	readJSONFile(t, "../../docs/specs/v0-migration/v2/fixtures/interrupts.json", &want)
 	for _, cid := range interruptCases {
 		cid := cid
 		t.Run(cid, func(t *testing.T) {

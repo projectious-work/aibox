@@ -1,0 +1,12 @@
+#!/usr/bin/env python3
+"""scripts/release-v1: local release flow of the aibox v1 line. See docs/engineering/v1-release-process.md."""
+import os
+import sys
+
+sys.dont_write_bytecode = True
+sys.path.insert(0, os.path.dirname(os.path.realpath(__file__)))
+
+from release_v1.cli import main
+
+if __name__ == "__main__":
+    sys.exit(main())

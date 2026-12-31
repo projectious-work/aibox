@@ -2,7 +2,7 @@
 
 package settings
 
-// migrationSeamEnvironment holds the environment names of the test seams of v0-migration@v1 (MG-141), accepted only in
+// migrationSeamEnvironment holds the environment names of the test seams of v0-migration@v2 (MG-141), accepted only in
 // a build with the tag mgtest, and only these.
 var migrationSeamEnvironment = []string{
 	"AIBOX_TEST_STATE_ROOT", "AIBOX_TEST_CLOCK", "AIBOX_TEST_CRASH_AFTER", "AIBOX_TEST_TORN", "AIBOX_TEST_IO_ERROR",

@@ -1,0 +1,39 @@
+{
+  "schemaVersion": "aibox.terminal-workspace-evidence/v1",
+  "journey": "J-TW-24",
+  "commit": "c53e375ecd51b2b2a5383dafc9547a44ce09aed0",
+  "host": {
+    "os": "linux",
+    "arch": "amd64",
+    "engine": "docker",
+    "tmuxVersion": "3.5a",
+    "disposable": true
+  },
+  "results": {
+    "sessionStarted": true,
+    "pushOnce": true,
+    "titleFollowsState": true,
+    "titleStablePrefix": true,
+    "titleNoPathOrToken": true,
+    "titleRestoredOnQuit": true,
+    "popLast": true,
+    "notifyOncePerTransition": true,
+    "noNotifyOnDone": true,
+    "popOnceWhenKilled": false,
+    "ghosttyTabTitle": false,
+    "ghosttyRestored": false
+  },
+  "terminals": [
+    {
+      "id": "xterm",
+      "version": "pty-recorder",
+      "titleObserved": true,
+      "titleRestored": true,
+      "notificationShown": true
+    }
+  ],
+  "counts": {
+    "titleChanges": 4,
+    "notifications": 1
+  }
+}

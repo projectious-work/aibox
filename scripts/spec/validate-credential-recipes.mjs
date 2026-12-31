@@ -111,7 +111,8 @@ for (const [name, example] of Object.entries(catalog.examples.credential)) {
 }
 
 // Canary-shaped strings, secret shapes and private-key armour (J-CT-03 b).
-const shapes = [/AIBOX-CANARY-[0-9a-f]{32}/, /gh[pousr]_[A-Za-z0-9]{36,}/, /github_pat_[A-Za-z0-9_]{22,}/, /sk-[A-Za-z0-9_-]{20,}/, /AKIA[0-9A-Z]{16}/,
+// The sk- shape starts a word: "task-runner-production-east" is a host name, not a key.
+const shapes = [/AIBOX-CANARY-[0-9a-f]{32}/, /gh[pousr]_[A-Za-z0-9]{36,}/, /github_pat_[A-Za-z0-9_]{22,}/, /(?<![A-Za-z0-9])sk-[A-Za-z0-9_-]{20,}/, /AKIA[0-9A-Z]{16}/,
   /-----BEGIN [A-Z ]*PRIVATE KEY-----/, /bearer [A-Za-z0-9._~+/-]{16,}=*/i];
 function walk(directory, found = []) {
   for (const name of readdirSync(directory)) {

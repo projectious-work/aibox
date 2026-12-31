@@ -1,0 +1,27 @@
+{
+  "schemaVersion": "aibox.workspace-theme-evidence/v1",
+  "journey": "J-TH-32",
+  "commit": "773e0902a94789b2f30d84912135d33ecc7304f4",
+  "host": {
+    "os": "linux",
+    "arch": "amd64",
+    "engine": "docker",
+    "tmuxVersion": "0.0",
+    "disposable": true
+  },
+  "results": {
+    "chooseSucceeds": true,
+    "hashesEqualAfterRefreshes": true,
+    "workspaceStarted": true,
+    "userConfAppliedAfterPalette": true,
+    "statusNativeOverride": true,
+    "selectionFromChoice": true,
+    "promptIsTheUsersOwnConfiguration": true,
+    "rebuildSucceeds": true,
+    "containerUpAfterRebuild": true,
+    "themeAppliesAfterRebuild": true,
+    "overridesEqualOrGoneAsDocumented": true,
+    "documentationNamesPersistentHome": true,
+    "choiceSurvivesRebuild": true
+  }
+}

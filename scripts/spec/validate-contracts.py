@@ -8,14 +8,14 @@ import json
 from jsonschema import Draft202012Validator, FormatChecker
 from referencing import Registry, Resource
 import posixpath
-from spec_paths import ENVIRONMENT_LIFECYCLE_V5, frozen_path, CREDENTIAL_TRANSFER, CREDENTIAL_TRANSFER_V2, CREDENTIAL_TRANSFER_V3, ENVIRONMENT_LIFECYCLE, ENVIRONMENT_LIFECYCLE_V3, ENVIRONMENT_LIFECYCLE_V4, OPERATION_CORE, OPERATION_CORE_V2, SETTINGS_AND_LOGGING, EXAMPLES, NATIVE_STARTERS, ROADMAP, ROADMAP_SCHEMA, TEMPLATES, TOOL_CATALOG, WORKSPACE_CUSTOMIZATION
+from spec_paths import ENVIRONMENT_LIFECYCLE_V5, ENVIRONMENT_LIFECYCLE_V6, frozen_path, CREDENTIAL_TRANSFER, CREDENTIAL_TRANSFER_V2, CREDENTIAL_TRANSFER_V3, ENVIRONMENT_LIFECYCLE, ENVIRONMENT_LIFECYCLE_V3, ENVIRONMENT_LIFECYCLE_V4, OPERATION_CORE, OPERATION_CORE_V2, SETTINGS_AND_LOGGING, EXAMPLES, NATIVE_STARTERS, ROADMAP, ROADMAP_SCHEMA, TEMPLATES, TOOL_CATALOG, WORKSPACE_CUSTOMIZATION
 
 schemas = {p.name: json.loads(p.read_text()) for p in [*OPERATION_CORE.glob("schemas/*.schema.json"), SETTINGS_AND_LOGGING / "schemas/log-event.schema.json", SETTINGS_AND_LOGGING / "schemas/process-settings.schema.json", *TOOL_CATALOG.glob("schemas/*.schema.json"), *WORKSPACE_CUSTOMIZATION.glob("schemas/*.schema.json"), ROADMAP_SCHEMA]}
 CT_VERSIONS = {"v1": CREDENTIAL_TRANSFER, "v2": CREDENTIAL_TRANSFER_V2, "v3": CREDENTIAL_TRANSFER_V3}
 for tag, root in CT_VERSIONS.items():
     schemas.update({f"credential-delivery.{tag}.schema.json": json.loads((root / "schemas/credential-delivery.schema.json").read_text()), f"credential-transfer-result.{tag}.schema.json": json.loads((root / "schemas/operation-result.schema.json").read_text())})
 LC_NAMES = {"lc-result": "operation-result", "lc-record": "operation-record", "lc-scenario": "fake-scenario", "lc-evidence": "host-evidence", "lc-request": "operation-request", "lc-policy": "operator-policy"}
-LC_VERSIONS = {"v2": ("lc", ENVIRONMENT_LIFECYCLE), "v3": ("lc3", ENVIRONMENT_LIFECYCLE_V3), "v4": ("lc4", ENVIRONMENT_LIFECYCLE_V4), "v5": ("lc5", ENVIRONMENT_LIFECYCLE_V5)}
+LC_VERSIONS = {"v2": ("lc", ENVIRONMENT_LIFECYCLE), "v3": ("lc3", ENVIRONMENT_LIFECYCLE_V3), "v4": ("lc4", ENVIRONMENT_LIFECYCLE_V4), "v5": ("lc5", ENVIRONMENT_LIFECYCLE_V5), "v6": ("lc6", ENVIRONMENT_LIFECYCLE_V6)}
 for prefix, lc_root in LC_VERSIONS.values():
     for key, fname in LC_NAMES.items():
         schemas[f"{key.replace('lc', prefix, 1)}.schema.json"] = json.loads((lc_root / f"schemas/{fname}.schema.json").read_text())
@@ -150,7 +150,7 @@ for example_name in ("minimal", "customized"):
         extra = set(features) - set(native_features["selected"])
         assert all(("aibox-features/workspace/runtime:" in k or "aibox-features/workspace/terminal:" in k or "aibox-features/workspace/theme:" in k
                     # workspace-review@v1 RV-095: the example also selects workspace/review, git-ui/lazygit and git-ui/gh.
-                    or "aibox-features/workspace/review:" in k or "aibox-features/git-ui/lazygit:" in k or "aibox-features/git-ui/gh:" in k or "aibox-features/workspace/sidebar:" in k) for k in extra), "customized: unexpected extra Feature"
+                    or "aibox-features/workspace/review:" in k or "aibox-features/git-ui/lazygit:" in k or k.startswith("ghcr.io/devcontainers/features/github-cli@sha256:") or "aibox-features/workspace/sidebar:" in k) for k in extra), "customized: unexpected extra Feature"
     assert "aibox" not in example, f"{example_name}: misplaced aibox configuration"
     extension = example.get("customizations", {}).get("aibox")
     if example_name == "minimal":
@@ -1002,7 +1002,7 @@ def lifecycle_checks(tag, prefix, root):
     print(f"Environment-lifecycle@{tag} contracts passed: {len(ids)} requirements, {len(jids)} journeys, {len(idx['files'])} fixture files.")
 for tag, (prefix, lc_root) in LC_VERSIONS.items():
     lifecycle_checks(tag, prefix, lc_root)
-# environment-lifecycle@v5: LC-391 over the stated file identities.
+# environment-lifecycle from v5: LC-391 over the stated file identities.
 def macos_mount_refused(rules, source, absent=()):
     import unicodedata as _unicode
     identity = {path: value for path, value in rules["identity"].items() if path not in absent}
@@ -1030,10 +1030,11 @@ def macos_mount_refused(rules, source, absent=()):
     if any(same(source, path) for protected in rules["protected"] for path in chain(protected) if path != "/"):
         return True
     return any(same(path, inside) for path in chain(source) for inside in rules["protectedDirectories"])
-macos_ = json.loads((ENVIRONMENT_LIFECYCLE_V5 / "fixtures/protected/macos-mounts.json").read_text())
-for case_ in macos_["cases"]:
-    assert macos_mount_refused(macos_, case_["source"], case_.get("absent", ())) == (case_["expect"] == "refused"), case_["id"]
-print(f"Environment-lifecycle@v5 macOS mount cases passed: {len(macos_['cases'])}.")
+for tag, lc_root in (("v5", ENVIRONMENT_LIFECYCLE_V5), ("v6", ENVIRONMENT_LIFECYCLE_V6)):
+    macos_ = json.loads((lc_root / "fixtures/protected/macos-mounts.json").read_text())
+    for case_ in macos_["cases"]:
+        assert macos_mount_refused(macos_, case_["source"], case_.get("absent", ())) == (case_["expect"] == "refused"), (tag, case_["id"])
+    print(f"Environment-lifecycle@{tag} macOS mount cases passed: {len(macos_['cases'])}.")
 # environment-lifecycle@v4 only: attack cases, their engine states and the new record members.
 def lifecycle_v4_checks():
     import re as _re
@@ -1378,6 +1379,6 @@ import subprocess, sys  # architecture@v1 (draft): the checker of the architectu
 from spec_paths import SCRIPTS as _scripts
 for _args in ([], ["--self-test"]):
     subprocess.run([sys.executable, str(_scripts / "check-architecture.py"), "--quiet", *_args], check=True)
-subprocess.run([sys.executable, str(_scripts / "check-v0-migration-fixtures.py")], check=True)  # v0-migration@v1 (draft): schemas, v0 mapping, fixtures, interruption and rollback model
+subprocess.run([sys.executable, str(_scripts / "check-v0-migration-fixtures.py")], check=True)  # v0-migration@v2 (draft): schemas, v0 mapping, fixtures, interruption and rollback model
 print(f"Draft 2020-12 validation passed: {len(schemas)} schemas, {count} contract fixtures.")
 print(f"Native starter contracts passed: {template_checks} Template metadata and rendered example fixtures.")

@@ -20,8 +20,10 @@ export const terminalFeatures = ['ghcr.io/projectious-work/aibox-features/worksp
 // customizations.aibox.workspace.sidebar.enabled; docs/workspace/sidebar/ explains it.
 // workspace-review@v3 (V1-18, RV-095): the customized example also selects the opt-in workspace/review with the Features
 // git-ui/lazygit and git-ui/gh of tool-catalog@v1, and sets customizations.aibox.workspace.review (inert in this version).
-export const reviewFeatures = ['ghcr.io/projectious-work/aibox-features/workspace/review:1',
-  'ghcr.io/projectious-work/aibox-features/git-ui/lazygit:1', 'ghcr.io/projectious-work/aibox-features/git-ui/gh:1'];
+// git-ui/gh is owned upstream: aibox publishes no Feature of that name, so its reference and options come from the catalog.
+const gh = JSON.parse(readFileSync(path.join(at.toolCatalog, 'catalog/v1-05-features.json'), 'utf8')).features.find(({ id }) => id === 'git-ui/gh').upstream;
+export const reviewFeatures = { 'ghcr.io/projectious-work/aibox-features/workspace/review:1': {},
+  'ghcr.io/projectious-work/aibox-features/git-ui/lazygit:1': {}, [gh.ref]: gh.options };
 const themeChoice = JSON.parse(readFileSync(path.join(at.workspaceTheme, 'interfaces.json'), 'utf8')).delivery.example.documentedChoice;
 
 const native = [
@@ -282,7 +284,7 @@ function render(flavor) {
       ? [{source: '${localWorkspaceFolder}/.aibox-home', target: '/home/aibox', type: 'bind'}]
       : [`source=aibox-home-\${devcontainerId},target=/home/${username},type=volume`],
     'devcontainer.features': harnesses ? Object.fromEntries(harnessFeatures.map(ref => [ref, {}]))
-      : customized ? { ...nativeFeatureFixture.selected, ...Object.fromEntries([...terminalFeatures, ...reviewFeatures].map(ref => [ref, {}])) } : nativeFeatureFixture.selected,
+      : customized ? { ...nativeFeatureFixture.selected, ...Object.fromEntries(terminalFeatures.map(ref => [ref, {}])), ...reviewFeatures } : nativeFeatureFixture.selected,
     'aibox.harnesses': harnessExample.harnesses,
     'aibox.harnesses.order': harnessExample.harnesses.order,
     'aibox.harnesses.launch': harnessExample.harnesses.launch,

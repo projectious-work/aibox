@@ -1,0 +1,11 @@
+# Frozen with the merge of its pull request, which the owner approves (SPL-037).
+# Version 5 with one corrected rule (LC-351), which the first host run on linux/amd64 showed to be wrong; see CHANGES.md. Version 5 stays frozen and unchanged.
+slug = "environment-lifecycle"
+kind = "feature"
+version = 6
+supersedes = "environment-lifecycle@v5"
+basis = ["architecture@v1"]
+status = "frozen"
+roadmap = ["V1-22"]
+issues = []
+decisions = []

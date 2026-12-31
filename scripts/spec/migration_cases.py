@@ -1,4 +1,4 @@
-"""The fixture projects and cases of v0-migration@v1: realistic v0 (0.35.x) projects as text, written by `goldens` and verified by `check`.
+"""The fixture projects and cases of v0-migration@v2: realistic v0 (0.35.x) projects as text, written by `goldens` and verified by `check`.
 
 Only synthetic values appear. Secret-shaped values are the canaries CANARY_* below; the checker proves that none reaches a versioned
 file, the plan, the journal, an envelope or an evidence line.

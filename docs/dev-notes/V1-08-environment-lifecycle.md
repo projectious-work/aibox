@@ -149,3 +149,14 @@ host journeys (J-LC-25 and above, marked host) run on the host track.
 | 2026-12-06 | Second host smoke run (owner, `555a6777`, J-LC-30 only): **11 of 11** checks passed on the real engine with pinned buildx 0.39.1, including P5 (`devcontainer exec`) and P8 (Compose up). The harness refused to write evidence, because P4 removes the probe container by hand and its home volume was not in the ledger. Harness fix `322afe8d`: the probe container's volumes are ledgered before P4. Diagnostics: [`evidence/v1/V1-08-smoke2-555a6777/`](../../evidence/v1/V1-08-smoke2-555a6777/). |
 | 2026-12-08 | The V1-09 host run reuses J-LC-38 and found a harness fault there: W2's CLI build reused the image that W1's MCP build had made from the identical definition, so `changedResources` differed. Fix `3a0f3229`: each parity workspace gets its own image label. In the same V1-09 runs, J-OI-34 (which drives J-LC-38's granted calls) passed the other 25 checks on the real engine. |
 | 2026-12-09 | **Owner decision:** the full V1-08 host run (J-LC-30 to J-LC-42) is skipped. The phase merges on offline integration run 11 (29 of 29), smoke run 2 and the V1-09 host runs. The fixes `322afe8d` and `3a0f3229` have not run on a host. The next V1-08 host run must cover J-LC-30 to J-LC-42 in full. |
+
+## 2026-12-31 Names of the override files of the pinned CLI
+
+The first host run on linux/amd64 (Docker 29.10.2, Dev Container CLI 0.89.0)
+showed that `stop`, a second `up` and `remove` of a Compose environment with a
+sidecar ended with `ambiguous_environment`. The CLI adds a random UUID to the
+name of its `containerFeatures` override file; LC-351 of
+`environment-lifecycle@v5` allowed digits only. The code is corrected with a
+test in `af76def1`, the contract in `environment-lifecycle@v6`. The fake
+scenarios had used an invented name, so no offline test could find this;
+`s17-compose-two-services.json` now holds the real form.

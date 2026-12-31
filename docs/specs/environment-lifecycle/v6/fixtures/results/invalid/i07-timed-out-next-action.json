@@ -1,0 +1,28 @@
+{
+  "schemaVersion": "aibox.operation-result/v1",
+  "operation": "start_environment",
+  "requestId": "lc-s11-3",
+  "actors": {
+    "initiator": "cli",
+    "executor": "aibox"
+  },
+  "outcome": "timed_out",
+  "changedResources": [],
+  "warnings": [],
+  "evidence": [
+    "operation-record:lc-s11-3"
+  ],
+  "target": {
+    "scope": "operator",
+    "workspaceRoot": "/ROOT",
+    "runtimeContext": "fake"
+  },
+  "inputDigest": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+  "error": {
+    "code": "operation_timeout",
+    "category": "timeout",
+    "message": "The time limit ended before any effect.",
+    "retryable": false,
+    "nextAction": "retry_read"
+  }
+}

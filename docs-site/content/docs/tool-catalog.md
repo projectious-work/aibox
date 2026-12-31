@@ -13,12 +13,9 @@ tool by adding its Feature to the `features` object of
 `.devcontainer/devcontainer.json` and rebuilding the container; aibox does
 not install tools itself, and `customizations.aibox` never installs tools.
 
-> **Preview status:** the aibox Features are not published to
-> `ghcr.io/projectious-work/aibox-features` yet, and they are not submitted to the public
-> Feature index. The references below are the planned ones. Acceptance
-> tests publish the Features to a local registry with
-> `scripts/v1-05-features.sh publish --registry <host>/<prefix>` from a
-> source checkout.
+> **Preview status:** the aibox Features are published to
+> `ghcr.io/projectious-work/aibox-features` with the aibox v1 releases. They
+> are not submitted to the public Feature index.
 
 The catalog has 120 Features: 117 owned by aibox and
 3 upstream Features that aibox references by digest.

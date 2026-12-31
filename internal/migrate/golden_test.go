@@ -10,7 +10,7 @@ import (
 	"time"
 )
 
-const fixturesDir = "../../docs/specs/v0-migration/v1/fixtures"
+const fixturesDir = "../../docs/specs/v0-migration/v2/fixtures"
 
 func modelClock() time.Time { return time.Date(2026, 12, 20, 12, 0, 0, 0, time.UTC) }
 

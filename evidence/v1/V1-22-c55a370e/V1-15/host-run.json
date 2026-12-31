@@ -1,0 +1,125 @@
+{
+  "schemaVersion": "aibox.processkit-host-evidence/v1",
+  "run": {
+    "commit": "c55a370e0af2aaf14d06ab884492a6695ad3cde1",
+    "target": "linux/amd64+docker",
+    "engineKind": "docker",
+    "devcontainerCliVersion": "0.89.0",
+    "engineVersion": "29.10.2"
+  },
+  "journeys": [
+    {
+      "id": "J-PK-06",
+      "passed": true,
+      "checks": [
+        {
+          "id": "project_builds",
+          "passed": true
+        },
+        {
+          "id": "feature_installed",
+          "passed": true
+        },
+        {
+          "id": "postcreate_ran_merge",
+          "passed": true
+        },
+        {
+          "id": "postcreate_project_is_workspace",
+          "passed": true
+        },
+        {
+          "id": "entries_marked_owner",
+          "passed": true,
+          "count": 7
+        },
+        {
+          "id": "personal_mcp_preserved",
+          "passed": true
+        },
+        {
+          "id": "personal_hook_preserved",
+          "passed": true
+        },
+        {
+          "id": "cursor_not_written",
+          "passed": true
+        },
+        {
+          "id": "content_files_untouched",
+          "passed": true,
+          "digest": "0d83772e48a6d3e08215205d7440f7077152470d081accaf7b0b1ea1b3ac6665"
+        },
+        {
+          "id": "second_run_unchanged",
+          "passed": true,
+          "digest": "4fafc6302d1d11d805729f384788176b248f659e0054683fd8daba3363819cfe",
+          "count": 8
+        },
+        {
+          "id": "second_run_unchanged",
+          "passed": true,
+          "recordOnly": true
+        },
+        {
+          "id": "no_runtime_socket",
+          "passed": true
+        },
+        {
+          "id": "postcreate_exit_nonfatal",
+          "passed": true,
+          "count": 1
+        },
+        {
+          "id": "recorder_clean",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "id": "J-PK-07",
+      "passed": true,
+      "checks": [
+        {
+          "id": "detach_removes_owned_only",
+          "passed": true,
+          "count": 7
+        },
+        {
+          "id": "detach_keeps_personal",
+          "passed": true
+        },
+        {
+          "id": "project_builds",
+          "passed": true
+        },
+        {
+          "id": "harness_only_has_no_content_parts",
+          "passed": true,
+          "count": 10
+        },
+        {
+          "id": "harness_only_harnesses_work",
+          "passed": true
+        },
+        {
+          "id": "content_files_untouched",
+          "passed": true,
+          "digest": "0d83772e48a6d3e08215205d7440f7077152470d081accaf7b0b1ea1b3ac6665"
+        },
+        {
+          "id": "no_runtime_socket",
+          "passed": true
+        },
+        {
+          "id": "recorder_clean",
+          "passed": true
+        }
+      ]
+    }
+  ],
+  "recorder": {
+    "calls": 276,
+    "forbiddenCalls": 0
+  }
+}
