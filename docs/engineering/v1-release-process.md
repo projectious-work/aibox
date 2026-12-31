@@ -17,7 +17,8 @@ They run the steps 2, 3 and 5 to 10 below. Steps 1 and 4 come first: the release
 - The release is built and published from a clean clone in `dist/release-source/`, with the scripts of the release commit. The branch and the local changes of your checkout do not matter.
 - Both commands can be repeated. What is done is skipped, also after a stop in the middle.
 - On Linux, a missing Go or Hugo Extended is downloaded into `dist/release-tools/` and checked against a fixed checksum. The v0 dev container has neither. On macOS the command names the `brew` package.
-- One GitHub login is enough: `gh auth login --hostname github.com --git-protocol https --web --scopes write:packages`. The commands hand it to git and to the registry without storing it. `AIBOX_REGISTRY_USER` and `AIBOX_REGISTRY_TOKEN` replace it for the registry.
+- One GitHub login is enough: `gh auth login --hostname github.com --git-protocol https --web --scopes write:packages`. The commands hand it to git and to the registry without storing it. ghcr.io takes no fine-grained tokens: `publish` checks the token with an empty upload before it changes anything, and explains how to pass a classic token in `AIBOX_REGISTRY_TOKEN`.
+- Before the GitHub release, `publish` checks that immutable releases are on in the repository settings. GitHub then locks the tag and the files and attests them. `publish` verifies that attestation with `gh release verify` and `verify-asset`; on Linux it downloads a current `gh` when the present one is too old. Typing `without` publishes without an attestation, and the record says so.
 
 The rest of this page explains the single steps. Nothing before step 6 leaves the machine, except the push of the release branch and of the tag.
 
@@ -78,7 +79,9 @@ Set the version: `V=1.0.0-beta.1`.
 
 ## Rules that the tool enforces
 
-- Releases are not signed, like those of v0. `SHA256SUMS`, the SBOMs and the provenance describe the files, they do not prove who made them (exception to `SSC-013` in `standards.toml`).
+- No key of ours signs a release. The attestation of GitHub covers the tag and the files of the release, not the packages on ghcr.io. Those are covered through the provenance file, which is one of the attested files and names the digest of every package.
+- Immutable releases are a setting of the whole repository. The host phase of v0 (`scripts/release_host_publish.py` on `lts/v0`) adds the macOS archives after the publication, and GitHub refuses that for an immutable release. Switch the setting off before a v0 release, or change that phase to publish a draft.
+- Releases are not signed, like those of v0. Without the attestation, `SHA256SUMS`, the SBOMs and the provenance only describe the files (exception to `SSC-013` in `standards.toml`).
 - One toolchain (`GO_TOOLCHAIN` in `scripts/release_v1/core.py`). The gate image and the digests in `features/src/workspace/preview/pins.json` belong to it; change them together.
 - A published full version is immutable. When a Feature changed, raise its `featureVersion`; `publish-oci` refuses another content under a published version. Feature versions are independent of the version of aibox.
 - `aibox version` of the archives prints the version of the release. The `aibox` in the Feature `workspace/terminal` prints the version of that Feature (`terminal-workspace@v3`).

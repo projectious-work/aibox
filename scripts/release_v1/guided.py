@@ -13,6 +13,9 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import time
+import urllib.error
+import urllib.request
 from pathlib import Path
 
 from . import build as candidate
@@ -48,6 +51,29 @@ def use_gh_for_git():
     os.environ.update({"GIT_CONFIG_COUNT": "2",
                        "GIT_CONFIG_KEY_0": "credential.https://github.com.helper", "GIT_CONFIG_VALUE_0": "",
                        "GIT_CONFIG_KEY_1": "credential.https://github.com.helper", "GIT_CONFIG_VALUE_1": "!gh auth git-credential"})
+
+
+def new_token(reason):
+    """ghcr.io takes only classic personal access tokens and the login of gh."""
+    return Refused(f"{reason}. Nothing more was published.\n"
+                   "  1. Create a classic token (starts with ghp_): https://github.com/settings/tokens/new?scopes=write:packages&description=aibox-release\n"
+                   "  2. read -rs AIBOX_REGISTRY_TOKEN && export AIBOX_REGISTRY_TOKEN     (paste the token, it stays invisible, then Enter)\n"
+                   "  3. Repeat the command in the same terminal")
+
+
+def account_of(token):
+    """(login, scopes) of a token. The scopes are None when GitHub names none, as for a fine-grained token."""
+    request = urllib.request.Request("https://api.github.com/user", headers={"Authorization": f"Bearer {token}", "User-Agent": "aibox-release"})
+    try:
+        with urllib.request.urlopen(request, timeout=60) as answer:
+            scopes = answer.headers.get("X-OAuth-Scopes")
+            return json.loads(answer.read())["login"], None if scopes is None else [s.strip() for s in scopes.split(",") if s.strip()]
+    except urllib.error.HTTPError as exc:
+        if exc.code == 401:
+            raise new_token("GitHub does not accept the token for the packages (wrong or expired)") from exc
+        raise Refused(f"api.github.com answers {exc.code}") from exc
+    except (urllib.error.URLError, OSError) as exc:
+        raise Refused(f"api.github.com cannot be reached: {exc}") from exc
 
 
 class Release:
@@ -170,18 +196,30 @@ class Release:
         if not token:
             raise Refused("not logged in to GitHub. Run this, then repeat the command:\n"
                           "  gh auth login --hostname github.com --git-protocol https --web --scopes write:packages")
-        answer = run(["gh", "api", "--include", "user"]).stdout
-        head, _, body = answer.replace("\r\n", "\n").partition("\n\n")
-        scopes = re.search(r"(?im)^x-oauth-scopes:(.*)$", head)
-        if not os.environ.get("AIBOX_REGISTRY_TOKEN"):
-            if scopes and "write:packages" not in scopes[1]:
-                raise Refused("the GitHub login may not write packages. Run this, then repeat the command:\n"
-                              "  gh auth refresh --hostname github.com --scopes write:packages")
-            os.environ.update({"AIBOX_REGISTRY_USER": json.loads(body)["login"], "AIBOX_REGISTRY_TOKEN": token})
+        if not self.passed("publish-oci"):
+            self.registry_login(token)
         use_gh_for_git()
         cp = run(["git", "push", "--dry-run", "origin", f"{self.commit}:refs/tags/{self.tag}-push-test"], cwd=self.source, check=False)
         if cp.returncode != 0:
             raise Refused(f"this GitHub login may not push to {ORIGIN}: {cp.stderr.strip()[-500:]}")
+
+    def registry_login(self, gh_token):
+        """Finds a token that ghcr.io refuses before anything is published, not in the middle."""
+        own = os.environ.get("AIBOX_REGISTRY_TOKEN")
+        token = own or gh_token
+        login, scopes = account_of(token)
+        if token.startswith("github_pat_") or scopes is None:
+            raise new_token("ghcr.io does not take fine-grained tokens, and the present one is of that kind")
+        if "write:packages" not in scopes:
+            if token.startswith("gho_"):
+                raise Refused("the GitHub login may not write packages. Run this, then repeat the command:\n"
+                              "  gh auth refresh --hostname github.com --scopes write:packages")
+            raise new_token("the token has no scope write:packages")
+        user = (own and os.environ.get("AIBOX_REGISTRY_USER")) or login
+        allowed, answer = oci.Client(candidate.REGISTRY, (user, token)).may_push(candidate.FEATURES)
+        if not allowed:
+            raise new_token(f"ghcr.io refuses an upload for {user}: {answer}")
+        os.environ.update({"AIBOX_REGISTRY_USER": user, "AIBOX_REGISTRY_TOKEN": token})
 
     def tag_commit(self):
         """The commit of the annotated tag on origin, or None."""
@@ -226,6 +264,44 @@ class Release:
             say(f"\n{len(hidden)} of {total} packages are still private. On each page: Change visibility, Public. GitHub offers no command for it.")
             if ask("Press Enter to check again, or type stop to go on later:") == "stop":
                 raise Refused("stopped before the GitHub release. Repeat the command to go on here")
+
+    # ---------------------------------------------------------- the attestation of GitHub
+    def wait_until_immutable(self):
+        """GitHub attests a release only when immutable releases are on at the moment of its publication."""
+        page = f"https://github.com/{REPOSITORY}/settings"
+        while True:
+            cp = run(["gh", "api", f"repos/{REPOSITORY}/immutable-releases", "--jq", ".enabled"], check=False)
+            state = cp.stdout.strip() if cp.returncode == 0 else "unknown"
+            if state == "true":
+                return say("immutable releases are on: GitHub will attest this release")
+            say("immutable releases are off: without them the release gets no attestation, and that cannot be added later" if state == "false"
+                else "this login cannot read whether immutable releases are on")
+            say(f"Switch on: {page} (Releases, Enable release immutability)")
+            answer = ask("Press Enter to check again, type without to publish without an attestation" + (":" if state == "false" else ", or on if you see that it is on:"))
+            if answer == "without":
+                return self.record().step("immutable-releases", "waived", state=state)
+            if answer == "on" and state == "unknown":
+                return None
+
+    def verify_attestation(self):
+        """Verifies the attestation of GitHub over the tag and every file. It covers the packages through the provenance file only."""
+        if run(["gh", "api", f"repos/{REPOSITORY}/releases/tags/{self.tag}", "--jq", ".immutable"]).stdout.strip() != "true":
+            self.record().step("attestation", "skipped", reason="the release is not immutable")
+            return say("this release is not immutable, so it has no attestation of GitHub")
+        toolbox.require("gh", say)
+        for attempt in range(6):  # GitHub writes the attestation shortly after the publication
+            cp = run(["gh", "release", "verify", self.tag, "--repo", REPOSITORY], check=False)
+            if cp.returncode == 0:
+                break
+            if attempt < 5:
+                time.sleep(10)
+        else:
+            raise Refused(f"the attestation of {self.tag} cannot be verified: {(cp.stderr or cp.stdout).strip()[-500:]}")
+        files = sorted(p for p in (self.directory / "assets").iterdir() if p.is_file())
+        for path in files:
+            run(["gh", "release", "verify-asset", self.tag, path, "--repo", REPOSITORY])
+        self.record().step("attestation", "passed", assets=len(files))
+        return say(f"the attestation of GitHub covers the tag and all {len(files)} files")
 
 
 def prepare(a):
@@ -287,8 +363,10 @@ def publish(a):
     release.wait_until_public()
     say("5/7 GitHub release")
     if not release.passed("publish-github"):
+        release.wait_until_immutable()
         release.step("publish-github", *waive)
     say("6/7 check of everything published")
+    release.verify_attestation()
     release.step("verify-published")
     say("7/7 documentation")
     release.tool("deploy-docs", "--line", "v1.x", *release.docs_arguments())
