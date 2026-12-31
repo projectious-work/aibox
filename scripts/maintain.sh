@@ -15,7 +15,7 @@
 #   build-images      Build published foundation/runtime images locally
 #   release-runtime-smoke <version> Run generated runtime smoke against a release
 #   docs-serve        Serve Hugo/projectious.work locally for preview
-#   docs-deploy       Build Hugo/projectious.work and push HTML to gh-pages
+#   docs-deploy       Publish a docs line to gh-pages from a candidate record (docs-matrix)
 #   release <version> Tag, build, compile CLI, generate release prompt
 #   start             Start this project's dev-container
 #   stop              Stop this project's dev-container
@@ -124,7 +124,8 @@ ${bold}Development:${reset}
   release-runtime-smoke <version>
                            Run host-side generated-runtime smoke and write logs
   docs-serve               Serve Hugo/projectious.work locally (http://localhost:1316/aibox/)
-  docs-deploy --line <v0.x|v1.x> [--version vX.Y.Z] [--dry-run]
+  docs-deploy --line LINE (--version V --candidate RECORD | --withdraw V | --unlist V | --candidate RECORD)
+                           [--yes] [--dry-run]; --version without --candidate exits 2
                            Build Hugo/projectious.work, retain release snapshots, and push gh-pages
   test-visual              Run screencast smoke tests (~40s)
   record-docs              Regenerate all docs screencasts + README GIF
@@ -1178,105 +1179,50 @@ cmd_docs_serve() {
     --bind 0.0.0.0 --port 1316 --baseURL "http://localhost:1316/aibox/"
 }
 
+# docs-deploy publishes one documentation line (docs-matrix@v1). A release
+# (--version) is published only from its candidate record, so --candidate is
+# required with --version; without --version only --withdraw, --unlist,
+# --migrate or a rebuild from a record of the newest release are valid.
 cmd_docs_deploy() {
+  local has_version=false has_candidate=false arg
+  for arg in "$@"; do
+    case "${arg}" in
+      --version|--version=*) has_version=true ;;
+      --candidate|--candidate=*) has_candidate=true ;;
+    esac
+  done
+  if [[ "${has_version}" == true && "${has_candidate}" != true ]]; then
+    echo "docs-deploy: an alpha, beta or stable release is published only from its candidate record; pass --candidate <record.json>." >&2
+    exit 2
+  fi
   "${PROJECT_ROOT}/scripts/deploy-docs.sh" "$@"
 }
 
-# Retained temporarily for line-history comparison while the versioned
-# deployment path rolls out. It is not called by the command dispatcher.
-cmd_docs_deploy_legacy() {
-  local dry_run=false
-  # Bug (b): declare tmpdir early so the EXIT trap below never sees an unbound
-  # variable under set -u if the function exits before reaching mktemp -d.
-  local tmpdir=""
-  [[ "${1:-}" == "--dry-run" ]] && dry_run=true
-
-  command -v hugo &>/dev/null   || die "Hugo extended not found. Install Hugo >= 0.157.0."
-  command -v npm &>/dev/null    || die "npm not found. Install Node.js."
-  command -v git &>/dev/null    || die "git not found"
-  git rev-parse --is-inside-work-tree &>/dev/null || die "Not inside a git repository"
-
-  local remote_url current_branch commit_sha commit_msg repo_slug
-  remote_url=$(git remote get-url origin 2>/dev/null) || die "No 'origin' remote"
-  current_branch=$(git rev-parse --abbrev-ref HEAD)
-  commit_sha=$(git rev-parse --short HEAD)
-  commit_msg="docs: deploy from ${current_branch}@${commit_sha} ($(date -u +%Y-%m-%dT%H:%M:%SZ))"
-  repo_slug=$(echo "${remote_url}" | sed -E 's|.*[:/]([^/]+/[^/]+)(\.git)?$|\1|' | sed 's/\.git$//')
-
-  info "Remote: ${remote_url}"
-  info "Source: ${current_branch}@${commit_sha}"
-
-  cd "${PROJECT_ROOT}"
-  info "Building docs with the projectious.work Hugo brand theme..."
-  "${PROJECT_ROOT}/scripts/build-docs.sh"
-  ok "Site built in docs-site/public/"
-
-  if [[ "${dry_run}" == "true" ]]; then
-    warn "Dry run — site is in docs-site/public/"
-    return 0
+# release_docs_preflight VERSION TAG: the documentation of a release is deployed after the tag and the GitHub release, so the candidate
+# record must exist, the deployment must pass as a dry run and the push must be confirmed BEFORE either is created; a release then cannot
+# stop half-way on the docs step (docs-matrix@v1 DM-005, DM-090). The confirmation is given by `release --yes`, by DOCS_DEPLOY_YES=1 or at
+# a terminal; with none of them (an unattended run) the preflight refuses, so nothing is tagged. The docs step then deploys with --yes.
+# The record is made from the release branch before the tag: `scripts/docs-matrix candidate record` (docs-site/README.md).
+RELEASE_ASSUME_YES="${RELEASE_ASSUME_YES:-false}"
+RELEASE_DOCS_CONFIRMED=""
+release_docs_preflight() {
+  local version="$1" tag="$2" record answer
+  record="${DOCS_CANDIDATE:-${DIST_DIR}/candidate-${tag}.json}"     # a separate assignment: one `local` line expands its words before any is set
+  [[ -f "${record}" ]] \
+    || die "Missing candidate record ${record}: write it from the release branch before the tag with 'scripts/docs-matrix candidate record --version v${version} --binary TARGET=FILE ...' (docs-site/README.md, 'The candidate record'), or set DOCS_CANDIDATE."
+  info "Checking the documentation of ${tag} with a dry run before the tag is created..."
+  cmd_docs_deploy --line "v${version%%.*}.x" --version "v${version}" --candidate "${record}" --dry-run \
+    || die "The documentation of ${tag} cannot be deployed (dry run failed); nothing was tagged or released."
+  ok "The documentation of ${tag} passes its dry run"
+  if [[ "${RELEASE_ASSUME_YES}" == true || "${DOCS_DEPLOY_YES:-}" == 1 ]]; then
+    RELEASE_DOCS_CONFIRMED=1
+  elif [[ -t 0 ]]; then
+    read -r -p "Deploy the documentation of ${tag} to the publication branch after the release? [y/N] " answer
+    [[ "${answer}" == y || "${answer}" == yes ]] || die "Documentation deployment not confirmed; nothing was tagged or released."
+    RELEASE_DOCS_CONFIRMED=1
+  else
+    die "The documentation of ${tag} is deployed after the tag, and there is no terminal to confirm it: pass 'release --yes' (or set DOCS_DEPLOY_YES=1). Nothing was tagged or released."
   fi
-
-  tmpdir=$(mktemp -d)
-  # Bug (b): use ${tmpdir:-} so trap is safe even if mktemp never ran (set -u).
-  trap '[[ -n "${tmpdir:-}" ]] && rm -rf "${tmpdir}"' EXIT
-
-  cp -r "${PROJECT_ROOT}/docs-site/public/." "${tmpdir}/"
-  touch "${tmpdir}/.nojekyll"
-
-  info "Pushing to gh-pages branch..."
-  cd "${tmpdir}"
-  git init -q
-  git checkout -q -b gh-pages
-  git add -A
-  # Bug (a): fresh worktree has no user identity; devcontainer git has none by
-  # default. Read from the project git config; fall back to a release-bot identity.
-  local git_user git_email
-  git_user=$(git -C "${PROJECT_ROOT}" config user.name  2>/dev/null || echo "aibox-release-bot")
-  git_email=$(git -C "${PROJECT_ROOT}" config user.email 2>/dev/null || echo "release@aibox.local")
-  git -c "user.name=${git_user}" -c "user.email=${git_email}" \
-    commit -q -m "${commit_msg}"
-  # The fresh tmpdir worktree has no credential helper inherited from the
-  # project. When `remote_url` is HTTPS, plain git push prompts for a
-  # username and aborts non-interactively. Inject the gh CLI's OAuth token as
-  # GitHub's documented Basic x-access-token credential when (a) the URL is
-  # HTTPS-on-github.com and (b) `gh auth token` succeeds. SSH and other hosts
-  # pass through unchanged.
-  local push_url="${remote_url}"
-  local push_auth_extraheader=()
-  if [[ "${remote_url}" == https://github.com/* ]] && command -v gh &>/dev/null; then
-    local gh_token
-    if gh_token=$(gh auth token 2>/dev/null) && [[ -n "${gh_token}" ]]; then
-      local gh_basic
-      gh_basic=$(printf 'x-access-token:%s' "${gh_token}" | base64 | tr -d '\n')
-      push_auth_extraheader=(-c "http.https://github.com/.extraheader=AUTHORIZATION: basic ${gh_basic}")
-    fi
-  fi
-  git "${push_auth_extraheader[@]}" push --force "${push_url}" gh-pages:gh-pages
-  cd "${PROJECT_ROOT}"
-  ok "Deployed to gh-pages branch"
-
-  # Configure GitHub Pages if gh is available. Probe-first: only POST when
-  # Pages doesn't exist yet. Avoids the spurious "Could not configure"
-  # warning we used to print on every release because PUT 422s when Pages
-  # is already configured by another Pages source or already pinned to
-  # gh-pages with identical settings.
-  if command -v gh &>/dev/null && [[ -n "${repo_slug}" ]]; then
-    if gh api "repos/${repo_slug}/pages" --silent 2>/dev/null; then
-      ok "GitHub Pages already configured (skipping)"
-    elif gh api --method POST "repos/${repo_slug}/pages" \
-           -f "source[branch]=gh-pages" -f "source[path]=/" \
-           --silent 2>/dev/null; then
-      ok "GitHub Pages configured"
-    else
-      warn "Pages auto-config skipped (already configured or unavailable — non-fatal)"
-    fi
-  fi
-
-  echo ""
-  ok "Documentation deployed."
-  [[ -n "${repo_slug}" ]] && info "URL: https://${repo_slug/\//.github.io\/}/"
-  trap - EXIT
-  rm -rf "${tmpdir}"
 }
 
 # =============================================================================
@@ -1540,7 +1486,7 @@ cmd_release_doctors() {
 }
 
 release_usage() {
-  die "Usage: ./scripts/maintain.sh release <version> [--steps list] [--skip list] [--list-steps]"
+  die "Usage: ./scripts/maintain.sh release <version> [--steps list] [--skip list] [--yes] [--list-steps]"
 }
 
 release_list_steps() {
@@ -2286,6 +2232,9 @@ cmd_release() {
       --skip=*)
         skip_spec="${1#--skip=}"
         ;;
+      --yes)
+        RELEASE_ASSUME_YES=true
+        ;;
       *)
         release_usage
         ;;
@@ -2459,6 +2408,10 @@ cmd_release() {
     fi
   fi
 
+  if release_step_requested tag || release_step_requested github-release; then
+    release_docs_preflight "${version}" "${tag}"
+  fi
+
   if release_step_requested tag; then
     if [[ "${version}" == 0.* ]]; then
       git fetch origin lts/v0
@@ -2492,7 +2445,9 @@ cmd_release() {
   if release_step_requested docs; then
     info "Deploying documentation..."
     local docs_line="v${version%%.*}.x"
-    cmd_docs_deploy --line "${docs_line}" --version "v${version}"
+    local docs_candidate="${DOCS_CANDIDATE:-${DIST_DIR}/candidate-${tag}.json}"
+    [[ -f "${docs_candidate}" ]] || die "Missing candidate record ${docs_candidate}; set DOCS_CANDIDATE to the record of ${tag}."
+    cmd_docs_deploy --line "${docs_line}" --version "v${version}" --candidate "${docs_candidate}" ${RELEASE_DOCS_CONFIRMED:+--yes}
     ok "Documentation deployed"
   fi
 

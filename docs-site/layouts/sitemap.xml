@@ -1,0 +1,13 @@
+{{- /* The theme's sitemap without the XHTML namespace and the hreflang alternates (one language, and no namespace URI that is not
+       the sitemap namespace: an archive's sitemap names only URLs of its own tree) and without dates (DM-025, DM-032). */ -}}
+{{- printf "<?xml version=\"1.0\" encoding=\"utf-8\" standalone=\"yes\"?>" | safeHTML }}
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  {{- range .Pages -}}
+    {{- if and (ne .Params.private true) (ne .Layout "search") }}
+  <url>
+    <loc>{{ .Permalink }}</loc>
+    {{ if .IsHome }}<priority>1.0</priority>{{ else if eq .Kind "section" }}<priority>0.8</priority>{{ end }}
+  </url>
+    {{- end -}}
+  {{- end }}
+</urlset>

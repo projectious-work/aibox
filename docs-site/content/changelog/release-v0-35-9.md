@@ -52,6 +52,6 @@ once by hand from `.mcp.json`, `.claude/settings.local.json`,
 `.codex/config.toml`, `.cursor/mcp.json`, `.gemini/settings.json` and
 `.continue/mcpServers/`. Later removals need nothing.
 
-For the changes of v0.35.7 see [the v0.35.7 changelog](../release-v0-35-7/).
+For the changes of v0.35.7 see [the v0.35.7 changelog](/changelog/release-v0-35-7/).
 
 [Full v0.35.9 release notes](https://github.com/projectious-work/aibox/releases/tag/v0.35.9)

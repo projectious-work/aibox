@@ -1,0 +1,8 @@
+[
+  {
+    "id": "init",
+    "command": ["aibox", "init"],
+    "page": "docs/overview/index.html",
+    "project": "."
+  }
+]

@@ -1,4 +1,5 @@
 {{ if eq .Section "themes" }}{{ partial "script.html" (dict "src" "theme-chooser.js" "defer" true) }}{{ end }}
-{{- if site.Params.versions -}}
+{{- /* The enhancement script of the Releases dropdown loads whenever the build has release data (DM-033). */ -}}
+{{- if or hugo.Data.releases site.Params.versions -}}
   <script src="{{ "js/release-menu.js" | relURL }}" defer></script>
 {{- end -}}

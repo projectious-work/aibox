@@ -7,7 +7,7 @@ description: Configure audited color palettes and font decoration across the aib
 
 aibox themes are coordinated semantic systems, not a terminal-background setting. One selection controls terminal chrome, syntax, diffs, status states, prompts, file managers, Git tools, pagers, and supported AI TUIs.
 
-[Open the complete 76-variant screenshot gallery]({{< relref "/themes" >}}).
+[Open the complete 76-variant screenshot gallery](/themes/).
 
 ## Configure a theme
 

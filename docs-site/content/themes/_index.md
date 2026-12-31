@@ -10,8 +10,8 @@ the managed tmux, Vim, Yazi, shell-tool, and supported coding-agent themes.
 The terminal examples are HTML: the colors are exact, the text remains
 selectable, and no host-terminal screenshot or recording is involved.
 
-Use the [theme chooser]({{< relref "chooser" >}}) to narrow the catalogue by
-overall appearance and contrast, or review [tool support]({{< relref "tool-support" >}})
+Use the [theme chooser](chooser.md) to narrow the catalogue by
+overall appearance and contrast, or review [tool support](tool-support.md)
 to see how the semantic roles map into each generated integration.
 
 The label after the mode is the configurable variant. “Default variant” means

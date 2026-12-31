@@ -1,0 +1,6 @@
+{{- /* dict "text" TEXT "protect" SLICE-OF-URLS: TEXT without the scheme of every absolute URL except the base URL, the repository URL and the protected ones. */ -}}
+{{- $s := replaceRE `(?i)https?://` "@@SCHEME@@" .text -}}
+{{- $s = replace $s (printf "@@SCHEME@@%s" (replaceRE `^https?://` "" site.BaseURL)) site.BaseURL -}}
+{{- $s = replace $s (printf "@@SCHEME@@%s" (replaceRE `^https?://` "" site.Params.github)) site.Params.github -}}
+{{- range .protect }}{{ $s = replace $s (printf "@@SCHEME@@%s" (replaceRE `^https?://` "" .)) . }}{{ end -}}
+{{- return (replace $s "@@SCHEME@@" "") -}}

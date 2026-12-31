@@ -1,0 +1,11 @@
+{{- /* The theme hook; in an ARCHIVE (docs-matrix@v1 DM-026) a destination outside the tree and below the repository URL is named as text without a scheme. */ -}}
+{{- $dest := partial "url.html" (dict "url" .Destination "page" .Page) -}}
+{{- $parsed := urls.Parse $dest -}}
+{{- $repo := printf "%s/" (strings.TrimSuffix "/" site.Params.github) -}}
+{{- $external := $parsed.IsAbs -}}
+{{- if $external }}{{ $external = ne $parsed.Host (urls.Parse site.BaseURL).Host }}{{ end -}}
+{{- if and (eq site.Params.docsmatrix.role "archive") $external (ne $parsed.Scheme "mailto") (not (strings.HasPrefix $dest $repo)) -}}
+{{ .Text | safeHTML }} ({{ printf "%s%s" $parsed.Host (strings.TrimSuffix "/" $parsed.Path) }})
+{{- else -}}
+<a href="{{ $dest | safeURL }}"{{ with .Title }} title="{{ . }}"{{ end }}{{ if $external }} target="_blank" rel="noopener noreferrer"{{ end }}>{{ .Text | safeHTML }}{{ if $external }}{{ partial "icon.html" (dict "name" "external-link" "class" "ico--sm") }}{{ end }}</a>
+{{- end -}}

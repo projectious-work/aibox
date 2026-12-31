@@ -25,7 +25,7 @@ one difference: the images ship fzf 0.75.0 instead of 0.76.0.
   command-line files only, without macOS files and container images. For the
   changes that reach the images with this release (untrusted directories in
   Yazi and tmux, the dot for background work, safer previews, tool updates), see
-  [the v0.35.7 changelog](../release-v0-35-7/).
+  [the v0.35.7 changelog](/changelog/release-v0-35-7/).
 
 ## Upgrade
 

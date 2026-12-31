@@ -1,0 +1,33 @@
+{{- /* dict "text" TEXT "raw" PAGE-SOURCE. docs-matrix@v1 DM-025, archives only. Code is never altered: where TEXT is the page source itself, fenced blocks and inline spans are copied unchanged and only the other segments lose the scheme of foreign URLs; elsewhere (plain text, descriptions) the URLs of the code of the page source are protected. */ -}}
+{{- $s := .text -}}
+{{- if eq site.Params.docsmatrix.role "archive" -}}
+  {{- if eq .text .raw -}}
+    {{- $out := slice -}}
+    {{- range $i, $seg := split .raw "```" -}}
+      {{- if eq (mod $i 2) 1 -}}
+        {{- $out = $out | append $seg -}}
+      {{- else -}}
+        {{- $inl := slice -}}
+        {{- range $j, $part := split $seg "`" -}}
+          {{- if eq (mod $j 2) 1 -}}{{- $inl = $inl | append $part -}}{{- else -}}{{- $inl = $inl | append (partial "docs-matrix-strip.html" (dict "text" $part "protect" slice)) -}}{{- end -}}
+        {{- end -}}
+        {{- $out = $out | append (delimit $inl "`") -}}
+      {{- end -}}
+    {{- end -}}
+    {{- $s = delimit $out "```" -}}
+  {{- else -}}
+    {{- $urlre := printf `(?i)https?://[^\s%s]+` "`" -}}
+    {{- $code := slice -}}
+    {{- range $i, $seg := split .raw "```" -}}
+      {{- if eq (mod $i 2) 1 -}}
+        {{- $code = $code | append (findRE $urlre $seg) -}}
+      {{- else -}}
+        {{- range $j, $part := split $seg "`" -}}
+          {{- if eq (mod $j 2) 1 }}{{ $code = $code | append (findRE $urlre $part) }}{{ end -}}
+        {{- end -}}
+      {{- end -}}
+    {{- end -}}
+    {{- $s = partial "docs-matrix-strip.html" (dict "text" $s "protect" $code) -}}
+  {{- end -}}
+{{- end -}}
+{{- return $s -}}
