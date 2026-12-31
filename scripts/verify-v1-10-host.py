@@ -38,6 +38,7 @@ import subprocess
 import sys
 import tarfile
 import tempfile
+import threading
 import time
 import uuid
 from datetime import datetime, timezone
@@ -852,14 +853,29 @@ class Host:
         req = [{"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {"protocolVersion": "2025-06-18", "capabilities": {}, "clientInfo": {"name": "v1-10", "version": "1"}}},
                {"jsonrpc": "2.0", "method": "notifications/initialized"},
                {"jsonrpc": "2.0", "id": 2, "method": "tools/call", "params": {"name": "inspect_workspace", "arguments": {"requestId": "v110", "projectRoot": str(project), "effectiveConfig": False}}}]
-        cp = self.rec.run([self.aibox, "mcp", "serve"], stdin=("\n".join(json.dumps(r) for r in req) + "\n").encode(), timeout=60)
-        for ln in cp.stdout.decode().splitlines():
+        # standard input stays open until the answer is there: the server cancels a running call when its input ends
+        p = subprocess.Popen([str(self.aibox), "mcp", "serve", "--context", "local"], env=self.rec.env(), cwd=str(self.rec.work),
+                             stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
+        timer = threading.Timer(60, p.kill)
+        timer.start()
+        try:
+            p.stdin.write(("\n".join(json.dumps(r) for r in req) + "\n").encode())
+            p.stdin.flush()
+            for ln in p.stdout:
+                try:
+                    m = json.loads(ln)
+                except ValueError:
+                    continue
+                if m.get("id") == 2:
+                    return (((m.get("result") or {}).get("structuredContent") or {}).get("data") or {}).get("harnessState")
+        finally:
+            timer.cancel()
+            p.stdin.close()
             try:
-                m = json.loads(ln)
-            except ValueError:
-                continue
-            if m.get("id") == 2:
-                return m["result"]["structuredContent"]["data"]["harnessState"]
+                p.wait(20)
+            except subprocess.TimeoutExpired:
+                p.kill()
+                p.wait()
         return None
 
     # -- cleanup of exactly this run's resources
