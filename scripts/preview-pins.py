@@ -27,7 +27,7 @@ VIM_VERSION = "2:9.1.1230-2+deb13u2"
 # that is installed in its own image (dpkg-query), so only the native architecture of the run. The committed file lists
 # the architecture(s) of the runs that checked it; scripts/verify-v1-13.sh fails where its own architecture is not listed
 # and `aibox-preview check` and the docs say that the other one is not checked by a run (apt verifies the signature at install).
-VIM_CHECKED = ["arm64"]
+VIM_CHECKED = ["amd64", "arm64"]
 VIM_CHECK = (
     "the gate compares the version of the installed vim package with this entry (dpkg-query) on the architecture of its own image: "
     "checkedArchitectures lists the architectures a run has compared; "

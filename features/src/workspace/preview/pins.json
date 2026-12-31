@@ -85,6 +85,7 @@
       "status": "verified",
       "check": "the gate compares the version of the installed vim package with this entry (dpkg-query) on the architecture of its own image: checkedArchitectures lists the architectures a run has compared; 2:9.1.1230-2+deb13u2 is the version of the Debian trixie Packages indexes (main and security, 2026-12-19); the apt Release signatures are verified by apt at the install, not here",
       "checkedArchitectures": [
+        "amd64",
         "arm64"
       ]
     },
