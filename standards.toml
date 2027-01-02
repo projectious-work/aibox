@@ -29,6 +29,10 @@ system = "github-issues"
 [agents]
 ai_services = ["Anthropic API (Claude Code)"]
 
+# The highest data class that each service may receive (SDC-026).
+[agents.service_data_class]
+"Anthropic API (Claude Code)" = "internal"
+
 [agents.models]
 default = "claude-opus-5-5"
 review = "claude-opus-5-5"

@@ -1,6 +1,6 @@
 ---
 name: s-spec-driven-development
-description: Spec-driven cycle and specification layout. Use for concept, architecture, and feature specs, basis, requirements, work packages, freezing, tags, docs/specs/<slug>/vN/, SPEC.toml, Spec: references, phase evidence. Not for ADRs (s-architecture) or roadmap status (s-roadmap).
+description: Spec-driven cycle and specification layout. Use for concept, architecture, and feature specs, basis, requirements, work packages, freezing, docs/specs/<slug>/vN/, SPEC.toml, phase evidence. Not for ADRs (s-architecture) or roadmap status (s-roadmap).
 ---
 
 # s-spec-driven-development
@@ -11,12 +11,12 @@ Binding company standard. The rules below are the summary; the linked file is au
 
 ## Spec-driven development cycle standard
 
-Baseline frozen, test-ready feature versions and their `basis`; concept or
-architecture changes come first. Map each normative requirement, plan, and
-review independently. For user-facing behavior, write acceptance tests in a
-fresh session from the specifications only; implement in parallel without
-seeing them; loop until all pass. Verify against the same baseline. No
-requirement changes silently; small changes first freeze the next version.
+Baseline frozen, test-ready feature versions and their `basis`; concept or architecture first.
+Map each requirement, plan, and review independently. Ask for approval with one page from
+`spec-page` and the fingerprints. For user-facing behavior, write acceptance tests in a fresh
+session from the specifications only, have them reviewed, and see them fail first; implement in
+parallel without seeing them; loop until all pass. Verify against the same baseline. No
+requirement changes silently; small changes get the next version.
 
 Full standard: `.standards/spec-driven-development-cycle.md`. Sections:
 
@@ -38,12 +38,12 @@ Full standard: `.standards/spec-driven-development-cycle.md`. Sections:
 
 ## Specification layout and lifecycle standard
 
-Kinds: `concept` → `architecture` → `feature`, linked by `basis` in
-`SPEC.toml`; a change starts at the highest affected kind. Versions live in
-self-sufficient `docs/specs/<slug>/vN/` (`SPEC.toml`, *EARS* requirements
-with `## Security and data`, interface catalog, journeys). Freeze = approval,
-`FREEZE.sha256`, squash merge, tag `spec/<slug>/vN`; frozen versions never
-change, any change is `vN+1`. Read the latest frozen version; cite `Spec: <slug>@vN`.
+Kinds: `concept` → `architecture` → `feature`, linked by `basis` in `SPEC.toml`; a change
+starts at the highest. Self-sufficient `docs/specs/<slug>/vN/`: `[answers]` to the questions
+of `SPL-066` decide the parts of `summary.md` for the approver and the drawings (data, no
+Mermaid); *EARS* requirements with one owner, interface catalog, journeys, a proof per
+requirement, risks, open points. Freeze = approval, `FREEZE.sha256`, squash merge, tag; any
+change is `vN+1`. Cite `Spec: <slug>@vN`. Review all before a major release.
 
 Full standard: `.standards/specification-layout-and-lifecycle.md`. Sections:
 
@@ -52,19 +52,6 @@ Full standard: `.standards/specification-layout-and-lifecycle.md`. Sections:
 - Names
 - Contents of a version
 - Lifecycle
+- Specifications as a whole
 - Reading rule for agents
 - Validation
-
-## Migrations standard
-
-One-time migrations to the current standards. Version lines become `main`
-plus `lts/*` (`MIG-001`); `spec/` moves to `docs/specs/` in a commit with
-nothing else (`MIG-002`); `dev-notes/` moves to `docs/dev-notes/`
-(`MIG-007`). Legacy frozen specifications stay valid as `feature`
-(`MIG-004`). Never bulk-promote roadmap items on adoption (`MIG-006`).
-
-Full standard: `.standards/migrations.md`. Sections:
-
-- Branch model: from version lines
-- Specifications: from `spec/` to `docs/specs/`
-- Roadmap and development notes

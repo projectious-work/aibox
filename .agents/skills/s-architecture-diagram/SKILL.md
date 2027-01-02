@@ -16,14 +16,18 @@ diagram in a specification, in `docs/`, and in pull-request evidence
 - **ARC-051** A diagram is code: a text source in the repository, reviewed
   in the diff. Mermaid is the default because the hosts render it.
   Structurizr DSL MAY be used where one *C4-Diagrams* model must yield
-  several views; another notation needs an ADR. A rendered image is
+  several views; another notation needs an ADR. Inside
+  `docs/specs/` a diagram is a drawing (`ARC-080`) instead. A rendered image is
   committed only where a surface cannot render the source, for example an
   SVG in a README, and is regenerated with its source.
 - **ARC-052** A diagram answers one question with the view made for it:
   C4 context, container, or component for structure; a sequence diagram for
   a flow across containers; a deployment diagram for runtime placement; a
   state diagram for a lifecycle; an entity-relationship diagram for
-  persisted data. One diagram does not mix views.
+  persisted data; a flow view, a flowchart of steps and decisions, for how
+  something proceeds; a network view for zones, hosts or services, and for
+  each connection its direction, protocol, and port, and whether it crosses
+  a trust boundary. One diagram does not mix views.
 - **ARC-053** A diagram has a title, states its scope and level of
   abstraction, and has a legend for notation that is not obvious. Element
   names come from the Ubiquitous Language (`ARC-011`), the interface
@@ -36,7 +40,8 @@ diagram in a specification, in `docs/`, and in pull-request evidence
   file and line range at a pinned revision. An arrow is cited on the element
   that owns it. An unresolved point is written beside the claim; a label or
   configuration value never becomes a component nobody observed; configured,
-  injected, stubbed, and durable components are told apart.
+  injected, stubbed, and durable components are told apart. In a drawing of a
+  specification, the sources stand in the field `source`.
 - **ARC-056** A diagram has a text alternative that states what it shows,
   carries no meaning by colour alone, and is legible in light and dark
   themes.

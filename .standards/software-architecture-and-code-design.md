@@ -25,6 +25,25 @@ Terms in *italics* are [Semantic Anchors](https://github.com/llm-coding/Semantic
 - **ARC-005** The simplest design that meets the specification wins (*KISS
   Principle*); nothing is built for a need the specification does not state
   (*YAGNI (You Aren't Gonna Need It)*).
+- **ARC-081** Before new code is written, its author SHOULD read the code that the
+  change touches and take the first of these that fully solves the task:
+  1. no code, because the specification does not ask for it;
+  2. what the repository already has, used the way the code around it does;
+  3. the standard library or a feature of the platform;
+  4. a dependency that is already installed; and
+  5. the least new code that works.
+
+  A new dependency follows `SSC-001` and `SSC-032`. Input validation, error handling,
+  security, accessibility, and tests are part of the task and are never left out to
+  save code.
+
+- **ARC-091** A change SHOULD remove what it makes unused: functions, parameters, settings,
+  imports, dependencies, and the tests and documents that only served them. Before that,
+  its author searches for uses by name, also in templates, configuration, and other
+  languages, because a tool does not see every call.
+  - What is part of a public interface is deprecated and removed as its contract says.
+  - What was unused before the change is named in the pull request, not removed
+    (`WRK-003`).
 
 ## Boundaries: Hexagonal Architecture
 
@@ -285,7 +304,9 @@ test style follows the
 - **ARC-046** Structure per *arc42 Architecture Documentation*. Fill only
   sections that carry information; at minimum context and scope (§3),
   building blocks (§5), crosscutting concepts (§8), architecture decisions
-  (§9), and risks and technical debt (§11). Quality goals and requirements,
+  (§9), and risks and technical debt (§11). The sections of `SPL-058` hold
+  their part of it under the names given there, with or without the number
+  (`## 11. Risks`). Quality goals and requirements,
   where documented, use the *ISO/IEC 25010* characteristics.
 - **ARC-047** Diagrams per *C4-Diagrams*: context and container views for
   every product, component views where a container's structure is not
@@ -308,7 +329,8 @@ test style follows the
 - **ARC-070** Structural rules that a tool can check are fitness functions
   in the local fast gate (`VER-017`): inward dependencies (`ARC-008`),
   bounded contexts and module boundaries (`ARC-012`, `ARC-015`), acyclic
-  dependencies (`ARC-016`), and the composition root (`ARC-060`), with
+  dependencies (`ARC-016`), and the composition root (`ARC-060`). They are
+  checks of the repository's own, built as in `VER-055` and after, or
   tools such as import-linter, dependency-cruiser, ArchUnit, or arch-go. The
   `architecture` specification names them.
 - **ARC-071** Every ADR has a Governance section that says how compliance
@@ -324,14 +346,18 @@ diagram in a specification, in `docs/`, and in pull-request evidence
 - **ARC-051** A diagram is code: a text source in the repository, reviewed
   in the diff. Mermaid is the default because the hosts render it.
   Structurizr DSL MAY be used where one *C4-Diagrams* model must yield
-  several views; another notation needs an ADR. A rendered image is
+  several views; another notation needs an ADR. Inside
+  `docs/specs/` a diagram is a drawing (`ARC-080`) instead. A rendered image is
   committed only where a surface cannot render the source, for example an
   SVG in a README, and is regenerated with its source.
 - **ARC-052** A diagram answers one question with the view made for it:
   C4 context, container, or component for structure; a sequence diagram for
   a flow across containers; a deployment diagram for runtime placement; a
   state diagram for a lifecycle; an entity-relationship diagram for
-  persisted data. One diagram does not mix views.
+  persisted data; a flow view, a flowchart of steps and decisions, for how
+  something proceeds; a network view for zones, hosts or services, and for
+  each connection its direction, protocol, and port, and whether it crosses
+  a trust boundary. One diagram does not mix views.
 - **ARC-053** A diagram has a title, states its scope and level of
   abstraction, and has a legend for notation that is not obvious. Element
   names come from the Ubiquitous Language (`ARC-011`), the interface
@@ -344,7 +370,8 @@ diagram in a specification, in `docs/`, and in pull-request evidence
   file and line range at a pinned revision. An arrow is cited on the element
   that owns it. An unresolved point is written beside the claim; a label or
   configuration value never becomes a component nobody observed; configured,
-  injected, stubbed, and durable components are told apart.
+  injected, stubbed, and durable components are told apart. In a drawing of a
+  specification, the sources stand in the field `source`.
 - **ARC-056** A diagram has a text alternative that states what it shows,
   carries no meaning by colour alone, and is legible in light and dark
   themes.
@@ -353,6 +380,49 @@ diagram in a specification, in `docs/`, and in pull-request evidence
 - **ARC-058** An agent MAY check a diagram by rendering it locally without
   network access. Rendering is never required; the report states whether
   anyone looked at the rendered result.
+
+### Drawings in specifications
+
+**ARC-080** A diagram of a specification is a TOML file in `diagrams/` of the version. The
+tool draws it, so nobody commits a picture. For every kind except `sequence`:
+
+```toml
+[[node]]
+id = "customer"          # [a-z][a-z0-9-]*
+name = "Customer"        # two lines of 18 characters
+type = "person"          # optional, 22 characters
+text = "asks for money"  # optional, four lines of 22 characters
+column = 0               # 0 to 4
+row = 0                  # 0 to 7
+height = 1               # optional, rows the box takes
+role = "person"          # optional: person, main, outside, decision
+new = true               # optional, what the version adds
+source = "PAY-012"       # optional, not shown
+
+[[link]]                 # one per pair of boxes
+from = "customer"
+to = "shop"
+text = "asks"            # up to 40 characters; four lines of 14, or two of 22 when vertical
+both = false             # optional, an arrow at both ends; also new and source
+
+[[zone]]                 # optional, a frame around cells
+name = "Private network"
+columns = [1, 2]
+rows = [0, 1]
+trust_boundary = true
+```
+
+- A link of the kind `network` also has `protocol`, `port`, `sign_in`, and `data`.
+- A `sequence` has two to six `[[participant]]` (`id`, `name`, `type`, `role`, `new`,
+  `source`) from left to right, and `[[message]]` (`from`, `to`, `text` up to 60
+  characters, `reply`, `new`, `source`) from top to bottom.
+- A drawing has at most 12 boxes, 4 zones, and 20 links or messages. A larger one is split.
+- Boxes that are linked stand side by side or one below the other. A line runs straight in
+  a row or a column that both boxes share; otherwise along the middle row of `from`, then
+  up or down beside the column of `to`. A line through another box, two texts in one
+  place, two lines on one piece, or a text without room is an error. A box with several
+  lines on one side gets a `height` of as many rows.
+- Up to three columns, or four participants, fit on the page without scrolling.
 
 ### Procedure
 
@@ -426,7 +496,8 @@ tick loop also apply the
   the tool, and the environment. Without a measured problem, the simpler
   design stays (`ARC-005`). Object pools in runtimes with a generational
   garbage collector are measured with special care, because they often make
-  things slower.
+  things slower. [Finding bottlenecks](#finding-bottlenecks) says how to
+  measure.
 - **ARC-067** Every cache names its key, the events that invalidate an
   entry, and the code that owns the invalidation. A cache that can serve
   stale data states the staleness its users accept. Build and package
@@ -436,17 +507,39 @@ tick loop also apply the
   with its load and environment, and is checked by a benchmark or test that
   the change-risk gate selects (`VER-018`).
 
+## Finding bottlenecks
+
+`ARC-066` says when an optimization is allowed and `ARC-068` how a target is written. The
+profiler of each language is in its guide under `## Profiling`
+([language guides](language-guides.md)).
+
+- **ARC-082** A bottleneck is named only from a measurement of the running program that
+  covers waiting as well as processor time. Reading the code gives a guess (`EVD-007`),
+  which the measurement confirms or refutes.
+- **ARC-083** A profiler can need rights that the account does not have, for example to
+  attach to a running process or to read the counters of the kernel. An agent MUST NOT
+  change such a setting of the host, or profile a production system, without the approval
+  of a person. It starts the program under the profiler instead, or uses a tool that needs
+  no extra rights.
+
 ## Retired rules
 
 - ARC-001: retired in v3.0.0; see `ARC-007`, `ARC-008`
 - ARC-018: retired in v3.0.0; the Rule of Three is part of *DRY (Don't
   Repeat Yourself)*; see `ARC-017`
+- ARC-084: retired in v5.4.0, no benefit measured; see `ARC-082`
+- ARC-085: retired in v5.4.0, no benefit measured; see `ARC-082`
+- ARC-086: retired in v5.4.0, no benefit measured; see `ARC-082`
+- ARC-087: retired in v5.4.0, no benefit measured; see `ARC-082`
+- ARC-088: retired in v5.4.0, no benefit measured; see `ARC-082`
+- ARC-089: retired in v5.4.0, no benefit measured; see `ARC-082`
+- ARC-090: retired in v5.4.0, no benefit measured; see `ARC-082`
 
 ## Agent briefing
 
-> Ports in the core, adapters at the edge, dependencies inward and explicit
-> (*Hexagonal Architecture*); *Deep Modules* per bounded context; *KISS
-> Principle*. Level in `standards.toml`; `advanced`: read `modules.toml` first,
-> use only public APIs. Never swallow errors; fix root causes. Explicit state
-> machines, bounded queues; optimize only against measurements. Comments say
-> why; public elements documented; flags registered, release flags off; ADRs in `docs/adrs/`.
+> Ports in the core, adapters at the edge, dependencies inward and explicit (*Hexagonal
+> Architecture*); *Deep Modules* per bounded context; *KISS Principle*. Before new code, use what
+> the repository, platform, or dependencies have (`ARC-081`); remove what your change makes unused.
+> At level `advanced`, read `modules.toml` first, use only public APIs. Never swallow errors; fix
+> root causes. State machines, bounded queues; measure before optimizing. Comments say why; public elements
+> documented; release flags off; ADRs in `docs/adrs/`.

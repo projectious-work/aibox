@@ -1,6 +1,6 @@
 ---
 name: s-repository-settings
-description: Repository settings and application profiles. Use when writing standards.toml (profiles, overlays, languages, exceptions, approval, tickets) or deciding which standards apply to a repository. Not for [agents] (s-agent-building) or application configuration (s-application-engineering).
+description: Repository settings: standards.toml (profiles, overlays, languages, exceptions, approval, tickets) and which standards apply to a repository. Not for [agents] (s-agent-building) or application configuration (s-application-engineering).
 ---
 
 # s-repository-settings
@@ -11,12 +11,12 @@ Binding company standard. The rules below are the summary; the linked file is au
 
 ## Application profiles for engineering standards
 
-Read `standards.toml` (schema-validated): profiles, overlays, languages,
-writing, approval, architecture, tickets, design, agents. Select standards by product behavior,
-not language; combine every declared profile. Deviations are exceptions
-with rule ID, reason, approving person, and expiry. Security, secrets, and
-supply chain apply to every profile; services, remote MCP servers, and
-deployed infrastructure add operations. *Twelve-Factor App* with listed deviations.
+Read `standards.toml` (schema-validated); ask `standards.py config <key>` for a
+value in force. Weaker than a `stricter-only` default needs an exception.
+Select standards by product behavior, not language; combine every declared
+profile. Deviations are exceptions with rule ID, reason, approving person, and
+expiry. Security, secrets, and supply chain apply to every profile; services,
+remote MCP servers, and deployed infrastructure add operations. *Twelve-Factor App* with listed deviations.
 
 Full standard: `.standards/application-profiles.md`. Sections:
 

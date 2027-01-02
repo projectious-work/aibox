@@ -70,11 +70,15 @@
               "rust",
               "zig",
               "c",
+              "cpp",
+              "web",
               "shell",
               "sql",
               "dockerfile",
               "terraform",
-              "ansible"
+              "ansible",
+              "yaml",
+              "markdown"
             ]
           }
         },
@@ -109,6 +113,60 @@
               }
             }
           }
+        }
+      }
+    },
+    "adherence": {
+      "description": "Records of used skills and broken rules in the messages of merges (agent-use.md, AUS-043). Off without this table.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "record": {
+          "description": "Whether AGENTS.md asks agents for the records. They become as public as the history.",
+          "type": "boolean"
+        }
+      }
+    },
+    "libraries": {
+      "description": "Libraries that the project uses instead of the recommendation of the guide, by topic (LNG-015).",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "python": {
+          "$ref": "#/$defs/libraries"
+        },
+        "typescript": {
+          "$ref": "#/$defs/libraries"
+        },
+        "go": {
+          "$ref": "#/$defs/libraries"
+        },
+        "rust": {
+          "$ref": "#/$defs/libraries"
+        },
+        "zig": {
+          "$ref": "#/$defs/libraries"
+        },
+        "c": {
+          "$ref": "#/$defs/libraries"
+        },
+        "cpp": {
+          "$ref": "#/$defs/libraries"
+        }
+      }
+    },
+    "theme": {
+      "description": "The look of generated pages (user-interface-design.md, UID-046). Without this table the neutral theme of the standards applies.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "file"
+      ],
+      "properties": {
+        "file": {
+          "description": "Path of the theme in this repository.",
+          "type": "string",
+          "minLength": 1
         }
       }
     },
@@ -147,7 +205,7 @@
       }
     },
     "approval": {
-      "description": "Who approves merges (git-branching-and-releases.md). Without this table the mode is owner. Risky changes and failing checks always need a person.",
+      "description": "Who approves merges (git-branching-and-releases.md). Without this table the mode is owner. Deletions and releases always need a person; a change with a failing required check is not merged.",
       "type": "object",
       "additionalProperties": false,
       "properties": {
@@ -177,7 +235,8 @@
               "docs-only",
               "dependency-patch",
               "test-only",
-              "formatting"
+              "formatting",
+              "small-fix"
             ]
           },
           "minItems": 1
@@ -227,6 +286,46 @@
         }
       ]
     },
+    "checks": {
+      "description": "The checks that a push, a merge, and a release need (software-verification-and-release-engineering.md, VER-063 to VER-066). Without this table the general rules apply.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "runner"
+      ],
+      "properties": {
+        "runner": {
+          "description": "Entry point that runs the checks (VER-067): path in this repository.",
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^(?!/)(?!(.*/)?\\.\\.(/|$))",
+          "x-rule": "must be a relative path without '..'"
+        },
+        "preset": {
+          "description": "Default values that apply.",
+          "enum": [
+            "standard",
+            "light"
+          ],
+          "default": "standard"
+        },
+        "push": {
+          "$ref": "#/$defs/check_values"
+        },
+        "merge": {
+          "$ref": "#/$defs/check_values"
+        },
+        "merge-lts": {
+          "$ref": "#/$defs/check_values"
+        },
+        "release": {
+          "$ref": "#/$defs/check_values"
+        },
+        "release-lts": {
+          "$ref": "#/$defs/check_values"
+        }
+      }
+    },
     "tickets": {
       "type": "object",
       "additionalProperties": false,
@@ -271,6 +370,11 @@
           "description": "Brand release the design file follows, for example v2.1.1.",
           "type": "string",
           "pattern": "^v[0-9]+\\.[0-9]+\\.[0-9]+(-[0-9A-Za-z.-]+)?$"
+        },
+        "touch_target": {
+          "description": "Side of a touch target for a primary action in CSS pixels (UID-021). WCAG 2.2 AA asks for at least 24.",
+          "type": "integer",
+          "minimum": 24
         }
       }
     },
@@ -293,15 +397,74 @@
           },
           "description": "Every external AI service that receives repository content, including the one behind the agent harness."
         },
+        "service_data_class": {
+          "description": "Service of ai_services to the highest data class it may receive (secrets-data-and-cryptography.md, SDC-026). restricted is never allowed.",
+          "type": "object",
+          "additionalProperties": {
+            "enum": [
+              "public",
+              "internal",
+              "confidential"
+            ]
+          }
+        },
         "review_rounds": {
+          "description": "Rounds of a review gate (agent-execution-budget.md, BUD-008).",
           "type": "integer",
-          "minimum": 1,
-          "maximum": 2,
-          "default": 2,
-          "description": "Review-gate rounds; may lower the limit of agent-execution-budget.md BUD-008 to 1."
+          "minimum": 1
+        },
+        "parallel_agents": {
+          "description": "Sub-agents that run at the same time (BUD-005).",
+          "type": "integer",
+          "minimum": 1
+        },
+        "repair_attempts": {
+          "description": "Failed repairs of a required check before the change is parked (BUD-021).",
+          "type": "integer",
+          "minimum": 1
         }
       },
       "description": "AI models and services; required when the repository uses AI agents (agent-building.md, ABL-015)."
+    },
+    "security": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "fix_days": {
+          "description": "Days to fix or mitigate a known vulnerability, by severity (software-supply-chain.md, SSC-028).",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "critical": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "high": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "medium": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "low": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        }
+      }
+    },
+    "operations": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "restore_test_months": {
+          "description": "Months between two tests of the restore procedure (operations-and-deployment.md, OPS-016).",
+          "type": "integer",
+          "minimum": 1
+        }
+      }
     }
   },
   "$defs": {
@@ -435,6 +598,472 @@
     "relative_path": {
       "type": "string",
       "pattern": "^(?!/)(?![A-Za-z]:)(?!(.*/)?\\.\\.(/|$))[^\\\\]+$"
+    },
+    "setting_list": {
+      "description": "Content of settings.toml of the bundle: the settings with a default (application-profiles.md, PRF-039).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema",
+        "setting"
+      ],
+      "properties": {
+        "schema": {
+          "const": 1
+        },
+        "setting": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "key",
+              "title",
+              "standard",
+              "rule",
+              "default",
+              "policy"
+            ],
+            "properties": {
+              "key": {
+                "type": "string",
+                "pattern": "^[a-z_]+(\\.[a-z_]+)+$"
+              },
+              "title": {
+                "type": "string",
+                "minLength": 1
+              },
+              "standard": {
+                "$ref": "#/$defs/relative_path"
+              },
+              "rule": {
+                "type": "string",
+                "pattern": "^[A-Z]{2,4}(-[A-Z]{1,4})?-[0-9]{3}$"
+              },
+              "default": {
+                "type": [
+                  "integer",
+                  "string"
+                ]
+              },
+              "policy": {
+                "enum": [
+                  "free",
+                  "stricter-only"
+                ]
+              },
+              "stricter": {
+                "enum": [
+                  "lower",
+                  "higher"
+                ]
+              },
+              "profiles": {
+                "description": "Default per profile or overlay.",
+                "type": "object",
+                "additionalProperties": {
+                  "type": [
+                    "integer",
+                    "string"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "libraries": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "command-line": {
+          "$ref": "#/$defs/library"
+        },
+        "configuration": {
+          "$ref": "#/$defs/library"
+        },
+        "validation": {
+          "$ref": "#/$defs/library"
+        },
+        "http-client": {
+          "$ref": "#/$defs/library"
+        },
+        "web-service": {
+          "$ref": "#/$defs/library"
+        },
+        "database": {
+          "$ref": "#/$defs/library"
+        },
+        "migrations": {
+          "$ref": "#/$defs/library"
+        },
+        "logging": {
+          "$ref": "#/$defs/library"
+        },
+        "dates": {
+          "$ref": "#/$defs/library"
+        },
+        "data-tables": {
+          "$ref": "#/$defs/library"
+        },
+        "optimization": {
+          "$ref": "#/$defs/library"
+        },
+        "ui": {
+          "$ref": "#/$defs/library"
+        },
+        "mcp-server": {
+          "$ref": "#/$defs/library"
+        },
+        "tests": {
+          "$ref": "#/$defs/library"
+        },
+        "property-tests": {
+          "$ref": "#/$defs/library"
+        }
+      }
+    },
+    "library": {
+      "description": "Name of a library in its registry.",
+      "type": "string",
+      "pattern": "^[A-Za-z0-9@][A-Za-z0-9@/._:+-]{0,99}$"
+    },
+    "check_value": {
+      "enum": [
+        "always",
+        "changed",
+        "never"
+      ]
+    },
+    "check_values": {
+      "description": "Values that differ from the preset, for one occasion.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "secrets": {
+          "$ref": "#/$defs/check_value"
+        },
+        "lint": {
+          "$ref": "#/$defs/check_value"
+        },
+        "tests": {
+          "$ref": "#/$defs/check_value"
+        },
+        "standards": {
+          "$ref": "#/$defs/check_value"
+        },
+        "docs": {
+          "$ref": "#/$defs/check_value"
+        },
+        "risk": {
+          "$ref": "#/$defs/check_value"
+        },
+        "compatibility": {
+          "$ref": "#/$defs/check_value"
+        },
+        "dependencies": {
+          "$ref": "#/$defs/check_value"
+        },
+        "platforms": {
+          "$ref": "#/$defs/check_value"
+        },
+        "performance": {
+          "$ref": "#/$defs/check_value"
+        },
+        "build": {
+          "$ref": "#/$defs/check_value"
+        }
+      }
+    },
+    "check_preset": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "push",
+        "merge",
+        "merge-lts",
+        "release",
+        "release-lts"
+      ],
+      "properties": {
+        "push": {
+          "$ref": "#/$defs/check_value"
+        },
+        "merge": {
+          "$ref": "#/$defs/check_value"
+        },
+        "merge-lts": {
+          "$ref": "#/$defs/check_value"
+        },
+        "release": {
+          "$ref": "#/$defs/check_value"
+        },
+        "release-lts": {
+          "$ref": "#/$defs/check_value"
+        }
+      }
+    },
+    "check_matrix": {
+      "description": "Form of checks.toml in the bundle.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema",
+        "occasions",
+        "core_rule",
+        "check"
+      ],
+      "properties": {
+        "schema": {
+          "const": 1
+        },
+        "occasions": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "push",
+              "merge",
+              "merge-lts",
+              "release",
+              "release-lts"
+            ]
+          }
+        },
+        "core_rule": {
+          "type": "string"
+        },
+        "check": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "title",
+              "rule",
+              "standard",
+              "light"
+            ],
+            "properties": {
+              "id": {
+                "enum": [
+                  "secrets",
+                  "lint",
+                  "tests",
+                  "standards",
+                  "docs",
+                  "risk",
+                  "compatibility",
+                  "dependencies",
+                  "platforms",
+                  "performance",
+                  "build"
+                ]
+              },
+              "title": {
+                "type": "string",
+                "minLength": 1
+              },
+              "rule": {
+                "type": "string"
+              },
+              "standard": {
+                "$ref": "#/$defs/check_preset"
+              },
+              "light": {
+                "$ref": "#/$defs/check_preset"
+              },
+              "core": {
+                "type": "array",
+                "minItems": 1,
+                "uniqueItems": true,
+                "items": {
+                  "enum": [
+                    "push",
+                    "merge",
+                    "merge-lts",
+                    "release",
+                    "release-lts"
+                  ]
+                }
+              },
+              "may_be_empty": {
+                "const": true
+              }
+            }
+          }
+        }
+      }
+    },
+    "safeguards": {
+      "description": "Form of safeguards.toml in the bundle.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema",
+        "tests",
+        "suppression",
+        "language",
+        "settings",
+        "shared"
+      ],
+      "properties": {
+        "schema": {
+          "const": 1
+        },
+        "tests": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 1
+        },
+        "suppression": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "language": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "files",
+              "test",
+              "attribute",
+              "skip",
+              "assertion",
+              "suppression"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "files": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "minItems": 1
+              },
+              "test": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "attribute": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "needed_attribute": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "minItems": 1
+              },
+              "skip": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "assertion": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "suppression": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            }
+          }
+        },
+        "settings": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "files"
+            ],
+            "properties": {
+              "files": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "minItems": 1
+              }
+            }
+          }
+        },
+        "shared": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "files",
+              "form",
+              "parts"
+            ],
+            "properties": {
+              "files": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "minItems": 1
+              },
+              "form": {
+                "enum": [
+                  "toml",
+                  "json",
+                  "lines"
+                ]
+              },
+              "parts": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "minItems": 1
+              }
+            }
+          }
+        }
+      }
     }
   }
 }

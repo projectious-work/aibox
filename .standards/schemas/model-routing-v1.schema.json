@@ -176,6 +176,10 @@
                 "type": "string",
                 "format": "date"
               },
+              "reference": {
+                "description": "true for an earlier model that is only a mark for comparison beside the quality axis.",
+                "type": "boolean"
+              },
               "source": {
                 "$ref": "#/$defs/source"
               },
@@ -423,6 +427,8 @@
         "other_weight",
         "input_share",
         "base",
+        "earlier",
+        "earlier_versions",
         "task",
         "focus"
       ],
@@ -459,6 +465,17 @@
           "type": "number",
           "minimum": 0,
           "maximum": 1
+        },
+        "earlier": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/text"
+          }
+        },
+        "earlier_versions": {
+          "type": "integer",
+          "minimum": 1
         },
         "base": {
           "type": "array",

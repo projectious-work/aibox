@@ -97,6 +97,11 @@ has the schemas and outcome codes of `ANI-020`.
   (`SDC-001`).
 - **ANI-070** The tool reference MUST be generated from the tool definitions
   and drift-checked (`DOC-080`).
+- **ANI-073** A new server in Python SHOULD start from the
+  [MCP server template](https://github.com/projectious-work/mcp-server-template),
+  a working read-only server that meets `ANI-053` to `ANI-070`. Its
+  `TEMPLATE.md` names the file for each step below. The template covers
+  neither consequential tools nor a remote transport.
 
 ## Procedure
 

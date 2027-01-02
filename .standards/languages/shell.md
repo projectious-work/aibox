@@ -14,7 +14,7 @@ Shell is for short glue scripts; it is the wrong language for logic.
 | **LNG-SH-002** | Interpreter | Bash, started with `#!/usr/bin/env bash`; POSIX `sh` only where Bash is unavailable on the target, and then `LNG-SH-012` and `LNG-SH-013` do not apply |
 | **LNG-SH-003** | Doc comments | A file header comment (purpose, usage) and a comment on every non-trivial function (globals, arguments, outputs, returns), as in the Google guide |
 | **LNG-SH-004** | Formatter | shfmt (`-i 2 -ci`) |
-| **LNG-SH-005** | Linter | ShellCheck with no global exclusions |
+| **LNG-SH-005** | Linter | ShellCheck with no global exclusions; `.shellcheckrc` enables the optional checks of `LNG-SH-017` |
 | **LNG-SH-006** | Test runner | bats-core, for scripts that carry logic worth testing |
 
 ## Verification commands
@@ -51,6 +51,14 @@ bats test/   # where tests exist
   in a real language the repository already uses.
 - **LNG-SH-016** A script that takes options supports `-h` and `--help`
   (`ARC-037`).
+- **LNG-SH-017** `.shellcheckrc` SHOULD enable three optional checks, which report what
+  `LNG-SH-009`, `LNG-SH-011`, and `LNG-SH-013` rule out:
+
+  ```sh
+  enable=deprecate-which
+  enable=quote-safe-variables
+  enable=require-double-brackets
+  ```
 
 ## Agent briefing
 

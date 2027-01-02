@@ -16,6 +16,7 @@ rollout follow the [operations and deployment standard](../operations-and-deploy
 | **LNG-SQL-002** | Doc comments | `--` comments for files and statements; `COMMENT ON` for tables and columns where the engine supports it |
 | **LNG-SQL-003** | Formatter | `sqlfluff format` |
 | **LNG-SQL-004** | Linter | `sqlfluff lint` |
+| **LNG-SQL-015** | Migration check | For PostgreSQL squawk; it reports migrations that block the table or fail when they run again |
 | **LNG-SQL-005** | Test runner | The host language's test runner against the same database engine and major version as production, started in a disposable container |
 
 ## Verification commands
@@ -24,9 +25,21 @@ rollout follow the [operations and deployment standard](../operations-and-deploy
 
 ```sh
 sqlfluff lint .
+squawk migrations/*.sql   # PostgreSQL
 ```
 
 Query and migration tests run with the host language's test command.
+
+## Profiling
+
+The rules are in [Finding bottlenecks](../software-architecture-and-code-design.md#finding-bottlenecks).
+
+| ID | Measurement | Choice |
+|---|---|---|
+| **LNG-SQL-014** | Time | the plan of the engine with measured values, in PostgreSQL `EXPLAIN (ANALYZE, BUFFERS)`, on a copy with realistic row counts |
+
+`ANALYZE` runs the statement. A statement that writes runs in a transaction that is rolled
+back.
 
 ## Libraries
 
@@ -48,6 +61,13 @@ host language's guide; whichever is used binds parameters through the driver.
   repository; schemas are never changed by hand in a shared environment.
 - **LNG-SQL-013** Statements that must succeed or fail together run in one
   explicit transaction.
+- **LNG-SQL-016** A column for a point in time SHOULD store its zone or a fixed one, in
+  PostgreSQL `timestamptz`; squawk's `prefer-timestamp-tz` reports the others.
+- **LNG-SQL-017** A migration for a table that is in use SHOULD take only short locks:
+  `CREATE INDEX CONCURRENTLY`, constraints first as `NOT VALID`, and a `lock_timeout`. A
+  finding of squawk that does not apply, for example because the table is new, carries
+  `-- squawk-ignore <rule>`; the reason stands in a comment above it, because squawk
+  reads the rest of the line as names of rules.
 
 ## Agent briefing
 
@@ -55,4 +75,5 @@ host language's guide; whichever is used binds parameters through the driver.
 > for tables and columns. Parameterized queries only; no `SELECT *`; explicit
 > `JOIN`; named constraints. Every schema change is a versioned migration per
 > `operations-and-deployment.md`; tests run against the production engine
-> version in a disposable container.
+> version in a disposable container. PostgreSQL: squawk checks migrations;
+> `timestamptz` for points in time.

@@ -1,6 +1,6 @@
 ---
 name: s-security-review
-description: Security review of a change. Use before merging a change to an external surface, authentication, secrets, data, cryptography, dependencies, or deployment: steps, findings, severity, disposition. Not for security tests (s-security-test).
+description: Security review before merging a change to an external surface, authentication, secrets, data, cryptography, dependencies, or deployment: findings, severity, disposition. Not for security tests (s-security-test).
 ---
 
 # s-security-review

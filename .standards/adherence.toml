@@ -1,0 +1,5 @@
+# The paragraph at the end of the AGENTS.md block that asks agents for records, in a
+# repository with `adherence.record = true` in its standards.toml (agent-use.md, AUS-043).
+# One line, at most 60 words; {prefix} becomes the path of the standards.
+schema = 1
+text = "This repository records how the standards are used. Before a merge, add these lines to the pull request and to the message of the merge, as `AUS-043` and `AUS-044` in `{prefix}agent-use.md` say: `Skill: <name>` for each skill that you loaded, and lines for missed skills and broken rules. They become as public as the history."

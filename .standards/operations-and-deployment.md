@@ -77,7 +77,8 @@ Production holds no seed, demo, sample, or test data (`VER-026`).
     actions, and communication.
   - **Backup and restore:** what is backed up, frequency, location,
     encryption, and a restore procedure tested at a recorded date within
-    the last 12 months.
+    the last 12 months (setting `operations.restore_test_months`,
+    [layered settings](application-profiles.md#layered-settings)).
   - **Retention and deletion:** the retention period and deletion procedure
     of each data store, as required by `SDC-012`.
   - **Recovery targets:** the recovery point objective (RPO) and recovery

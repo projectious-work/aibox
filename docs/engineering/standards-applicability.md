@@ -2,7 +2,7 @@
 
 This record declares which application profiles of the
 [company standards](../../.standards/application-profiles.md) apply to aibox,
-and where aibox deviates. Installed version: v4.1.0 (`.standards/lock.json`); the repository settings are in `standards.toml`.
+and where aibox deviates. Installed version: v5.5.0 (`.standards/lock.json`); the repository settings are in `standards.toml`.
 Check the installation with `python3 .standards/standards.py check`.
 
 Review this record when the product boundary or the distribution model
@@ -64,8 +64,33 @@ logs on stderr with file sinks). aibox records no further deviation.
 | Specification layout `docs/specs/<slug>/vN/` | Adopted for every contract; `spec/v1/` no longer exists. `settings-and-logging@v1`, `credential-transfer@v1`, `tool-catalog@v1`, `workspace-customization@v1` and `native-starters@v1` are frozen in the new layout; `operation-core@v1` is a draft until its freeze. The numbered v1 chapters are product documentation in `docs/product/v1/`; ledger, evidence, scripts and examples are outside `spec/` ([path map](spec-layout-migration.md)). With `--base`, `check-specs` reports each file moved out of `spec/v1/` as a deleted specification file, because it compares without rename detection. `spec/v1/` was never a versioned feature specification, so these moves delete no frozen version. | #504 |
 | Roadmap `specs` field, root `roadmap.yaml` | `roadmap.yaml` is at the repository root. The `specs` field is adopted (roadmap schema and `roadmap.yaml`). The status `released` is adopted. | #504 |
 | CLI command style recorded in an ADR | Recorded: style A, Unix utility with Git-style subcommands, in [ADR 0005](../adrs/0005-cli-command-grammar.md). | #510 |
-| Conformance of the v1 code and documents with each selected profile | Not yet audited against v4.1.0; the open points are listed under "Migration to company standards v3.4.0". | #511 |
+| Conformance of the v1 code and documents with each selected profile | Not yet audited against v5.5.0; the open points are listed under "Upgrade to company standards v5.5.0" and "Migration to company standards v3.4.0". | #511 |
 | ADR location | `docs/adrs/` (moved from `docs/adr/` in the v3.4.0 migration). Decisions before 2026-11-11 are `DEC-*` records under `archive/processkit/decisions/`. | — |
+
+## Upgrade to company standards v5.5.0 (2027-01-02)
+
+From v4.1.0. v5.0.0 is the only release in between with migration steps; the table follows its section *Migration*.
+
+| Change since v4.1.0 | State in aibox |
+|---|---|
+| `GIT-058`, `BUD-013` replaced | No reference in this repository outside `.standards/`. |
+| `MIG-001` to `MIG-007` and `migrations.md` removed | The migrations are finished. Code comments and this record still name the IDs as history; they refer to the standards up to v4.2.0. |
+| `SSC-013` (release signature or attestation) | Unchanged, so the exception in `standards.toml` stays until the attestation of a v1 release is verified. |
+| `agents.service_data_class` (`SDC-026`) | Set to `internal`, which is also the value without an entry. |
+| `check-specs` reports missing freeze tags as warnings | The 91 known errors are the same lines as before, so the count in the gates is unchanged. New warnings name broken links and large files in frozen versions; frozen text cannot change. |
+| `SEC-038`, `SCT-026` (products with an AI model) | Not applicable: aibox calls no AI model. |
+| New optional parts: `[checks]`, `[adherence]`, `models.toml`, `small-fix`, `theme.file`, guides for web, YAML and Markdown | Not adopted. |
+
+Open, tracked in #511:
+
+| Point | Rule | State |
+|---|---|---|
+| Penetration test before a release; no release with an open critical, high or medium finding | `SCT-022` to `SCT-025` | Not done. v1.0.0-beta.1 was tagged on 2026-12-31 under v4.1.0; the next release, at the latest v1.0.0, needs it. |
+| Review of all specifications as a whole before a major release | `SPL-050` | Not done; due before v1.0.0. |
+| Each protection in the security model marked as met, partly met, planned or out of scope | `SEC-037` | Not done in `docs/product/v1/13-security.md`. |
+| Each required gate reports how many items it selected and fails on zero | `VER-045` | Not assessed for `scripts/verify-v1-*.sh`. |
+| New dependency versions wait seven days | `SSC-031` | No tool enforces it here; until then the release date is checked in the pull request. |
+| External skills, plugins, hooks and MCP servers pinned and listed; limits for unattended agent runs | `ABL-046` to `ABL-050`, `BUD-024` to `BUD-027` | Not assessed. |
 
 ## Upgrade to company standards v4.1.0 (2026-12-22)
 

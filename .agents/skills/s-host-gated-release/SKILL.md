@@ -1,6 +1,6 @@
 ---
 name: s-host-gated-release
-description: Human-controlled host phases: release work needing the native host, a container engine, signing, or publication authority; producer/verifier handover, operator steps, conformance cases. Not for other release evidence (s-release-engineering) or deployment (s-operations).
+description: Human-controlled host phases: release work needing the native host, a container engine, signing, or publication authority; producer/verifier handover, operator steps. Not for other release evidence (s-release-engineering) or deployment (s-operations).
 ---
 
 # s-host-gated-release

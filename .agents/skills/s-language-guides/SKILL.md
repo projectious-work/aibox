@@ -1,6 +1,6 @@
 ---
 name: s-language-guides
-description: Language rules (Python, TypeScript, Go, Rust, Zig, C, Shell, SQL, Dockerfile, Terraform, Ansible): toolchains, style, linting, tests, doc comments, libraries. Not for module design (s-architecture) or dependency security (s-security).
+description: Language rules (Python, TypeScript, Go, Rust, Zig, C/C++, HTML/CSS, Shell, SQL, Dockerfile, Terraform, Ansible, YAML/Markdown): toolchains, linting, tests, doc comments, libraries. Not for module design (s-architecture) or dependency security (s-security).
 ---
 
 # s-language-guides
@@ -14,14 +14,16 @@ Binding company standard. The rules below are the summary; the linked file is au
 Apply the guide of each language in `standards.toml` `repository.languages`
 (`languages/<key>.md`). The committed tool config wins; new repositories
 start from the guide. One tool per job, versions pinned, verification
-commands in the local-fast gate. Use/allowed/avoid library lists; others go
-through supply-chain review. Suppressions name rule and reason.
+commands in the local-fast gate. Libraries: first `[libraries.<language>]` in
+`standards.toml`, then the default of the guide; others go through supply-chain
+review. New repository: `new-project`. Suppressions name rule and reason.
 
 Full standard: `.standards/language-guides.md`. Sections:
 
 - Contents of a guide
 - Applying a guide
 - Adding a guide
+- Project templates
 
 ## Read on demand
 
@@ -29,12 +31,16 @@ Read only the file the task needs:
 
 - Ansible language guide: `.standards/languages/ansible.md`
 - C language guide: `.standards/languages/c.md`
+- C++ language guide: `.standards/languages/cpp.md`
 - Dockerfile language guide: `.standards/languages/dockerfile.md`
 - Go language guide: `.standards/languages/go.md`
+- Markdown language guide: `.standards/languages/markdown.md`
 - Python language guide: `.standards/languages/python.md`
 - Rust language guide: `.standards/languages/rust.md`
 - Shell language guide: `.standards/languages/shell.md`
 - SQL language guide: `.standards/languages/sql.md`
 - Terraform and HCL language guide: `.standards/languages/terraform.md`
 - TypeScript and JavaScript language guide: `.standards/languages/typescript.md`
+- HTML and CSS language guide: `.standards/languages/web.md`
+- YAML language guide: `.standards/languages/yaml.md`
 - Zig language guide: `.standards/languages/zig.md`

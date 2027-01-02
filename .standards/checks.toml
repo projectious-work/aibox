@@ -1,0 +1,94 @@
+# The checks that a push, a merge, and a release need, with the company default
+# (software-verification-and-release-engineering.md, VER-063 to VER-066; schema:
+# $defs.check_matrix of schemas/repository-settings-v1.schema.json). A repository
+# changes them in the table [checks] of its standards.toml.
+# standards.py reads every value below from this file and holds none.
+#
+# always: the check runs. changed: it runs if the change touches its subject.
+# never: it is not asked for.
+# core: occasions at which another value needs an exception to core_rule.
+# may_be_empty: a core check that may find nothing to check, with a reason.
+schema = 1
+occasions = ["push", "merge", "merge-lts", "release", "release-lts"]
+core_rule = "VER-066"
+
+[[check]]
+id = "secrets"
+title = "Search for credentials"
+rule = "VER-020"
+standard = { push = "always", merge = "always", merge-lts = "always", release = "always", release-lts = "always" }
+light = { push = "always", merge = "always", merge-lts = "always", release = "always", release-lts = "always" }
+core = ["push", "merge", "merge-lts", "release", "release-lts"]
+
+[[check]]
+id = "lint"
+title = "Format, linter, and types"
+rule = "VER-017"
+standard = { push = "always", merge = "always", merge-lts = "always", release = "always", release-lts = "always" }
+light = { push = "never", merge = "always", merge-lts = "always", release = "always", release-lts = "always" }
+
+[[check]]
+id = "tests"
+title = "Unit, component, contract, and schema tests"
+rule = "VER-017"
+standard = { push = "changed", merge = "always", merge-lts = "always", release = "always", release-lts = "always" }
+light = { push = "never", merge = "always", merge-lts = "always", release = "always", release-lts = "always" }
+core = ["merge", "merge-lts", "release", "release-lts"]
+
+[[check]]
+id = "standards"
+title = "Rules that a program can check"
+rule = "VER-062"
+standard = { push = "never", merge = "always", merge-lts = "always", release = "always", release-lts = "always" }
+light = { push = "never", merge = "never", merge-lts = "never", release = "never", release-lts = "never" }
+
+[[check]]
+id = "docs"
+title = "Documentation, links, examples, changelog, and roadmap"
+rule = "VER-017"
+standard = { push = "never", merge = "changed", merge-lts = "changed", release = "always", release-lts = "always" }
+light = { push = "never", merge = "never", merge-lts = "never", release = "never", release-lts = "never" }
+
+[[check]]
+id = "risk"
+title = "Integration, migration, and security by changed risk; at a release also extension contracts"
+rule = "VER-018"
+standard = { push = "never", merge = "changed", merge-lts = "changed", release = "always", release-lts = "always" }
+light = { push = "never", merge = "never", merge-lts = "never", release = "never", release-lts = "never" }
+
+[[check]]
+id = "compatibility"
+title = "Public interfaces against the last release of the line"
+rule = "VER-018"
+standard = { push = "never", merge = "changed", merge-lts = "always", release = "always", release-lts = "always" }
+light = { push = "never", merge = "never", merge-lts = "never", release = "never", release-lts = "never" }
+
+[[check]]
+id = "dependencies"
+title = "Licences and known vulnerabilities"
+rule = "VER-020"
+standard = { push = "never", merge = "changed", merge-lts = "changed", release = "always", release-lts = "always" }
+light = { push = "never", merge = "never", merge-lts = "never", release = "always", release-lts = "always" }
+core = ["release", "release-lts"]
+may_be_empty = true
+
+[[check]]
+id = "platforms"
+title = "All supported versions and platforms"
+rule = "VER-020"
+standard = { push = "never", merge = "never", merge-lts = "never", release = "always", release-lts = "always" }
+light = { push = "never", merge = "never", merge-lts = "never", release = "never", release-lts = "never" }
+
+[[check]]
+id = "performance"
+title = "Measurement against the last release of the line"
+rule = "VER-018"
+standard = { push = "never", merge = "never", merge-lts = "never", release = "changed", release-lts = "changed" }
+light = { push = "never", merge = "never", merge-lts = "never", release = "never", release-lts = "never" }
+
+[[check]]
+id = "build"
+title = "Artifacts for each target, installed and started"
+rule = "VER-020"
+standard = { push = "never", merge = "never", merge-lts = "never", release = "always", release-lts = "always" }
+light = { push = "never", merge = "never", merge-lts = "never", release = "always", release-lts = "always" }

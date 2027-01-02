@@ -35,7 +35,8 @@ standard it links to.
 | No fixes by hand in a running container; change the code, image, or configuration and rebuild. | `VER-028` |
 | Values are computed from their live sources, not hardcoded stand-ins. | `VER-027` |
 | Placeholders, dummy data, and test data never reach production. | `VER-026` |
-| Merge approval follows the declared mode; risky changes and failing checks always go to a person. | `GIT-050`, `GIT-058` |
+| Merge approval follows the declared mode; deletions and releases always go to a person. | `GIT-050`, `GIT-074` |
+| A failing check is repaired, never merged. | `GIT-075` |
 | Fix the code, not the prompt: a repeated correction becomes a deterministic check. | `ABL-025` |
 
 ## Non-goals
@@ -55,7 +56,7 @@ standard it links to.
 - **WRK-004** When the task seems to need one of these, the agent asks first
   and lists the item as a separate open question; it never does it silently.
   A request does not replace the approval that another standard requires
-  (for example `GIT-058`).
+  (for example `GIT-074`).
 
 ## Architecture and delivery
 
@@ -73,6 +74,6 @@ standard it links to.
 > Read `standards.toml` first. Never: secrets in code or config (`SDC-001`),
 > hand fixes in running containers (`VER-028`), hardcoded stand-ins for live
 > values (`VER-027`), placeholders or test data in production (`VER-026`).
-> Merge per `approval.mode`; risky changes and failing checks go to a person
-> (`GIT-058`). Fix the code, not the prompt (`ABL-025`). Unasked (`WRK-003`): no
-> scope, dependency, interface, weakened check, delete, release, or outward change.
+> Merge per `approval.mode`; deletions and releases go to a person (`GIT-074`);
+> repair failing checks, never merge them (`GIT-075`). Fix code, not prompts (`ABL-025`).
+> Unasked (`WRK-003`): no scope, dependency, interface, weakened check, delete, release, or outward change.

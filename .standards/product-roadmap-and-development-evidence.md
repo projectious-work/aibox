@@ -229,9 +229,6 @@ unknown `dependencies`, and references to absent development notes.
 **RMP-042** Generated roadmap pages MUST be reproducible locally and checked
 for drift.
 
-Migration from earlier roadmap and development-note layouts follows
-`MIG-005` to `MIG-007`.
-
 ## Appendix: `roadmap.yaml` example (informative)
 
 ```yaml
@@ -261,10 +258,19 @@ groups:
         status: idea
 ```
 
+## Retired rules
+
+- RMP-043: retired in v5.0.0; it was `MIG-005` since v3.0.0
+- RMP-044: retired in v5.0.0; it was `MIG-006` since v3.0.0
+- RMP-045: retired in v5.0.0; it was `MIG-007` since v3.0.0
+- MIG-005: retired in v5.0.0; the schema and `RMP-041` define the statuses
+- MIG-006: retired in v5.0.0; the migration of roadmap items is complete
+- MIG-007: retired in v5.0.0; the migration from `dev-notes/` is complete
+
 ## Agent briefing
 
 > `roadmap.yaml` is the only roadmap source; validate and check drift. Status
-> is observed state; never bulk-promote. `done` needs scope, tests, docs, and a
+> is observed state. `done` needs scope, tests, docs, and a
 > dev note if non-trivial; `released` needs a `release`. Tasks go to the ticket
 > system. Dev notes: `docs/dev-notes/<roadmap-id>-<slug>.md`, dated entries.
 > Ideas: `docs/ideas/<YYYY-MM-DD>-<slug>.md`; adopt into the roadmap before any

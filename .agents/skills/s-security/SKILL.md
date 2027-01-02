@@ -1,6 +1,6 @@
 ---
 name: s-security
-description: Security rules: untrusted input, paths, subprocesses, sessions, authorization, secrets, classified data, cryptography, dependencies, licences, signing, vulnerabilities, ISO 27001. Not for reviews (s-security-review), tests (s-security-test), or MCP tools (s-agent-interfaces).
+description: Security rules: untrusted input, paths, subprocesses, sessions, authorization, secrets, classified data, cryptography, dependencies, licences, signing, vulnerabilities. Not for reviews (s-security-review), tests (s-security-test), or MCP tools (s-agent-interfaces).
 ---
 
 # s-security
@@ -11,44 +11,46 @@ Binding company standard. The rules below are the summary; the linked file is au
 
 ## Application security standard
 
-Threat-model every external surface with *STRIDE*; check web interfaces
-against the *OWASP Top 10*. Validate input where it enters; encode output for
-its context; argument arrays, not shell strings. Errors and logs expose
-nothing private. Lock down headers, CORS, cookies, CSRF, redirects, outbound
-URLs, tokens, and limits; authorize identity and tenant, never by IP. Report
-every review finding with rule ID, location, severity, status, disposition.
+Threat-model every external surface with *STRIDE*; check web interfaces against
+the *OWASP Top 10*. Validate input where it enters; encode output for its context;
+argument arrays, not shell strings. Errors and logs expose nothing private. Lock
+down headers, CORS, cookies, CSRF, redirects, outbound URLs, tokens, and limits;
+authorize identity and tenant, never by IP. AI products: model output is untrusted,
+code decides access. Report every finding with rule ID, location, severity, status, disposition.
 
 Full standard: `.standards/application-security.md`. Sections:
 
 - Security model
 - Input, filesystem, and process safety
 - Web and identity
+- Products with AI models
 - Security review of a change
 - Security regressions and response
 
 ## Secrets, data, and cryptography standard
 
-Never commit secrets; secrets distinct per environment and instance; plain
-variables for switches, secrets for credentials; tokens least privilege
-with expiry. Fixtures are synthetic. Classify every repository and data
-store (public, internal, confidential, restricted); define retention and
-deletion. No own cryptography: verified TLS 1.2+, allow-table algorithms,
+Never commit secrets; keep them distinct per environment and instance; tokens
+least privilege with expiry. Fixtures are synthetic. Classify every repository
+and data store (public, internal, confidential, restricted); define retention
+and deletion. An AI service gets data only up to its declared class, never
+`restricted`. No own cryptography: verified TLS 1.2+, allow-table algorithms,
 confidential data encrypted at rest, keys in a secret store, OS randomness.
 
 Full standard: `.standards/secrets-data-and-cryptography.md`. Sections:
 
 - Secrets and sensitive data
 - Data classification, retention, and deletion
+- Data sent to AI services
 - Cryptography
 
 ## Software supply chain standard
 
-Every direct dependency has a purpose; applications pin it in a committed
-lockfile, libraries declare ranges; test upgrades. Check every licence
-against the table. Dependency alerts and security updates are host
-settings; static security analysis runs locally on pull requests; no CI.
-Published artifacts ship an SBOM, checksums, and signatures or attestations;
-verify the published artifact. Fix vulnerabilities within the deadlines.
+Every direct dependency has a purpose; applications commit a lockfile, libraries declare ranges;
+test upgrades. New versions wait 7 days, security fixes do not. Look up a new package in its
+registry before installing it. Check licences, also of embedded content, against the table. Alerts
+are host settings; static security analysis runs locally; no CI. Artifacts ship an SBOM, checksums,
+and signatures; verify them once published. Fix vulnerabilities in time, exploited ones first
+(`SSC-036`).
 
 Full standard: `.standards/software-supply-chain.md`. Sections:
 
@@ -63,8 +65,8 @@ Test only this repository, local instances, and runbook-listed test
 instances; production only passively; no third parties or public listeners.
 Stop when out of scope. Keep a test plan per class; fuzz untrusted parsers;
 test the authorization matrix across tenants or principals. Mark findings reproduced, static, or
-unconfirmed; never drop one. Evidence is differential and reproducible,
-with canaries, not real secrets.
+unconfirmed; never drop one. Evidence is reproducible, with canaries.
+Before a release: penetration test, plus red-team run for AI models.
 
 Full standard: `.standards/security-testing.md`. Sections:
 
@@ -80,4 +82,5 @@ Full standard: `.standards/security-testing.md`. Sections:
 
 Read only the file the task needs:
 
+- EU obligations checklist: `.standards/eu-obligations.md`
 - ISO/IEC 27001:2022 control mapping: `.standards/iso-27001-control-mapping.md`

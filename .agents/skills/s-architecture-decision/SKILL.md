@@ -1,6 +1,6 @@
 ---
 name: s-architecture-decision
-description: Choosing, revising, or reviewing a system's architecture style (monolith, service-based, event-driven, microservices) against an advisory complexity budget; writes the style ADR. Not for code-level design (s-architecture) or diagrams (s-architecture-diagram).
+description: Choosing or reviewing a system's architecture style (monolith, service-based, event-driven, microservices); writes the style ADR. Not for code-level design (s-architecture) or diagrams (s-architecture-diagram).
 ---
 
 # s-architecture-decision

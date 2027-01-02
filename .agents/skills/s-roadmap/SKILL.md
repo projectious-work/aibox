@@ -1,6 +1,6 @@
 ---
 name: s-roadmap
-description: Ideas, roadmap, and development evidence. Use when recording an idea in docs/ideas/, changing roadmap.yaml or item status, linking tickets, or writing docs/dev-notes/. Not for release tags (s-git-branching) or release evidence (s-release-engineering).
+description: Ideas, roadmap, and development evidence: docs/ideas/, roadmap.yaml, item status, ticket links, docs/dev-notes/. Not for release tags (s-git-branching) or release evidence (s-release-engineering).
 ---
 
 # s-roadmap
@@ -12,7 +12,7 @@ Binding company standard. The rules below are the summary; the linked file is au
 ## Product roadmap and development evidence standard
 
 `roadmap.yaml` is the only roadmap source; validate and check drift. Status
-is observed state; never bulk-promote. `done` needs scope, tests, docs, and a
+is observed state. `done` needs scope, tests, docs, and a
 dev note if non-trivial; `released` needs a `release`. Tasks go to the ticket
 system. Dev notes: `docs/dev-notes/<roadmap-id>-<slug>.md`, dated entries.
 Ideas: `docs/ideas/<YYYY-MM-DD>-<slug>.md`; adopt into the roadmap before any

@@ -1,6 +1,6 @@
 ---
 name: s-resume
-description: Resume paused or interrupted work at the start of a session: reads and verifies .agents/handover.md, reports the state, then continues. Not for new work or pausing (s-pause).
+description: Resume paused or interrupted work at the start of a session: reads and verifies .agents/handover.md, then continues. Not for new work or pausing (s-pause).
 ---
 
 # s-resume

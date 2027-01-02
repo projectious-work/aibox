@@ -1,6 +1,6 @@
 ---
 name: s-git-branching
-description: Git workflow. Use for branch names, Conventional Commits, squash-merge titles, merge approval (approval.mode, risky changes), release/* branches, tags, lts/* lines, cherry-picks, git-graph. Not for release evidence (s-release-engineering) or changelogs (s-public-docs).
+description: Git workflow: branch names, Conventional Commits, squash-merge titles, merge approval, release/* branches, tags, lts/* lines, cherry-picks, git-graph. Not for release evidence (s-release-engineering) or changelogs (s-public-docs).
 ---
 
 # s-git-branching
@@ -14,8 +14,8 @@ Binding company standard. The rules below are the summary; the linked file is au
 *GitHub Flow*, *Conventional Commits*, *50/72 Rule*: `feat/`, `fix/`,
 `chore/`, `spec/` from `main`; unclear target: stop. Squash-merge only with
 approval per `approval.mode` (owner, second-person, pre-approved classes);
-risky changes and failing checks always need a person. Feature: specs first;
-fix and hotfix cite `Spec:`. `release/vX.Y.Z` holds only `chore(release):
+deletions and releases need a person; repair failing checks, never merge them.
+Specs first; fixes cite `Spec:`. `release/vX.Y.Z` holds only `chore(release):
 vX.Y.Z`; tag the squash commit. `lts/vN`: `main` first, `cherry-pick -x`.
 
 Full standard: `.standards/git-branching-and-releases.md`. Sections:
@@ -29,9 +29,3 @@ Full standard: `.standards/git-branching-and-releases.md`. Sections:
 - Approval and merge authority
 - Protection and audit requirements
 - History view
-
-## Read on demand
-
-Read only the file the task needs:
-
-- Migrations standard: `.standards/migrations.md`
