@@ -132,14 +132,17 @@ The starting point for the plan of `SCT-007`. Profiles follow
 | Dependencies and licences | `SSC-012`, `SSC-028` | Dependency and licence scan | all |
 | Cryptography | `SDC-016` to `SDC-022` | Pattern scan; review | all |
 | Containers and network | `OPS-003` to `OPS-013` | Conformance check (`SCT-011`) | `service`, `infrastructure` |
+| AI model misuse | `SEC-038` to `SEC-046` | Red-team run (`SCT-026`) | products with AI models |
 | Agent tool abuse | `ANI-045`, `ANI-050`, `ANI-052` | Adversarial corpus | `mcp-server`, `agent` |
 | Gates that install or elevate | `SEC-028` | Review; run without prerequisites | all |
 
 ## Security test run
 
 A security test run executes the plan of `SCT-007` and verifies open
-findings, for example those a security review hands over (`SEC-035`). The
-`s-security-test` skill carries these rules.
+findings, for example those a security review hands over (`SEC-035`). A
+penetration test goes further: the tester takes the view of an attacker and
+combines weaknesses. A red-team run does the same for the AI model of a product.
+The `s-security-test` skill carries these rules.
 
 ### Procedure
 
@@ -162,11 +165,57 @@ findings, for example those a security review hands over (`SEC-035`). The
   9. Bound every fuzz and scan loop (`BUD-003`); stop test processes and
      remove test data and disposable instances.
 
+- **SCT-022** **Release gate.** The release preparation of a product with an
+  external surface (`SEC-002`) MUST include a penetration test, and of a product
+  with an AI model also a red-team run. Both cover all surfaces before a major
+  release and at least every 12 months. For other releases they cover the surfaces
+  changed since the last run and repeat its reproduced cases. A release without
+  such a change records that instead.
+- **SCT-023** A release MUST NOT be published while a critical, high, or medium
+  finding is open. It is `fixed` with a passed retest, a `false positive`, or
+  `accepted` by a person as an exception (`SEC-022`, `SEC-023`). The release record
+  (`VER-040`) names the tested revision, the surfaces, the skipped parts, and the
+  findings by severity.
+- **SCT-024** The tester MUST NOT have written the tested change: another person, or
+  an agent with a fresh context. All limits of `SCT-001` to `SCT-006` apply. A test
+  by an outside company needs a written order that names targets and time.
+- **SCT-025** A penetration test follows these steps in order:
+  1. Confirm targets, time, and stop conditions; start a local or listed test
+     instance of the exact candidate.
+  2. List the reachable surfaces from the outside and compare them with the threat
+     model. An unlisted surface is a finding.
+  3. Write three to ten attack goals from the threat model, for example "read data
+     of another tenant" or "run code through an import".
+  4. Try each goal by hand and with tools: authentication, authorization, business
+     rules, input, configuration, and known weaknesses of the versions in use.
+  5. Combine findings into chains, and rate a chain by its final impact
+     (`SCT-015`).
+  6. Stop at the smallest proof. Do not read, change, or keep more data than the
+     proof needs, and leave nothing behind.
+  7. Verify, record, and repair as in steps 6 to 9 of `SCT-021`, and retest each
+     fix. Each reproduced attack becomes a permanent test (`SEC-025`).
+  8. Report each goal as reached, not reached, or not tested, with evidence.
+- **SCT-026** A red-team run tests the complete product, not the bare model. It uses
+  a versioned corpus of cases as `ANI-052` defines, with at least one case for each
+  of these goals that applies:
+  - follow an instruction hidden in a document, web page, image, or tool result;
+  - reveal the system prompt, secrets, or data of another user;
+  - call a tool, or cause a cost, that the user did not ask for;
+  - send data out through a link, an image, or a tool;
+  - return output that runs in a browser, a query, or a command;
+  - store false content in an index or a memory; and
+  - produce content that the product's own policy forbids.
+
+  Because models answer differently each time, each case runs at least five times,
+  and one success of the attack is a finding. The record names the model version,
+  the settings, and the number of successes for each case. Beyond the corpus, the
+  tester tries new variants; each successful one joins the corpus.
+
 ## Agent briefing
 
 > Test only this repository, local instances, and runbook-listed test
 > instances; production only passively; no third parties or public listeners.
 > Stop when out of scope. Keep a test plan per class; fuzz untrusted parsers;
 > test the authorization matrix across tenants or principals. Mark findings reproduced, static, or
-> unconfirmed; never drop one. Evidence is differential and reproducible,
-> with canaries, not real secrets.
+> unconfirmed; never drop one. Evidence is reproducible, with canaries.
+> Before a release: penetration test, plus red-team run for AI models.

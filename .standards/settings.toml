@@ -1,0 +1,133 @@
+# Settings that a repository may tune in its standards.toml, with the company
+# default of each (application-profiles.md, PRF-039 to PRF-042; schema:
+# $defs.setting_list of schemas/repository-settings-v1.schema.json).
+# standards.py reads every value below from this file and holds none.
+#
+# policy: free, or stricter-only (a weaker value needs an exception to `rule`).
+# stricter: which direction is stricter, for whole numbers.
+# profiles: optional table, profile or overlay = its default. The strictest
+# default of the declared profiles applies.
+schema = 1
+
+[[setting]]
+key = "agents.parallel_agents"
+title = "Sub-agents that run at the same time, at most"
+standard = "agent-execution-budget.md"
+rule = "BUD-005"
+default = 3
+policy = "stricter-only"
+stricter = "lower"
+
+[[setting]]
+key = "agents.review_rounds"
+title = "Rounds of an independent review gate, at most"
+standard = "agent-execution-budget.md"
+rule = "BUD-008"
+default = 2
+policy = "stricter-only"
+stricter = "lower"
+
+[[setting]]
+key = "agents.repair_attempts"
+title = "Failed repairs of a required check before the change is parked"
+standard = "agent-execution-budget.md"
+rule = "BUD-021"
+default = 2
+policy = "stricter-only"
+stricter = "lower"
+
+[[setting]]
+key = "security.fix_days.critical"
+title = "Days to fix a critical vulnerability"
+standard = "software-supply-chain.md"
+rule = "SSC-028"
+default = 7
+policy = "stricter-only"
+stricter = "lower"
+
+[[setting]]
+key = "security.fix_days.high"
+title = "Days to fix a high vulnerability"
+standard = "software-supply-chain.md"
+rule = "SSC-028"
+default = 30
+policy = "stricter-only"
+stricter = "lower"
+
+[[setting]]
+key = "security.fix_days.medium"
+title = "Days to fix a medium vulnerability"
+standard = "software-supply-chain.md"
+rule = "SSC-028"
+default = 90
+policy = "stricter-only"
+stricter = "lower"
+
+[[setting]]
+key = "security.fix_days.low"
+title = "Days to fix a low vulnerability"
+standard = "software-supply-chain.md"
+rule = "SSC-028"
+default = 180
+policy = "stricter-only"
+stricter = "lower"
+
+[[setting]]
+key = "operations.restore_test_months"
+title = "Months between two tests of the restore procedure, at most"
+standard = "operations-and-deployment.md"
+rule = "OPS-016"
+default = 12
+policy = "stricter-only"
+stricter = "lower"
+
+[[setting]]
+key = "design.touch_target"
+title = "Side of a touch target for a primary action, in CSS pixels, at least"
+standard = "user-interface-design.md"
+rule = "UID-021"
+default = 44
+policy = "free"
+stricter = "higher"
+
+# Choices that standards.toml held before; listed so that `config` shows them.
+
+[[setting]]
+key = "architecture.modularization"
+title = "Modularization level"
+standard = "software-architecture-and-code-design.md"
+rule = "ARC-072"
+default = "minimal"
+policy = "free"
+
+[[setting]]
+key = "approval.mode"
+title = "Who approves merges"
+standard = "git-branching-and-releases.md"
+rule = "GIT-050"
+default = "owner"
+policy = "free"
+
+[[setting]]
+key = "writing.language"
+title = "Language of text for people"
+standard = "repository-documentation.md"
+rule = "RDO-006"
+default = "en"
+policy = "free"
+
+[[setting]]
+key = "tickets.system"
+title = "Ticket system"
+standard = "product-roadmap-and-development-evidence.md"
+rule = "RMP-034"
+default = "github-issues"
+policy = "free"
+
+[[setting]]
+key = "design.file"
+title = "Product design file"
+standard = "user-interface-design.md"
+rule = "UID-010"
+default = "DESIGN.md"
+policy = "free"

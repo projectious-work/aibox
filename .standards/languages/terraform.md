@@ -15,7 +15,7 @@ Terraform rules for repositories that declare `terraform` in
 | **LNG-TF-003** | Documentation | A `description` on every variable and output; a README per module (terraform-docs MAY generate it) |
 | **LNG-TF-004** | Versions | `required_version` and `required_providers` with version constraints; `.terraform.lock.hcl` committed |
 | **LNG-TF-005** | Formatter | `terraform fmt` |
-| **LNG-TF-006** | Linter | `terraform validate` and TFLint with a committed `.tflint.hcl` and the provider's ruleset |
+| **LNG-TF-006** | Linter | `terraform validate` and TFLint with a committed `.tflint.hcl`, the Terraform ruleset with `preset = "all"`, and the provider's ruleset |
 | **LNG-TF-007** | Types | A `type` constraint and, where values are restricted, a `validation` block on every variable |
 | **LNG-TF-008** | Test runner | `terraform test`; local-fast tests use `command = plan` and `mock_provider`, and tests that apply real resources are opt-in integration tests |
 
@@ -58,6 +58,10 @@ terraform test
   (`main.tf`, `variables.tf`, `outputs.tf`, `terraform.tf`, `providers.tf`).
 - **LNG-TF-018** Changes made outside Terraform are not left in place; drift
   is imported or reverted.
+- **LNG-TF-019** The preset `all` of the Terraform ruleset SHOULD be used, because the
+  preset `recommended` does not report missing descriptions (`LNG-TF-003`), names, and the
+  file layout (`LNG-TF-017`). No scanner for insecure cloud settings is a default; a
+  security review covers them (`SEC-020`).
 
 ## Agent briefing
 

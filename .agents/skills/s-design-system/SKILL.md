@@ -1,6 +1,6 @@
 ---
 name: s-design-system
-description: Product design file. Use when creating or updating DESIGN.md, or when a brand release or a visual-language change needs it updated. Not for designing or reviewing an interface (s-ui-design).
+description: Creating or updating DESIGN.md, the product design file, also after a brand release or visual-language change. Not for designing or reviewing an interface (s-ui-design).
 ---
 
 # s-design-system

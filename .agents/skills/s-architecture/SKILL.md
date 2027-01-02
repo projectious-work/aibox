@@ -1,6 +1,6 @@
 ---
 name: s-architecture
-description: Architecture, code design, and refactoring: module boundaries, ports and adapters, state machines, queues, performance, arc42 specs, ADRs, comments, feature flags, error handling, splitting files. Not for style decisions (s-architecture-decision), diagrams (s-architecture-diagram), or language tooling (s-language-guides).
+description: Architecture, code design, and refactoring: module boundaries, ports and adapters, state machines, queues, performance, slow code, arc42 specs, ADRs, comments, feature flags, error handling, splitting files. Not for style decisions (s-architecture-decision), diagrams (s-architecture-diagram), or language tooling (s-language-guides).
 ---
 
 # s-architecture
@@ -11,12 +11,12 @@ Binding company standard. The rules below are the summary; the linked file is au
 
 ## Software architecture and code design standard
 
-Ports in the core, adapters at the edge, dependencies inward and explicit
-(*Hexagonal Architecture*); *Deep Modules* per bounded context; *KISS
-Principle*. Level in `standards.toml`; `advanced`: read `modules.toml` first,
-use only public APIs. Never swallow errors; fix root causes. Explicit state
-machines, bounded queues; optimize only against measurements. Comments say
-why; public elements documented; flags registered, release flags off; ADRs in `docs/adrs/`.
+Ports in the core, adapters at the edge, dependencies inward and explicit (*Hexagonal
+Architecture*); *Deep Modules* per bounded context; *KISS Principle*. Before new code, use what
+the repository, platform, or dependencies have (`ARC-081`); remove what your change makes unused.
+At level `advanced`, read `modules.toml` first, use only public APIs. Never swallow errors; fix
+root causes. State machines, bounded queues; measure before optimizing. Comments say why; public elements
+documented; release flags off; ADRs in `docs/adrs/`.
 
 Full standard: `.standards/software-architecture-and-code-design.md`. Sections:
 
@@ -34,20 +34,21 @@ Full standard: `.standards/software-architecture-and-code-design.md`. Sections:
 - Diagrams
 - Runtime structure
 - Performance
+- Finding bottlenecks
 
 ## Refactoring standard
 
-Name the *Code Smells*, learn why code exists (*Chesterton's Fence*), secure
-behavior with characterization tests, apply *Refactoring Catalog* steps one
-at a time with green tests at every commit, use the *Mikado Method* for large
-changes, extract *Deep Modules*, limit scope by the *Boy Scout Rule* with
-cleanups in their own commit, and keep behavior changes out of `refactor:`
-commits.
+Name the *Code Smells*, also those of agent-written code (`REF-016`); learn why code exists
+(*Chesterton's Fence*). Secure behavior with characterization tests, then leave existing tests
+unchanged (`REF-015`). Apply *Refactoring Catalog* steps one at a time, green at every commit;
+*Mikado Method* for large changes. Extract *Deep Modules*, limit scope by the *Boy Scout Rule*
+with cleanups in their own commit, and keep behavior changes out of `refactor:` commits.
 
 Full standard: `.standards/refactoring.md`. Sections:
 
 - Principles
 - Procedure
+- Smells of agent-written code
 - Commits and review
 
 ## Read on demand

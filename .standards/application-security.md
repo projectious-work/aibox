@@ -36,7 +36,7 @@ Related topics have their own owners:
     [data classification, retention, and deletion](secrets-data-and-cryptography.md#data-classification-retention-and-deletion));
   - likely abuse and failure paths; and
   - the supported security-reporting process.
-- **SEC-037** The security model SHOULD mark each protection it names as
+- **SEC-037** The security model MUST mark each protection it names as
   `met`, `partly met`, `planned`, or `out of scope`. `met` links its evidence,
   such as a test, a check, or a configuration file, so that a planned
   protection is not read as an existing one.
@@ -132,6 +132,43 @@ Related topics have their own owners:
   audience, expiry, and not-before time. A token that fails any check is
   rejected.
 
+## Products with AI models
+
+These rules apply to a product that sends input to a generative AI model at run
+time, for example a chat assistant, a search over documents, or an agent. Agents
+that work on a repository follow [agent building](agent-building.md), and
+operations offered to agents follow
+[agent-native product interfaces](agent-native-product-interfaces.md).
+
+- **SEC-038** The threat model (`SEC-002`) of such a product MUST cover each risk
+  of the current
+  [OWASP Top 10 for LLM applications](https://genai.owasp.org/2026/08/03/owasp-genai-llm-top-10-2026),
+  with its protection or the reason why it does not apply.
+- **SEC-039** Model output is untrusted input. It MUST be validated against the
+  expected form and encoded for its context (`SEC-006`, `SEC-030`) before it
+  reaches a browser, a query, a command, a file path, or a tool.
+- **SEC-040** Access decisions MUST be made by code outside the model. The model
+  reaches only data and operations that the requesting user may use, and a search
+  over documents applies the user's permissions at query time, before a text
+  reaches the model.
+- **SEC-041** A system prompt MUST NOT contain secrets, and no protection rests on
+  its staying hidden or being obeyed.
+- **SEC-042** A model that reads untrusted content and can reach private data MUST
+  NOT be able to send data out without a control outside the model: a fixed list of
+  destinations, or a person who approves the individual action. Links and images in
+  model output that load from elsewhere are such a way out.
+- **SEC-043** Content that enters a document index, a long-term memory, or training
+  data MUST carry its source and be removable. Content of one tenant never enters
+  the index or memory of another.
+- **SEC-044** Each request and each user MUST have limits for tokens, steps, run
+  time, and cost, in addition to `SEC-033`.
+- **SEC-045** The product MUST pin the version of its model where the provider
+  offers one. A change of the model, the system prompt, the tools, or the content
+  sources counts as a change of an external surface (`SEC-019`) and repeats the
+  affected red-team cases (`SCT-026`).
+- **SEC-046** Where a wrong answer can cause harm, the product MUST show the sources
+  of the answer and say that it can be wrong.
+
 ## Security review of a change
 
 A security review checks a change against this standard, the
@@ -216,9 +253,9 @@ normally (`GIT-039`).
 
 ## Agent briefing
 
-> Threat-model every external surface with *STRIDE*; check web interfaces
-> against the *OWASP Top 10*. Validate input where it enters; encode output for
-> its context; argument arrays, not shell strings. Errors and logs expose
-> nothing private. Lock down headers, CORS, cookies, CSRF, redirects, outbound
-> URLs, tokens, and limits; authorize identity and tenant, never by IP. Report
-> every review finding with rule ID, location, severity, status, disposition.
+> Threat-model every external surface with *STRIDE*; check web interfaces against
+> the *OWASP Top 10*. Validate input where it enters; encode output for its context;
+> argument arrays, not shell strings. Errors and logs expose nothing private. Lock
+> down headers, CORS, cookies, CSRF, redirects, outbound URLs, tokens, and limits;
+> authorize identity and tenant, never by IP. AI products: model output is untrusted,
+> code decides access. Report every finding with rule ID, location, severity, status, disposition.

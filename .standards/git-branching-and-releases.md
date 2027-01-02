@@ -149,7 +149,8 @@ tests written ahead of their implementation merge with it (`SDD-039`).
 ## Workflows
 
 - **GIT-028** **Feature.** First freeze the affected specification versions
-  in the order of `SPL-006`; then implement on `feat/`, citing
+  in the order of `SPL-006` (for small changes in an active phase see
+  `SDD-059`); then implement on `feat/`, citing
   `Spec: <slug>@v<N>`, following the
   [spec-driven cycle](spec-driven-development-cycle.md).
 - **GIT-029** **Fix.** A short `fix/` branch that cites a specification
@@ -185,8 +186,8 @@ Specifications are written before development, following the
 
 **GIT-035** A release branch contains no development. It holds exactly one
 commit, `chore(release): vX.Y.Z`, which updates the changelog (its entry is
-the curated release notes) and the version metadata. Roadmap statuses change
-afterwards (`RMP-029`).
+the source of the release description) and the version metadata. Roadmap
+statuses change afterwards (`RMP-029`).
 
 **GIT-036** A release follows these steps:
 
@@ -194,9 +195,13 @@ afterwards (`RMP-029`).
    an LTS release.
 2. Make the release commit and run the release gates of the
    [verification and release-engineering standard](software-verification-and-release-engineering.md);
-   push the branch and open its pull request (`GIT-073`).
-3. After approval by a person, squash-merge the release branch.
-4. Tag the squash commit on `main` (or `lts/*`) with `vX.Y.Z`, then publish.
+   push the branch and open its pull request (`GIT-073`). For a public repository,
+   the pull request contains the title and description of the GitHub release in the
+   structure of `DOC-061`; other repositories SHOULD do the same.
+3. After approval by a person, squash-merge the release branch. In a repository with the
+   table `[checks]`, the message holds the proof of the checks (`VER-068`).
+4. Tag the squash commit on `main` (or `lts/*`) with `vX.Y.Z` (`GIT-077`), then
+   publish the release with the approved description.
 5. Delete the release branch.
 
 **GIT-037** If the release finds a defect, close the release pull request,
@@ -208,6 +213,21 @@ published with it.
 **GIT-039** Release tags MUST be annotated and SHOULD be cryptographically
 signed. A published tag MUST never be moved or reused; a mistake is repaired
 by a new version.
+
+**GIT-077** Release tags, prereleases included, SHOULD be set with
+`python3 .standards/standards.py release-tag` (in the standards repository:
+`python3 scripts/standards.py release-tag`). The command finds the squash commit,
+checks it against the approved commit and the rules of this section, in a repository
+with the table `[checks]` also the proof of the checks. It records both in the annotated
+tag and sets the tag in the clone. It replaces no approval (`GIT-074`).
+
+1. Fetch: `git fetch origin --tags`, and the approved head of the release branch, at
+   GitHub `git fetch origin refs/pull/<number>/head`.
+2. `release-tag vX.Y.Z --approved FETCH_HEAD --approver <name> --channel <where>`.
+   `--check` only checks. `--proof <file>` names the proof if the message lacks it.
+   A release of an older line is tagged from a checkout of that line.
+3. Push the tag with the command from the output. Where an agent may not push tags,
+   a person runs steps 1 to 3 in their own clone.
 
 **GIT-041** Prereleases use the same flow with a prerelease version, for
 example `release/v1.0.0-rc.1`. Version ordering follows *Semantic
@@ -259,7 +279,7 @@ the repository.
 |---|---|---|
 | **GIT-051** | `owner` (default) | The owner, for every merge. |
 | **GIT-052** | `second-person` | A person listed in `approval.approvers` who is not the author. The author is the person who wrote the change or directed the agent that wrote it. |
-| **GIT-053** | `pre-approved` | The owner, as in `owner`; except that an agent MAY merge without per-change approval a change that lies entirely in the classes listed in `approval.pre_approved`, is not risky, and has every required check green. |
+| **GIT-053** | `pre-approved` | The owner, as in `owner`; except that an agent MAY merge without per-change approval a change that lies entirely in the classes listed in `approval.pre_approved`, is neither a deletion nor a release (`GIT-074`), and has every required check green. |
 
 | ID | Pre-approvable class | The change contains only |
 |---|---|---|
@@ -267,27 +287,46 @@ the repository.
 | **GIT-055** | `dependency-patch` | a patch-level update of existing dependencies in manifests and lockfiles; no new dependency. |
 | **GIT-056** | `test-only` | added or corrected tests and test data; no test removed, skipped, or weakened. |
 | **GIT-057** | `formatting` | output of the repository's configured formatter, without behavior change. |
+| **GIT-079** | `small-fix` | the correction of one defect, with a test that fails without the fix (`VER-072`) and the matching documentation and changelog entry; within the limits below. |
 
-**GIT-058** A risky change always needs a person's approval (the owner, or a
-listed approver in `second-person` mode), in every mode (*Meaningful Human
-Control*). Risky changes are
-the one-way doors of *One-Way Door / Two-Way Door Decisions* and changes with
-a wide *Blast Radius*. They include at least:
+A `small-fix` restores behavior that is documented or evidently intended. It
+changes at most 50 lines, added and removed, outside tests and documentation.
+A change is not a `small-fix` if it:
 
-- security-relevant code or configuration: authentication, authorization,
-  secrets, cryptography, trust-boundary validation, sandbox and permission
-  settings;
-- releases and tags, including `release/*` branches and specification
-  freezes;
-- migrations of persisted data, schemas, or repository layout;
-- breaking changes to a public contract;
-- deletion of history or data, including force-pushes and branch deletion
-  of `main` or `lts/*`;
-- changes that remove, skip, or weaken a test or check;
-- any change with a failing or skipped required check: a person decides
-  whether it is fixed first or merged under a recorded exception
-  (`VER-042`); an agent never merges it on its own; and
-- a change an agent cannot classify with certainty.
+- adds a feature, or changes intended behavior or a public interface;
+- adds or updates a dependency;
+- removes, skips, or weakens a test or check (`GIT-076`);
+- changes a specification, a decision record, agent instructions, or
+  standards settings; or
+- leaves a security finding open, or asks someone to accept a risk.
+
+**GIT-074** Two kinds of change always need a person's approval (the owner,
+or a listed approver in `second-person` mode), in every mode (*Meaningful
+Human Control*). They are the one-way doors of *One-Way Door / Two-Way Door
+Decisions*:
+
+- **deletions** of history or data that the repository cannot restore:
+  force-pushes, deletion of `main`, `lts/*`, or a tag, and deletion of
+  persisted data, also as part of a migration. Removing a file in a commit, a
+  merged work branch, or a temporary file is not such a deletion; and
+- **releases**, including `release/*` branches, release tags, and
+  specification freezes.
+
+Every other change follows `approval.mode`. A change that an agent cannot
+assign with certainty to a pre-approved class is outside that class.
+
+**GIT-075** A failing required check is a repair job, not an approval request
+(`BUD-021`). An agent MUST NOT merge a change while a required check fails or
+is unexpectedly skipped (`VER-001`). Only a person MAY decide to merge it
+anyway, and that decision is recorded as an exception (`VER-042`). For a check of the
+matrix (`VER-064`), the line `skipped` in the proof is this record (`VER-069`).
+
+**GIT-076** Removing, skipping, or weakening a test or check is not a repair.
+A change that does so MUST be approved by a second model that did not write
+it, or by a person. This approval comes in addition to the one that
+`approval.mode` requires. The command `change-review` lists the places where a
+change touches a test or a check (`VER-048`). That a place is harmless is the
+judgment of the reviewer, not of the author.
 
 **GIT-059** Changes to the approval settings themselves (`approval` in
 `standards.toml`, branch protection, rulesets) need the owner's approval in
@@ -310,7 +349,14 @@ and risks, and received approval MAY merge on the approver's behalf. It
 records the approver and the channel in the merge or release evidence.
 
 **GIT-063** Standing permission other than `GIT-060`, silence, an ambiguous
-"looks good", or approval of a different revision does not authorize a merge.
+"looks good", or approval of a different revision, except under `GIT-078`, does
+not authorize a merge.
+
+**GIT-078** An approval MAY also cover later revisions of the same pull request
+that only merge the target branch and resolve the conflicts, if the request for
+approval said so. A resolution keeps the approved content of both sides. The
+agent lists the resolved files in the pull request and runs the required checks
+again. Any other change needs a new approval.
 
 **GIT-064** A repository that uses conversational approval MUST NOT configure
 a required review count that blocks the approved agent merge, unless the
@@ -348,7 +394,6 @@ require approval under the repository's approval mode (`GIT-050`).
   the deletion of `main` and `lts/*` except at end of support or through an
   explicitly approved recovery procedure.
 - **GIT-069** Squash merge is the only merge method into `main` and `lts/*`.
-  The single exception is the one-time migration of `MIG-001`.
 - **GIT-070** Restrict tagging rights to the release role or its explicitly
   authorized automation.
 - **GIT-071** Record every release as the
@@ -364,7 +409,13 @@ writes one self-contained HTML page with three tabs: **History** (the commit
 graph bottom to top, one commit per line with details, filters, multi-select,
 and copy as text; it works for any merge strategy), **Releases** (all release
 tags), and **Specifications** (every specification slug with its kind,
-versions, and freeze tags).
+versions, and freeze tags). The page has the look of the theme that `theme.file` in
+`standards.toml` names, else the neutral one. The tool reads the theme with the
+`standards.py` beside it, so both files stay together.
+
+On GitHub, Gitea, and Forgejo the page also shows the commits behind each squash
+merge, even after the branch was deleted. The tool never fetches; get the commits
+first with `git fetch origin '+refs/pull/*/head:refs/pull/*/head'`.
 
 ## Authoritative references
 
@@ -380,12 +431,15 @@ versions, and freeze tags).
 - GIT-033: retired in v3.0.0; see `SPL-039`
 - GIT-024: retired in v3.0.0; see `GIT-066`
 - GIT-040: retired in v3.0.0; see `VER-038`, `VER-039`, `VER-040`
+- GIT-058: retired in v5.0.0; see `GIT-074`, `GIT-075`, `GIT-076`
+- GIT-072: retired in v5.0.0; it was `MIG-001` since v3.0.0
+- MIG-001: retired in v5.0.0; the migration from version lines is complete
 
 ## Agent briefing
 
 > *GitHub Flow*, *Conventional Commits*, *50/72 Rule*: `feat/`, `fix/`,
 > `chore/`, `spec/` from `main`; unclear target: stop. Squash-merge only with
 > approval per `approval.mode` (owner, second-person, pre-approved classes);
-> risky changes and failing checks always need a person. Feature: specs first;
-> fix and hotfix cite `Spec:`. `release/vX.Y.Z` holds only `chore(release):
+> deletions and releases need a person; repair failing checks, never merge them.
+> Specs first; fixes cite `Spec:`. `release/vX.Y.Z` holds only `chore(release):
 > vX.Y.Z`; tag the squash commit. `lts/vN`: `main` first, `cherry-pick -x`.

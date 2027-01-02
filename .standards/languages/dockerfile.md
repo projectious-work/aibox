@@ -57,6 +57,9 @@ docker build .
   `ENTRYPOINT` and `CMD` use the exec (JSON array) form.
 - **LNG-DKR-017** Package installation and cache cleanup happen in the same
   `RUN` instruction.
+- **LNG-DKR-018** The review, or a check program of the project (`VER-054`), SHOULD look
+  for a base image without a digest (`LNG-DKR-011`) and for a final stage without `USER`
+  (`LNG-DKR-012`): hadolint reports neither.
 
 ## Agent briefing
 

@@ -17,6 +17,7 @@ input_share = 0.8
 
 # Base list: providers, never versions, prices, or scores (MRT-018).
 base = [
+  "Aleph Alpha",
   "Anthropic",
   "DeepSeek",
   "Google",
@@ -30,6 +31,11 @@ base = [
   "xAI",
   "Z.ai",
 ]
+
+# Families whose earlier versions are marks for comparison, and how many versions of
+# each (MRT-023).
+earlier = ["Claude Opus", "Claude Sonnet", "GPT"]
+earlier_versions = 2
 
 # Task types, in the order of the table and the charts.
 

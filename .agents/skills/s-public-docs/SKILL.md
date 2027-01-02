@@ -1,6 +1,6 @@
 ---
 name: s-public-docs
-description: Documentation and generative discovery. Use for README, docs site, docs/ layout, community files, changelog, release notes, writing language, gh-pages, llms.txt, MCP resource content. Not for UI design (s-ui-design) or development notes (s-roadmap).
+description: Public documentation: README, docs site, docs/ layout, community files, changelog, release notes, writing language, gh-pages, llms.txt, MCP resource content. Not for UI design (s-ui-design) or development notes (s-roadmap).
 ---
 
 # s-public-docs
@@ -29,11 +29,11 @@ Full standard: `.standards/repository-documentation.md`. Sections:
 
 ## Open-source documentation strategy
 
-Public presentation on top of the repository documentation standard. User
-docs follow *Diátaxis Framework* and *Every Page is Page One*, most
-important first. README is a landing page to a first success; required
-public surfaces and community files; curated release notes; no planned
-behavior shown as released. Build and deploy locally to `gh-pages`; a
+Public presentation on top of the repository documentation standard. User docs
+follow *Diátaxis Framework* and *Every Page is Page One*, most important first.
+README is a landing page to a first success; required public surfaces and community
+files; each GitHub release has the sections of `DOC-061`, not only a changelog link;
+no planned behavior shown as released. Build and deploy locally to `gh-pages`; a
 release needs the minimum release documentation gate.
 
 Full standard: `.standards/open-source-documentation-strategy.md`. Sections:

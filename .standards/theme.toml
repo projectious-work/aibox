@@ -1,0 +1,34 @@
+# The neutral theme: the look of generated pages when a repository names none of its own in
+# `theme.file` of its standards.toml (user-interface-design.md, UID-044 to UID-047).
+schema = 1
+name = "Neutral"
+radius = "10px"
+
+[font]
+heading = ["Georgia", "Cambria"]
+body = ["Segoe UI", "Roboto"]
+code = ["Menlo", "Consolas"]
+heading_weight = 500
+
+[color]   # role = [light, dark]
+ground = ["#fafaf8", "#161716"]
+surface = ["#ffffff", "#1f2120"]
+ink = ["#33352f", "#dcddd8"]
+heading = ["#141512", "#f3f4ef"]
+soft = ["#62655c", "#a9aca3"]
+line = ["#d2d3cb", "#3b3e39"]
+accent = ["#2f5d62", "#8fc4c9"]
+accent-soft = ["#e1ecec", "#223b3d"]
+on-accent-soft = ["#1c3f43", "#d3ebed"]
+good = ["#17734c", "#6cc090"]
+good-soft = ["#d1ebe0", "#16302a"]
+warn = ["#8f4207", "#eda44a"]
+warn-soft = ["#fff1e0", "#3a2611"]
+bad = ["#b3261e", "#f08b80"]
+bad-soft = ["#fce8e8", "#3a1c19"]
+code-ground = ["#1b1d22", "#0d0e10"]
+code-ink = ["#e6e8ec", "#dfe2e6"]
+link = ["#2f5d62", "#8fc4c9"]
+series-1 = ["#2f5d62", "#8fc4c9"]
+series-2 = ["#a4622a", "#dda06b"]
+series-3 = ["#62655c", "#a9aca3"]

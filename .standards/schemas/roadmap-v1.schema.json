@@ -81,7 +81,7 @@
           "minLength": 1
         },
         "status": {
-          "description": "RMP-011; the former status shipped is rejected (RMP-043).",
+          "description": "RMP-011; the former status shipped is rejected.",
           "enum": [
             "idea",
             "planned",

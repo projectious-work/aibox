@@ -51,6 +51,9 @@ molecule test   # per role with a Molecule scenario
   live in `defaults/main.yml` and are validated by the argument spec.
 - **LNG-ANS-016** Playbooks against shared environments run in check mode
   with `--diff` first; the diff is reviewed before the real run.
+- **LNG-ANS-017** `.ansible-lint` SHOULD set `strict: true` and enable the rules
+  `no-log-password` and `role-argument-spec`, which the profile `production` leaves out;
+  they check `LNG-ANS-014` and `LNG-ANS-002`. Without `strict`, the first one only warns.
 
 ## Agent briefing
 

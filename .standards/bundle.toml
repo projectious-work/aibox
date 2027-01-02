@@ -42,37 +42,37 @@ file = "working-agreement.md"
 
 [[skill]]
 name = "s-git-branching"
-description = "Git workflow. Use for branch names, Conventional Commits, squash-merge titles, merge approval (approval.mode, risky changes), release/* branches, tags, lts/* lines, cherry-picks, git-graph. Not for release evidence (s-release-engineering) or changelogs (s-public-docs)."
+description = "Git workflow: branch names, Conventional Commits, squash-merge titles, merge approval, release/* branches, tags, lts/* lines, cherry-picks, git-graph. Not for release evidence (s-release-engineering) or changelogs (s-public-docs)."
 files = ["git-branching-and-releases.md"]
 
 [[skill]]
 name = "s-release-engineering"
-description = "Verification and release evidence: pull-request proof, test layers, property tests, formal methods, local gates, release candidates, artifacts, provenance. Not for branches or tags (s-git-branching) or host phases (s-host-gated-release)."
+description = "Release evidence: pull-request proof, code review, test layers, property tests, formal methods, local gates, release candidates, artifacts, provenance. Not for branches or tags (s-git-branching) or host phases (s-host-gated-release)."
 files = ["software-verification-and-release-engineering.md"]
 
 [[skill]]
 name = "s-host-gated-release"
-description = "Human-controlled host phases: release work needing the native host, a container engine, signing, or publication authority; producer/verifier handover, operator steps, conformance cases. Not for other release evidence (s-release-engineering) or deployment (s-operations)."
+description = "Human-controlled host phases: release work needing the native host, a container engine, signing, or publication authority; producer/verifier handover, operator steps. Not for other release evidence (s-release-engineering) or deployment (s-operations)."
 files = ["human-controlled-host-phase-execution.md", "host-gated-release-conformance.md"]
 
 [[skill]]
 name = "s-spec-driven-development"
-description = "Spec-driven cycle and specification layout. Use for concept, architecture, and feature specs, basis, requirements, work packages, freezing, tags, docs/specs/<slug>/vN/, SPEC.toml, Spec: references, phase evidence. Not for ADRs (s-architecture) or roadmap status (s-roadmap)."
-files = ["spec-driven-development-cycle.md", "specification-layout-and-lifecycle.md", "migrations.md"]
+description = "Spec-driven cycle and specification layout. Use for concept, architecture, and feature specs, basis, requirements, work packages, freezing, docs/specs/<slug>/vN/, SPEC.toml, phase evidence. Not for ADRs (s-architecture) or roadmap status (s-roadmap)."
+files = ["spec-driven-development-cycle.md", "specification-layout-and-lifecycle.md"]
 
 [[skill]]
 name = "s-architecture"
-description = "Architecture, code design, and refactoring: module boundaries, ports and adapters, state machines, queues, performance, arc42 specs, ADRs, comments, feature flags, error handling, splitting files. Not for style decisions (s-architecture-decision), diagrams (s-architecture-diagram), or language tooling (s-language-guides)."
+description = "Architecture, code design, and refactoring: module boundaries, ports and adapters, state machines, queues, performance, slow code, arc42 specs, ADRs, comments, feature flags, error handling, splitting files. Not for style decisions (s-architecture-decision), diagrams (s-architecture-diagram), or language tooling (s-language-guides)."
 files = ["software-architecture-and-code-design.md", "refactoring.md"]
 
 [[skill]]
 name = "s-language-guides"
-description = "Language rules (Python, TypeScript, Go, Rust, Zig, C, Shell, SQL, Dockerfile, Terraform, Ansible): toolchains, style, linting, tests, doc comments, libraries. Not for module design (s-architecture) or dependency security (s-security)."
+description = "Language rules (Python, TypeScript, Go, Rust, Zig, C/C++, HTML/CSS, Shell, SQL, Dockerfile, Terraform, Ansible, YAML/Markdown): toolchains, linting, tests, doc comments, libraries. Not for module design (s-architecture) or dependency security (s-security)."
 files = ["language-guides.md"]
 
 [[skill]]
 name = "s-repository-settings"
-description = "Repository settings and application profiles. Use when writing standards.toml (profiles, overlays, languages, exceptions, approval, tickets) or deciding which standards apply to a repository. Not for [agents] (s-agent-building) or application configuration (s-application-engineering)."
+description = "Repository settings: standards.toml (profiles, overlays, languages, exceptions, approval, tickets) and which standards apply to a repository. Not for [agents] (s-agent-building) or application configuration (s-application-engineering)."
 files = ["application-profiles.md"]
 
 [[skill]]
@@ -87,78 +87,88 @@ files = ["agent-native-product-interfaces.md"]
 
 [[skill]]
 name = "s-agent-building"
-description = "Building agents. Use when defining an agent, sub-agent, skill, inventory entry, standards.toml [agents], AGENTS.md, or harness pointer files: persona, instructions, tools, model, evaluation. Not for delegating or running agent work (s-agent-use)."
+description = "Defining an agent, sub-agent, skill, inventory entry, standards.toml [agents], AGENTS.md, or pointer files: persona, instructions, tools, model, evaluation; vetting external skills. Not for delegating or running agent work (s-agent-use)."
 files = ["agent-building.md"]
 
 [[skill]]
 name = "s-agent-use"
-description = "Working with agents: what to delegate, verification-heavy work, open work, agent memory, improving a workflow, introducing agents to a team. Not for agent definitions (s-agent-building) or pausing (s-pause)."
+description = "Working with agents: what to delegate, verification-heavy work, agent memory, improving a workflow, introducing agents to a team. Not for agent definitions (s-agent-building) or pausing (s-pause)."
 files = ["agent-use.md"]
 
 [[skill]]
 name = "s-model-routing"
-description = "Which AI model does which task type. Use when creating or refreshing models.toml, researching model prices and benchmark scores, or drawing docs/models/. Not for declaring models in standards.toml (s-agent-building) or delegating work (s-agent-use)."
+description = "Which AI model does which task type: models.toml, model prices, benchmarks, charts in docs/models/. Not for declaring models in standards.toml (s-agent-building) or delegating work (s-agent-use)."
 files = ["model-routing.md"]
 
 [[skill]]
 name = "s-ui-design"
-description = "User-interface design for GUIs, TUIs, CLI output, and sites: tokens, states, appearances, layout, motion, icons, charts, WCAG 2.2 AA, prohibited patterns, evidence. Not for writing DESIGN.md (s-design-system)."
+description = "User-interface design for GUIs, TUIs, CLI output, and sites: tokens, states, forms, appearances, layout, motion, icons, charts, WCAG 2.2 AA, generic AI look. Not for writing DESIGN.md (s-design-system)."
 files = ["user-interface-design.md"]
 
 [[skill]]
 name = "s-security"
-description = "Security rules: untrusted input, paths, subprocesses, sessions, authorization, secrets, classified data, cryptography, dependencies, licences, signing, vulnerabilities, ISO 27001. Not for reviews (s-security-review), tests (s-security-test), or MCP tools (s-agent-interfaces)."
+description = "Security rules: untrusted input, paths, subprocesses, sessions, authorization, secrets, classified data, cryptography, dependencies, licences, signing, vulnerabilities. Not for reviews (s-security-review), tests (s-security-test), or MCP tools (s-agent-interfaces)."
 files = ["application-security.md", "secrets-data-and-cryptography.md", "software-supply-chain.md", "security-testing.md"]
 
 [[skill]]
 name = "s-operations"
-description = "Deployed instances. Use when deploying or changing a service, worker, or remote MCP server: health endpoints, container hardening, resource limits, network exposure, runbooks, database migrations. Not for releases (s-release-engineering)."
+description = "Deploying or changing a service, worker, or remote MCP server: health endpoints, container hardening, resource limits, network exposure, runbooks, database migrations. Not for releases (s-release-engineering)."
 files = ["operations-and-deployment.md"]
 
 [[skill]]
 name = "s-public-docs"
-description = "Documentation and generative discovery. Use for README, docs site, docs/ layout, community files, changelog, release notes, writing language, gh-pages, llms.txt, MCP resource content. Not for UI design (s-ui-design) or development notes (s-roadmap)."
+description = "Public documentation: README, docs site, docs/ layout, community files, changelog, release notes, writing language, gh-pages, llms.txt, MCP resource content. Not for UI design (s-ui-design) or development notes (s-roadmap)."
 files = ["repository-documentation.md", "open-source-documentation-strategy.md", "ai-agent-accessibility-and-generative-discovery.md"]
 
 [[skill]]
 name = "s-roadmap"
-description = "Ideas, roadmap, and development evidence. Use when recording an idea in docs/ideas/, changing roadmap.yaml or item status, linking tickets, or writing docs/dev-notes/. Not for release tags (s-git-branching) or release evidence (s-release-engineering)."
+description = "Ideas, roadmap, and development evidence: docs/ideas/, roadmap.yaml, item status, ticket links, docs/dev-notes/. Not for release tags (s-git-branching) or release evidence (s-release-engineering)."
 files = ["product-roadmap-and-development-evidence.md"]
+
+[[skill]]
+name = "s-evidence"
+description = "Results that must match or describe something existing: migration, UI from screenshots, reverse engineering, research, converted documents. Not for refactoring (s-architecture) or pull-request proof (s-release-engineering)."
+files = ["evidence-led-work.md"]
+
+[[skill]]
+name = "s-html-pages"
+description = "HTML pages that show work results: comparisons, plans, change walk-throughs, explainers, reports, prototypes, editors. Not for product interfaces (s-ui-design) or documentation sites (s-public-docs)."
+files = ["html-result-pages.md"]
 
 # Procedure skills: the skill holds the section's introduction and the
 # subsection's rules verbatim.
 
 [[procedure]]
 name = "s-pause"
-description = "Pause work so another session, person, or agent can resume it: stopping mid-task or handing over; writes and commits .agents/handover.md. Not for finished work (merge it) or resuming (s-resume)."
+description = "Pause work so another person or agent can resume it: stopping mid-task or handing over; writes and commits .agents/handover.md. Not for finished work (merge it) or resuming (s-resume)."
 file = "agent-use.md"
 section = "Session pause and resume"
 subsection = "Pause"
 
 [[procedure]]
 name = "s-resume"
-description = "Resume paused or interrupted work at the start of a session: reads and verifies .agents/handover.md, reports the state, then continues. Not for new work or pausing (s-pause)."
+description = "Resume paused or interrupted work at the start of a session: reads and verifies .agents/handover.md, then continues. Not for new work or pausing (s-pause)."
 file = "agent-use.md"
 section = "Session pause and resume"
 subsection = "Resume"
 
 [[procedure]]
 name = "s-design-system"
-description = "Product design file. Use when creating or updating DESIGN.md, or when a brand release or a visual-language change needs it updated. Not for designing or reviewing an interface (s-ui-design)."
+description = "Creating or updating DESIGN.md, the product design file, also after a brand release or visual-language change. Not for designing or reviewing an interface (s-ui-design)."
 file = "user-interface-design.md"
 section = "Product design file"
 subsection = "Authoring and maintenance"
 
 [[procedure]]
 name = "s-security-review"
-description = "Security review of a change. Use before merging a change to an external surface, authentication, secrets, data, cryptography, dependencies, or deployment: steps, findings, severity, disposition. Not for security tests (s-security-test)."
+description = "Security review before merging a change to an external surface, authentication, secrets, data, cryptography, dependencies, or deployment: findings, severity, disposition. Not for security tests (s-security-test)."
 file = "application-security.md"
 section = "Security review of a change"
 subsection = "Procedure"
 
 [[procedure]]
 name = "s-security-test"
-description = "Security test runs on our own code and test instances. Use for scope checks, fuzzing, authorization matrices, DAST, finding verification, evidence. Not for change reviews (s-security-review)."
+description = "Security tests, penetration tests (pentest), and AI red-team runs on our own code and test instances: scope, fuzzing, authorization matrices, DAST, finding verification. Not for change reviews (s-security-review)."
 file = "security-testing.md"
 section = "Security test run"
 subsection = "Procedure"
@@ -172,7 +182,7 @@ subsection = "Procedure"
 
 [[procedure]]
 name = "s-standard-design"
-description = "Writing or changing a standard. Use when adding a standard, choosing its kind, prefix, rule IDs, briefing, or skill group, starting from the idea behind it. Not for editing specifications or roadmap items."
+description = "Writing or changing a standard, starting from its idea: kind, prefix, rule IDs, briefing, skill group. Not for editing specifications or roadmap items."
 file = "standard-design.md"
 section = "Authoring a standard"
 subsection = "Procedure"
@@ -185,14 +195,34 @@ section = "Diagrams"
 subsection = "Procedure"
 [[procedure]]
 name = "s-architecture-decision"
-description = "Choosing, revising, or reviewing a system's architecture style (monolith, service-based, event-driven, microservices) against an advisory complexity budget; writes the style ADR. Not for code-level design (s-architecture) or diagrams (s-architecture-diagram)."
+description = "Choosing or reviewing a system's architecture style (monolith, service-based, event-driven, microservices); writes the style ADR. Not for code-level design (s-architecture) or diagrams (s-architecture-diagram)."
 file = "architecture-style-decisions.md"
 section = "Deciding an architecture style"
+subsection = "Procedure"
+
+[[procedure]]
+name = "s-learn"
+description = "Learning run over finished sessions and pull requests: proposes checks, skill pitfalls, or notes against recurring mistakes. Not for one failing check or evaluating an agent (s-agent-building)."
+file = "agent-use.md"
+section = "Learning run"
+subsection = "Procedure"
+
+[[procedure]]
+name = "s-iso-audit"
+description = "ISO 27001 audit of a repository: evidence, gaps, controls left to the organization. Not for security reviews (s-security-review) or tests (s-security-test)."
+file = "iso-27001-control-mapping.md"
+section = "Evidence audit"
+subsection = "Procedure"
+
+[[procedure]]
+name = "s-project-checks"
+description = "A project's own check programs: turning standards and settings into deterministic checks, for example of architecture boundaries. Not for linter setup (s-language-guides), tests, or release gates (s-release-engineering)."
+file = "software-verification-and-release-engineering.md"
+section = "Checks built from the standards"
 subsection = "Procedure"
 
 # Reference files a skill lists by title and path, not inlined (bundle globs).
 [on_demand]
 "s-architecture" = ["architecture-style-decisions.md", "realtime-simulation.md"]
-"s-git-branching" = ["migrations.md"]
 "s-language-guides" = ["languages/*.md"]
-"s-security" = ["iso-27001-control-mapping.md"]
+"s-security" = ["iso-27001-control-mapping.md", "eu-obligations.md"]

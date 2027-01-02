@@ -61,13 +61,15 @@ standard is listed here.
 | `architecture-style-decisions.md` | `ASD` |
 | `command-line-interface-design.md` | `CLI` |
 | `compatibility-and-machine-interfaces.md` | `CMP` |
+| `eu-obligations.md` | `EUO` |
+| `evidence-led-work.md` | `EVD` |
 | `git-branching-and-releases.md` | `GIT` |
 | `host-gated-release-conformance.md` | `HGC` |
+| `html-result-pages.md` | `HTM` |
 | `human-controlled-host-phase-execution.md` | `HCP` |
 | `iso-27001-control-mapping.md` | `ISO` |
 | `language-guides.md` | `LNG` |
 | `languages/<language>.md` | `LNG-<LANG>` (see `language-guides.md`) |
-| `migrations.md` | `MIG` |
 | `model-routing.md` | `MRT` |
 | `open-source-documentation-strategy.md` | `DOC` |
 | `operations-and-deployment.md` | `OPS` |

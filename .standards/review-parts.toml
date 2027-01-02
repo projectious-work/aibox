@@ -1,0 +1,246 @@
+# The rulebook of the approval page (specification-layout-and-lifecycle.md, SPL-065).
+# A question brings each part whose rule names it; `needs` brings further parts. The tool
+# knows the parts and questions by their id. A bundle may change the texts, `needs`,
+# `reasons`, and the order inside an area, but neither add nor remove an entry. Only a part
+# that the reader operates (prototype, flags, tuner, priority) may be left out, together with
+# its question (interaction, flags, tuning, backlog); no part may need one of them.
+schema = 1
+reasons = ["architecture", "module", "network", "data", "process", "messages", "breaking"]
+
+[[question]]
+id = "figures"
+text = "Are there two or more numbers that show the size of the change?"
+
+[[question]]
+id = "options"
+text = "Was there more than one serious way to do it?"
+
+[[question]]
+id = "plan"
+text = "Is it delivered in two or more steps?"
+
+[[question]]
+id = "concept"
+text = "Does a term or an idea occur that is new to you?"
+
+[[question]]
+id = "incident"
+text = "Is the contract the answer to an incident?"
+
+[[question]]
+id = "interaction"
+text = "Does one have to feel a movement or an interaction to judge it?"
+
+[[question]]
+id = "flags"
+text = "Can something be switched on and off?"
+
+[[question]]
+id = "tuning"
+text = "Are you to choose a text or a number yourself?"
+
+[[question]]
+id = "backlog"
+text = "Are there five or more tasks to put in order?"
+
+[[question]]
+id = "running"
+text = "Is the work already under way while you approve?"
+
+[[question]]
+id = "architecture"
+text = "Does it change what the system consists of or what it talks to?"
+
+[[question]]
+id = "module"
+text = "Is a module added or removed?"
+
+[[question]]
+id = "network"
+text = "Does it add a connection, a port, or a zone?"
+
+[[question]]
+id = "data"
+text = "Is data stored for the first time or in a new way?"
+
+[[question]]
+id = "process"
+text = "Are there three or more steps, or a branch?"
+
+[[question]]
+id = "messages"
+text = "Do three or more participants exchange messages?"
+
+[[question]]
+id = "code"
+text = "Do you approve code, or does the contract hold important code?"
+
+[[question]]
+id = "breaking"
+text = "Does something that works today stop working?"
+
+[[question]]
+id = "costs"
+text = "Does it cost money?"
+
+[[block]]
+id = "figures"
+name = "Key figures"
+shows = "Up to four boxes below the title"
+needs = []
+
+[[block]]
+id = "changes"
+name = "What changes"
+shows = "Before and after, one row per topic"
+needs = []
+
+[[block]]
+id = "look"
+name = "What it looks like"
+shows = "Pictures before and after. Without a user interface: an example of the output, or an overview picture"
+needs = []
+
+[[block]]
+id = "prototype"
+name = "Prototype to try"
+shows = "A working sample in a sealed frame, started by the reader"
+needs = []
+
+[[block]]
+id = "options"
+name = "Options with pros and cons"
+shows = "Columns side by side, the same criteria, a recommendation"
+needs = []
+
+[[block]]
+id = "milestones"
+name = "Plan"
+shows = "Timeline with the result of each step"
+needs = []
+
+[[block]]
+id = "open"
+name = "What is still open"
+shows = "Open points, each with a person and a deadline"
+needs = []
+
+[[block]]
+id = "risks"
+name = "The main risks"
+shows = "Five at most, highest first"
+needs = []
+
+[[block]]
+id = "flags"
+name = "Switches"
+shows = "For each switch a picture for off and one for on, and the start value to choose"
+needs = []
+
+[[block]]
+id = "tuner"
+name = "Set texts and values"
+shows = "Inputs, and beside them what comes out in examples"
+needs = []
+
+[[block]]
+id = "priority"
+name = "Order of work"
+shows = "A board with the columns Now, Next, Later, and Not"
+needs = []
+
+[[block]]
+id = "decide"
+name = "What you decide"
+shows = "Every point you agree to by approving"
+needs = []
+
+[[block]]
+id = "explainer"
+name = "Terms and idea explained"
+shows = "A short explanation with a picture and an example"
+needs = []
+
+[[block]]
+id = "incident"
+name = "What happened"
+shows = "Timeline, cause, effect, actions"
+needs = ["tests"]
+
+[[block]]
+id = "status"
+name = "Status"
+shows = "Done, in progress, deviations"
+needs = []
+
+[[block]]
+id = "context"
+name = "Context (C4 level 1)"
+shows = "Picture: the product in the middle, new things marked"
+needs = []
+
+[[block]]
+id = "containers"
+name = "Building blocks (C4 level 2)"
+shows = "Picture: the product opened once"
+needs = ["context"]
+
+[[block]]
+id = "components"
+name = "Inside one building block (C4 level 3)"
+shows = "Picture: only the building block concerned"
+needs = ["containers"]
+
+[[block]]
+id = "network"
+name = "Network"
+shows = "Picture with zones, direction, protocol, and port"
+needs = ["context"]
+
+[[block]]
+id = "data"
+name = "Data"
+shows = "Picture of the data and how it is related"
+needs = ["migration"]
+
+[[block]]
+id = "flow"
+name = "Flow"
+shows = "Flowchart, including the way when something fails"
+needs = []
+
+[[block]]
+id = "sequence"
+name = "Who talks to whom, and when"
+shows = "Picture with one lane per participant"
+needs = ["flow"]
+
+[[block]]
+id = "walkthrough"
+name = "Walk through the code"
+shows = "The riskiest place first, notes beside the lines"
+needs = ["tests"]
+
+[[block]]
+id = "tests"
+name = "How it is tested"
+shows = "What is tested and what is not"
+needs = []
+
+[[block]]
+id = "migration"
+name = "What you or others have to do"
+shows = "Steps for those concerned, and the way back"
+needs = []
+
+[[block]]
+id = "costs"
+name = "Costs"
+shows = "One-time and running costs, with the basis of the estimate"
+needs = []
+
+[[block]]
+id = "review"
+name = "Result of the review"
+shows = "The verdict in one sentence, then the findings"
+needs = []

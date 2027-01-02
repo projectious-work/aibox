@@ -1,6 +1,6 @@
 ---
 name: s-standard-design
-description: Writing or changing a standard. Use when adding a standard, choosing its kind, prefix, rule IDs, briefing, or skill group, starting from the idea behind it. Not for editing specifications or roadmap items.
+description: Writing or changing a standard, starting from its idea: kind, prefix, rule IDs, briefing, skill group. Not for editing specifications or roadmap items.
 ---
 
 # s-standard-design

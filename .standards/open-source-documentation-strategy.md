@@ -288,16 +288,19 @@ The changelog follows `RDO-012` and `RDO-013`; development notes follow
 
 **DOC-060** Every published GitHub release has a human-curated description. Generated
 notes MAY supply pull-request links and contributor credits, but they are input
-to the release note, not the final narrative.
+to the release note, not the final narrative. A summary with a link to the changelog
+is not enough: the description has the sections of `DOC-061`, each with the short form
+of its changelog entries.
 
 **DOC-061** A release note has a title `<project> vX.Y.Z — <short outcome-oriented
 title>`, then two to four sentences on who should care, the most important
 outcome, compatibility, and whether action is required. Then these sections,
 omitting only genuinely empty optional ones: Highlights (the two or three
 changes most users notice); Added (with documentation links); Changed
-(behavior, compatibility, performance, operations); Fixed (user-visible, with
-issue links where useful); Breaking changes and migration (required actions,
-deprecations, deadlines, migration and rollback links); Security (safe
+(behavior, compatibility, performance, operations); Removed (what is gone, and
+what replaces it); Fixed (user-visible, with issue links where useful);
+Breaking changes and migration (required actions, deprecations, deadlines,
+migration and rollback links); Security (safe
 disclosure summary and advisory link, never an unpatched issue); Known issues
 (with workarounds); Install or upgrade (copyable commands and version check);
 Artifacts and verification (checksums, signatures or attestations, SBOMs,
@@ -432,7 +435,9 @@ item is checked after publication:
 - README status, installation, quick start, and compatibility match the
   candidate;
 - stable documentation builds cleanly and key rendered routes pass smoke tests;
-- the changelog entry (the curated release notes) is complete;
+- the changelog entry is complete;
+- the title and description of the GitHub release are written in the structure of
+  `DOC-061` and are in the release pull request, so that the approval covers them;
 - breaking changes include migration and rollback guidance;
 - supported versions and security policy are correct;
 - roadmap `done` states match the release scope and current-version labels
@@ -441,7 +446,8 @@ item is checked after publication:
   actually produced;
 - the GitHub About description and documentation link remain accurate;
 - the exact validated documentation artifact is deployed to `gh-pages`; and
-- (after publication) the public site and release links are verified.
+- (after publication) the public site and release links are verified, and the published
+  description is the approved one.
 
 ## Authoritative references
 
@@ -460,9 +466,9 @@ item is checked after publication:
 
 ## Agent briefing
 
-> Public presentation on top of the repository documentation standard. User
-> docs follow *Diátaxis Framework* and *Every Page is Page One*, most
-> important first. README is a landing page to a first success; required
-> public surfaces and community files; curated release notes; no planned
-> behavior shown as released. Build and deploy locally to `gh-pages`; a
+> Public presentation on top of the repository documentation standard. User docs
+> follow *Diátaxis Framework* and *Every Page is Page One*, most important first.
+> README is a landing page to a first success; required public surfaces and community
+> files; each GitHub release has the sections of `DOC-061`, not only a changelog link;
+> no planned behavior shown as released. Build and deploy locally to `gh-pages`; a
 > release needs the minimum release documentation gate.

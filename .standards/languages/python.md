@@ -16,10 +16,11 @@ Terms in *italics* are [Semantic Anchors](https://github.com/llm-coding/Semantic
 | **LNG-PY-002** | Doc comments | Google-style docstrings, checked by Ruff's `D` rules with `convention = "google"` |
 | **LNG-PY-003** | Versions and packages | uv; `.python-version`, `pyproject.toml`, and `uv.lock` are committed |
 | **LNG-PY-004** | Formatter | `ruff format` |
-| **LNG-PY-005** | Linter | `ruff check`; starting rule set `E`, `W`, `F`, `I`, `B`, `UP`, `SIM`, `D`, `ANN`, `BLE`, `S`, `ASYNC`, `PL`, `RUF` |
+| **LNG-PY-005** | Linter | `ruff check`; starting rule set `E`, `W`, `F`, `I`, `B`, `C901`, `UP`, `SIM`, `D`, `ANN`, `BLE`, `S`, `ASYNC`, `DTZ`, `PL`, `TID251`, `RUF` |
 | **LNG-PY-006** | Type checker | mypy with `--strict`, or Pyright in `strict` mode; one per repository |
 | **LNG-PY-007** | Test runner | pytest |
 | **LNG-PY-008** | Function length | Ruff `PLR0915`, starting at `max-statements = 60` |
+| **LNG-PY-020** | Nesting and branches | Ruff `C901`, starting at `max-complexity = 10` |
 
 ## Verification commands
 
@@ -32,13 +33,43 @@ uv run mypy --strict .   # or: uv run pyright
 uv run pytest
 ```
 
+## Profiling
+
+The rules are in [Finding bottlenecks](../software-architecture-and-code-design.md#finding-bottlenecks).
+
+| ID | Measurement | Choice |
+|---|---|---|
+| **LNG-PY-023** | Time | py-spy as a development dependency, started with the program: `py-spy record --idle -o profile.svg -- python app.py`. From Python 3.15 on, `python -m profiling.sampling run app.py` of the standard library instead |
+| **LNG-PY-024** | Memory | `tracemalloc` of the standard library |
+
+Without `--idle`, py-spy leaves out waiting (`ARC-082`). With `-f raw` it writes text that an
+agent can add up.
+
 ## Libraries
 
-| ID | Class | Libraries |
+`LNG-004` explains the table. A project replaces a default in `[libraries.python]` of
+`standards.toml` (`LNG-016`).
+
+| Topic | Default (**LNG-PY-010**) | Allowed (**LNG-PY-011**) |
 |---|---|---|
-| **LNG-PY-010** | Use | Pydantic (validation at trust boundaries), HTTPX (HTTP clients), pytest, the standard `logging` module (logging), the official MCP SDK `mcp` (MCP servers) |
-| **LNG-PY-011** | Allowed | Typer or Click (CLIs), Hypothesis (property tests), SQLAlchemy (database access), psycopg (PostgreSQL driver), structlog (structured logging) |
-| **LNG-PY-012** | Avoid | `pickle` or `shelve` for data from outside the process; `requests` in new async-capable code (HTTPX covers both) |
+| `command-line` | `argparse` | Typer, Click |
+| `configuration` | pydantic-settings | – |
+| `validation` | Pydantic | – |
+| `http-client` | HTTPX2, the successor of HTTPX | HTTPX |
+| `web-service` | FastAPI | Litestar |
+| `database` | SQLAlchemy | psycopg (PostgreSQL driver) |
+| `migrations` | Alembic | – |
+| `logging` | `logging` | structlog |
+| `dates` | `datetime` with `zoneinfo` | whenever |
+| `data-tables` | Polars | pandas, DuckDB |
+| `optimization` | OR-Tools (scheduling, assignment, routing, and packing problems) | – |
+| `mcp-server` | the official MCP SDK `mcp` | – |
+| `tests` | pytest | – |
+| `property-tests` | Hypothesis | – |
+
+| ID | Avoid |
+|---|---|
+| **LNG-PY-012** | `pickle` or `shelve` for data from outside the process; `requests` in new async-capable code (HTTPX2 covers both) |
 
 ## Rules
 
@@ -62,6 +93,17 @@ uv run pytest
   or a `pyproject.toml` script.
 - **LNG-PY-019** Paths use `pathlib.Path`; text files are opened with an
   explicit `encoding`.
+- **LNG-PY-021** A library that this guide or the project avoids altogether SHOULD be
+  banned in the Ruff configuration, so that the linter reports the import. A place that
+  still needs it carries a suppression with a reason (`LNG-012`):
+
+  ```toml
+  [tool.ruff.lint.flake8-tidy-imports.banned-api]
+  "requests".msg = "LNG-PY-012: use HTTPX2"
+  ```
+
+- **LNG-PY-022** A point in time SHOULD carry its time zone, for example
+  `datetime.now(UTC)`; Ruff's `DTZ` rules report the calls without one.
 
 ## Agent briefing
 
@@ -69,4 +111,5 @@ uv run pytest
 > `ruff format`, `ruff check`, mypy `--strict` or Pyright strict, pytest.
 > Type hints everywhere; validate with Pydantic at trust boundaries; no bare
 > `except`, wrap with `raise ... from`; no blocking calls in async code; no
-> `shell=True` unless reviewed (`SEC-008`).
+> `shell=True` unless reviewed (`SEC-008`). Ban avoided libraries with `TID251`;
+> times carry a time zone.

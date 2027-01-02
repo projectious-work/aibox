@@ -1,6 +1,6 @@
 ---
 name: s-agent-building
-description: Building agents. Use when defining an agent, sub-agent, skill, inventory entry, standards.toml [agents], AGENTS.md, or harness pointer files: persona, instructions, tools, model, evaluation. Not for delegating or running agent work (s-agent-use).
+description: Defining an agent, sub-agent, skill, inventory entry, standards.toml [agents], AGENTS.md, or pointer files: persona, instructions, tools, model, evaluation; vetting external skills. Not for delegating or running agent work (s-agent-use).
 ---
 
 # s-agent-building
@@ -11,12 +11,12 @@ Binding company standard. The rules below are the summary; the linked file is au
 
 ## Agent building standard
 
-Definition: job (*Unix Philosophy*), *Big Five (OCEAN) Personality Traits*
-persona (default O medium, C high, E low, A medium, N low), tools, authority,
-model, evaluation, owner, version; every agent in the inventory; models and
-AI services in `standards.toml` `[agents]`. Fix the code, not the prompt: a
-repeated correction becomes a check. `AGENTS.md`: company block plus own
-rules. No praise, threats, or urgency. *DMADV*, *SOTA*, *Control Chart*.
+Definition: job (*Unix Philosophy*), *Big Five (OCEAN) Personality Traits* persona, tools,
+authority, model, evaluation, owner, version; every agent in the inventory; models and AI services
+in `standards.toml` `[agents]`. Fix the code, not the prompt. External skills, plugins, MCP
+servers: pinned, reviewed, in the inventory. Unattended agents: write only in the workspace, never
+change their own configuration. No praise, threats, or urgency. Measure a skill with and without it
+(`ABL-056`). *DMADV*, *SOTA*, *Control Chart*.
 
 Full standard: `.standards/agent-building.md`. Sections:
 
@@ -28,4 +28,6 @@ Full standard: `.standards/agent-building.md`. Sections:
 - Repository agent instructions
 - Skills
 - Tools and topology
+- External extensions
+- Isolation of running agents
 - Design and evaluation

@@ -41,14 +41,27 @@ The tables of `standards.toml` and the standards that own their meaning:
   (default), or `advanced`
   ([modularization levels](software-architecture-and-code-design.md#modularization-levels),
   `ARC-072`).
+- `[libraries.<language>]` (optional): the library of the project for a topic, in
+  place of the default of the guide ([language guides](language-guides.md#applying-a-guide),
+  `LNG-016`).
 - `[tickets]`: [ticket system](product-roadmap-and-development-evidence.md#tickets).
 - `[design]` (optional): `file`, the path of the product design file
-  (default `DESIGN.md`), and `brand`, the brand release it follows
+  (default `DESIGN.md`), `brand`, the brand release it follows, and
+  `touch_target`
   ([product design file](user-interface-design.md#product-design-file),
   `UID-010`, `UID-011`).
 - `[agents]`: models and AI services
-  ([agent inventory](agent-building.md#agent-inventory)); `review_rounds`
-  MAY lower the review-round limit of `BUD-008` to 1.
+  ([agent inventory](agent-building.md#agent-inventory)); `service_data_class`,
+  the highest data class of each AI service
+  ([data sent to AI services](secrets-data-and-cryptography.md#data-sent-to-ai-services));
+  `parallel_agents`, `review_rounds`, and `repair_attempts`
+  ([execution budget](agent-execution-budget.md)).
+- `[security]` (optional): `fix_days`, the deadlines for known
+  vulnerabilities ([software supply chain](software-supply-chain.md)).
+- `[operations]` (optional): `restore_test_months`
+  ([runbook](operations-and-deployment.md#runbook)).
+- `[adherence]` (optional): `record`, whether agents name used skills and broken rules in
+  the messages of merges ([records of use](agent-use.md#records-of-use), `AUS-043`).
 
 Example (informative):
 
@@ -67,6 +80,44 @@ mode = "owner"
 
 [agents]
 models = { default = "<model-id>", review = "<model-id>" }
+```
+
+### Layered settings
+
+Some values of the rules are settings: the standards give a default, and a
+repository may choose another value. The file `settings.toml` of the bundle
+lists them, each with its owning rule, its default, and its policy.
+
+- **PRF-039** The value in force comes from the first of these layers that
+  has one: the repository's `standards.toml`; the default of a declared
+  profile or overlay; the company default. Where two declared profiles give
+  different defaults, the stricter one applies.
+- **PRF-040** A setting with the policy `stricter-only` MUST NOT be weaker
+  than its default unless the repository has an exception (`PRF-005`) to the
+  rule that owns the setting. Without one the default stays in force and the
+  check fails. A setting with the policy `free` needs no exception.
+- **PRF-041** An agent that needs such a value asks for the value in force
+  instead of taking the number from the text of a rule:
+  `python3 .standards/standards.py config <key>`. Without a key the command
+  lists all settings; `--explain` adds origin, rule, and policy; `--json`
+  prints the same for programs. Generated skills and the `AGENTS.md` block
+  name each number that differs from the company default, so `sync` runs
+  after such a change.
+- **PRF-042** A value of a rule becomes a setting only when one rule owns it,
+  repositories have a reason to differ, and no other file of the repository
+  already holds it. The function-length limit stays in the linter
+  configuration (`ARC-024`), and the age limit of the model choice in
+  `models.toml` (`MRT-015`).
+
+Example (informative): a repository with a small usage limit and a public
+service.
+
+```toml
+[agents]
+parallel_agents = 2
+
+[security]
+fix_days = { critical = 3, high = 14 }
 ```
 
 ### Exceptions
@@ -239,9 +290,9 @@ apply it (`PRF-035`).
 
 ## Agent briefing
 
-> Read `standards.toml` (schema-validated): profiles, overlays, languages,
-> writing, approval, architecture, tickets, design, agents. Select standards by product behavior,
-> not language; combine every declared profile. Deviations are exceptions
-> with rule ID, reason, approving person, and expiry. Security, secrets, and
-> supply chain apply to every profile; services, remote MCP servers, and
-> deployed infrastructure add operations. *Twelve-Factor App* with listed deviations.
+> Read `standards.toml` (schema-validated); ask `standards.py config <key>` for a
+> value in force. Weaker than a `stricter-only` default needs an exception.
+> Select standards by product behavior, not language; combine every declared
+> profile. Deviations are exceptions with rule ID, reason, approving person, and
+> expiry. Security, secrets, and supply chain apply to every profile; services,
+> remote MCP servers, and deployed infrastructure add operations. *Twelve-Factor App* with listed deviations.

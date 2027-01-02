@@ -1,0 +1,261 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 projectious.work
+#
+# How tests, marks, assertions, and settings of checks look in each language. The command
+# change-review finds with it which tests and checks a change touches (GIT-076, VER-048).
+#
+# Path patterns: * any characters without /, ** any characters, ? one character. Without a /
+# they are compared with the name of the file. The other patterns are regular expressions of
+# Python that are searched in one line. Keep them simple: no repetition inside a repetition.
+schema = 1
+
+# Test files: they are compared line by line, whatever their language is.
+tests = [
+  "test_*", "*_test.*", "*.test.*", "*.spec.*", "*-test.*", "*-spec.*", "*.tst.*", "*Test.*", "*Tests.*",
+  "*_tests.*", "*_unittest.*", "tests.py", "conftest.py", "tests.rs",
+  "*.bats", "*.tftest.hcl", "*.tofutest.hcl",
+  "test/**", "**/test/**", "tests/**", "**/tests/**", "spec/**", "**/spec/**",
+  "__tests__/**", "**/__tests__/**", "e2e/**", "**/e2e/**", "molecule/**", "**/molecule/**",
+  "testdata/**", "**/testdata/**",
+]
+
+# Marks that silence a finding in every language.
+suppression = ['\bNOSONAR\b', '\bnosemgrep\b', 'gitleaks:allow', 'pragma: allowlist \w+']
+
+[[language]]
+id = "python"
+files = ["*.py", "*.pyi"]
+test = ['^\s*(?:async )?def (?P<name>test\w*)']
+attribute = ['^\s*@']
+skip = [
+  '@?(?:\bpytest\.)?\bmark\.(?:skipif|skip|xfail)\b', '@(?:unittest\.)?(?:skipIf|skipUnless|skip|expectedFailure)\b',
+  '\bpytest\.(?:skip|xfail|importorskip)\(', '\bself\.skipTest\(', '\braise (?:unittest\.)?SkipTest\b',
+]
+assertion = ['^\s*assert\b', '\bself\.(?:assert|fail)\w*\(', '\bpytest\.(?:raises|warns|fail)\(', '\.assert_\w+\(']
+suppression = [
+  '#\s?(?i:noqa)\b[^#]{0,80}', '#\s?flake8:\s?noqa\b', '#\s?type:\s?ignore(?:\[[^\]]{0,80}\])?', '#\s?pyright:\s?\w+', '#\s?pylint:\s?(?:disable|disable-next|skip-file)\b[\w=,-]{0,80}',
+  '#\s?nosec\b', '#\s?pragma:\s?no (?:cover|branch)', '#\s?ruff:\s?noqa\b[^#]{0,80}', '#\s?mypy:\s?[\w-]+', '#\s?fmt:\s?(?:off|skip)',
+]
+
+[[language]]
+id = "typescript"
+files = ["*.ts", "*.tsx", "*.mts", "*.cts", "*.js", "*.jsx", "*.mjs", "*.cjs", "*.vue", "*.svelte"]
+test = [
+  '''^\s*[xf]?(?:test|it)(?:\.(?!describe|step)\w+){0,4}\(\s*'(?P<name>[^']+)\'''',
+  '''^\s*[xf]?(?:test|it)(?:\.(?!describe|step)\w+){0,4}\(\s*"(?P<name>[^"]+)"''',
+  '''^\s*[xf]?(?:test|it)(?:\.(?!describe|step)\w+){0,4}\(\s*`(?P<name>[^`]+)`''',
+  '''^\s*(?:test|it)(?:\.(?!describe|step)\w+){1,4}\([^'"`]{0,200}\)\(\s*['"`](?P<name>[^'"`]+)['"`]''',
+  '''^\s*[\]`]\s?\)\(\s*['"`](?P<name>[^'"`]+)['"`]''',
+]
+attribute = ['^\s*[xf]?(?:test|it|describe|suite)(?:\.\w+){0,3}\.each\b']
+skip = [
+  '\b(?:it|test|describe|suite)(?:\.\w+){0,3}\.(?:skipIf|skip|todo|fixme|fails|only|runIf)\b', '\bx(?:it|test|describe)\b',
+  '\bf(?:it|describe)\(', '\b(?:t|ctx|context)\.skip\(', '\btest\.info\(\)\.skip\(',
+]
+assertion = ['^(?!\s*//).*\bexpect(?:\.\w+){0,3}\s?\(', '^(?!\s*//).*\bassert(?:\.\w+){0,3}\s?\(', '^(?!\s*//).*\bt\.assert\b']
+suppression = [
+  'eslint-disable(?:-next-line|-line)?(?: [\w@/, -]{0,80})?', '@ts-(?:ignore|expect-error|nocheck)\b', 'prettier-ignore\b', 'stylelint-disable[\w-]*',
+  'biome-ignore\b', '\b(?:v8|c8|istanbul) ignore\b',
+]
+
+[[language]]
+id = "go"
+files = ["*.go"]
+test = ['^func (?P<name>(?:Test|Fuzz|Benchmark|Example)\w*)\(', '^func \(\w+ \*?\w+\) (?P<name>Test\w*)\(']
+attribute = []
+skip = ['\b\w+\.(?:Skipf|SkipNow|Skip)\(']
+assertion = [
+  '^(?!\s*//).*\.(?:Errorf|Error|Fatalf|Fatal|FailNow|Fail)\(', '^(?!\s*//).*\b(?:assert|require|is|qt)\.\w+\(', '^(?!\s*//).*\bcmp\.Diff\(',
+  '^\s*// (?:Unordered output|Output):',
+]
+suppression = ['//\s?nolint\b(?::[\w,-]{1,80})?', '//\s?lint:(?:file-)?ignore\b', '#nosec\b', '^//go:build ignore\b']
+
+[[language]]
+id = "rust"
+files = ["*.rs"]
+test = ['^\s*(?:#\[[^\]]{0,80}\]\s?){0,4}(?:pub(?:\([^)]{1,40}\))? )?(?:(?:async|unsafe|const) ){0,3}fn (?P<name>\w+)']
+attribute = ['^\s*#\[', '^\s*//']   # a comment can stand between them
+needed_attribute = ['^\s*#\[(?:\w+::){0,3}(?:test|rstest|test_case|quickcheck|proptest|bench|wasm_bindgen_test)\b']
+skip = ['#\[ignore\b', '#\[cfg_attr\([^\]]{0,120}\bignore\b']
+assertion = [
+  '^(?!\s*//).*\b(?:debug_)?assert(?:_\w+)?!', '^(?!\s*//).*\bprop_assert\w*!', '^(?!\s*//).*\bpanic!', '^(?!\s*//).*\.assert_\w+\(', '^(?!\s*//).*\bshould_panic\b',
+  '^(?!\s*//).*#\[(?:\w+::)?case\b', '^(?!\s*//).*#\[test_case\b',
+]
+suppression = ['#!?\[(?:allow|expect)\((?:[^)]{1,300}\)|[^)]*$)', '#!?\[cfg_attr\([^\]]{0,300}\b(?:allow|expect)\(', '\brustfmt::skip\b']
+
+[[language]]
+id = "zig"
+files = ["*.zig"]
+test = ['^\s*test\s+"(?P<name>[^"]+)"', '^\s*test\s+(?P<name>\w+)\s*\{']
+attribute = []
+skip = ['\berror\.SkipZigTest\b']
+assertion = ['^(?!\s*//).*\bexpect\w*\(']
+suppression = ['//\s?zig fmt:\s?off\b', '@setRuntimeSafety\(false\)', '\bcatch\s*(?:unreachable\b|\{\s*\})']
+
+[[language]]
+id = "c"
+files = ["*.c", "*.h"]
+test = ['^(?:static )?(?:void|int|bool) (?P<name>test_\w+|\w+_test)\s?\(', '^\s*(?:TEST|TEST_CASE)\((?P<name>[^)]+)']
+attribute = []
+skip = ['\bTEST_IGNORE\w*', '\bskip\(\s*true\b']
+assertion = ['^(?!\s*//).*\b(?:EXPECT|ASSERT|CHECK|REQUIRE)(?:_\w+)?\s?\(', '^(?!\s*//).*\bassert\w*\s?\(', '^(?!\s*//).*\bTEST_ASSERT\w*\s?\(', '^(?!\s*//).*\bSTATIC_ASSERT\b']
+suppression = [
+  '\bNOLINT(?:NEXTLINE|BEGIN)?\b(?:\([^)]{0,80}\))?', '#\s?pragma (?:GCC|clang) diagnostic ignored\b[^/]{0,60}', '\bLCOV_EXCL_\w+',
+  '\bno_sanitize\w*', '\bcppcheck-suppress\b', 'IWYU pragma\b',
+]
+
+[[language]]
+id = "cpp"
+files = ["*.cpp", "*.cc", "*.cxx", "*.hpp", "*.hh", "*.hxx", "*.ipp", "*.h"]
+test = [
+  '^\s*(?:TEST|TEST_F|TEST_P|TYPED_TEST|TYPED_TEST_P)\s?\((?P<name>[^)]+)', '^\s*(?:TEST_CASE|SCENARIO|TEST_CASE_METHOD)\s?\((?P<name>[^)]+)',
+  '^(?:static )?(?:void|int|bool) (?P<name>test_\w+|\w+_test)\s?\(',
+]
+attribute = []
+skip = ['\bGTEST_SKIP\b', '\bDISABLED_\w+', '\bdoctest::skip\b', '\[!?(?:mayfail|shouldfail)\]', '"\[\.[\w-]*\]']
+assertion = ['^(?!\s*//).*\b(?:EXPECT|ASSERT|CHECK|REQUIRE)(?:_\w+)?\s?\(', '^(?!\s*//).*\b(?:static_)?assert\s?\(', '\bSTATIC_(?:ASSERT|REQUIRE)\w*']
+suppression = [
+  '\bNOLINT(?:NEXTLINE|BEGIN)?\b(?:\([^)]{0,80}\))?', '#\s?pragma (?:GCC|clang) diagnostic ignored\b[^/]{0,60}', '\bLCOV_EXCL_\w+',
+  '\bno_sanitize\w*', '\bcppcheck-suppress\b', 'IWYU pragma\b',
+]
+
+[[language]]
+id = "web"
+files = ["*.html", "*.htm", "*.css", "*.scss"]
+test = []
+attribute = []
+skip = []
+assertion = []
+suppression = ['stylelint-disable[\w-]*', '\[html-validate-disable[\w-]*', 'prettier-ignore\b']
+
+[[language]]
+id = "shell"
+files = ["*.sh", "*.bash", "*.bats"]
+test = ['''^\s*@test\s+"(?P<name>[^"]+)"''', '''^\s*@test\s+'(?P<name>[^']+)\'''']
+attribute = []
+skip = ['''(?:^\s*|[;&|]\s?)skip(?=\s*$|\s+['"$#])''']
+assertion = ['^\s*\[\[?\s', '^\s*(?:assert|refute)\w*\b', '^\s*!?\s?test\s', '^\s*run -\d+']
+suppression = ['#\s?shellcheck disable=[\w,]{1,80}']
+
+[[language]]
+id = "sql"
+files = ["*.sql"]
+test = []
+attribute = []
+skip = ['\b(?:skip|todo|todo_start)\s?\(']
+assertion = []
+suppression = ['--\s?noqa\b[^-]{0,60}', '--\s?squawk-ignore[\w-]*(?: [\w, -]{0,80})?', '--\s?sqlfluff:\w+']
+
+[[language]]
+id = "dockerfile"
+files = ["Dockerfile", "Dockerfile.*", "*.Dockerfile", "Containerfile", "Containerfile.*"]
+test = []
+attribute = []
+skip = []
+assertion = []
+suppression = ['#\s?hadolint (?:global )?ignore=[\w,]{1,80}', '#\s?check=skip=[\w,]{1,80}', '\b(?:trivy|checkov|tfsec):(?:ignore|skip)[\w:=-]{0,60}']
+
+[[language]]
+id = "terraform"
+files = ["*.tf", "*.hcl", "*.tfvars", "*.tofu"]
+test = ['^\s*run\s+"(?P<name>[^"]+)"']
+attribute = []
+skip = []
+assertion = ['^\s*assert\s*\{', '\bexpect_failures\b']
+suppression = ['tflint-ignore(?:-file)?:?\s?[\w, -]{0,60}', '\b(?:trivy|checkov|tfsec):(?:ignore|skip)[\w:=-]{0,60}']
+
+[[language]]
+id = "ansible"
+files = ["*.yml", "*.yaml"]
+test = []
+attribute = []
+skip = ['\bfailed_when:\s?(?i:false|no)\b', '\bignore_errors:\s?(?i:true|yes)\b']
+assertion = []
+suppression = ['#\s?noqa\b[^#]{0,80}', '\bskip_ansible_lint\b']
+
+[[language]]
+id = "yaml"
+files = ["*.yml", "*.yaml", ".yamllint", ".ansible-lint", ".clang-tidy", ".clang-format"]
+test = []
+attribute = []
+skip = []
+assertion = []
+suppression = ['#\s?yamllint disable(?:-line|-file)?\b[^#]{0,60}', '#\s?zizmor: ignore\b[^#]{0,60}', '\bcheckov:skip=\w+', '#\s?noqa\b[^#]{0,80}']
+
+[[language]]
+id = "markdown"
+files = ["*.md", "*.markdown"]
+test = []
+attribute = []
+skip = []
+assertion = []
+suppression = ['<!--\s?(?:markdownlint|rumdl)-(?:disable|configure)[\w-]*(?: [\w, -]{0,80})?', '<!--\s?prettier-ignore\b']
+
+# Files whose whole content belongs to checks.
+[[settings]]
+files = [
+  # Python
+  "ruff.toml", ".ruff.toml", "mypy.ini", ".mypy.ini", "pyrightconfig.json", "pytest.ini", ".pytest.ini", "pytest.toml",
+  ".pytest.toml", "tox.ini", "tox.toml", ".flake8", ".pylintrc", "pylintrc", ".coveragerc", "noxfile.py",
+  # TypeScript, HTML, and CSS
+  "tsconfig.json", "tsconfig.*.json", "eslint.config.*", ".eslintrc", ".eslintrc.*", ".eslintignore", "vitest.config.*", "vitest.workspace.*",
+  "vite.config.*", "playwright.config.*", "jest.config.*", "prettier.config.*", ".prettierrc", ".prettierrc.*", ".prettierignore",
+  "biome.json", "biome.jsonc", "stylelint.config.*", ".stylelintrc", ".stylelintrc.*", ".stylelintignore", ".htmlvalidate.*",
+  ".htmlvalidateignore",
+  # Go, Rust, C, and C++
+  ".golangci.*", "staticcheck.conf", "clippy.toml", ".clippy.toml", "rustfmt.toml", ".rustfmt.toml", ".config/nextest.toml", "**/.config/nextest.toml",
+  "deny.toml", ".cargo/audit.toml", ".clang-tidy", "**/.clang-tidy", ".clang-format", ".clang-tidy-ignore", ".clang-format-ignore", "CMakePresets.json",
+  # Shell, SQL, containers, infrastructure, YAML, and Markdown
+  ".shellcheckrc", "shellcheckrc", ".sqlfluff", ".sqlfluffignore", ".squawk.toml", ".hadolint.*", "hadolint.*", ".tflint.hcl", ".ansible-lint",
+  ".ansible-lint.*", ".ansible-lint-ignore", ".config/ansible-lint*", "molecule.yml", ".yamllint", ".yamllint.*", ".rumdl.toml", "rumdl.toml",
+  ".markdownlint.*", ".markdownlintignore", ".markdownlint-cli2.*", "lychee.toml", ".lycheeignore",
+  # Secrets and dependencies
+  ".gitleaks.toml", ".gitleaksignore", ".secrets.baseline", ".trivyignore", ".trivyignore.*", "trivy.yaml", "osv-scanner.toml", ".grype.yaml",
+  # What starts the checks
+  ".pre-commit-config.*", "lefthook.*", ".lefthook.*", ".githooks/**", ".husky/**", ".github/workflows/**", ".github/actions/**",
+  ".gitlab-ci.yml", ".github/zizmor.yml", "zizmor.yml", "actionlint.y*ml",
+]
+
+# Files that hold more than checks: only these parts count.
+[[shared]]
+files = ["pyproject.toml"]
+form = "toml"
+parts = [
+  "tool.ruff", "tool.mypy", "tool.pyright", "tool.basedpyright", "tool.pytest", "tool.coverage", "tool.pylint", "tool.bandit", "tool.black",
+  "tool.isort", "tool.tox", "tool.poe", "tool.hatch.envs", "tool.importlinter", "tool.deptry", "tool.ty",
+]
+
+[[shared]]
+files = ["Cargo.toml"]
+form = "toml"
+parts = ["lints", "workspace.lints", "lib.test", "lib.doctest", "package.autotests", "test"]
+
+[[shared]]
+files = ["standards.toml"]
+form = "toml"
+parts = ["checks", "repository.exceptions"]
+
+[[shared]]
+files = ["package.json"]
+form = "json"
+parts = ["scripts", "eslintConfig", "eslintIgnore", "jest", "stylelint", "prettier", "c8", "nyc", "lint-staged"]
+
+[[shared]]
+files = ["CMakeLists.txt", "*.cmake", "Makefile", "makefile", "*.mk", "justfile", "Justfile", "Taskfile.*", "build.zig"]
+form = "lines"
+parts = [
+  '''(?:^|[\s"'(;=])-W[a-z]''', 'sanitize', '\badd_test\b', '\bgtest_discover', '\benable_testing\b', 'WARNING', 'CLANG_TIDY', '\baddTest\b',
+  '\b(?:test|tests|lint|check|coverage|format|fmt|typecheck|verify|validate|audit|ci)\b',
+  '\b(?:pytest|tox|nox|ruff|flake8|mypy|pyright|pylint|bandit|eslint|prettier|stylelint|biome|tsc|vitest|jest|playwright)\b',
+  '\b(?:vet|staticcheck|golangci-lint|govulncheck|clippy|rustfmt|nextest|miri|ctest|clang-tidy|clang-format|cppcheck|valgrind)\b',
+  '\b(?:shellcheck|shfmt|bats|sqlfluff|squawk|hadolint|trivy|tflint|checkov|ansible-lint|molecule|yamllint|actionlint|zizmor)\b',
+  '\b(?:rumdl|markdownlint|lychee|gitleaks|osv-scanner)\b',
+]
+
+[[shared]]
+files = ["setup.cfg"]
+form = "lines"
+parts = [   # every line except options that describe the package, its requirements, and classifiers
+  '^(?!(?:name|version|author|maintainer|description|long_description|url|license|keywords|platforms|classifiers|project_urls|packages|python_requires|install_requires|zip_safe)\w*\s*[=:])\w[\w.-]*\s*[=:]',
+  '^\s+(?!.*(?:[<>~=!]=\s?\d| :: ))\S', '^\[',
+]

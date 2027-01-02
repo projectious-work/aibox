@@ -40,6 +40,30 @@ Terms in *italics* are [Semantic Anchors](https://github.com/llm-coding/Semantic
 8. **REF-011** **Commit cleanups separately.** A *Boy Scout Rule* cleanup goes
    into its own commit, separate from the change that motivated it (Two
    Hats, `REF-001`).
+9. **REF-015** **Leave the existing tests alone.** From the commit that holds the
+   characterization tests (`REF-006`) to the end, a refactoring SHOULD change no
+   existing test. This command then lists nothing:
+   `git diff --name-status <that commit> -- <test paths>`.
+   - Where code moves or is renamed, its tests MAY follow, but only in names, imports,
+     and paths, never in inputs or expected results. The pull request lists them.
+   - If a step cannot get green without another change to a test, the step is undone
+     and the reason reported. Either the step changed behavior, or the test checks an
+     internal detail; a person decides which.
+
+## Smells of agent-written code
+
+**REF-016** Agent-written code SHOULD also be checked for these smells, which linters
+find only in part. A smell is a reason to look, not a finding by itself.
+
+| Smell | Sign | Usual step |
+|---|---|---|
+| Copied block | The same logic stands in several places with small differences | Extract Function, or use what the repository has (`ARC-081`) |
+| Speculative generality | A parameter, setting, or layer that nothing uses | Remove it |
+| Redundant guard | A check for a state that the types or an earlier validation rule out | Remove it; validation at a trust boundary stays (`ARC-026`) |
+| Function that does everything | Reading, deciding, and writing in one function | Extract Function (`ARC-023`) |
+| Modules only in name | Many small files that always change together or only pass calls on | Move or inline until a *Deep Module* remains |
+| Code made for one test | A branch asks for exactly the input of a test and returns the expected result | Remove the branch and solve the general case (`VER-026`) |
+| Commented-out code | Old code kept as a comment | Delete it; git keeps it |
 
 ## Commits and review
 
@@ -54,9 +78,8 @@ Terms in *italics* are [Semantic Anchors](https://github.com/llm-coding/Semantic
 
 ## Agent briefing
 
-> Name the *Code Smells*, learn why code exists (*Chesterton's Fence*), secure
-> behavior with characterization tests, apply *Refactoring Catalog* steps one
-> at a time with green tests at every commit, use the *Mikado Method* for large
-> changes, extract *Deep Modules*, limit scope by the *Boy Scout Rule* with
-> cleanups in their own commit, and keep behavior changes out of `refactor:`
-> commits.
+> Name the *Code Smells*, also those of agent-written code (`REF-016`); learn why code exists
+> (*Chesterton's Fence*). Secure behavior with characterization tests, then leave existing tests
+> unchanged (`REF-015`). Apply *Refactoring Catalog* steps one at a time, green at every commit;
+> *Mikado Method* for large changes. Extract *Deep Modules*, limit scope by the *Boy Scout Rule*
+> with cleanups in their own commit, and keep behavior changes out of `refactor:` commits.

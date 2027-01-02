@@ -39,7 +39,8 @@ exactly.
 - **STD-005** A removed rule is listed under `## Retired rules` in the
   standard that owns its prefix, as
   `- <ID>: retired in vX.Y.Z; <reason or successor ID>`. A retired ID is never
-  defined again.
+  defined again. When a whole standard is removed, the standards it served list
+  its retired IDs.
 - **STD-006** A rule whose ID changes for a reason other than retirement
   lists the old IDs in a `## Former rule IDs` table with the columns
   `Former ID` and `Rule ID`. References to former IDs stay resolvable.
@@ -106,6 +107,9 @@ exactly.
 - **STD-018** A rule is removed only by retiring it (`STD-005`). A rule whose
   intent changes is replaced by a new rule with a new ID, and the old ID is
   retired.
+- **STD-026** Before a rule is changed or retired, its author SHOULD run
+  `standards.py impact <rule ID>` and check every place in the list. The change
+  updates the places that no longer fit.
 
 ## Versions of the standards
 
